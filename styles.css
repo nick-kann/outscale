@@ -32,10 +32,12 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
 .skip-link { position: fixed; left: 20px; top: -60px; z-index: 10; padding: 12px; background: var(--accent); color: var(--ink); }
 .skip-link:focus { top: 10px; }
 .site-header { max-width: 1240px; margin: auto; height: 94px; padding: 0 36px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+.header-end { display: flex; align-items: center; gap: 22px; margin-left: auto; }
 .wordmark { display: flex; align-items: center; gap: 11px; font: 800 25px/1 var(--condensed); letter-spacing: .4px; text-decoration: none; }
 .brand-icon { width: 31px; height: 35px; color: var(--accent); }
 .wordmark-light { color: var(--accent); }
 .site-header nav { display: flex; gap: 26px; }
+.site-header .mode-nav { gap: 8px; }
 .nav-button { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; padding: 10px 0; background: none; border: 0; color: #ced1c9; }
 .nav-button:hover { color: var(--accent); }
 .nav-icon { border: 1.5px solid currentColor; border-radius: 50%; width: 18px; height: 18px; text-align: center; font-size: 12px; line-height: 16px; }
@@ -269,7 +271,6 @@ dialog::backdrop { background: #050805cc; backdrop-filter: blur(6px); }
 .mode-nav { display: flex; align-items: center; gap: 8px; }
 .mode-nav a { color: var(--muted); text-decoration: none; padding: 8px 12px; border: 1px solid var(--line); border-radius: 4px; font-weight: 700; font-size: 14px; }
 .mode-nav a:hover, .mode-nav a[aria-current] { color: var(--accent); border-color: #586e40; }
-.matchup-modes { justify-content: center; margin-top: 22px; }
 .draft-page { padding-bottom: 32px; }
 .draft-intro { padding-top: 32px; text-align: center; }
 .draft-intro p, .draft-rule, #shop-instruction { color: var(--muted); line-height: 1.5; }

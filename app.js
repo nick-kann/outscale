@@ -13,6 +13,16 @@ let revealTimer;
 const REVEAL_DELAY_MS = 950;
 try { state = parseState(localStorage.getItem(STORAGE_KEY)); }
 catch { state = parseState(null); storageAvailable = false; }
+// One replay of the Dec 12 issue after the roster rework. Later visits keep the new run.
+const REPLAY_DAY = '2026-12-12';
+const REPLAY_FLAG = 'super-scadle-replay-2026-12-12';
+try {
+  if (storageAvailable && !localStorage.getItem(REPLAY_FLAG) && state.days[REPLAY_DAY]) {
+    delete state.days[REPLAY_DAY];
+    localStorage.setItem(REPLAY_FLAG, '1');
+    save();
+  }
+} catch { /* leave the saved day alone if the flag cannot be stored */ }
 let record = getRecord();
 let rounds = dailyMatchups(day, record.rosterVersion);
 let roundIndex = Math.max(0, record.answers.length - 1);
