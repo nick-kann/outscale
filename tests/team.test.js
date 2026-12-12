@@ -1,0 +1,136 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { dailyDraft, DRAFT_ROSTER_SIZE, encodeLineup, missionOutcome, readChallenge, scoreTeam, TEAM_VERSION } from '../team.js';
+import { drawDraftSprite, hasDraftSprite, playDraft } from '../draft-playback.js';
+import { hasBitmapSprite } from '../draft-bitmap-sprites.js';
+
+test('rotating shops cover the expanded roster and always offer an affordable three-phase draft', () => {
+  const budgets = new Set();
+  const seen = new Set();
+  const encounters = new Set();
+  for (let i = 0; i < 365; i++) {
+    const day = new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10);
+    const draft = dailyDraft(day);
+    budgets.add(draft.budget);
+    encounters.add(draft.missions[2].key);
+    assert.equal(new Set(draft.shop.map(card => card.id)).size, 15);
+    assert.equal(draft.missions.length, 3);
+    assert.equal(draft.missions.filter(mission => mission.boss).length, 1);
+    assert.ok(!draft.shop.some(card => card.id === draft.missions[2].boss));
+    assert.ok(hasDraftSprite(draft.missions[2].boss));
+    for (const card of draft.shop) {
+      assert.ok(card.name && hasDraftSprite(card.id));
+      assert.ok(hasBitmapSprite(card.id), `${card.name} is missing its bitmap sprite`);
+      assert.ok(card.stats.length === 5 && card.stats.every(value => value >= 1 && value <= 5));
+      seen.add(card.id);
+    }
+    assert.ok(scoreTeam(draft, draft.shop.slice(0, 3).map(card => [card.id])));
+  }
+  assert.deepEqual([...budgets].sort((a, b) => a - b), [12, 13, 14, 15, 16, 17, 18, 19, 20]);
+  assert.equal(seen.size, DRAFT_ROSTER_SIZE);
+  assert.equal(encounters.size, 12);
+
+  // Compare the drawing geometry with colors omitted. A recolored copy
+  // alone would produce an identical trace.
+  const footprints = new Set();
+  for (const id of seen) {
+    const footprint = [];
+    const ctx = Object.fromEntries(['fillRect', 'save', 'restore', 'translate', 'scale', 'rotate', 'transform']
+      .map(method => [method, (...args) => footprint.push([method, ...args])]));
+    drawDraftSprite(ctx, id, 0, 0, 1, 'idle', 0);
+    const trace = JSON.stringify(footprint);
+    assert.ok(!footprints.has(trace), `${id} duplicates another draft sprite's geometry`);
+    footprints.add(trace);
+  }
+});
+
+test('multiple picks contribute in one phase, other phases score zero, and over-budget or duplicate squads are rejected', () => {
+  const shop = [
+    { id: 'anchor', price: 8, stats: [5,5,5,5,5] },
+    { id: 'specialist', price: 2, stats: [4,4,4,4,4] },
+    { id: 'backup', price: 2, stats: [3,3,3,3,3] },
+    { id: 'reserve', price: 2, stats: [1,1,1,1,1] },
+  ];
+  const draft = { version: TEAM_VERSION, budget: 14, shop, missions: Array(3).fill({ primary: 0, secondary: 1 }) };
+  const stacked = scoreTeam(draft, [['backup', 'anchor', 'specialist', 'reserve'], [], []]);
+  assert.deepEqual(stacked.scores, [15, 0, 0]);
+  assert.deepEqual(stacked.phases[0].contributions.map(({ card, points }) => [card.id, points]), [
+    ['anchor', 10], ['specialist', 4], ['backup', 1], ['reserve', 0],
+  ]);
+  const distributed = scoreTeam(draft, [['anchor'], ['specialist'], ['backup', 'reserve']]);
+  assert.deepEqual(distributed.scores, [10, 8, 7]);
+  assert.equal(distributed.total, 25);
+  assert.equal(scoreTeam(draft, [[], [], []]), null);
+  assert.equal(scoreTeam(draft, [['anchor'], ['anchor'], []]), null);
+  assert.equal(scoreTeam({ ...draft, budget: 9 }, [['anchor'], ['specialist'], []]), null);
+});
+
+test('friend links preserve grouped phase assignments and reject invalid lineups', () => {
+  const day = '2026-12-12';
+  const draft = dailyDraft(day);
+  assert.deepEqual(dailyDraft(day), draft);
+  const [a, b, c] = draft.shop.map(card => card.id);
+  const ids = [[a, b], [], [c]];
+  const params = new URLSearchParams({ day, v: TEAM_VERSION, team: encodeLineup(draft, ids) });
+  assert.deepEqual(readChallenge(params), { day, ids, version: TEAM_VERSION });
+  params.set('team', `${a};${a};${c}`);
+  assert.equal(readChallenge(params), null);
+  params.set('team', `${a},invalid-id;;${b}`);
+  assert.equal(readChallenge(params), null);
+  params.set('team', [a, b, c].join(','));
+  assert.equal(readChallenge(params), null);
+});
+
+test('old challenges still use their original missions and outcome labels use the displayed score', () => {
+  const day = '2026-12-12';
+  const old = dailyDraft(day, '1');
+  const ids = old.shop.slice(0, 3).map(card => card.id);
+  assert.ok(old.missions.every(mission => !mission.boss));
+  const previous = dailyDraft('2026-12-11', '2');
+  const previousIds = ['60-bane', '717-wolverine', '38-aquaman'];
+  assert.deepEqual(scoreTeam(previous, previousIds).scores, [8, 6, 12]);
+  assert.deepEqual(readChallenge(new URLSearchParams({ day: previous.day, v: '2', team: previousIds.join(',') })),
+    { day: previous.day, ids: previousIds, version: '2' });
+  // This date's v4 shop contains new cards, so it catches accidental use of
+  // the current pool when reading a v3 link.
+  const legacy = dailyDraft('2026-12-15', '3');
+  const legacyGroups = [['165-catwoman'], ['470-moon-knight'], ['squirrel-girl', '416-luke-cage']];
+  assert.deepEqual(scoreTeam(legacy, legacyGroups).scores, [8, 5, 13]);
+  assert.deepEqual(readChallenge(new URLSearchParams({
+    day: legacy.day, v: '3', team: encodeLineup(legacy, legacyGroups),
+  })), { day: legacy.day, ids: legacyGroups, version: '3' });
+  assert.deepEqual(readChallenge(new URLSearchParams({ day, v: '1', team: ids.join(',') })), { day, ids, version: '1' });
+  assert.deepEqual([0, 7, 8, 11, 12, 15].map(score => missionOutcome(score).grade),
+    ['failed', 'failed', 'partial', 'partial', 'clear', 'clear']);
+});
+
+test('playback walks the three assignments, signals outcomes, and finishes in five seconds', t => {
+  let callback;
+  const previousRequest = globalThis.requestAnimationFrame;
+  const previousCancel = globalThis.cancelAnimationFrame;
+  globalThis.requestAnimationFrame = next => { callback = next; return 1; };
+  globalThis.cancelAnimationFrame = () => { callback = undefined; };
+  t.after(() => {
+    if (previousRequest) globalThis.requestAnimationFrame = previousRequest;
+    else delete globalThis.requestAnimationFrame;
+    if (previousCancel) globalThis.cancelAnimationFrame = previousCancel;
+    else delete globalThis.cancelAnimationFrame;
+  });
+  const ctx = { fillRect() {}, save() {}, restore() {}, translate() {}, scale() {}, rotate() {}, transform() {} };
+  const draft = dailyDraft('2026-12-12');
+  const [a, b, c] = draft.shop.slice(0, 3);
+  const result = scoreTeam(draft, [[], [a.id, b.id], [c.id]]);
+  result.scores = [0, 10, 12];
+  const cues = [];
+  let finished = false;
+  const stop = playDraft({ getContext: () => ctx }, draft, result, (index, outcome) => {
+    cues.push([index, outcome?.grade]);
+  }, () => { finished = true; });
+  for (const time of [0, 1100, 1650, 2750, 3300, 4400]) callback(time);
+  assert.equal(finished, false);
+  assert.deepEqual(cues, [[0, undefined], [0, 'failed'], [1, undefined], [1, 'partial'], [2, undefined], [2, 'clear']]);
+  callback(4950);
+  assert.equal(finished, true);
+  stop();
+  assert.equal(callback, undefined);
+});

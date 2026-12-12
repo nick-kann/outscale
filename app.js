@@ -8,6 +8,9 @@ let day = dateKey();
 let state;
 let storageAvailable = true;
 let toastTimeout;
+let revealPending = false;
+let revealTimer;
+const REVEAL_DELAY_MS = 950;
 try { state = parseState(localStorage.getItem(STORAGE_KEY)); }
 catch { state = parseState(null); storageAvailable = false; }
 let record = getRecord();
@@ -45,19 +48,21 @@ function renderEdition() {
 function cardHTML(hero, side, answered) {
   const winner = winningSide(rounds[roundIndex]) === side;
   const picked = record.answers[roundIndex] === side;
-  const classes = ['character-card', answered ? 'revealed' : '', answered && winner ? 'winner' : '', answered && picked && !winner ? 'wrong-pick' : ''].filter(Boolean).join(' ');
+  const classes = ['character-card', answered ? 'revealed' : '', revealPending ? 'deciding' : '', revealPending && picked ? 'locked-pick' : '', answered && winner ? 'winner' : '', answered && picked && !winner ? 'wrong-pick' : ''].filter(Boolean).join(' ');
   const initials = hero.name.split(/[ -]/).filter(Boolean).map(word => word[0]).slice(0, 2).join('');
   return `<article class="${classes}" data-publisher="${hero.publisher}">
     <div class="character-visual">
       <div class="image-fallback" aria-hidden="true"><span class="fallback-monogram">${initials}</span><span class="fallback-label">${hero.publisher.toUpperCase()} COMICS</span></div>
-      <img class="character-image" src="${hero.image}" alt="${escapeHTML(hero.name)} comic artwork" decoding="async" referrerpolicy="no-referrer">
+      ${hero.image ? `<img class="character-image" src="${hero.image}" alt="${escapeHTML(hero.name)} comic artwork" decoding="async" referrerpolicy="no-referrer">` : ''}
       <span class="universe-badge ${hero.publisher.toLowerCase()}" aria-label="${hero.publisher} Comics">${hero.publisher === 'Marvel' ? 'MARVEL' : 'DC'}</span>
       <span class="card-number" aria-hidden="true">CONTENDER ${pad(side + 1)}</span>
-      <div class="character-caption"><span class="character-identity">${escapeHTML(hero.identity)}</span><h2 class="character-name">${escapeHTML(hero.name)}</h2><p class="character-version">${escapeHTML(hero.version)}</p></div>
+      <div class="character-caption">${answered ? `<span class="character-identity">${escapeHTML(hero.identity)}</span>` : ''}<h2 class="character-name">${escapeHTML(hero.name)}</h2>${answered ? `<p class="character-version">${escapeHTML(hero.version)}</p>` : ''}</div>
     </div>
     <div class="card-action">${answered
       ? `<div class="tier-reveal"><div><span class="tier-label">POWER TIER ${hero.tier} / 6</span><span class="tier-name">${TIERS[hero.tier].name}</span></div><span class="pick-status">${winner ? '✦ STRONGER' : picked ? '× YOUR PICK' : 'LOWER TIER'}${winner && picked ? '<br>YOUR PICK' : ''}</span></div>`
-      : `<button class="pick-button" data-pick="${side}" aria-label="Pick ${escapeHTML(hero.name)} as the more powerful character"><span class="card-hit-target" aria-hidden="true"></span><span class="bolt" aria-hidden="true">ϟ</span> THE STRONGER ONE <span class="key-hint" aria-hidden="true">${side + 1}</span></button>`}
+      : revealPending
+        ? `<div class="pick-pending">${picked ? 'YOUR PICK IS LOCKED' : 'THE VERDICT IS COMING'}<span class="suspense-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>`
+        : `<button class="pick-button" data-pick="${side}" aria-label="Pick ${escapeHTML(hero.name)} as the more powerful character"><span class="card-hit-target" aria-hidden="true"></span><span class="bolt" aria-hidden="true">ϟ</span> THE STRONGER ONE <span class="key-hint" aria-hidden="true">${side + 1}</span></button>`}
     </div>
   </article>`;
 }
@@ -65,8 +70,9 @@ function cardHTML(hero, side, answered) {
 function render() {
   renderEdition();
   const completed = record.seen;
-  const answered = record.answers.length > roundIndex;
-  const score = scoreAnswers(rounds, record.answers);
+  const answered = !revealPending && record.answers.length > roundIndex;
+  const visibleAnswers = revealPending ? record.answers.slice(0, roundIndex) : record.answers;
+  const score = scoreAnswers(rounds, visibleAnswers);
   $('#score').textContent = score;
   $('#round-label').innerHTML = completed ? 'DAILY ISSUE <strong>COMPLETE</strong>' : `ROUND <strong>${pad(roundIndex + 1)}</strong><span> / ${ROUND_COUNT}</span>`;
   $('#arena').hidden = completed;
@@ -74,20 +80,25 @@ function render() {
   $('#completion').hidden = !completed;
 
   if (!completed) {
-    $('#arena').innerHTML = rounds[roundIndex].map((hero, side) => cardHTML(hero, side, answered)).join('') + '<div class="versus" aria-hidden="true">VS</div>';
+    $('#arena').setAttribute('aria-busy', String(revealPending));
+    $('#arena').innerHTML = rounds[roundIndex].map((hero, side) => cardHTML(hero, side, answered)).join('') + `<div class="versus ${revealPending ? 'suspense' : ''}" aria-hidden="true">VS</div>`;
     for (const img of document.querySelectorAll('.character-image')) {
       img.addEventListener('error', () => {
         // Artwork is optional: the daily game never depends on an image API.
         img.hidden = true;
       }, { once: true });
     }
-    if (answered) renderFeedback();
+    if (revealPending) {
+      $('#feedback').className = 'feedback pending-feedback';
+      $('#feedback').innerHTML = '<p class="feedback-prompt">Pick locked. <strong>Here comes the verdict…</strong></p>';
+    } else if (answered) renderFeedback();
     else {
       $('#feedback').className = 'feedback';
       $('#feedback').innerHTML = '<p class="feedback-prompt"><span class="spark" aria-hidden="true">✦</span> Who’s more powerful? <strong>Make your pick.</strong></p>';
     }
     if (roundIndex < ROUND_COUNT - 1) {
       for (const hero of rounds[roundIndex + 1]) {
+        if (!hero.image) continue;
         const image = new Image();
         image.referrerPolicy = 'no-referrer';
         image.src = hero.image;
@@ -96,12 +107,12 @@ function render() {
   } else renderCompletion();
 
   $('#progress').innerHTML = rounds.map((pair, index) => {
-    const guessed = index < record.answers.length;
-    const correct = guessed && record.answers[index] === winningSide(pair);
+    const guessed = index < visibleAnswers.length;
+    const correct = guessed && visibleAnswers[index] === winningSide(pair);
     const status = guessed ? correct ? 'correct' : 'incorrect' : index === roundIndex ? 'current' : '';
     return `<span class="progress-item ${status}" role="listitem" aria-label="Round ${index + 1}: ${guessed ? correct ? 'correct' : 'incorrect' : index === roundIndex ? 'current' : 'not played'}"></span>`;
   }).join('');
-  $('#progress-caption').textContent = record.answers.length ? `${record.answers.length} of ${ROUND_COUNT} matchups decided.` : 'Trust your comic instincts.';
+  $('#progress-caption').textContent = visibleAnswers.length ? `${visibleAnswers.length} of ${ROUND_COUNT} matchups decided.` : 'Trust your comic instincts.';
 }
 
 function renderFeedback() {
@@ -109,7 +120,7 @@ function renderFeedback() {
   const winner = pair[winningSide(pair)];
   const correct = record.answers[roundIndex] === winningSide(pair);
   $('#feedback').className = `feedback answered ${correct ? '' : 'incorrect'}`;
-  $('#feedback').innerHTML = `<div class="feedback-message"><span class="feedback-symbol" aria-hidden="true">${correct ? '✓' : '×'}</span><div class="feedback-text"><h3>${correct ? 'You called it.' : 'Not this time.'} ${escapeHTML(winner.name)} takes it.</h3><p>${escapeHTML(winner.note)}</p></div></div><button class="next-button" id="next-button">${roundIndex === ROUND_COUNT - 1 ? 'See results' : 'Next matchup'}</button>`;
+  $('#feedback').innerHTML = `<div class="feedback-message"><span class="feedback-symbol" aria-hidden="true">${correct ? '✓' : '×'}</span><div class="feedback-text"><h3>${correct ? 'You called it.' : 'Not this time.'} ${escapeHTML(winner.name)} takes it.</h3><p>${escapeHTML(winner.note)}${winner.source ? ` <a href="${escapeHTML(winner.source)}" target="_blank" rel="noopener noreferrer">Character reference</a>` : ''}</p></div></div><button class="next-button" id="next-button">${roundIndex === ROUND_COUNT - 1 ? 'See results' : 'Next matchup'}</button>`;
 }
 
 function synchronize() {
@@ -120,6 +131,8 @@ function synchronize() {
   const latestRecord = latest.days[day];
   if (latestRecord && (latestRecord.answers.length > record.answers.length || latestRecord.seen && !record.seen)) {
     state = latest;
+    clearTimeout(revealTimer);
+    revealPending = false;
     record = getRecord();
     rounds = dailyMatchups(day, record.rosterVersion);
     roundIndex = Math.max(0, record.answers.length - 1);
@@ -132,15 +145,24 @@ function synchronize() {
 }
 
 function guess(side) {
+  if (revealPending) return;
   if (checkDay() || synchronize()) return;
   if (record.seen || record.answers.length !== roundIndex || (side !== 0 && side !== 1)) return;
   record.answers.push(side);
   save();
+  revealPending = true;
   render();
-  $('#next-button').focus({ preventScroll: true });
+  revealTimer = setTimeout(() => {
+    revealPending = false;
+    if (checkDay()) return;
+    synchronize();
+    render();
+    $('#next-button')?.focus({ preventScroll: true });
+  }, REVEAL_DELAY_MS);
 }
 
 function next() {
+  if (revealPending) return;
   if (checkDay() || synchronize()) return;
   if (record.answers.length <= roundIndex || record.seen) return;
   if (roundIndex === ROUND_COUNT - 1) {
@@ -177,7 +199,7 @@ function renderCompletion() {
 const helpHTML = `<div class="eyebrow" style="justify-content:flex-start">WELCOME TO SUPER SCADLE</div><h2 id="dialog-title">Power is the question.</h2><p>Ten matchups. A roster of <strong>${CHARACTERS.length} Marvel and DC characters</strong>. One fresh challenge every day.</p><ol><li><strong>Pick the more powerful character.</strong> Matchups can be Marvel vs. Marvel, DC vs. DC, or one of each.</li><li><strong>The power tiers are revealed.</strong> A higher game tier wins. Every matchup has a clear tier difference.</li><li><strong>Finish all ten and share your score.</strong> Everyone gets the same matchups, in the same order. No spoilers in your share grid.</li></ol><p class="rule-note">Your place is saved on this device. Come back to finish, or wait for the next daily issue at <strong>midnight UTC</strong>.</p><p>On a keyboard: press <span class="key">1</span> or <span class="key">2</span> to pick, then <span class="key">Enter</span> for the next matchup.</p><button class="primary-button" data-close>Let’s do this</button>`;
 
 function tiersHTML() {
-  return `<div class="eyebrow" style="justify-content:flex-start">THE HOUSE RULES</div><h2 id="dialog-title">A little power context.</h2><p>This game uses <strong>six simplified, editorial power tiers</strong>. The character with the higher tier wins. This measures overall power, including magic and abilities—not just physical strength.</p><div class="tier-list">${Object.entries(TIERS).reverse().map(([rank, tier]) => `<div class="tier-row"><span class="tier-rank">${rank}</span><div><h3>${tier.name}</h3><p>${tier.description}</p></div></div>`).join('')}</div><p class="rule-note">Use the <strong>version shown on each card</strong>: standard equipment and no prep time unless stated. No surprise Infinity Gauntlets. Same-tier matchups are excluded.</p><p>Comics change across writers and continuities. These are fixed game rules, not official Marvel, DC, or VS Battles rankings, and not a simulation of every possible fight.</p><p>Artwork: <a href="https://github.com/akabab/superhero-api" target="_blank" rel="noopener noreferrer">akabab’s Superhero API</a>. Character names and artwork belong to their respective owners. This is an unofficial, unaffiliated fan project.</p>`;
+  return `<div class="eyebrow" style="justify-content:flex-start">THE HOUSE RULES</div><h2 id="dialog-title">A little power context.</h2><p>This game uses <strong>six simplified, editorial power tiers</strong>. The character with the higher tier wins. This measures overall power, including magic and abilities—not just physical strength.</p><div class="tier-list">${Object.entries(TIERS).reverse().map(([rank, tier]) => `<div class="tier-row"><span class="tier-rank">${rank}</span><div><h3>${tier.name}</h3><p>${tier.description}</p></div></div>`).join('')}</div><p class="rule-note">Named incarnations appear on the cards. The exact equipment and abilities are revealed after your pick. New issues pair characters one tier apart.</p><p>Comics change across writers and continuities. These are fixed game rules, not official Marvel, DC, or VS Battles rankings, and not a simulation of every possible fight.</p><p>Artwork: <a href="https://github.com/akabab/superhero-api" target="_blank" rel="noopener noreferrer">akabab’s Superhero API</a>. Character names and artwork belong to their respective owners. This is an unofficial, unaffiliated fan project.</p>`;
 }
 
 function statsHTML() {
@@ -222,6 +244,8 @@ function checkDay() {
   // Reload persisted history first, then start the new UTC issue.
   synchronize();
   day = nextDay;
+  clearTimeout(revealTimer);
+  revealPending = false;
   record = getRecord();
   rounds = dailyMatchups(day, record.rosterVersion);
   roundIndex = Math.max(0, record.answers.length - 1);

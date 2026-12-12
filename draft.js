@@ -1,0 +1,250 @@
+import { dateKey } from './game.js';
+import { dailyDraft, DRAFT_ROSTER_SIZE, encodeLineup, isModernDraft, missionOutcome, readChallenge, scoreTeam, STATS, STAT_GUIDE } from './team.js';
+import { playDraft } from './draft-playback.js';
+
+const $ = selector => document.querySelector(selector);
+const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+const params = new URLSearchParams(location.search);
+const challenge = readChallenge(params);
+let draft;
+let storageKey;
+let groups;
+let locked;
+let activePhase;
+let stopPlayback;
+
+const modern = () => isModernDraft(draft.version);
+const picks = () => modern() ? groups : groups.map(group => group[0] ?? null);
+const findCard = id => draft.shop.find(card => card.id === id);
+const spent = () => groups.flat().reduce((sum, id) => sum + findCard(id).price, 0);
+const groupNames = group => group.map(({ card }) => card.name).join(', ') || 'Unassigned';
+
+function loadDay(day) {
+  stopPlayback?.();
+  stopPlayback = undefined;
+  draft = dailyDraft(day, challenge?.version);
+  storageKey = `super-scadle-draft-${draft.version}:${day}`;
+  groups = draft.missions.map(() => []);
+  locked = false;
+  activePhase = 0;
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (!Array.isArray(saved?.picks) || saved.picks.length !== groups.length) return;
+    const seen = new Set();
+    let left = draft.budget;
+    groups = saved.picks.map(group => {
+      const ids = modern() ? Array.isArray(group) ? group : [] : [group];
+      return ids.filter(id => {
+        const card = findCard(id);
+        if (!card || seen.has(id) || card.price > left) return false;
+        seen.add(id);
+        left -= card.price;
+        return true;
+      });
+    });
+    locked = saved.locked === true && Boolean(scoreTeam(draft, picks()));
+  } catch { /* Storage is optional. */ }
+}
+
+function save() {
+  try { localStorage.setItem(storageKey, JSON.stringify({ picks: picks(), locked })); }
+  catch { /* The current lineup remains playable. */ }
+}
+
+function assignment(id, phase) {
+  const card = findCard(id);
+  const label = escapeHTML(card.name);
+  const move = modern() ? `<select data-move="${id}" aria-label="Move ${label} to another phase">
+    <option value="">Move to…</option>
+    ${draft.missions.map((mission, index) => index === phase ? '' : `<option value="${index}">Phase ${index + 1}</option>`).join('')}
+    </select>` : '';
+  return `<li><span>${label} <small>$${card.price}</small></span>${locked ? '' :
+    `<div class="assignment-controls">${move}<button type="button" class="secondary-button" data-remove="${id}" aria-label="Remove ${label}">Remove</button></div>`}</li>`;
+}
+
+function render() {
+  const result = scoreTeam(draft, picks());
+  const showingResults = locked && !stopPlayback;
+  const remaining = draft.budget - spent();
+  const empty = groups.filter(group => !group.length).length;
+  $('#draft-date').textContent = `${draft.day} UTC`;
+  $('#draft-boss').textContent = draft.boss ? `Boss encounter: ${draft.boss}` : 'Classic Team Draft';
+  $('#draft-instructions').textContent = modern()
+    ? 'Pick a phase, then draft into it. Your budget covers the whole squad. Ratings appear after you lock in.'
+    : 'Draft one character for each of the three missions.';
+  $('#challenge-status').textContent = challenge && !locked ? 'Friend challenge opened. Lock your lineup to compare scores.' :
+    !challenge && params.has('team') ? 'That challenge link is invalid. You can play today’s draft below.' : '';
+  $('#budget').textContent = `$${remaining} left of $${draft.budget} · ${groups.flat().length} drafted`;
+  $('#lock-team').disabled = locked || !result;
+  $('#lock-team').textContent = locked ? 'Lineup locked' : 'Lock lineup';
+  $('#draft-rule').textContent = modern() && empty && !locked
+    ? `${empty} unassigned ${empty === 1 ? 'phase scores' : 'phases score'} zero if left empty.`
+    : modern() ? 'Three phases, up to 15 points each.' : '';
+  $('#missions').innerHTML = draft.missions.map((mission, index) => {
+    const outcome = showingResults ? missionOutcome(result.scores[index]) : null;
+    return `<article class="draft-mission ${!locked && index === activePhase ? 'active' : ''}">
+      ${modern() ? `<span class="phase-label">Phase ${index + 1}</span>` : ''}
+      <h2>${escapeHTML(mission.name)}</h2><p>${escapeHTML(mission.description)}</p>
+      ${groups[index].length ? `<ul class="phase-lineup">${groups[index].map(id => assignment(id, index)).join('')}</ul>` : '<p class="phase-empty">No characters assigned.</p>'}
+      ${outcome ? `<strong class="mission-outcome ${outcome.grade}">${outcome.label} · ${result.scores[index]}/15</strong>` : ''}
+      ${locked ? '' : `<button class="secondary-button phase-select" data-phase="${index}" aria-pressed="${index === activePhase}">
+        ${index === activePhase ? 'Drafting here' : 'Draft here'}</button>`}
+    </article>`;
+  }).join('');
+  $('#shop-section').hidden = locked;
+  $('#draft-playback').hidden = !stopPlayback;
+  $('#draft-results').hidden = !showingResults;
+  if (locked) {
+    if (showingResults) renderResults(result);
+    return;
+  }
+  $('#shop-instruction').textContent = `Choosing for ${draft.missions[activePhase].name}. ${modern() ? `15 of ${DRAFT_ROSTER_SIZE} cards in today’s shop.` : ''}`;
+  const spendable = remaining + (modern() ? 0 : findCard(groups[activePhase][0])?.price ?? 0);
+  const selected = new Set(groups.flat());
+  $('#shop').innerHTML = draft.shop.map(card => {
+    const name = escapeHTML(card.name);
+    const initials = escapeHTML(card.name.split(/\W+/).filter(Boolean).slice(0, 2).map(word => word[0]).join(''));
+    const onTeam = selected.has(card.id);
+    return `<article class="shop-card">
+      <div class="shop-portrait"><span aria-hidden="true">${initials}</span>${card.image ? `<img src="${escapeHTML(card.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</div>
+      <div class="shop-content"><div class="shop-title"><h3>${name}</h3><strong>$${card.price}</strong></div>
+      <p>${card.publisher}</p><button class="secondary-button" data-card="${card.id}" ${onTeam || card.price > spendable ? 'disabled' : ''}>
+      ${onTeam ? 'Drafted' : card.price > spendable ? 'Over budget' : 'Draft'}<span class="sr-only"> ${name}</span></button></div>
+    </article>`;
+  }).join('');
+  $('#shop').querySelectorAll('img').forEach(img => {
+    const hide = () => { img.hidden = true; };
+    img.addEventListener('error', hide, { once: true });
+    if (img.complete && !img.naturalWidth) hide();
+  });
+}
+
+function renderResults(result) {
+  const rival = challenge && scoreTeam(draft, challenge.ids);
+  const outcome = rival ? result.total === rival.total ? 'Tie game' : result.total > rival.total ? 'You win' : 'Your friend wins' : 'Encounter results';
+  $('#draft-results').innerHTML = `<h2 tabindex="-1" id="draft-result-title">${outcome}</h2><p class="draft-total">${result.total}/45 ${rival ? `<span>vs. ${rival.total}/45</span>` : ''}</p>
+    <ol class="draft-breakdown">${result.phases.map(({ contributions, score }, index) => {
+      const mission = draft.missions[index];
+      return `<li><h3>${escapeHTML(mission.name)} · ${score}/15</h3>
+      <p>${STATS[mission.primary]} ×2 + ${STATS[mission.secondary]} = fit out of 15</p>
+      ${rival ? `<p>Friend: ${escapeHTML(groupNames(rival.phases[index].contributions))} · ${rival.scores[index]}/15</p>` : ''}
+      ${contributions.length ? `<ul>${contributions.map(({ card, fit, points }) => `<li>
+        <strong>${escapeHTML(card.name)} +${points}</strong>
+        <span>${card.stats[mission.primary]} ×2 + ${card.stats[mission.secondary]} = ${fit} fit</span>
+        <small>${STATS.map((stat, statIndex) => `${stat} ${card.stats[statIndex]}`).join(' · ')}</small></li>`).join('')}</ul>` : '<p>No characters assigned.</p>'}</li>`;
+    }).join('')}</ol>
+    <details class="draft-score-rules"><summary>How scoring works</summary>
+    <p>${modern() ? 'Fit converts to a base score out of 10. In each phase the highest-fit pick contributes in full, the next at half strength, the third at quarter strength, and so on. Points round up, with a 15-point phase cap.' : 'Each mission takes its assigned character’s fit directly as points.'}</p>
+    <dl>${STATS.map((stat, index) => `<div><dt>${stat}</dt><dd>${STAT_GUIDE[index]}</dd></div>`).join('')}</dl></details>
+    <button id="share-team" class="primary-button">Copy challenge link</button>
+    <input id="team-link" class="manual-share" aria-label="Challenge link" readonly hidden>
+    <p id="draft-share-status" role="status"></p>`;
+}
+
+function focusPhase() {
+  $('#missions').querySelector(`[data-phase="${activePhase}"]`)?.focus({ preventScroll: true });
+}
+
+$('#missions').addEventListener('click', event => {
+  const remove = event.target.closest('[data-remove]');
+  const select = event.target.closest('[data-phase]');
+  if (locked || (!select && !remove)) return;
+  if (remove) {
+    const id = remove.dataset.remove;
+    activePhase = groups.findIndex(group => group.includes(id));
+    if (activePhase < 0) return;
+    groups[activePhase] = groups[activePhase].filter(pick => pick !== id);
+    save();
+  } else activePhase = Number(select.dataset.phase);
+  render();
+  focusPhase();
+});
+
+$('#missions').addEventListener('change', event => {
+  const control = event.target.closest('[data-move]');
+  if (locked || !modern() || !control || control.value === '') return;
+  const id = control.dataset.move;
+  const previous = groups.findIndex(group => group.includes(id));
+  const destination = Number(control.value);
+  if (previous < 0 || !groups[destination] || previous === destination) return;
+  groups[previous] = groups[previous].filter(pick => pick !== id);
+  groups[destination].push(id);
+  activePhase = destination;
+  save();
+  render();
+  $('#missions').querySelector(`[data-move="${id}"]`)?.focus({ preventScroll: true });
+});
+
+$('#shop').addEventListener('click', event => {
+  const button = event.target.closest('[data-card]');
+  if (locked || !button || button.disabled || groups.flat().includes(button.dataset.card)) return;
+  const card = findCard(button.dataset.card);
+  const replacement = modern() ? 0 : findCard(groups[activePhase][0])?.price ?? 0;
+  if (!card || spent() - replacement + card.price > draft.budget) return;
+  if (modern()) groups[activePhase].push(card.id);
+  else {
+    groups[activePhase] = [card.id];
+    const open = groups.findIndex(group => !group.length);
+    if (open !== -1) activePhase = open;
+  }
+  save();
+  render();
+  const nextCard = [...$('#shop').querySelectorAll('[data-card]:not(:disabled)')][0];
+  (nextCard ?? $('#lock-team')).focus({ preventScroll: true });
+});
+
+$('#lock-team').addEventListener('click', () => {
+  const result = scoreTeam(draft, picks());
+  if (locked || !result) return;
+  locked = true;
+  save();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    $('#playback-cue').textContent = 'Sending in your lineup…';
+    stopPlayback = () => {};
+    render();
+    $('#playback-title').focus();
+    const cancel = playDraft($('#mission-screen'), draft, result, (index, outcome) => {
+      $('#playback-cue').textContent = `${groupNames(result.phases[index].contributions)} · ${draft.missions[index].name}${outcome ? ` · ${outcome.label}` : ''}`;
+    }, finishPlayback);
+    if (stopPlayback) stopPlayback = cancel;
+    return;
+  }
+  render();
+  $('#draft-result-title').focus();
+});
+
+function finishPlayback() {
+  stopPlayback?.();
+  stopPlayback = undefined;
+  render();
+  $('#draft-result-title')?.focus();
+}
+$('#skip-playback').addEventListener('click', finishPlayback);
+
+$('#draft-results').addEventListener('click', async event => {
+  if (!event.target.closest('#share-team')) return;
+  const url = new URL('./draft.html', location.href);
+  url.search = new URLSearchParams({ day: draft.day, v: draft.version, team: encodeLineup(draft, picks()) });
+  try {
+    await navigator.clipboard.writeText(url.href);
+    if ($('#draft-share-status')) $('#draft-share-status').textContent = 'Link copied. Send it to your friend.';
+  } catch {
+    const field = $('#team-link');
+    if (!field) return;
+    field.hidden = false;
+    field.value = url.href;
+    field.focus();
+    field.select();
+    $('#draft-share-status').textContent = 'Copy the selected link to share your lineup.';
+  }
+});
+
+loadDay(challenge?.day ?? dateKey());
+render();
+setInterval(() => {
+  const today = dateKey();
+  if (!challenge && today !== draft.day) {
+    loadDay(today);
+    render();
+  }
+}, 1000);

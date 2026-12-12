@@ -1,8 +1,10 @@
-import { CHARACTERS, LEGACY_CHARACTERS, ROSTER_VERSION } from './characters.js';
+import { CHARACTERS, LEGACY_CHARACTERS, PREVIOUS_CHARACTERS, V3_CHARACTERS, ROSTER_VERSION } from './characters.js';
 
 export const ROUND_COUNT = 10;
 export const EPOCH = '2026-01-01';
 export const STORAGE_KEY = 'super-scadle-v1';
+export const REPEAT_COOLDOWN_DAYS = 7;
+const SAVE_VERSIONS = new Set(['1', '2', '3', ROSTER_VERSION]);
 
 export function dateKey(date = new Date()) {
   return date.toISOString().slice(0, 10);
@@ -43,8 +45,9 @@ function shuffle(values, random) {
 // A single mixed pool: Marvel/Marvel, DC/DC, and cross-universe pairs are all valid.
 // No character repeats in an issue. Same-tier pairs are excluded to avoid ties.
 export function dailyMatchups(day, rosterVersion = ROSTER_VERSION) {
+  if (schedules.has(rosterVersion)) return scheduledMatchups(day, schedules.get(rosterVersion));
   const random = randomGenerator(hashSeed(`super-scadle:${rosterVersion}:${day}`));
-  const pool = shuffle(rosterVersion === '1' ? LEGACY_CHARACTERS : CHARACTERS, random);
+  const pool = shuffle(rosterVersion === '1' ? LEGACY_CHARACTERS : PREVIOUS_CHARACTERS, random);
   const rounds = [];
   while (rounds.length < ROUND_COUNT) {
     // Pick from characters which still have at least one different-tier opponent.
@@ -57,6 +60,63 @@ export function dailyMatchups(day, rosterVersion = ROSTER_VERSION) {
     rounds.push([left, right]);
   }
   return rounds;
+}
+
+// Reconstruct the same global schedule for every player. Oldest-used characters
+// get priority; a date-seeded tie break keeps the order varied and reproducible.
+// The cache only avoids recomputation and never affects the generated result.
+const schedules = new Map([
+  ['3', makeSchedule('3', V3_CHARACTERS)],
+  ['4', makeSchedule('4', CHARACTERS)],
+]);
+
+function makeSchedule(version, roster) {
+  return { version, roster, cache: new Map(), appearances: new Map(), entries: new Map(), through: -1 };
+}
+
+const familyById = { '70-batman': 'DC:batman', '644-superman': 'DC:superman', '659-thor': 'Marvel:thor' };
+const rotationKeys = new Map(CHARACTERS.map(hero => [hero, hero.family ?? familyById[hero.id] ?? `${hero.publisher}:${hero.identity.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '')}`]));
+function rotationKey(hero) { return rotationKeys.get(hero); }
+
+function createScheduledDay(dayIndex, { version, roster, appearances, entries }) {
+  const eligible = roster.filter(hero => (appearances.get(rotationKey(hero)) ?? -Infinity) < dayIndex - REPEAT_COOLDOWN_DAYS);
+  const tieBreaks = new Map(eligible.map(hero => [hero, hashSeed(`${dayIndex}:${hero.id}`)]));
+  eligible.sort((a, b) => {
+    const lastA = appearances.get(rotationKey(a)) ?? -1000000;
+    const lastB = appearances.get(rotationKey(b)) ?? -1000000;
+    // Favor the least recently seen incarnation without bypassing the family cooldown.
+    const entryGap = version === '4' ? (entries.get(a.id) ?? -1000000) - (entries.get(b.id) ?? -1000000) : 0;
+    return entryGap || lastA - lastB || tieBreaks.get(a) - tieBreaks.get(b) || a.id.localeCompare(b.id);
+  });
+  const rounds = [];
+  const random = randomGenerator(hashSeed(`super-scadle:${version}:${dayIndex}:sides`));
+  while (rounds.length < ROUND_COUNT) {
+    const leftIndex = eligible.findIndex(left => eligible.some(right => Math.abs(left.tier - right.tier) === 1 && rotationKey(left) !== rotationKey(right)));
+    if (leftIndex < 0) throw new Error('Roster cannot satisfy the seven-day cooldown and close-matchup rules.');
+    const [left] = eligible.splice(leftIndex, 1);
+    const rightIndex = eligible.findIndex(right => Math.abs(left.tier - right.tier) === 1 && rotationKey(left) !== rotationKey(right));
+    const [right] = eligible.splice(rightIndex, 1);
+    const keys = [rotationKey(left), rotationKey(right)];
+    for (const key of keys) appearances.set(key, dayIndex);
+    entries.set(left.id, dayIndex);
+    entries.set(right.id, dayIndex);
+    // Different incarnations of the same identity share the cooldown.
+    for (let i = eligible.length - 1; i >= 0; i--) {
+      if (keys.includes(rotationKey(eligible[i]))) eligible.splice(i, 1);
+    }
+    rounds.push(Object.freeze(random() < 0.5 ? [left, right] : [right, left]));
+  }
+  return Object.freeze(shuffle(rounds, random));
+}
+
+function scheduledMatchups(day, schedule) {
+  const dayIndex = issueNumber(day) - 1;
+  if (dayIndex < 0) return createScheduledDay(dayIndex, makeSchedule(schedule.version, schedule.roster));
+  for (let index = schedule.through + 1; index <= dayIndex; index++) {
+    schedule.cache.set(index, createScheduledDay(index, schedule));
+    schedule.through = index;
+  }
+  return schedule.cache.get(dayIndex);
 }
 
 export function winningSide(pair) {
@@ -74,14 +134,14 @@ export function emptyState() {
 export function parseState(raw) {
   try {
     const state = JSON.parse(raw);
-    if (!state || !['1', ROSTER_VERSION].includes(state.version) || typeof state.days !== 'object' || !state.days || Array.isArray(state.days)) return emptyState();
+    if (!state || !SAVE_VERSIONS.has(state.version) || typeof state.days !== 'object' || !state.days || Array.isArray(state.days)) return emptyState();
     const days = {};
     // Validate stored data rather than trusting a malformed or older save.
     for (const [day, record] of Object.entries(state.days)) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isFinite(Date.parse(`${day}T00:00:00Z`)) || dateKey(new Date(`${day}T00:00:00Z`)) !== day) continue;
       if (!record || !Array.isArray(record.answers) || record.answers.length > ROUND_COUNT || !record.answers.every(side => side === 0 || side === 1)) continue;
       const rosterVersion = record.rosterVersion ?? state.version;
-      if (!['1', ROSTER_VERSION].includes(rosterVersion)) continue;
+      if (!SAVE_VERSIONS.has(rosterVersion)) continue;
       days[day] = { answers: [...record.answers], seen: record.seen === true && record.answers.length === ROUND_COUNT, rosterVersion };
     }
     return { version: ROSTER_VERSION, days };

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { CHARACTERS, LEGACY_CHARACTERS, TIERS, ROSTER_VERSION } from '../characters.js';
+import { CHARACTERS, LEGACY_CHARACTERS, V3_CHARACTERS, TIERS, ROSTER_VERSION } from '../characters.js';
 import { ROUND_COUNT, dateKey, issueNumber, dailyMatchups, winningSide, scoreAnswers, parseState, statistics, shareText, untilReset } from '../game.js';
 
 test('a daily issue is deterministic and changes with the date', () => {
@@ -21,7 +21,7 @@ test('a full year of issues has ten unique, untied pairs from a single mixed poo
     assert.equal(pairs.length, ROUND_COUNT);
     assert.equal(new Set(pairs.flat().map(hero => hero.id)).size, ROUND_COUNT * 2);
     for (const pair of pairs) {
-      assert.notEqual(pair[0].tier, pair[1].tier);
+      assert.equal(Math.abs(pair[0].tier - pair[1].tier), 1);
       const winner = winningSide(pair);
       assert.ok(pair[winner].tier > pair[1 - winner].tier);
       if (winner === 0) leftWins++; else rightWins++;
@@ -87,6 +87,18 @@ test('roster expansion preserves saved original puzzles and historical scores', 
   assert.deepEqual(roundTrip, migrated);
 });
 
+test('a v3 save keeps its original matchup pool and score after the multiverse expansion', () => {
+  const day = '2026-12-12';
+  const oldRounds = dailyMatchups(day, '3');
+  assert.ok(oldRounds.flat().every(hero => V3_CHARACTERS.includes(hero)));
+  const save = parseState(JSON.stringify({ version: '3', days: {
+    [day]: { answers: oldRounds.map(winningSide), seen: true },
+  } }));
+  assert.equal(save.days[day].rosterVersion, '3');
+  assert.equal(statistics(save, day).average, '10.0');
+  assert.notDeepEqual(dailyMatchups(day), oldRounds);
+});
+
 test('stats distinguish completed issues, score distribution, current and best day streaks', () => {
   const state = { version: '1', days: {} };
   for (const day of ['2026-12-01', '2026-12-02', '2026-12-04', '2026-12-05']) {
@@ -120,14 +132,14 @@ test('share results have two rows of five spoiler-free squares', () => {
 });
 
 test('roster entries have distinct IDs and complete playable metadata', () => {
-  assert.ok(CHARACTERS.length >= 300);
+  assert.ok(CHARACTERS.length >= 520);
   for (const publisher of ['Marvel', 'DC']) assert.ok(CHARACTERS.filter(hero => hero.publisher === publisher).length >= 100);
   assert.equal(new Set(CHARACTERS.map(hero => hero.id)).size, CHARACTERS.length);
   for (const hero of CHARACTERS) {
     assert.ok(TIERS[hero.tier]);
     assert.ok(['Marvel', 'DC'].includes(hero.publisher));
     assert.ok(hero.name && hero.identity && hero.version && hero.note);
-    assert.ok(hero.image.endsWith(`/${hero.id}.jpg`));
+    assert.ok(hero.image?.startsWith('https://') || hero.source?.startsWith('https://'));
   }
 });
 
@@ -150,4 +162,5 @@ test('static entry files resolve under a GitHub Pages project path', () => {
     for (const match of content.matchAll(/from ['"]\.\/([^'"]+)['"]/g)) checkImports(match[1]);
   }
   checkImports('app.js');
+  checkImports('draft.js');
 });

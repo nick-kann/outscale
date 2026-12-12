@@ -1,8 +1,8 @@
 # Super Scadle
 
-A daily comic-book power guessing game. Pick the more powerful character in ten matchups drawn from a mixed roster of **305 Marvel and DC characters: 170 Marvel and 135 DC**. Same-universe and cross-universe matchups are both possible.
+A daily comic-book power guessing game. Pick the more powerful character in ten matchups drawn from **520 Marvel and DC roster entries**, including Absolute Universe, live-action, and mainline comics incarnations. Same-universe and cross-universe matchups are both possible.
 
-The expanded roster includes the Avengers, X-Men, Fantastic Four, Guardians of the Galaxy, Justice League, Titans, Lantern Corps, Gotham villains, and cosmic beings. Every entry has a stated version, a game tier, character artwork, and an explanation revealed after your guess.
+The expanded roster includes the Avengers, X-Men, Fantastic Four, Guardians of the Galaxy, Justice League, Titans, Lantern Corps, Gotham villains, and cosmic beings. Each entry has a stated version, a game tier, and a reveal explanation. Cards with no verified portrait use a monogram.
 
 Dark comic-inspired design, character artwork, power-tier reveals, keyboard controls, progress saving, daily stats and streaks, spoiler-free sharing, and a mobile layout. No framework, build step, API key, account, or backend needed.
 
@@ -25,7 +25,7 @@ For this project's connected account, a public repository named `super-scadle` w
 1. Open [GitHub's new repository page](https://github.com/new). Choose owner **nick-kann**, name **super-scadle**, and visibility **Public**, then click **Create repository**. Adding a README is optional.
 2. On the repository's Code page, click **uploading an existing file** (for a new empty repo) or **Add file → Upload files** (if you added a README).
 3. Extract `super-scadle-site.zip`. Drag the **contents** of its `super-scadle-site` folder into the upload area. The files should land directly in the repository root, not inside another folder. Upload the files themselves, not the ZIP.
-4. Confirm that `index.html`, `styles.css`, `app.js`, `game.js`, `characters.js`, `roster-expansion.js`, `.nojekyll`, and the `assets` folder are present. On a Mac, **Command + Shift + .** shows the hidden `.nojekyll` file in Finder.
+4. Confirm that both HTML files, all JavaScript files, `styles.css`, `.nojekyll`, and the `assets` folder are present. On a Mac, **Command + Shift + .** shows the hidden `.nojekyll` file in Finder.
 5. Click **Commit changes**. Use `main` as the branch.
 6. Go to **Settings → Pages**. Under **Build and deployment**, choose **Deploy from a branch**, then **main** and **/ (root)**, and click **Save**.
 7. Wait for GitHub's Pages deployment to finish. Refresh Settings → Pages and use **Visit site**, or open **https://nick-kann.github.io/super-scadle/**. If it is not ready yet, check the **Actions** tab for the Pages build status.
@@ -48,7 +48,8 @@ The workflow follows [GitHub’s custom Pages workflow documentation](https://do
 ## Daily rules
 
 - Ten matchups per day, with a single mixed Marvel + DC roster.
-- No repeated characters within a daily set and no equal-tier pairings.
+- New issues use adjacent power tiers and a seven-day cooldown for each identity. Several related variants share that cooldown.
+- Power and equipment descriptions appear after a brief reveal animation.
 - A seed based on the UTC date and roster version gives everyone the same characters, order, and sides.
 - New matchups arrive at **00:00 UTC**, without a scheduled workflow or server. The timer also updates an already-open tab when the date changes.
 - One guess per matchup. The higher of six published game tiers wins.
@@ -59,13 +60,15 @@ The workflow follows [GitHub’s custom Pages workflow documentation](https://do
 
 The six tiers are **editorial game rules**, not canonical Marvel/DC rankings or VS Battles data. They simplify overall power, including magic and other abilities, for the specific version displayed on a card. Standard gear and no preparation time apply unless stated. The game does not simulate every possible fight. The tier guide in the game explains the ranking system.
 
-The original character definitions live in `characters.js`; 265 additions live in `roster-expansion.js`. The rules modal reads the roster size automatically. Keep both modules in the deployment.
+The v4 roster adds 69 curated entries. The [FiveThirtyEight Marvel and DC character CSVs](https://github.com/fivethirtyeight/data/tree/master/comic-characters) are useful for discovering older characters. They cover a 2014 snapshot and omit power ratings and modern adaptations. The additions use [DC's Absolute Universe guide](https://www.dc.com/allin), publisher film and television pages, and the [Grand Comics Database](https://www.comics.org/issue/1604110/). Source links appear in the verdict when a card has a reference. Every entry is stored locally in the game files, and the tiers are assigned to specific incarnations. Existing saves retain their original opponents and scores.
 
-Roster version 2 preserves original saves: existing issues use their original 40-character pool, and new issues use the expanded 305-character pool. Historical scores and streaks are calculated against the roster version saved with each issue. An existing player finishing an old issue gets the larger pool with their next daily issue. The browser storage key remains stable so history can migrate automatically.
+## Team Draft
 
-Keep released roster versions immutable. For another expansion, retain the previous roster and generation seed, add a new version in `dailyMatchups`, and extend the save migration rather than changing old puzzle answers.
+Each UTC day has one boss encounter with three phases, a $12–$20 budget, and 15 shop cards drawn from a pool of 89. Draft as many characters as the budget allows. Select a phase, draft into it, then move or remove picks until you are ready to lock in. Phase descriptions hint at useful skills. Shop cards show the character, portrait, universe, and cost.
 
-Artwork is loaded from the version-pinned [akabab/superhero-api](https://github.com/akabab/superhero-api) image collection through jsDelivr. Fonts are served by Google Fonts, with system font fallbacks. Those are the only external display assets; daily generation and all game logic run locally. Character names and artwork belong to their respective owners. This is an unofficial, unaffiliated fan game.
+The results reveal five ratings: Power, Speed, Defense, Tactics, and Utility. A phase measures fit with twice the primary rating plus the secondary rating. The highest-fit character gets two-thirds of their fit in points, rounded up, for up to 10 points. The next gets half that rate, the third a quarter, and so on. Each phase caps at 15 points, an empty phase scores zero, and the encounter totals up to 45. The results show the actual points from each pick.
+
+After locking in, watch an optional five-second pixel scene with the characters assigned to each phase taking action. Every draft card has its own sprite silhouette, costume art, and signature equipment or power detail. Copy your challenge link to compare lineups with a friend on the same dated encounter. Previous challenge links retain their matching historical shop and rules.
 
 ## Checks
 

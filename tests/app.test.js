@@ -63,6 +63,7 @@ test('application completes ten rounds, prevents repeat guesses, resumes saves, 
   let currentTime = '2026-12-05T18:00:00Z';
   const storage = new Map();
   const timers = [];
+  const reveals = [];
   const copied = [];
   let bootCount = 0;
   const setGlobal = (key, value) => {
@@ -85,7 +86,10 @@ test('application completes ten rounds, prevents repeat guesses, resumes saves, 
     setGlobal('matchMedia', () => ({ matches: true }));
     setGlobal('location', { origin: 'https://example.github.io', pathname: '/super-scadle/' });
     setGlobal('setInterval', handler => { timers.push(handler); return timers.length; });
-    setGlobal('setTimeout', () => 1);
+    setGlobal('setTimeout', (handler, delay) => {
+      if (delay < 2000) reveals.push(handler);
+      return reveals.length;
+    });
     setGlobal('clearTimeout', () => {});
     await import(`../app.js?test=${bootCount++}`);
     return { document, window, $: selector => document.querySelector(selector) };
@@ -97,7 +101,11 @@ test('application completes ten rounds, prevents repeat guesses, resumes saves, 
     const next = () => app.$('#feedback').dispatch('click', app.$('#next-button'));
     assert.match(app.$('#round-label').innerHTML, /01/);
     assert.equal(app.$('#score').textContent, 0);
+    assert.doesNotMatch(app.$('#arena').innerHTML, /character-version|POWER TIER/);
     pick(winners[0]);
+    assert.match(app.$('#feedback').innerHTML, /Pick locked/);
+    assert.equal(app.$('#score').textContent, 0);
+    assert.doesNotMatch(app.$('#arena').innerHTML, /character-version|POWER TIER/);
     assert.equal(JSON.parse(storage.get(STORAGE_KEY)).days['2026-12-05'].answers.length, 1);
     // The keyboard guard ignores a second answer while the tier reveal is open.
     app.document.dispatch('keydown', { key: '2', target: app.$('#game'), preventDefault() {} });
@@ -110,6 +118,7 @@ test('application completes ten rounds, prevents repeat guesses, resumes saves, 
     for (let i = 1; i < 10; i++) {
       // Mix correct and incorrect guesses so both reveal paths execute.
       pick(i % 2 ? 1 - winners[i] : winners[i]);
+      reveals.pop()();
       assert.match(app.$('#feedback').innerHTML, i % 2 ? /Not this time/ : /You called it/);
       next();
     }
@@ -141,6 +150,7 @@ test('application completes ten rounds, prevents repeat guesses, resumes saves, 
     assert.equal(JSON.parse(storage.get(STORAGE_KEY)).days['2026-12-05'].answers.length, 10);
     app = await boot({ blockedStorage: true });
     pick(0);
+    reveals.pop()();
     assert.ok(app.$('#next-button'));
     assert.match(app.$('#toast').textContent, /storage is unavailable/);
     // Existing players keep their original issue rather than having answers
@@ -155,6 +165,7 @@ test('application completes ten rounds, prevents repeat guesses, resumes saves, 
     assert.match(app.$('#feedback').innerHTML, /You called it/);
     next();
     pick(legacyWinners[2]);
+    reveals.pop()();
     assert.equal(app.$('#score').textContent, 3);
     assert.equal(JSON.parse(storage.get(STORAGE_KEY)).days['2026-12-05'].rosterVersion, '1');
   } finally {

@@ -1,8 +1,11 @@
 import { EXPANDED_ROSTER } from './roster-expansion.js';
+import { RESEARCH_ROSTER } from './roster-research.js';
+import { SPECIAL_CHARACTERS } from './roster-variants.js';
+import { MULTIVERSE_ROSTER } from './roster-multiverse.js';
 
 // This roster is versioned with the daily seed. Changing ranks changes the puzzle.
 // These are deliberately simplified, editorial game tiers, not canonical rankings.
-export const ROSTER_VERSION = '2';
+export const ROSTER_VERSION = '4';
 
 export const TIERS = Object.freeze({
   1: { name: 'Street level', description: 'Elite human skill, training, and conventional weapons.' },
@@ -64,4 +67,7 @@ const toCharacter = ([slug, name, publisher, identity, tier, version, note]) => 
 
 // Preserve the original puzzle pool for existing saved answers and historical stats.
 export const LEGACY_CHARACTERS = Object.freeze(roster.map(toCharacter));
-export const CHARACTERS = Object.freeze([...LEGACY_CHARACTERS, ...EXPANDED_ROSTER.map(toCharacter)]);
+export const PREVIOUS_CHARACTERS = Object.freeze([...LEGACY_CHARACTERS, ...EXPANDED_ROSTER.map(toCharacter)]);
+export const V3_CHARACTERS = Object.freeze([...PREVIOUS_CHARACTERS, ...RESEARCH_ROSTER.map(toCharacter), ...SPECIAL_CHARACTERS]);
+
+export const CHARACTERS = Object.freeze([...V3_CHARACTERS, ...MULTIVERSE_ROSTER]);
