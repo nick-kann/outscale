@@ -4,6 +4,17 @@ import { dailyDraft, DRAFT_ROSTER_SIZE, encodeLineup, missionOutcome, readChalle
 import { drawDraftSprite, hasDraftSprite, playDraft } from '../draft-playback.js';
 import { hasBitmapSprite } from '../draft-bitmap-sprites.js';
 
+function fullSpend(draft, start = 0, remaining = draft.budget) {
+  if (remaining === 0) return [];
+  for (let index = start; index < draft.shop.length; index++) {
+    const card = draft.shop[index];
+    if (card.price > remaining || card.price > 5) break;
+    const rest = fullSpend(draft, index + 1, remaining - card.price);
+    if (rest) return [card.id, ...rest];
+  }
+  return null;
+}
+
 test('rotating shops cover the expanded roster and always offer an affordable three-phase draft', () => {
   const budgets = new Set();
   const seen = new Set();
@@ -24,9 +35,12 @@ test('rotating shops cover the expanded roster and always offer an affordable th
       assert.ok(card.stats.length === 5 && card.stats.every(value => value >= 1 && value <= 5));
       seen.add(card.id);
     }
-    assert.ok(scoreTeam(draft, draft.shop.slice(0, 3).map(card => [card.id])));
+    const funded = fullSpend(draft);
+    assert.ok(funded?.length >= 3, day);
+    const [first, second, ...third] = funded;
+    assert.equal(scoreTeam(draft, [[first], [second], third]).spent, draft.budget);
   }
-  assert.deepEqual([...budgets].sort((a, b) => a - b), [12, 13, 14, 15, 16, 17, 18, 19, 20]);
+  assert.deepEqual([...budgets].sort((a, b) => a - b), [12, 13, 14]);
   assert.equal(seen.size, DRAFT_ROSTER_SIZE);
   assert.equal(encounters.size, 12);
 
@@ -51,7 +65,7 @@ test('multiple picks contribute in one phase, other phases score zero, and over-
     { id: 'backup', price: 2, stats: [3,3,3,3,3] },
     { id: 'reserve', price: 2, stats: [1,1,1,1,1] },
   ];
-  const draft = { version: TEAM_VERSION, budget: 14, shop, missions: Array(3).fill({ primary: 0, secondary: 1 }) };
+  const draft = { version: '4', budget: 14, shop, missions: Array(3).fill({ primary: 0, secondary: 1 }) };
   const stacked = scoreTeam(draft, [['backup', 'anchor', 'specialist', 'reserve'], [], []]);
   assert.deepEqual(stacked.scores, [15, 0, 0]);
   assert.deepEqual(stacked.phases[0].contributions.map(({ card, points }) => [card.id, points]), [
@@ -65,19 +79,38 @@ test('multiple picks contribute in one phase, other phases score zero, and over-
   assert.equal(scoreTeam({ ...draft, budget: 9 }, [['anchor'], ['specialist'], []]), null);
 });
 
+test('hard draft requires full funding and gives low-fit stacking a small payoff', () => {
+  const shop = [
+    { id: 'anchor', price: 6, stats: [5,5,5,5,5] },
+    { id: 'specialist', price: 3, stats: [4,4,4,4,4] },
+    { id: 'backup', price: 3, stats: [3,3,3,3,3] },
+    { id: 'reserve', price: 2, stats: [1,1,1,1,1] },
+  ];
+  const draft = { version: TEAM_VERSION, budget: 14, shop, missions: Array(3).fill({ weights: [3,2,1,0,0] }) };
+  assert.equal(scoreTeam(draft, [['anchor'], ['specialist'], ['backup']]), null);
+  assert.equal(scoreTeam({ ...draft, budget: 13 }, [['anchor'], ['specialist'], ['backup', 'reserve']]), null);
+  const result = scoreTeam(draft, [['anchor'], ['specialist'], ['backup', 'reserve']]);
+  assert.deepEqual(result.scores, [15, 10.8, 7.7]);
+  assert.equal(result.total, 33.5);
+  assert.deepEqual(result.phases[2].contributions.map(({ points }) => points), [7.2, 0.5]);
+  assert.deepEqual(scoreTeam(draft, [['anchor'], ['specialist', 'backup', 'reserve'], []]).scores, [15, 12.7, 0]);
+});
+
 test('friend links preserve grouped phase assignments and reject invalid lineups', () => {
   const day = '2026-12-12';
   const draft = dailyDraft(day);
   assert.deepEqual(dailyDraft(day), draft);
-  const [a, b, c] = draft.shop.map(card => card.id);
-  const ids = [[a, b], [], [c]];
+  const [a, b, ...rest] = fullSpend(draft);
+  const ids = [[a, b], [], rest];
   const params = new URLSearchParams({ day, v: TEAM_VERSION, team: encodeLineup(draft, ids) });
   assert.deepEqual(readChallenge(params), { day, ids, version: TEAM_VERSION });
-  params.set('team', `${a};${a};${c}`);
+  params.set('team', `${a};${a};${rest.join(',')}`);
   assert.equal(readChallenge(params), null);
   params.set('team', `${a},invalid-id;;${b}`);
   assert.equal(readChallenge(params), null);
-  params.set('team', [a, b, c].join(','));
+  params.set('team', [a, b, ...rest].join(','));
+  assert.equal(readChallenge(params), null);
+  params.set('team', `${a};${b};`);
   assert.equal(readChallenge(params), null);
 });
 
@@ -99,6 +132,11 @@ test('old challenges still use their original missions and outcome labels use th
   assert.deepEqual(readChallenge(new URLSearchParams({
     day: legacy.day, v: '3', team: encodeLineup(legacy, legacyGroups),
   })), { day: legacy.day, ids: legacyGroups, version: '3' });
+  const v4 = dailyDraft(day, '4');
+  const v4Groups = [['doorman'], ['309-harley-quinn'], ['564-robin-v']];
+  assert.deepEqual(scoreTeam(v4, v4Groups).scores, [10, 6, 8]);
+  assert.deepEqual(readChallenge(new URLSearchParams({ day, v: '4', team: encodeLineup(v4, v4Groups) })),
+    { day, ids: v4Groups, version: '4' });
   assert.deepEqual(readChallenge(new URLSearchParams({ day, v: '1', team: ids.join(',') })), { day, ids, version: '1' });
   assert.deepEqual([0, 7, 8, 11, 12, 15].map(score => missionOutcome(score).grade),
     ['failed', 'failed', 'partial', 'partial', 'clear', 'clear']);
@@ -118,8 +156,8 @@ test('playback walks the three assignments, signals outcomes, and finishes in te
   });
   const ctx = { fillRect() {}, save() {}, restore() {}, translate() {}, scale() {}, rotate() {}, transform() {} };
   const draft = dailyDraft('2026-12-12');
-  const [a, b, c] = draft.shop.slice(0, 3);
-  const result = scoreTeam(draft, [[], [a.id, b.id], [c.id]]);
+  const [a, b, ...rest] = fullSpend(draft);
+  const result = scoreTeam(draft, [[], [a, b], rest]);
   result.scores = [0, 10, 12];
   const cues = [];
   let finished = false;

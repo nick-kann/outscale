@@ -1,5 +1,5 @@
 import { dateKey } from './game.js';
-import { dailyDraft, DRAFT_ROSTER_SIZE, isModernDraft, missionOutcome, readChallenge, scoreTeam, STATS, STAT_GUIDE } from './team.js';
+import { dailyDraft, DRAFT_ROSTER_SIZE, isHardDraft, isModernDraft, missionOutcome, readChallenge, scoreTeam, STATS, STAT_GUIDE } from './team.js';
 import { playDraft } from './draft-playback.js';
 
 const $ = selector => document.querySelector(selector);
@@ -66,6 +66,7 @@ function render() {
   const result = scoreTeam(draft, picks());
   const showingResults = locked && !stopPlayback;
   const remaining = draft.budget - spent();
+  const hard = isHardDraft(draft.version);
   const empty = groups.filter(group => !group.length).length;
   $('#draft-date').textContent = `${draft.day} UTC`;
   $('#draft-boss').textContent = draft.boss ? `Boss encounter: ${draft.boss}` : 'Classic Team Draft';
@@ -77,9 +78,13 @@ function render() {
   $('#budget').textContent = `$${remaining} left of $${draft.budget} · ${groups.flat().length} drafted`;
   $('#lock-team').disabled = locked || !result;
   $('#lock-team').textContent = locked ? 'Lineup locked' : 'Lock lineup';
-  $('#draft-rule').textContent = modern() && empty && !locked
+  const phaseRule = empty && !locked
     ? `${empty} unassigned ${empty === 1 ? 'phase scores' : 'phases score'} zero if left empty.`
-    : modern() ? 'Three phases, up to 15 points each.' : '';
+    : 'Three phases, up to 15 points each.';
+  const budgetRule = hard && remaining > 0
+    ? remaining === 1 ? 'Swap a pick to spend the final $1.' : 'Spend the full budget to lock your lineup.'
+    : '';
+  $('#draft-rule').textContent = modern() ? [budgetRule, phaseRule].filter(Boolean).join(' ') : '';
   $('#missions').innerHTML = draft.missions.map((mission, index) => {
     const outcome = showingResults ? missionOutcome(result.scores[index]) : null;
     return `<article class="draft-mission ${!locked && index === activePhase ? 'active' : ''}">
@@ -128,7 +133,7 @@ function formulaText(mission) {
 function fitText(card, mission, fit) {
   if (!mission.weights) return `${card.stats[mission.primary]} ×2 + ${card.stats[mission.secondary]} = ${fit} fit`;
   const parts = mission.weights.map((weight, index) => weight ? `${card.stats[index]}${weight > 1 ? `×${weight}` : ''}` : null).filter(Boolean);
-  return `${parts.join(' + ')} / 2 = ${fit} fit`;
+  return `(${parts.join(' + ')}) ÷ 2 = ${fit} fit`;
 }
 
 function renderResults(result) {
@@ -146,7 +151,9 @@ function renderResults(result) {
         <small>${STATS.map((stat, statIndex) => `${stat} ${card.stats[statIndex]}`).join(' · ')}</small></li>`).join('')}</ul>` : '<p>No characters assigned.</p>'}</li>`;
     }).join('')}</ol>
     <details class="draft-score-rules"><summary>How scoring works</summary>
-    <p>${modern() ? 'Each phase leans on the stats the situation needs, and a 15 fit is a perfect match. The best pick scores that full fit. Later picks add half, then a quarter, and so on, up to 15. 12 or more clears the phase.' : 'Each mission takes its assigned character’s fit directly as points.'}</p>
+    <p>${isHardDraft(draft.version)
+      ? 'Each phase weights the ratings it needs. The lead earns fit × (1 + fit ÷ 15) ÷ 2. For example, a 12 fit earns 10.8 points. Backups earn one quarter, then one sixteenth, and so on, of what their own fit would earn as lead. Points round to the nearest tenth. A phase caps at 15 points and clears at 12.'
+      : modern() ? 'Each phase leans on the stats the situation needs, and a 15 fit is a perfect match. The best pick scores that full fit. Later picks add half, then a quarter, and so on, up to 15. 12 or more clears the phase.' : 'Each mission takes its assigned character’s fit directly as points.'}</p>
     <dl>${STATS.map((stat, index) => `<div><dt>${stat}</dt><dd>${STAT_GUIDE[index]}</dd></div>`).join('')}</dl></details>
     <button id="share-team" class="primary-button">Copy results</button>
     <input id="team-link" class="manual-share" aria-label="Your results. Select and copy this text to share." readonly hidden>
@@ -202,7 +209,7 @@ $('#shop').addEventListener('click', event => {
   save();
   render();
   const nextCard = [...$('#shop').querySelectorAll('[data-card]:not(:disabled)')][0];
-  (nextCard ?? $('#lock-team')).focus({ preventScroll: true });
+  (nextCard ?? ($('#lock-team').disabled ? $('#missions').querySelector(`[data-remove="${card.id}"]`) : $('#lock-team')))?.focus({ preventScroll: true });
 });
 
 $('#lock-team').addEventListener('click', () => {

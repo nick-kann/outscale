@@ -64,11 +64,11 @@ The v4 roster adds 69 curated entries. The [FiveThirtyEight Marvel and DC charac
 
 ## Team Draft
 
-Each UTC day has one boss encounter with three phases, a $12–$20 budget, and 15 shop cards drawn from a pool of 89. Draft as many characters as the budget allows. Select a phase, draft into it, then move or remove picks until you are ready to lock in. Phase descriptions hint at useful skills. Shop cards show the character, portrait, universe, and cost.
+Each UTC day has one boss encounter with three phases, a $12–$14 budget, and 15 shop cards drawn from a pool of 89. Spend the full budget to lock your lineup. Select a phase, draft into it, then move or remove picks as needed. Phase descriptions hint at useful skills. Shop cards show the character, portrait, universe, and cost.
 
-The results reveal five ratings: Power, Speed, Defense, Tactics, and Utility. A phase measures fit with twice the primary rating plus the secondary rating. The highest-fit character gets two-thirds of their fit in points, rounded up, for up to 10 points. The next gets half that rate, the third a quarter, and so on. Each phase caps at 15 points, an empty phase scores zero, and the encounter totals up to 45. The results show the actual points from each pick.
+The results reveal Power, Speed, Defense, Tactics, and Utility. Each phase weights the ratings it needs to measure fit out of 15. The best-fit character earns `fit × (1 + fit ÷ 15) ÷ 2` points. Each backup earns a quarter of the previous rate based on their own fit. Each contribution rounds to the nearest tenth. A phase caps at 15 points, an empty phase scores zero, and the encounter totals up to 45.
 
-After locking in, watch an optional five-second pixel scene with the characters assigned to each phase taking action. Every draft card has its own sprite silhouette, costume art, and signature equipment or power detail. Copy your challenge link to compare lineups with a friend on the same dated encounter. Previous challenge links retain their matching historical shop and rules.
+After locking in, watch an optional pixel scene with the characters assigned to each phase taking action. Every draft card has its own sprite silhouette, costume art, and signature equipment or power detail. Copy your results to compare lineups with a friend. Previous challenge links retain their matching historical shop and rules.
 
 ## Checks
 

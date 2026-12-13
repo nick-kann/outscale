@@ -2,8 +2,9 @@ import { CHARACTERS } from './characters.js';
 import { hashSeed } from './game.js';
 
 export const STATS = ['Power', 'Speed', 'Defense', 'Tactics', 'Utility'];
-export const TEAM_VERSION = '4';
-export const isModernDraft = version => version === '3' || version === '4';
+export const TEAM_VERSION = '5';
+export const isHardDraft = version => version === '5';
+export const isModernDraft = version => version === '3' || version === '4' || isHardDraft(version);
 export const STAT_GUIDE = [
   'Force and damage, including energy and weapons',
   'Movement and reaction, including flight and teleportation',
@@ -143,11 +144,25 @@ export function missionOutcome(score) {
   return { grade: 'failed', label: 'Mission failed' };
 }
 
+function hardDraftBudget(shop, seed) {
+  // Check the low and mid-price cards so players can fund all three phases without a marquee pick.
+  const reachable = new Set([0]);
+  for (const { price } of shop.filter(card => card.price <= 5)) {
+    for (const sum of [...reachable]) {
+      if (sum + price <= 14) reachable.add(sum + price);
+    }
+  }
+  const budgets = [12, 13, 14];
+  const preferred = budgets[seed % budgets.length];
+  return reachable.has(preferred) ? preferred : budgets.find(budget => reachable.has(budget));
+}
+
 export function dailyDraft(day, version = TEAM_VERSION) {
   const seed = key => hashSeed(`draft:1:${day}:${key}`);
   const rank = (items, key) => [...items].sort((a, b) => seed(key(a)) - seed(key(b)));
   const modern = isModernDraft(version);
-  const poolCards = version === '4' ? currentCatalog : version === '3' ? expandedCatalog : catalog;
+  const hard = isHardDraft(version);
+  const poolCards = hard || version === '4' ? currentCatalog : version === '3' ? expandedCatalog : catalog;
   const boss = modern ? rank(bosses, mission => mission.key)[0] : null;
   const eligible = poolCards.filter(card => card.id !== boss?.boss);
   const shop = [
@@ -155,7 +170,7 @@ export function dailyDraft(day, version = TEAM_VERSION) {
     ...rank(eligible.filter(card => card.price >= 4 && card.price <= 5), card => card.id).slice(0, 5),
     ...rank(eligible.filter(card => card.price >= 6), card => card.id).slice(0, 5),
   ].sort((a, b) => a.price - b.price || a.name.localeCompare(b.name, 'en'));
-  const budget = 12 + seed('budget') % 9;
+  const budget = hard ? hardDraftBudget(shop, seed('budget')) : 12 + seed('budget') % 9;
   if (modern) return { day, version, budget, missions: encounterPhases(boss), boss: heroes.get(boss.boss).name, shop };
   const chosenMissions = version === '1' ? [] : rank(bosses, mission => mission.key).filter(mission => shop.every(card => card.id !== mission.boss)).slice(0, 1);
   // Several bosses are outside the shop catalog, so a candidate always exists.
@@ -173,6 +188,7 @@ export function dailyDraft(day, version = TEAM_VERSION) {
 }
 
 export function scoreTeam(draft, picks) {
+  const hard = isHardDraft(draft.version);
   const modern = isModernDraft(draft.version);
   if (!Array.isArray(picks) || picks.length !== draft.missions.length) return null;
   if (modern && !picks.every(Array.isArray)) return null;
@@ -182,28 +198,32 @@ export function scoreTeam(draft, picks) {
   const team = ids.map(id => draft.shop.find(card => card.id === id));
   if (team.some(card => !card)) return null;
   const spent = team.reduce((sum, card) => sum + card.price, 0);
-  if (spent > draft.budget) return null;
+  if (hard ? spent !== draft.budget : spent > draft.budget) return null;
+  const scale = hard ? 10 : 1;
   const cards = new Map(team.map(card => [card.id, card]));
   const phases = draft.missions.map((mission, index) => {
     const fits = assignments[index].map(id => {
       const card = cards.get(id);
       const fit = modern && mission.weights
-        ? Math.round(mission.weights.reduce((sum, weight, stat) => sum + weight * card.stats[stat], 0) / 2)
+        ? mission.weights.reduce((sum, weight, stat) => sum + weight * card.stats[stat], 0) / 2
         : 2 * card.stats[mission.primary] + card.stats[mission.secondary];
-      return { card, fit };
+      return { card, fit: hard ? fit : Math.round(fit) };
     }).sort((a, b) => b.fit - a.fit || a.card.id.localeCompare(b.card.id, 'en'));
     let score = 0;
     const contributions = fits.map(({ card, fit }, rank) => {
-      // A matching heavy hitter can clear alone. Later picks add half, then a quarter, up to 15.
-      const share = Math.ceil(fit / (2 ** rank));
-      const points = modern ? Math.min(15 - score, share) : fit;
+      // Hard draft rewards strong fits and discounts each additional pick to a quarter of the prior rate.
+      const share = hard
+        ? Math.round(scale * fit * (1 + fit / 15) / 2 / (4 ** rank))
+        : Math.ceil(fit / (2 ** rank));
+      const points = modern ? Math.min(15 * scale - score, share) : fit;
       score += points;
-      return { card, fit, points };
+      return { card, fit, points: points / scale };
     });
-    return { contributions, score };
+    return { contributions, score: score / scale };
   });
   const scores = phases.map(phase => phase.score);
-  return { team, spent, phases, scores, total: scores.reduce((sum, score) => sum + score, 0) };
+  const total = scores.reduce((sum, score) => sum + Math.round(score * scale), 0) / scale;
+  return { team, spent, phases, scores, total };
 }
 
 export function encodeLineup(draft, picks) {
@@ -213,7 +233,7 @@ export function encodeLineup(draft, picks) {
 export function readChallenge(params) {
   const day = params.get('day');
   const version = params.get('v');
-  if (!['1', '2', '3', '4'].includes(version) || !/^\d{4}-\d{2}-\d{2}$/.test(day ?? '')) return null;
+  if (!['1', '2', '3', '4', TEAM_VERSION].includes(version) || !/^\d{4}-\d{2}-\d{2}$/.test(day ?? '')) return null;
   const date = new Date(`${day}T00:00:00Z`);
   if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== day) return null;
   const lineup = params.get('team') ?? '';
