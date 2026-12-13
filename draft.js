@@ -119,6 +119,18 @@ function render() {
   });
 }
 
+function formulaText(mission) {
+  if (!mission.weights) return `${STATS[mission.primary]} ×2 + ${STATS[mission.secondary]} = fit out of 15`;
+  const parts = mission.weights.map((weight, index) => weight ? `${STATS[index]}${weight > 1 ? ` ×${weight}` : ''}` : null).filter(Boolean);
+  return `${parts.join(' + ')}, halved, = fit out of 15`;
+}
+
+function fitText(card, mission, fit) {
+  if (!mission.weights) return `${card.stats[mission.primary]} ×2 + ${card.stats[mission.secondary]} = ${fit} fit`;
+  const parts = mission.weights.map((weight, index) => weight ? `${card.stats[index]}${weight > 1 ? `×${weight}` : ''}` : null).filter(Boolean);
+  return `${parts.join(' + ')} / 2 = ${fit} fit`;
+}
+
 function renderResults(result) {
   const rival = challenge && scoreTeam(draft, challenge.ids);
   const outcome = rival ? result.total === rival.total ? 'Tie game' : result.total > rival.total ? 'You win' : 'Your friend wins' : 'Encounter results';
@@ -126,15 +138,15 @@ function renderResults(result) {
     <ol class="draft-breakdown">${result.phases.map(({ contributions, score }, index) => {
       const mission = draft.missions[index];
       return `<li><h3>${escapeHTML(mission.name)} · ${score}/15</h3>
-      <p>${STATS[mission.primary]} ×2 + ${STATS[mission.secondary]} = fit out of 15</p>
+      <p>${formulaText(mission)}</p>
       ${rival ? `<p>Friend: ${escapeHTML(groupNames(rival.phases[index].contributions))} · ${rival.scores[index]}/15</p>` : ''}
       ${contributions.length ? `<ul>${contributions.map(({ card, fit, points }) => `<li>
         <strong>${escapeHTML(card.name)} +${points}</strong>
-        <span>${card.stats[mission.primary]} ×2 + ${card.stats[mission.secondary]} = ${fit} fit</span>
+        <span>${fitText(card, mission, fit)}</span>
         <small>${STATS.map((stat, statIndex) => `${stat} ${card.stats[statIndex]}`).join(' · ')}</small></li>`).join('')}</ul>` : '<p>No characters assigned.</p>'}</li>`;
     }).join('')}</ol>
     <details class="draft-score-rules"><summary>How scoring works</summary>
-    <p>${modern() ? 'Fit converts to a base score out of 10. In each phase the highest-fit pick contributes in full, the next at half strength, the third at quarter strength, and so on. Points round up, with a 15-point phase cap.' : 'Each mission takes its assigned character’s fit directly as points.'}</p>
+    <p>${modern() ? 'Each phase leans on the stats the situation needs, and a 15 fit is a perfect match. The best pick scores that full fit. Later picks add half, then a quarter, and so on, up to 15. 12 or more clears the phase.' : 'Each mission takes its assigned character’s fit directly as points.'}</p>
     <dl>${STATS.map((stat, index) => `<div><dt>${stat}</dt><dd>${STAT_GUIDE[index]}</dd></div>`).join('')}</dl></details>
     <button id="share-team" class="primary-button">Copy challenge link</button>
     <input id="team-link" class="manual-share" aria-label="Challenge link" readonly hidden>

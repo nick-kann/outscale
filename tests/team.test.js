@@ -55,11 +55,11 @@ test('multiple picks contribute in one phase, other phases score zero, and over-
   const stacked = scoreTeam(draft, [['backup', 'anchor', 'specialist', 'reserve'], [], []]);
   assert.deepEqual(stacked.scores, [15, 0, 0]);
   assert.deepEqual(stacked.phases[0].contributions.map(({ card, points }) => [card.id, points]), [
-    ['anchor', 10], ['specialist', 4], ['backup', 1], ['reserve', 0],
+    ['anchor', 15], ['specialist', 0], ['backup', 0], ['reserve', 0],
   ]);
   const distributed = scoreTeam(draft, [['anchor'], ['specialist'], ['backup', 'reserve']]);
-  assert.deepEqual(distributed.scores, [10, 8, 7]);
-  assert.equal(distributed.total, 25);
+  assert.deepEqual(distributed.scores, [15, 12, 11]);
+  assert.equal(distributed.total, 38);
   assert.equal(scoreTeam(draft, [[], [], []]), null);
   assert.equal(scoreTeam(draft, [['anchor'], ['anchor'], []]), null);
   assert.equal(scoreTeam({ ...draft, budget: 9 }, [['anchor'], ['specialist'], []]), null);
@@ -95,7 +95,7 @@ test('old challenges still use their original missions and outcome labels use th
   // the current pool when reading a v3 link.
   const legacy = dailyDraft('2026-12-15', '3');
   const legacyGroups = [['165-catwoman'], ['470-moon-knight'], ['squirrel-girl', '416-luke-cage']];
-  assert.deepEqual(scoreTeam(legacy, legacyGroups).scores, [8, 6, 13]);
+  assert.deepEqual(scoreTeam(legacy, legacyGroups).scores, [9, 9, 15]);
   assert.deepEqual(readChallenge(new URLSearchParams({
     day: legacy.day, v: '3', team: encodeLineup(legacy, legacyGroups),
   })), { day: legacy.day, ids: legacyGroups, version: '3' });

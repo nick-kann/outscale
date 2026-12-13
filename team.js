@@ -60,81 +60,81 @@ const signatureCards = [
 const currentCatalog = [...expandedCatalog, ...signatureCards.map(toCard)];
 export const DRAFT_ROSTER_SIZE = currentCatalog.length;
 
-// Each set contains three distinct assignments. Primary rating counts twice.
+// Weights are [power, speed, defense, tactics, utility] and always sum to 6.
+// Older drafts still score from primary (counted twice) and secondary.
+const weighted = (primary, secondary, weights, scene) => ({ primary, secondary, weights, scene });
 const missions = [
-  ['Evacuate the skyline', 'Reach stranded civilians and get them to safety.', 1, 2],
-  ['Contain the breach', 'Hold the line while a dimensional portal closes.', 2, 0],
-  ['Recover the artifact', 'Find and extract a relic from a shifting vault.', 4, 3],
-  ['Outrun the time loop', 'Get through a repeating district before it resets.', 1, 4],
-  ['Break the blockade', 'Clear a path through an armored alien fleet.', 0, 2],
-  ['Decode the signal', 'Pinpoint the source of a fake distress call.', 3, 4],
-  ['Stabilize the reactor', 'Keep an unstable reactor contained while it shuts down.', 2, 4],
-  ['Intercept the courier', 'Cut off a courier before they cross the city.', 1, 3],
-  ['Stop the war machine', 'Disable a giant robot without letting it escape.', 0, 3],
-  ['Map the labyrinth', 'Find a safe path through a maze that keeps moving.', 4, 1],
-  ['Spot the double', 'Identify an impostor before the council votes.', 3, 1],
-  ['Hold the bridge', 'Keep the crossing open until reinforcements arrive.', 2, 3],
-].map(([name, description, primary, secondary]) => ({ name, description, primary, secondary }));
+  ['Evacuate the skyline', 'Reach stranded civilians and get them to safety.', 1, 2, [0,2,2,0,2]],
+  ['Contain the breach', 'Hold the line while a dimensional portal closes.', 2, 0, [2,0,3,1,0]],
+  ['Recover the artifact', 'Find and extract a relic from a shifting vault.', 4, 3, [0,2,0,2,2]],
+  ['Outrun the time loop', 'Get through a repeating district before it resets.', 1, 4, [0,3,0,1,2]],
+  ['Break the blockade', 'Clear a path through an armored alien fleet.', 0, 2, [3,1,2,0,0]],
+  ['Decode the signal', 'Pinpoint the source of a fake distress call.', 3, 4, [0,1,0,3,2]],
+  ['Stabilize the reactor', 'Keep an unstable reactor contained while it shuts down.', 2, 4, [1,0,2,1,2]],
+  ['Intercept the courier', 'Cut off a courier before they cross the city.', 1, 3, [0,3,0,2,1]],
+  ['Stop the war machine', 'Disable a giant robot without letting it escape.', 0, 3, [2,1,1,2,0]],
+  ['Map the labyrinth', 'Find a safe path through a maze that keeps moving.', 4, 1, [0,2,0,2,2]],
+  ['Spot the double', 'Identify an impostor before the council votes.', 3, 1, [0,1,0,3,2]],
+  ['Hold the bridge', 'Keep the crossing open until reinforcements arrive.', 2, 3, [1,0,3,2,0]],
+].map(([name, description, primary, secondary, weights]) => ({ name, description, ...weighted(primary, secondary, weights) }));
 
 const operations = [
-  ['Rescue the subway', 'Reach a stalled train before floodwater fills the tunnel.', 1, 0, 'rescue'],
-  ['Escort the witness', 'Get a witness across the city while their pursuers close in.', 2, 1, 'rescue'],
-  ['Catch the falling shuttle', 'Slow a damaged shuttle and guide it to a safe landing.', 0, 4, 'rescue'],
-  ['Clear the ice bridge', 'Move evacuees across a rapidly cracking bridge.', 1, 3, 'rescue'],
-  ['Search the blackout', 'Find survivors in a district with no lights or comms.', 4, 1, 'rescue'],
-  ['Breach the vault', 'Get through a shifting series of locks before the vault seals.', 3, 0, 'device'],
-  ['Disarm the drone network', 'Find the control node and prevent a citywide drone launch.', 3, 4, 'device'],
-  ['Restart the shield grid', 'Restore the city’s shields before debris hits.', 4, 2, 'device'],
-  ['Contain the gravity well', 'Anchor the unstable device before it pulls in the block.', 2, 4, 'device'],
-  ['Stop the runaway reactor', 'Break through its casing and shut down the core.', 0, 3, 'device'],
-  ['Reboot the orbital elevator', 'Repair the braking system before the cables give way.', 4, 3, 'device'],
-  ['Stabilize the shrinking lab', 'Reach the controls and reverse the lab’s shrinking field.', 3, 1, 'device'],
-  ['Seal the mirror portal', 'Make it through the mirror maze and close the breach.', 4, 3, 'device'],
-  ['Intercept the falling satellite', 'Reach the satellite and redirect it over the ocean.', 1, 0, 'rescue'],
-  ['Save the hospital wing', 'Hold up the structure while the last patients get out.', 2, 0, 'rescue'],
-  ['Cross the antimatter storm', 'Protect a convoy as it crosses a volatile corridor.', 2, 1, 'rescue'],
-  ['Recover the stolen prototype', 'Retrieve the prototype before it leaves the station.', 1, 4, 'device'],
-  ['Crack the false briefing', 'Identify the planted instructions before the squad deploys.', 3, 2, 'device'],
-].map(([name, description, primary, secondary, scene]) => ({ name, description, primary, secondary, scene }));
+  ['Rescue the subway', 'Reach a stalled train before floodwater fills the tunnel.', 1, 0, 'rescue', [1,3,1,0,1]],
+  ['Escort the witness', 'Get a witness across the city while their pursuers close in.', 2, 1, 'rescue', [0,2,2,2,0]],
+  ['Catch the falling shuttle', 'Slow a damaged shuttle and guide it to a safe landing.', 0, 4, 'rescue', [2,2,0,0,2]],
+  ['Clear the ice bridge', 'Move evacuees across a rapidly cracking bridge.', 1, 3, 'rescue', [0,2,1,2,1]],
+  ['Search the blackout', 'Find survivors in a district with no lights or comms.', 4, 1, 'rescue', [0,2,0,2,2]],
+  ['Breach the vault', 'Get through a shifting series of locks before the vault seals.', 3, 0, 'device', [1,0,0,3,2]],
+  ['Disarm the drone network', 'Find the control node and prevent a citywide drone launch.', 3, 4, 'device', [0,1,0,3,2]],
+  ['Restart the shield grid', 'Restore the city’s shields before debris hits.', 4, 2, 'device', [0,0,2,2,2]],
+  ['Contain the gravity well', 'Anchor the unstable device before it pulls in the block.', 2, 4, 'device', [1,0,2,1,2]],
+  ['Stop the runaway reactor', 'Break through its casing and shut down the core.', 0, 3, 'device', [2,0,2,2,0]],
+  ['Reboot the orbital elevator', 'Repair the braking system before the cables give way.', 4, 3, 'device', [0,0,1,2,3]],
+  ['Stabilize the shrinking lab', 'Reach the controls and reverse the lab’s shrinking field.', 3, 1, 'device', [0,2,0,2,2]],
+  ['Seal the mirror portal', 'Make it through the mirror maze and close the breach.', 4, 3, 'device', [0,0,1,2,3]],
+  ['Intercept the falling satellite', 'Reach the satellite and redirect it over the ocean.', 1, 0, 'rescue', [2,3,0,0,1]],
+  ['Save the hospital wing', 'Hold up the structure while the last patients get out.', 2, 0, 'rescue', [2,0,3,1,0]],
+  ['Cross the antimatter storm', 'Protect a convoy as it crosses a volatile corridor.', 2, 1, 'rescue', [0,2,3,0,1]],
+  ['Recover the stolen prototype', 'Retrieve the prototype before it leaves the station.', 1, 4, 'device', [0,2,0,2,2]],
+  ['Crack the false briefing', 'Identify the planted instructions before the squad deploys.', 3, 2, 'device', [0,0,1,3,2]],
+].map(([name, description, primary, secondary, scene, weights]) => ({ name, description, ...weighted(primary, secondary, weights, scene) }));
 
 const bosses = [
-  ['655-thanos', 'Stop his advance before he reaches the vault. No Infinity Stones.', 0, 2],
-  ['204-darkseid', 'Get past his defenses and shut down the Boom Tube.', 4, 0],
-  ['230-doomsday', 'Keep him occupied until the evacuation finishes.', 2, 1],
-  ['423-magneto', 'Outmaneuver him before he locks down the city’s metal infrastructure.', 3, 1],
-  ['95-black-adam', 'Survive his first strike and drive him away from the city.', 2, 0],
-  ['222-doctor-doom', 'Get through his defenses before the decoys overwhelm you.', 3, 4],
-  ['370-joker', 'Reach his control panel before the timer runs out.', 1, 3],
-  ['162-carnage', 'Force the symbiote away from civilians and contain him.', 0, 4],
-  ['60-bane', 'Hold your ground against his Venom-enhanced assault.', 2, 3],
-  ['204-darkseid', 'Find a route through his Omega Beams to reach the gate.', 1, 2],
-  ['216-deathstroke', 'Anticipate his route and cut off his escape.', 3, 1],
-  ['522-poison-ivy', 'Reach her through the overgrowth and free the trapped crowd.', 4, 2],
-].map(([boss, description, primary, secondary], index) => ({
-  name: `Fight ${heroes.get(boss).name}`, boss, description, primary, secondary, scene: 'boss', key: `boss-${index}`,
+  ['655-thanos', 'Stop his advance before he reaches the vault. No Infinity Stones.', 0, 2, [2,2,2,0,0]],
+  ['204-darkseid', 'Get past his defenses and shut down the Boom Tube.', 4, 0, [2,0,1,1,2]],
+  ['230-doomsday', 'Keep him occupied until the evacuation finishes.', 2, 1, [2,2,2,0,0]],
+  ['423-magneto', 'Outmaneuver him before he locks down the city’s metal infrastructure.', 3, 1, [1,2,1,2,0]],
+  ['95-black-adam', 'Survive his first strike and drive him away from the city.', 2, 0, [2,2,2,0,0]],
+  ['222-doctor-doom', 'Get through his defenses before the decoys overwhelm you.', 3, 4, [1,0,1,2,2]],
+  ['370-joker', 'Reach his control panel before the timer runs out.', 1, 3, [0,2,0,2,2]],
+  ['162-carnage', 'Force the symbiote away from civilians and contain him.', 0, 4, [2,1,2,0,1]],
+  ['60-bane', 'Hold your ground against his Venom-enhanced assault.', 2, 3, [2,2,2,0,0]],
+  ['204-darkseid', 'Find a route through his Omega Beams to reach the gate.', 1, 2, [2,2,2,0,0]],
+  ['216-deathstroke', 'Anticipate his route and cut off his escape.', 3, 1, [2,2,0,2,0]],
+  ['522-poison-ivy', 'Reach her through the overgrowth and free the trapped crowd.', 4, 2, [2,1,2,0,1]],
+].map(([boss, description, primary, secondary, weights], index) => ({
+  name: `Fight ${heroes.get(boss).name}`, boss, description, ...weighted(primary, secondary, weights, 'boss'), key: `boss-${index}`,
 }));
 
 // The two opening phases set up the same adversary featured in the finale.
 const openings = [
-  [['Evacuate the vault', 'Get civilians through the closing gates and around blocked exits.', 1, 4, 'rescue'], ['Hold the outer doors', 'Brace the vault defenses against a sustained assault.', 2, 0, 'device']],
-  [['Clear the drop zone', 'Extract civilians before the next wave of Parademons arrives.', 1, 4, 'rescue'], ['Find the gate controls', 'Decode the alien controls and cut power to the portal.', 3, 4, 'device']],
-  [['Empty the district', 'Carry stranded residents clear while streets collapse.', 1, 0, 'rescue'], ['Brace the shelters', 'Hold the damaged structures up long enough for everyone to escape.', 2, 0, 'device']],
-  [['Get civilians clear', 'Reach people cut off by twisted metal and find a way around the wreckage.', 1, 4, 'rescue'], ['Survive the debris', 'Shield the evacuees and knock heavy debris out of their path.', 2, 0, 'device']],
-  [['Clear the square', 'Get through rubble and make a safe route for the crowd.', 1, 4, 'rescue'], ['Ground the lightning', 'Rig a way to divert the lightning away from the city.', 4, 3, 'device']],
-  [['Find the real transmission', 'Pick out Doom’s signal from a network of false broadcasts.', 3, 4, 'device'], ['Break the armor line', 'Push through the Doombots while withstanding their barrage.', 0, 2, 'device']],
-  [['Trace the trap', 'Work out which relay controls the whole network before tampering with it.', 3, 4, 'device'], ['Shelter the crowd', 'Protect civilians from the hazards as they reach cover.', 2, 1, 'rescue']],
-  [['Find a way out', 'Guide trapped civilians through sealed doors and blocked passages.', 4, 1, 'rescue'], ['Hold the perimeter', 'Keep the symbiote at bay while the barriers deploy.', 2, 0, 'device']],
-  [['Reach the Venom supply', 'Slip past Bane’s guards before they can move the shipment.', 1, 3, 'device'], ['Cut off the supply', 'Find and disable the delivery system without triggering its safeguards.', 4, 3, 'device']],
-  [['Raise a shield', 'Keep the drop zone protected from incoming fire and debris.', 2, 0, 'rescue'], ['Decode the gate', 'Find a workaround and open a route through the alien machinery.', 4, 3, 'device']],
-  [['Decode the ambush', 'Spot the false routes and work out where the next attack is coming from.', 3, 4, 'device'], ['Protect the target', 'Get the target to cover under fire.', 2, 1, 'rescue']],
-  [['Clear the greenhouse', 'Reach people trapped beyond the fast-growing vines.', 1, 4, 'rescue'], ['Break the root barrier', 'Tear through the thick roots while shielding the evacuees.', 0, 2, 'device']],
-];
+  [['Evacuate the vault', 'Get civilians through the closing gates and around blocked exits.', 1, 4, 'rescue', [0,2,2,0,2]], ['Hold the outer doors', 'Brace the vault defenses against a sustained assault.', 2, 0, 'device', [2,0,3,1,0]]],
+  [['Clear the drop zone', 'Extract civilians before the next wave of Parademons arrives.', 1, 4, 'rescue', [0,2,2,0,2]], ['Find the gate controls', 'Decode the alien controls and cut power to the portal.', 3, 4, 'device', [1,1,0,2,2]]],
+  [['Empty the district', 'Carry stranded residents clear while streets collapse.', 1, 0, 'rescue', [1,3,2,0,0]], ['Brace the shelters', 'Hold the damaged structures up long enough for everyone to escape.', 2, 0, 'device', [2,0,3,1,0]]],
+  [['Get civilians clear', 'Reach people cut off by twisted metal and find a way around the wreckage.', 1, 4, 'rescue', [0,2,1,1,2]], ['Survive the debris', 'Shield the evacuees and knock heavy debris out of their path.', 2, 0, 'device', [2,1,3,0,0]]],
+  [['Clear the square', 'Get through rubble and make a safe route for the crowd.', 1, 4, 'rescue', [0,2,2,0,2]], ['Ground the lightning', 'Rig a way to divert the lightning away from the city.', 4, 3, 'device', [0,0,1,2,3]]],
+  [['Find the real transmission', 'Pick out Doom’s signal from a network of false broadcasts.', 3, 4, 'device', [0,1,1,2,2]], ['Break the armor line', 'Push through the Doombots while withstanding their barrage.', 0, 2, 'device', [2,1,3,0,0]]],
+  [['Trace the trap', 'Work out which relay controls the whole network before tampering with it.', 3, 4, 'device', [0,1,1,2,2]], ['Shelter the crowd', 'Protect civilians from the hazards as they reach cover.', 2, 1, 'rescue', [0,2,3,0,1]]],
+  [['Find a way out', 'Guide trapped civilians through sealed doors and blocked passages.', 4, 1, 'rescue', [0,2,0,1,3]], ['Hold the perimeter', 'Keep the symbiote at bay while the barriers deploy.', 2, 0, 'device', [2,0,3,1,0]]],
+  [['Reach the Venom supply', 'Slip past Bane’s guards before they can move the shipment.', 1, 3, 'device', [0,2,0,2,2]], ['Cut off the supply', 'Find and disable the delivery system without triggering its safeguards.', 4, 3, 'device', [1,0,0,2,3]]],
+  [['Raise a shield', 'Keep the drop zone protected from incoming fire and debris.', 2, 0, 'rescue', [1,1,3,0,1]], ['Decode the gate', 'Find a workaround and open a route through the alien machinery.', 4, 3, 'device', [0,1,0,2,3]]],
+  [['Decode the ambush', 'Spot the false routes and work out where the next attack is coming from.', 3, 4, 'device', [0,1,0,3,2]], ['Protect the target', 'Get the target to cover under fire.', 2, 1, 'rescue', [1,2,3,0,0]]],
+  [['Clear the greenhouse', 'Reach people trapped beyond the fast-growing vines.', 1, 4, 'rescue', [0,2,1,0,3]], ['Break the root barrier', 'Tear through the thick roots while shielding the evacuees.', 0, 2, 'device', [3,0,2,0,1]]],
+].map(pair => pair.map(([name, description, primary, secondary, scene, weights]) => ({ name, description, ...weighted(primary, secondary, weights, scene) })));
 
 function encounterPhases(boss) {
   const index = bosses.indexOf(boss);
-  return [...openings[index].map(([name, description, primary, secondary, scene]) => ({
-    name, description, primary, secondary, scene,
-  })), boss];
+  return [...openings[index], boss];
 }
 
 export function missionOutcome(score) {
@@ -184,14 +184,19 @@ export function scoreTeam(draft, picks) {
   const spent = team.reduce((sum, card) => sum + card.price, 0);
   if (spent > draft.budget) return null;
   const cards = new Map(team.map(card => [card.id, card]));
-  const phases = draft.missions.map(({ primary, secondary }, index) => {
+  const phases = draft.missions.map((mission, index) => {
     const fits = assignments[index].map(id => {
       const card = cards.get(id);
-      return { card, fit: 2 * card.stats[primary] + card.stats[secondary] };
+      const fit = modern && mission.weights
+        ? Math.round(mission.weights.reduce((sum, weight, stat) => sum + weight * card.stats[stat], 0) / 2)
+        : 2 * card.stats[mission.primary] + card.stats[mission.secondary];
+      return { card, fit };
     }).sort((a, b) => b.fit - a.fit || a.card.id.localeCompare(b.card.id, 'en'));
     let score = 0;
     const contributions = fits.map(({ card, fit }, rank) => {
-      const points = modern ? Math.min(15 - score, Math.ceil(fit * 2 / (3 * 2 ** rank))) : fit;
+      // A matching heavy hitter can clear alone. Later picks add half, then a quarter, up to 15.
+      const share = Math.ceil(fit / (2 ** rank));
+      const points = modern ? Math.min(15 - score, share) : fit;
       score += points;
       return { card, fit, points };
     });
