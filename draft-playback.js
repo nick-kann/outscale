@@ -2,7 +2,9 @@ import { missionOutcome } from './team.js';
 import { hasCustomDraftSprite, spriteDesign, spriteEquipment } from './draft-sprite-designs.js';
 import { drawBitmapSprite, hasBitmapSprite } from './draft-bitmap-sprites.js';
 
-const FRAME_MS = 1650;
+const PACE = 2;
+const beat = ms => Math.round(ms * PACE);
+const FRAME_MS = beat(1650);
 const OUTCOMES = { clear: '#a8f478', partial: '#ffd481', failed: '#ff8293' };
 
 // Base colors sit beneath each character's individual silhouette and costume art.
@@ -425,21 +427,21 @@ function backdrop(ctx, scene, elapsed) {
 function drawScene(ctx, team, assigned, mission, outcome, elapsed) {
   const card = assigned[0];
   const scene = mission.scene ?? 'device';
-  const resolved = elapsed >= 1050;
-  const impact = assigned.length > 0 && elapsed >= 720 && !resolved;
+  const resolved = elapsed >= beat(1050);
+  const impact = assigned.length > 0 && elapsed >= beat(720) && !resolved;
   const failed = resolved && outcome.grade === 'failed';
   const partial = resolved && outcome.grade === 'partial';
   const clear = resolved && outcome.grade === 'clear';
   const color = OUTCOMES[outcome.grade];
   backdrop(ctx, scene, elapsed);
   const draw = (c,x,y,w,h) => pixel(ctx,c,x,y,w,h);
-  const advance = Math.sin(Math.min(1,elapsed/640)*Math.PI/2);
-  const recoil = failed ? Math.min(40,(elapsed-1050)/7) : partial ? 9 : 0;
+  const advance = Math.sin(Math.min(1,elapsed/beat(640))*Math.PI/2);
+  const recoil = failed ? Math.min(40,(elapsed-beat(1050))/beat(7)) : partial ? 9 : 0;
   const heroX = 91 + 38*advance - recoil;
   const ground = 138;
   if (card) characterShadow(ctx, scene, heroX, ground+1, 19);
   if (scene === 'boss') {
-    const bossStep = impact ? Math.min(13,(elapsed-720)/18) : 0;
+    const bossStep = impact ? Math.min(13,(elapsed-beat(720))/beat(18)) : 0;
     const bossX = clear ? 256 : 229-bossStep;
     characterShadow(ctx, scene, bossX, 83, 22);
     ctx.save();
@@ -485,22 +487,22 @@ function drawScene(ctx, team, assigned, mission, outcome, elapsed) {
     const dense = support.length > 3;
     const x = dense ? 22+(index%4)*27 : 34+index*31;
     const y = dense ? 116+Math.floor(index/4)*22 : 143+index*10;
-    const advance = helping ? Math.round(23*Math.min(1,elapsed/600)) : 0;
+    const advance = helping ? Math.round(23*Math.min(1,elapsed/beat(600))) : 0;
     characterShadow(ctx, scene, x+advance, y+1, dense ? 9 : 14);
     ctx.save();
     ctx.translate(x+advance,y-Math.round(Math.sin(elapsed/160+index)));
     const scale = dense ? .43 : .62;
     ctx.scale(scale,scale);
-    const pose = helping && impact ? 'attack' : helping && elapsed < 600 ? 'run' : 'idle';
+    const pose = helping && impact ? 'attack' : helping && elapsed < beat(600) ? 'run' : 'idle';
     drawDraftSprite(ctx,ally.id,0,0,1,pose,elapsed);
     ctx.restore();
   }
-  const lunge = impact && card?.id === '717-wolverine' ? Math.round(Math.sin((elapsed-720)/330*Math.PI)*12) : 0;
-  if (card) drawDraftSprite(ctx, card.id, heroX+lunge, ground-lunge, 1, failed ? 'fallen' : impact ? 'attack' : elapsed<640 ? 'run' : 'idle', elapsed);
-  if (card && (impact || (failed && elapsed<1290))) {
+  const lunge = impact && card?.id === '717-wolverine' ? Math.round(Math.sin((elapsed-beat(720))/beat(330)*Math.PI)*12) : 0;
+  if (card) drawDraftSprite(ctx, card.id, heroX+lunge, ground-lunge, 1, failed ? 'fallen' : impact ? 'attack' : elapsed<beat(640) ? 'run' : 'idle', elapsed);
+  if (card && (impact || (failed && elapsed<beat(1290)))) {
     const enemyHit = scene === 'boss' ? 194 : 203;
     const center = failed ? 141 : enemyHit;
-    const t = Math.max(0,(elapsed-(failed?1050:720))/260);
+    const t = Math.max(0,(elapsed-(failed?beat(1050):beat(720)))/beat(260));
     const ray = 10+Math.min(t,1)*24;
     if (scene === 'rescue') {
       const gust = Math.round(254 - 53*t);
@@ -529,7 +531,7 @@ function drawScene(ctx, team, assigned, mission, outcome, elapsed) {
   if (resolved) {
     const px = clear ? heroX : scene === 'boss' ? 212 : 230;
     for(let i=0;i<12;i++){
-      const t=Math.min(1,(elapsed-1050)/600);
+      const t=Math.min(1,(elapsed-beat(1050))/beat(600));
       const dir=i%2?1:-1;
       draw(color,px+dir*(4+i*3)*t,61+(i*17)%40-24*t,2+i%2,2);
     }
@@ -558,7 +560,7 @@ export function playDraft(canvas, draft, result, onBeat, onFinish) {
     const outcome = missionOutcome(result.scores[index]);
     const assigned = result.phases[index].contributions.map(({ card }) => card);
     drawScene(ctx, result.team, assigned, draft.missions[index], outcome, inBeat);
-    const grade = inBeat >= 1050 ? outcome.grade : 'pending';
+    const grade = inBeat >= beat(1050) ? outcome.grade : 'pending';
     const cue = `${index}:${grade}`;
     if (cue !== lastCue) {
       onBeat(index, grade === 'pending' ? null : outcome);

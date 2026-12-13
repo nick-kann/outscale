@@ -104,7 +104,7 @@ test('old challenges still use their original missions and outcome labels use th
     ['failed', 'failed', 'partial', 'partial', 'clear', 'clear']);
 });
 
-test('playback walks the three assignments, signals outcomes, and finishes in five seconds', t => {
+test('playback walks the three assignments, signals outcomes, and finishes in ten seconds', t => {
   let callback;
   const previousRequest = globalThis.requestAnimationFrame;
   const previousCancel = globalThis.cancelAnimationFrame;
@@ -126,10 +126,10 @@ test('playback walks the three assignments, signals outcomes, and finishes in fi
   const stop = playDraft({ getContext: () => ctx }, draft, result, (index, outcome) => {
     cues.push([index, outcome?.grade]);
   }, () => { finished = true; });
-  for (const time of [0, 1100, 1650, 2750, 3300, 4400]) callback(time);
+  for (const time of [0, 2200, 3300, 5500, 6600, 8800]) callback(time);
   assert.equal(finished, false);
   assert.deepEqual(cues, [[0, undefined], [0, 'failed'], [1, undefined], [1, 'partial'], [2, undefined], [2, 'clear']]);
-  callback(4950);
+  callback(9900);
   assert.equal(finished, true);
   stop();
   assert.equal(callback, undefined);
