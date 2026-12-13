@@ -4,6 +4,13 @@ import { playDraft } from './draft-playback.js';
 
 const $ = selector => document.querySelector(selector);
 const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+const statIconPaths = {
+  Power: 'M3 8v8m3-11v14m12-14v14m3-11v8M6 12h12',
+  Speed: 'm13 2-9 12h7l-1 8 10-12h-7l1-8Z',
+  Defense: 'M12 2 4 5v6c0 5 3 8 8 11 5-3 8-6 8-11V5l-8-3Z',
+  Tactics: 'M12 2v5m0 10v5M2 12h5m10 0h5M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
+  Utility: 'M3 8h18v12H3zM8 8V5h8v3M3 13h18m-9-1v3',
+};
 const params = new URLSearchParams(location.search);
 const challenge = readChallenge(params);
 let draft;
@@ -62,6 +69,22 @@ function assignment(id, phase) {
     `<div class="assignment-controls">${move}<button type="button" class="secondary-button" data-remove="${id}" aria-label="Remove ${label}">Remove</button></div>`}</li>`;
 }
 
+function phaseHints(mission) {
+  let stats = [mission.primary, mission.secondary];
+  if (modern() && mission.weights) {
+    // Prefer the encounter's named stats when weights tie.
+    stats = [...new Set([...stats, ...STATS.keys()])]
+      .filter(index => mission.weights[index] > 0)
+      .sort((a, b) => mission.weights[b] - mission.weights[a])
+      .slice(0, 2);
+  }
+  return `<ul class="phase-stat-hints" aria-label="Key stats">${stats.map(index => {
+    const stat = STATS[index];
+    return `<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+      stroke-linejoin="round" aria-hidden="true"><path d="${statIconPaths[stat]}"/></svg>${stat}</li>`;
+  }).join('')}</ul>`;
+}
+
 function render() {
   const result = scoreTeam(draft, picks());
   const showingResults = locked && !stopPlayback;
@@ -91,6 +114,7 @@ function render() {
     return `<article class="draft-mission ${!locked && index === activePhase ? 'active' : ''}">
       ${modern() ? `<span class="phase-label">Phase ${index + 1}</span>` : ''}
       <h2>${escapeHTML(mission.name)}</h2><p>${escapeHTML(mission.description)}</p>
+      ${phaseHints(mission)}
       ${mission.rule ? `<p class="boss-rule"><strong>${escapeHTML(mission.rule.description)}.</strong> ${escapeHTML(mission.rule.label)} picks lose up to ${BOSS_PENALTY_POINTS} points each in this phase.</p>` : ''}
       ${groups[index].length ? `<ul class="phase-lineup">${groups[index].map(id => assignment(id, index)).join('')}</ul>` : '<p class="phase-empty">No characters assigned.</p>'}
       ${outcome ? `<strong class="mission-outcome ${outcome.grade}">${outcome.label} · ${result.scores[index]}/15</strong>` : ''}

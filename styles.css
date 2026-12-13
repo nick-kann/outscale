@@ -283,6 +283,9 @@ dialog::backdrop { background: #050805cc; backdrop-filter: blur(6px); }
 .draft-mission.active { border-color: var(--accent); }
 .draft-mission h2, #shop-title, .draft-results h2 { margin: 0; font: 800 29px/1.1 var(--condensed); }
 .draft-mission p { margin: 8px 0; }
+.phase-stat-hints { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 5px; padding: 0; list-style: none; }
+.phase-stat-hints li { display: flex; align-items: center; gap: 5px; padding: 2px 7px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.phase-stat-hints svg { width: 14px; height: 14px; color: var(--accent); }
 .draft-mission .mission-weights { color: var(--accent); margin-top: auto; padding-top: 12px; }
 .mission-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .mission-actions button { padding: 8px; }
