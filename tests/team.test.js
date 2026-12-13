@@ -36,7 +36,7 @@ test('rotating shops cover the expanded roster and always offer an affordable th
     for (const card of draft.shop) {
       assert.ok(card.name && hasDraftSprite(card.id));
       assert.ok(hasBitmapSprite(card.id), `${card.name} is missing its bitmap sprite`);
-      assert.ok(card.stats.length === 5 && card.stats.every(value => value >= 1 && value <= 5));
+      assert.ok(card.stats.length === 5 && card.stats.every(value => Number.isInteger(value) && value >= 1 && value <= 7));
       seen.add(card.id);
     }
     const funded = fullSpend(draft);
@@ -90,7 +90,7 @@ test('hard draft requires full funding and gives low-fit stacking a small payoff
     { id: 'backup', price: 3, stats: [3,3,3,3,3] },
     { id: 'reserve', price: 2, stats: [1,1,1,1,1] },
   ];
-  const draft = { version: TEAM_VERSION, budget: 14, shop, missions: Array(3).fill({ weights: [3,2,1,0,0] }) };
+  const draft = { version: '6', budget: 14, shop, missions: Array(3).fill({ weights: [3,2,1,0,0] }) };
   assert.equal(scoreTeam(draft, [['anchor'], ['specialist'], ['backup']]), null);
   assert.equal(scoreTeam({ ...draft, budget: 13 }, [['anchor'], ['specialist'], ['backup', 'reserve']]), null);
   const result = scoreTeam(draft, [['anchor'], ['specialist'], ['backup', 'reserve']]);
@@ -98,6 +98,22 @@ test('hard draft requires full funding and gives low-fit stacking a small payoff
   assert.equal(result.total, 33.5);
   assert.deepEqual(result.phases[2].contributions.map(({ points }) => points), [7.2, 0.5]);
   assert.deepEqual(scoreTeam(draft, [['anchor'], ['specialist', 'backup', 'reserve'], []]).scores, [15, 12.7, 0]);
+});
+
+test('elite ratings distinguish speed specialists and keep a phase out of 15', () => {
+  const cards = new Map();
+  for (let i = 0; i < 31; i++) {
+    const day = new Date(Date.UTC(2027, 0, i + 1)).toISOString().slice(0, 10);
+    for (const card of dailyDraft(day).shop) cards.set(card.id, card);
+  }
+  const flash = cards.get('265-flash-ii');
+  const nightcrawler = cards.get('490-nightcrawler');
+  assert.equal(flash.stats[1], 7);
+  assert.equal(nightcrawler.stats[1], 5);
+  const sprint = { version: TEAM_VERSION, shop: [flash, nightcrawler], missions: [{ weights: [0,6,0,0,0] }] };
+  assert.deepEqual(scoreTeam({ ...sprint, budget: flash.price }, [[flash.id]]).scores, [15]);
+  assert.deepEqual(scoreTeam({ ...sprint, budget: nightcrawler.price }, [[nightcrawler.id]]).scores, [12]);
+  assert.deepEqual(scoreTeam({ ...sprint, budget: flash.price + nightcrawler.price }, [[flash.id, nightcrawler.id]]).scores, [15]);
 });
 
 test('friend links preserve grouped phase assignments and reject invalid lineups', () => {
@@ -125,9 +141,9 @@ test('boss penalties apply only to marked picks in the finale', () => {
   const finale = { ...phase, rule: { ids: new Set(['70']) } };
   const draft = { version: TEAM_VERSION, budget: 12, shop: [marked, clean], missions: [phase, phase, finale] };
   const result = scoreTeam(draft, [[clean.id], [], [marked.id]]);
-  assert.deepEqual(result.scores, [10.8, 0, 8.8]);
+  assert.deepEqual(result.scores, [10, 0, 8]);
   assert.equal(result.phases[2].contributions[0].penalty, 2);
-  assert.equal(scoreTeam(draft, [[marked.id], [], [clean.id]]).total, 21.6);
+  assert.equal(scoreTeam(draft, [[marked.id], [], [clean.id]]).total, 20);
 });
 
 test('the daily benchmark matches exhaustive scoring of the actual lineups', () => {
@@ -186,6 +202,11 @@ test('old challenges still use their original missions and outcome labels use th
   assert.deepEqual(scoreTeam(v5, v5Groups).scores, [12.8, 10.8, 8.3]);
   assert.deepEqual(readChallenge(new URLSearchParams({ day, v: '5', team: encodeLineup(v5, v5Groups) })),
     { day, ids: v5Groups, version: '5' });
+  const v6 = dailyDraft('2026-12-13', '6');
+  const v6Groups = [['165-catwoman', '491-nightwing', '546-red-hood'], ['309-harley-quinn'], ['514-penguin']];
+  assert.deepEqual(scoreTeam(v6, v6Groups).scores, [14, 6.7, 2.5]);
+  assert.deepEqual(readChallenge(new URLSearchParams({ day: v6.day, v: '6', team: encodeLineup(v6, v6Groups) })),
+    { day: v6.day, ids: v6Groups, version: '6' });
   assert.deepEqual(readChallenge(new URLSearchParams({ day, v: '1', team: ids.join(',') })), { day, ids, version: '1' });
   assert.deepEqual([0, 7, 8, 11, 12, 15].map(score => missionOutcome(score).grade),
     ['failed', 'failed', 'partial', 'partial', 'clear', 'clear']);
