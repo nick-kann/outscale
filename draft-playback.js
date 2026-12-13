@@ -4,7 +4,9 @@ import { drawBitmapSprite, hasBitmapSprite } from './draft-bitmap-sprites.js';
 
 const PACE = 2;
 const beat = ms => Math.round(ms * PACE);
-const FRAME_MS = beat(1650);
+const ACTION_MS = beat(1350);
+const OUTCOME_HOLD_MS = 1500;
+const FRAME_MS = ACTION_MS + OUTCOME_HOLD_MS;
 const OUTCOMES = { clear: '#a8f478', partial: '#ffd481', failed: '#ff8293' };
 
 // Base colors sit beneath each character's individual silhouette and costume art.
@@ -538,6 +540,20 @@ function drawScene(ctx, team, assigned, mission, outcome, elapsed) {
   }
 }
 
+function drawOutcome(ctx, canvas, outcome) {
+  const x = canvas.width / 2;
+  const y = canvas.height / 2;
+  const color = OUTCOMES[outcome.grade];
+  pixel(ctx, '#15192b', x - 110, y - 19, 220, 38);
+  pixel(ctx, color, x - 110, y - 19, 220, 2);
+  pixel(ctx, color, x - 110, y + 17, 220, 2);
+  ctx.fillStyle = color;
+  ctx.font = 'bold 15px monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(outcome.label.toUpperCase(), x, y);
+}
+
 export function playDraft(canvas, draft, result, onBeat, onFinish) {
   const ctx = canvas.getContext('2d');
   let frame;
@@ -559,8 +575,10 @@ export function playDraft(canvas, draft, result, onBeat, onFinish) {
     const inBeat = elapsed % FRAME_MS;
     const outcome = missionOutcome(result.scores[index]);
     const assigned = result.phases[index].contributions.map(({ card }) => card);
-    drawScene(ctx, result.team, assigned, draft.missions[index], outcome, inBeat);
-    const grade = inBeat >= beat(1050) ? outcome.grade : 'pending';
+    const holding = inBeat >= ACTION_MS;
+    drawScene(ctx, result.team, assigned, draft.missions[index], outcome, Math.min(inBeat, ACTION_MS));
+    if (holding) drawOutcome(ctx, canvas, outcome);
+    const grade = holding ? outcome.grade : 'pending';
     const cue = `${index}:${grade}`;
     if (cue !== lastCue) {
       onBeat(index, grade === 'pending' ? null : outcome);

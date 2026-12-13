@@ -1,5 +1,5 @@
 import { dateKey } from './game.js';
-import { dailyDraft, DRAFT_ROSTER_SIZE, isHardDraft, isModernDraft, missionOutcome, readChallenge, scoreTeam, STATS, STAT_GUIDE } from './team.js';
+import { affectedByBossRule, BOSS_PENALTY_POINTS, dailyDraft, DRAFT_ROSTER_SIZE, isHardDraft, isModernDraft, missionOutcome, readChallenge, scoreTeam, STATS, STAT_GUIDE } from './team.js';
 import { playDraft } from './draft-playback.js';
 
 const $ = selector => document.querySelector(selector);
@@ -68,6 +68,7 @@ function render() {
   const remaining = draft.budget - spent();
   const hard = isHardDraft(draft.version);
   const empty = groups.filter(group => !group.length).length;
+  const finale = draft.missions.at(-1);
   $('#draft-date').textContent = `${draft.day} UTC`;
   $('#draft-boss').textContent = draft.boss ? `Boss encounter: ${draft.boss}` : 'Classic Team Draft';
   $('#draft-instructions').textContent = modern()
@@ -90,6 +91,7 @@ function render() {
     return `<article class="draft-mission ${!locked && index === activePhase ? 'active' : ''}">
       ${modern() ? `<span class="phase-label">Phase ${index + 1}</span>` : ''}
       <h2>${escapeHTML(mission.name)}</h2><p>${escapeHTML(mission.description)}</p>
+      ${mission.rule ? `<p class="boss-rule"><strong>${escapeHTML(mission.rule.description)}.</strong> ${escapeHTML(mission.rule.label)} picks lose up to ${BOSS_PENALTY_POINTS} points each in this phase.</p>` : ''}
       ${groups[index].length ? `<ul class="phase-lineup">${groups[index].map(id => assignment(id, index)).join('')}</ul>` : '<p class="phase-empty">No characters assigned.</p>'}
       ${outcome ? `<strong class="mission-outcome ${outcome.grade}">${outcome.label} · ${result.scores[index]}/15</strong>` : ''}
       ${locked ? '' : `<button class="secondary-button phase-select" data-phase="${index}" aria-pressed="${index === activePhase}">
@@ -113,7 +115,8 @@ function render() {
     return `<article class="shop-card">
       <div class="shop-portrait"><span aria-hidden="true">${initials}</span>${card.image ? `<img src="${escapeHTML(card.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</div>
       <div class="shop-content"><div class="shop-title"><h3>${name}</h3><strong>$${card.price}</strong></div>
-      <p>${card.publisher}</p><button class="secondary-button" data-card="${card.id}" ${onTeam || card.price > spendable ? 'disabled' : ''}>
+      <p>${card.publisher} ${affectedByBossRule(finale, card) ? `<span class="boss-tag" title="Loses up to ${BOSS_PENALTY_POINTS} points in the boss phase">${escapeHTML(finale.rule.label)}</span>` : ''}</p>
+      <button class="secondary-button" data-card="${card.id}" ${onTeam || card.price > spendable ? 'disabled' : ''}>
       ${onTeam ? 'Drafted' : card.price > spendable ? 'Over budget' : 'Draft'}<span class="sr-only"> ${name}</span></button></div>
     </article>`;
   }).join('');
@@ -140,14 +143,15 @@ function renderResults(result) {
   const rival = challenge && scoreTeam(draft, challenge.ids);
   const outcome = rival ? result.total === rival.total ? 'Tie game' : result.total > rival.total ? 'You win' : 'Your friend wins' : 'Encounter results';
   $('#draft-results').innerHTML = `<h2 tabindex="-1" id="draft-result-title">${outcome}</h2><p class="draft-total">${result.total}/45 ${rival ? `<span>vs. ${rival.total}/45</span>` : ''}</p>
+    ${draft.benchmark ? `<p>Today’s best possible score: <strong>${draft.benchmark.best}/45</strong></p>` : ''}
     <ol class="draft-breakdown">${result.phases.map(({ contributions, score }, index) => {
       const mission = draft.missions[index];
       return `<li><h3>${escapeHTML(mission.name)} · ${score}/15</h3>
       <p>${formulaText(mission)}</p>
       ${rival ? `<p>Friend: ${escapeHTML(groupNames(rival.phases[index].contributions))} · ${rival.scores[index]}/15</p>` : ''}
-      ${contributions.length ? `<ul>${contributions.map(({ card, fit, points }) => `<li>
+      ${contributions.length ? `<ul>${contributions.map(({ card, fit, points, penalty }) => `<li>
         <strong>${escapeHTML(card.name)} +${points}</strong>
-        <span>${fitText(card, mission, fit)}</span>
+        <span>${fitText(card, mission, fit)}${penalty ? ` · Boss rule −${penalty}` : ''}</span>
         <small>${STATS.map((stat, statIndex) => `${stat} ${card.stats[statIndex]}`).join(' · ')}</small></li>`).join('')}</ul>` : '<p>No characters assigned.</p>'}</li>`;
     }).join('')}</ol>
     <details class="draft-score-rules"><summary>How scoring works</summary>

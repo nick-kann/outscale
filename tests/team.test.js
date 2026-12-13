@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dailyDraft, DRAFT_ROSTER_SIZE, encodeLineup, missionOutcome, readChallenge, scoreTeam, TEAM_VERSION } from '../team.js';
+import { affectedByBossRule, dailyDraft, DRAFT_ROSTER_SIZE, encodeLineup, missionOutcome, readChallenge, scoreTeam, TEAM_VERSION } from '../team.js';
 import { drawDraftSprite, hasDraftSprite, playDraft } from '../draft-playback.js';
 import { hasBitmapSprite } from '../draft-bitmap-sprites.js';
 
@@ -27,6 +27,10 @@ test('rotating shops cover the expanded roster and always offer an affordable th
     assert.equal(new Set(draft.shop.map(card => card.id)).size, 15);
     assert.equal(draft.missions.length, 3);
     assert.equal(draft.missions.filter(mission => mission.boss).length, 1);
+    assert.equal(draft.missions.filter(mission => mission.rule).length, 1);
+    assert.ok(draft.shop.filter(card => affectedByBossRule(draft.missions[2], card)).length >= 2);
+    assert.ok(draft.benchmark.tiedBest >= 1 && draft.benchmark.tiedBest <= 3, day);
+    assert.ok(draft.benchmark.nearBest >= draft.benchmark.tiedBest && draft.benchmark.nearBest <= 10, day);
     assert.ok(!draft.shop.some(card => card.id === draft.missions[2].boss));
     assert.ok(hasDraftSprite(draft.missions[2].boss));
     for (const card of draft.shop) {
@@ -114,6 +118,46 @@ test('friend links preserve grouped phase assignments and reject invalid lineups
   assert.equal(readChallenge(params), null);
 });
 
+test('boss penalties apply only to marked picks in the finale', () => {
+  const marked = { id: '70-example', price: 6, stats: [4,4,4,4,4] };
+  const clean = { id: 'other', price: 6, stats: [4,4,4,4,4] };
+  const phase = { weights: [3,2,1,0,0] };
+  const finale = { ...phase, rule: { ids: new Set(['70']) } };
+  const draft = { version: TEAM_VERSION, budget: 12, shop: [marked, clean], missions: [phase, phase, finale] };
+  const result = scoreTeam(draft, [[clean.id], [], [marked.id]]);
+  assert.deepEqual(result.scores, [10.8, 0, 8.8]);
+  assert.equal(result.phases[2].contributions[0].penalty, 2);
+  assert.equal(scoreTeam(draft, [[marked.id], [], [clean.id]]).total, 21.6);
+});
+
+test('the daily benchmark matches exhaustive scoring of the actual lineups', () => {
+  const draft = dailyDraft('2026-12-13');
+  const scores = [];
+  const groups = [[], [], []];
+  function enumerate(start, money) {
+    if (money === 0) {
+      scores.push(Math.round(scoreTeam(draft, groups).total * 10));
+      return;
+    }
+    for (let index = start; index < draft.shop.length; index++) {
+      const { id, price } = draft.shop[index];
+      if (price > money) break;
+      for (const group of groups) {
+        group.push(id);
+        enumerate(index + 1, money - price);
+        group.pop();
+      }
+    }
+  }
+  enumerate(0, draft.budget);
+  const best = Math.max(...scores);
+  assert.deepEqual(draft.benchmark, {
+    best: best / 10,
+    tiedBest: scores.filter(score => score === best).length,
+    nearBest: scores.filter(score => score >= best - 10).length,
+  });
+});
+
 test('old challenges still use their original missions and outcome labels use the displayed score', () => {
   const day = '2026-12-12';
   const old = dailyDraft(day, '1');
@@ -137,12 +181,17 @@ test('old challenges still use their original missions and outcome labels use th
   assert.deepEqual(scoreTeam(v4, v4Groups).scores, [10, 6, 8]);
   assert.deepEqual(readChallenge(new URLSearchParams({ day, v: '4', team: encodeLineup(v4, v4Groups) })),
     { day, ids: v4Groups, version: '4' });
+  const v5 = dailyDraft(day, '5');
+  const v5Groups = [['70-batman'], ['213-deadpool'], ['490-nightcrawler']];
+  assert.deepEqual(scoreTeam(v5, v5Groups).scores, [12.8, 10.8, 8.3]);
+  assert.deepEqual(readChallenge(new URLSearchParams({ day, v: '5', team: encodeLineup(v5, v5Groups) })),
+    { day, ids: v5Groups, version: '5' });
   assert.deepEqual(readChallenge(new URLSearchParams({ day, v: '1', team: ids.join(',') })), { day, ids, version: '1' });
   assert.deepEqual([0, 7, 8, 11, 12, 15].map(score => missionOutcome(score).grade),
     ['failed', 'failed', 'partial', 'partial', 'clear', 'clear']);
 });
 
-test('playback walks the three assignments, signals outcomes, and finishes in ten seconds', t => {
+test('playback freezes each phase with its centered outcome for 1.5 seconds', t => {
   let callback;
   const previousRequest = globalThis.requestAnimationFrame;
   const previousCancel = globalThis.cancelAnimationFrame;
@@ -154,20 +203,38 @@ test('playback walks the three assignments, signals outcomes, and finishes in te
     if (previousCancel) globalThis.cancelAnimationFrame = previousCancel;
     else delete globalThis.cancelAnimationFrame;
   });
-  const ctx = { fillRect() {}, save() {}, restore() {}, translate() {}, scale() {}, rotate() {}, transform() {} };
+  let drawCalls = [];
+  const ctx = {
+    fillRect(...args) { drawCalls.push(args); },
+    fillText(...args) { drawCalls.push(args); },
+    save() {}, restore() {}, translate() {}, scale() {}, rotate() {}, transform() {},
+  };
   const draft = dailyDraft('2026-12-12');
   const [a, b, ...rest] = fullSpend(draft);
   const result = scoreTeam(draft, [[], [a, b], rest]);
   result.scores = [0, 10, 12];
   const cues = [];
   let finished = false;
-  const stop = playDraft({ getContext: () => ctx }, draft, result, (index, outcome) => {
+  const stop = playDraft({ width: 320, height: 180, getContext: () => ctx }, draft, result, (index, outcome) => {
     cues.push([index, outcome?.grade]);
   }, () => { finished = true; });
-  for (const time of [0, 2200, 3300, 5500, 6600, 8800]) callback(time);
+  callback(0);
+  for (const [index, label] of ['MISSION FAILED', 'PARTIAL SUCCESS', 'MISSION CLEARED'].entries()) {
+    const start = index * 4200;
+    drawCalls = [];
+    callback(start + 2699);
+    assert.ok(!drawCalls.some(call => call[0] === label));
+    drawCalls = [];
+    callback(start + 2700);
+    assert.deepEqual(drawCalls.at(-1), [label, 160, 90]);
+    const frozen = drawCalls;
+    drawCalls = [];
+    callback(start + 4199);
+    assert.deepEqual(drawCalls, frozen);
+  }
   assert.equal(finished, false);
   assert.deepEqual(cues, [[0, undefined], [0, 'failed'], [1, undefined], [1, 'partial'], [2, undefined], [2, 'clear']]);
-  callback(9900);
+  callback(12600);
   assert.equal(finished, true);
   stop();
   assert.equal(callback, undefined);

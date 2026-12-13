@@ -288,6 +288,8 @@ dialog::backdrop { background: #050805cc; backdrop-filter: blur(6px); }
 .mission-actions button { padding: 8px; }
 .mission-pick { font-weight: 700; }
 .draft-rule { margin: 12px 0 26px; }
+.draft-mission .boss-rule { color: #ffd481; line-height: 1.4; }
+.boss-tag { display: inline-block; margin-left: 4px; padding: 1px 5px; border: 1px solid #8c754b; border-radius: 3px; color: #ffd481; font-size: .78rem; }
 .shop-card { display: flex; flex-direction: column; overflow: hidden; }
 .shop-portrait { height: 140px; background: var(--line); }
 .shop-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }

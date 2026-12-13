@@ -2,8 +2,8 @@ import { CHARACTERS } from './characters.js';
 import { hashSeed } from './game.js';
 
 export const STATS = ['Power', 'Speed', 'Defense', 'Tactics', 'Utility'];
-export const TEAM_VERSION = '5';
-export const isHardDraft = version => version === '5';
+export const TEAM_VERSION = '6';
+export const isHardDraft = version => version === '5' || version === '6';
 export const isModernDraft = version => version === '3' || version === '4' || isHardDraft(version);
 export const STAT_GUIDE = [
   'Force and damage, including energy and weapons',
@@ -117,6 +117,38 @@ const bosses = [
   name: `Fight ${heroes.get(boss).name}`, boss, description, ...weighted(primary, secondary, weights, 'boss'), key: `boss-${index}`,
 }));
 
+// These are encounter-specific game rules. Each card listed here gets the same boss-phase penalty.
+const bossRules = [
+  ['Thanos picks off ranged attackers', 'Ranged',
+    '298 313 214 346 638 196 566 632 634 306 601 457'],
+  ['Darkseid jams advanced tech', 'Tech',
+    '346 194 126 566 405 222 299 551 697 robotman mister-terrific-dcu'],
+  ['Doomsday overwhelms close-range brawlers', 'Brawler',
+    '60 717 687 332 416 185 589 658 374 345 720 567 absolute-batman shang-chi-mcu'],
+  ['Magneto turns metal gear against its users', 'Metal',
+    '346 717 185 194 222 405 149 720 38 659 213 112 216 653 robotman'],
+  ['Black Adam targets airborne fighters', 'Flight',
+    '644 643 253 632 638 542 432 157 156 598 306 601 551 126 708'],
+  ['Doom scrambles spells near his decoys', 'Magic',
+    '226 367 730 542 579 659 645 absolute-wonder-woman'],
+  ['Joker disables electronic gear at the control panel', 'Tech',
+    '346 194 126 566 405 222 299 551 697 robotman mister-terrific-dcu'],
+  ['Carnage slips past slow heavy hitters', 'Heavy',
+    '332 416 185 589 658 374 572 60 204 655 robotman 645'],
+  ['Bane closes in on ranged attackers', 'Ranged',
+    '298 313 214 346 196 566 632 634 306 601 457 152'],
+  ['Darkseid tracks flyers with his Omega Beams', 'Flight',
+    '644 643 253 632 638 542 432 157 156 598 306 601 551 126 708'],
+  ['Deathstroke disrupts tech-dependent plans', 'Tech',
+    '346 194 126 566 405 222 299 551 697 robotman mister-terrific-dcu'],
+  ['Poison Ivy tangles close-range fighters in vines', 'Brawler',
+    '60 717 687 332 416 185 589 658 374 345 720 567 absolute-batman shang-chi-mcu'],
+].map(([description, label, ids]) => ({ description, label, ids: new Set(ids.split(' ')) }));
+
+export function affectedByBossRule(mission, card) {
+  return Boolean(mission.rule?.ids.has(card.id) || mission.rule?.ids.has(card.id.match(/^\d+(?=-)/)?.[0]));
+}
+
 // The two opening phases set up the same adversary featured in the finale.
 const openings = [
   [['Evacuate the vault', 'Get civilians through the closing gates and around blocked exits.', 1, 4, 'rescue', [0,2,2,0,2]], ['Hold the outer doors', 'Brace the vault defenses against a sustained assault.', 2, 0, 'device', [2,0,3,1,0]]],
@@ -157,6 +189,16 @@ function hardDraftBudget(shop, seed) {
   return reachable.has(preferred) ? preferred : budgets.find(budget => reachable.has(budget));
 }
 
+function draftShop(eligible, seed) {
+  const rank = cards => cards.map(card => ({ card, seed: seed(card.id) })).sort((a, b) => a.seed - b.seed)
+    .slice(0, 5).map(({ card }) => card);
+  return [
+    ...rank(eligible.filter(card => card.price <= 3)),
+    ...rank(eligible.filter(card => card.price >= 4 && card.price <= 5)),
+    ...rank(eligible.filter(card => card.price >= 6)),
+  ].sort((a, b) => a.price - b.price || a.name.localeCompare(b.name, 'en'));
+}
+
 export function dailyDraft(day, version = TEAM_VERSION) {
   const seed = key => hashSeed(`draft:1:${day}:${key}`);
   const rank = (items, key) => [...items].sort((a, b) => seed(key(a)) - seed(key(b)));
@@ -165,11 +207,8 @@ export function dailyDraft(day, version = TEAM_VERSION) {
   const poolCards = hard || version === '4' ? currentCatalog : version === '3' ? expandedCatalog : catalog;
   const boss = modern ? rank(bosses, mission => mission.key)[0] : null;
   const eligible = poolCards.filter(card => card.id !== boss?.boss);
-  const shop = [
-    ...rank(eligible.filter(card => card.price <= 3), card => card.id).slice(0, 5),
-    ...rank(eligible.filter(card => card.price >= 4 && card.price <= 5), card => card.id).slice(0, 5),
-    ...rank(eligible.filter(card => card.price >= 6), card => card.id).slice(0, 5),
-  ].sort((a, b) => a.price - b.price || a.name.localeCompare(b.name, 'en'));
+  if (version === '6') return screenedDraft(day, boss, eligible);
+  const shop = draftShop(eligible, seed);
   const budget = hard ? hardDraftBudget(shop, seed('budget')) : 12 + seed('budget') % 9;
   if (modern) return { day, version, budget, missions: encounterPhases(boss), boss: heroes.get(boss.boss).name, shop };
   const chosenMissions = version === '1' ? [] : rank(bosses, mission => mission.key).filter(mission => shop.every(card => card.id !== mission.boss)).slice(0, 1);
@@ -185,6 +224,86 @@ export function dailyDraft(day, version = TEAM_VERSION) {
   }
   if (version !== '1') chosenMissions.push(chosenMissions.shift());
   return { day, version, budget, missions: chosenMissions, shop };
+}
+
+function phaseFit(card, mission, modern, hard) {
+  const fit = modern && mission.weights
+    ? mission.weights.reduce((sum, weight, stat) => sum + weight * card.stats[stat], 0) / 2
+    : 2 * card.stats[mission.primary] + card.stats[mission.secondary];
+  return hard ? fit : Math.round(fit);
+}
+
+function hardShare(fit, rank) {
+  return Math.round(10 * fit * (1 + fit / 15) / 2 / (4 ** rank));
+}
+
+export const BOSS_PENALTY_POINTS = 2;
+const afterBossPenalty = (share, affected) => affected ? Math.max(0, share - 10 * BOSS_PENALTY_POINTS) : share;
+
+function lineupScores(shop, missions, budget) {
+  const histogram = new Uint32Array(451);
+  const values = missions.map(mission => {
+    const ranked = shop.map((card, index) => ({
+      bit: 1 << index, fit: phaseFit(card, mission, true, true), affected: affectedByBossRule(mission, card), id: card.id,
+    })).sort((a, b) => b.fit - a.fit || a.id.localeCompare(b.id, 'en'));
+    const cache = new Int16Array(1 << shop.length).fill(-1);
+    cache[0] = 0;
+    return mask => {
+      if (cache[mask] >= 0) return cache[mask];
+      let score = 0;
+      let rank = 0;
+      for (const card of ranked) {
+        if (mask & card.bit) score += afterBossPenalty(hardShare(card.fit, rank++), card.affected);
+      }
+      return cache[mask] = Math.min(150, score);
+    };
+  });
+
+  function visit(first, remaining, a, b, c) {
+    if (remaining === 0) {
+      histogram[values[0](a) + values[1](b) + values[2](c)]++;
+      return;
+    }
+    for (let index = first; index < shop.length; index++) {
+      const cost = shop[index].price;
+      if (cost > remaining) break;
+      const bit = 1 << index;
+      visit(index + 1, remaining - cost, a | bit, b, c);
+      visit(index + 1, remaining - cost, a, b | bit, c);
+      visit(index + 1, remaining - cost, a, b, c | bit);
+    }
+  }
+
+  visit(0, budget, 0, 0, 0);
+  let best = histogram.length - 1;
+  while (best > 0 && !histogram[best]) best--;
+  const nearBest = histogram.slice(Math.max(0, best - 10)).reduce((sum, count) => sum + count, 0);
+  return { best: best / 10, tiedBest: histogram[best], nearBest };
+}
+
+// A verified shop for each encounter if the daily candidates miss the screening criteria.
+const fallbackAttempts = [1, 0, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0];
+
+function screenedDraft(day, boss, eligible) {
+  const index = bosses.indexOf(boss);
+  const finale = { ...boss, rule: bossRules[index] };
+  const missions = [...openings[index], finale];
+  const candidate = key => {
+    const seed = value => hashSeed(`draft:6:${key}:${value}`);
+    const shop = draftShop(eligible, seed);
+    if (shop.filter(card => affectedByBossRule(finale, card)).length < 2) return null;
+    const budget = hardDraftBudget(shop, seed('budget'));
+    const benchmark = lineupScores(shop, missions, budget);
+    if (benchmark.tiedBest > 3 || benchmark.nearBest > 10) return null;
+    return { day, version: '6', budget, missions, boss: heroes.get(boss.boss).name, shop, benchmark };
+  };
+  for (let attempt = 0; attempt < 16; attempt++) {
+    const draft = candidate(`${day}:${attempt}`);
+    if (draft) return draft;
+  }
+  const fallback = candidate(`fallback:${index}:${fallbackAttempts[index]}`);
+  if (!fallback) throw new Error(`Invalid fallback shop for ${boss.key}`);
+  return fallback;
 }
 
 export function scoreTeam(draft, picks) {
@@ -204,20 +323,17 @@ export function scoreTeam(draft, picks) {
   const phases = draft.missions.map((mission, index) => {
     const fits = assignments[index].map(id => {
       const card = cards.get(id);
-      const fit = modern && mission.weights
-        ? mission.weights.reduce((sum, weight, stat) => sum + weight * card.stats[stat], 0) / 2
-        : 2 * card.stats[mission.primary] + card.stats[mission.secondary];
-      return { card, fit: hard ? fit : Math.round(fit) };
+      return { card, fit: phaseFit(card, mission, modern, hard) };
     }).sort((a, b) => b.fit - a.fit || a.card.id.localeCompare(b.card.id, 'en'));
     let score = 0;
     const contributions = fits.map(({ card, fit }, rank) => {
       // Hard draft rewards strong fits and discounts each additional pick to a quarter of the prior rate.
-      const share = hard
-        ? Math.round(scale * fit * (1 + fit / 15) / 2 / (4 ** rank))
-        : Math.ceil(fit / (2 ** rank));
+      const baseShare = hard ? hardShare(fit, rank) : Math.ceil(fit / (2 ** rank));
+      const share = afterBossPenalty(baseShare, affectedByBossRule(mission, card));
       const points = modern ? Math.min(15 * scale - score, share) : fit;
       score += points;
-      return { card, fit, points: points / scale };
+      const penalty = (baseShare - share) / scale;
+      return { card, fit, points: points / scale, ...(penalty ? { penalty } : {}) };
     });
     return { contributions, score: score / scale };
   });
@@ -233,7 +349,7 @@ export function encodeLineup(draft, picks) {
 export function readChallenge(params) {
   const day = params.get('day');
   const version = params.get('v');
-  if (!['1', '2', '3', '4', TEAM_VERSION].includes(version) || !/^\d{4}-\d{2}-\d{2}$/.test(day ?? '')) return null;
+  if (!['1', '2', '3', '4', '5', TEAM_VERSION].includes(version) || !/^\d{4}-\d{2}-\d{2}$/.test(day ?? '')) return null;
   const date = new Date(`${day}T00:00:00Z`);
   if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== day) return null;
   const lineup = params.get('team') ?? '';
