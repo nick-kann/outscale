@@ -5,53 +5,57 @@ export const STATS = ['Power', 'Speed', 'Defense', 'Tactics', 'Utility'];
 export const TEAM_VERSION = '4';
 export const isModernDraft = version => version === '3' || version === '4';
 export const STAT_GUIDE = [
-  'Force and damage output', 'Movement and reaction time', 'Protection and endurance',
-  'Planning and reading opponents', 'Versatile tools, powers, and problem solving',
+  'Force and damage, including energy and weapons',
+  'Movement and reaction, including flight and teleportation',
+  'Protection, endurance, and shielding',
+  'Planning and reading opponents, including enhanced senses',
+  'Versatile tools, powers, and problem solving',
 ];
 
 // [character ID, price, power, speed, defense, tactics, utility].
+// A power counts toward every job it actually does, not only the body using it.
 // Ratings are fixed game values. Price reflects the whole card, including specialties.
 const cards = [
-  ['70-batman',4,1,2,2,5,4], ['63-batgirl',3,1,3,1,4,3], ['298-green-arrow',2,2,2,1,3,2],
-  ['201-daredevil',2,1,3,1,3,3], ['313-hawkeye',3,2,2,1,4,3], ['165-catwoman',2,1,4,1,2,3],
-  ['370-joker',3,1,1,1,5,3], ['514-penguin',2,1,1,2,4,2], ['214-deadshot',3,3,2,1,4,2],
-  ['216-deathstroke',4,3,3,2,5,2], ['60-bane',3,4,2,3,2,1], ['572-sandman',4,3,2,5,1,3],
-  ['620-spider-man',5,3,5,3,3,4], ['717-wolverine',4,3,3,5,2,2], ['687-venom',4,4,3,4,1,3],
-  ['149-captain-america',4,2,3,4,5,2], ['106-black-panther',5,2,4,4,5,3], ['194-cyborg',5,3,2,4,3,5],
-  ['346-iron-man',6,4,4,4,4,4], ['638-storm',6,5,4,2,3,5], ['423-magneto',6,5,3,4,4,4],
-  ['38-aquaman',5,4,3,4,3,3], ['522-poison-ivy',5,3,1,3,4,5], ['367-john-constantine',5,2,2,2,5,5],
-  ['126-blue-beetle-iii',5,4,4,4,2,3], ['632-starfire',6,5,5,3,2,3], ['644-superman',8,5,5,5,3,4],
-  ['720-wonder-woman',7,5,4,5,4,2], ['332-hulk',6,5,2,5,1,2], ['659-thor',7,5,4,5,2,4],
-  ['204-darkseid',8,5,3,5,5,4], ['655-thanos',8,5,3,5,5,4], ['226-doctor-strange',7,4,3,3,5,5],
-  ['730-zatanna',7,4,2,4,4,5], ['598-silver-surfer',8,5,5,4,3,5], ['542-raven',7,4,4,4,3,5],
-  ['265-flash-ii',6,3,5,2,3,5], ['306-hal-jordan',7,4,4,5,3,5], ['253-faora',6,5,5,4,2,1],
-  ['566-rocket-raccoon',4,3,2,2,5,4], ['444-mera',5,4,3,4,2,4], ['490-nightcrawler',4,2,5,1,3,5],
+  ['70-batman',4,1,2,2,5,5], ['63-batgirl',3,1,3,2,4,4], ['298-green-arrow',2,2,2,1,4,4],
+  ['201-daredevil',2,1,4,2,4,4], ['313-hawkeye',3,2,3,1,4,4], ['165-catwoman',2,1,4,1,4,4],
+  ['370-joker',3,1,1,1,5,4], ['514-penguin',2,1,1,2,4,3], ['214-deadshot',3,3,3,1,4,2],
+  ['216-deathstroke',4,4,4,3,5,3], ['60-bane',3,4,2,4,5,2], ['572-sandman',4,4,2,5,1,4],
+  ['620-spider-man',5,4,5,4,4,5], ['717-wolverine',4,4,4,5,3,3], ['687-venom',4,4,3,5,2,4],
+  ['149-captain-america',4,3,3,5,5,3], ['106-black-panther',5,3,4,5,5,5], ['194-cyborg',5,4,3,4,3,5],
+  ['346-iron-man',6,5,4,5,5,5], ['638-storm',6,5,4,3,4,5], ['423-magneto',6,5,4,5,4,5],
+  ['38-aquaman',5,4,3,4,3,4], ['522-poison-ivy',5,4,1,3,4,5], ['367-john-constantine',5,3,2,3,5,5],
+  ['126-blue-beetle-iii',5,4,4,5,3,5], ['632-starfire',6,5,5,4,2,4], ['644-superman',8,5,5,5,3,5],
+  ['720-wonder-woman',7,5,4,5,4,4], ['332-hulk',6,5,2,5,1,2], ['659-thor',7,5,4,5,3,4],
+  ['204-darkseid',8,5,3,5,5,4], ['655-thanos',8,5,3,5,5,4], ['226-doctor-strange',7,5,4,5,5,5],
+  ['730-zatanna',7,5,3,5,4,5], ['598-silver-surfer',8,5,5,5,3,5], ['542-raven',7,5,4,5,3,5],
+  ['265-flash-ii',6,4,5,3,4,5], ['306-hal-jordan',7,5,4,5,3,5], ['253-faora',6,5,5,5,4,3],
+  ['566-rocket-raccoon',4,3,2,2,5,4], ['444-mera',5,4,3,4,3,4], ['490-nightcrawler',4,2,5,3,3,5],
 ];
 const heroes = new Map(CHARACTERS.map(hero => [hero.id, hero]));
 const toCard = ([id, price, ...stats]) => ({ ...heroes.get(id), id, price, stats });
 const catalog = cards.map(toCard);
 const extraCards = [
-  ['107-black-widow',3,1,3,2,5,3], ['213-deadpool',4,3,3,5,2,2], ['112-blade',4,3,4,3,4,2],
-  ['470-moon-knight',3,3,2,3,3,2], ['416-luke-cage',4,4,1,5,2,1], ['564-robin-v',2,1,3,1,4,3],
-  ['546-red-hood',3,3,2,2,4,2], ['152-captain-cold',3,2,1,3,4,4], ['457-mister-freeze',4,3,1,4,3,4],
-  ['480-mystique',4,2,3,2,4,5], ['653-taskmaster',3,3,3,2,5,1],
-  ['185-colossus',5,4,2,5,2,2], ['196-cyclops',5,5,2,2,4,2], ['274-gambit',4,4,3,2,3,3],
-  ['567-rogue',6,5,4,4,3,4], ['589-she-hulk',5,5,3,4,3,1], ['658-thing',5,5,1,5,2,1],
-  ['344-invisible-woman',6,4,2,5,4,5], ['345-iron-fist',4,4,4,2,3,2], ['708-wasp',4,2,5,2,3,5],
-  ['76-beast-boy',5,3,4,3,2,5], ['520-plastic-man',5,3,3,5,2,5], ['551-red-tornado',5,4,4,3,3,4],
-  ['634-static',4,4,3,2,3,4], ['619-spider-gwen',4,3,5,2,3,3], ['299-green-goblin',4,3,4,2,4,3],
-  ['405-lex-luthor',5,4,2,3,5,4], ['222-doctor-doom',7,5,3,4,5,5], ['374-juggernaut',6,5,2,5,1,2],
-  ['432-martian-manhunter',7,5,4,4,4,5], ['157-captain-marvel',7,5,5,4,3,3], ['643-supergirl',7,5,5,5,2,3],
-  ['156-captain-marvel',7,5,5,4,2,4], ['601-sinestro',7,5,4,4,4,5], ['645-swamp-thing',7,5,2,5,3,5],
-  ['squirrel-girl',3,3,3,2,3,4], ['doorman',2,1,3,1,2,5], ['robotman',4,4,2,4,2,2],
-  ['absolute-batman',4,3,2,3,5,3], ['absolute-wonder-woman',7,5,4,4,3,5],
-  ['shang-chi-mcu',5,4,4,3,3,3], ['mister-terrific-dcu',4,2,3,3,5,5],
+  ['107-black-widow',3,1,3,2,5,4], ['213-deadpool',4,3,3,5,2,3], ['112-blade',4,3,4,3,4,3],
+  ['470-moon-knight',3,3,2,3,3,3], ['416-luke-cage',4,4,2,5,2,1], ['564-robin-v',2,1,3,2,4,3],
+  ['546-red-hood',3,3,2,2,4,3], ['152-captain-cold',3,3,1,4,4,4], ['457-mister-freeze',4,3,1,4,3,4],
+  ['480-mystique',4,2,3,2,4,5], ['653-taskmaster',3,3,4,3,5,4],
+  ['185-colossus',5,5,2,5,2,2], ['196-cyclops',5,5,2,2,4,2], ['274-gambit',4,4,3,3,4,4],
+  ['567-rogue',6,5,4,4,3,4], ['589-she-hulk',5,5,3,5,4,2], ['658-thing',5,5,1,5,2,1],
+  ['344-invisible-woman',6,5,3,5,4,5], ['345-iron-fist',4,4,4,4,4,3], ['708-wasp',4,2,5,2,3,5],
+  ['76-beast-boy',5,4,4,4,2,5], ['520-plastic-man',5,4,3,5,3,5], ['551-red-tornado',5,4,4,4,3,4],
+  ['634-static',4,4,4,4,4,4], ['619-spider-gwen',4,4,5,3,3,4], ['299-green-goblin',4,4,4,3,4,4],
+  ['405-lex-luthor',5,4,3,4,5,5], ['222-doctor-doom',7,5,4,5,5,5], ['374-juggernaut',6,5,2,5,1,2],
+  ['432-martian-manhunter',7,5,4,5,4,5], ['157-captain-marvel',7,5,5,5,4,4], ['643-supergirl',7,5,5,5,2,4],
+  ['156-captain-marvel',7,5,5,5,4,5], ['601-sinestro',7,5,4,5,4,5], ['645-swamp-thing',7,5,3,5,3,5],
+  ['squirrel-girl',3,3,3,2,4,5], ['doorman',2,1,3,3,2,5], ['robotman',4,4,2,5,2,2],
+  ['absolute-batman',4,4,2,4,5,3], ['absolute-wonder-woman',7,5,4,5,3,5],
+  ['shang-chi-mcu',5,4,4,4,5,4], ['mister-terrific-dcu',4,3,3,4,5,5],
 ];
 // Version 3 keeps this pool so older challenge links still resolve.
 const expandedCatalog = [...catalog, ...extraCards.map(toCard)];
 const signatureCards = [
-  ['491-nightwing',3,2,4,2,4,4], ['309-harley-quinn',2,2,3,1,2,3], ['303-groot',4,4,1,5,1,2],
-  ['697-vision',6,4,3,5,3,5], ['579-scarlet-witch',8,5,3,3,5,5],
+  ['491-nightwing',3,2,4,2,4,4], ['309-harley-quinn',2,2,3,1,3,3], ['303-groot',4,4,1,5,2,4],
+  ['697-vision',6,5,4,5,4,5], ['579-scarlet-witch',8,5,4,5,5,5],
 ];
 const currentCatalog = [...expandedCatalog, ...signatureCards.map(toCard)];
 export const DRAFT_ROSTER_SIZE = currentCatalog.length;

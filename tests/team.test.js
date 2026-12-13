@@ -88,14 +88,14 @@ test('old challenges still use their original missions and outcome labels use th
   assert.ok(old.missions.every(mission => !mission.boss));
   const previous = dailyDraft('2026-12-11', '2');
   const previousIds = ['60-bane', '717-wolverine', '38-aquaman'];
-  assert.deepEqual(scoreTeam(previous, previousIds).scores, [8, 6, 12]);
+  assert.deepEqual(scoreTeam(previous, previousIds).scores, [10, 9, 12]);
   assert.deepEqual(readChallenge(new URLSearchParams({ day: previous.day, v: '2', team: previousIds.join(',') })),
     { day: previous.day, ids: previousIds, version: '2' });
   // This date's v4 shop contains new cards, so it catches accidental use of
   // the current pool when reading a v3 link.
   const legacy = dailyDraft('2026-12-15', '3');
   const legacyGroups = [['165-catwoman'], ['470-moon-knight'], ['squirrel-girl', '416-luke-cage']];
-  assert.deepEqual(scoreTeam(legacy, legacyGroups).scores, [8, 5, 13]);
+  assert.deepEqual(scoreTeam(legacy, legacyGroups).scores, [8, 6, 13]);
   assert.deepEqual(readChallenge(new URLSearchParams({
     day: legacy.day, v: '3', team: encodeLineup(legacy, legacyGroups),
   })), { day: legacy.day, ids: legacyGroups, version: '3' });
