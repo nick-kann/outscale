@@ -1,5 +1,5 @@
 import { dateKey } from './game.js';
-import { dailyDraft, DRAFT_ROSTER_SIZE, encodeLineup, isModernDraft, missionOutcome, readChallenge, scoreTeam, STATS, STAT_GUIDE } from './team.js';
+import { dailyDraft, DRAFT_ROSTER_SIZE, isModernDraft, missionOutcome, readChallenge, scoreTeam, STATS, STAT_GUIDE } from './team.js';
 import { playDraft } from './draft-playback.js';
 
 const $ = selector => document.querySelector(selector);
@@ -148,8 +148,8 @@ function renderResults(result) {
     <details class="draft-score-rules"><summary>How scoring works</summary>
     <p>${modern() ? 'Each phase leans on the stats the situation needs, and a 15 fit is a perfect match. The best pick scores that full fit. Later picks add half, then a quarter, and so on, up to 15. 12 or more clears the phase.' : 'Each mission takes its assigned character’s fit directly as points.'}</p>
     <dl>${STATS.map((stat, index) => `<div><dt>${stat}</dt><dd>${STAT_GUIDE[index]}</dd></div>`).join('')}</dl></details>
-    <button id="share-team" class="primary-button">Copy challenge link</button>
-    <input id="team-link" class="manual-share" aria-label="Challenge link" readonly hidden>
+    <button id="share-team" class="primary-button">Copy results</button>
+    <input id="team-link" class="manual-share" aria-label="Your results. Select and copy this text to share." readonly hidden>
     <p id="draft-share-status" role="status"></p>`;
 }
 
@@ -233,21 +233,34 @@ function finishPlayback() {
 }
 $('#skip-playback').addEventListener('click', finishPlayback);
 
+function draftShareText(result) {
+  const marks = { clear: '🟩', partial: '🟨', failed: '🟥' };
+  const phases = result.phases.map(({ contributions, score }, index) => {
+    const names = contributions.map(({ card }) => card.name).join(', ') || 'Nobody';
+    return `${draft.missions[index].name} · ${score}/15\n${names}`;
+  }).join('\n\n');
+  const row = result.scores.map(score => marks[missionOutcome(score).grade]).join('');
+  const boss = draft.boss ? `\nBoss: ${draft.boss}` : '';
+  const url = new URL('./draft.html', location.href);
+  return `SUPER SCADLE TEAM DRAFT\n${draft.day} · ${result.total}/45\n${row}${boss}\n\n${phases}\n\n${url.href}`;
+}
+
 $('#draft-results').addEventListener('click', async event => {
   if (!event.target.closest('#share-team')) return;
-  const url = new URL('./draft.html', location.href);
-  url.search = new URLSearchParams({ day: draft.day, v: draft.version, team: encodeLineup(draft, picks()) });
+  const result = scoreTeam(draft, picks());
+  if (!result) return;
+  const text = draftShareText(result);
   try {
-    await navigator.clipboard.writeText(url.href);
-    if ($('#draft-share-status')) $('#draft-share-status').textContent = 'Link copied. Send it to your friend.';
+    await navigator.clipboard.writeText(text);
+    if ($('#draft-share-status')) $('#draft-share-status').textContent = 'Results copied. Send them to your friend.';
   } catch {
     const field = $('#team-link');
     if (!field) return;
     field.hidden = false;
-    field.value = url.href;
+    field.value = text;
     field.focus();
     field.select();
-    $('#draft-share-status').textContent = 'Copy the selected link to share your lineup.';
+    $('#draft-share-status').textContent = 'Select and copy your results below.';
   }
 });
 
