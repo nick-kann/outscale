@@ -1,5 +1,5 @@
 import { dateKey } from './game.js';
-import { affectedByBossRule, BOSS_PENALTY_POINTS, dailyDraft, DRAFT_ROSTER_SIZE, isHardDraft, isModernDraft, missionOutcome, readChallenge, scoreTeam, STATS, STAT_GUIDE } from './team.js';
+import { affectedByBossRule, BOSS_PENALTY_POINTS, dailyDraft, DRAFT_ROSTER_SIZE, draftRatingMax, fitRating, isHardDraft, isModernDraft, missionOutcome, readChallenge, scoreTeam, STATS, STAT_GUIDE } from './team.js';
 import { playDraft } from './draft-playback.js';
 
 const $ = selector => document.querySelector(selector);
@@ -159,11 +159,16 @@ function formulaText(mission) {
 
 function fitText(card, mission, fit) {
   if (!mission.weights) return `${card.stats[mission.primary]} ×2 + ${card.stats[mission.secondary]} = ${fit} fit`;
-  const parts = mission.weights.map((weight, index) => weight ? `${card.stats[index]}${weight > 1 ? `×${weight}` : ''}` : null).filter(Boolean);
+  const parts = mission.weights.map((weight, index) => {
+    const rating = fitRating(card.stats[index], draft.version);
+    return weight ? `${rating}${weight > 1 ? `×${weight}` : ''}` : null;
+  }).filter(Boolean);
   return `(${parts.join(' + ')}) ÷ 2 = ${fit} fit`;
 }
 
 function renderResults(result) {
+  const ratingMax = draftRatingMax(draft.version);
+  const fitScale = Array.from({ length: ratingMax }, (_, index) => `${index + 1} → ${fitRating(index + 1, draft.version)}`).join(' · ');
   const rival = challenge && scoreTeam(draft, challenge.ids);
   const outcome = rival ? result.total === rival.total ? 'Tie game' : result.total > rival.total ? 'You win' : 'Your friend wins' : 'Encounter results';
   $('#draft-results').innerHTML = `<h2 tabindex="-1" id="draft-result-title">${outcome}</h2><p class="draft-total">${result.total}/45 ${rival ? `<span>vs. ${rival.total}/45</span>` : ''}</p>
@@ -171,17 +176,18 @@ function renderResults(result) {
     <ol class="draft-breakdown">${result.phases.map(({ contributions, score }, index) => {
       const mission = draft.missions[index];
       return `<li><h3>${escapeHTML(mission.name)} · ${score}/15</h3>
-      <p>${formulaText(mission)}</p>
+      <p>${formulaText(mission)}${ratingMax === 7 ? ' using the fit scale' : ''}</p>
       ${rival ? `<p>Friend: ${escapeHTML(groupNames(rival.phases[index].contributions))} · ${rival.scores[index]}/15</p>` : ''}
       ${contributions.length ? `<ul>${contributions.map(({ card, fit, points, penalty }) => `<li>
         <strong>${escapeHTML(card.name)} +${points}</strong>
         <span>${fitText(card, mission, fit)}${penalty ? ` · Boss rule −${penalty}` : ''}</span>
-        <small>${STATS.map((stat, statIndex) => `${stat} ${card.stats[statIndex]}`).join(' · ')}</small></li>`).join('')}</ul>` : '<p>No characters assigned.</p>'}</li>`;
+        <small>${STATS.map((stat, statIndex) => `${stat} ${card.stats[statIndex]}/${ratingMax}`).join(' · ')}</small></li>`).join('')}</ul>` : '<p>No characters assigned.</p>'}</li>`;
     }).join('')}</ol>
     <details class="draft-score-rules"><summary>How scoring works</summary>
     <p>${isHardDraft(draft.version)
       ? 'Each phase weights the ratings it needs. The lead earns fit × (1 + fit ÷ 15) ÷ 2. For example, a 12 fit earns 10.8 points. Backups earn one quarter, then one sixteenth, and so on, of what their own fit would earn as lead. Points round to the nearest tenth. A phase caps at 15 points and clears at 12.'
       : modern() ? 'Each phase leans on the stats the situation needs, and a 15 fit is a perfect match. The best pick scores that full fit. Later picks add half, then a quarter, and so on, up to 15. 12 or more clears the phase.' : 'Each mission takes its assigned character’s fit directly as points.'}</p>
+    ${ratingMax === 7 ? `<p>Ratings use a 1–7 scale. The fit calculation uses these adjusted values to keep each phase out of 15.</p><p>${fitScale}</p>` : ''}
     <dl>${STATS.map((stat, index) => `<div><dt>${stat}</dt><dd>${STAT_GUIDE[index]}</dd></div>`).join('')}</dl></details>
     <button id="share-team" class="primary-button">Copy results</button>
     <input id="team-link" class="manual-share" aria-label="Your results. Select and copy this text to share." readonly hidden>

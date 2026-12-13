@@ -2,8 +2,9 @@ import { CHARACTERS } from './characters.js';
 import { hashSeed } from './game.js';
 
 export const STATS = ['Power', 'Speed', 'Defense', 'Tactics', 'Utility'];
-export const TEAM_VERSION = '6';
-export const isHardDraft = version => version === '5' || version === '6';
+export const TEAM_VERSION = '7';
+export const isHardDraft = version => version === '5' || version === '6' || version === '7';
+export const draftRatingMax = version => version === '7' ? 7 : 5;
 export const isModernDraft = version => version === '3' || version === '4' || isHardDraft(version);
 export const STAT_GUIDE = [
   'Force and damage, including energy and weapons',
@@ -60,6 +61,40 @@ const signatureCards = [
 ];
 const currentCatalog = [...expandedCatalog, ...signatureCards.map(toCard)];
 export const DRAFT_ROSTER_SIZE = currentCatalog.length;
+
+// Only promote the abilities that stand out for each character.
+const eliteRatings = new Map([
+  ['70-batman', { 3: 6 }],
+  ['196-cyclops', { 0: 6 }],
+  ['226-doctor-strange', { 4: 7 }],
+  ['265-flash-ii', { 1: 7 }],
+  ['306-hal-jordan', { 2: 6, 4: 6 }],
+  ['332-hulk', { 0: 7, 2: 6 }],
+  ['344-invisible-woman', { 2: 7 }],
+  ['346-iron-man', { 4: 6 }],
+  ['367-john-constantine', { 4: 6 }],
+  ['374-juggernaut', { 2: 7 }],
+  ['405-lex-luthor', { 3: 6 }],
+  ['423-magneto', { 0: 6, 4: 6 }],
+  ['432-martian-manhunter', { 4: 6 }],
+  ['598-silver-surfer', { 0: 7, 1: 6 }],
+  ['638-storm', { 0: 6 }],
+  ['644-superman', { 0: 6, 1: 6, 2: 7 }],
+  ['655-thanos', { 0: 6, 2: 6, 3: 6 }],
+  ['659-thor', { 0: 7 }],
+  ['697-vision', { 2: 6 }],
+  ['720-wonder-woman', { 2: 6, 3: 6 }],
+  ['730-zatanna', { 4: 7 }],
+  ['157-captain-marvel', { 0: 6 }],
+  ['156-captain-marvel', { 0: 6 }],
+  ['204-darkseid', { 0: 7, 2: 6 }],
+  ['222-doctor-doom', { 3: 7 }],
+  ['579-scarlet-witch', { 0: 6, 4: 7 }],
+  ['mister-terrific-dcu', { 3: 6 }],
+]);
+const eliteCatalog = currentCatalog.map(card => ({
+  ...card, stats: card.stats.map((rating, index) => eliteRatings.get(card.id)?.[index] ?? rating),
+}));
 
 // Weights are [power, speed, defense, tactics, utility] and always sum to 6.
 // Older drafts still score from primary (counted twice) and secondary.
@@ -204,10 +239,11 @@ export function dailyDraft(day, version = TEAM_VERSION) {
   const rank = (items, key) => [...items].sort((a, b) => seed(key(a)) - seed(key(b)));
   const modern = isModernDraft(version);
   const hard = isHardDraft(version);
-  const poolCards = hard || version === '4' ? currentCatalog : version === '3' ? expandedCatalog : catalog;
+  const poolCards = version === '7' ? eliteCatalog
+    : hard || version === '4' ? currentCatalog : version === '3' ? expandedCatalog : catalog;
   const boss = modern ? rank(bosses, mission => mission.key)[0] : null;
   const eligible = poolCards.filter(card => card.id !== boss?.boss);
-  if (version === '6') return screenedDraft(day, boss, eligible);
+  if (version === '6' || version === '7') return screenedDraft(day, version, boss, eligible);
   const shop = draftShop(eligible, seed);
   const budget = hard ? hardDraftBudget(shop, seed('budget')) : 12 + seed('budget') % 9;
   if (modern) return { day, version, budget, missions: encounterPhases(boss), boss: heroes.get(boss.boss).name, shop };
@@ -226,7 +262,14 @@ export function dailyDraft(day, version = TEAM_VERSION) {
   return { day, version, budget, missions: chosenMissions, shop };
 }
 
-function phaseFit(card, mission, modern, hard) {
+// Express normalized ratings in twentieths so tied fits stay exactly tied.
+const fitUnits = [0, 20, 40, 60, 76, 86, 93, 100];
+export const fitRating = (rating, version) => version === '7' ? fitUnits[rating] / 20 : rating;
+
+function phaseFit(card, mission, version, modern, hard) {
+  if (version === '7' && mission.weights) {
+    return mission.weights.reduce((sum, weight, stat) => sum + weight * fitUnits[card.stats[stat]], 0) / 40;
+  }
   const fit = modern && mission.weights
     ? mission.weights.reduce((sum, weight, stat) => sum + weight * card.stats[stat], 0) / 2
     : 2 * card.stats[mission.primary] + card.stats[mission.secondary];
@@ -240,11 +283,11 @@ function hardShare(fit, rank) {
 export const BOSS_PENALTY_POINTS = 2;
 const afterBossPenalty = (share, affected) => affected ? Math.max(0, share - 10 * BOSS_PENALTY_POINTS) : share;
 
-function lineupScores(shop, missions, budget) {
+function lineupScores(shop, missions, budget, version) {
   const histogram = new Uint32Array(451);
   const values = missions.map(mission => {
     const ranked = shop.map((card, index) => ({
-      bit: 1 << index, fit: phaseFit(card, mission, true, true), affected: affectedByBossRule(mission, card), id: card.id,
+      bit: 1 << index, fit: phaseFit(card, mission, version, true, true), affected: affectedByBossRule(mission, card), id: card.id,
     })).sort((a, b) => b.fit - a.fit || a.id.localeCompare(b.id, 'en'));
     const cache = new Int16Array(1 << shop.length).fill(-1);
     cache[0] = 0;
@@ -282,26 +325,29 @@ function lineupScores(shop, missions, budget) {
 }
 
 // A verified shop for each encounter if the daily candidates miss the screening criteria.
-const fallbackAttempts = [1, 0, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0];
+const fallbackAttempts = {
+  '6': [1, 0, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0],
+  '7': [2, 12, 0, 2, 4, 7, 0, 0, 3, 2, 2, 0],
+};
 
-function screenedDraft(day, boss, eligible) {
+function screenedDraft(day, version, boss, eligible) {
   const index = bosses.indexOf(boss);
   const finale = { ...boss, rule: bossRules[index] };
   const missions = [...openings[index], finale];
   const candidate = key => {
-    const seed = value => hashSeed(`draft:6:${key}:${value}`);
+    const seed = value => hashSeed(`draft:${version}:${key}:${value}`);
     const shop = draftShop(eligible, seed);
     if (shop.filter(card => affectedByBossRule(finale, card)).length < 2) return null;
     const budget = hardDraftBudget(shop, seed('budget'));
-    const benchmark = lineupScores(shop, missions, budget);
+    const benchmark = lineupScores(shop, missions, budget, version);
     if (benchmark.tiedBest > 3 || benchmark.nearBest > 10) return null;
-    return { day, version: '6', budget, missions, boss: heroes.get(boss.boss).name, shop, benchmark };
+    return { day, version, budget, missions, boss: heroes.get(boss.boss).name, shop, benchmark };
   };
   for (let attempt = 0; attempt < 16; attempt++) {
     const draft = candidate(`${day}:${attempt}`);
     if (draft) return draft;
   }
-  const fallback = candidate(`fallback:${index}:${fallbackAttempts[index]}`);
+  const fallback = candidate(`fallback:${index}:${fallbackAttempts[version][index]}`);
   if (!fallback) throw new Error(`Invalid fallback shop for ${boss.key}`);
   return fallback;
 }
@@ -323,7 +369,7 @@ export function scoreTeam(draft, picks) {
   const phases = draft.missions.map((mission, index) => {
     const fits = assignments[index].map(id => {
       const card = cards.get(id);
-      return { card, fit: phaseFit(card, mission, modern, hard) };
+      return { card, fit: phaseFit(card, mission, draft.version, modern, hard) };
     }).sort((a, b) => b.fit - a.fit || a.card.id.localeCompare(b.card.id, 'en'));
     let score = 0;
     const contributions = fits.map(({ card, fit }, rank) => {
@@ -349,7 +395,7 @@ export function encodeLineup(draft, picks) {
 export function readChallenge(params) {
   const day = params.get('day');
   const version = params.get('v');
-  if (!['1', '2', '3', '4', '5', TEAM_VERSION].includes(version) || !/^\d{4}-\d{2}-\d{2}$/.test(day ?? '')) return null;
+  if (!['1', '2', '3', '4', '5', '6', TEAM_VERSION].includes(version) || !/^\d{4}-\d{2}-\d{2}$/.test(day ?? '')) return null;
   const date = new Date(`${day}T00:00:00Z`);
   if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== day) return null;
   const lineup = params.get('team') ?? '';

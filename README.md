@@ -68,7 +68,7 @@ Each UTC day has one boss encounter with three phases, a $12–$14 budget, and 1
 
 Each boss has one visible rule. Marked characters lose up to two points each when assigned to the finale. The daily shop is screened so at most three lineups tie for best and at most ten finish within one point of it. The best possible score appears after lock-in.
 
-The results reveal Power, Speed, Defense, Tactics, and Utility. Each phase weights the ratings it needs to measure fit out of 15. The best-fit character earns `fit × (1 + fit ÷ 15) ÷ 2` points. Each backup earns a quarter of the previous rate based on their own fit. Each contribution rounds to the nearest tenth. A phase caps at 15 points, an empty phase scores zero, and the encounter totals up to 45.
+The results reveal Power, Speed, Defense, Tactics, and Utility on a 1–7 scale. Ratings of 6 and 7 are reserved for standout abilities. To calculate fit out of 15, the game converts the ratings to `1, 2, 3, 3.8, 4.3, 4.65, 5` and weights the skills each phase needs. The best-fit character earns `fit × (1 + fit ÷ 15) ÷ 2` points. Each backup earns a quarter of the previous rate based on their own fit. Each contribution rounds to the nearest tenth. A phase caps at 15 points, an empty phase scores zero, and the encounter totals up to 45.
 
 After locking in, watch an optional pixel scene with the characters assigned to each phase taking action. Playback holds each outcome in the center of the scene for 1.5 seconds. Every draft card has its own sprite silhouette, costume art, and signature equipment or power detail. Copy your results to compare lineups with a friend. Previous challenge links retain their matching historical shop and rules.
 
