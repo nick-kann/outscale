@@ -385,7 +385,8 @@ function draftShop(eligible, seed, [cheap, mid, premium] = [5, 5, 5]) {
   ].sort((a, b) => a.price - b.price || a.name.localeCompare(b.name, 'en'));
 }
 
-export function dailyDraft(day, version = TEAM_VERSION, attemptHint) {
+// onProgress, if given, receives the share of screening attempts completed so far, from 0 to 1.
+export function dailyDraft(day, version = TEAM_VERSION, attemptHint, onProgress) {
   const seed = key => hashSeed(`draft:1:${day}:${key}`);
   const rank = (items, key) => [...items].sort((a, b) => seed(key(a)) - seed(key(b)));
   const modern = isModernDraft(version);
@@ -394,7 +395,7 @@ export function dailyDraft(day, version = TEAM_VERSION, attemptHint) {
     : hard || version === '4' ? currentCatalog : version === '3' ? expandedCatalog : catalog;
   const boss = modern ? rank(bosses, mission => mission.key)[0] : null;
   const eligible = poolCards.filter(card => card.id !== boss?.boss);
-  if (version === '6' || draftRatingMax(version) === 7) return screenedDraft(day, version, boss, eligible, attemptHint);
+  if (version === '6' || draftRatingMax(version) === 7) return screenedDraft(day, version, boss, eligible, attemptHint, onProgress);
   const shop = draftShop(eligible, seed);
   const budget = hard ? hardDraftBudget(shop, seed('budget')) : 12 + seed('budget') % 9;
   if (modern) return { day, version, budget, missions: encounterPhases(boss), boss: heroes.get(boss.boss).name, shop };
@@ -518,7 +519,7 @@ function techMissions(index, middle) {
   return { missions, approaches };
 }
 
-function screenedDraft(day, version, boss, eligible, attemptHint) {
+function screenedDraft(day, version, boss, eligible, attemptHint, onProgress) {
   const index = bosses.indexOf(boss);
   const tech = hasTech(version);
   const finale = { ...boss, rule: bossRules[index] };
@@ -555,6 +556,7 @@ function screenedDraft(day, version, boss, eligible, attemptHint) {
   }
   let closest = null;
   for (let attempt = 0; attempt < attempts; attempt++) {
+    onProgress?.(attempt / attempts);
     const result = candidate(`${day}:${attempt}`);
     if (!result) continue;
     if (!result.shortfall) return tech ? recorded(result, attempt) : result.draft;
@@ -615,18 +617,27 @@ export function encodeLineup(draft, picks) {
   return isModernDraft(draft.version) ? picks.map(ids => ids.join(',')).join(';') : picks.join(',');
 }
 
-export function readChallenge(params) {
+// The day and version a challenge link points to, checked for format only.
+export function challengeTarget(params) {
   const day = params.get('day');
   const version = params.get('v');
   if (!['1', '2', '3', '4', '5', '6', '7', '8', '9', TEAM_VERSION].includes(version) || !/^\d{4}-\d{2}-\d{2}$/.test(day ?? '')) return null;
   const date = new Date(`${day}T00:00:00Z`);
   if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== day) return null;
+  return { day, version };
+}
+
+// Pass the linked day's draft when it is already built to skip generating it again.
+export function readChallenge(params, built) {
+  const target = challengeTarget(params);
+  if (!target) return null;
+  const { day, version } = target;
   const lineup = params.get('team') ?? '';
   if (lineup.length > 512) return null;
   const approach = params.get('approach');
   if (approach !== null && approach !== '0' && approach !== '1') return null;
   if (hasTech(version) && !/^[a-z]*-[a-z]*-[a-z]*$/.test(lineup)) return null;
-  const draft = dailyDraft(day, version);
+  const draft = built?.day === day && built.version === version ? built : dailyDraft(day, version);
   const ids = hasTech(version) ? lineup.split('-').map(phase => [...phase].map(letter => draft.shop[SHOP_LETTERS.indexOf(letter)]?.id))
     : isModernDraft(version) ? lineup.split(';').map(phase => phase ? phase.split(',') : []) : lineup.split(',');
   return scoreTeam(draft, ids, Number(approach))
