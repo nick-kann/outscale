@@ -50,8 +50,8 @@ The workflow follows [GitHub’s custom Pages workflow documentation](https://do
 - Ten matchups per day, with a single mixed Marvel + DC roster.
 - New issues use adjacent power tiers and a seven-day cooldown for each identity. Several related variants share that cooldown.
 - Power and equipment descriptions appear after a brief reveal animation.
-- A seed based on the UTC date and roster version gives everyone the same characters, order, and sides.
-- New matchups arrive at **00:00 UTC**, without a scheduled workflow or server. The timer also updates an already-open tab when the date changes.
+- A seed based on the date in New York (Eastern time) and roster version gives everyone the same characters, order, and sides.
+- New matchups arrive at **midnight Eastern** (following daylight saving time), without a scheduled workflow or server. The timer also updates an already-open tab when the date changes.
 - One guess per matchup. The higher of six published game tiers wins.
 - Local storage remembers answers, completed issues, and streaks on that browser/device. Reloading resumes the last answer reveal; clearing browser data clears your history. Storage is a convenience, not anti-cheat protection.
 - If artwork or browser storage is unavailable, the game still plays. Artwork falls back to a character monogram; unavailable storage keeps progress only in the open tab.
@@ -64,13 +64,13 @@ The v4 roster adds 69 curated entries. The [FiveThirtyEight Marvel and DC charac
 
 ## Team Draft
 
-Each UTC day has one boss encounter with three phases, a $12–$14 budget, and 18 shop cards drawn from a pool of 129: eight at $2–$3, six at $4–$5, and four at $6 or more. You can lock in with money left as soon as you have at least one pick. Select a phase, draft into it, then move or remove picks as needed. On phones, a bar at the bottom of the screen keeps the money left, phase buttons, and **Lock lineup** within reach while you browse the shop. Phase descriptions hint at useful skills. Shop cards show the character, portrait, universe, and cost.
+Each day (midnight to midnight Eastern) has one boss encounter with three phases, a $12–$14 budget, and 18 shop cards drawn from a pool of 129: eight at $2–$3, six at $4–$5, and four at $6 or more. You can lock in with money left as soon as you have at least one pick. Select a phase, draft into it, then move or remove picks as needed. On phones, a bar at the bottom of the screen keeps the money left, phase buttons, and **Lock lineup** within reach while you browse the shop. Phase descriptions hint at useful skills. Shop cards show the character, portrait, universe, and cost.
 
 Phase one offers two approaches with different stat weights. Phase two is drawn from three options per boss, including sabotage, repair, investigation, pursuit, counter-ambush, and containment jobs. Choose an approach before locking in. The dots beside each stat icon show its weight. Each boss has one visible rule. Marked characters lose up to two points each when assigned to the finale. The daily shop is screened so both approaches have a lineup within 1.5 points of the daily best. The best score is at least 38, a best lineup covers all three phases, at most three lineups tie for best, and at most ten finish within one point. A lineup counts once for screening at its stronger approach. If none of the day's 288 candidate shops passes, the day uses the candidate that came closest, so every day still has its own shop. Your browser remembers which candidate a day used so it loads instantly next time. The best possible score appears after lock-in.
 
 The results reveal Power, Speed, Defense, Tactics, Utility, and Tech on a 1–7 scale. Tech covers gadgets, computers, and machines; Utility covers versatile powers and improvisation. Ratings of 6 and 7 are reserved for standout abilities. To calculate fit out of 15, the game converts the ratings to `1, 2, 3, 4, 4.5, 4.75, 5` and weights the skills each phase needs. The best-fit character earns their fit as points. Each backup earns an eighth of the previous rate based on their own fit. Each contribution rounds to the nearest tenth. A phase caps at 15 points, an empty phase scores zero, and the encounter totals up to 45.
 
-After locking in, watch an optional pixel scene with the characters assigned to each phase taking action. Playback holds each outcome in the center of the scene for 1.5 seconds. Every draft card has its own sprite silhouette, costume art, and signature equipment or power detail. Copy your results to compare lineups with a friend. Previous challenge links retain their matching historical shop and rules, including version 9's five stats and scoring curve.
+After locking in, watch an optional pixel scene with the characters assigned to each phase taking action. Playback holds each outcome in the center of the scene for 1.5 seconds. Every draft card has its own sprite silhouette, costume art, and signature equipment or power detail. **Copy results** shares your score, the day's best possible score, one square per phase (🟩 cleared, 🟨 partial, 🟥 failed), and a link. The link names shop positions rather than characters, so it does not spoil the puzzle. Whoever opens it plays the same day, and after locking in sees your draft next to theirs, phase by phase. Previous challenge links retain their matching historical shop and rules, including version 9's five stats and scoring curve.
 
 ## Checks
 
@@ -79,4 +79,4 @@ npm run check
 npm test
 ```
 
-The test suite verifies seeded daily consistency, mixed-universe pairing, no character repeats or ties, scoring, UTC rollover, malformed save recovery, statistics and streaks, spoiler-free share grids, and static deployment paths. Dependencies do not need to be installed.
+The test suite verifies seeded daily consistency, mixed-universe pairing, no character repeats or ties, scoring, midnight Eastern rollover across daylight saving changes, malformed save recovery, statistics and streaks, spoiler-free share grids, and static deployment paths. Dependencies do not need to be installed.

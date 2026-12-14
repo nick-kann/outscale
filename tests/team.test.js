@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { affectedByBossRule, dailyDraft, draftRosterSize, draftStatGuide, draftStats, encodeLineup, missionOutcome, readChallenge, scoreTeam, TEAM_VERSION } from '../team.js';
+import { affectedByBossRule, dailyDraft, draftRosterSize, draftShareText, draftStatGuide, draftStats, encodeLineup, missionOutcome, readChallenge, scoreTeam, TEAM_VERSION } from '../team.js';
 import { drawDraftSprite, hasDraftSprite, playDraft } from '../draft-playback.js';
 import { hasBitmapSprite } from '../draft-bitmap-sprites.js';
 
@@ -159,6 +159,18 @@ test('a recorded attempt rebuilds the same daily draft', () => {
     assert.ok(Number.isInteger(draft.attempt));
     assert.deepEqual(dailyDraft(day, TEAM_VERSION, draft.attempt), draft);
   }
+});
+
+test('shared results show phase squares and the daily best, and the link replays the lineup without naming it', () => {
+  const draft = dailyDraft('2027-02-01');
+  const picks = [[draft.shop[0].id], [draft.shop[1].id, draft.shop[2].id], [draft.shop[9].id]];
+  const result = scoreTeam(draft, picks, 1);
+  const lines = draftShareText(draft, result, picks, 1, 'https://example.github.io/super-scadle/draft.html').split('\n');
+  assert.equal(lines[0], 'SUPER SCADLE TEAM DRAFT');
+  assert.equal(lines[1], `2027-02-01 · ${result.total}/45 · best ${draft.benchmark.best}`);
+  assert.match(lines[2], /^(🟩|🟨|🟥){3}$/u);
+  assert.ok(picks.flat().every(id => !lines[3].includes(id)));
+  assert.deepEqual(readChallenge(new URL(lines[3]).searchParams), { day: draft.day, ids: picks, version: TEAM_VERSION, approach: 1 });
 });
 
 test('friend links preserve grouped phase assignments and reject invalid lineups', () => {

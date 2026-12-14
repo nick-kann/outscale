@@ -57,7 +57,7 @@ class Document {
   dispatch(type, event) { for (const handler of this.handlers[type] || []) handler(event); }
 }
 
-test('application completes ten rounds, prevents repeat guesses, resumes saves, shares and resets at UTC midnight', async () => {
+test('application completes ten rounds, prevents repeat guesses, resumes saves, shares and resets at midnight Eastern', async () => {
   const originals = {};
   const originalDate = Date;
   let currentTime = '2026-12-05T18:00:00Z';
@@ -141,7 +141,10 @@ test('application completes ten rounds, prevents repeat guesses, resumes saves, 
     app.$('.dialog-close').dispatch('click');
     assert.equal(app.$('#info-dialog').open, false);
     // The timer starts a new issue in an already-open tab, preserving history.
-    currentTime = '2026-12-06T00:00:00Z';
+    currentTime = '2026-12-06T04:59:59Z';
+    timers.at(-1)();
+    assert.equal(app.$('#arena').hidden, true);
+    currentTime = '2026-12-06T05:00:00Z';
     timers.at(-1)();
     assert.equal(app.$('#arena').hidden, false);
     assert.match(app.$('#round-label').innerHTML, /01/);

@@ -367,3 +367,9 @@ dialog::backdrop { background: #050805cc; backdrop-filter: blur(6px); }
 .draft-score-rules summary { cursor: pointer; }
 .draft-score-rules dl div { display: flex; gap: 8px; margin-bottom: 4px; }
 .draft-score-rules dd { margin: 0; color: var(--muted); }
+.draft-compare { display: grid; gap: 6px; margin: 8px 0 10px; }
+.compare-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.draft-compare .compare-label { display: inline; min-width: 42px; color: var(--muted); font-size: 13px; font-weight: 700; }
+.draft-compare .compare-pick { display: inline-flex; color: var(--paper); align-items: center; gap: 6px; min-height: 32px; padding: 2px 9px 2px 2px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; }
+.draft-compare .compare-pick img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; background: var(--line); }
+.compare-row strong { margin-left: auto; color: var(--accent); }

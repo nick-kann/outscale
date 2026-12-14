@@ -198,7 +198,7 @@ function renderCompletion() {
   $('#completion').innerHTML = `<div class="eyebrow">ISSUE #${issueNumber(day)} IN THE BOOKS</div><h2>${title}</h2><div class="result-score">${score}<span> / ${ROUND_COUNT}</span></div><p>${description}</p>
     <div class="result-grid" aria-label="${score} out of ${ROUND_COUNT} correct">${record.answers.map((side, index) => `<span class="result-square ${side === winningSide(rounds[index]) ? 'correct' : ''}" aria-hidden="true">${side === winningSide(rounds[index]) ? '✓' : '×'}</span>`).join('')}</div>
     <div class="result-actions"><button class="primary-button" id="share-button">Copy results</button><button class="secondary-button" id="result-stats-button">Your stats</button></div>
-    <p class="next-issue">Next issue in <span class="result-countdown">${untilReset()}</span> · resets at 00:00 UTC</p>
+    <p class="next-issue">Next issue in <span class="result-countdown">${untilReset()}</span> · resets at midnight ET</p>
     <details class="review"><summary>Review today’s matchups</summary><ol>${rounds.map((pair, index) => {
       const winner = winningSide(pair);
       const correct = record.answers[index] === winner;
@@ -206,7 +206,7 @@ function renderCompletion() {
     }).join('')}</ol></details>`;
 }
 
-const helpHTML = `<div class="eyebrow" style="justify-content:flex-start">WELCOME TO SUPER SCADLE</div><h2 id="dialog-title">Power is the question.</h2><p>Ten matchups. A roster of <strong>${CHARACTERS.length} Marvel and DC characters</strong>. One fresh challenge every day.</p><ol><li><strong>Pick the more powerful character.</strong> Matchups can be Marvel vs. Marvel, DC vs. DC, or one of each.</li><li><strong>The power tiers are revealed.</strong> A higher game tier wins. Every matchup has a clear tier difference.</li><li><strong>Finish all ten and share your score.</strong> Everyone gets the same matchups, in the same order. No spoilers in your share grid.</li></ol><p class="rule-note">Your place is saved on this device. Come back to finish, or wait for the next daily issue at <strong>midnight UTC</strong>.</p><p>On a keyboard: press <span class="key">1</span> or <span class="key">2</span> to pick, then <span class="key">Enter</span> for the next matchup.</p><button class="primary-button" data-close>Let’s do this</button>`;
+const helpHTML = `<div class="eyebrow" style="justify-content:flex-start">WELCOME TO SUPER SCADLE</div><h2 id="dialog-title">Power is the question.</h2><p>Ten matchups. A roster of <strong>${CHARACTERS.length} Marvel and DC characters</strong>. One fresh challenge every day.</p><ol><li><strong>Pick the more powerful character.</strong> Matchups can be Marvel vs. Marvel, DC vs. DC, or one of each.</li><li><strong>The power tiers are revealed.</strong> A higher game tier wins. Every matchup has a clear tier difference.</li><li><strong>Finish all ten and share your score.</strong> Everyone gets the same matchups, in the same order. No spoilers in your share grid.</li></ol><p class="rule-note">Your place is saved on this device. Come back to finish, or wait for the next daily issue at <strong>midnight Eastern</strong>.</p><p>On a keyboard: press <span class="key">1</span> or <span class="key">2</span> to pick, then <span class="key">Enter</span> for the next matchup.</p><button class="primary-button" data-close>Let’s do this</button>`;
 
 function tiersHTML() {
   return `<div class="eyebrow" style="justify-content:flex-start">THE HOUSE RULES</div><h2 id="dialog-title">A little power context.</h2><p>This game uses <strong>six simplified, editorial power tiers</strong>. The character with the higher tier wins. This measures overall power, including magic and abilities—not just physical strength.</p><div class="tier-list">${Object.entries(TIERS).reverse().map(([rank, tier]) => `<div class="tier-row"><span class="tier-rank">${rank}</span><div><h3>${tier.name}</h3><p>${tier.description}</p></div></div>`).join('')}</div><p class="rule-note">Named incarnations appear on the cards. The exact equipment and abilities are revealed after your pick. New issues pair characters one tier apart.</p><p>Comics change across writers and continuities. These are fixed game rules, not official Marvel, DC, or VS Battles rankings, and not a simulation of every possible fight.</p><p>Artwork: <a href="https://github.com/akabab/superhero-api" target="_blank" rel="noopener noreferrer">akabab’s Superhero API</a>. Character names and artwork belong to their respective owners. This is an unofficial, unaffiliated fan project.</p>`;
@@ -251,7 +251,7 @@ async function copyResults() {
 function checkDay() {
   const nextDay = dateKey();
   if (nextDay === day) return false;
-  // Reload persisted history first, then start the new UTC issue.
+  // Reload persisted history first, then start the new daily issue.
   synchronize();
   day = nextDay;
   clearTimeout(revealTimer);

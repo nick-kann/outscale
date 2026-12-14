@@ -33,13 +33,18 @@ test('a full year of issues has ten unique, untied pairs from a single mixed poo
   assert.ok(leftWins / (leftWins + rightWins) < 0.6);
 });
 
-test('UTC date and reset remain consistent across timezones, leap day, and midnight', () => {
-  assert.equal(dateKey(new Date('2026-12-05T23:30:00-05:00')), '2026-12-06');
-  assert.equal(dateKey(new Date('2026-12-06T00:30:00+05:00')), '2026-12-05');
-  assert.equal(untilReset(new Date('2026-12-05T00:00:00Z')), '24:00:00');
-  assert.equal(untilReset(new Date('2026-12-05T23:59:59Z')), '00:00:01');
-  assert.equal(untilReset(new Date('2024-02-29T12:34:56Z')), '11:25:04');
-  assert.equal(dateKey(new Date(new Date('2026-12-31T23:59:59Z').getTime() + 1000)), '2027-01-01');
+test('daily issues roll over at midnight Eastern, including daylight saving changes', () => {
+  assert.equal(dateKey(new Date('2026-12-05T23:30:00-05:00')), '2026-12-05');
+  assert.equal(dateKey(new Date('2026-12-06T00:30:00-05:00')), '2026-12-06');
+  assert.equal(dateKey(new Date('2026-12-06T02:00:00Z')), '2026-12-05');
+  assert.equal(untilReset(new Date('2026-12-05T05:00:00Z')), '24:00:00');
+  assert.equal(untilReset(new Date('2026-12-06T04:59:59Z')), '00:00:01');
+  assert.equal(untilReset(new Date('2024-02-29T17:34:56Z')), '11:25:04');
+  assert.equal(dateKey(new Date('2027-01-01T05:00:00Z')), '2027-01-01');
+  assert.equal(dateKey(new Date('2027-07-01T03:59:59Z')), '2027-06-30');
+  assert.equal(dateKey(new Date('2027-07-01T04:00:00Z')), '2027-07-01');
+  assert.equal(untilReset(new Date('2027-03-14T05:00:00Z')), '23:00:00');
+  assert.equal(untilReset(new Date('2027-11-07T04:00:00Z')), '25:00:00');
 });
 
 test('scoring counts only answered rounds and recognizes perfect and zero scores', () => {
