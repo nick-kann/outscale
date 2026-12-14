@@ -464,6 +464,10 @@ function lineupScores(shop, missions, budget, version, approaches) {
   let bestPrimary = 0;
   let bestAlternate = 0;
   let bestCovered = 0;
+  // Version 10 keeps one best assignment to reveal after lock-in, and how three-phase lineups scored.
+  let bestSeen = -1;
+  let bestAssignment;
+  const threePhase = new Uint32Array(451);
   function visit(first, remaining, a, b, c) {
     if (remaining === 0 || (!fullBudget && (a || b || c))) {
       const opening = values[0](a);
@@ -475,7 +479,14 @@ function lineupScores(shop, missions, budget, version, approaches) {
       histogram[total]++;
       if (opening > alternative) bestPrimary = Math.max(bestPrimary, opening + middle + finale);
       if (alternative > opening) bestAlternate = Math.max(bestAlternate, alternative + middle + finale);
-      if (a && b && c) bestCovered = Math.max(bestCovered, total);
+      if (a && b && c) {
+        bestCovered = Math.max(bestCovered, total);
+        threePhase[total]++;
+      }
+      if (total > bestSeen) {
+        bestSeen = total;
+        bestAssignment = { masks: [a, b, c], approach: alternative > opening ? 1 : 0 };
+      }
     }
     if (remaining === 0) return;
     for (let index = first; index < shop.length; index++) {
@@ -494,7 +505,20 @@ function lineupScores(shop, missions, budget, version, approaches) {
   const nearBest = histogram.slice(Math.max(0, best - 10)).reduce((sum, count) => sum + count, 0);
   return { best: best / 10, tiedBest: histogram[best], nearBest,
     ...(approaches.length ? { approachBests: [bestPrimary / 10, bestAlternate / 10] } : {}),
-    ...(hasTech(version) ? { coversAllPhases: bestCovered === best } : {}) };
+    ...(hasTech(version) ? {
+      coversAllPhases: bestCovered === best,
+      bestLineup: { picks: bestAssignment.masks.map(mask => shop.filter((_, index) => mask & (1 << index)).map(card => card.id)), approach: bestAssignment.approach },
+      threePhaseScores: [...threePhase.entries()].filter(([, count]) => count).map(([score, count]) => [score / 10, count]),
+    } : {}) };
+}
+
+// Share of lineups that use all three phases and score below this total, from the daily benchmark.
+export function lineupRank(draft, total) {
+  const scores = draft.benchmark?.threePhaseScores;
+  if (!scores) return null;
+  const all = scores.reduce((sum, [, count]) => sum + count, 0);
+  const below = scores.reduce((sum, [score, count]) => score < total ? sum + count : sum, 0);
+  return all ? below / all : null;
 }
 
 // A verified shop for each encounter if the daily candidates miss the screening criteria.
