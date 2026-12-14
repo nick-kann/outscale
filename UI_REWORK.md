@@ -1,6 +1,6 @@
 # UI rework: handoff notes
 
-Goal: make the site look intentional instead of "vibecoded" (dark background, one neon accent, thin gray boxes everywhere, generic condensed font, template layout). Apply to **both modes** (Power Matchup `index.html` and Team Draft `draft.html`).
+Goal: make the site look intentional instead of "vibecoded" (dark background, one neon accent, thin gray boxes everywhere, generic condensed font, template layout). Apply to **both modes** (Power Matchup `index.html` and Team Draft `draft/index.html`).
 
 ## Chosen direction: clean dark comic book
 
@@ -26,7 +26,7 @@ User feedback already applied (keep these):
 
 1. `npm run dev`
 2. Start Chrome headless: `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --remote-debugging-port=9333 --user-data-dir=/tmp/chrome-ui about:blank`
-3. Open `http://127.0.0.1:4173/` for Power Matchup or `http://127.0.0.1:4173/draft.html` for Team Draft. The reference script `node design/preview-theme.mjs comic-clean` injects the prototype and writes `/tmp/comic-clean-full.png`.
+3. Open `http://127.0.0.1:4173/` for Power Matchup or `http://127.0.0.1:4173/draft/` for Team Draft. The reference script `node design/preview-theme.mjs comic-clean` injects the prototype and writes `/tmp/comic-clean-full.png`.
 
 ## Implementation
 

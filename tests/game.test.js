@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { CHARACTERS, LEGACY_CHARACTERS, V3_CHARACTERS, TIERS, ROSTER_VERSION } from '../characters.js';
 import { ROUND_COUNT, dateKey, issueNumber, dailyMatchups, winningSide, scoreAnswers, parseState, statistics, shareText, untilReset } from '../game.js';
 
@@ -168,4 +169,24 @@ test('static entry files resolve under a GitHub Pages project path', () => {
   }
   checkImports('app.js');
   checkImports('draft.js');
+  checkImports('draft-worker.js');
+});
+
+test('Team Draft uses a directory URL and redirects older challenge links under a project path', () => {
+  const directory = new URL('../draft/', import.meta.url);
+  const draftPage = readFileSync(new URL('index.html', directory), 'utf8');
+  for (const [, ref] of draftPage.matchAll(/(?:href|src)="([^"]+)"/g)) {
+    assert.ok(!ref.startsWith('/'), ref);
+    assert.ok(existsSync(new URL(ref, directory)), ref);
+  }
+
+  const legacyPage = readFileSync(new URL('../draft.html', import.meta.url), 'utf8');
+  const redirect = legacyPage.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const legacyUrl = new URL('https://example.github.io/super-scadle/draft.html?day=2027-02-01&v=10&team=a-b-c&approach=1#draft-game');
+  let redirected;
+  runInNewContext(redirect, {
+    URL,
+    location: { href: legacyUrl.href, search: legacyUrl.search, hash: legacyUrl.hash, replace: url => { redirected = url; } },
+  });
+  assert.equal(redirected, 'https://example.github.io/super-scadle/draft/?day=2027-02-01&v=10&team=a-b-c&approach=1#draft-game');
 });
