@@ -288,6 +288,12 @@ dialog::backdrop { background: #050805cc; backdrop-filter: blur(6px); }
 .phase-stat-hints { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 5px; padding: 0; list-style: none; }
 .phase-stat-hints li { display: flex; align-items: center; gap: 5px; padding: 2px 7px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); font-size: 12px; font-weight: 700; }
 .phase-stat-hints svg { width: 14px; height: 14px; color: var(--accent); }
+.stat-weight { color: var(--accent); }
+.draft-approaches { display: grid; gap: 8px; margin: 8px 0; width: 100%; }
+.draft-approach { padding: 8px; border: 1px solid var(--line); border-radius: 4px; }
+.draft-approach button { width: 100%; padding: 6px 8px; text-align: left; }
+.draft-approach button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.draft-approach p { font-size: 13px; }
 .draft-mission .mission-weights { color: var(--accent); margin-top: auto; padding-top: 12px; }
 .mission-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .mission-actions button { padding: 8px; }
@@ -322,6 +328,18 @@ dialog::backdrop { background: #050805cc; backdrop-filter: blur(6px); }
   .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+.phase-tabs { display: none; }
+@media (max-width: 700px) {
+  .draft-page { padding-bottom: 92px; }
+  .draft-budget:not(.locked) { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; margin: 0; padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    gap: 8px; background: #101211f2; border-top: 1px solid var(--line); box-shadow: 0 -8px 24px #0009; }
+  .draft-budget:not(.locked) strong { font-size: 17px; white-space: nowrap; }
+  .draft-budget:not(.locked) .budget-detail { display: none; }
+  .draft-budget:not(.locked) .phase-tabs { display: flex; gap: 4px; }
+  .phase-tabs button { padding: 8px 7px; font-size: 12px; white-space: nowrap; }
+  .phase-tabs button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+  .draft-budget:not(.locked) #lock-team { padding: 10px 12px; white-space: nowrap; }
+}
 .draft-playback { max-width: 670px; margin: 22px auto; padding: 16px; border: 1px solid #6f8164; border-radius: 5px; background: #181e1b; }
 .draft-playback h2 { margin: 0 0 10px; font: 800 28px/1.1 var(--condensed); }
 .draft-playback canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 2px solid #50526d; background: #171a30; }

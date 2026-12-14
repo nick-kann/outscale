@@ -1,5 +1,5 @@
 import { dateKey } from './game.js';
-import { affectedByBossRule, BOSS_PENALTY_POINTS, dailyDraft, DRAFT_ROSTER_SIZE, draftRatingMax, fitRating, isHardDraft, isModernDraft, missionOutcome, readChallenge, scoreTeam, STATS, STAT_GUIDE } from './team.js';
+import { affectedByBossRule, BOSS_PENALTY_POINTS, dailyDraft, draftRatingMax, draftRosterSize, draftStatGuide, draftStats, fitRating, hasTech, isHardDraft, isModernDraft, missionOutcome, readChallenge, requiresFullBudget, scoreTeam } from './team.js';
 import { playDraft } from './draft-playback.js';
 
 const $ = selector => document.querySelector(selector);
@@ -10,6 +10,7 @@ const statIconPaths = {
   Defense: 'M12 2 4 5v6c0 5 3 8 8 11 5-3 8-6 8-11V5l-8-3Z',
   Tactics: 'M12 2v5m0 10v5M2 12h5m10 0h5M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
   Utility: 'M3 8h18v12H3zM8 8V5h8v3M3 13h18m-9-1v3',
+  Tech: 'M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M5 5h14v14H5zm5 5h4v4h-4z',
 };
 const params = new URLSearchParams(location.search);
 const challenge = readChallenge(params);
@@ -18,10 +19,14 @@ let storageKey;
 let groups;
 let locked;
 let activePhase;
+let approach;
 let stopPlayback;
 
 const modern = () => isModernDraft(draft.version);
+const stats = () => draftStats(draft.version);
 const picks = () => modern() ? groups : groups.map(group => group[0] ?? null);
+const selectedMissions = () => draft.approaches ? [draft.approaches[approach], ...draft.missions.slice(1)] : draft.missions;
+const playerScore = () => scoreTeam(draft, picks(), approach);
 const findCard = id => draft.shop.find(card => card.id === id);
 const spent = () => groups.flat().reduce((sum, id) => sum + findCard(id).price, 0);
 const groupNames = group => group.map(({ card }) => card.name).join(', ') || 'Unassigned';
@@ -34,6 +39,7 @@ function loadDay(day) {
   groups = draft.missions.map(() => []);
   locked = false;
   activePhase = 0;
+  approach = 0;
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
     if (!Array.isArray(saved?.picks) || saved.picks.length !== groups.length) return;
@@ -49,12 +55,13 @@ function loadDay(day) {
         return true;
       });
     });
-    locked = saved.locked === true && Boolean(scoreTeam(draft, picks()));
+    if (draft.approaches && saved.approach === 1) approach = 1;
+    locked = saved.locked === true && Boolean(playerScore());
   } catch { /* Storage is optional. */ }
 }
 
 function save() {
-  try { localStorage.setItem(storageKey, JSON.stringify({ picks: picks(), locked })); }
+  try { localStorage.setItem(storageKey, JSON.stringify({ picks: picks(), locked, approach })); }
   catch { /* The current lineup remains playable. */ }
 }
 
@@ -69,43 +76,58 @@ function assignment(id, phase) {
     `<div class="assignment-controls">${move}<button type="button" class="secondary-button" data-remove="${id}" aria-label="Remove ${label}">Remove</button></div>`}</li>`;
 }
 
-function phaseHints(mission) {
-  let stats = [mission.primary, mission.secondary];
+function phaseHints(mission, showWeights = false) {
+  let shown = [mission.primary, mission.secondary];
   if (modern() && mission.weights) {
     // Prefer the encounter's named stats when weights tie.
-    stats = [...new Set([...stats, ...STATS.keys()])]
+    shown = [...new Set([...shown, ...stats().keys()])]
       .filter(index => mission.weights[index] > 0)
-      .sort((a, b) => mission.weights[b] - mission.weights[a])
-      .slice(0, 2);
+      .sort((a, b) => mission.weights[b] - mission.weights[a]);
+    if (!showWeights) shown = shown.slice(0, 2);
   }
-  return `<ul class="phase-stat-hints" aria-label="Key stats">${stats.map(index => {
-    const stat = STATS[index];
+  return `<ul class="phase-stat-hints" aria-label="Key stats">${shown.map(index => {
+    const stat = stats()[index];
     return `<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-      stroke-linejoin="round" aria-hidden="true"><path d="${statIconPaths[stat]}"/></svg>${stat}</li>`;
+      stroke-linejoin="round" aria-hidden="true"><path d="${statIconPaths[stat]}"/></svg>${stat}${showWeights && mission.weights
+        ? `<span class="stat-weight" aria-hidden="true">${'•'.repeat(mission.weights[index])}</span><span class="sr-only"> weight ${mission.weights[index]}</span>` : ''}</li>`;
   }).join('')}</ul>`;
 }
 
+function openingChoices() {
+  return `<div class="draft-approaches" role="group" aria-label="Phase one approach">
+    ${draft.approaches.map((option, index) => `<div class="draft-approach">
+      <button class="secondary-button" data-approach="${index}" aria-pressed="${index === approach}">${escapeHTML(option.name)}</button>
+      <p>${escapeHTML(option.description)}</p>
+      ${phaseHints(option, true)}
+    </div>`).join('')}
+  </div>`;
+}
+
 function render() {
-  const result = scoreTeam(draft, picks());
+  const result = playerScore();
+  const missions = selectedMissions();
   const showingResults = locked && !stopPlayback;
   const remaining = draft.budget - spent();
-  const hard = isHardDraft(draft.version);
   const empty = groups.filter(group => !group.length).length;
   const finale = draft.missions.at(-1);
   $('#draft-date').textContent = `${draft.day} UTC`;
   $('#draft-boss').textContent = draft.boss ? `Boss encounter: ${draft.boss}` : 'Classic Team Draft';
   $('#draft-instructions').textContent = modern()
-    ? 'Pick a phase, then draft into it. Your budget covers the whole squad. Ratings appear after you lock in.'
+    ? `${draft.approaches ? 'Choose an approach for phase one. ' : ''}Pick a phase, then draft into it. Ratings appear after you lock in.`
     : 'Draft one character for each of the three missions.';
   $('#challenge-status').textContent = challenge && !locked ? 'Friend challenge opened. Lock your lineup to compare scores.' :
     !challenge && params.has('team') ? 'That challenge link is invalid. You can play today’s draft below.' : '';
-  $('#budget').textContent = `$${remaining} left of $${draft.budget} · ${groups.flat().length} drafted`;
+  $('#budget').innerHTML = `$${remaining} left<span class="budget-detail"> of $${draft.budget} · ${groups.flat().length} drafted</span>`;
+  $('#draft-budget').classList.toggle('locked', locked);
+  $('#phase-tabs').innerHTML = modern() && !locked ? draft.missions.map((mission, index) =>
+    `<button class="secondary-button" data-phase-tab="${index}" aria-pressed="${index === activePhase}"
+      aria-label="Draft into phase ${index + 1}, ${groups[index].length} assigned">P${index + 1}<span aria-hidden="true"> · ${groups[index].length}</span></button>`).join('') : '';
   $('#lock-team').disabled = locked || !result;
   $('#lock-team').textContent = locked ? 'Lineup locked' : 'Lock lineup';
   const phaseRule = empty && !locked
     ? `${empty} unassigned ${empty === 1 ? 'phase scores' : 'phases score'} zero if left empty.`
     : 'Three phases, up to 15 points each.';
-  const budgetRule = hard && remaining > 0
+  const budgetRule = requiresFullBudget(draft.version) && remaining > 0
     ? remaining === 1 ? 'Swap a pick to spend the final $1.' : 'Spend the full budget to lock your lineup.'
     : '';
   $('#draft-rule').textContent = modern() ? [budgetRule, phaseRule].filter(Boolean).join(' ') : '';
@@ -113,8 +135,11 @@ function render() {
     const outcome = showingResults ? missionOutcome(result.scores[index]) : null;
     return `<article class="draft-mission ${!locked && index === activePhase ? 'active' : ''}">
       ${modern() ? `<span class="phase-label">Phase ${index + 1}</span>` : ''}
-      <h2>${escapeHTML(mission.name)}</h2><p>${escapeHTML(mission.description)}</p>
-      ${phaseHints(mission)}
+      <h2>${escapeHTML(mission.name)}</h2>
+      ${index === 0 && draft.approaches && !locked ? openingChoices() : `
+        <p>${index === 0 && draft.approaches ? `<strong>${escapeHTML(missions[0].name)}.</strong> ` : ''}${escapeHTML(missions[index].description)}</p>
+        ${phaseHints(missions[index], Boolean(draft.approaches))}
+      `}
       ${mission.rule ? `<p class="boss-rule"><strong>${escapeHTML(mission.rule.description)}.</strong> ${escapeHTML(mission.rule.label)} picks lose up to ${BOSS_PENALTY_POINTS} points each in this phase.</p>` : ''}
       ${groups[index].length ? `<ul class="phase-lineup">${groups[index].map(id => assignment(id, index)).join('')}</ul>` : '<p class="phase-empty">No characters assigned.</p>'}
       ${outcome ? `<strong class="mission-outcome ${outcome.grade}">${outcome.label} · ${result.scores[index]}/15</strong>` : ''}
@@ -129,7 +154,7 @@ function render() {
     if (showingResults) renderResults(result);
     return;
   }
-  $('#shop-instruction').textContent = `Choosing for ${draft.missions[activePhase].name}. ${modern() ? `15 of ${DRAFT_ROSTER_SIZE} cards in today’s shop.` : ''}`;
+  $('#shop-instruction').textContent = `Choosing for ${missions[activePhase].name}. ${modern() ? `${draft.shop.length} of ${draftRosterSize(draft.version)} cards in today’s shop.` : ''}`;
   const spendable = remaining + (modern() ? 0 : findCard(groups[activePhase][0])?.price ?? 0);
   const selected = new Set(groups.flat());
   $('#shop').innerHTML = draft.shop.map(card => {
@@ -162,8 +187,8 @@ function render() {
 }
 
 function formulaText(mission) {
-  if (!mission.weights) return `${STATS[mission.primary]} ×2 + ${STATS[mission.secondary]} = fit out of 15`;
-  const parts = mission.weights.map((weight, index) => weight ? `${STATS[index]}${weight > 1 ? ` ×${weight}` : ''}` : null).filter(Boolean);
+  if (!mission.weights) return `${stats()[mission.primary]} ×2 + ${stats()[mission.secondary]} = fit out of 15`;
+  const parts = mission.weights.map((weight, index) => weight ? `${stats()[index]}${weight > 1 ? ` ×${weight}` : ''}` : null).filter(Boolean);
   return `${parts.join(' + ')}, halved, = fit out of 15`;
 }
 
@@ -179,26 +204,29 @@ function fitText(card, mission, fit) {
 function renderResults(result) {
   const ratingMax = draftRatingMax(draft.version);
   const fitScale = Array.from({ length: ratingMax }, (_, index) => `${index + 1} → ${fitRating(index + 1, draft.version)}`).join(' · ');
-  const rival = challenge && scoreTeam(draft, challenge.ids);
+  const rival = challenge && scoreTeam(draft, challenge.ids, challenge.approach ?? 0);
+  const missions = selectedMissions();
   const outcome = rival ? result.total === rival.total ? 'Tie game' : result.total > rival.total ? 'You win' : 'Your friend wins' : 'Encounter results';
   $('#draft-results').innerHTML = `<h2 tabindex="-1" id="draft-result-title">${outcome}</h2><p class="draft-total">${result.total}/45 ${rival ? `<span>vs. ${rival.total}/45</span>` : ''}</p>
     ${draft.benchmark ? `<p>Today’s best possible score: <strong>${draft.benchmark.best}/45</strong></p>` : ''}
     <ol class="draft-breakdown">${result.phases.map(({ contributions, score }, index) => {
-      const mission = draft.missions[index];
+      const mission = missions[index];
       return `<li><h3>${escapeHTML(mission.name)} · ${score}/15</h3>
       <p>${formulaText(mission)}${ratingMax === 7 ? ' using the fit scale' : ''}</p>
       ${rival ? `<p>Friend: ${escapeHTML(groupNames(rival.phases[index].contributions))} · ${rival.scores[index]}/15</p>` : ''}
       ${contributions.length ? `<ul>${contributions.map(({ card, fit, points, penalty }) => `<li>
         <strong>${escapeHTML(card.name)} +${points}</strong>
         <span>${fitText(card, mission, fit)}${penalty ? ` · Boss rule −${penalty}` : ''}</span>
-        <small>${STATS.map((stat, statIndex) => `${stat} ${card.stats[statIndex]}/${ratingMax}`).join(' · ')}</small></li>`).join('')}</ul>` : '<p>No characters assigned.</p>'}</li>`;
+        <small>${stats().map((stat, statIndex) => `${stat} ${card.stats[statIndex]}/${ratingMax}`).join(' · ')}</small></li>`).join('')}</ul>` : '<p>No characters assigned.</p>'}</li>`;
     }).join('')}</ol>
     <details class="draft-score-rules"><summary>How scoring works</summary>
-    <p>${isHardDraft(draft.version)
+    <p>${hasTech(draft.version)
+      ? 'Each phase weights the ratings it needs. The lead earns its fit as points, so a 12 fit earns 12. Backups earn one eighth, then one sixty-fourth, and so on, of their own fit. Points round to the nearest tenth. A phase caps at 15 points and clears at 12.'
+      : isHardDraft(draft.version)
       ? 'Each phase weights the ratings it needs. The lead earns fit × (1 + fit ÷ 15) ÷ 2. For example, a 12 fit earns 10.8 points. Backups earn one quarter, then one sixteenth, and so on, of what their own fit would earn as lead. Points round to the nearest tenth. A phase caps at 15 points and clears at 12.'
       : modern() ? 'Each phase leans on the stats the situation needs, and a 15 fit is a perfect match. The best pick scores that full fit. Later picks add half, then a quarter, and so on, up to 15. 12 or more clears the phase.' : 'Each mission takes its assigned character’s fit directly as points.'}</p>
     ${ratingMax === 7 ? `<p>Ratings use a 1–7 scale. The fit calculation uses these adjusted values to keep each phase out of 15.</p><p>${fitScale}</p>` : ''}
-    <dl>${STATS.map((stat, index) => `<div><dt>${stat}</dt><dd>${STAT_GUIDE[index]}</dd></div>`).join('')}</dl></details>
+    <dl>${stats().map((stat, index) => `<div><dt>${stat}</dt><dd>${draftStatGuide(draft.version)[index]}</dd></div>`).join('')}</dl></details>
     <button id="share-team" class="primary-button">Copy results</button>
     <input id="team-link" class="manual-share" aria-label="Your results. Select and copy this text to share." readonly hidden>
     <p id="draft-share-status" role="status"></p>`;
@@ -209,9 +237,19 @@ function focusPhase() {
 }
 
 $('#missions').addEventListener('click', event => {
+  if (locked) return;
+  const control = event.target.closest('[data-approach]');
+  if (control && draft.approaches) {
+    approach = Number(control.dataset.approach);
+    activePhase = 0;
+    save();
+    render();
+    $('#missions').querySelector(`[data-approach="${approach}"]`)?.focus({ preventScroll: true });
+    return;
+  }
   const remove = event.target.closest('[data-remove]');
   const select = event.target.closest('[data-phase]');
-  if (locked || (!select && !remove)) return;
+  if (!select && !remove) return;
   if (remove) {
     const id = remove.dataset.remove;
     activePhase = groups.findIndex(group => group.includes(id));
@@ -221,6 +259,15 @@ $('#missions').addEventListener('click', event => {
   } else activePhase = Number(select.dataset.phase);
   render();
   focusPhase();
+});
+
+// The compact phase switcher stays on screen while browsing the shop, so switching keeps the scroll position.
+$('#phase-tabs').addEventListener('click', event => {
+  const tab = event.target.closest('[data-phase-tab]');
+  if (locked || !tab) return;
+  activePhase = Number(tab.dataset.phaseTab);
+  render();
+  $('#phase-tabs').querySelector(`[data-phase-tab="${activePhase}"]`)?.focus({ preventScroll: true });
 });
 
 $('#missions').addEventListener('change', event => {
@@ -257,7 +304,7 @@ $('#shop').addEventListener('click', event => {
 });
 
 $('#lock-team').addEventListener('click', () => {
-  const result = scoreTeam(draft, picks());
+  const result = playerScore();
   if (locked || !result) return;
   locked = true;
   save();
@@ -266,8 +313,9 @@ $('#lock-team').addEventListener('click', () => {
     stopPlayback = () => {};
     render();
     $('#playback-title').focus();
-    const cancel = playDraft($('#mission-screen'), draft, result, (index, outcome) => {
-      $('#playback-cue').textContent = `${groupNames(result.phases[index].contributions)} · ${draft.missions[index].name}${outcome ? ` · ${outcome.label}` : ''}`;
+    const missions = selectedMissions();
+    const cancel = playDraft($('#mission-screen'), { ...draft, missions }, result, (index, outcome) => {
+      $('#playback-cue').textContent = `${groupNames(result.phases[index].contributions)} · ${missions[index].name}${outcome ? ` · ${outcome.label}` : ''}`;
     }, finishPlayback);
     if (stopPlayback) stopPlayback = cancel;
     return;
@@ -285,20 +333,13 @@ function finishPlayback() {
 $('#skip-playback').addEventListener('click', finishPlayback);
 
 function draftShareText(result) {
-  const marks = { clear: '🟩', partial: '🟨', failed: '🟥' };
-  const phases = result.phases.map(({ contributions, score }, index) => {
-    const names = contributions.map(({ card }) => card.name).join(', ') || 'Nobody';
-    return `${draft.missions[index].name} · ${score}/15\n${names}`;
-  }).join('\n\n');
-  const row = result.scores.map(score => marks[missionOutcome(score).grade]).join('');
-  const boss = draft.boss ? `\nBoss: ${draft.boss}` : '';
   const url = new URL('./draft.html', location.href);
-  return `SUPER SCADLE TEAM DRAFT\n${draft.day} · ${result.total}/45\n${row}${boss}\n\n${phases}\n\n${url.href}`;
+  return `SUPER SCADLE TEAM DRAFT\n${draft.day} · ${result.total}/45\n${url.href}`;
 }
 
 $('#draft-results').addEventListener('click', async event => {
   if (!event.target.closest('#share-team')) return;
-  const result = scoreTeam(draft, picks());
+  const result = playerScore();
   if (!result) return;
   const text = draftShareText(result);
   try {

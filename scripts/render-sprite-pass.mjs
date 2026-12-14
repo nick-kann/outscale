@@ -2,7 +2,7 @@ import zlib from 'node:zlib';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { drawBitmapSprite, hasBitmapSprite } from '../draft-bitmap-sprites.js';
 
-const IDS = [
+const IDS = process.argv.length > 2 ? process.argv.slice(2) : [
   '470-moon-knight',
   '416-luke-cage',
   'squirrel-girl',

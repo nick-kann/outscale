@@ -7,6 +7,11 @@ const sourceDir = new URL('../art/sprites/', import.meta.url).pathname;
 const outFile = new URL('../draft-sprite-bitmaps.js', import.meta.url).pathname;
 const work = mkdtempSync(join(tmpdir(), 'draft-sprites-'));
 const tall = { 'absolute-batman': 118 };
+// Sprites with background showing through enclosed gaps (chains, loops) and no cobalt in the costume.
+const keyAll = new Set(['165-catwoman', '280-ghost-rider', '314-hawkeye-ii', '240-elongated-man', '699-vixen', 'miles-morales', '517-phoenix',
+  '527-professor-x', '261-firestorm', '333-human-torch', '630-star-lord', '251-falcon', '635-steel', '315-hawkgirl', '275-gamora',
+  '714-winter-soldier', '234-drax-the-destroyer', '481-namor', '99-black-cat', '31-ant-man-ii', '97-black-canary', '549-red-robin',
+  '536-quicksilver', '586-shadowcat', '530-punisher', '238-elektra', '361-jessica-jones']);
 
 const ids = execFileSync('ls', [sourceDir], { encoding: 'utf8' })
   .trim().split('\n').filter(name => name.endsWith('.jpg')).map(name => name.slice(0, -4)).sort();
@@ -28,15 +33,23 @@ function prepare(id) {
   ]);
   const trimmed = execFileSync('magick', ['identify', '-format', '%w %h', png], { encoding: 'utf8' }).trim().split(' ').map(Number);
   const raw = execFileSync('magick', [png, 'rgba:-'], { maxBuffer: 8_000_000 });
-  return { w: trimmed[0], h: trimmed[1], raw };
+  const corner = execFileSync('magick', [input, '-format', '%[fx:int(255*p{4,4}.r)] %[fx:int(255*p{4,4}.g)] %[fx:int(255*p{4,4}.b)]', 'info:'], { encoding: 'utf8' });
+  const [r, g, b] = corner.trim().split(' ').map(Number);
+  return { w: trimmed[0], h: trimmed[1], raw, green: g > 120 && g > r + 60 && g > b + 60 };
 }
 
 function closeToBackdrop(r, g, b) {
   return r < 30 && g > 48 && g < 112 && b > 145 && b < 205 && b > r + 50;
 }
 
+// Characters in blue costumes are generated on green so the cutout keeps their suit.
+function closeToGreen(r, g, b) {
+  return g > 110 && g > r + 50 && g > b + 50;
+}
+
 function pack(id) {
-  const { w, h, raw } = prepare(id);
+  const { w, h, raw, green } = prepare(id);
+  const nearBackdrop = green ? closeToGreen : closeToBackdrop;
   const pixels = new Uint8Array(w * h * 4);
   pixels.set(raw);
   const clear = (x, y) => {
@@ -48,13 +61,13 @@ function pack(id) {
       for (let x = 0; x < w; x++) {
         const i = (y * w + x) * 4;
         if (pixels[i + 3] < 128) continue;
-        if (!closeToBackdrop(pixels[i], pixels[i + 1], pixels[i + 2])) continue;
+        if (!nearBackdrop(pixels[i], pixels[i + 1], pixels[i + 2])) continue;
         const edge = x === 0 || y === 0 || x === w - 1 || y === h - 1
           || pixels[((y * w + x - 1) * 4) + 3] < 128
           || pixels[((y * w + x + 1) * 4) + 3] < 128
           || pixels[(((y - 1) * w + x) * 4) + 3] < 128
           || pixels[(((y + 1) * w + x) * 4) + 3] < 128;
-        if (edge) clear(x, y);
+        if (edge || green || keyAll.has(id)) clear(x, y);
       }
     }
   }

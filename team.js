@@ -2,9 +2,11 @@ import { CHARACTERS } from './characters.js';
 import { hashSeed } from './game.js';
 
 export const STATS = ['Power', 'Speed', 'Defense', 'Tactics', 'Utility'];
-export const TEAM_VERSION = '7';
-export const isHardDraft = version => version === '5' || version === '6' || version === '7';
-export const draftRatingMax = version => version === '7' ? 7 : 5;
+export const TEAM_VERSION = '10';
+export const hasTech = version => version === '10';
+export const isHardDraft = version => ['5', '6', '7', '8', '9', '10'].includes(version);
+export const requiresFullBudget = version => version === '5' || version === '6' || version === '7';
+export const draftRatingMax = version => ['7', '8', '9', '10'].includes(version) ? 7 : 5;
 export const isModernDraft = version => version === '3' || version === '4' || isHardDraft(version);
 export const STAT_GUIDE = [
   'Force and damage, including energy and weapons',
@@ -13,6 +15,10 @@ export const STAT_GUIDE = [
   'Planning and reading opponents, including enhanced senses',
   'Versatile tools, powers, and problem solving',
 ];
+const TECH_STAT_GUIDE = [...STAT_GUIDE.slice(0, 4), 'Versatile powers and improvising with whatever is at hand',
+  'Gadgets, computers, and machines: building, hacking, or fixing them'];
+export const draftStats = version => hasTech(version) ? [...STATS, 'Tech'] : STATS;
+export const draftStatGuide = version => hasTech(version) ? TECH_STAT_GUIDE : STAT_GUIDE;
 
 // [character ID, price, power, speed, defense, tactics, utility].
 // A power counts toward every job it actually does, not only the body using it.
@@ -60,7 +66,6 @@ const signatureCards = [
   ['697-vision',6,5,4,5,4,5], ['579-scarlet-witch',8,5,4,5,5,5],
 ];
 const currentCatalog = [...expandedCatalog, ...signatureCards.map(toCard)];
-export const DRAFT_ROSTER_SIZE = currentCatalog.length;
 
 // Only promote the abilities that stand out for each character.
 const eliteRatings = new Map([
@@ -95,6 +100,60 @@ const eliteRatings = new Map([
 const eliteCatalog = currentCatalog.map(card => ({
   ...card, stats: card.stats.map((rating, index) => eliteRatings.get(card.id)?.[index] ?? rating),
 }));
+
+// Version 10 Tech ratings: building, hacking, or fixing machines. Suits and gadgets count; raw powers do not.
+const techRatings = {
+  '70-batman': 6, '63-batgirl': 5, '298-green-arrow': 3, '201-daredevil': 1, '313-hawkeye': 3, '165-catwoman': 4,
+  '370-joker': 3, '514-penguin': 3, '214-deadshot': 2, '216-deathstroke': 3, '60-bane': 2, '572-sandman': 1,
+  '620-spider-man': 5, '717-wolverine': 1, '687-venom': 1, '149-captain-america': 2, '106-black-panther': 6,
+  '194-cyborg': 7, '346-iron-man': 7, '638-storm': 1, '423-magneto': 5, '38-aquaman': 1, '522-poison-ivy': 1,
+  '367-john-constantine': 1, '126-blue-beetle-iii': 6, '632-starfire': 2, '644-superman': 3, '720-wonder-woman': 1,
+  '332-hulk': 1, '659-thor': 1, '204-darkseid': 5, '655-thanos': 4, '226-doctor-strange': 1, '730-zatanna': 1,
+  '598-silver-surfer': 3, '542-raven': 1, '265-flash-ii': 4, '306-hal-jordan': 3, '253-faora': 2,
+  '566-rocket-raccoon': 7, '444-mera': 1, '490-nightcrawler': 1, '107-black-widow': 4, '213-deadpool': 2,
+  '112-blade': 3, '470-moon-knight': 3, '416-luke-cage': 1, '564-robin-v': 4, '546-red-hood': 3,
+  '152-captain-cold': 4, '457-mister-freeze': 6, '480-mystique': 3, '653-taskmaster': 3, '185-colossus': 1,
+  '196-cyclops': 2, '274-gambit': 2, '567-rogue': 1, '589-she-hulk': 1, '658-thing': 2, '344-invisible-woman': 3,
+  '345-iron-fist': 1, '708-wasp': 4, '76-beast-boy': 1, '520-plastic-man': 1, '551-red-tornado': 4, '634-static': 6,
+  '619-spider-gwen': 3, '299-green-goblin': 5, '405-lex-luthor': 7, '222-doctor-doom': 7, '374-juggernaut': 1,
+  '432-martian-manhunter': 2, '157-captain-marvel': 3, '643-supergirl': 2, '156-captain-marvel': 1,
+  '601-sinestro': 3, '645-swamp-thing': 1, 'squirrel-girl': 2, doorman: 1, robotman: 3, 'absolute-batman': 5,
+  'absolute-wonder-woman': 1, 'shang-chi-mcu': 1, 'mister-terrific-dcu': 7, '491-nightwing': 3,
+  '309-harley-quinn': 1, '303-groot': 1, '697-vision': 6, '579-scarlet-witch': 1,
+};
+// Version 10 prices. Each stays inside the character's natural tier: street-level humans $2–$4,
+// enhanced or heavily equipped heroes $4–$6, and cosmic or godlike powers $6–$8.
+const techPrices = {
+  'mister-terrific-dcu': 5, '634-static': 5, '165-catwoman': 3,
+  '644-superman': 7, '655-thanos': 7, '204-darkseid': 7, '579-scarlet-witch': 7, '598-silver-surfer': 7, '697-vision': 7,
+};
+// Version 10 corrections to earlier ratings. Wolverine is tough and Taskmaster is skilled, but neither is fast.
+const techStatOverrides = { '717-wolverine': { 1: 3 }, '653-taskmaster': { 1: 3 } };
+// Version 10 additions: [character ID, price, power, speed, defense, tactics, utility, tech].
+const expansionCards = [
+  ['361-jessica-jones',3,4,3,4,4,3,2], ['530-punisher',3,3,2,2,4,3,3], ['238-elektra',2,2,4,2,4,3,1],
+  ['314-hawkeye-ii',2,2,3,1,4,4,3], ['99-black-cat',2,1,4,1,3,4,3], ['moon-girl',3,2,2,2,4,4,7],
+  ['251-falcon',3,2,4,2,4,3,4], ['31-ant-man-ii',3,2,3,2,3,5,5], ['mister-immortal',2,1,2,5,1,2,1],
+  ['flatman',2,1,2,2,2,4,1], ['big-bertha',3,4,1,4,2,3,1], ['97-black-canary',3,4,3,2,4,3,1],
+  ['535-question',2,1,3,2,5,3,3], ['549-red-robin',3,1,3,2,5,4,5], ['booster-gold',3,3,4,3,2,4,5],
+  ['240-elongated-man',3,2,3,3,4,4,1], ['53-atom-ii',3,2,3,1,4,4,6], ['28-animal-man',3,3,3,3,2,5,1],
+  ['699-vixen',3,3,4,3,3,4,1], ['peacemaker-dceu',2,3,2,2,3,2,3], ['630-star-lord',3,2,4,2,3,4,5],
+  ['456-mister-fantastic',5,3,2,4,5,5,7], ['333-human-torch',5,5,5,3,2,3,1], ['ms-marvel-kamala',4,4,3,4,3,4,1],
+  ['586-shadowcat',4,1,3,5,4,4,5], ['75-beast',5,4,4,3,4,3,6], ['714-winter-soldier',4,4,3,3,4,3,3],
+  ['miles-morales',5,4,5,3,3,5,4], ['635-steel',5,4,3,5,3,3,6], ['103-black-lightning',4,5,3,3,3,4,3],
+  ['315-hawkgirl',5,4,5,4,3,3,1], ['275-gamora',4,3,4,3,4,2,1], ['234-drax-the-destroyer',4,4,2,5,2,1,1],
+  ['536-quicksilver',5,3,6,2,3,4,1], ['527-professor-x',5,1,1,2,7,5,3],
+  ['261-firestorm',6,5,4,4,3,6,2], ['517-phoenix',7,6,4,5,4,6,1], ['481-namor',6,6,4,6,3,2,1],
+  ['280-ghost-rider',7,6,5,5,2,3,1], ['224-doctor-fate',7,5,4,5,4,6,1],
+];
+const techCatalog = [
+  ...eliteCatalog.map(card => ({
+    ...card, price: techPrices[card.id] ?? card.price,
+    stats: [...card.stats.map((rating, stat) => techStatOverrides[card.id]?.[stat] ?? rating), techRatings[card.id]],
+  })),
+  ...expansionCards.map(toCard),
+];
+export const draftRosterSize = version => hasTech(version) ? techCatalog.length : currentCatalog.length;
 
 // Weights are [power, speed, defense, tactics, utility] and always sum to 6.
 // Older drafts still score from primary (counted twice) and secondary.
@@ -179,6 +238,13 @@ const bossRules = [
   ['Poison Ivy tangles close-range fighters in vines', 'Brawler',
     '60 717 687 332 416 185 589 658 374 345 720 567 absolute-batman shang-chi-mcu'],
 ].map(([description, label, ids]) => ({ description, label, ids: new Set(ids.split(' ')) }));
+// Version 10 additions never appear in earlier shops, so tagging them leaves older encounters unchanged.
+const expansionRuleTags = {
+  Ranged: '530 314 630 peacemaker-dceu 103 333', Tech: '635 booster-gold 53 31 630 251 moon-girl',
+  Brawler: '361 234 big-bertha 714 275 ms-marvel-kamala', Metal: '714 635 530 251 315 booster-gold',
+  Flight: '333 315 251 261 517 booster-gold 635 630 224 481', Magic: '224 280', Heavy: '234 big-bertha',
+};
+for (const rule of bossRules) for (const id of expansionRuleTags[rule.label].split(' ')) rule.ids.add(id);
 
 export function affectedByBossRule(mission, card) {
   return Boolean(mission.rule?.ids.has(card.id) || mission.rule?.ids.has(card.id.match(/^\d+(?=-)/)?.[0]));
@@ -199,6 +265,90 @@ const openings = [
   [['Decode the ambush', 'Spot the false routes and work out where the next attack is coming from.', 3, 4, 'device', [0,1,0,3,2]], ['Protect the target', 'Get the target to cover under fire.', 2, 1, 'rescue', [1,2,3,0,0]]],
   [['Clear the greenhouse', 'Reach people trapped beyond the fast-growing vines.', 1, 4, 'rescue', [0,2,1,0,3]], ['Break the root barrier', 'Tear through the thick roots while shielding the evacuees.', 0, 2, 'device', [3,0,2,0,1]]],
 ].map(pair => pair.map(([name, description, primary, secondary, scene, weights]) => ({ name, description, ...weighted(primary, secondary, weights, scene) })));
+
+const openingApproaches = [
+  ['Guide people through the vault', 'Open a new exit', 'Force open a blocked exit and shield the crowd as it leaves.', [3,0,2,0,1]],
+  ['Evacuate ahead of the wave', 'Hold an evacuation corridor', 'Shield the drop zone while civilians cross to cover.', [2,0,3,1,0]],
+  ['Carry residents to safety', 'Coordinate the evacuation', 'Find safe exits and guide residents around the collapsing streets.', [0,1,0,3,2]],
+  ['Find a route through the wreckage', 'Clear a path', 'Move the wreckage and shield the people it cuts off.', [3,0,2,1,0]],
+  ['Find a safe route', 'Brace the escape route', 'Hold up damaged structures while the crowd crosses the square.', [2,0,3,1,0]],
+  ['Analyze the broadcasts', 'Intercept a relay', 'Reach a moving relay before it disconnects and hold it against the Doombots.', [1,2,3,0,0]],
+  ['Trace the trigger', 'Catch the signal runner', 'Reach the runner before they activate the relay and get clear of the trap.', [2,3,1,0,0]],
+  ['Bypass the sealed doors', 'Break an escape route', 'Force a passage through the barriers and shield the civilians as they leave.', [3,0,3,0,0]],
+  ['Slip past the guards', 'Force a path to the supply', 'Break through the guard line before the convoy can leave.', [3,1,2,0,0]],
+  ['Shield the drop zone', 'Move the landing crew', 'Clear the crew from the impact zone before the incoming debris lands.', [0,3,0,1,2]],
+  ['Read Deathstroke’s ambush', 'Get ahead of the ambush', 'Race to the threatened route and shield the people along it.', [1,3,2,0,0]],
+  ['Find a way through the vines', 'Clear a protected corridor', 'Push back the vines and protect the people cut off by them.', [3,0,3,0,0]],
+];
+
+// Version 10 encounters. Weights are [power, speed, defense, tactics, utility, tech] and sum to 6.
+// Phase two is drawn from three options so the same boss plays differently on different days.
+const techPhase = ([name, description, scene, weights]) => {
+  const [primary, secondary] = weights.map((weight, stat) => [weight, stat]).sort((a, b) => b[0] - a[0]).map(([, stat]) => stat);
+  return { name, description, scene, weights, primary, secondary };
+};
+const techEncounters = [
+  { opening: [[0,2,2,0,1,1], [3,0,2,0,1,0]], finale: [2,2,2,0,0,0], middles: [
+    ['Hold the outer doors', 'Brace the vault defenses against a sustained assault.', 'device', [2,0,3,1,0,0]],
+    ['Reseal the vault locks', 'Repair the jammed locking system before the Black Order reaches the inner vault.', 'device', [1,0,2,0,1,2]],
+    ['Catch the vault thief', 'Run down the Black Order agent escaping with the vault codes.', 'rescue', [1,3,0,2,0,0]],
+  ] },
+  { opening: [[0,2,2,0,2,0], [2,0,3,1,0,0]], finale: [2,0,1,1,1,1], middles: [
+    ['Find the gate controls', 'Decode the alien controls and cut power to the portal.', 'device', [1,1,0,2,0,2]],
+    ['Chase the Parademon carrier', 'Catch a carrier hauling captives toward the gate.', 'rescue', [2,3,1,0,0,0]],
+    ['Contain the fire pits', 'Keep the Apokolips fire pits from spreading through the block.', 'device', [1,0,3,0,2,0]],
+  ] },
+  { opening: [[0,3,1,1,1,0], [0,1,1,3,1,0]], finale: [2,2,2,0,0,0], middles: [
+    ['Brace the shelters', 'Hold the damaged structures up long enough for everyone to escape.', 'device', [2,0,3,1,0,0]],
+    ['Restore the warning sirens', 'Repair the damaged alert network so the outer districts evacuate in time.', 'device', [0,0,1,0,2,3]],
+    ['Track the rampage', 'Predict where Doomsday will break through next and clear the way.', 'rescue', [1,3,0,2,0,0]],
+  ] },
+  { opening: [[0,2,1,1,2,0], [3,0,2,1,0,0]], finale: [1,2,1,2,0,0], middles: [
+    ['Survive the debris', 'Shield the evacuees and knock heavy debris out of their path.', 'device', [2,1,3,0,0,0]],
+    ['Restart the rail line', 'Repair the magnetized tracks so the last trains can carry people out.', 'device', [1,0,2,0,1,2]],
+    ['Unmask the Acolyte', 'Find the saboteur hiding among the rescue crews.', 'device', [0,0,0,3,2,1]],
+  ] },
+  { opening: [[0,2,2,0,2,0], [2,0,3,1,0,0]], finale: [2,2,2,0,0,0], middles: [
+    ['Ground the lightning', 'Rig a way to divert the lightning away from the city.', 'device', [0,0,1,2,1,2]],
+    ['Intercept the loyalists', 'Stop Black Adam’s followers from cutting off the evacuation.', 'rescue', [1,1,2,2,0,0]],
+    ['Trace his power source', 'Work out what is feeding his strength before he returns.', 'device', [0,0,0,3,2,1]],
+  ] },
+  { opening: [[0,1,1,2,1,1], [1,2,3,0,0,0]], finale: [1,0,1,2,2,0], middles: [
+    ['Break the armor line', 'Push through the Doombots while withstanding their barrage.', 'device', [2,1,3,0,0,0]],
+    ['Hack a Doombot', 'Turn a damaged Doombot against the rest of its squad.', 'device', [0,1,0,2,0,3]],
+    ['Search the embassy', 'Find the real Doom among his decoys before the summit begins.', 'device', [0,0,0,3,2,1]],
+  ] },
+  { opening: [[0,1,1,2,0,2], [1,3,1,1,0,0]], finale: [0,2,0,2,1,1], middles: [
+    ['Shelter the crowd', 'Protect civilians from the hazards as they reach cover.', 'rescue', [0,2,3,0,1,0]],
+    ['Defuse the gas canisters', 'Disarm the laughing gas rigged around the funhouse.', 'device', [0,0,1,0,2,3]],
+    ['Chase the getaway van', 'Catch the van carrying the detonator before it reaches the bridge.', 'rescue', [1,3,0,2,0,0]],
+  ] },
+  { opening: [[0,2,0,1,2,1], [3,0,3,0,0,0]], finale: [2,1,2,0,1,0], middles: [
+    ['Hold the perimeter', 'Keep the symbiote at bay while the barriers deploy.', 'device', [2,0,3,1,0,0]],
+    ['Power the sonic emitters', 'Get the damaged sonic cannons running before Carnage breaks through.', 'device', [1,0,2,0,1,2]],
+    ['Survive the ambush', 'Hold together when Carnage strikes from the air vents.', 'rescue', [1,1,2,2,0,0]],
+  ] },
+  { opening: [[0,3,0,2,1,0], [3,0,3,0,0,0]], finale: [2,2,2,0,0,0], middles: [
+    ['Cut off the supply', 'Find and disable the delivery system without triggering its safeguards.', 'device', [1,0,0,2,1,2]],
+    ['Find the hidden lab', 'Work out where the Venom is being made from the shipping records.', 'device', [0,0,0,3,2,1]],
+    ['Stop the convoy', 'Catch the trucks before they leave the city.', 'rescue', [1,3,0,2,0,0]],
+  ] },
+  { opening: [[1,1,3,1,0,0], [0,3,1,1,1,0]], finale: [2,2,2,0,0,0], middles: [
+    ['Decode the gate', 'Find a workaround and open a route through the alien machinery.', 'device', [0,1,0,2,1,2]],
+    ['Jam the targeting array', 'Scramble the machinery that aims the Omega Beams.', 'device', [0,1,0,2,0,3]],
+    ['Contain the backlash', 'Hold back the energy surge from a collapsing Boom Tube.', 'device', [1,0,3,0,2,0]],
+  ] },
+  { opening: [[0,1,1,3,1,0], [1,3,0,0,2,0]], finale: [2,2,0,2,0,0], middles: [
+    ['Protect the target', 'Get the target to cover under fire.', 'rescue', [1,2,3,0,0,0]],
+    ['Scramble his comms', 'Cut Deathstroke off from his spotters before he resets the trap.', 'device', [0,1,0,2,0,3]],
+    ['Spring the counter-ambush', 'Turn his trap around and hold the ground you take.', 'rescue', [1,1,2,2,0,0]],
+  ] },
+  { opening: [[0,2,1,0,3,0], [3,0,3,0,0,0]], finale: [2,1,2,0,1,0], middles: [
+    ['Break the root barrier', 'Tear through the thick roots while shielding the evacuees.', 'device', [3,0,2,0,1,0]],
+    ['Restore the climate controls', 'Repair the greenhouse systems that are feeding the growth.', 'device', [0,0,1,0,2,3]],
+    ['Contain the spores', 'Seal off the toxic spores before they reach the street.', 'device', [1,0,3,0,2,0]],
+  ] },
+].map(({ opening, finale, middles }) => ({ opening, finale, middles: middles.map(techPhase) }));
 
 function encounterPhases(boss) {
   const index = bosses.indexOf(boss);
@@ -224,13 +374,13 @@ function hardDraftBudget(shop, seed) {
   return reachable.has(preferred) ? preferred : budgets.find(budget => reachable.has(budget));
 }
 
-function draftShop(eligible, seed) {
-  const rank = cards => cards.map(card => ({ card, seed: seed(card.id) })).sort((a, b) => a.seed - b.seed)
-    .slice(0, 5).map(({ card }) => card);
+function draftShop(eligible, seed, [cheap, mid, premium] = [5, 5, 5]) {
+  const rank = (cards, count) => cards.map(card => ({ card, seed: seed(card.id) })).sort((a, b) => a.seed - b.seed)
+    .slice(0, count).map(({ card }) => card);
   return [
-    ...rank(eligible.filter(card => card.price <= 3)),
-    ...rank(eligible.filter(card => card.price >= 4 && card.price <= 5)),
-    ...rank(eligible.filter(card => card.price >= 6)),
+    ...rank(eligible.filter(card => card.price <= 3), cheap),
+    ...rank(eligible.filter(card => card.price >= 4 && card.price <= 5), mid),
+    ...rank(eligible.filter(card => card.price >= 6), premium),
   ].sort((a, b) => a.price - b.price || a.name.localeCompare(b.name, 'en'));
 }
 
@@ -239,11 +389,11 @@ export function dailyDraft(day, version = TEAM_VERSION) {
   const rank = (items, key) => [...items].sort((a, b) => seed(key(a)) - seed(key(b)));
   const modern = isModernDraft(version);
   const hard = isHardDraft(version);
-  const poolCards = version === '7' ? eliteCatalog
+  const poolCards = hasTech(version) ? techCatalog : draftRatingMax(version) === 7 ? eliteCatalog
     : hard || version === '4' ? currentCatalog : version === '3' ? expandedCatalog : catalog;
   const boss = modern ? rank(bosses, mission => mission.key)[0] : null;
   const eligible = poolCards.filter(card => card.id !== boss?.boss);
-  if (version === '6' || version === '7') return screenedDraft(day, version, boss, eligible);
+  if (version === '6' || draftRatingMax(version) === 7) return screenedDraft(day, version, boss, eligible);
   const shop = draftShop(eligible, seed);
   const budget = hard ? hardDraftBudget(shop, seed('budget')) : 12 + seed('budget') % 9;
   if (modern) return { day, version, budget, missions: encounterPhases(boss), boss: heroes.get(boss.boss).name, shop };
@@ -264,11 +414,14 @@ export function dailyDraft(day, version = TEAM_VERSION) {
 
 // Express normalized ratings in twentieths so tied fits stay exactly tied.
 const fitUnits = [0, 20, 40, 60, 76, 86, 93, 100];
-export const fitRating = (rating, version) => version === '7' ? fitUnits[rating] / 20 : rating;
+const approachFitUnits = [0, 20, 40, 60, 80, 90, 95, 100];
+const fitScale = version => version === '9' || version === '10' ? approachFitUnits : fitUnits;
+export const fitRating = (rating, version) => draftRatingMax(version) === 7 ? fitScale(version)[rating] / 20 : rating;
 
 function phaseFit(card, mission, version, modern, hard) {
-  if (version === '7' && mission.weights) {
-    return mission.weights.reduce((sum, weight, stat) => sum + weight * fitUnits[card.stats[stat]], 0) / 40;
+  if (draftRatingMax(version) === 7 && mission.weights) {
+    const scale = fitScale(version);
+    return mission.weights.reduce((sum, weight, stat) => sum + weight * scale[card.stats[stat]], 0) / 40;
   }
   const fit = modern && mission.weights
     ? mission.weights.reduce((sum, weight, stat) => sum + weight * card.stats[stat], 0) / 2
@@ -276,16 +429,20 @@ function phaseFit(card, mission, version, modern, hard) {
   return hard ? fit : Math.round(fit);
 }
 
-function hardShare(fit, rank) {
+// Version 10 pays the lead its fit directly and each backup an eighth of the prior rate, so cheap
+// pairs cannot reach the phase cap for less than one strong lead. Earlier hard drafts use a curve.
+function hardShare(fit, rank, version) {
+  if (hasTech(version)) return Math.round(10 * fit / (8 ** rank));
   return Math.round(10 * fit * (1 + fit / 15) / 2 / (4 ** rank));
 }
 
 export const BOSS_PENALTY_POINTS = 2;
 const afterBossPenalty = (share, affected) => affected ? Math.max(0, share - 10 * BOSS_PENALTY_POINTS) : share;
 
-function lineupScores(shop, missions, budget, version) {
+function lineupScores(shop, missions, budget, version, approaches) {
+  const fullBudget = requiresFullBudget(version);
   const histogram = new Uint32Array(451);
-  const values = missions.map(mission => {
+  const values = [...missions, ...approaches.slice(1)].map(mission => {
     const ranked = shop.map((card, index) => ({
       bit: 1 << index, fit: phaseFit(card, mission, version, true, true), affected: affectedByBossRule(mission, card), id: card.id,
     })).sort((a, b) => b.fit - a.fit || a.id.localeCompare(b.id, 'en'));
@@ -296,17 +453,29 @@ function lineupScores(shop, missions, budget, version) {
       let score = 0;
       let rank = 0;
       for (const card of ranked) {
-        if (mask & card.bit) score += afterBossPenalty(hardShare(card.fit, rank++), card.affected);
+        if (mask & card.bit) score += afterBossPenalty(hardShare(card.fit, rank++, version), card.affected);
       }
       return cache[mask] = Math.min(150, score);
     };
   });
 
+  let bestPrimary = 0;
+  let bestAlternate = 0;
+  let bestCovered = 0;
   function visit(first, remaining, a, b, c) {
-    if (remaining === 0) {
-      histogram[values[0](a) + values[1](b) + values[2](c)]++;
-      return;
+    if (remaining === 0 || (!fullBudget && (a || b || c))) {
+      const opening = values[0](a);
+      const middle = values[1](b);
+      const finale = values[2](c);
+      const alternative = values[3]?.(a) ?? opening;
+      // Count the assignment once even if both approaches achieve the same score.
+      const total = Math.max(opening, alternative) + middle + finale;
+      histogram[total]++;
+      if (opening > alternative) bestPrimary = Math.max(bestPrimary, opening + middle + finale);
+      if (alternative > opening) bestAlternate = Math.max(bestAlternate, alternative + middle + finale);
+      if (a && b && c) bestCovered = Math.max(bestCovered, total);
     }
+    if (remaining === 0) return;
     for (let index = first; index < shop.length; index++) {
       const cost = shop[index].price;
       if (cost > remaining) break;
@@ -321,29 +490,62 @@ function lineupScores(shop, missions, budget, version) {
   let best = histogram.length - 1;
   while (best > 0 && !histogram[best]) best--;
   const nearBest = histogram.slice(Math.max(0, best - 10)).reduce((sum, count) => sum + count, 0);
-  return { best: best / 10, tiedBest: histogram[best], nearBest };
+  return { best: best / 10, tiedBest: histogram[best], nearBest,
+    ...(approaches.length ? { approachBests: [bestPrimary / 10, bestAlternate / 10] } : {}),
+    ...(hasTech(version) ? { coversAllPhases: bestCovered === best } : {}) };
 }
 
 // A verified shop for each encounter if the daily candidates miss the screening criteria.
 const fallbackAttempts = {
   '6': [1, 0, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0],
   '7': [2, 12, 0, 2, 4, 7, 0, 0, 3, 2, 2, 0],
+  '8': [0, 0, 0, 0, 0, 12, 13, 2, 0, 0, 14, 0],
+  '9': [2, 4, 22, 4, 3, 15, 9, 7, 16, 2, 154, 0],
+  '10': [135, 42, 125, 9, 2, 64, 6, 81, 13, 28, 201, 8],
 };
+
+function techMissions(index, middle) {
+  const boss = bosses[index];
+  const plan = techEncounters[index];
+  const [opening] = openings[index];
+  const [primaryName, alternateName, description] = openingApproaches[index];
+  const first = { ...opening, weights: plan.opening[0] };
+  const missions = [first, plan.middles[middle], { ...boss, weights: plan.finale, rule: bossRules[index] }];
+  const approaches = [
+    { ...first, name: primaryName },
+    { ...first, name: alternateName, description, weights: plan.opening[1] },
+  ];
+  return { missions, approaches };
+}
 
 function screenedDraft(day, version, boss, eligible) {
   const index = bosses.indexOf(boss);
+  const tech = hasTech(version);
   const finale = { ...boss, rule: bossRules[index] };
-  const missions = [...openings[index], finale];
+  const [primaryName, alternateName, description, weights] = openingApproaches[index];
+  const original = [...openings[index], finale];
   const candidate = key => {
     const seed = value => hashSeed(`draft:${version}:${key}:${value}`);
-    const shop = draftShop(eligible, seed);
+    const { missions, approaches } = tech ? techMissions(index, seed('middle') % 3) : {
+      missions: original,
+      approaches: version === '9' ? [
+        { ...original[0], name: primaryName },
+        { ...original[0], name: alternateName, description, weights },
+      ] : [],
+    };
+    const shop = draftShop(eligible, seed, tech ? [6, 6, 4] : undefined);
     if (shop.filter(card => affectedByBossRule(finale, card)).length < 2) return null;
     const budget = hardDraftBudget(shop, seed('budget'));
-    const benchmark = lineupScores(shop, missions, budget, version);
+    const benchmark = lineupScores(shop, missions, budget, version, approaches);
     if (benchmark.tiedBest > 3 || benchmark.nearBest > 10) return null;
-    return { day, version, budget, missions, boss: heroes.get(boss.boss).name, shop, benchmark };
+    if (approaches.length && (benchmark.best < (tech ? 38 : 33.5) ||
+      Math.round((benchmark.best - Math.min(...benchmark.approachBests)) * 10) > 15)) return null;
+    if (tech && !benchmark.coversAllPhases) return null;
+    return { day, version, budget, missions, boss: heroes.get(boss.boss).name, shop, benchmark,
+      ...(approaches.length ? { approaches } : {}) };
   };
-  for (let attempt = 0; attempt < 16; attempt++) {
+  const attempts = tech ? 288 : version === '9' ? 144 : 16;
+  for (let attempt = 0; attempt < attempts; attempt++) {
     const draft = candidate(`${day}:${attempt}`);
     if (draft) return draft;
   }
@@ -352,7 +554,8 @@ function screenedDraft(day, version, boss, eligible) {
   return fallback;
 }
 
-export function scoreTeam(draft, picks) {
+export function scoreTeam(draft, picks, approach = 0) {
+  if (!Number.isInteger(approach) || approach < 0 || approach >= (draft.approaches?.length ?? 1)) return null;
   const hard = isHardDraft(draft.version);
   const modern = isModernDraft(draft.version);
   if (!Array.isArray(picks) || picks.length !== draft.missions.length) return null;
@@ -363,10 +566,11 @@ export function scoreTeam(draft, picks) {
   const team = ids.map(id => draft.shop.find(card => card.id === id));
   if (team.some(card => !card)) return null;
   const spent = team.reduce((sum, card) => sum + card.price, 0);
-  if (hard ? spent !== draft.budget : spent > draft.budget) return null;
+  if (spent > draft.budget || (requiresFullBudget(draft.version) && spent !== draft.budget)) return null;
   const scale = hard ? 10 : 1;
   const cards = new Map(team.map(card => [card.id, card]));
-  const phases = draft.missions.map((mission, index) => {
+  const phases = draft.missions.map((original, index) => {
+    const mission = index === 0 ? draft.approaches?.[approach] ?? original : original;
     const fits = assignments[index].map(id => {
       const card = cards.get(id);
       return { card, fit: phaseFit(card, mission, draft.version, modern, hard) };
@@ -374,7 +578,7 @@ export function scoreTeam(draft, picks) {
     let score = 0;
     const contributions = fits.map(({ card, fit }, rank) => {
       // Hard draft rewards strong fits and discounts each additional pick to a quarter of the prior rate.
-      const baseShare = hard ? hardShare(fit, rank) : Math.ceil(fit / (2 ** rank));
+      const baseShare = hard ? hardShare(fit, rank, draft.version) : Math.ceil(fit / (2 ** rank));
       const share = afterBossPenalty(baseShare, affectedByBossRule(mission, card));
       const points = modern ? Math.min(15 * scale - score, share) : fit;
       score += points;
@@ -395,11 +599,14 @@ export function encodeLineup(draft, picks) {
 export function readChallenge(params) {
   const day = params.get('day');
   const version = params.get('v');
-  if (!['1', '2', '3', '4', '5', '6', TEAM_VERSION].includes(version) || !/^\d{4}-\d{2}-\d{2}$/.test(day ?? '')) return null;
+  if (!['1', '2', '3', '4', '5', '6', '7', '8', '9', TEAM_VERSION].includes(version) || !/^\d{4}-\d{2}-\d{2}$/.test(day ?? '')) return null;
   const date = new Date(`${day}T00:00:00Z`);
   if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== day) return null;
   const lineup = params.get('team') ?? '';
   if (lineup.length > 512) return null;
   const ids = isModernDraft(version) ? lineup.split(';').map(phase => phase ? phase.split(',') : []) : lineup.split(',');
-  return scoreTeam(dailyDraft(day, version), ids) ? { day, ids, version } : null;
+  const approach = params.get('approach');
+  if (approach !== null && approach !== '0' && approach !== '1') return null;
+  return scoreTeam(dailyDraft(day, version), ids, Number(approach))
+    ? { day, ids, version, ...(approach === '1' ? { approach: 1 } : {}) } : null;
 }

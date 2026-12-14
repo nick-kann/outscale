@@ -1,0 +1,163 @@
+# Team Draft balance and build plan
+
+**Recommended pilot.** Keep the current five-stat game as the control. Test new numerical stats, then rebalance scoring, weights, prices, and the shop together. Compare **6 cheap, 6 mid-price, and 4 premium cards** with **7/5/4** for a 16-card shop. The stat list, formula, and shop mix are open decisions.
+
+This plan keeps the draft short enough to play with a friend in about three minutes. The balance goal is to make good character knowledge and phase assignments pay off, with viable solo and paired strategies and a daily best near 40. How hard it is to approach the daily best matters more than whether a lineup can reach 45.
+
+## Build next
+
+### Scoring and money
+
+- [ ] Compare three ways to turn fit into points before the visible boss penalty. At **12 fit**, the current rule awards **10.8**, the milder penalty awards **11.4**, and direct fit awards **12**. Choose based on the ceiling, rarity of strong lineups, and whether solo and paired drafts both remain viable.
+- [ ] Keep the **25%, 6.25%, and quarter-per-additional-backup** rates for the first pilot. Round each contribution to a tenth and cap each phase at 15. Try a higher backup rate on the expanded roster only if cheap pairs consistently lag behind solo picks.
+- [ ] Use **Power, Speed, Defense, Tactics, and Utility** on the current **1–7** scale as the control for stat experiments. Keep the current fit values `1, 2, 3, 4, 4.5, 4.75, 5` in the pilot. Explain the weighted fit calculation and each player's contribution after lock-in. A previous relabeling to 1–10 gave identical results, and the hand-tuned 1–10 trial brought little benefit.
+- [ ] Keep the regular budget ceiling at **$12–$14**. Players can lock with money left. Retest **$13–$15** on the expanded roster as a separate setting. An extra dollar helped modestly, and a blanket +$2 made several combinations too forgiving.
+- [ ] Keep **/15 per phase and /45 total**. Use the same scoring rules in the UI, playback, daily solver, and historical challenge comparisons. Show the daily best after lock-in.
+
+### Shop, roster, and sprites
+
+- [ ] Make the shop **16 cards**. Start with **6 at $2–$3, 6 at $4–$5, and 4 at $6–$8**. Compare **7/5/4** again after the cheap pool grows. The one-card increase gives four complete desktop rows.
+- [ ] Grow the roster from **89 to roughly 115–125 cards** in the first batch. The current pool has **19 cheap, 40 mid-price, and 30 premium cards**. Prioritize enough distinct $2–$3 additions to bring that cheap pool to about **35–40**, with most other additions at $4–$5. Draft roles, pricing, and characterization should give each addition a reason to exist.
+- [ ] Include a mix of Marvel and DC, lesser-used characters, and recognizable alternate or screen versions. Keep franchise and alignment open within each lineup. Candidates worth evaluating include Mister Fantastic, additional Great Lakes Avengers, street-level specialists, and Absolute or screen variants with a distinct role.
+- [ ] Price narrow specialists for what they contribute to a draft. Include cheap options for rescue, protection, investigation, and disruption. Audit frequent optimal picks for their price and stat spread, and prefer adjustments supported by matchup and mission data.
+- [ ] Revisit Cyborg and Squirrel Girl as part of that pass. Test Cyborg at **7 Utility / 4 Tactics** against technology phases and check his $5 price. Test Squirrel Girl at **$4 / 6 Utility** on the new shop mix. Treat both as comparison cases on the five-stat roster. Re-rate them under each new stat schema and check their prices again.
+- [ ] Track how often the same cards appear, especially in the cheap tier. Use a short, deterministic recency preference if rotation still feels repetitive. Preserve affordable teams and qualifying lineups when recent-card suppression constrains a shop.
+- [ ] Give **every new draft card and playable variant its own bitmap sprite**. Match the current roster sheet's three-quarter stances, outlines, proportions, palette, and signature silhouettes. Check each sprite at actual gameplay size alongside teammates. Generate and validate the packaged sprites through the existing builder. [Roster sheet](art/roster-sprite-sheet.jpg) · [Sprite builder](scripts/build-draft-sprites.mjs)
+
+### Candidate numerical stats
+
+Every card will have a **1–7 rating** for each stat that ships. A phase can give any stat zero weight. The shop shows the character and the phase shows the weighted stat icons. The results reveal the character's full statline.
+
+| Candidate | What it measures | What to test |
+| --- | --- | --- |
+| **Tech** (was Technical Expertise) | Gadgets, computers, and machines: building, hacking, or fixing them. | Reed on scientific problems and Cyborg on electronic sabotage. Compare with a broad **Smarts** stat for the same slot. Check whether broad Smarts rewards too many unrelated jobs. |
+| **Senses** (was Awareness) | Noticing hidden people, threats, and clues. | Daredevil locating survivors or a scout spotting an ambush. Test the distinction between finding a threat and planning a response with Tactics. |
+| **Capture** (was Control) | Trapping, tying up, or pinning down a target instead of just hitting it. | Webs, ice, force fields, and vines in capture and containment phases. Separate it from raw force and protection. |
+| **Stealth** | Getting in and out without being seen. | Infiltration and covert extraction. Test whether enough cards and phases distinguish it from Speed, Utility, and Tactics. |
+
+Stat names must explain themselves to a player who sees only the icon and one line of text. Start with Tech versus Smarts as alternative candidates, then test Senses, Capture, and Stealth individually. Test the best pair only after the single-stat runs. Look for ratings that make sense across both publishers and multiple price tiers.
+
+### Candidate stat results (first pass)
+
+`node scripts/stat-experiments.mjs [verify|audit|singles|pairs|holdout]` reproduces these runs. Every card has a provisional 1–7 rating in all five candidates. Matched missions move existing phase weight into the candidate, so each phase still sums to 6. The calendar runs use **365 dates in 2027**, one unscreened seeded **6/6/4** shop per date, **$12–$14**, and 25% backups. Every configuration sees the same shops. The harness scorer matches `scoreTeam` on 4,744 random v9 lineups, the solver matches the published v9 benchmarks and brute force for every schema and payout, and an unused stat leaves scores unchanged.
+
+| Direct fit, 365 dates | Median best /45 | Shops passing rarity | Both approaches close | Solo close | Solo and cheap pair close | Days changed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Five-stat control | 38.3 | 76 | 175 | 296 | 286 | – |
+| **+ Tech** | 38.2 | **95** | 166 | **311** | **297** | 160 |
+| + Smarts | 38.3 | 78 | 167 | 304 | 295 | 143 |
+| + Senses | 38.3 | 86 | 175 | 294 | 284 | 115 |
+| + Capture | 38.2 | 76 | 169 | 286 | 276 | 110 |
+| + Stealth | 38.3 | 74 | 169 | 297 | 287 | 90 |
+| + Tech and Senses | 38.2 | **103** | 165 | 310 | 296 | 266 |
+
+- **Tech is the strongest candidate.** It touches 8 of 12 encounters and spreads scores apart, so fewer lineups crowd the daily best. A reduced Tech run with the same total weight as the other candidates still raised rarity passes from 18 to 30 on the encounters it touched, so the effect comes from the stat, not only its coverage. Mister Terrific, Rocket Raccoon, Static, and Green Goblin gain real roles. Squirrel Girl, Doorman, and Green Arrow lose ground as generic Utility picks. Mister Terrific becomes a must-pick on 26% of the days he appears, so his $4 price needs review.
+- **Smarts duplicates Tactics.** Its ratings correlate 0.78 with Tactics, it barely changes rarity, and it rewards Penguin, Bane, and Robin on technical jobs. Reject it in favor of Tech.
+- **Senses is a reasonable second stat but a modest one.** It improves rarity and leaves approach balance alone, but only 4 encounters currently use it. Daredevil becomes a must-pick on 67% of his days at $2. If Senses ships, remove "enhanced senses" from the Tactics description.
+- **Capture hurts more than it helps.** It reduces approach balance and solo viability, only 1 of 19 cheap cards rates 5 or higher, and players found the original name unclear. Reject it.
+- **Stealth lacks phases.** Only four existing phases involve sneaking, so the test barely registers. It is the only candidate that favors cheap cards (8 of 19 cheap cards rate 5 or higher, correlation −0.36 with price). Revisit it only if the expanded phase pool adds infiltration phases.
+- **Payout matters more than any stat.** The current, milder, and direct payouts produce median bests of **34.5, 36.3, and 38.3** on the control. Only direct fit reaches the 38 target. The milder payout passes the most rarity checks (134 against 76) but rarely reaches 38.
+
+**Holdout check.** On 120 dates in 2028, with up to 24 fresh shops per date under the full filter, direct fit accepted **49** dates for the control, **43** for Tech, **45** for Senses, and **40** for Tech and Senses. The rejection rates per shop were nearly identical across setups: about 59% fail the approach gap, 75% fail rarity, and 42% fall below 38. The differences in accepted dates are within sampling noise. Adding a stat does not fix the screening bottleneck, which is opening-approach balance and near-best crowding. The milder payout accepted only 13–21 dates because most shops fall below 38.
+
+**Recommendation.** Carry **Tech** forward as the sixth stat, with Senses as an optional seventh after the phase pool grows. If Tech ships, narrow Utility's description to versatile powers so the two do not both claim gadgets. Next, rebalance opening approaches and prices (Mister Terrific, Daredevil) on the Tech schema before testing shop mixes and budgets.
+
+### Version 10 (built)
+
+Version 10 ships **Tech**, **direct fit**, **16-card 6/6/4 shops**, and **three phase-two options per boss** (36 in total, adding sabotage, repair, investigation, pursuit, counter-ambush, and containment jobs). Versions 1–9 keep their original ratings, weights, shops, and scoring. `node scripts/stat-experiments.mjs v10calendar` reproduces the published calendar. `v10compare`, `v10diag`, `v10levers`, `v10tune`, and `v10fallbacks` reproduce the steps below.
+
+- **Backups earn an eighth, not a quarter.** With direct fit and 25% backups, two $2–$3 characters reached the 15-point cap for $4. Premium cards appeared in an optimal lineup on only **79 of 355** days, against 211 in v9, and Catwoman and Daredevil were in 94–98% of optimal lineups when shown. At one eighth, premium cards return on **227** days, must-picks above 25% fall from 10 cards to 4, and a cheap pair stays within 1.5 points on about three days in four. A $1 premium discount barely helped (61 days). A flatter fit scale could not reach 38.
+- **Opening approaches were lopsided wherever one side leaned on Tactics and Utility**, because cheap street-level cards rate well in both. Bane's "Force a path" now uses Power and Defense, and Deathstroke's "Get ahead of the ambush" uses Speed and Utility. Doomsday, Joker, and the second Darkseid encounter were evened out by hand. Fallback days fell from 82 to 4 of 365.
+- **Prices stay inside each character's tier.** Street-level humans cost $2–$4, enhanced or heavily equipped heroes $4–$6, and cosmic powers $6–$7. Mister Terrific, Wolverine, and Static rise to $5. Catwoman rises to $3, level with Batgirl. The $8 tier (Superman, Thanos, Darkseid, Scarlet Witch, Silver Surfer) drops to $7, because at $8 they were almost never worth the money. Cheaper street-level humans (Hawkeye, Red Hood, Deadshot, and Moon Knight at $2) made too many lineups tie near the best, so they stay at $3. Taskmaster at $4 broke screening on 56 days, so he stays at $3.
+- **Screening keeps the planned rules** (best of 38 or more, all three phases covered, at most 3 ties and 10 lineups within a point, both approaches within 1.5). Version 10 tries up to 288 shops per day. Generation takes 11 ms at the median and 150 ms at worst.
+
+| Published calendar | Days without fallback | Median best | Premium in an optimal lineup | Cards optimal on 10%+ of shown days | Must-pick above 25% |
+| --- | ---: | ---: | ---: | ---: | --- |
+| v9, 2027 | 365/365 | 34.7 | 211 | 46/89 | 9 cards |
+| **v10, 2027** | **361/365** | **38.3** | **254** | **46/89** | Taskmaster 29%, Venom 27% |
+| v10, 2028 holdout | 119/120 | 38.4 | 85/119 | 43/84 | Iron Fist 38% (13 days shown), Taskmaster 34% |
+
+On identical unscreened v10 shops, Tech against the same phases with Tech folded into Utility raises rarity passes from **213 to 248 of 730**, lowers Daredevil's optimal rate from 74% to 60%, and changes the best score or optimal cards on half the shops.
+
+### Version 10 roster expansion (built)
+
+The v10 pool grows from **89 to 129 cards**: 21 at $2–$3 (the cheap pool goes from 19 to 40), 14 at $4–$5, and 5 at $6–$7. Additions include the Great Lakes Avengers, street-level specialists (Jessica Jones, Punisher, Elektra, Black Cat, the Question, Red Robin), cheap Tech competitors (Moon Girl, the Atom, Star-Lord, Ant-Man), and missing classics (Mister Fantastic, Human Torch, Namor, Quicksilver, Professor X, Gamora, Drax, Ghost Rider, Doctor Fate, Phoenix). New cards carry the boss-rule tags that fit them, and those tags cannot affect earlier versions because the cards never appear in earlier shops.
+
+- **Rating fixes.** Wolverine and Taskmaster drop from Speed 4 to 3. Neither is fast, and both were frequent must-picks. Wolverine returns to $4.
+- **Price fixes.** Vision rises to $7, Beast to $5, and Ghost Rider to $7, each in line with the character's standing.
+- **Result on 2027.** 67 of 129 cards are optimal on 10% or more of the days they appear, up from 46 of 89. Premium cards appear in an optimal lineup on 264 days. Only Bane (28%) and Magneto (27%) are must-picks above 25%. The cheap cards that appear most in optimal lineups are now spread across Red Robin, Bane, Jessica Jones, the Atom, Daredevil, and Moon Girl. 355 of 365 days pass screening without a fallback, and the 2028 holdout passes 118 of 120. Generation takes 16 ms at the median and 262 ms at worst on a desktop.
+- **Sprites.** Each new card has a generated bitmap sprite. Sheets of four are generated per image, using an existing sprite for style and each character's portrait for costume. `scripts/slice-sprite-sheet.mjs` splits a sheet into `art/sprites`. Blue-costumed characters are generated on green, and the builder removes enclosed background (chains, bows, energy loops) for listed sprites. Catwoman's whip loops were fixed the same way.
+
+**Still open.** Median bests sit near the 38 floor, so reaching the 40–42 target needs the expanded roster or a $13–$15 budget test. Spider-Man is optimal on about 90% of his days without being a must-pick, so watch him in play. A headless Chrome pass at 390 px and 1280 px confirmed the 16-card grid, six-stat breakdown, scoring text, playback with new sprites, and the phone bar fixed to the bottom of the screen (money left, phase buttons that keep the scroll position, and **Lock lineup**), with no console errors.
+
+### Missions and approaches
+
+- [ ] Keep **three phases** per encounter and **two approaches in phase one**. Give the approaches different stat profiles and meaningful assignment choices. Preserve the chosen approach across reloads.
+- [ ] Expand the phase pool with electronic sabotage, engineering failures, investigation, counter-ambush, pursuit, evacuation, and containment. Give new stats some phases where they matter and others where they carry zero weight. Show what matters in the briefing and weighted icons.
+- [ ] For matched tests, move weight from overlapping existing stats into the new stat on the same mission. For example, move some Utility weight to Technical Expertise in an electronic shutdown. Use the current visible boss rules in the control and in candidate screening.
+
+### Required new balance experiments
+
+1. **Run a five-stat control and matched candidate rosters.** Give each card a rating in each candidate stat and audit coverage across price tiers and publishers. Use the same seeded shops and budgets when comparing stat sets. Track which cards change rank, when a specialist becomes an obvious pick, and whether cheap alternatives exist. Reject or merge stats that duplicate existing ratings or seldom affect a meaningful choice.
+2. **Test fit and contribution formulas separately.** Keep phase fit out of 15. With the existing adjusted rating maximum of five, begin with **fit = 3 × weighted average of adjusted ratings**. This matches the current weighted sum divided by two when the phase weights sum to six. Compare the current, milder, and direct fit payouts on the same candidate inputs. Verify that an unused stat has no effect and that adding a stat does not increase a phase's point budget by itself.
+3. **Rebalance after choosing a candidate schema.** Re-rate overlapping stats where warranted, then test backup scaling, prices, the $12–$14 and $13–$15 budgets, and both 16-card shop mixes one change at a time. Test the strongest combinations together, including the expanded roster. Report achievable score ranges, how many lineups are near the top, approach viability, and how often cheap pairs and solo picks are competitive.
+4. **Validate on fresh days and in the UI.** Rerun the solver on holdout dates and verify fallbacks and generation speed. Compare its best scores with actual locked lineups. Playtest how readable the new icons and breakdown are in a three-minute draft. Document the chosen stats, weights, scoring formula, prices, and tradeoffs before making a new daily version.
+
+### Play and sharing
+
+- [x] Keep phase selection, money remaining, and **Lock lineup** within reach while browsing the shop. Use a compact persistent control on mobile and make phase switching preserve the current scroll position.
+- [ ] Keep **Copy results** to the date, total, and game URL. Friends can paste their scores in chat. Preserve support for opening older challenge links.
+- [ ] Keep full source portraits visible in the shop. Use four columns on desktop and two on small screens. Keep the centered **Mission Cleared**, **Partial Success**, or **Mission Failed** hold during playback.
+- [ ] Verify the browser flow at phone and desktop sizes. Test changing approach, moving characters, locking while underspent, reloading a draft, skipping animation, and copying the result.
+
+## Screen the new rules before release
+
+1. **Keep the difficulty rules.** Cap the published daily shop at three best-scoring assignments and ten within one point. Count a lineup at its better approach for screening. On the same shop, both approaches should have a lineup within 1.5 points that actually fares better on its own approach. Make sure a best lineup can cover all three phases.
+2. **Measure the choices, not just the best number.** Track a one-per-phase lineup and a lineup with two $2–$3 characters in a phase. Measure how often both come within 1.5 points, how often a premium card is essential, and how often the exact same cheap picks carry a shop. Read those figures across a calendar of shops. Individual puzzles can favor either plan.
+3. **Raise the target in stages.** Compare settings around a **38** minimum best score while preserving healthy shops for every encounter. Aim for a longer-term typical best around **40–42**, with the usual scarcity checks around that day's best. Test a $15 ceiling or better-tailored shops if the pilot scores still feel too compressed. A 45 carries the same screening rules as any other best score.
+4. **Check real play.** Run the expanded roster through both seeded and fresh dates, and confirm deterministic fallbacks for each encounter. Check the number of distinct shops, the pace of repeated cards, the range of achievable scores, and slower-phone generation time. Then ask a few players to draft the same shop and explain where their plans diverged. The exhaustive solver can measure options and scores. Player testing tells us whether the choices are readable in three minutes.
+5. **Version the rollout.** Use a new draft version for the changed shop or scoring rules. Preserve the original ratings, prices, scoring, and saved challenges for previous versions. Run `npm test` and `npm run check` with independent checks that the solver totals agree with actual lineup scoring.
+
+## What the five-stat balance tests found
+
+I enumerated legal nonempty lineups for **365 local version 9 dates in 2027** under 16 configurations. For wider shops I kept the existing cards in each price tier where possible and added or removed cards deterministically. The real roster stayed fixed at 89. To compare ordinary scores, I also counted lineups covering all three phases and spending within $2 of budget, using the better opening approach. Those figures describe simulated lineups, not actual players.
+
+| Configuration on the 365 fixed dates | Median best /45 | Highest /45 | Simulated median /45 | Both solo and cheap pair close | Shops passing score rarity |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Current v9, 5/5/5, 25% first backup | 34.7 | 38.2 | 25.9 | 271 | 365 |
+| Current scoring, +$2 | 36.6 | 39.5 | 27.6 | 308 | 137 |
+| 7/5/4, 32% backup, current scoring | 35.4 | 40.0 | 25.9 | 244 | 208 |
+| Direct fit, current shop, 25% backup | 38.1 | 42.3 | 30.9 | 281 | 158 |
+| **Direct fit, 6/6/4, 25% backup** | **38.5** | **42.5** | **30.8** | **272** | **103** |
+| Direct fit, 7/5/4, 25% backup | 38.7 | 42.5 | 30.6 | 242 | 76 |
+| Direct fit, 8/5/3, 25% backup | 38.9 | 42.5 | 30.6 | 208 | 59 |
+| Direct fit, 7/5/4, 32% backup | 39.3 | 42.5 | 31.1 | 169 | 87 |
+| Direct fit, 6/6/4, 32% backup, +$1 | 40.0 | 43.3 | 32.1 | 144 | 57 |
+| Direct fit, 7/5/4, 40% backup, +$2 | 42.2 | 45.0 | 33.4 | 25 | 24 |
+
+“Both close” means each strategy finished within 1.5 points of the daily best. “Score rarity” counts shops with at most three assignments tied for best and at most ten within a point. The alternative settings used the original shops without re-screening, so low pass counts are evidence that a rule change requires regenerating the shops.
+
+- **Changing the fit scale matters as much as changing backup rates.** At 7/5/4 with direct scoring and 25% backup, the current v9 fit values produced a median best of **38.7**. The tighter v8 fit values brought it down to **37.0**, and dividing raw 1–7 ratings by 7 before scaling brought it down to **29.3**. Keep the existing conversion and change the lead payout first.
+- **More cheap cards make pairing viable.** The current rules put a cheap pair in a best lineup on **109 of 365 days**. Direct fit with 25% backups raised that to **277** with 6/6/4 and **296** with 7/5/4. The bigger cheap pool, higher backup rate, and extra budget compound quickly when combined.
+- **Aggressive settings narrow the choice of strategy.** With 40% backups and +$2, both a solo lineup and a cheap pair stayed competitive on only **25 of 365 days**. Use that configuration as a stress test for the next roster and generator.
+- **Direct fit raises the ceiling and makes good alternatives more common.** On the same 365 6/6/4 shops, the current, milder, and direct rules produced median bests of **34.9, 36.6, and 38.5**, respectively. Both strategies were close on **301, 297, and 272** days, and **233, 179, and 103** shops passed the rarity check. The milder penalty is the middle option to retest with the expanded roster.
+
+### Fresh-shop check
+
+I drew up to **24 candidates** on each of **120 holdout dates in 2028**, taking every third date from January 1. Each shop was seeded by date and attempt, drew from the existing roster, and excluded the boss. Candidates needed at least two cards affected by the boss rule. The full filter required a best score of at least 38, both approaches within 1.5 points, a best lineup that covered all phases, and the existing rarity limits. The first passing candidate represents each accepted date below.
+
+| Direct-fit setting | Dates with a passing shop within 24 tries | Median daily best on accepted dates | Both solo and cheap pair close |
+| --- | ---: | ---: | ---: |
+| 5/5/5, 25% backup, $12–$14 | 49/120 | 38.9 | 38/49 |
+| **6/6/4, 25% backup, $12–$14** | **40/120** | **38.6** | **32/40** |
+| 7/5/4, 25% backup, $12–$14 | 39/120 | 38.8 | 31/39 |
+| 6/6/4, 25% backup, $13–$15 | 44/120 | 39.3 | 31/44 |
+| 6/6/4, 32% backup, $12–$14 | 49/120 | 39.3 | 29/49 |
+
+The +$1 and 32% options reached the same median daily best on accepted dates. The +$1 group preserved both competing styles more often. The pilot remains at the current budget because the new roster and pricing are still untested. Production needs more than 24 candidates or a bank of independently validated backups. **None of these prototypes is ready to serve indefinitely from the holdout results alone.**
+
+## Scope decisions
+
+- A new trait or badge system, gear, unique moves on every card, extra phases, and additional game modes stay outside this release.
+- Test fit payout as part of the contribution calculation. Keep the score curve and the flat +3 for skills already counted in a phase outside the release plan.
+- Version 9's two approaches, weighted icons, underspend, centered outcome hold, and spoiler-free copy action are already present in the local code. The statline, scoring, shop, roster, and mobile controls in this document are the next work. No gameplay changes were made as part of writing this plan.
