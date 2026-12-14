@@ -145,9 +145,19 @@ function render() {
     </article>`;
   }).join('');
   $('#shop').querySelectorAll('img').forEach(img => {
-    const hide = () => { img.hidden = true; };
-    img.addEventListener('error', hide, { once: true });
-    if (img.complete && !img.naturalWidth) hide();
+    const initials = img.previousElementSibling;
+    const showPortrait = () => { initials.hidden = true; };
+    const showInitials = () => {
+      img.hidden = true;
+      initials.hidden = false;
+    };
+    if (img.complete) {
+      if (img.naturalWidth) showPortrait();
+      else showInitials();
+      return;
+    }
+    img.addEventListener('load', showPortrait, { once: true });
+    img.addEventListener('error', showInitials, { once: true });
   });
 }
 
