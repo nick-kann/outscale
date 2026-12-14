@@ -277,7 +277,9 @@ dialog::backdrop { background: #050805cc; backdrop-filter: blur(6px); }
 .draft-budget { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 0; margin-top: 18px; }
 .draft-budget strong { color: var(--accent); font-size: 20px; }
 .draft-page button:disabled { opacity: .52; }
-.mission-grid, .shop-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.mission-grid, .shop-grid { display: grid; gap: 12px; }
+.mission-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.shop-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .draft-mission, .shop-card, .draft-results { border: 1px solid var(--line); background: var(--panel); border-radius: 5px; }
 .draft-mission { display: flex; flex-direction: column; align-items: flex-start; padding: 14px; }
 .draft-mission.active { border-color: var(--accent); }
@@ -294,9 +296,9 @@ dialog::backdrop { background: #050805cc; backdrop-filter: blur(6px); }
 .draft-mission .boss-rule { color: #ffd481; line-height: 1.4; }
 .boss-tag { display: inline-block; margin-left: 4px; padding: 1px 5px; border: 1px solid #8c754b; border-radius: 3px; color: #ffd481; font-size: .78rem; }
 .shop-card { display: flex; flex-direction: column; overflow: hidden; }
-.shop-portrait { position: relative; flex: none; height: clamp(170px, 24vw, 250px); background: var(--line); }
+.shop-portrait { position: relative; flex: none; aspect-ratio: 1; background: var(--line); }
 .shop-portrait > span:not([hidden]) { position: absolute; inset: 0; display: grid; place-items: center; font: 800 43px/1 var(--condensed); color: #c6f56c66; }
-.shop-portrait img { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; padding: 8px; object-fit: contain; }
+.shop-portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .shop-content { flex: 1; display: flex; flex-direction: column; padding: 12px; }
 .shop-title { display: flex; justify-content: space-between; align-items: baseline; gap: 5px; }
 .shop-title h3 { margin: 0; font: 800 23px/1.1 var(--condensed); }
@@ -318,7 +320,6 @@ dialog::backdrop { background: #050805cc; backdrop-filter: blur(6px); }
   .mode-nav a { font-size: 12px; padding: 6px; }
   .mission-grid { grid-template-columns: 1fr; }
   .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .shop-portrait { height: clamp(140px, 44vw, 210px); }
 }
 
 .draft-playback { max-width: 670px; margin: 22px auto; padding: 16px; border: 1px solid #6f8164; border-radius: 5px; background: #181e1b; }
