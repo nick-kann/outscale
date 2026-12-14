@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { affectedByBossRule, dailyDraft, draftRosterSize, draftShareText, draftStatGuide, draftStats, encodeLineup, missionOutcome, readChallenge, scoreTeam, TEAM_VERSION } from '../team.js';
 import { drawDraftSprite, hasDraftSprite, playDraft } from '../draft-playback.js';
 import { hasBitmapSprite } from '../draft-bitmap-sprites.js';
+import { draftEffect, hasDraftEffect, playbackAction } from '../draft-effects.js';
 
 function fullSpend(draft, start = 0, remaining = draft.budget) {
   if (remaining === 0) return [];
@@ -50,9 +51,11 @@ test('rotating shops cover the expanded roster and always offer an affordable th
     }
     assert.ok(!draft.shop.some(card => card.id === draft.missions[2].boss));
     assert.ok(hasDraftSprite(draft.missions[2].boss));
+    assert.ok(hasDraftEffect(draft.missions[2].boss), `Missing boss effect for ${draft.missions[2].boss}`);
     for (const card of draft.shop) {
       assert.ok(card.name && hasDraftSprite(card.id));
       assert.ok(hasBitmapSprite(card.id), `${card.name} is missing its bitmap sprite`);
+      assert.ok(hasDraftEffect(card.id), `${card.name} is missing its playback effect`);
       assert.ok(card.stats.length === 6 && card.stats.every(value => Number.isInteger(value) && value >= 1 && value <= 7));
       seen.add(card.id);
     }
@@ -335,7 +338,20 @@ test('old challenges still use their original missions and outcome labels use th
     ['failed', 'failed', 'partial', 'partial', 'clear', 'clear']);
 });
 
-test('playback freezes each phase with its centered outcome for 1.5 seconds', t => {
+test('playback combines character effects with the phase objective', () => {
+  assert.equal(draftEffect('344-invisible-woman').kind, 'field');
+  assert.equal(draftEffect('346-iron-man').kind, 'burst');
+  assert.equal(draftEffect('196-cyclops').kind, 'burst');
+  assert.notEqual(draftEffect('346-iron-man').color, draftEffect('196-cyclops').color);
+  assert.equal(playbackAction({ scene: 'rescue', weights: [0, 1, 4, 0, 1, 0] }), 'protect');
+  assert.equal(playbackAction({ scene: 'rescue', weights: [0, 4, 1, 0, 1, 0] }), 'pursue');
+  assert.equal(playbackAction({ scene: 'device', weights: [0, 0, 1, 1, 1, 3] }), 'operate');
+  assert.equal(playbackAction({ scene: 'device', weights: [0, 0, 1, 1, 4, 0] }), 'contain');
+  assert.equal(playbackAction({ scene: 'boss', boss: '60-bane', weights: [0, 0, 4, 1, 1, 0] }), 'attack');
+  assert.equal(playbackAction({ primary: 1 }), 'pursue');
+});
+
+test('playback freezes each phase with its outcome stamp for 1.5 seconds', t => {
   let callback;
   const previousRequest = globalThis.requestAnimationFrame;
   const previousCancel = globalThis.cancelAnimationFrame;
@@ -352,6 +368,7 @@ test('playback freezes each phase with its centered outcome for 1.5 seconds', t 
     fillRect(...args) { drawCalls.push(args); },
     fillText(...args) { drawCalls.push(args); },
     save() {}, restore() {}, translate() {}, scale() {}, rotate() {}, transform() {},
+    beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, ellipse() {}, fill() {},
   };
   const draft = dailyDraft('2026-12-12');
   const [a, b, ...rest] = fullSpend(draft);
@@ -370,7 +387,7 @@ test('playback freezes each phase with its centered outcome for 1.5 seconds', t 
     assert.ok(!drawCalls.some(call => call[0] === label));
     drawCalls = [];
     callback(start + 2700);
-    assert.deepEqual(drawCalls.at(-1), [label, 160, 90]);
+    assert.deepEqual(drawCalls.at(-1), [label, 230, 146]);
     const frozen = drawCalls;
     drawCalls = [];
     callback(start + 4199);

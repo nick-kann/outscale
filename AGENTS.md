@@ -5,7 +5,7 @@ This is a static GitHub Pages game with two modes: Power Matchup and Team Draft.
 ## Find the draft code
 
 - [team.js](team.js) defines the roster, ratings, phase weights, versioned scoring, daily shop screening, solver, challenge links, and share text. Version 10 data: `techRatings`, `techPrices`, `techStatOverrides`, `expansionCards`, `techEncounters`, `expansionRuleTags`.
-- [draft/index.html](draft/index.html), [draft.js](draft.js), and [styles.css](styles.css) implement the draft screen, saves, results, comparison, and phone bar. [draft.html](draft.html) redirects old links. [draft-worker.js](draft-worker.js) builds the day off the main thread for the progress bar. [draft-playback.js](draft-playback.js) handles animation.
+- [draft/index.html](draft/index.html), [draft.js](draft.js), and [styles.css](styles.css) implement the draft screen, saves, results, comparison, and phone bar. [draft.html](draft.html) redirects old links. [draft-worker.js](draft-worker.js) builds the day off the main thread for the progress bar. [draft-playback.js](draft-playback.js) renders Motion Comic playback using the character effect assignments in [draft-effects.js](draft-effects.js).
 - [game.js](game.js) owns the day key (midnight **America/New_York**, both modes) and Power Matchup logic.
 - [tests/team.test.js](tests/team.test.js) covers scoring, rotation, screening, links, sharing, solver agreement, and playback.
 - [art/sprites](art/sprites) holds sprite sources; [scripts/build-draft-sprites.mjs](scripts/build-draft-sprites.mjs) packages them (ImageMagick). [scripts/slice-sprite-sheet.mjs](scripts/slice-sprite-sheet.mjs) splits a generated 2×2 sheet into four sources.
@@ -15,7 +15,7 @@ This is a static GitHub Pages game with two modes: Power Matchup and Team Draft.
 1. Keep the phase ceiling at 15 and the encounter ceiling at 45. Preserve one encounter, three phases, two opening approaches, one shared budget, underspending, hidden ratings until lock-in, and spoiler-free copied results.
 2. **Any change to stats, ratings, prices, shops, phases, bosses, or scoring needs a new draft version** (v10 is live). Keep published seeds, ratings, saves, and challenge links tied to their original versions; tests pin v9 behavior.
 3. Prices must fit the character, not only the numbers: street-level humans $2–$4, enhanced or equipped heroes $4–$6, cosmic $6–$7. Prefer correcting an unrealistic rating over pricing a normal person like a god.
-4. Keep Power Matchup gameplay out of scope unless asked. Every draft card needs a distinct bitmap sprite checked at playback size.
+4. Keep Power Matchup gameplay out of scope unless asked. Every draft card needs a distinct bitmap sprite checked at playback size. Follow the [character workflow](TEAM_DRAFT_PLAN.md#adding-a-draft-character) and reuse [playback effects](FUTURE_IDEAS.md#motion-comic-playback) across similar characters.
 
 ## Balance experiments: how they were run
 

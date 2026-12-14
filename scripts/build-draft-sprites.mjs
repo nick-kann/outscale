@@ -7,6 +7,8 @@ const sourceDir = new URL('../art/sprites/', import.meta.url).pathname;
 const outFile = new URL('../draft-sprite-bitmaps.js', import.meta.url).pathname;
 const work = mkdtempSync(join(tmpdir(), 'draft-sprites-'));
 const tall = { 'absolute-batman': 118 };
+// Sue's suit overlaps the blue key range. The flood fill already isolates the backdrop.
+const floodFillOnly = new Set(['344-invisible-woman']);
 // Sprites with background showing through enclosed gaps (chains, loops) and no cobalt in the costume.
 const keyAll = new Set(['165-catwoman', '280-ghost-rider', '314-hawkeye-ii', '240-elongated-man', '699-vixen', 'miles-morales', '517-phoenix',
   '527-professor-x', '261-firestorm', '333-human-torch', '630-star-lord', '251-falcon', '635-steel', '315-hawkgirl', '275-gamora',
@@ -56,7 +58,8 @@ function pack(id) {
     const i = (y * w + x) * 4;
     pixels[i + 3] = 0;
   };
-  for (let pass = 0; pass < 2; pass++) {
+  const cleanupPasses = floodFillOnly.has(id) ? 0 : 2;
+  for (let pass = 0; pass < cleanupPasses; pass++) {
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         const i = (y * w + x) * 4;

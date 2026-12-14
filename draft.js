@@ -375,13 +375,18 @@ $('#lock-team').addEventListener('click', () => {
   locked = true;
   save();
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const missions = selectedMissions();
+    $('#playback-encounter').textContent = draft.boss ?? '';
     $('#playback-cue').textContent = 'Sending in your lineup…';
+    renderPlaybackPhases(missions, result);
     stopPlayback = () => {};
     render();
     $('#playback-title').focus();
-    const missions = selectedMissions();
     const cancel = playDraft($('#mission-screen'), { ...draft, missions }, result, (index, outcome) => {
-      $('#playback-cue').textContent = `${groupNames(result.phases[index].contributions)} · ${missions[index].name}${outcome ? ` · ${outcome.label}` : ''}`;
+      renderPlaybackPhases(missions, result, index, Boolean(outcome));
+      $('#playback-cue').textContent = outcome
+        ? `${missions[index].name} · ${outcome.label} · ${result.scores[index]}/15`
+        : `${missions[index].name} · ${groupNames(result.phases[index].contributions)}`;
     }, finishPlayback);
     if (stopPlayback) stopPlayback = cancel;
     return;
@@ -389,6 +394,19 @@ $('#lock-team').addEventListener('click', () => {
   render();
   $('#draft-result-title').focus();
 });
+
+function renderPlaybackPhases(missions, result, active = -1, revealed = false) {
+  $('#playback-phases').innerHTML = missions.map((mission, index) => {
+    const score = result.scores[index];
+    const outcome = index < active || index === active && revealed ? missionOutcome(score) : null;
+    const status = outcome?.label ?? (index === active ? 'In progress' : 'Awaiting phase');
+    return `<li${index === active ? ' aria-current="step"' : ''}>
+      <span class="playback-phase-number">Phase ${index + 1}</span>
+      <strong>${escapeHTML(mission.name)}</strong>
+      <span class="playback-phase-status${outcome ? ` ${outcome.grade}` : ''}">${status}${outcome ? ` · ${score}/15` : ''}</span>
+    </li>`;
+  }).join('');
+}
 
 function finishPlayback() {
   stopPlayback?.();

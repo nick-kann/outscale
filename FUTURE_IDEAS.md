@@ -1,6 +1,27 @@
 # Team Draft: ideas to revisit
 
-Nothing here is built. Anything that changes which boss, phases, shop, or scoring a day gets needs a new draft version (v11) so v10 days and shared links stay intact.
+Boss and balance changes here are proposals. Anything that changes which boss, phases, shop, or scoring a day gets needs a new draft version (v11) so v10 days and shared links stay intact.
+
+## v11 direction
+
+Expand the regular boss roster, especially Marvel, and give recurring bosses a small pool of opening phases. Add rare superboss dates to the shared calendar.
+
+Give each boss a mechanic tied to how they fight. Show the exact rule and any affected shop tags before lock-in. Named character rivalries and boss dialogue are out of scope.
+
+- **Weak points.** On an Ultron day, a tagged EMP or hacking specialist in the finale earns a small bonus. The shop tag shows who qualifies.
+- **Different ways to win.** On a Loki day, the finale shifts weight from Power to Tactics and Utility to reward seeing through illusions. The phase displays the resulting weights.
+- **Rewards for team depth.** On a Green Goblin day, the first backup in the finale contributes more because the team can cover both the aerial attack and the civilians below. This is a candidate for testing against cheap-card stacking.
+- **Earlier phases affect the finale.** On a Kang day, clearing phase two disables his finale shield. The encounter explains the condition up front. This needs a solver update because a finale's value now depends on another phase.
+
+Start with visible counter tags and stat shifts. Use Galactus as the first superboss prototype on a fixed monthly date. Give the event three phases with the normal 15-point phase and 45-point encounter ceilings. A Silver Surfer phase can lead into a Tech/Tactics/Utility finale built around the Ultimate Nullifier. Tune how hard the event is through its rules and screening, and preserve the same day and encounter in shared links.
+
+### Motion Comic playback
+
+Regular drafts use Motion Comic playback. Each phase plays out in a comic panel before its outcome appears, and the results show the encounter total after the finale. Use the same structure for future superbosses.
+
+Reuse the existing sprites and a small set of effects across characters with similar abilities. Choose the action from the phase and the effect from the character. Sue Storm can plant a force field in front of the team on defense, then send the same effect forward to shove or contain an opponent on offense. Ranged bursts, dashes, and gadget pulses can also be shared across characters, with color and timing adjusted where needed.
+
+Reserve bespoke poses and animation for moments that benefit from them, such as Galactus’s entrance or the Ultimate Nullifier firing. Prototype in the existing Canvas renderer and check the action at phone size. Consider [PixiJS](https://pixijs.com/8.x/guides/components/scene-objects/sprite) if effects or sprite animation become hard to maintain in Canvas. [Remotion](https://www.remotion.dev/docs/player) is a separate option if exportable video becomes a feature.
 
 ## 1. Fix the boss rotation (small, highest value)
 
@@ -30,17 +51,15 @@ The current rule is one penalty per boss: marked characters lose up to 2 points 
 
 - **Rule pools.** Two or three rules per boss, drawn daily. Thanos might target flyers one day and ranged attackers the next.
 - **Counters as well as weaknesses.** A green tag for characters who gain points against this boss, beside the existing yellow penalty tag. "Thanos respects warriors: close-range fighters +1."
-- **Nemesis bonuses.** Specific rivals get a bonus against their nemesis: Batman against the Joker, Spider-Man against Green Goblin, Superman against Doomsday, the X-Men against Magneto. Fans notice these, and they give rare characters a reason to shine.
 - **Stat twists.** The boss changes the finale's stat weights. "Doom's decoys: Tactics counts double." "The Joker's gas: Tactics counts half."
 - **Assignment rules.** "Magneto locks down metal: metal characters cannot go in the finale." "Deathstroke picks off stragglers: backups in the finale score nothing." "Darkseid's Parademons: the finale needs at least two characters."
 - **Encounter-wide rules.** The rule reaches every phase, not just the finale. "Black Adam's storm: flyers −1 in every phase."
 - **Escalation.** Earlier phases matter to the boss. "Carnage spreads: if phase two fails, the finale is −2."
 - **Shop rules.** The boss touches the money. "Lex Luthor buys the market: $6+ cards cost $1 more today."
-- **A line of dialogue.** Show the boss's voice with the rule. "Thanos: Dread it. Run from it."
 
 The solver can model penalties, bonuses, weight changes, and bans directly. Minimum-count and escalation rules need small solver changes. Screening keeps each day's best near target either way.
 
-**Where to start:** nemesis bonuses, counter tags, and one line of dialogue per boss. They add the most personality for the least balance risk. Stat twists and assignment rules come next. Escalation and shop rules need the most solver and screening work.
+**Where to start.** Counter tags and stat shifts fit the current phase structure. Assignment rules can follow. Escalation and shop rules need the most solver and screening work.
 
 ## 4b. Superbosses (medium to big)
 
@@ -51,7 +70,6 @@ Rare event bosses with a visible aura, for example Galactus, Knull, Dormammu, th
   - A "SUPERBOSS" banner and an animated glowing border around the boss header and finale card.
   - In playback, the boss is drawn larger (1.5–2×) with a pulsing aura: the sprite's outline repeated in glow colors behind it, plus drifting particles (cosmic purple for Galactus, black-and-gold symbiote tendrils for Knull, flames for Dormammu).
   - The scene darkens or tints, and the screen shakes on the boss's turn.
-  - A short intro line in the boss's voice.
 - **Gameplay aura (the main point).** The rules themselves show the boss is on another level:
   - **Presence in every phase.** "Knull's darkness: every phase, characters below Defense 4 lose 1."
   - **Overwhelm thresholds.** "Too powerful to face: in the finale, anyone below Power 5 or Defense 5 scores half."
