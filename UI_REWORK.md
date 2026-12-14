@@ -4,7 +4,7 @@ Goal: make the site look intentional instead of "vibecoded" (dark background, on
 
 ## Chosen direction: clean dark comic book
 
-The user compared three working prototypes (comic book, pixel arcade like krillion.io, Wordle-style minimal) and chose comic book, then asked for a dark, cleaner version. The approved prototype is [design/comic-clean.css](design/comic-clean.css). It only overrides `styles.css` variables and classes; it is not wired into the pages yet.
+The user compared three working prototypes (comic book, pixel arcade like krillion.io, Wordle-style minimal) and chose comic book, then asked for a dark, cleaner version. Both modes use the approved direction in [styles.css](styles.css). [design/comic-clean.css](design/comic-clean.css) remains the prototype reference.
 
 What the approved look includes:
 
@@ -26,13 +26,10 @@ User feedback already applied (keep these):
 
 1. `npm run dev`
 2. Start Chrome headless: `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --remote-debugging-port=9333 --user-data-dir=/tmp/chrome-ui about:blank`
-3. `node design/preview-theme.mjs comic-clean` writes `/tmp/comic-clean-full.png` (drafts two cards first so assigned states show).
+3. Open `http://127.0.0.1:4173/` for Power Matchup or `http://127.0.0.1:4173/draft.html` for Team Draft. The reference script `node design/preview-theme.mjs comic-clean` injects the prototype and writes `/tmp/comic-clean-full.png`.
 
-## Remaining work
+## Implementation
 
-1. Fold `design/comic-clean.css` into `styles.css` properly (replace the old dark-lime palette and fonts rather than layering overrides), then delete the `design/` prototype files or keep them as reference.
-2. Restyle Power Matchup (`index.html`, `app.js` markup): arena, character cards, tier reveal, completion screen, stats dialog, help dialog.
-3. Team Draft states not covered by the prototype: loading bar, phone bottom bar, results breakdown, You/Them comparison chips and stat cards, best-lineup spoiler, rank line, playback panel, "How scoring works", share status, challenge banner.
-4. Check phone (390px) and desktop (1280px) for both pages, focus outlines, contrast, and `prefers-reduced-motion`. Fix the native `select` ("Move to…") styling.
-5. Decide whether to also ship a light variant via `prefers-color-scheme` (user has not decided; dark is the approved default).
-6. Run `npm test` and `npm run check`; the tests parse `index.html`, so keep element IDs stable.
+- Power Matchup uses the new theme for the arena, tier reveal, completion screen, and dialogs.
+- Team Draft uses the theme for loading, phase assignments and the native “Move to…” menu, the phone bar, challenge comparisons, playback, scoring details, and sharing.
+- The shipped dark palette uses a charcoal masthead, toned-down borders, and muted amber accents. The encounter, budget, and rule callouts use dark backgrounds. A light variant remains a separate design decision.

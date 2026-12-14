@@ -38,7 +38,8 @@ const pickChip = ({ card, fit, points, penalty }, mission) => `<details class="p
   <span>${fitText(card, mission, fit)} → +${points}${penalty ? ` · Boss rule −${penalty}` : ''}</span>
   <span class="pick-stats">${stats().map((stat, index) => `<span>${stat} <b>${card.stats[index]}</b></span>`).join('')}</span></div></details>`;
 const compareRow = (label, phase, mission, path) => `<div class="compare-row"><span class="compare-label">${label}${path ? `<small>${escapeHTML(path)}</small>` : ''}</span>
-  ${phase.contributions.length ? phase.contributions.map(pick => pickChip(pick, mission)).join('') : '<span class="compare-pick">Unassigned</span>'}<strong>${phase.score}/15</strong></div>`;
+  <strong>${phase.score}/15</strong><div class="compare-picks">
+  ${phase.contributions.length ? phase.contributions.map(pick => pickChip(pick, mission)).join('') : '<span class="compare-pick">Unassigned</span>'}</div></div>`;
 
 // Screening runs in a worker so the page can show a moving progress bar. Fast days finish before
 // the bar appears, and browsers without module workers build the draft directly.
@@ -264,7 +265,9 @@ function renderResults(result) {
   const best = draft.benchmark?.bestLineup;
   const bestResult = best && scoreTeam(draft, best.picks, best.approach);
   const bestMissions = best && draft.approaches ? [draft.approaches[best.approach], ...draft.missions.slice(1)] : missions;
-  $('#draft-results').innerHTML = `<h2 tabindex="-1" id="draft-result-title">Encounter results</h2><p class="draft-total">${result.total}/45 ${rival ? `<span>Them ${rival.total}/45</span>` : ''}</p>
+  $('#draft-results').innerHTML = `<h2 tabindex="-1" id="draft-result-title">Encounter results</h2><div class="draft-scores">
+    <p class="draft-total">${rival ? '<span>You</span>' : ''}${result.total}/45</p>
+    ${rival ? `<p class="draft-total rival-total"><span>Them</span>${rival.total}/45</p>` : ''}</div>
     ${draft.benchmark ? `<p>Today’s best possible score: <strong>${draft.benchmark.best}/45</strong></p>` : ''}
     ${rank === null ? '' : result.total >= draft.benchmark.best ? '<p class="draft-rank">You matched today’s best possible score.</p>'
       : `<p class="draft-rank">Your lineup beat <strong>${Math.floor(rank * 100)}%</strong> of possible lineups that use all three phases.</p>`}
