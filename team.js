@@ -117,18 +117,19 @@ const techRatings = {
   '345-iron-fist': 1, '708-wasp': 4, '76-beast-boy': 1, '520-plastic-man': 1, '551-red-tornado': 4, '634-static': 6,
   '619-spider-gwen': 3, '299-green-goblin': 5, '405-lex-luthor': 7, '222-doctor-doom': 7, '374-juggernaut': 1,
   '432-martian-manhunter': 2, '157-captain-marvel': 3, '643-supergirl': 2, '156-captain-marvel': 1,
-  '601-sinestro': 3, '645-swamp-thing': 1, 'squirrel-girl': 2, doorman: 1, robotman: 3, 'absolute-batman': 5,
+  '601-sinestro': 3, '645-swamp-thing': 1, 'squirrel-girl': 4, doorman: 1, robotman: 3, 'absolute-batman': 5,
   'absolute-wonder-woman': 1, 'shang-chi-mcu': 1, 'mister-terrific-dcu': 7, '491-nightwing': 3,
   '309-harley-quinn': 1, '303-groot': 1, '697-vision': 6, '579-scarlet-witch': 1,
 };
 // Version 10 prices. Each stays inside the character's natural tier: street-level humans $2–$4,
 // enhanced or heavily equipped heroes $4–$6, and cosmic or godlike powers $6–$8.
 const techPrices = {
-  'mister-terrific-dcu': 5, '634-static': 5, '165-catwoman': 3,
+  'mister-terrific-dcu': 5, '634-static': 5, '165-catwoman': 3, 'squirrel-girl': 4,
   '644-superman': 7, '655-thanos': 7, '204-darkseid': 7, '579-scarlet-witch': 7, '598-silver-surfer': 7, '697-vision': 7,
 };
 // Version 10 corrections to earlier ratings. Wolverine is tough and Taskmaster is skilled, but neither is fast.
-const techStatOverrides = { '717-wolverine': { 1: 3 }, '653-taskmaster': { 1: 3 } };
+// Squirrel Girl's squirrel army and talent for talking villains down make her far more versatile than her old line.
+const techStatOverrides = { '717-wolverine': { 1: 3 }, '653-taskmaster': { 1: 3 }, 'squirrel-girl': { 2: 3, 3: 5, 4: 7 } };
 // Version 10 additions: [character ID, price, power, speed, defense, tactics, utility, tech].
 const expansionCards = [
   ['361-jessica-jones',3,4,3,4,4,3,2], ['530-punisher',3,3,2,2,4,3,3], ['238-elektra',2,2,4,2,4,3,1],
@@ -384,7 +385,7 @@ function draftShop(eligible, seed, [cheap, mid, premium] = [5, 5, 5]) {
   ].sort((a, b) => a.price - b.price || a.name.localeCompare(b.name, 'en'));
 }
 
-export function dailyDraft(day, version = TEAM_VERSION) {
+export function dailyDraft(day, version = TEAM_VERSION, attemptHint) {
   const seed = key => hashSeed(`draft:1:${day}:${key}`);
   const rank = (items, key) => [...items].sort((a, b) => seed(key(a)) - seed(key(b)));
   const modern = isModernDraft(version);
@@ -393,7 +394,7 @@ export function dailyDraft(day, version = TEAM_VERSION) {
     : hard || version === '4' ? currentCatalog : version === '3' ? expandedCatalog : catalog;
   const boss = modern ? rank(bosses, mission => mission.key)[0] : null;
   const eligible = poolCards.filter(card => card.id !== boss?.boss);
-  if (version === '6' || draftRatingMax(version) === 7) return screenedDraft(day, version, boss, eligible);
+  if (version === '6' || draftRatingMax(version) === 7) return screenedDraft(day, version, boss, eligible, attemptHint);
   const shop = draftShop(eligible, seed);
   const budget = hard ? hardDraftBudget(shop, seed('budget')) : 12 + seed('budget') % 9;
   if (modern) return { day, version, budget, missions: encounterPhases(boss), boss: heroes.get(boss.boss).name, shop };
@@ -501,7 +502,6 @@ const fallbackAttempts = {
   '7': [2, 12, 0, 2, 4, 7, 0, 0, 3, 2, 2, 0],
   '8': [0, 0, 0, 0, 0, 12, 13, 2, 0, 0, 14, 0],
   '9': [2, 4, 22, 4, 3, 15, 9, 7, 16, 2, 154, 0],
-  '10': [135, 42, 125, 9, 2, 64, 6, 81, 13, 28, 201, 8],
 };
 
 function techMissions(index, middle) {
@@ -518,7 +518,7 @@ function techMissions(index, middle) {
   return { missions, approaches };
 }
 
-function screenedDraft(day, version, boss, eligible) {
+function screenedDraft(day, version, boss, eligible, attemptHint) {
   const index = bosses.indexOf(boss);
   const tech = hasTech(version);
   const finale = { ...boss, rule: bossRules[index] };
@@ -533,25 +533,38 @@ function screenedDraft(day, version, boss, eligible) {
         { ...original[0], name: alternateName, description, weights },
       ] : [],
     };
-    const shop = draftShop(eligible, seed, tech ? [6, 6, 4] : undefined);
+    const shop = draftShop(eligible, seed, tech ? [8, 6, 4] : undefined);
     if (shop.filter(card => affectedByBossRule(finale, card)).length < 2) return null;
     const budget = hardDraftBudget(shop, seed('budget'));
     const benchmark = lineupScores(shop, missions, budget, version, approaches);
-    if (benchmark.tiedBest > 3 || benchmark.nearBest > 10) return null;
-    if (approaches.length && (benchmark.best < (tech ? 38 : 33.5) ||
-      Math.round((benchmark.best - Math.min(...benchmark.approachBests)) * 10) > 15)) return null;
-    if (tech && !benchmark.coversAllPhases) return null;
-    return { day, version, budget, missions, boss: heroes.get(boss.boss).name, shop, benchmark,
+    const gap = approaches.length ? Math.round((benchmark.best - Math.min(...benchmark.approachBests)) * 10) : 0;
+    // Tenths of a point by which the shop misses each screening rule. Zero means it passes.
+    const shortfall = 10 * Math.max(0, benchmark.tiedBest - 3) + Math.max(0, benchmark.nearBest - 10)
+      + (approaches.length ? Math.max(0, (tech ? 380 : 335) - Math.round(benchmark.best * 10)) + Math.max(0, gap - 15) : 0)
+      + (tech && !benchmark.coversAllPhases ? 1000 : 0);
+    const draft = { day, version, budget, missions, boss: heroes.get(boss.boss).name, shop, benchmark,
       ...(approaches.length ? { approaches } : {}) };
+    return { draft, shortfall };
   };
   const attempts = tech ? 288 : version === '9' ? 144 : 16;
-  for (let attempt = 0; attempt < attempts; attempt++) {
-    const draft = candidate(`${day}:${attempt}`);
-    if (draft) return draft;
+  // Version 10 records which attempt it used, so a browser can rebuild the day from that attempt alone.
+  const recorded = (result, attempt) => ({ ...result.draft, attempt, ...(result.shortfall ? { screened: false } : {}) });
+  if (tech && Number.isInteger(attemptHint) && attemptHint >= 0 && attemptHint < attempts) {
+    const result = candidate(`${day}:${attemptHint}`);
+    if (result) return recorded(result, attemptHint);
   }
+  let closest = null;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    const result = candidate(`${day}:${attempt}`);
+    if (!result) continue;
+    if (!result.shortfall) return tech ? recorded(result, attempt) : result.draft;
+    if (!closest || result.shortfall < closest.result.shortfall) closest = { result, attempt };
+  }
+  // Version 10 keeps the closest shop it tried, so a hard day still gets its own shop.
+  if (tech && closest) return recorded(closest.result, closest.attempt);
   const fallback = candidate(`fallback:${index}:${fallbackAttempts[version][index]}`);
-  if (!fallback) throw new Error(`Invalid fallback shop for ${boss.key}`);
-  return fallback;
+  if (!fallback || fallback.shortfall) throw new Error(`Invalid fallback shop for ${boss.key}`);
+  return fallback.draft;
 }
 
 export function scoreTeam(draft, picks, approach = 0) {

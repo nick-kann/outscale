@@ -140,8 +140,10 @@ export function scoreLineup(setup, picks, approach = 0) {
   return phases.reduce((sum, phase, index) => sum + phaseScore(picks[index], phase, setup.schema, setup.payout), 0);
 }
 
-const popcount = new Uint8Array(1 << 16);
-for (let mask = 1; mask < popcount.length; mask++) popcount[mask] = popcount[mask >> 1] + (mask & 1);
+const bitTable = new Uint8Array(1 << 16);
+for (let mask = 1; mask < bitTable.length; mask++) bitTable[mask] = bitTable[mask >> 1] + (mask & 1);
+// Shops can exceed 16 cards, so count both halves of the mask.
+const popcount = mask => bitTable[mask & 0xffff] + bitTable[mask >>> 16];
 
 export function solve(setup) {
   const { shop, budget, schema, payout } = setup;
@@ -164,8 +166,8 @@ export function solve(setup) {
     histogram[total]++;
     if (opening > alternative) best.primary = Math.max(best.primary, total);
     if (alternative > opening) best.alternate = Math.max(best.alternate, total);
-    if (popcount[a] === 1 && popcount[b] === 1 && popcount[c] === 1) best.solo = Math.max(best.solo, total);
-    if (popcount[a & cheapMask] >= 2 || popcount[b & cheapMask] >= 2 || popcount[c & cheapMask] >= 2) best.cheapPair = Math.max(best.cheapPair, total);
+    if (popcount(a) === 1 && popcount(b) === 1 && popcount(c) === 1) best.solo = Math.max(best.solo, total);
+    if (popcount(a & cheapMask) >= 2 || popcount(b & cheapMask) >= 2 || popcount(c & cheapMask) >= 2) best.cheapPair = Math.max(best.cheapPair, total);
     if (!((a | b | c) & premiumMask)) best.noPremium = Math.max(best.noPremium, total);
     if (a && b && c) best.covered = Math.max(best.covered, total);
     if (total > running) {
@@ -434,7 +436,7 @@ function v10Setup(day, attempt, { tech = true } = {}) {
   const cards = T.techCatalog.filter(card => card.id !== T.bosses[index].boss)
     .map(card => ({ ...card, price: priceOverride(card) }))
     .map(card => tech ? card : { ...card, stats: card.stats.slice(0, 5) });
-  const shop = T.draftShop(cards, seed, [6, 6, 4]);
+  const shop = T.draftShop(cards, seed, (leverArgs.mix ?? '8/6/4').split('/').map(Number));
   const phase = mission => ({ name: mission.name, weights: fold(mission.weights), ...(mission.rule ? { rule: mission.rule } : {}) });
   return { day, attempt, index, middle, schema: [], payout: leverArgs.payout ?? 'direct', shop, budget: T.hardDraftBudget(shop, seed('budget')),
     phases: [phase(approaches[0]), phase(missions[1]), phase(missions[2])], alt: phase(approaches[1]) };
@@ -460,12 +462,19 @@ function v10Screen(setup) {
 }
 
 function v10Published(day, options) {
+  let closest = null;
   for (let attempt = 0; attempt < Number(leverArgs.attempts ?? 288); attempt++) {
     const setup = v10Setup(day, attempt, options);
     const { result, reasons } = v10Screen(setup);
-    if (!reasons.length) return { setup, result, attempt };
+    if (!result) continue;
+    if (!reasons.length) return { setup, result, attempt, screened: true };
+    // Matches team.js: tenths of a point by which the shop misses each rule.
+    const gap = result.best - Math.min(result.primary, result.alternate);
+    const shortfall = 10 * Math.max(0, result.tiedBest - 3) + Math.max(0, result.nearBest - 10)
+      + Math.max(0, Number(leverArgs.min ?? 380) - result.best) + Math.max(0, gap - 15) + (result.covered === result.best ? 0 : 1000);
+    if (!closest || shortfall < closest.shortfall) closest = { setup, result, attempt, shortfall };
   }
-  return { setup: null, result: null, attempt: null };
+  return closest ? { ...closest, screened: false } : { setup: null, result: null, attempt: null };
 }
 
 function repetition(entries) {
@@ -493,7 +502,7 @@ function v10Report(label, entries, total) {
   const shown = usage.filter(entry => entry.shown >= 10);
   const mustRate = entry => entry.must / entry.shown;
   const optimalRate = entry => entry.optimal / entry.shown;
-  console.log(`\n${label}: ${entries.length}/${total} days screened without fallback`);
+  console.log(`\n${label}: ${entries.filter(entry => entry.screened !== false).length}/${total} days pass screening; the rest keep the closest shop`);
   printTable([{ label, summary }]);
   console.log(`  must-pick above 25% of shown days: ${shown.filter(entry => mustRate(entry) > 0.25).sort((a, b) => mustRate(b) - mustRate(a))
     .map(entry => `${entry.name} $${entry.price} ${pct(mustRate(entry))} (${entry.shown})`).join(', ') || 'none'}`);
@@ -507,6 +516,11 @@ function v10Report(label, entries, total) {
   const rates = shown.map(optimalRate).sort((a, b) => b - a);
   console.log(`  spread: ${shown.filter(entry => optimalRate(entry) >= 0.1).length}/${shown.length} cards optimal on 10%+ of shown days, ` +
     `${shown.filter(entry => mustRate(entry) > 0.25).length} cards must-pick above 25%, top-10 average optimal rate ${pct(rates.slice(0, 10).reduce((a, b) => a + b, 0) / 10)}`);
+  if (leverArgs.card) {
+    for (const entry of usage.filter(entry => entry.name === leverArgs.card)) {
+      console.log(`  ${entry.name} $${entry.price}: shown ${entry.shown}, optimal ${pct(entry.optimal / entry.shown)}, must-pick ${pct(entry.must / entry.shown)}`);
+    }
+  }
   console.log(`  cheap cards in optimal lineups most often: ${cheapLeads.slice(0, 6).map(entry => `${entry.name} ${entry.days}`).join(', ')}`);
   return { label, summary, usage, cheapLeads };
 }
@@ -714,7 +728,7 @@ if (mode === 'v10calendar') {
     const published = v10Published(day);
     if (published.result) { entries.push(published); attempts.push(published.attempt); }
   }
-  const leversChanged = ['backup', 'fit', 'prices', 'payout', 'min'].some(key => key in leverArgs);
+  const leversChanged = ['backup', 'fit', 'prices', 'payout', 'min', 'mix'].some(key => key in leverArgs);
   if (!args.holdout && !leversChanged) {
     for (const day of dates.slice(0, 20)) {
       const published = v10Published(day);
@@ -726,27 +740,6 @@ if (mode === 'v10calendar') {
   }
   output.calendar = v10Report(args.holdout ? 'Published v10, 2028 holdout' : 'Published v10, 2027', entries, dates.length);
   console.log(`  median screening attempt ${median(attempts)}, distinct shops ${new Set(entries.map(({ setup }) => setup.shop.map(card => card.id).join())).size}`);
-}
-
-if (mode === 'v10fallbacks') {
-  // The first fallback key per encounter that passes the full screen, matching team.js's fallback seeds.
-  const found = T.bosses.map((boss, index) => {
-    for (let attempt = 0; attempt < 2000; attempt++) {
-      const day = days('2027-01-01', 730).find(date => bossIndexFor(date) === index);
-      const setup = v10Setup(day, attempt);
-      const seed = value => hashSeed(`draft:10:fallback:${index}:${attempt}:${value}`);
-      const middle = seed('middle') % 3;
-      const { missions, approaches } = T.techMissions(index, middle);
-      const cards = T.techCatalog.filter(card => card.id !== boss.boss);
-      const shop = T.draftShop(cards, seed, [6, 6, 4]);
-      const phase = mission => ({ name: mission.name, weights: mission.weights, ...(mission.rule ? { rule: mission.rule } : {}) });
-      const candidate = { ...setup, shop, budget: T.hardDraftBudget(shop, seed('budget')),
-        phases: [phase(approaches[0]), phase(missions[1]), phase(missions[2])], alt: phase(approaches[1]) };
-      if (!v10Screen(candidate).reasons.length) return attempt;
-    }
-    return null;
-  });
-  console.log(JSON.stringify(found));
 }
 
 if (mode === 'v9calendar') {

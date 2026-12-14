@@ -1,5 +1,5 @@
 import { dateKey } from './game.js';
-import { affectedByBossRule, BOSS_PENALTY_POINTS, dailyDraft, draftRatingMax, draftRosterSize, draftStatGuide, draftStats, fitRating, hasTech, isHardDraft, isModernDraft, missionOutcome, readChallenge, requiresFullBudget, scoreTeam } from './team.js';
+import { affectedByBossRule, BOSS_PENALTY_POINTS, dailyDraft, draftRatingMax, draftRosterSize, draftStatGuide, draftStats, fitRating, hasTech, isHardDraft, isModernDraft, missionOutcome, readChallenge, requiresFullBudget, scoreTeam, TEAM_VERSION } from './team.js';
 import { playDraft } from './draft-playback.js';
 
 const $ = selector => document.querySelector(selector);
@@ -31,10 +31,27 @@ const findCard = id => draft.shop.find(card => card.id === id);
 const spent = () => groups.flat().reduce((sum, id) => sum + findCard(id).price, 0);
 const groupNames = group => group.map(({ card }) => card.name).join(', ') || 'Unassigned';
 
+// Rebuilding a day from its recorded attempt skips the shop search. The stored card list guards
+// against a stale entry, which falls back to the full search.
+function cachedDraft(day, version) {
+  const key = `super-scadle-draft-shop-${version}:${day}`;
+  const ids = shop => shop.map(card => card.id).join(',');
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(key)); } catch { /* Storage is optional. */ }
+  const hinted = Number.isInteger(saved?.attempt) ? dailyDraft(day, version, saved.attempt) : null;
+  if (hinted && ids(hinted.shop) === saved.shop) return hinted;
+  const fresh = dailyDraft(day, version);
+  if (Number.isInteger(fresh.attempt)) {
+    try { localStorage.setItem(key, JSON.stringify({ attempt: fresh.attempt, shop: ids(fresh.shop) })); }
+    catch { /* Storage is optional. */ }
+  }
+  return fresh;
+}
+
 function loadDay(day) {
   stopPlayback?.();
   stopPlayback = undefined;
-  draft = dailyDraft(day, challenge?.version);
+  draft = cachedDraft(day, challenge?.version ?? TEAM_VERSION);
   storageKey = `super-scadle-draft-${draft.version}:${day}`;
   groups = draft.missions.map(() => []);
   locked = false;
