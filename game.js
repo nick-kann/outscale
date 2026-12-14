@@ -6,9 +6,26 @@ export const STORAGE_KEY = 'super-scadle-v1';
 export const REPEAT_COOLDOWN_DAYS = 7;
 const SAVE_VERSIONS = new Set(['1', '2', '3', ROSTER_VERSION]);
 
+// Daily issues roll over at midnight in New York, following daylight saving time.
+export const RESET_TIME_ZONE = 'America/New_York';
+const zoneClock = new Intl.DateTimeFormat('en-US', {
+  timeZone: RESET_TIME_ZONE, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', second: '2-digit',
+});
+const zoneParts = time => Object.fromEntries(zoneClock.formatToParts(time).map(({ type, value }) => [type, value]));
+// Milliseconds the reset time zone's wall clock runs ahead of UTC at a given instant.
+const zoneOffset = time => {
+  const p = zoneParts(time);
+  return Date.UTC(+p.year, p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(time / 1000) * 1000;
+};
+
 export function dateKey(date = new Date()) {
-  return date.toISOString().slice(0, 10);
+  const { year, month, day } = zoneParts(date);
+  return `${year}-${month}-${day}`;
 }
+
+// Calendar arithmetic on day keys stays in UTC so every day is exactly 24 hours apart.
+const calendarDay = time => new Date(time).toISOString().slice(0, 10);
 
 export function issueNumber(day) {
   return Math.floor((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${EPOCH}T00:00:00Z`)) / 86400000) + 1;
@@ -138,7 +155,7 @@ export function parseState(raw) {
     const days = {};
     // Validate stored data rather than trusting a malformed or older save.
     for (const [day, record] of Object.entries(state.days)) {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isFinite(Date.parse(`${day}T00:00:00Z`)) || dateKey(new Date(`${day}T00:00:00Z`)) !== day) continue;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isFinite(Date.parse(`${day}T00:00:00Z`)) || calendarDay(Date.parse(`${day}T00:00:00Z`)) !== day) continue;
       if (!record || !Array.isArray(record.answers) || record.answers.length > ROUND_COUNT || !record.answers.every(side => side === 0 || side === 1)) continue;
       const rosterVersion = record.rosterVersion ?? state.version;
       if (!SAVE_VERSIONS.has(rosterVersion)) continue;
@@ -165,7 +182,7 @@ export function statistics(state, today) {
   let streak = 0;
   let checkDay = Date.parse(`${today}T00:00:00Z`);
   if (!state.days[today] || state.days[today].answers.length !== ROUND_COUNT) checkDay -= 86400000;
-  while (state.days[dateKey(new Date(checkDay))]?.answers.length === ROUND_COUNT) {
+  while (state.days[calendarDay(checkDay)]?.answers.length === ROUND_COUNT) {
     streak++;
     checkDay -= 86400000;
   }
@@ -185,7 +202,10 @@ export function shareText(day, rounds, answers) {
 }
 
 export function untilReset(date = new Date()) {
-  const next = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + 1);
+  const [year, month, day] = dateKey(date).split('-').map(Number);
+  const midnight = Date.UTC(year, month - 1, day + 1);
+  // Resolve the next local midnight twice so a daylight saving change that night is accounted for.
+  const next = midnight - zoneOffset(midnight - zoneOffset(midnight));
   const seconds = Math.max(0, Math.ceil((next - date.getTime()) / 1000));
   return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60].map(value => String(value).padStart(2, '0')).join(':');
 }

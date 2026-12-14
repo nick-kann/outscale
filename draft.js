@@ -1,5 +1,5 @@
 import { dateKey } from './game.js';
-import { affectedByBossRule, BOSS_PENALTY_POINTS, dailyDraft, draftRatingMax, draftRosterSize, draftStatGuide, draftStats, fitRating, hasTech, isHardDraft, isModernDraft, missionOutcome, readChallenge, requiresFullBudget, scoreTeam, TEAM_VERSION } from './team.js';
+import { affectedByBossRule, BOSS_PENALTY_POINTS, dailyDraft, draftRatingMax, draftRosterSize, draftStatGuide, draftShareText, draftStats, fitRating, hasTech, isHardDraft, isModernDraft, missionOutcome, readChallenge, requiresFullBudget, scoreTeam, TEAM_VERSION } from './team.js';
 import { playDraft } from './draft-playback.js';
 
 const $ = selector => document.querySelector(selector);
@@ -30,6 +30,9 @@ const playerScore = () => scoreTeam(draft, picks(), approach);
 const findCard = id => draft.shop.find(card => card.id === id);
 const spent = () => groups.flat().reduce((sum, id) => sum + findCard(id).price, 0);
 const groupNames = group => group.map(({ card }) => card.name).join(', ') || 'Unassigned';
+const comparePick = card => `<span class="compare-pick">${card.image ? `<img src="${escapeHTML(card.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}${escapeHTML(card.name)}</span>`;
+const compareRow = (label, contributions, score) => `<div class="compare-row"><span class="compare-label">${label}</span>
+  ${contributions.length ? contributions.map(({ card }) => comparePick(card)).join('') : '<span class="compare-pick">Unassigned</span>'}<strong>${score}/15</strong></div>`;
 
 // Rebuilding a day from its recorded attempt skips the shop search. The stored card list guards
 // against a stale entry, which falls back to the full search.
@@ -127,12 +130,12 @@ function render() {
   const remaining = draft.budget - spent();
   const empty = groups.filter(group => !group.length).length;
   const finale = draft.missions.at(-1);
-  $('#draft-date').textContent = `${draft.day} UTC`;
+  $('#draft-date').textContent = draft.day;
   $('#draft-boss').textContent = draft.boss ? `Boss encounter: ${draft.boss}` : 'Classic Team Draft';
   $('#draft-instructions').textContent = modern()
     ? `${draft.approaches ? 'Choose an approach for phase one. ' : ''}Pick a phase, then draft into it. Ratings appear after you lock in.`
     : 'Draft one character for each of the three missions.';
-  $('#challenge-status').textContent = challenge && !locked ? 'Friend challenge opened. Lock your lineup to compare scores.' :
+  $('#challenge-status').textContent = challenge && !locked ? 'A shared draft is attached. Lock your lineup to see it next to yours.' :
     !challenge && params.has('team') ? 'That challenge link is invalid. You can play today’s draft below.' : '';
   $('#budget').innerHTML = `$${remaining} left<span class="budget-detail"> of $${draft.budget} · ${groups.flat().length} drafted</span>`;
   $('#draft-budget').classList.toggle('locked', locked);
@@ -223,14 +226,13 @@ function renderResults(result) {
   const fitScale = Array.from({ length: ratingMax }, (_, index) => `${index + 1} → ${fitRating(index + 1, draft.version)}`).join(' · ');
   const rival = challenge && scoreTeam(draft, challenge.ids, challenge.approach ?? 0);
   const missions = selectedMissions();
-  const outcome = rival ? result.total === rival.total ? 'Tie game' : result.total > rival.total ? 'You win' : 'Your friend wins' : 'Encounter results';
-  $('#draft-results').innerHTML = `<h2 tabindex="-1" id="draft-result-title">${outcome}</h2><p class="draft-total">${result.total}/45 ${rival ? `<span>vs. ${rival.total}/45</span>` : ''}</p>
+  $('#draft-results').innerHTML = `<h2 tabindex="-1" id="draft-result-title">Encounter results</h2><p class="draft-total">${result.total}/45 ${rival ? `<span>Them ${rival.total}/45</span>` : ''}</p>
     ${draft.benchmark ? `<p>Today’s best possible score: <strong>${draft.benchmark.best}/45</strong></p>` : ''}
     <ol class="draft-breakdown">${result.phases.map(({ contributions, score }, index) => {
       const mission = missions[index];
       return `<li><h3>${escapeHTML(mission.name)} · ${score}/15</h3>
       <p>${formulaText(mission)}${ratingMax === 7 ? ' using the fit scale' : ''}</p>
-      ${rival ? `<p>Friend: ${escapeHTML(groupNames(rival.phases[index].contributions))} · ${rival.scores[index]}/15</p>` : ''}
+      ${rival ? `<div class="draft-compare">${compareRow('You', contributions, score)}${compareRow('Them', rival.phases[index].contributions, rival.scores[index])}</div>` : ''}
       ${contributions.length ? `<ul>${contributions.map(({ card, fit, points, penalty }) => `<li>
         <strong>${escapeHTML(card.name)} +${points}</strong>
         <span>${fitText(card, mission, fit)}${penalty ? ` · Boss rule −${penalty}` : ''}</span>
@@ -349,19 +351,14 @@ function finishPlayback() {
 }
 $('#skip-playback').addEventListener('click', finishPlayback);
 
-function draftShareText(result) {
-  const url = new URL('./draft.html', location.href);
-  return `SUPER SCADLE TEAM DRAFT\n${draft.day} · ${result.total}/45\n${url.href}`;
-}
-
 $('#draft-results').addEventListener('click', async event => {
   if (!event.target.closest('#share-team')) return;
   const result = playerScore();
   if (!result) return;
-  const text = draftShareText(result);
+  const text = draftShareText(draft, result, picks(), approach, new URL('./draft.html', location.href).href);
   try {
     await navigator.clipboard.writeText(text);
-    if ($('#draft-share-status')) $('#draft-share-status').textContent = 'Results copied. Send them to your friend.';
+    if ($('#draft-share-status')) $('#draft-share-status').textContent = 'Results copied. Paste them anywhere to share.';
   } catch {
     const field = $('#team-link');
     if (!field) return;

@@ -605,7 +605,13 @@ export function scoreTeam(draft, picks, approach = 0) {
   return { team, spent, phases, scores, total };
 }
 
+const SHOP_LETTERS = 'abcdefghijklmnopqrstuvwxyz';
+
+// Version 10 links name shop positions instead of characters, so a shared URL does not spoil the picks.
 export function encodeLineup(draft, picks) {
+  if (hasTech(draft.version)) {
+    return picks.map(ids => ids.map(id => SHOP_LETTERS[draft.shop.findIndex(card => card.id === id)]).join('')).join('-');
+  }
   return isModernDraft(draft.version) ? picks.map(ids => ids.join(',')).join(';') : picks.join(',');
 }
 
@@ -617,9 +623,24 @@ export function readChallenge(params) {
   if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== day) return null;
   const lineup = params.get('team') ?? '';
   if (lineup.length > 512) return null;
-  const ids = isModernDraft(version) ? lineup.split(';').map(phase => phase ? phase.split(',') : []) : lineup.split(',');
   const approach = params.get('approach');
   if (approach !== null && approach !== '0' && approach !== '1') return null;
-  return scoreTeam(dailyDraft(day, version), ids, Number(approach))
+  if (hasTech(version) && !/^[a-z]*-[a-z]*-[a-z]*$/.test(lineup)) return null;
+  const draft = dailyDraft(day, version);
+  const ids = hasTech(version) ? lineup.split('-').map(phase => [...phase].map(letter => draft.shop[SHOP_LETTERS.indexOf(letter)]?.id))
+    : isModernDraft(version) ? lineup.split(';').map(phase => phase ? phase.split(',') : []) : lineup.split(',');
+  return scoreTeam(draft, ids, Number(approach))
     ? { day, ids, version, ...(approach === '1' ? { approach: 1 } : {}) } : null;
+}
+
+const OUTCOME_SQUARES = { clear: '🟩', partial: '🟨', failed: '🟥' };
+
+// Spoiler-free results: score, the day's best, one square per phase, and a link that replays this lineup.
+export function draftShareText(draft, result, picks, approach, pageUrl) {
+  const url = new URL(pageUrl);
+  url.search = new URLSearchParams({ day: draft.day, v: draft.version, team: encodeLineup(draft, picks),
+    ...(approach ? { approach: String(approach) } : {}) }).toString();
+  const best = draft.benchmark ? ` · best ${draft.benchmark.best}` : '';
+  const squares = result.scores.map(score => OUTCOME_SQUARES[missionOutcome(score).grade]).join('');
+  return `SUPER SCADLE TEAM DRAFT\n${draft.day} · ${result.total}/45${best}\n${squares}\n${url.href}`;
 }
