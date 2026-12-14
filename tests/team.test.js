@@ -244,10 +244,12 @@ test('the daily benchmark matches exhaustive scoring of the actual lineups', () 
   const scores = [];
   const groups = [[], [], []];
   const approachBests = [0, 0];
+  const threePhase = new Map();
   function enumerate(start, money) {
     if (money < draft.budget) {
       const totals = [0, 1].map(approach => Math.round(scoreTeam(draft, groups, approach).total * 10));
       scores.push(Math.max(...totals));
+      if (groups.every(group => group.length)) threePhase.set(Math.max(...totals), (threePhase.get(Math.max(...totals)) ?? 0) + 1);
       for (const approach of [0, 1]) {
         if (totals[approach] > totals[1 - approach]) approachBests[approach] = Math.max(approachBests[approach], totals[approach]);
       }
@@ -264,13 +266,16 @@ test('the daily benchmark matches exhaustive scoring of the actual lineups', () 
   }
   enumerate(0, draft.budget);
   const best = Math.max(...scores);
-  assert.deepEqual(draft.benchmark, {
+  const { bestLineup, threePhaseScores, ...summary } = draft.benchmark;
+  assert.deepEqual(summary, {
     best: best / 10,
     tiedBest: scores.filter(score => score === best).length,
     nearBest: scores.filter(score => score >= best - 10).length,
     approachBests: approachBests.map(score => score / 10),
     coversAllPhases: true,
   });
+  assert.equal(Math.round(scoreTeam(draft, bestLineup.picks, bestLineup.approach).total * 10), best);
+  assert.deepEqual(threePhaseScores, [...threePhase].sort((a, b) => a[0] - b[0]).map(([score, count]) => [score / 10, count]));
 });
 
 test('old challenges still use their original missions and outcome labels use the displayed score', () => {

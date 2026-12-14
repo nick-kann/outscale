@@ -1,5 +1,5 @@
 import { dateKey } from './game.js';
-import { affectedByBossRule, BOSS_PENALTY_POINTS, dailyDraft, draftRatingMax, draftRosterSize, draftStatGuide, challengeTarget, draftShareText, draftStats, fitRating, hasTech, isHardDraft, isModernDraft, missionOutcome, readChallenge, requiresFullBudget, scoreTeam, TEAM_VERSION } from './team.js';
+import { affectedByBossRule, BOSS_PENALTY_POINTS, dailyDraft, draftRatingMax, draftRosterSize, draftStatGuide, challengeTarget, draftShareText, draftStats, fitRating, hasTech, isHardDraft, isModernDraft, lineupRank, missionOutcome, readChallenge, requiresFullBudget, scoreTeam, TEAM_VERSION } from './team.js';
 import { playDraft } from './draft-playback.js';
 
 const $ = selector => document.querySelector(selector);
@@ -31,9 +31,14 @@ const playerScore = () => scoreTeam(draft, picks(), approach);
 const findCard = id => draft.shop.find(card => card.id === id);
 const spent = () => groups.flat().reduce((sum, id) => sum + findCard(id).price, 0);
 const groupNames = group => group.map(({ card }) => card.name).join(', ') || 'Unassigned';
-const comparePick = card => `<span class="compare-pick">${card.image ? `<img src="${escapeHTML(card.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}${escapeHTML(card.name)}</span>`;
-const compareRow = (label, contributions, score) => `<div class="compare-row"><span class="compare-label">${label}</span>
-  ${contributions.length ? contributions.map(({ card }) => comparePick(card)).join('') : '<span class="compare-pick">Unassigned</span>'}<strong>${score}/15</strong></div>`;
+// A character chip that opens a small card with their ratings and how they scored in this phase.
+const pickChip = ({ card, fit, points, penalty }, mission) => `<details class="pick"><summary>${card.image
+  ? `<img src="${escapeHTML(card.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}${escapeHTML(card.name)}</summary>
+  <div class="pick-card"><strong>${escapeHTML(card.name)} · $${card.price}</strong>
+  <span>${fitText(card, mission, fit)} → +${points}${penalty ? ` · Boss rule −${penalty}` : ''}</span>
+  <span class="pick-stats">${stats().map((stat, index) => `<span>${stat} <b>${card.stats[index]}</b></span>`).join('')}</span></div></details>`;
+const compareRow = (label, phase, mission, path) => `<div class="compare-row"><span class="compare-label">${label}${path ? `<small>${escapeHTML(path)}</small>` : ''}</span>
+  ${phase.contributions.length ? phase.contributions.map(pick => pickChip(pick, mission)).join('') : '<span class="compare-pick">Unassigned</span>'}<strong>${phase.score}/15</strong></div>`;
 
 // Screening runs in a worker so the page can show a moving progress bar. Fast days finish before
 // the bar appears, and browsers without module workers build the draft directly.
@@ -254,18 +259,29 @@ function renderResults(result) {
   const fitScale = Array.from({ length: ratingMax }, (_, index) => `${index + 1} → ${fitRating(index + 1, draft.version)}`).join(' · ');
   const rival = challenge && scoreTeam(draft, challenge.ids, challenge.approach ?? 0);
   const missions = selectedMissions();
+  const rivalMissions = rival && draft.approaches ? [draft.approaches[challenge.approach ?? 0], ...draft.missions.slice(1)] : missions;
+  const rank = lineupRank(draft, result.total);
+  const best = draft.benchmark?.bestLineup;
+  const bestResult = best && scoreTeam(draft, best.picks, best.approach);
+  const bestMissions = best && draft.approaches ? [draft.approaches[best.approach], ...draft.missions.slice(1)] : missions;
   $('#draft-results').innerHTML = `<h2 tabindex="-1" id="draft-result-title">Encounter results</h2><p class="draft-total">${result.total}/45 ${rival ? `<span>Them ${rival.total}/45</span>` : ''}</p>
     ${draft.benchmark ? `<p>Today’s best possible score: <strong>${draft.benchmark.best}/45</strong></p>` : ''}
+    ${rank === null ? '' : result.total >= draft.benchmark.best ? '<p class="draft-rank">You matched today’s best possible score.</p>'
+      : `<p class="draft-rank">Your lineup beat <strong>${Math.floor(rank * 100)}%</strong> of possible lineups that use all three phases.</p>`}
     <ol class="draft-breakdown">${result.phases.map(({ contributions, score }, index) => {
       const mission = missions[index];
       return `<li><h3>${escapeHTML(mission.name)} · ${score}/15</h3>
       <p>${formulaText(mission)}${ratingMax === 7 ? ' using the fit scale' : ''}</p>
-      ${rival ? `<div class="draft-compare">${compareRow('You', contributions, score)}${compareRow('Them', rival.phases[index].contributions, rival.scores[index])}</div>` : ''}
+      ${rival ? `<div class="draft-compare">${compareRow('You', result.phases[index], mission, index === 0 && draft.approaches ? mission.name : '')}${
+        compareRow('Them', rival.phases[index], rivalMissions[index], index === 0 && draft.approaches ? rivalMissions[0].name : '')}</div>` : ''}
       ${contributions.length ? `<ul>${contributions.map(({ card, fit, points, penalty }) => `<li>
         <strong>${escapeHTML(card.name)} +${points}</strong>
         <span>${fitText(card, mission, fit)}${penalty ? ` · Boss rule −${penalty}` : ''}</span>
         <small>${stats().map((stat, statIndex) => `${stat} ${card.stats[statIndex]}/${ratingMax}`).join(' · ')}</small></li>`).join('')}</ul>` : '<p>No characters assigned.</p>'}</li>`;
     }).join('')}</ol>
+    ${bestResult ? `<details class="draft-best"><summary>Show today’s best lineup (spoiler)</summary><p>${bestResult.total}/45</p>
+      <div class="draft-compare">${bestResult.phases.map((phase, index) => compareRow(`P${index + 1}`, phase, bestMissions[index],
+        index === 0 && draft.approaches ? bestMissions[0].name : bestMissions[index].name)).join('')}</div></details>` : ''}
     <details class="draft-score-rules"><summary>How scoring works</summary>
     <p>${hasTech(draft.version)
       ? 'Each phase weights the ratings it needs. The lead earns its fit as points, so a 12 fit earns 12. Backups earn one eighth, then one sixty-fourth, and so on, of their own fit. Points round to the nearest tenth. A phase caps at 15 points and clears at 12.'
