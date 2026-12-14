@@ -20,14 +20,17 @@ test('rotating shops cover the expanded roster and always offer an affordable th
   const seen = new Set();
   const encounters = new Set();
   const middles = new Set();
+  const shops = new Set();
+  let closest = 0;
   for (let i = 0; i < 365; i++) {
     const day = new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10);
     const draft = dailyDraft(day);
     budgets.add(draft.budget);
     encounters.add(draft.missions[2].key);
     middles.add(draft.missions[1].name);
-    assert.equal(new Set(draft.shop.map(card => card.id)).size, 16);
-    assert.deepEqual([3, 5, Infinity].map((max, tier) => draft.shop.filter(card => card.price <= max && card.price > [0, 3, 5][tier]).length), [6, 6, 4]);
+    assert.equal(new Set(draft.shop.map(card => card.id)).size, 18);
+    assert.deepEqual([3, 5, Infinity].map((max, tier) => draft.shop.filter(card => card.price <= max && card.price > [0, 3, 5][tier]).length), [8, 6, 4]);
+    shops.add(draft.shop.map(card => card.id).join());
     assert.equal(draft.missions.length, 3);
     assert.equal(draft.missions.filter(mission => mission.boss).length, 1);
     assert.equal(draft.missions.filter(mission => mission.rule).length, 1);
@@ -36,11 +39,15 @@ test('rotating shops cover the expanded roster and always offer an affordable th
     assert.ok([...draft.approaches, ...draft.missions].every(option => option.weights.length === 6
       && option.weights.reduce((sum, weight) => sum + weight, 0) === 6));
     assert.ok(draft.shop.filter(card => affectedByBossRule(draft.missions[2], card)).length >= 2);
-    assert.ok(draft.benchmark.tiedBest >= 1 && draft.benchmark.tiedBest <= 3, day);
-    assert.ok(draft.benchmark.nearBest >= draft.benchmark.tiedBest && draft.benchmark.nearBest <= 10, day);
-    assert.ok(draft.benchmark.best >= 38, day);
-    assert.equal(draft.benchmark.coversAllPhases, true, day);
-    assert.ok(draft.benchmark.approachBests.every(score => Math.round((draft.benchmark.best - score) * 10) <= 15), day);
+    assert.ok(draft.benchmark.tiedBest >= 1 && draft.benchmark.nearBest >= draft.benchmark.tiedBest, day);
+    // A day with no passing shop keeps the closest one it tried.
+    if (draft.screened === false) closest++;
+    else {
+      assert.ok(draft.benchmark.tiedBest <= 3 && draft.benchmark.nearBest <= 10, day);
+      assert.ok(draft.benchmark.best >= 38, day);
+      assert.equal(draft.benchmark.coversAllPhases, true, day);
+      assert.ok(draft.benchmark.approachBests.every(score => Math.round((draft.benchmark.best - score) * 10) <= 15), day);
+    }
     assert.ok(!draft.shop.some(card => card.id === draft.missions[2].boss));
     assert.ok(hasDraftSprite(draft.missions[2].boss));
     for (const card of draft.shop) {
@@ -60,6 +67,8 @@ test('rotating shops cover the expanded roster and always offer an affordable th
   assert.equal(draftRosterSize('9'), 89);
   assert.equal(encounters.size, 12);
   assert.ok(middles.size >= 30, `only ${middles.size} phase-two variants appeared`);
+  assert.equal(shops.size, 365);
+  assert.ok(closest <= 36, `${closest} days kept the closest shop`);
 
   // Compare the drawing geometry with colors omitted. A recolored copy
   // alone would produce an identical trace.
@@ -142,6 +151,14 @@ test('version 10 adds Tech, pays fit directly, and gives backups an eighth', () 
   assert.deepEqual(scoreTeam(draft, [[brawler.id]]).scores, [3]);
   const pair = scoreTeam({ ...draft, missions: [{ weights: [3,0,0,0,0,3] }] }, [[hacker.id, brawler.id]]);
   assert.deepEqual(pair.phases[0].contributions.map(({ points }) => points), [9, 1.1]);
+});
+
+test('a recorded attempt rebuilds the same daily draft', () => {
+  for (const day of ['2027-02-01', '2027-06-15']) {
+    const draft = dailyDraft(day);
+    assert.ok(Number.isInteger(draft.attempt));
+    assert.deepEqual(dailyDraft(day, TEAM_VERSION, draft.attempt), draft);
+  }
 });
 
 test('friend links preserve grouped phase assignments and reject invalid lineups', () => {
