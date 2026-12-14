@@ -62,17 +62,16 @@ function cardHTML(hero, side, answered) {
   const initials = hero.name.split(/[ -]/).filter(Boolean).map(word => word[0]).slice(0, 2).join('');
   return `<article class="${classes}" data-publisher="${hero.publisher}">
     <div class="character-visual">
-      <div class="image-fallback" aria-hidden="true"><span class="fallback-monogram">${initials}</span><span class="fallback-label">${hero.publisher.toUpperCase()} COMICS</span></div>
+      <div class="image-fallback" aria-hidden="true"><span class="fallback-monogram">${initials}</span></div>
       ${hero.image ? `<img class="character-image" src="${hero.image}" alt="${escapeHTML(hero.name)} comic artwork" decoding="async" referrerpolicy="no-referrer">` : ''}
       <span class="universe-badge ${hero.publisher.toLowerCase()}" aria-label="${hero.publisher} Comics">${hero.publisher === 'Marvel' ? 'MARVEL' : 'DC'}</span>
-      <span class="card-number" aria-hidden="true">CONTENDER ${pad(side + 1)}</span>
       <div class="character-caption">${answered ? `<span class="character-identity">${escapeHTML(hero.identity)}</span>` : ''}<h2 class="character-name">${escapeHTML(hero.name)}</h2>${answered ? `<p class="character-version">${escapeHTML(hero.version)}</p>` : ''}</div>
     </div>
     <div class="card-action">${answered
       ? `<div class="tier-reveal"><div><span class="tier-label">POWER TIER ${hero.tier} / 6</span><span class="tier-name">${TIERS[hero.tier].name}</span></div><span class="pick-status">${winner ? '✦ STRONGER' : picked ? '× YOUR PICK' : 'LOWER TIER'}${winner && picked ? '<br>YOUR PICK' : ''}</span></div>`
       : revealPending
         ? `<div class="pick-pending">${picked ? 'YOUR PICK IS LOCKED' : 'THE VERDICT IS COMING'}<span class="suspense-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>`
-        : `<button class="pick-button" data-pick="${side}" aria-label="Pick ${escapeHTML(hero.name)} as the more powerful character"><span class="card-hit-target" aria-hidden="true"></span><span class="bolt" aria-hidden="true">ϟ</span> THE STRONGER ONE <span class="key-hint" aria-hidden="true">${side + 1}</span></button>`}
+        : `<button class="pick-button" data-pick="${side}" aria-label="Pick ${escapeHTML(hero.name)} as the more powerful character"><span class="card-hit-target" aria-hidden="true"></span>Pick <span class="key-hint" aria-hidden="true">${side + 1}</span></button>`}
     </div>
   </article>`;
 }
@@ -122,7 +121,7 @@ function render() {
     const status = guessed ? correct ? 'correct' : 'incorrect' : index === roundIndex ? 'current' : '';
     return `<span class="progress-item ${status}" role="listitem" aria-label="Round ${index + 1}: ${guessed ? correct ? 'correct' : 'incorrect' : index === roundIndex ? 'current' : 'not played'}"></span>`;
   }).join('');
-  $('#progress-caption').textContent = visibleAnswers.length ? `${visibleAnswers.length} of ${ROUND_COUNT} matchups decided.` : 'Trust your comic instincts.';
+  $('#progress-caption').textContent = `${visibleAnswers.length} of ${ROUND_COUNT} matchups decided.`;
 }
 
 function renderFeedback() {

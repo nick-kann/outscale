@@ -3,20 +3,21 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#101211">
+    <meta name="theme-color" content="#20222b">
     <title>Team Draft · Super Scadle</title>
     <link rel="icon" href="./assets/favicon.svg">
     <link rel="stylesheet" href="./styles.css">
     <script type="module" src="./draft.js"></script>
   </head>
   <body>
+    <a class="skip-link" href="#draft-game">Skip to game</a>
     <header class="site-header">
       <a class="wordmark" href="./">SUPER<span class="wordmark-light">SCADLE</span></a>
       <div class="header-end">
         <nav class="mode-nav" aria-label="Game modes"><a href="./">Power Matchup</a><a href="./draft.html" aria-current="page">Team Draft</a></nav>
       </div>
     </header>
-    <main class="draft-page is-loading">
+    <main class="draft-page is-loading" id="draft-game" tabindex="-1">
       <section class="draft-intro">
         <p id="draft-date" class="eyebrow"></p>
         <h1>TEAM <span>DRAFT</span></h1>
