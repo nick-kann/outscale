@@ -153,6 +153,14 @@ test('version 10 adds Tech, pays fit directly, and gives backups an eighth', () 
   assert.deepEqual(pair.phases[0].contributions.map(({ points }) => points), [9, 1.1]);
 });
 
+test('draft generation reports rising progress, and links can reuse a built draft', () => {
+  const progress = [];
+  const draft = dailyDraft('2026-12-14', TEAM_VERSION, undefined, value => progress.push(value));
+  assert.ok(progress.length > 0 && progress.every((value, index) => value >= 0 && value < 1 && (index === 0 || value > progress[index - 1])));
+  const params = new URLSearchParams({ day: draft.day, v: TEAM_VERSION, team: encodeLineup(draft, [[draft.shop[0].id], [], []]) });
+  assert.deepEqual(readChallenge(params, draft), readChallenge(params));
+});
+
 test('a recorded attempt rebuilds the same daily draft', () => {
   for (const day of ['2027-02-01', '2027-06-15']) {
     const draft = dailyDraft(day);

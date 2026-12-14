@@ -1,5 +1,5 @@
 import { dateKey } from './game.js';
-import { affectedByBossRule, BOSS_PENALTY_POINTS, dailyDraft, draftRatingMax, draftRosterSize, draftStatGuide, draftShareText, draftStats, fitRating, hasTech, isHardDraft, isModernDraft, missionOutcome, readChallenge, requiresFullBudget, scoreTeam, TEAM_VERSION } from './team.js';
+import { affectedByBossRule, BOSS_PENALTY_POINTS, dailyDraft, draftRatingMax, draftRosterSize, draftStatGuide, challengeTarget, draftShareText, draftStats, fitRating, hasTech, isHardDraft, isModernDraft, missionOutcome, readChallenge, requiresFullBudget, scoreTeam, TEAM_VERSION } from './team.js';
 import { playDraft } from './draft-playback.js';
 
 const $ = selector => document.querySelector(selector);
@@ -13,7 +13,8 @@ const statIconPaths = {
   Tech: 'M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M5 5h14v14H5zm5 5h4v4h-4z',
 };
 const params = new URLSearchParams(location.search);
-const challenge = readChallenge(params);
+const target = challengeTarget(params);
+let challenge = null;
 let draft;
 let storageKey;
 let groups;
@@ -34,16 +35,42 @@ const comparePick = card => `<span class="compare-pick">${card.image ? `<img src
 const compareRow = (label, contributions, score) => `<div class="compare-row"><span class="compare-label">${label}</span>
   ${contributions.length ? contributions.map(({ card }) => comparePick(card)).join('') : '<span class="compare-pick">Unassigned</span>'}<strong>${score}/15</strong></div>`;
 
+// Screening runs in a worker so the page can show a moving progress bar. Fast days finish before
+// the bar appears, and browsers without module workers build the draft directly.
+function generate(day, version) {
+  return new Promise(resolve => {
+    const loader = $('#draft-loading');
+    const fill = loader.querySelector('span');
+    let worker;
+    try { worker = new Worker(new URL('./draft-worker.js', import.meta.url), { type: 'module' }); }
+    catch { resolve(dailyDraft(day, version)); return; }
+    const reveal = setTimeout(() => { loader.hidden = false; }, 150);
+    const finish = built => {
+      clearTimeout(reveal);
+      worker.terminate();
+      loader.hidden = true;
+      resolve(built);
+    };
+    worker.addEventListener('message', ({ data }) => {
+      if (data.draft) return finish(data.draft);
+      fill.style.width = `${Math.round(8 + data.progress * 92)}%`;
+      loader.setAttribute('aria-valuenow', Math.round(data.progress * 100));
+    });
+    worker.addEventListener('error', () => finish(dailyDraft(day, version)));
+    worker.postMessage({ day, version });
+  });
+}
+
 // Rebuilding a day from its recorded attempt skips the shop search. The stored card list guards
 // against a stale entry, which falls back to the full search.
-function cachedDraft(day, version) {
+async function buildDraft(day, version) {
   const key = `super-scadle-draft-shop-${version}:${day}`;
   const ids = shop => shop.map(card => card.id).join(',');
   let saved;
   try { saved = JSON.parse(localStorage.getItem(key)); } catch { /* Storage is optional. */ }
   const hinted = Number.isInteger(saved?.attempt) ? dailyDraft(day, version, saved.attempt) : null;
   if (hinted && ids(hinted.shop) === saved.shop) return hinted;
-  const fresh = dailyDraft(day, version);
+  const fresh = await generate(day, version);
   if (Number.isInteger(fresh.attempt)) {
     try { localStorage.setItem(key, JSON.stringify({ attempt: fresh.attempt, shop: ids(fresh.shop) })); }
     catch { /* Storage is optional. */ }
@@ -51,10 +78,11 @@ function cachedDraft(day, version) {
   return fresh;
 }
 
-function loadDay(day) {
+function useDraft(built) {
   stopPlayback?.();
   stopPlayback = undefined;
-  draft = cachedDraft(day, challenge?.version ?? TEAM_VERSION);
+  draft = built;
+  const { day } = built;
   storageKey = `super-scadle-draft-${draft.version}:${day}`;
   groups = draft.missions.map(() => []);
   locked = false;
@@ -370,12 +398,25 @@ $('#draft-results').addEventListener('click', async event => {
   }
 });
 
-loadDay(challenge?.day ?? dateKey());
-render();
-setInterval(() => {
-  const today = dateKey();
-  if (!challenge && today !== draft.day) {
-    loadDay(today);
-    render();
+async function start() {
+  let built;
+  if (target) {
+    built = await buildDraft(target.day, target.version);
+    challenge = readChallenge(params, built);
   }
-}, 1000);
+  if (!challenge) built = await buildDraft(dateKey(), TEAM_VERSION);
+  useDraft(built);
+  $('.draft-page').classList.remove('is-loading');
+  render();
+  let rolling = false;
+  setInterval(async () => {
+    const today = dateKey();
+    if (challenge || rolling || today === draft.day) return;
+    rolling = true;
+    useDraft(await buildDraft(today, TEAM_VERSION));
+    rolling = false;
+    render();
+  }, 1000);
+}
+
+start();
