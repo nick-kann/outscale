@@ -1,4 +1,5 @@
 import { missionOutcome } from './team.js';
+import { draftEffect, playbackAction } from './draft-effects.js';
 import { hasCustomDraftSprite, spriteDesign, spriteEquipment } from './draft-sprite-designs.js';
 import { drawBitmapSprite, hasBitmapSprite } from './draft-bitmap-sprites.js';
 
@@ -363,192 +364,227 @@ export function drawDraftSprite(ctx, id, x, y, direction, pose, motion) {
 }
 
 const TERRAIN = {
-  rescue: ['#bfd9d6','#9fc9c7','#70a99e','#4d8383','#9ac6a1','#6c9c83','#d3d0a1','#416b6b'],
-  device: ['#d9d0ed','#b3acd7','#938ab8','#746595','#9ea4c3','#7782a9','#c5bbdf','#5a5b87'],
-  boss: ['#dbe2a8','#b8cf89','#87ad75','#68855e','#a7bd7a','#819b61','#e0cf91','#516c51'],
+  rescue: { sky: '#bccfd6', haze: '#a4b5c0', floor: '#8294a3', shadow: '#46566b' },
+  device: { sky: '#d1bdab', haze: '#b79e92', floor: '#876f79', shadow: '#534255' },
+  boss: { sky: '#c6bace', haze: '#a697b3', floor: '#85728b', shadow: '#4e405b' },
 };
+const COMIC_INK = '#251d2c';
+const PAPER = '#fff1d8';
+const clamp = value => Math.min(1, Math.max(0, value));
+const lerp = (a, b, t) => a + (b - a) * t;
 
-function oval(ctx, x, y, rx, ry, color) {
-  ctx.fillStyle = color;
-  for (let dy = -ry; dy <= ry; dy++) {
-    const half = Math.round(rx * Math.sqrt(1 - (dy / ry) ** 2));
-    ctx.fillRect(x-half,y+dy,half*2+1,1);
+function stroke(ctx, color, width, ...points) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.beginPath();
+  ctx.moveTo(...points[0]);
+  for (const point of points.slice(1)) ctx.lineTo(...point);
+  ctx.stroke();
+}
+
+function outline(ctx, color, x, y, rx, ry, rotation = 0) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, rotation, 0, 2 * Math.PI);
+  ctx.stroke();
+}
+
+function burst(ctx, color, x, y, size, count = 5) {
+  for (let index = 0; index < count; index++) {
+    const angle = index * 2 * Math.PI / count + .23;
+    const dx = Math.cos(angle), dy = Math.sin(angle);
+    stroke(ctx, color, 1.5, [x + dx * size, y + dy * size], [x + dx * (size + 5), y + dy * (size + 5)]);
   }
 }
 
-function characterShadow(ctx, scene, x, y, width) {
-  const palette = TERRAIN[scene] ?? TERRAIN.device;
-  oval(ctx, Math.round(x), y, width, 3, palette[5]);
-  oval(ctx, Math.round(x), y, Math.round(width * .62), 2, palette[7]);
-}
-
-function terrace(ctx, x, y, rx, ry, palette) {
-  const [, , , , grass, shadeGrass, rim, deep] = palette;
-  oval(ctx,x,y+5,rx+1,ry+1,deep);
-  oval(ctx,x,y+3,rx,ry,rim);
-  oval(ctx,x,y-1,rx-3,ry-2,shadeGrass);
-  oval(ctx,x,y-2,rx-6,ry-4,grass);
-  for(let i=0;i<190;i++) {
-    const dx=(i*37+8)%(rx*2)-rx, dy=(i*23+6)%(ry*2)-ry;
-    if ((dx/(rx-5))**2+(dy/(ry-3))**2>1) continue;
-    pixel(ctx,i%3 ? shadeGrass : rim,x+dx,y+dy,2+i%2,1);
-    if (i%11===0) pixel(ctx,deep,x+dx+1,y+dy-2,1,2);
-  }
-}
-
-function backdrop(ctx, scene, elapsed) {
-  const palette = TERRAIN[scene] ?? TERRAIN.device;
-  const [sky, haze, distant, near, grass, , , deep] = palette;
-  const draw = (color,x,y,w,h) => pixel(ctx,color,x,y,w,h);
-  draw(sky,0,0,320,180);
-  draw(haze,0,35,320,145);
-  for(let i=0;i<360;i++) {
-    const x=(i*83)%320, y=22+(i*47)%27;
-    if (y>35 || i%3===0) draw(y>35?sky:haze,x,y,2,1);
-  }
-  // Uneven silhouettes, distant ridges and broken highlights give the field depth.
-  for(let i=0;i<13;i++) {
-    const x=i*29-21, y=51+(i*17)%22;
-    shape(ctx,distant,[[x-34,99],[x-17,y+13],[x-6,y+3],[x+8,y],[x+22,y+8],[x+36,99]]);
-    shape(ctx,near,[[x-29,98],[x-10,y+18],[x+6,y+17],[x+12,y+22],[x+31,99]]);
-  }
-  shape(ctx,grass,[[0,100],[52,91],[118,87],[166,89],[223,80],[270,83],[320,77],[320,180],[0,180]]);
-  shape(ctx,haze,[[0,115],[64,107],[132,112],[173,102],[320,92],[320,112],[210,118],[160,135],[0,143]]);
-  for(let i=0;i<180;i++){
-    const x=(i*59)%320,y=96+(i*37)%84;
-    draw(i%5?distant:sky,x,y,2+i%4,1);
-  }
-  terrace(ctx,239,82,65,23,palette);
-  terrace(ctx,70,145,94,31,palette);
-  for(let i=0;i<29;i++) {
-    const x=(i*47+Math.floor(elapsed/32))%320,y=13+(i*19)%150;
-    draw(i%5 ? sky : deep,x,y,i%4+1,1);
-  }
-}
-
-function drawScene(ctx, team, assigned, mission, outcome, elapsed) {
-  const card = assigned[0];
-  const scene = mission.scene ?? 'device';
-  const resolved = elapsed >= beat(1050);
-  const impact = assigned.length > 0 && elapsed >= beat(720) && !resolved;
-  const failed = resolved && outcome.grade === 'failed';
-  const partial = resolved && outcome.grade === 'partial';
-  const clear = resolved && outcome.grade === 'clear';
-  const color = OUTCOMES[outcome.grade];
-  backdrop(ctx, scene, elapsed);
-  const draw = (c,x,y,w,h) => pixel(ctx,c,x,y,w,h);
-  const advance = Math.sin(Math.min(1,elapsed/beat(640))*Math.PI/2);
-  const recoil = failed ? Math.min(40,(elapsed-beat(1050))/beat(7)) : partial ? 9 : 0;
-  const heroX = 91 + 38*advance - recoil;
-  const ground = 138;
-  if (card) characterShadow(ctx, scene, heroX, ground+1, 19);
-  if (scene === 'boss') {
-    const bossStep = impact ? Math.min(13,(elapsed-beat(720))/beat(18)) : 0;
-    const bossX = clear ? 256 : 229-bossStep;
-    characterShadow(ctx, scene, bossX, 83, 22);
-    ctx.save();
-    ctx.translate(bossX,83);
-    ctx.scale(.82,.82);
-    drawDraftSprite(ctx, mission.boss, 0, 0, -1, clear ? 'fallen' : impact ? 'attack' : 'idle', elapsed);
-    ctx.restore();
-  } else if (scene === 'rescue') {
-    const escorted = clear ? 37 : partial ? 16 : 0;
-    // The team walks an escort vehicle through the field.
-    const convoy = 239-escorted;
-    oval(ctx,convoy,84,28,7,TERRAIN.rescue[7]);
-    shape(ctx,'#2c4f5a',[[convoy-27,81],[convoy-27,63],[convoy-13,63],[convoy-11,56],[convoy+13,56],[convoy+26,70],[convoy+28,81]]);
-    shape(ctx,'#779f88',[[convoy-25,78],[convoy-25,65],[convoy-12,65],[convoy-8,59],[convoy+12,59],[convoy+23,70],[convoy+25,78]]);
-    draw('#bedcbf',convoy-8,62,15,7);
-    draw('#c9bd8d',convoy+16,72,8,3);
-    for (const wheel of [-16,16]) {
-      oval(ctx,convoy+wheel,81,6,5,'#2a414e');
-      draw('#77938a',convoy+wheel-2,80,5,3);
+function backdrop(ctx, scene, intensity) {
+  const { sky, haze, floor, shadow } = TERRAIN[scene];
+  pixel(ctx, sky, 0, 0, 320, 180);
+  if (scene === 'rescue') {
+    for (let index = 0; index < 17; index++) {
+      const x = index * 20, y = 92 + (index * 19) % 49;
+      pixel(ctx, index % 3 ? haze : floor, x, y, 14 + index % 5, 180 - y);
+      for (let row = y + 7; row < 144; row += 9) pixel(ctx, sky, x + 4, row, 3, 2);
     }
   } else {
-    ctx.save();
-    ctx.translate(34,-13);
-    ctx.scale(.88,.82);
-    const core = resolved ? color : '#9ba5ff';
-    const gate = [[191,119],[191,57],[213,33],[248,33],[268,56],[268,119]];
-    shape(ctx,'#13182c',gate);
-    shape(ctx,'#4b5277',[[194,118],[194,59],[216,36],[246,36],[265,58],[265,118]]);
-    shape(ctx,'#242b54',[[203,118],[203,62],[220,44],[242,44],[256,62],[256,118]]);
-    for(let i=0;i<11;i++){
-      const radius=9+(i*5+Math.floor(elapsed/22))%26;
-      const x=230+Math.round(Math.cos(i*2.38)*radius);
-      const y=80+Math.round(Math.sin(i*2.38)*radius);
-      if(!clear || i<3) draw(core,x,y,3,2);
+    for (let index = 0; index < 14; index++) {
+      const x = index * 28;
+      stroke(ctx, haze, 1 + intensity, [229, 68], [x, index % 2 ? 0 : 124]);
     }
-    draw('#5a5376',204,112,55,7);
-    draw(core,218,116,24,2);
+  }
+  shape(ctx, floor, [[0, 156], [320, 140], [320, 180], [0, 180]]);
+  stroke(ctx, shadow, 2, [0, 156], [320, 140]);
+  for (let y = 6; y < 180; y += 7) {
+    for (let x = 4; x < 320; x += 7) pixel(ctx, y < 141 ? '#35273e24' : '#3225363b', x + y % 3, y, 1, 1);
+  }
+}
+
+function drawTarget(ctx, scene, x, y, color) {
+  if (scene === 'rescue') {
+    shape(ctx, COMIC_INK, [[x-28,y], [x-28,y-19], [x-15,y-19], [x-10,y-28], [x+10,y-28], [x+28,y-13], [x+28,y]]);
+    shape(ctx, '#5a7386', [[x-25,y-3], [x-25,y-16], [x-12,y-16], [x-8,y-25], [x+8,y-25], [x+24,y-12], [x+24,y-3]]);
+    pixel(ctx, PAPER, x-6, y-21, 12, 7);
+    pixel(ctx, color, x+16, y-10, 7, 3);
+    for (const offset of [-16, 17]) {
+      ctx.fillStyle = COMIC_INK;
+      ctx.beginPath(); ctx.ellipse(x+offset, y, 6, 6, 0, 0, 2 * Math.PI); ctx.fill();
+      pixel(ctx, '#a8acb1', x+offset-2, y-1, 4, 3);
+    }
+  } else {
+    shape(ctx, COMIC_INK, [[x-24,y], [x-24,y-40], [x-13,y-56], [x+15,y-56], [x+24,y-40], [x+24,y]]);
+    shape(ctx, '#474259', [[x-20,y-4], [x-20,y-38], [x-11,y-52], [x+12,y-52], [x+20,y-38], [x+20,y-4]]);
+    pixel(ctx, '#211e34', x-14, y-38, 29, 25);
+    outline(ctx, color, x, y-25, 9, 7);
+    pixel(ctx, color, x-12, y-8, 24, 3);
+  }
+}
+
+function drawEffect(ctx, { kind, color }, action, x, y, targetX, targetY, t, scale) {
+  if (t <= 0 || t >= 1) return;
+  const progress = 1 - (1 - t) ** 2;
+  const rush = action === 'pursue';
+  const guarding = action === 'protect';
+  const toward = Math.sign(targetX - x) || 1;
+  const endX = guarding ? x + toward * 22 : targetX;
+  const endY = guarding ? y : targetY;
+  const px = lerp(x, endX, progress), py = lerp(y, endY, progress);
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, t * 9, (1 - t) * 8);
+  ctx.translate(px, py);
+  ctx.scale(scale, scale);
+
+  if (kind === 'field') {
+    const width = 13 + progress * 9;
+    outline(ctx, color, 0, 0, guarding ? width * .58 : width, guarding ? 22 : 14);
+    outline(ctx, PAPER, 0, 0, guarding ? width * .43 : width - 4, guarding ? 19 : 11);
+    if (guarding || t > .58) burst(ctx, color, 0, 0, width, 7);
+  } else if (kind === 'burst') {
+    for (let index = 0; index < 3; index++) {
+      const bx = -toward * index * 11, by = index * (rush ? 4 : 2);
+      shape(ctx, COMIC_INK, [[bx-7,by], [bx-3,by-4], [bx+6,by-4], [bx+9,by], [bx+4,by+4], [bx-5,by+4]]);
+      pixel(ctx, color, bx-4, by-2, 10, 4);
+      pixel(ctx, PAPER, bx+2, by-1, 3, 2);
+    }
+    if (t > .63) burst(ctx, color, 5 * toward, 0, 7 + t * 6);
+  } else if (kind === 'tech') {
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+      const dx = (19 - 5 * progress) * sx, dy = (14 - 3 * progress) * sy;
+      stroke(ctx, color, 2, [dx - sx * 6, dy], [dx, dy], [dx, dy - sy * 6]);
+    }
+    for (let index = 0; index < 4; index++) pixel(ctx, index % 2 ? PAPER : color, -10 + index * 6, (index % 2) * 3 - 2, 4, 3);
+  } else if (kind === 'dash') {
+    for (let index = 0; index < 5; index++) {
+      const sy = 7 * index - 14;
+      stroke(ctx, index % 2 ? PAPER : color, index % 2 ? 1.5 : 2.5,
+        [-toward * (18 + index * 4), sy + (rush ? 8 : 3)], [-toward * (index * 2), sy]);
+    }
+  } else if (kind === 'arcane') {
+    const radius = 7 + progress * 13;
+    outline(ctx, color, 0, 0, radius, guarding ? radius * 1.3 : radius * .76, .22);
+    outline(ctx, PAPER, 0, 0, radius * .69, radius * .8, -.35);
+    burst(ctx, color, 0, 0, radius + 4, 6);
+  } else if (kind === 'element') {
+    for (let index = 0; index < 4; index++) {
+      const ox = -toward * index * 8, oy = Math.sin(t * 6 + index) * 8;
+      shape(ctx, color, [[ox-7,oy+5], [ox-1,oy-7], [ox+9,oy-4], [ox+5,oy+2], [ox+11,oy+6]]);
+      pixel(ctx, PAPER, ox, oy - 2, 4, 2);
+    }
+    if (guarding || t > .58) burst(ctx, color, 0, 0, 12, 6);
+  } else if (kind === 'tether') {
+    const length = Math.abs(px - x) / scale;
+    stroke(ctx, COMIC_INK, 4, [-toward * length, (y - py) / scale], [-toward * length * .45, guarding ? 8 : -8], [0, 0]);
+    stroke(ctx, color, 2, [-toward * length, (y - py) / scale], [-toward * length * .45, guarding ? 8 : -8], [0, 0]);
+    if (t > .51) outline(ctx, color, 0, 0, 8 + progress * 4, 9 + progress * 3, .6);
+  } else if (kind === 'slash') {
+    for (const offset of [-5, 3]) {
+      shape(ctx, COMIC_INK, [[-14,11+offset], [-5,-5+offset], [14,-13+offset], [4,-4+offset], [0,5+offset]]);
+      shape(ctx, color, [[-10,8+offset], [-4,-4+offset], [10,-11+offset], [2,-3+offset]]);
+    }
+  } else {
+    burst(ctx, color, 0, 0, 5 + progress * 12, 8);
+    shape(ctx, PAPER, [[-5,1], [-1,-3], [1,-8], [4,-2], [9,0], [3,3], [1,7]]);
+  }
+  ctx.restore();
+}
+
+function drawScene(ctx, assigned, mission, action, outcome, elapsed) {
+  const scene = mission.boss ? 'boss' : mission.scene === 'rescue' ? 'rescue' : 'device';
+  const contact = beat(730);
+  const settle = beat(1050);
+  const visible = elapsed >= settle;
+  const cleared = visible && outcome.grade === 'clear';
+  const failed = visible && outcome.grade === 'failed';
+  const recoil = failed ? clamp((elapsed - settle) / 460) * 17 : 0;
+  const convoyX = 176 - (cleared ? 42 : visible && !failed ? 19 : 0);
+  const targetX = scene === 'rescue' ? 240
+    : scene === 'boss' && cleared ? 260 : 241;
+  const targetY = 139;
+  const contactY = targetY - (scene === 'rescue' ? 21 : 40);
+  backdrop(ctx, scene, elapsed >= contact && !visible ? 1 : 0);
+
+  if (scene === 'boss') {
+    ctx.save();
+    ctx.translate(targetX, targetY);
+    ctx.scale(1.17, 1.17);
+    drawDraftSprite(ctx, mission.boss, 0, 0, -1, cleared ? 'fallen' : failed ? 'attack' : 'idle', elapsed);
+    ctx.restore();
+  } else {
+    drawTarget(ctx, scene, scene === 'rescue' ? convoyX : targetX, targetY, visible ? OUTCOMES[outcome.grade] : '#bfc7fc');
+  }
+  if (scene === 'rescue' && elapsed >= contact && !visible) {
+    const approach = clamp((elapsed - contact) / beat(290));
+    for (let index = 0; index < 3; index++) {
+      const x = lerp(309, 182 + index * 9, approach);
+      const y = 83 + index * 11;
+      shape(ctx, '#aa514e', [[x-5,y+3], [x+2,y-4], [x+10,y-5], [x+7,y+1], [x,y+4]]);
+      pixel(ctx, '#ffe0ae', x-1, y, 3, 2);
+    }
+  }
+
+  const actors = assigned.map((card, index) => {
+    const effect = draftEffect(card.id);
+    const progress = Math.sin(clamp(elapsed / beat(655)) * Math.PI / 2);
+    const close = action === 'attack' && (effect.kind === 'impact' || effect.kind === 'slash');
+    const late = index >= 4;
+    const x = index === 0 ? 61 + progress * (close ? 122 : action === 'pursue' ? 100 : scene === 'rescue' ? 111 : 53) - recoil
+      : 22 + ((index - 1) % 3) * 24 + progress * (late ? 9 : 23);
+    return {
+      effect, card, x, y: index === 0 ? 155 : 162 - Math.floor((index - 1) / 3) * 19,
+      scale: index === 0 ? 1 : .51,
+      effectTime: (elapsed - contact - index * 46) / (beat(305) - index * 32),
+    };
+  });
+  for (const actor of actors.slice().reverse()) {
+    const { x, y, scale, card, effectTime } = actor;
+    pixel(ctx, '#251d2c4d', x - 14 * scale, y, 28 * scale, 3 * scale);
+    ctx.save();
+    ctx.translate(Math.round(x), y);
+    ctx.scale(scale, scale);
+    drawDraftSprite(ctx, card.id, 0, 0, 1, failed && card === assigned[0] ? 'fallen'
+      : effectTime > 0 && effectTime < 1 ? 'attack' : elapsed < beat(640) ? 'run' : 'idle', elapsed);
     ctx.restore();
   }
-  const support = team.filter(member => member !== card);
-  for (const [index, ally] of support.entries()) {
-    const helping = assigned.includes(ally);
-    const dense = support.length > 3;
-    const x = dense ? 22+(index%4)*27 : 34+index*31;
-    const y = dense ? 116+Math.floor(index/4)*22 : 143+index*10;
-    const advance = helping ? Math.round(23*Math.min(1,elapsed/beat(600))) : 0;
-    characterShadow(ctx, scene, x+advance, y+1, dense ? 9 : 14);
-    ctx.save();
-    ctx.translate(x+advance,y-Math.round(Math.sin(elapsed/160+index)));
-    const scale = dense ? .43 : .62;
-    ctx.scale(scale,scale);
-    const pose = helping && impact ? 'attack' : helping && elapsed < beat(600) ? 'run' : 'idle';
-    drawDraftSprite(ctx,ally.id,0,0,1,pose,elapsed);
-    ctx.restore();
+  for (const { effect, x, y, scale, effectTime } of actors.slice().reverse()) {
+    const originX = x + 19 * scale;
+    const originY = y - 35 * scale;
+    drawEffect(ctx, effect, action, originX, originY,
+      action === 'pursue' ? Math.min(targetX, originX + 55) : targetX - 7, contactY, effectTime, scale);
   }
-  const lunge = impact && card?.id === '717-wolverine' ? Math.round(Math.sin((elapsed-beat(720))/beat(330)*Math.PI)*12) : 0;
-  if (card) drawDraftSprite(ctx, card.id, heroX+lunge, ground-lunge, 1, failed ? 'fallen' : impact ? 'attack' : elapsed<beat(640) ? 'run' : 'idle', elapsed);
-  if (card && (impact || (failed && elapsed<beat(1290)))) {
-    const enemyHit = scene === 'boss' ? 194 : 203;
-    const center = failed ? 141 : enemyHit;
-    const t = Math.max(0,(elapsed-(failed?beat(1050):beat(720)))/beat(260));
-    const ray = 10+Math.min(t,1)*24;
-    if (scene === 'rescue') {
-      const gust = Math.round(254 - 53*t);
-      for (let i=0;i<8;i++) {
-        const x=gust+(i*11)%47, y=42+(i*13)%47;
-        shape(ctx,i%2 ? '#6ec2cd' : '#c0e9df',[[x-13,y+4],[x+5,y-6],[x+20,y-3],[x+2,y+2]]);
-      }
-      oval(ctx,heroX+30,101,4,23,failed ? '#d48092' : '#d2f0cc');
-    } else if (!failed && card.id === '38-aquaman') {
-      for (let i=0;i<5;i++) {
-        const x = Math.round(157 + i*17 + t*14), y = Math.round(92 - Math.sin(i*.73+t*3)*15);
-        shape(ctx,i%2?'#59b5c8':'#a6ebdf',[[x-14,y+7],[x,y-10],[x+17,y-4],[x+7,y+1],[x+14,y+5]]);
-      }
-    } else {
-      shape(ctx, failed ? '#ff8293' : '#ffe3a0', [[center-30,86],[center+8,62],[center+ray,58],[center+3,75]]);
-      if (!failed && card.id === '717-wolverine') for(let i=1;i<=2;i++) {
-        const y=i*7;
-        shape(ctx,'#d1e9ff',[[center-28,86+y],[center+9,64+y],[center+ray,60+y],[center+3,75+y]]);
-      }
-    }
-    for(let i=0;i<12;i++){
-      const angle=i*.87, size=2+i%3;
-      draw(i%3 ? '#ffbb73' : '#fff5d3',center+Math.cos(angle)*ray,75+Math.sin(angle)*ray,size,2);
-    }
-  }
-  if (resolved) {
-    const px = clear ? heroX : scene === 'boss' ? 212 : 230;
-    for(let i=0;i<12;i++){
-      const t=Math.min(1,(elapsed-beat(1050))/beat(600));
-      const dir=i%2?1:-1;
-      draw(color,px+dir*(4+i*3)*t,61+(i*17)%40-24*t,2+i%2,2);
-    }
+  if (scene === 'boss' && failed && actors.length) {
+    const lead = actors[0];
+    drawEffect(ctx, draftEffect(mission.boss), 'attack', targetX - 18, contactY, lead.x, lead.y - 26, (elapsed - settle) / 520, .85);
   }
 }
 
 function drawOutcome(ctx, canvas, outcome) {
-  const x = canvas.width / 2;
-  const y = canvas.height / 2;
-  const color = OUTCOMES[outcome.grade];
-  pixel(ctx, '#15192b', x - 110, y - 19, 220, 38);
-  pixel(ctx, color, x - 110, y - 19, 220, 2);
-  pixel(ctx, color, x - 110, y + 17, 220, 2);
-  ctx.fillStyle = color;
-  ctx.font = 'bold 15px monospace';
+  const x = canvas.width - 90;
+  const y = canvas.height - 34;
+  const ink = outcome.grade === 'clear' ? '#244f3d' : outcome.grade === 'partial' ? '#734221' : '#793c49';
+  shape(ctx, COMIC_INK, [[x-75,y-12], [x+73,y-18], [x+79,y+12], [x-79,y+18]]);
+  shape(ctx, ink, [[x-72,y-9], [x+70,y-15], [x+75,y+9], [x-75,y+15]]);
+  ctx.fillStyle = PAPER;
+  ctx.font = 'bold 14px Impact, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(outcome.label.toUpperCase(), x, y);
@@ -564,6 +600,12 @@ export function playDraft(canvas, draft, result, onBeat, onFinish) {
     return () => {};
   }
   ctx.imageSmoothingEnabled = false;
+  const scenes = draft.missions.map((mission, index) => ({
+    mission,
+    action: playbackAction(mission),
+    outcome: missionOutcome(result.scores[index]),
+    assigned: result.phases[index].contributions.map(({ card }) => card),
+  }));
   function step(now) {
     start ??= now;
     const elapsed = now - start;
@@ -573,10 +615,9 @@ export function playDraft(canvas, draft, result, onBeat, onFinish) {
       return;
     }
     const inBeat = elapsed % FRAME_MS;
-    const outcome = missionOutcome(result.scores[index]);
-    const assigned = result.phases[index].contributions.map(({ card }) => card);
+    const { outcome, assigned, mission, action } = scenes[index];
     const holding = inBeat >= ACTION_MS;
-    drawScene(ctx, result.team, assigned, draft.missions[index], outcome, Math.min(inBeat, ACTION_MS));
+    drawScene(ctx, assigned, mission, action, outcome, Math.min(inBeat, ACTION_MS));
     if (holding) drawOutcome(ctx, canvas, outcome);
     const grade = holding ? outcome.grade : 'pending';
     const cue = `${index}:${grade}`;

@@ -24,6 +24,13 @@ This plan keeps the draft short enough to play with a friend in about three minu
 - [ ] Track how often the same cards appear, especially in the cheap tier. Use a short, deterministic recency preference if rotation still feels repetitive. Preserve affordable teams and qualifying lineups when recent-card suppression constrains a shop.
 - [ ] Give **every new draft card and playable variant its own bitmap sprite**. Match the current roster sheet's three-quarter stances, outlines, proportions, palette, and signature silhouettes. Check each sprite at actual gameplay size alongside teammates. Generate and validate the packaged sprites through the existing builder. [Roster sheet](art/roster-sprite-sheet.jpg) · [Sprite builder](scripts/build-draft-sprites.mjs)
 
+### Adding a draft character
+
+1. **Define the card.** Pick the incarnation, confirm its character ID and portrait, and give it a draft role distinct from comparable cards. Set Power, Speed, Defense, Tactics, Utility, and Tech on the 1–7 scale for the version that adds it. Compare ratings against peers across both publishers and price it according to the character and draft role. Keep published versions intact.
+2. **Build a distinct bitmap.** Use the character portrait as a costume reference and the [roster sheet](art/roster-sprite-sheet.jpg) for the three-quarter stance, proportions, and outlines. Use green behind blue costumes so the sprite builder can distinguish the suit from the backdrop. Save `art/sprites/<character-id>.jpg`, using the [sheet slicer](scripts/slice-sprite-sheet.mjs) if the source is a 2×2 sheet. Run `node scripts/build-draft-sprites.mjs` and inspect the packaged sprite at playback size, including the silhouette, costume, and intentional gaps.
+3. **Choose playback effects.** Assign a suitable shared effect in [draft-effects.js](draft-effects.js). The phase determines how it moves or what it targets. A distinct bitmap is required for each card and variant. Custom poses or sequences are reserved for [standout moments](FUTURE_IDEAS.md#motion-comic-playback).
+4. **Verify balance and playback.** Use the [balance harness](scripts/stat-experiments.mjs) to compare against the published calendar baseline. Check shop frequency, optimal and must-pick rates, and whether cheap lineups and premium picks remain viable. Verify that the solver agrees with exhaustive scoring for the new version, then run `npm test` and `npm run check`.
+
 ### Candidate numerical stats
 
 Every card will have a **1–7 rating** for each stat that ships. A phase can give any stat zero weight. The shop shows the character and the phase shows the weighted stat icons. The results reveal the character's full statline.

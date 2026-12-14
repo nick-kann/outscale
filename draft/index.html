@@ -30,9 +30,17 @@
       <section aria-label="Phase assignments"><div class="mission-grid" id="missions"></div></section>
       <p class="draft-rule" id="draft-rule" aria-live="polite"></p>
       <section id="draft-playback" class="draft-playback" aria-labelledby="playback-title" hidden>
-        <h2 id="playback-title" tabindex="-1">Mission playback</h2>
-        <canvas id="mission-screen" width="320" height="180" aria-hidden="true"></canvas>
-        <p id="playback-cue" aria-live="polite"></p>
+        <header class="playback-header">
+          <h2 id="playback-title" tabindex="-1">Mission playback</h2>
+          <p id="playback-encounter"></p>
+        </header>
+        <div class="playback-layout">
+          <div class="playback-panel">
+            <canvas id="mission-screen" width="320" height="180" aria-hidden="true"></canvas>
+            <p id="playback-cue" role="status" aria-atomic="true"></p>
+          </div>
+          <ol id="playback-phases" class="playback-phases" aria-label="Phase results"></ol>
+        </div>
         <button id="skip-playback" class="secondary-button">Skip to results</button>
       </section>
       <div id="draft-results" class="draft-results" hidden></div>
