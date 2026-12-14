@@ -1,0 +1,43 @@
+@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800&display=swap');
+:root { color-scheme: dark; --ink: #15161c; --panel: #20222b; --line: #f3e9d2; --muted: #b9b2a2; --paper: #f3e9d2; --accent: #ff4b3a;
+  --condensed: 'Bangers', Impact, sans-serif; --body: 'Nunito', system-ui, sans-serif; background: #15161c; color: #f3e9d2; }
+body { background: #15161c radial-gradient(#ffffff10 1.1px, transparent 1.3px) 0 0 / 7px 7px; }
+.site-header { max-width: none; background: #ffd23f; border-bottom: 4px solid #000; height: 76px; }
+.wordmark { font: 400 38px/1 'Bangers'; letter-spacing: 1.5px; color: #ff4b3a; -webkit-text-stroke: 1.5px #000; text-shadow: 3px 3px 0 #000; }
+.wordmark-light { color: #2f6bff; }
+.mode-nav a { font: 400 19px/1 'Bangers'; letter-spacing: 1px; color: #000; background: #fff; border: 3px solid #000; border-radius: 0; box-shadow: 3px 3px 0 #000; }
+.mode-nav a[aria-current], .mode-nav a:hover { color: #fff; background: #2f6bff; border-color: #000; }
+.eyebrow { color: #b9b2a2; letter-spacing: 2px; }
+h1 { font: 400 60px/1 "Bangers"; letter-spacing: 2px; color: #f3e9d2; text-shadow: 3px 3px 0 #000; margin: 10px 0 12px; }
+h1 span { color: #ffd23f; text-shadow: 3px 3px 0 #000; }
+#draft-boss { display: inline-block; font: 400 22px/1.2 "Bangers"; letter-spacing: 1px; color: #000; background: #ffd23f; border: 3px solid #000; padding: 6px 16px; box-shadow: 3px 3px 0 #000; }
+.draft-intro p, .draft-rule, #shop-instruction { color: #b9b2a2; }
+.draft-budget strong { font: 400 30px/1 'Bangers'; letter-spacing: 1px; color: #000; background: #ffd23f; border: 3px solid #000; padding: 6px 14px; box-shadow: 4px 4px 0 #000; }
+.primary-button { font: 400 24px/1 'Bangers' !important; letter-spacing: 1.5px; color: #fff !important; background: #ff4b3a !important; border: 3px solid #000 !important; border-radius: 0 !important; box-shadow: 5px 5px 0 #000; padding: 12px 22px !important; }
+.draft-page button.primary-button:disabled { opacity: 1; background: #7a3a33 !important; color: #e8c9c4 !important; }
+.secondary-button { color: #f3e9d2; background: #15161c; border: 2px solid #f3e9d2; border-radius: 0; font-weight: 800; box-shadow: 2px 2px 0 #000; }
+.secondary-button:hover { color: #000; background: #ffd23f; border-color: #000; }
+.draft-mission { background: #20222b; border: 3px solid #f3e9d2; border-radius: 0; box-shadow: 5px 5px 0 #000; }
+.draft-mission.active { border-color: #ffd23f; box-shadow: 5px 5px 0 #ff4b3a; }
+
+
+.phase-label { display: inline-block; font: 400 17px/1 'Bangers'; letter-spacing: 1.5px; color: #000; background: #ffd23f; padding: 4px 8px; }
+.draft-mission h2 { font: 400 34px/1.05 'Bangers'; letter-spacing: 1px; color: #f3e9d2; }
+.draft-mission p { color: #ddd5c3; }
+.phase-stat-hints li { color: #f3e9d2; background: #15161c; border: 2px solid #f3e9d2; border-radius: 999px; }
+.phase-stat-hints svg { color: #6f9bff; }
+.stat-weight { color: #ff6b5c; }
+.draft-approach { border: 2px dashed #f3e9d2; border-radius: 0; background: #1a1c23; }
+.draft-approach button[aria-pressed="true"] { color: #fff; background: #2f6bff; border-color: #000; }
+.draft-mission .boss-rule { color: #000; background: #ffd23f; border: 3px solid #000; padding: 8px 10px; border-radius: 14px; box-shadow: 3px 3px 0 #000; }
+.phase-empty { color: #8f8a7e; font-style: italic; }
+.phase-select[aria-pressed="true"] { color: #fff; background: #ff4b3a; border-color: #000; }
+.phase-lineup select { background: #15161c; color: #f3e9d2; border: 2px solid #f3e9d2; border-radius: 0; }
+#shop-title { font: 400 40px/1 "Bangers"; letter-spacing: 1.5px; color: #f3e9d2; }
+.shop-card { background: #20222b; border: 3px solid #f3e9d2; border-radius: 4px; box-shadow: 5px 5px 0 #000; }
+.shop-portrait { background: #20222b; border-bottom: 3px solid #f3e9d2; }
+.shop-title h3 { font: 400 27px/1 'Bangers'; letter-spacing: 1px; color: #f3e9d2; }
+.shop-title strong { display: inline-block; font: 800 16px/1 'Nunito'; color: #000; background: #ffd23f; border: 2px solid #000; border-radius: 4px; padding: 5px 8px; box-shadow: 2px 2px 0 #000; }
+.shop-content p { color: #b9b2a2; }
+.boss-tag { color: #000; background: #ffd23f; border: 2px solid #000; }
+.site-footer { color: #b9b2a2; border-top: 4px solid #f3e9d2; }
