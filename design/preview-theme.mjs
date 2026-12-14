@@ -11,7 +11,7 @@ const ev = async expression => (await send('Runtime.evaluate', { expression, awa
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
 for (const theme of (process.argv[2] ?? 'comic-clean').split(',')) {
-  await send('Page.navigate', { url: 'http://127.0.0.1:4173/draft.html' }); await sleep(2500);
+  await send('Page.navigate', { url: 'http://127.0.0.1:4173/draft/' }); await sleep(2500);
   await ev(`localStorage.clear(); localStorage.setItem('x','1'); true`);
   await send('Page.reload'); await sleep(3000);
   const css = fs.readFileSync(new URL(`./${theme}.css`, import.meta.url), 'utf8');

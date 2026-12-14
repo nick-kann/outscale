@@ -5,7 +5,7 @@ This is a static GitHub Pages game with two modes: Power Matchup and Team Draft.
 ## Find the draft code
 
 - [team.js](team.js) defines the roster, ratings, phase weights, versioned scoring, daily shop screening, solver, challenge links, and share text. Version 10 data: `techRatings`, `techPrices`, `techStatOverrides`, `expansionCards`, `techEncounters`, `expansionRuleTags`.
-- [draft.html](draft.html), [draft.js](draft.js), and [styles.css](styles.css) implement the draft screen, saves, results, comparison, and phone bar. [draft-worker.js](draft-worker.js) builds the day off the main thread for the progress bar. [draft-playback.js](draft-playback.js) handles animation.
+- [draft/index.html](draft/index.html), [draft.js](draft.js), and [styles.css](styles.css) implement the draft screen, saves, results, comparison, and phone bar. [draft.html](draft.html) redirects old links. [draft-worker.js](draft-worker.js) builds the day off the main thread for the progress bar. [draft-playback.js](draft-playback.js) handles animation.
 - [game.js](game.js) owns the day key (midnight **America/New_York**, both modes) and Power Matchup logic.
 - [tests/team.test.js](tests/team.test.js) covers scoring, rotation, screening, links, sharing, solver agreement, and playback.
 - [art/sprites](art/sprites) holds sprite sources; [scripts/build-draft-sprites.mjs](scripts/build-draft-sprites.mjs) packages them (ImageMagick). [scripts/slice-sprite-sheet.mjs](scripts/slice-sprite-sheet.mjs) splits a generated 2×2 sheet into four sources.

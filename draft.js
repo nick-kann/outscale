@@ -402,7 +402,7 @@ $('#draft-results').addEventListener('click', async event => {
   if (!event.target.closest('#share-team')) return;
   const result = playerScore();
   if (!result) return;
-  const text = draftShareText(draft, result, picks(), approach, new URL('./draft.html', location.href).href);
+  const text = draftShareText(draft, result, picks(), approach, new URL('./draft/', import.meta.url).href);
   try {
     await navigator.clipboard.writeText(text);
     if ($('#draft-share-status')) $('#draft-share-status').textContent = 'Results copied. Paste them anywhere to share.';
