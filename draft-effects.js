@@ -4,7 +4,7 @@ const groups = [
   ['impact', '#e5a957', [
     '60-bane', '185-colossus', '234-drax-the-destroyer', '253-faora', '332-hulk', '361-jessica-jones',
     '374-juggernaut', '416-luke-cage', '589-she-hulk', '658-thing', '655-thanos', 'big-bertha',
-    'mister-immortal', 'robotman', '230-doomsday',
+    'mister-immortal', 'robotman', '230-doomsday', '391-kingpin',
   ]],
   ['impact', '#f7d884', [
     '201-daredevil', '491-nightwing', '564-robin-v', '345-iron-fist', '567-rogue', '76-beast-boy',
@@ -18,7 +18,7 @@ const groups = [
     '214-deadshot', '298-green-arrow', '313-hawkeye', '314-hawkeye-ii', '514-penguin', '530-punisher',
     '546-red-hood', '566-rocket-raccoon', '714-winter-soldier', 'peacemaker-dceu', '630-star-lord', '299-green-goblin',
   ]],
-  ['burst', '#ff8c83', ['196-cyclops', '204-darkseid', '644-superman', '643-supergirl']],
+  ['burst', '#ff8c83', ['196-cyclops', '204-darkseid', '644-superman', '643-supergirl', '680-ultron']],
   ['burst', '#ffc68d', ['157-captain-marvel', '346-iron-man', '697-vision', '708-wasp']],
   ['burst', '#a8dcfb', ['126-blue-beetle-iii']],
   ['burst', '#bce882', ['405-lex-luthor', '632-starfire']],
@@ -45,7 +45,7 @@ const groups = [
   ['element', '#e9c99b', ['572-sandman']],
   ['arcane', '#d2a9ed', ['226-doctor-strange', '367-john-constantine', '490-nightcrawler', '527-professor-x', '542-raven', '730-zatanna', 'doorman']],
   ['arcane', '#f6a4b4', ['423-magneto', '579-scarlet-witch']],
-  ['arcane', '#f9d477', ['224-doctor-fate']],
+  ['arcane', '#f9d477', ['224-doctor-fate', '414-loki']],
 ];
 
 const effects = new Map();

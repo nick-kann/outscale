@@ -307,6 +307,8 @@ dialog::backdrop { background: #15161cdd; }
 .draft-rule { margin: 12px 0 26px; }
 .draft-mission .boss-rule { color: var(--paper); background: var(--accent-surface); border: 2px solid var(--accent-border); padding: 8px 10px; border-radius: 14px; box-shadow: var(--control-shadow); line-height: 1.4; }
 .boss-tag { display: inline-block; margin-left: 4px; padding: 1px 5px; border: 2px solid var(--black); color: var(--black); background: var(--accent); font-size: .78rem; font-weight: 800; }
+.boss-counter { background: var(--green); }
+.draft-breakdown .draft-boss-bonus { color: var(--green); font-weight: 800; }
 .shop-card { display: flex; flex-direction: column; border-radius: 4px; min-width: 0; }
 .shop-portrait { position: relative; flex: none; aspect-ratio: 1; background: var(--panel); border-bottom: var(--panel-border); }
 .shop-portrait > span:not([hidden]) { position: absolute; inset: 0; display: grid; place-items: center; font: 400 43px/1 var(--display); color: #f3e9d255; }

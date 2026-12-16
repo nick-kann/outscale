@@ -508,7 +508,7 @@ function drawEffect(ctx, { kind, color }, action, x, y, targetX, targetY, t, sca
   ctx.restore();
 }
 
-function drawScene(ctx, assigned, mission, action, outcome, elapsed) {
+function drawScene(ctx, assigned, mission, action, outcome, elapsed, phase) {
   const scene = mission.boss ? 'boss' : mission.scene === 'rescue' ? 'rescue' : 'device';
   const contact = beat(730);
   const settle = beat(1050);
@@ -524,6 +524,14 @@ function drawScene(ctx, assigned, mission, action, outcome, elapsed) {
   backdrop(ctx, scene, elapsed >= contact && !visible ? 1 : 0);
 
   if (scene === 'boss') {
+    if (mission.twist?.kind === 'approach' && !visible && mission.weights[3] > mission.weights[0]) {
+      for (const offset of [-37, 37]) {
+        ctx.save();
+        ctx.globalAlpha = .31 * (1 - clamp((elapsed - contact) / (settle - contact)));
+        drawDraftSprite(ctx, mission.boss, targetX + offset, targetY - 5, -1, 'idle', elapsed);
+        ctx.restore();
+      }
+    }
     ctx.save();
     ctx.translate(targetX, targetY);
     ctx.scale(1.17, 1.17);
@@ -565,15 +573,30 @@ function drawScene(ctx, assigned, mission, action, outcome, elapsed) {
       : effectTime > 0 && effectTime < 1 ? 'attack' : elapsed < beat(640) ? 'run' : 'idle', elapsed);
     ctx.restore();
   }
-  for (const { effect, x, y, scale, effectTime } of actors.slice().reverse()) {
+  for (const { card, effect, x, y, scale, effectTime } of actors.slice().reverse()) {
     const originX = x + 19 * scale;
     const originY = y - 35 * scale;
+    const reinforced = mission.twist?.kind === 'backup' && phase.contributions[1]?.card === card;
     drawEffect(ctx, effect, action, originX, originY,
-      action === 'pursue' ? Math.min(targetX, originX + 55) : targetX - 7, contactY, effectTime, scale);
+      action === 'pursue' ? Math.min(targetX, originX + 55) : targetX - 7, contactY, effectTime, reinforced ? .85 : scale);
   }
   if (scene === 'boss' && failed && actors.length) {
     const lead = actors[0];
     drawEffect(ctx, draftEffect(mission.boss), 'attack', targetX - 18, contactY, lead.x, lead.y - 26, (elapsed - settle) / 520, .85);
+  }
+  if (phase.bossBonus) {
+    const progress = (elapsed - contact) / (settle - contact);
+    if (mission.twist.kind === 'override') {
+      drawEffect(ctx, { kind: 'tech', color: '#a8e4d6' }, 'operate', targetX - 32, contactY, targetX, contactY, progress, 1.2);
+    } else if (mission.twist.kind === 'reserve' && progress > 0 && !visible) {
+      for (let index = 0; index < Math.ceil(phase.bossBonus * 2); index++) {
+        const x = targetX - 84 + progress * 35 + index * 9;
+        const y = contactY + 18 - progress * 20 - index * 4;
+        pixel(ctx, COMIC_INK, x - 1, y - 1, 14, 9);
+        pixel(ctx, '#a8d9a3', x, y, 12, 7);
+        pixel(ctx, '#47735a', x + 4, y + 2, 4, 3);
+      }
+    }
   }
 }
 
@@ -605,6 +628,7 @@ export function playDraft(canvas, draft, result, onBeat, onFinish) {
     action: playbackAction(mission),
     outcome: missionOutcome(result.scores[index]),
     assigned: result.phases[index].contributions.map(({ card }) => card),
+    phase: result.phases[index],
   }));
   function step(now) {
     start ??= now;
@@ -615,9 +639,9 @@ export function playDraft(canvas, draft, result, onBeat, onFinish) {
       return;
     }
     const inBeat = elapsed % FRAME_MS;
-    const { outcome, assigned, mission, action } = scenes[index];
+    const { outcome, assigned, mission, action, phase } = scenes[index];
     const holding = inBeat >= ACTION_MS;
-    drawScene(ctx, assigned, mission, action, outcome, Math.min(inBeat, ACTION_MS));
+    drawScene(ctx, assigned, mission, action, outcome, Math.min(inBeat, ACTION_MS), phase);
     if (holding) drawOutcome(ctx, canvas, outcome);
     const grade = holding ? outcome.grade : 'pending';
     const cue = `${index}:${grade}`;

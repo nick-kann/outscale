@@ -4,6 +4,19 @@
 
 This plan keeps the draft short enough to play with a friend in about three minutes. The balance goal is to make good character knowledge and phase assignments pay off, with viable solo and paired strategies and a daily best near 40. How hard it is to approach the daily best matters more than whether a lineup can reach 45.
 
+## v11 Marvel encounters
+
+V11 keeps the six ratings, roster, shop sizes, and score caps from v10. The 16-encounter calendar uses a deterministic shuffle. Each encounter runs once per cycle, and the two Darkseid encounters cannot run on consecutive days.
+
+Across the 365 days of 2027, the four new bosses appeared 23 times each. The solver's best lineup matched `scoreTeam` on all 365 days. The calendar used its closest-shop fallback on 14 days. Of the new bosses, only Kingpin used it, on one of his 23 days.
+
+| Boss | Average daily best | What the best lineups did |
+| --- | ---: | --- |
+| Ultron | 39.15 | Network Override added an average of 1.53 points after the phase cap. |
+| Green Goblin | 38.76 | Best lineups averaged 1.91 finale picks and gained 1.05 points from the boosted backup. |
+| Loki | 38.66 | Moving one finale weight from Speed to Defense on the illusion route cut Power/Defense wins from 21 to 14 of 23 days. The average gap fell from 1.24 to 1.02 points, and all 23 shops passed screening. On the 2028 holdout calendar, Power/Defense led on 9 of 23 days, the gap averaged 1.03 points, and all 23 shops passed. |
+| Kingpin | 39.19 | Best lineups left an average of $1.39 unspent after the reserve increased to one point per dollar. |
+
 ## Build next
 
 ### Scoring and money
