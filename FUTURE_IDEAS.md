@@ -1,19 +1,19 @@
 # Team Draft: ideas to revisit
 
-Boss and balance changes here are proposals. Anything that changes which boss, phases, shop, or scoring a day gets needs a new draft version (v11) so v10 days and shared links stay intact.
+Future changes to which boss, phases, shop, or scoring a day gets need a new draft version so published days and shared links stay intact.
 
-## v11 direction
+## v11 encounters
 
-Expand the regular boss roster, especially Marvel, and give recurring bosses a small pool of opening phases. Add rare superboss dates to the shared calendar.
+Ultron, Green Goblin, Loki, and Kingpin bring the regular calendar to eight Marvel and eight DC encounters per shuffled cycle. Each gets two opening approaches and three phase-two variants.
 
 Give each boss a mechanic tied to how they fight. Show the exact rule and any affected shop tags before lock-in. Named character rivalries and boss dialogue are out of scope.
 
-- **Weak points.** On an Ultron day, a tagged EMP or hacking specialist in the finale earns a small bonus. The shop tag shows who qualifies.
-- **Different ways to win.** On a Loki day, the finale shifts weight from Power to Tactics and Utility to reward seeing through illusions. The phase displays the resulting weights.
-- **Rewards for team depth.** On a Green Goblin day, the first backup in the finale contributes more because the team can cover both the aerial attack and the civilians below. This is a candidate for testing against cheap-card stacking.
-- **Earlier phases affect the finale.** On a Kang day, clearing phase two disables his finale shield. The encounter explains the condition up front. This needs a solver update because a finale's value now depends on another phase.
+- **Ultron.** A tagged Hacker assigned to the finale triggers up to +2 team points once. The shop tag shows who qualifies.
+- **Loki.** The opening approach determines whether the finale favors Tactics and Utility or Power and Defense. Both finales are visible before drafting.
+- **Green Goblin.** The first finale backup earns a quarter of its fit, double the usual contribution. Later backups keep their normal rates.
+- **Kingpin.** Unspent money buys up to +2 points in a staffed finale, at one point per dollar.
 
-Start with visible counter tags and stat shifts. Use Galactus as the first superboss prototype on a fixed monthly date. Give the event three phases with the normal 15-point phase and 45-point encounter ceilings. A Silver Surfer phase can lead into a Tech/Tactics/Utility finale built around the Ultimate Nullifier. Tune how hard the event is through its rules and screening, and preserve the same day and encounter in shared links.
+For a later version, clearing phase two could disable Kang’s finale shield. Use Galactus as the first superboss prototype on a fixed monthly date. Give the event three phases with the normal 15-point phase and 45-point encounter ceilings. A Silver Surfer phase can lead into a Tech/Tactics/Utility finale built around the Ultimate Nullifier.
 
 ### Motion Comic playback
 
@@ -23,9 +23,9 @@ Reuse the existing sprites and a small set of effects across characters with sim
 
 Reserve bespoke poses and animation for moments that benefit from them, such as Galactus’s entrance or the Ultimate Nullifier firing. Prototype in the existing Canvas renderer and check the action at phone size. Consider [PixiJS](https://pixijs.com/8.x/guides/components/scene-objects/sprite) if effects or sprite animation become hard to maintain in Canvas. [Remotion](https://www.remotion.dev/docs/player) is a separate option if exportable video becomes a feature.
 
-## 1. Fix the boss rotation (small, highest value)
+## 1. Boss rotation in v10 and v11
 
-Bosses do not rotate evenly. The daily pick hashes the date with each boss key (`boss-0` … `boss-11`) and takes the lowest value, and those near-identical keys bias the result:
+In v10, the daily pick hashes the date with each boss key (`boss-0` … `boss-11`) and takes the lowest value. Those near-identical keys bias the result:
 
 | Boss | Days in 2027 | Days in 2028 |
 | --- | ---: | ---: |
@@ -35,11 +35,11 @@ Bosses do not rotate evenly. The daily pick hashes the date with each boss key (
 | Darkseid (Omega Beams) | 44 | 42 |
 | Every other boss | 9–16 | 8–21 |
 
-Fix: a shuffled cycle, like a Wordle answer list. Every boss appears once, in a seeded order, before any repeats. No back-to-back repeats, equal frequency.
+V11 uses a seeded cycle where every encounter appears once per cycle, with no consecutive appearances of the same boss. Darkseid retains two separate encounters.
 
-## 2. More bosses, especially Marvel (medium)
+## 2. More boss candidates (medium)
 
-The 12 encounters are 8 DC and 4 Marvel. Twelve also means a boss returns about every 12 days even with fair rotation. Add 6–8 Marvel bosses, for example Loki, Ultron, Green Goblin, Kang, Apocalypse, and Galactus (Doctor Octopus, Venom, Red Skull, Dormammu, and Hela also fit). Bosses are never drafted, so characters too strong for the shop, like Galactus, work well. Each needs two opening approaches, three phase-two options, a finale, a rule, and a boss sprite.
+For future regular encounters, consider Kang, Apocalypse, Doctor Octopus, Venom, Red Skull, or Hela. Galactus and Dormammu are candidates for rare superboss events. Each needs two opening approaches, three phase-two options, a finale, a rule, and a boss sprite.
 
 ## 3. Opening-phase pools (small)
 

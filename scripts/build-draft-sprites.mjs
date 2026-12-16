@@ -10,7 +10,7 @@ const tall = { 'absolute-batman': 118 };
 // Sue's suit overlaps the blue key range. The flood fill already isolates the backdrop.
 const floodFillOnly = new Set(['344-invisible-woman']);
 // Sprites with background showing through enclosed gaps (chains, loops) and no cobalt in the costume.
-const keyAll = new Set(['165-catwoman', '280-ghost-rider', '314-hawkeye-ii', '240-elongated-man', '699-vixen', 'miles-morales', '517-phoenix',
+const keyAll = new Set(['165-catwoman', '414-loki', '680-ultron', '280-ghost-rider', '314-hawkeye-ii', '240-elongated-man', '699-vixen', 'miles-morales', '517-phoenix',
   '527-professor-x', '261-firestorm', '333-human-torch', '630-star-lord', '251-falcon', '635-steel', '315-hawkgirl', '275-gamora',
   '714-winter-soldier', '234-drax-the-destroyer', '481-namor', '99-black-cat', '31-ant-man-ii', '97-black-canary', '549-red-robin',
   '536-quicksilver', '586-shadowcat', '530-punisher', '238-elektra', '361-jessica-jones']);

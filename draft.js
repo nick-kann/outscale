@@ -1,5 +1,5 @@
 import { dateKey } from './game.js';
-import { affectedByBossRule, BOSS_PENALTY_POINTS, dailyDraft, draftRatingMax, draftRosterSize, draftStatGuide, challengeTarget, draftShareText, draftStats, fitRating, hasTech, isHardDraft, isModernDraft, lineupRank, missionOutcome, readChallenge, requiresFullBudget, scoreTeam, TEAM_VERSION } from './team.js';
+import { affectedByBossRule, BOSS_PENALTY_POINTS, dailyDraft, draftMissions, draftRatingMax, draftRosterSize, draftStatGuide, challengeTarget, draftShareText, draftStats, fitRating, hasTech, isBossCounter, isHardDraft, isModernDraft, lineupRank, missionOutcome, readChallenge, requiresFullBudget, scoreTeam, TEAM_VERSION } from './team.js';
 import { playDraft } from './draft-playback.js';
 
 const $ = selector => document.querySelector(selector);
@@ -26,7 +26,7 @@ let stopPlayback;
 const modern = () => isModernDraft(draft.version);
 const stats = () => draftStats(draft.version);
 const picks = () => modern() ? groups : groups.map(group => group[0] ?? null);
-const selectedMissions = () => draft.approaches ? [draft.approaches[approach], ...draft.missions.slice(1)] : draft.missions;
+const selectedMissions = () => draftMissions(draft, approach);
 const playerScore = () => scoreTeam(draft, picks(), approach);
 const findCard = id => draft.shop.find(card => card.id === id);
 const spent = () => groups.flat().reduce((sum, id) => sum + findCard(id).price, 0);
@@ -37,7 +37,8 @@ const pickChip = ({ card, fit, points, penalty }, mission) => `<details class="p
   <div class="pick-card"><strong>${escapeHTML(card.name)} · $${card.price}</strong>
   <span>${fitText(card, mission, fit)} → +${points}${penalty ? ` · Boss rule −${penalty}` : ''}</span>
   <span class="pick-stats">${stats().map((stat, index) => `<span>${stat} <b>${card.stats[index]}</b></span>`).join('')}</span></div></details>`;
-const compareRow = (label, phase, mission, path) => `<div class="compare-row"><span class="compare-label">${label}${path ? `<small>${escapeHTML(path)}</small>` : ''}</span>
+const compareRow = (label, phase, mission, path) => `<div class="compare-row"><span class="compare-label">${label}${path ? `<small>${escapeHTML(path)}</small>` : ''}
+  ${phase.bossBonus || phase.contributions.some(pick => pick.backupBonus) ? `<small>${escapeHTML(bossBonusText(mission, phase))}</small>` : ''}</span>
   <strong>${phase.score}/15</strong><div class="compare-picks">
   ${phase.contributions.length ? phase.contributions.map(pick => pickChip(pick, mission)).join('') : '<span class="compare-pick">Unassigned</span>'}</div></div>`;
 
@@ -153,6 +154,8 @@ function openingChoices() {
       <button class="secondary-button" data-approach="${index}" aria-pressed="${index === approach}">${escapeHTML(option.name)}</button>
       <p>${escapeHTML(option.description)}</p>
       ${phaseHints(option, true)}
+      ${draft.alternateFinale ? `<p><strong>Finale</strong> · ${escapeHTML(draftMissions(draft, index).at(-1).name)}</p>
+      ${phaseHints(draftMissions(draft, index).at(-1), true)}` : ''}
     </div>`).join('')}
   </div>`;
 }
@@ -163,7 +166,7 @@ function render() {
   const showingResults = locked && !stopPlayback;
   const remaining = draft.budget - spent();
   const empty = groups.filter(group => !group.length).length;
-  const finale = draft.missions.at(-1);
+  const finale = missions.at(-1);
   $('#draft-date').textContent = draft.day;
   $('#draft-boss').textContent = draft.boss ? `Boss encounter: ${draft.boss}` : 'Classic Team Draft';
   $('#draft-instructions').textContent = modern()
@@ -185,16 +188,18 @@ function render() {
     ? remaining === 1 ? 'Swap a pick to spend the final $1.' : 'Spend the full budget to lock your lineup.'
     : '';
   $('#draft-rule').textContent = modern() ? [budgetRule, phaseRule].filter(Boolean).join(' ') : '';
-  $('#missions').innerHTML = draft.missions.map((mission, index) => {
+  $('#missions').innerHTML = missions.map((mission, index) => {
+    const twist = mission.twist;
     const outcome = showingResults ? missionOutcome(result.scores[index]) : null;
     return `<article class="draft-mission ${!locked && index === activePhase ? 'active' : ''}">
       ${modern() ? `<span class="phase-label">Phase ${index + 1}</span>` : ''}
-      <h2>${escapeHTML(mission.name)}</h2>
+      <h2>${escapeHTML(index === 0 && draft.approaches ? draft.missions[0].name : mission.name)}</h2>
       ${index === 0 && draft.approaches && !locked ? openingChoices() : `
         <p>${index === 0 && draft.approaches ? `<strong>${escapeHTML(missions[0].name)}.</strong> ` : ''}${escapeHTML(missions[index].description)}</p>
         ${phaseHints(missions[index], Boolean(draft.approaches))}
       `}
       ${mission.rule ? `<p class="boss-rule"><strong>${escapeHTML(mission.rule.description)}.</strong> ${escapeHTML(mission.rule.label)} picks lose up to ${BOSS_PENALTY_POINTS} points each in this phase.</p>` : ''}
+      ${twist ? `<p class="boss-rule"><strong>${escapeHTML(twist.label)}.</strong> ${escapeHTML(twist.description)}</p>` : ''}
       ${groups[index].length ? `<ul class="phase-lineup">${groups[index].map(id => assignment(id, index)).join('')}</ul>` : '<p class="phase-empty">No characters assigned.</p>'}
       ${outcome ? `<strong class="mission-outcome ${outcome.grade}">${outcome.label} · ${result.scores[index]}/15</strong>` : ''}
       ${locked ? '' : `<button class="secondary-button phase-select" data-phase="${index}" aria-pressed="${index === activePhase}">
@@ -218,7 +223,8 @@ function render() {
     return `<article class="shop-card">
       <div class="shop-portrait"><span aria-hidden="true">${initials}</span>${card.image ? `<img src="${escapeHTML(card.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</div>
       <div class="shop-content"><div class="shop-title"><h3>${name}</h3><strong>$${card.price}</strong></div>
-      <p>${card.publisher} ${affectedByBossRule(finale, card) ? `<span class="boss-tag" title="Loses up to ${BOSS_PENALTY_POINTS} points in the boss phase">${escapeHTML(finale.rule.label)}</span>` : ''}</p>
+      <p>${card.publisher} ${affectedByBossRule(finale, card) ? `<span class="boss-tag" title="Loses up to ${BOSS_PENALTY_POINTS} points in the boss phase">${escapeHTML(finale.rule.label)}</span>` : ''}
+      ${isBossCounter(finale, card) ? '<span class="boss-tag boss-counter" title="Assign to the finale to trigger Network Override">Hacker</span>' : ''}</p>
       <button class="secondary-button" data-card="${card.id}" ${onTeam || card.price > spendable ? 'disabled' : ''}>
       ${onTeam ? 'Drafted' : card.price > spendable ? 'Over budget' : 'Draft'}<span class="sr-only"> ${name}</span></button></div>
     </article>`;
@@ -255,28 +261,37 @@ function fitText(card, mission, fit) {
   return `(${parts.join(' + ')}) ÷ 2 = ${fit} fit`;
 }
 
+function bossBonusText(mission, phase) {
+  const bonus = phase.bossBonus ?? phase.contributions.find(pick => pick.backupBonus)?.backupBonus;
+  return bonus ? `${mission.twist.label} +${bonus}` : '';
+}
+
 function renderResults(result) {
   const ratingMax = draftRatingMax(draft.version);
   const fitScale = Array.from({ length: ratingMax }, (_, index) => `${index + 1} → ${fitRating(index + 1, draft.version)}`).join(' · ');
   const rival = challenge && scoreTeam(draft, challenge.ids, challenge.approach ?? 0);
   const missions = selectedMissions();
-  const rivalMissions = rival && draft.approaches ? [draft.approaches[challenge.approach ?? 0], ...draft.missions.slice(1)] : missions;
+  const rivalMissions = rival ? draftMissions(draft, challenge.approach ?? 0) : missions;
   const rank = lineupRank(draft, result.total);
   const best = draft.benchmark?.bestLineup;
   const bestResult = best && scoreTeam(draft, best.picks, best.approach);
-  const bestMissions = best && draft.approaches ? [draft.approaches[best.approach], ...draft.missions.slice(1)] : missions;
+  const bestMissions = best ? draftMissions(draft, best.approach) : missions;
   $('#draft-results').innerHTML = `<h2 tabindex="-1" id="draft-result-title">Encounter results</h2><div class="draft-scores">
     <p class="draft-total">${rival ? '<span>You</span>' : ''}${result.total}/45</p>
     ${rival ? `<p class="draft-total rival-total"><span>Them</span>${rival.total}/45</p>` : ''}</div>
     ${draft.benchmark ? `<p>Today’s best possible score: <strong>${draft.benchmark.best}/45</strong></p>` : ''}
     ${rank === null ? '' : result.total >= draft.benchmark.best ? '<p class="draft-rank">You matched today’s best possible score.</p>'
       : `<p class="draft-rank">Your lineup beat <strong>${Math.floor(rank * 100)}%</strong> of possible lineups that use all three phases.</p>`}
-    <ol class="draft-breakdown">${result.phases.map(({ contributions, score }, index) => {
+    <ol class="draft-breakdown">${result.phases.map((phase, index) => {
+      const { contributions, score } = phase;
       const mission = missions[index];
+      const bonus = bossBonusText(mission, phase);
+      const showPath = index === 0 && draft.approaches || index === missions.length - 1 && draft.alternateFinale;
       return `<li><h3>${escapeHTML(mission.name)} · ${score}/15</h3>
       <p>${formulaText(mission)}${ratingMax === 7 ? ' using the fit scale' : ''}</p>
-      ${rival ? `<div class="draft-compare">${compareRow('You', result.phases[index], mission, index === 0 && draft.approaches ? mission.name : '')}${
-        compareRow('Them', rival.phases[index], rivalMissions[index], index === 0 && draft.approaches ? rivalMissions[0].name : '')}</div>` : ''}
+      ${bonus ? `<p class="draft-boss-bonus">${escapeHTML(bonus)}</p>` : ''}
+      ${rival ? `<div class="draft-compare">${compareRow('You', phase, mission, showPath ? mission.name : '')}${
+        compareRow('Them', rival.phases[index], rivalMissions[index], showPath ? rivalMissions[index].name : '')}</div>` : ''}
       ${contributions.length ? `<ul>${contributions.map(({ card, fit, points, penalty }) => `<li>
         <strong>${escapeHTML(card.name)} +${points}</strong>
         <span>${fitText(card, mission, fit)}${penalty ? ` · Boss rule −${penalty}` : ''}</span>
@@ -384,8 +399,9 @@ $('#lock-team').addEventListener('click', () => {
     $('#playback-title').focus();
     const cancel = playDraft($('#mission-screen'), { ...draft, missions }, result, (index, outcome) => {
       renderPlaybackPhases(missions, result, index, Boolean(outcome));
+      const bonus = outcome && bossBonusText(missions[index], result.phases[index]);
       $('#playback-cue').textContent = outcome
-        ? `${missions[index].name} · ${outcome.label} · ${result.scores[index]}/15`
+        ? `${missions[index].name} · ${outcome.label} · ${result.scores[index]}/15${bonus ? ` · ${bonus}` : ''}`
         : `${missions[index].name} · ${groupNames(result.phases[index].contributions)}`;
     }, finishPlayback);
     if (stopPlayback) stopPlayback = cancel;

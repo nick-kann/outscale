@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { affectedByBossRule, dailyDraft, draftRosterSize, draftShareText, draftStatGuide, draftStats, encodeLineup, missionOutcome, readChallenge, scoreTeam, TEAM_VERSION } from '../team.js';
+import { affectedByBossRule, dailyDraft, draftMissions, draftRosterSize, draftShareText, draftStatGuide, draftStats, encodeLineup, isBossCounter, missionOutcome, readChallenge, scoreTeam, TEAM_VERSION } from '../team.js';
 import { drawDraftSprite, hasDraftSprite, playDraft } from '../draft-playback.js';
 import { hasBitmapSprite } from '../draft-bitmap-sprites.js';
 import { draftEffect, hasDraftEffect, playbackAction } from '../draft-effects.js';
@@ -16,7 +16,7 @@ function fullSpend(draft, start = 0, remaining = draft.budget) {
   return null;
 }
 
-test('rotating shops cover the expanded roster and always offer an affordable three-phase draft', () => {
+test('version 10 shops cover the expanded roster and always offer an affordable three-phase draft', () => {
   const budgets = new Set();
   const seen = new Set();
   const encounters = new Set();
@@ -25,7 +25,7 @@ test('rotating shops cover the expanded roster and always offer an affordable th
   let closest = 0;
   for (let i = 0; i < 365; i++) {
     const day = new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10);
-    const draft = dailyDraft(day);
+    const draft = dailyDraft(day, '10');
     budgets.add(draft.budget);
     encounters.add(draft.missions[2].key);
     middles.add(draft.missions[1].name);
@@ -243,8 +243,14 @@ test('the chosen route changes phase one without moving characters or changing l
   assert.equal(scoreTeam(draft, lineup, 2), null);
 });
 
-test('the daily benchmark matches exhaustive scoring of the actual lineups', () => {
-  const draft = dailyDraft('2026-12-13');
+for (const [day, boss] of [
+  ['2027-01-08', 'Green Goblin'], ['2027-01-10', 'Ultron'], ['2027-01-11', 'Kingpin'], ['2027-01-13', 'Loki'],
+]) test(`v11 benchmark matches exhaustive scoring for ${boss}`, () => {
+  const draft = dailyDraft(day);
+  assert.equal(draft.boss, boss);
+  assert.ok(hasDraftSprite(draft.missions[2].boss));
+  assert.ok(hasDraftEffect(draft.missions[2].boss));
+  assert.ok(!draft.shop.some(card => card.id === draft.missions[2].boss));
   const scores = [];
   const groups = [[], [], []];
   const approachBests = [0, 0];
@@ -269,17 +275,72 @@ test('the daily benchmark matches exhaustive scoring of the actual lineups', () 
     }
   }
   enumerate(0, draft.budget);
-  const best = Math.max(...scores);
+  const best = scores.reduce((highest, score) => Math.max(highest, score), 0);
   const { bestLineup, threePhaseScores, ...summary } = draft.benchmark;
   assert.deepEqual(summary, {
     best: best / 10,
     tiedBest: scores.filter(score => score === best).length,
     nearBest: scores.filter(score => score >= best - 10).length,
     approachBests: approachBests.map(score => score / 10),
-    coversAllPhases: true,
+    coversAllPhases: threePhase.has(best),
   });
   assert.equal(Math.round(scoreTeam(draft, bestLineup.picks, bestLineup.approach).total * 10), best);
   assert.deepEqual(threePhaseScores, [...threePhase].sort((a, b) => a[0] - b[0]).map(([score, count]) => [score / 10, count]));
+});
+
+test('v11 boss rules change the rewards for assignments, approach and spending', () => {
+  const hacker = { id: 'hacker', price: 4, stats: [4, 4, 4, 4, 4, 4] };
+  const ally = { ...hacker, id: 'ally' };
+  const runner = { id: 'runner', price: 3, stats: [1, 7, 1, 1, 1, 1] };
+  const phase = { weights: [6, 0, 0, 0, 0, 0] };
+  const draft = { version: '11', budget: 12, shop: [hacker, ally, runner], missions: [phase, phase, phase], approaches: [phase, phase] };
+  const withTwist = twist => ({ ...draft, missions: [phase, phase, { ...phase, twist }] });
+  const ultron = withTwist({ kind: 'override', ids: [hacker.id, ally.id] });
+  assert.ok(isBossCounter(ultron.missions[2], hacker));
+  assert.equal(scoreTeam(ultron, [[], [], [hacker.id, ally.id]]).phases[2].bossBonus, 1.5);
+  assert.equal(scoreTeam(ultron, [[hacker.id], [], [runner.id]]).scores[2], 3);
+  const goblin = scoreTeam(withTwist({ kind: 'backup' }), [[], [], [hacker.id, runner.id]]);
+  assert.equal(goblin.phases[2].contributions[1].points, .8);
+  assert.equal(goblin.phases[2].contributions[1].backupBonus, .4);
+  const kingpin = withTwist({ kind: 'reserve' });
+  assert.equal(scoreTeam(kingpin, [[hacker.id], [], []]).scores[2], 0);
+  assert.equal(scoreTeam(kingpin, [[hacker.id], [ally.id], [runner.id]]).phases[2].bossBonus, 1);
+  assert.equal(scoreTeam(kingpin, [[hacker.id], [], [runner.id]]).phases[2].bossBonus, 2);
+  const loki = { ...draft, alternateFinale: { weights: [0, 6, 0, 0, 0, 0] } };
+  assert.deepEqual(draftMissions(loki, 1).at(-1).weights, [0, 6, 0, 0, 0, 0]);
+  assert.equal(scoreTeam(loki, [[], [], [runner.id]], 0).scores[2], 3);
+  assert.equal(scoreTeam(loki, [[], [], [runner.id]], 1).scores[2], 15);
+});
+
+test('both Loki routes win on different shops and stay within the screening gap', () => {
+  const winners = new Set();
+  for (const day of ['2027-01-13', '2027-01-29', '2027-02-13', '2027-03-02']) {
+    const draft = dailyDraft(day, '11');
+    assert.equal(draft.boss, 'Loki');
+    const { best, bestLineup, approachBests } = draft.benchmark;
+    assert.ok(Math.round((best - Math.min(...approachBests)) * 10) <= 15, day);
+    winners.add(bestLineup.approach);
+  }
+  assert.deepEqual(winners, new Set([0, 1]));
+});
+
+test('v11 cycles through all 16 encounters without consecutive repeats of a boss', () => {
+  const date = Date.UTC(2027, 0, 1);
+  const firstDay = date - (date / 86400000 % 16) * 86400000;
+  let priorBoss;
+  for (let cycle = 0; cycle < 2; cycle++) {
+    const encounters = new Set();
+    for (let slot = 0; slot < 16; slot++) {
+      const day = new Date(firstDay + (cycle * 16 + slot) * 86400000).toISOString().slice(0, 10);
+      const draft = dailyDraft(day, '11', 0);
+      const boss = draft.missions[2];
+      assert.notEqual(boss.boss, priorBoss, day);
+      encounters.add(boss.key);
+      priorBoss = boss.boss;
+      assert.ok([...draftMissions(draft, 1), ...draft.approaches].every(phase => phase.weights.reduce((sum, w) => sum + w, 0) === 6));
+    }
+    assert.equal(encounters.size, 16);
+  }
 });
 
 test('old challenges still use their original missions and outcome labels use the displayed score', () => {
@@ -333,6 +394,14 @@ test('old challenges still use their original missions and outcome labels use th
   assert.deepEqual(scoreTeam(v9, v9Groups).scores, [11.5, 7.8, 12.5]);
   assert.deepEqual(readChallenge(new URLSearchParams({ day: v9.day, v: '9', team: encodeLineup(v9, v9Groups) })),
     { day: v9.day, ids: v9Groups, version: '9' });
+  const v10 = dailyDraft('2026-12-14', '10');
+  const v10Groups = [['299-green-goblin'], ['549-red-robin'], ['156-captain-marvel']];
+  assert.equal(v10.boss, 'Deathstroke');
+  assert.equal(v10.attempt, 181);
+  assert.deepEqual(v10.benchmark.bestLineup, { picks: v10Groups, approach: 1 });
+  assert.equal(scoreTeam(v10, v10Groups, 1).total, 38.1);
+  assert.deepEqual(readChallenge(new URLSearchParams({ day: v10.day, v: '10', team: encodeLineup(v10, v10Groups), approach: '1' })),
+    { day: v10.day, ids: v10Groups, approach: 1, version: '10' });
   assert.deepEqual(readChallenge(new URLSearchParams({ day, v: '1', team: ids.join(',') })), { day, ids, version: '1' });
   assert.deepEqual([0, 7, 8, 11, 12, 15].map(score => missionOutcome(score).grade),
     ['failed', 'failed', 'partial', 'partial', 'clear', 'clear']);

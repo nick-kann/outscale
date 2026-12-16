@@ -1,12 +1,13 @@
 import { CHARACTERS } from './characters.js';
 import { hashSeed } from './game.js';
+import { marvelEncounters } from './draft-encounters.js';
 
 export const STATS = ['Power', 'Speed', 'Defense', 'Tactics', 'Utility'];
-export const TEAM_VERSION = '10';
-export const hasTech = version => version === '10';
-export const isHardDraft = version => ['5', '6', '7', '8', '9', '10'].includes(version);
+export const TEAM_VERSION = '11';
+export const hasTech = version => version === '10' || version === '11';
+export const isHardDraft = version => hasTech(version) || ['5', '6', '7', '8', '9'].includes(version);
 export const requiresFullBudget = version => version === '5' || version === '6' || version === '7';
-export const draftRatingMax = version => ['7', '8', '9', '10'].includes(version) ? 7 : 5;
+export const draftRatingMax = version => hasTech(version) || ['7', '8', '9'].includes(version) ? 7 : 5;
 export const isModernDraft = version => version === '3' || version === '4' || isHardDraft(version);
 export const STAT_GUIDE = [
   'Force and damage, including energy and weapons',
@@ -356,6 +357,48 @@ function encounterPhases(boss) {
   return [...openings[index], boss];
 }
 
+const marvelBosses = marvelEncounters.map(({ id, finale, twist }) => ({
+  ...techPhase(finale), boss: id, twist, key: `marvel-${id}`,
+}));
+const bossCalendar = [...bosses, ...marvelBosses];
+
+function bossCycle(cycle) {
+  return bossCalendar.map(boss => ({ boss, seed: hashSeed(`draft:11:cycle:${boss.key}:${cycle}`) }))
+    .sort((a, b) => a.seed - b.seed).map(entry => entry.boss);
+}
+
+function rotatingBoss(day) {
+  const size = bossCalendar.length;
+  const offset = Math.floor(Date.parse(day) / 86400000);
+  const cycle = Math.floor(offset / size);
+  const slot = offset - cycle * size;
+  const order = bossCycle(cycle);
+  // Only swap the first two entries, leaving the previous cycle's last entry predictable.
+  if (order[0].boss === bossCycle(cycle - 1).at(-1).boss) {
+    const swap = order.findIndex((entry, index) => index > 0 && index < size - 1 && entry.boss !== order[0].boss);
+    [order[0], order[swap]] = [order[swap], order[0]];
+  }
+  // Darkseid has two encounters. Keep them apart within a cycle as well.
+  const duplicate = order.findIndex((entry, index) => index > 0 && entry.boss === order[index - 1].boss);
+  if (duplicate !== -1) {
+    const moved = duplicate === size - 1 ? duplicate - 1 : duplicate;
+    const swap = duplicate === size - 1 ? duplicate - 2 : duplicate + 1;
+    [order[moved], order[swap]] = [order[swap], order[moved]];
+  }
+  return order[slot];
+}
+
+export function draftMissions(draft, approach = 0) {
+  const missions = [...draft.missions];
+  if (draft.approaches) missions[0] = draft.approaches[approach] ?? missions[0];
+  if (approach === 1 && draft.alternateFinale) missions[missions.length - 1] = draft.alternateFinale;
+  return missions;
+}
+
+export function isBossCounter(mission, card) {
+  return mission.twist?.kind === 'override' && mission.twist.ids.includes(card.id);
+}
+
 export function missionOutcome(score) {
   if (score >= 12) return { grade: 'clear', label: 'Mission cleared' };
   if (score >= 8) return { grade: 'partial', label: 'Partial success' };
@@ -393,7 +436,7 @@ export function dailyDraft(day, version = TEAM_VERSION, attemptHint, onProgress)
   const hard = isHardDraft(version);
   const poolCards = hasTech(version) ? techCatalog : draftRatingMax(version) === 7 ? eliteCatalog
     : hard || version === '4' ? currentCatalog : version === '3' ? expandedCatalog : catalog;
-  const boss = modern ? rank(bosses, mission => mission.key)[0] : null;
+  const boss = version === '11' ? rotatingBoss(day) : modern ? rank(bosses, mission => mission.key)[0] : null;
   const eligible = poolCards.filter(card => card.id !== boss?.boss);
   if (version === '6' || draftRatingMax(version) === 7) return screenedDraft(day, version, boss, eligible, attemptHint, onProgress);
   const shop = draftShop(eligible, seed);
@@ -417,7 +460,7 @@ export function dailyDraft(day, version = TEAM_VERSION, attemptHint, onProgress)
 // Express normalized ratings in twentieths so tied fits stay exactly tied.
 const fitUnits = [0, 20, 40, 60, 76, 86, 93, 100];
 const approachFitUnits = [0, 20, 40, 60, 80, 90, 95, 100];
-const fitScale = version => version === '9' || version === '10' ? approachFitUnits : fitUnits;
+const fitScale = version => version === '9' || hasTech(version) ? approachFitUnits : fitUnits;
 export const fitRating = (rating, version) => draftRatingMax(version) === 7 ? fitScale(version)[rating] / 20 : rating;
 
 function phaseFit(card, mission, version, modern, hard) {
@@ -433,20 +476,24 @@ function phaseFit(card, mission, version, modern, hard) {
 
 // Version 10 pays the lead its fit directly and each backup an eighth of the prior rate, so cheap
 // pairs cannot reach the phase cap for less than one strong lead. Earlier hard drafts use a curve.
-function hardShare(fit, rank, version) {
-  if (hasTech(version)) return Math.round(10 * fit / (8 ** rank));
+function hardShare(fit, rank, version, firstBackupBoost = false) {
+  if (hasTech(version)) return Math.round(10 * fit / (firstBackupBoost && rank === 1 ? 4 : 8 ** rank));
   return Math.round(10 * fit * (1 + fit / 15) / 2 / (4 ** rank));
 }
 
 export const BOSS_PENALTY_POINTS = 2;
 const afterBossPenalty = (share, affected) => affected ? Math.max(0, share - 10 * BOSS_PENALTY_POINTS) : share;
+const overrideBonus = 20;
+const reserveBonus = remaining => Math.min(20, remaining * 10);
 
-function lineupScores(shop, missions, budget, version, approaches) {
+function lineupScores(shop, missions, budget, version, approaches, alternateFinale) {
   const fullBudget = requiresFullBudget(version);
   const histogram = new Uint32Array(451);
-  const values = [...missions, ...approaches.slice(1)].map(mission => {
+  const values = [...missions, ...approaches.slice(1), ...(alternateFinale ? [alternateFinale] : [])].map(mission => {
+    const backupBoost = mission.twist?.kind === 'backup';
     const ranked = shop.map((card, index) => ({
-      bit: 1 << index, fit: phaseFit(card, mission, version, true, true), affected: affectedByBossRule(mission, card), id: card.id,
+      bit: 1 << index, fit: phaseFit(card, mission, version, true, true), affected: affectedByBossRule(mission, card),
+      counter: isBossCounter(mission, card), id: card.id,
     })).sort((a, b) => b.fit - a.fit || a.id.localeCompare(b.id, 'en'));
     const cache = new Int16Array(1 << shop.length).fill(-1);
     cache[0] = 0;
@@ -454,10 +501,14 @@ function lineupScores(shop, missions, budget, version, approaches) {
       if (cache[mask] >= 0) return cache[mask];
       let score = 0;
       let rank = 0;
+      let counter = false;
       for (const card of ranked) {
-        if (mask & card.bit) score += afterBossPenalty(hardShare(card.fit, rank++, version), card.affected);
+        if (mask & card.bit) {
+          score += afterBossPenalty(hardShare(card.fit, rank++, version, backupBoost), card.affected);
+          counter ||= card.counter;
+        }
       }
-      return cache[mask] = Math.min(150, score);
+      return cache[mask] = Math.min(150, score + (counter ? overrideBonus : 0));
     };
   });
 
@@ -468,24 +519,26 @@ function lineupScores(shop, missions, budget, version, approaches) {
   let bestSeen = -1;
   let bestAssignment;
   const threePhase = new Uint32Array(451);
+  const reserves = missions[2].twist?.kind === 'reserve';
   function visit(first, remaining, a, b, c) {
     if (remaining === 0 || (!fullBudget && (a || b || c))) {
       const opening = values[0](a);
       const middle = values[1](b);
-      const finale = values[2](c);
-      const alternative = values[3]?.(a) ?? opening;
+      const finale = Math.min(150, values[2](c) + (reserves && c ? reserveBonus(remaining) : 0));
+      const primary = opening + middle + finale;
+      const alternative = (values[3]?.(a) ?? opening) + middle + (values[4]?.(c) ?? finale);
       // Count the assignment once even if both approaches achieve the same score.
-      const total = Math.max(opening, alternative) + middle + finale;
+      const total = Math.max(primary, alternative);
       histogram[total]++;
-      if (opening > alternative) bestPrimary = Math.max(bestPrimary, opening + middle + finale);
-      if (alternative > opening) bestAlternate = Math.max(bestAlternate, alternative + middle + finale);
+      if (primary > alternative) bestPrimary = Math.max(bestPrimary, primary);
+      if (alternative > primary) bestAlternate = Math.max(bestAlternate, alternative);
       if (a && b && c) {
         bestCovered = Math.max(bestCovered, total);
         threePhase[total]++;
       }
       if (total > bestSeen) {
         bestSeen = total;
-        bestAssignment = { masks: [a, b, c], approach: alternative > opening ? 1 : 0 };
+        bestAssignment = { masks: [a, b, c], approach: alternative > primary ? 1 : 0 };
       }
     }
     if (remaining === 0) return;
@@ -547,11 +600,20 @@ function screenedDraft(day, version, boss, eligible, attemptHint, onProgress) {
   const index = bosses.indexOf(boss);
   const tech = hasTech(version);
   const finale = { ...boss, rule: bossRules[index] };
-  const [primaryName, alternateName, description, weights] = openingApproaches[index];
-  const original = [...openings[index], finale];
+  const [primaryName, alternateName, description, weights] = openingApproaches[index] ?? [];
+  const original = [...(openings[index] ?? []), finale];
+  const newEncounter = marvelEncounters[marvelBosses.indexOf(boss)];
+  const newOpenings = newEncounter?.openings.map(techPhase);
+  const newMiddles = newEncounter?.middles.map(techPhase);
+  const alternateFinale = newEncounter?.alternateFinale && {
+    ...boss, ...techPhase(newEncounter.alternateFinale),
+  };
   const candidate = key => {
     const seed = value => hashSeed(`draft:${version}:${key}:${value}`);
-    const { missions, approaches } = tech ? techMissions(index, seed('middle') % 3) : {
+    const middle = seed('middle') % 3;
+    const { missions, approaches } = newEncounter ? {
+      missions: [newOpenings[0], newMiddles[middle], boss], approaches: newOpenings,
+    } : tech ? techMissions(index, middle) : {
       missions: original,
       approaches: version === '9' ? [
         { ...original[0], name: primaryName },
@@ -559,16 +621,17 @@ function screenedDraft(day, version, boss, eligible, attemptHint, onProgress) {
       ] : [],
     };
     const shop = draftShop(eligible, seed, tech ? [8, 6, 4] : undefined);
-    if (shop.filter(card => affectedByBossRule(finale, card)).length < 2) return null;
+    if (finale.rule && shop.filter(card => affectedByBossRule(finale, card)).length < 2) return null;
+    if (boss.twist?.kind === 'override' && !shop.some(card => isBossCounter(boss, card))) return null;
     const budget = hardDraftBudget(shop, seed('budget'));
-    const benchmark = lineupScores(shop, missions, budget, version, approaches);
+    const benchmark = lineupScores(shop, missions, budget, version, approaches, alternateFinale);
     const gap = approaches.length ? Math.round((benchmark.best - Math.min(...benchmark.approachBests)) * 10) : 0;
     // Tenths of a point by which the shop misses each screening rule. Zero means it passes.
     const shortfall = 10 * Math.max(0, benchmark.tiedBest - 3) + Math.max(0, benchmark.nearBest - 10)
       + (approaches.length ? Math.max(0, (tech ? 380 : 335) - Math.round(benchmark.best * 10)) + Math.max(0, gap - 15) : 0)
       + (tech && !benchmark.coversAllPhases ? 1000 : 0);
     const draft = { day, version, budget, missions, boss: heroes.get(boss.boss).name, shop, benchmark,
-      ...(approaches.length ? { approaches } : {}) };
+      ...(approaches.length ? { approaches } : {}), ...(alternateFinale ? { alternateFinale } : {}) };
     return { draft, shortfall };
   };
   const attempts = tech ? 288 : version === '9' ? 144 : 16;
@@ -608,23 +671,26 @@ export function scoreTeam(draft, picks, approach = 0) {
   if (spent > draft.budget || (requiresFullBudget(draft.version) && spent !== draft.budget)) return null;
   const scale = hard ? 10 : 1;
   const cards = new Map(team.map(card => [card.id, card]));
-  const phases = draft.missions.map((original, index) => {
-    const mission = index === 0 ? draft.approaches?.[approach] ?? original : original;
+  const phases = draftMissions(draft, approach).map((mission, index) => {
     const fits = assignments[index].map(id => {
       const card = cards.get(id);
       return { card, fit: phaseFit(card, mission, draft.version, modern, hard) };
     }).sort((a, b) => b.fit - a.fit || a.card.id.localeCompare(b.card.id, 'en'));
     let score = 0;
     const contributions = fits.map(({ card, fit }, rank) => {
-      // Hard draft rewards strong fits and discounts each additional pick to a quarter of the prior rate.
-      const baseShare = hard ? hardShare(fit, rank, draft.version) : Math.ceil(fit / (2 ** rank));
+      const boosted = mission.twist?.kind === 'backup' && rank === 1;
+      const baseShare = hard ? hardShare(fit, rank, draft.version, boosted) : Math.ceil(fit / (2 ** rank));
       const share = afterBossPenalty(baseShare, affectedByBossRule(mission, card));
       const points = modern ? Math.min(15 * scale - score, share) : fit;
       score += points;
       const penalty = (baseShare - share) / scale;
-      return { card, fit, points: points / scale, ...(penalty ? { penalty } : {}) };
+      const backupBonus = boosted ? Math.max(0, points - hardShare(fit, rank, draft.version)) / scale : 0;
+      return { card, fit, points: points / scale, ...(penalty ? { penalty } : {}), ...(backupBonus ? { backupBonus } : {}) };
     });
-    return { contributions, score: score / scale };
+    const availableBonus = mission.twist?.kind === 'reserve' && fits.length ? reserveBonus(draft.budget - spent)
+      : mission.twist?.kind === 'override' && fits.some(({ card }) => isBossCounter(mission, card)) ? overrideBonus : 0;
+    const bonus = Math.min(15 * scale - score, availableBonus);
+    return { contributions, score: (score + bonus) / scale, ...(bonus > 0 ? { bossBonus: bonus / scale } : {}) };
   });
   const scores = phases.map(phase => phase.score);
   const total = scores.reduce((sum, score) => sum + Math.round(score * scale), 0) / scale;
@@ -645,7 +711,7 @@ export function encodeLineup(draft, picks) {
 export function challengeTarget(params) {
   const day = params.get('day');
   const version = params.get('v');
-  if (!['1', '2', '3', '4', '5', '6', '7', '8', '9', TEAM_VERSION].includes(version) || !/^\d{4}-\d{2}-\d{2}$/.test(day ?? '')) return null;
+  if (!['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', TEAM_VERSION].includes(version) || !/^\d{4}-\d{2}-\d{2}$/.test(day ?? '')) return null;
   const date = new Date(`${day}T00:00:00Z`);
   if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== day) return null;
   return { day, version };
