@@ -4,6 +4,8 @@ import { affectedByBossRule, dailyDraft, draftMissions, draftRosterSize, draftSh
 import { drawDraftSprite, hasDraftSprite, playDraft } from '../draft-playback.js';
 import { hasBitmapSprite } from '../draft-bitmap-sprites.js';
 import { draftEffect, hasDraftEffect, playbackAction } from '../draft-effects.js';
+import { CHARACTERS } from '../characters.js';
+import { v12Cards, v12DraftOnlyCharacters, v12ShopPortraits } from '../draft-roster-v12.js';
 
 function fullSpend(draft, start = 0, remaining = draft.budget) {
   if (remaining === 0) return [];
@@ -54,6 +56,7 @@ test('version 10 shops cover the expanded roster and always offer an affordable 
     assert.ok(hasDraftEffect(draft.missions[2].boss), `Missing boss effect for ${draft.missions[2].boss}`);
     for (const card of draft.shop) {
       assert.ok(card.name && hasDraftSprite(card.id));
+      assert.equal(new URL(card.image).protocol, 'https:', card.id);
       assert.ok(hasBitmapSprite(card.id), `${card.name} is missing its bitmap sprite`);
       assert.ok(hasDraftEffect(card.id), `${card.name} is missing its playback effect`);
       assert.ok(card.stats.length === 6 && card.stats.every(value => Number.isInteger(value) && value >= 1 && value <= 7));
@@ -65,8 +68,8 @@ test('version 10 shops cover the expanded roster and always offer an affordable 
     assert.equal(scoreTeam(draft, [[first], [second], third]).spent, draft.budget);
   }
   assert.deepEqual([...budgets].sort((a, b) => a - b), [12, 13, 14]);
-  assert.equal(seen.size, draftRosterSize(TEAM_VERSION));
-  assert.equal(draftRosterSize(TEAM_VERSION), 129);
+  assert.equal(seen.size, draftRosterSize('10'));
+  assert.equal(draftRosterSize('10'), 129);
   assert.equal(draftRosterSize('9'), 89);
   assert.equal(encounters.size, 12);
   assert.ok(middles.size >= 30, `only ${middles.size} phase-two variants appeared`);
@@ -243,10 +246,12 @@ test('the chosen route changes phase one without moving characters or changing l
   assert.equal(scoreTeam(draft, lineup, 2), null);
 });
 
-for (const [day, boss] of [
-  ['2027-01-08', 'Green Goblin'], ['2027-01-10', 'Ultron'], ['2027-01-11', 'Kingpin'], ['2027-01-13', 'Loki'],
-]) test(`v11 benchmark matches exhaustive scoring for ${boss}`, () => {
-  const draft = dailyDraft(day);
+for (const [version, day, boss] of [
+  ['11', '2027-01-08', 'Green Goblin'], ['11', '2027-01-10', 'Ultron'],
+  ['11', '2027-01-11', 'Kingpin'], ['11', '2027-01-13', 'Loki'],
+  ['12', '2027-01-10', 'Ultron'], ['12', '2027-01-13', 'Loki'],
+]) test(`v${version} benchmark matches exhaustive scoring for ${boss}`, () => {
+  const draft = dailyDraft(day, version);
   assert.equal(draft.boss, boss);
   assert.ok(hasDraftSprite(draft.missions[2].boss));
   assert.ok(hasDraftEffect(draft.missions[2].boss));
@@ -286,6 +291,37 @@ for (const [day, boss] of [
   });
   assert.equal(Math.round(scoreTeam(draft, bestLineup.picks, bestLineup.approach).total * 10), best);
   assert.deepEqual(threePhaseScores, [...threePhase].sort((a, b) => a[0] - b[0]).map(([score, count]) => [score / 10, count]));
+});
+
+test('v12 adds the expanded roster while preserving v11 challenge links', () => {
+  const day = '2027-01-10';
+  const original = dailyDraft(day, '11');
+  const expanded = dailyDraft(day, '12');
+  const additions = new Set(v12Cards.map(([id]) => id));
+  assert.equal(additions.size, v12Cards.length);
+  assert.equal(draftRosterSize('11'), 129);
+  assert.equal(draftRosterSize('12'), 265);
+  assert.ok(original.shop.every(card => !additions.has(card.id)));
+  assert.ok(expanded.shop.some(card => additions.has(card.id)));
+  const characters = new Map([...CHARACTERS, ...v12DraftOnlyCharacters].map(card => [card.id, card]));
+  const portraits = new Set();
+  for (const [id] of v12Cards) {
+    assert.ok(hasDraftEffect(id), id);
+    assert.ok(hasBitmapSprite(id), `${id} is missing its bitmap sprite`);
+    const portrait = new URL(v12ShopPortraits[id] ?? characters.get(id)?.image);
+    assert.equal(portrait.protocol, 'https:', id);
+    assert.ok(!portraits.has(portrait.href), `${id} duplicates a shop portrait`);
+    portraits.add(portrait.href);
+  }
+  for (const card of expanded.shop.filter(card => additions.has(card.id))) {
+    assert.equal(card.image, v12ShopPortraits[card.id] ?? characters.get(card.id).image);
+  }
+  for (const draft of [original, expanded]) {
+    const { picks, approach } = draft.benchmark.bestLineup;
+    const params = new URLSearchParams({ day, v: draft.version, team: encodeLineup(draft, picks), approach });
+    assert.deepEqual(readChallenge(params), { day, ids: picks, version: draft.version, ...(approach ? { approach } : {}) });
+    assert.deepEqual(dailyDraft(day, draft.version, draft.attempt), draft);
+  }
 });
 
 test('v11 boss rules change the rewards for assignments, approach and spending', () => {
