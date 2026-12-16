@@ -2,6 +2,14 @@
 
 Future changes to which boss, phases, shop, or scoring a day gets need a new draft version so published days and shared links stay intact.
 
+## URGENT — Precompute daily Team Drafts before adding the three-green rule
+
+Run the shop search in the existing GitHub Actions deploy workflow and publish several months of drafts as versioned JSON on GitHub Pages. First-time visitors should download the draft for the current New York date and skip the browser’s search of up to 288 shops. This uses the existing free GitHub Pages setup for a public repository and needs no live backend.
+
+- For the next draft version, require at least one highest-scoring lineup to clear all three phases. Show that lineup in the best-lineup reveal when there’s a tie. Keep the three-green requirement even when falling back to a shop that misses another screening check.
+- Verify coverage before deploying and publish several months ahead so midnight in New York doesn’t depend on a deployment. Retain the existing worker for legacy challenge links and local development, and keep published drafts tied to their original version.
+- Before release, simulate a full year and log which checks fallback shops miss. In the initial 96-date simulation, all dates found a three-green top lineup within the existing search. Of those, 88 also met every existing check and 8 needed a fallback.
+
 ## v11 encounters
 
 Ultron, Green Goblin, Loki, and Kingpin bring the regular calendar to eight Marvel and eight DC encounters per shuffled cycle. Each gets two opening approaches and three phase-two variants.
@@ -95,14 +103,14 @@ Let each stat in a phase use the assigned character who is best at it, so a Powe
 
 ## 7. Character candidates
 
-All of these already have portraits and data entries.
+The next draft roster is staged in [the v12 card table](draft-roster-v12.js). The [sprite handoff](SPRITE_HANDOFF_V12.md) lists the exact incarnations and source filenames. See the [balance plan](TEAM_DRAFT_PLAN.md#version-12-roster-expansion) for release checks.
 
 - **$2–$3:** Bullseye, Domino, Mockingbird, Hellcat, Silk, Jubilee, Nick Fury, Multiple Man, Kraven the Hunter, Kingpin, Shocker, Vulture, Batroc, Dinah Soar, Frog-Man, Grasshopper, Batwoman, Spoiler, Robin (Carrie Kelley), Arsenal, Rick Flag, Lady Shiva, Rorschach, Vibe, Bumblebee, Riddler, Two-Face, Scarecrow, Black Mask, Heat Wave, Plastique, Detective Chimp, Ambush Bug, Polka-Dot Man, Ratcatcher 2.
 - **$4–$5:** Iceman, Psylocke, Spider-Woman, X-23, Cable, Bishop, Emma Frost, War Machine, Nova, Cloak and Dagger, Dazzler, Firestar, Havok, Mantis, Nebula, Darkhawk, Deathlok, Blink, Sif, Sabretooth, Doctor Octopus, Electro, Rhino, Red Skull, MODOK, Lizard, Kid Flash, Miss Martian, Batman Beyond, Stargirl, Wonder Girl, Big Barda, Deadman, Azrael, Jessica Cruz or Kyle Rayner, Killer Croc, Killer Frost, King Shark, Cheetah, Black Manta, Metallo, Clayface, Ra's al Ghul.
 - **$6–$7:** Black Bolt, Hercules, Beta Ray Bill, Adam Warlock, Sentry, Mighty Thor (Jane Foster), Wonder Man, Loki, Hela, Red Hulk, Abomination, Apocalypse, Ultron, Kang, Mandarin, Power Girl, Captain Atom, Flash (Wally West), Superboy, Etrigan, General Zod, Lobo, Brainiac, Bizarro, Reverse-Flash, Steppenwolf, Solomon Grundy, Enchantress, Black Adam, Doomsday.
-- **Screen and alternate versions:** The Batman's Batman, Catwoman, and Riddler; Superman and Guy Gardner (2025); First Steps Fantastic Four; Bloodsport and King Shark (The Suicide Squad); Doom Patrol's Negative Man, Elasti-Woman, and Crazy Jane; Absolute Superman, Flash, Catwoman, Black Canary, and Bane.
-- **Too powerful for any shop tier:** Galactus, Odin, the Living Tribunal, the Beyonder, Dormammu, Mephisto, Doctor Manhattan, the Spectre, Superboy-Prime, Franklin Richards. Good boss candidates instead.
-- **Not in the data yet:** Hawkman, John Stewart, Huntress, Mister Miracle, Valkyrie, Shuri.
+- **Screen and alternate versions:** The Batman's Batman, Catwoman, and Riddler; Superman (2025); First Steps Fantastic Four; Bloodsport and King Shark (The Suicide Squad); Doom Patrol's Negative Man, Elasti-Woman, and Crazy Jane; Absolute Superman, Flash, Catwoman, Black Canary, and Bane.
+- **Cosmic candidates:** Galactus, Odin, the Living Tribunal, the Beyonder, Dormammu, Mephisto, Doctor Manhattan, and the Spectre are boss candidates. Superboy-Prime and Franklin Richards have separate [super-pick prototypes](SUPER_PICKS.md).
+- **New to the draft data:** Hawkman, John Stewart, Huntress, Mister Miracle, Valkyrie, and Shuri. Comics Guy Gardner joins Hal Jordan in the draft pool.
 
 ## 8. Other ideas, not yet chosen
 

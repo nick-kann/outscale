@@ -7,6 +7,6 @@
   "scripts": {
     "dev": "python3 -m http.server 4173 --bind 127.0.0.1",
     "test": "node --test tests/*.test.js",
-    "check": "node --check app.js && node --check draft.js && node --check draft-worker.js && node --check draft-playback.js && node --check draft-effects.js && node --check draft-sprite-designs.js && node --check draft-bitmap-sprites.js && node --check draft-sprite-bitmaps.js && node --check team.js && node --check draft-encounters.js && node --check game.js && node --check characters.js && node --check roster-expansion.js && node --check roster-research.js && node --check roster-variants.js && node --check roster-multiverse.js"
+    "check": "node --check app.js && node --check draft.js && node --check draft-worker.js && node --check draft-playback.js && node --check draft-effects.js && node --check draft-sprite-designs.js && node --check draft-bitmap-sprites.js && node --check draft-sprite-bitmaps.js && node --check team.js && node --check draft-roster-v12.js && node --check draft-encounters.js && node --check game.js && node --check characters.js && node --check roster-expansion.js && node --check roster-research.js && node --check roster-variants.js && node --check roster-multiverse.js"
   }
 }

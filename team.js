@@ -1,10 +1,13 @@
 import { CHARACTERS } from './characters.js';
 import { hashSeed } from './game.js';
 import { marvelEncounters } from './draft-encounters.js';
+import { v12CardAdjustments, v12Cards, v12DraftOnlyCharacters, v12ShopPortraits } from './draft-roster-v12.js';
 
 export const STATS = ['Power', 'Speed', 'Defense', 'Tactics', 'Utility'];
 export const TEAM_VERSION = '11';
-export const hasTech = version => version === '10' || version === '11';
+const expandedDraftVersion = '12';
+const usesBossCycle = version => version === '11' || version === expandedDraftVersion;
+export const hasTech = version => version === '10' || usesBossCycle(version);
 export const isHardDraft = version => hasTech(version) || ['5', '6', '7', '8', '9'].includes(version);
 export const requiresFullBudget = version => version === '5' || version === '6' || version === '7';
 export const draftRatingMax = version => hasTech(version) || ['7', '8', '9'].includes(version) ? 7 : 5;
@@ -40,7 +43,7 @@ const cards = [
   ['265-flash-ii',6,4,5,3,4,5], ['306-hal-jordan',7,5,4,5,3,5], ['253-faora',6,5,5,5,4,3],
   ['566-rocket-raccoon',4,3,2,2,5,4], ['444-mera',5,4,3,4,3,4], ['490-nightcrawler',4,2,5,3,3,5],
 ];
-const heroes = new Map(CHARACTERS.map(hero => [hero.id, hero]));
+const heroes = new Map([...CHARACTERS, ...v12DraftOnlyCharacters].map(hero => [hero.id, hero]));
 const toCard = ([id, price, ...stats]) => ({ ...heroes.get(id), id, price, stats });
 const catalog = cards.map(toCard);
 const extraCards = [
@@ -155,7 +158,19 @@ const techCatalog = [
   })),
   ...expansionCards.map(toCard),
 ];
-export const draftRosterSize = version => hasTech(version) ? techCatalog.length : currentCatalog.length;
+const v12Catalog = [...techCatalog.map(card => {
+  const adjustment = v12CardAdjustments[card.id];
+  if (!adjustment) return card;
+  return {
+    ...card, price: adjustment.price ?? card.price,
+    stats: draftStats(expandedDraftVersion).map((stat, index) => adjustment[stat] ?? card.stats[index]),
+  };
+}), ...v12Cards.map(row => {
+  const card = toCard(row.slice(0, 8));
+  return { ...card, image: v12ShopPortraits[card.id] ?? card.image };
+})];
+export const draftRosterSize = version => version === expandedDraftVersion ? v12Catalog.length
+  : hasTech(version) ? techCatalog.length : currentCatalog.length;
 
 // Weights are [power, speed, defense, tactics, utility] and always sum to 6.
 // Older drafts still score from primary (counted twice) and secondary.
@@ -247,6 +262,18 @@ const expansionRuleTags = {
   Flight: '333 315 251 261 517 booster-gold 635 630 224 481', Magic: '224 280', Heavy: '234 big-bertha',
 };
 for (const rule of bossRules) for (const id of expansionRuleTags[rule.label].split(' ')) rule.ids.add(id);
+
+const v12RuleTags = {
+  Metal: '591-shocker 701-vulture 703-war-machine 215-deathlok 225-doctor-octopus 105-black-manta 445-metallo 680-ultron 379-kang 637-steppenwolf bloodsport-dceu hawkman',
+  Flight: 'dinah-soar 701-vulture 142-bumblebee 703-war-machine 496-nova 259-firestar 487-nebula 202-darkhawk 455-miss-martian 360-jessica-cruz 397-kyle-rayner 96-black-bolt 79-beta-ray-bill 705-warlock 583-sentry mighty-thor-jane 719-wonder-man 680-ultron 524-power-girl 150-captain-atom 641-superboy 278-general-zod 93-bizarro 95-black-adam 305-guy-gardner superman-dcu hawkman john-stewart mister-miracle valkyrie johnny-first-steps shalla-bal-first-steps absolute-superman',
+  Magic: '594-sif 414-loki 321-hela mighty-thor-jane 246-etrigan 242-enchantress 95-black-adam 79-beta-ray-bill',
+  Tech: '591-shocker 701-vulture 320-heat-wave 142-bumblebee 145-cable 703-war-machine 215-deathlok 487-nebula 225-doctor-octopus 463-modok 69-batman 105-black-manta 445-metallo 680-ultron 379-kang 136-brainiac bloodsport-dceu mister-miracle shuri',
+  Heavy: '391-kingpin 556-rhino 386-killer-croc 390-king-shark 325-hercules 547-red-hulk 4-abomination 609-solomon-grundy 230-doomsday ben-first-steps king-shark-dceu absolute-bane',
+  Ranged: '141-bullseye 545-red-arrow 591-shocker 320-heat-wave polka-dot-man-dceu 92-bishop 703-war-machine 311-havok 198-dagger 237-electro 463-modok 633-stargirl 105-black-manta 96-black-bolt 680-ultron bloodsport-dceu huntress',
+  Brawler: 'batroc lady-shiva 569-rorschach 723-x-23 570-sabretooth 556-rhino 412-lizard 386-killer-croc 390-king-shark 174-cheetah-iii 325-hercules 719-wonder-man 547-red-hulk 4-abomination 413-lobo 609-solomon-grundy 230-doomsday ben-first-steps king-shark-dceu absolute-bane hawkman valkyrie',
+};
+const v12BossRules = bossRules.map(rule => ({ ...rule, ids: new Set([...rule.ids, ...v12RuleTags[rule.label].split(' ')]) }));
+const v12Hackers = ['215-deathlok', '225-doctor-octopus', '463-modok', '445-metallo', '379-kang', '136-brainiac', 'reed-first-steps', 'shuri'];
 
 export function affectedByBossRule(mission, card) {
   return Boolean(mission.rule?.ids.has(card.id) || mission.rule?.ids.has(card.id.match(/^\d+(?=-)/)?.[0]));
@@ -434,9 +461,9 @@ export function dailyDraft(day, version = TEAM_VERSION, attemptHint, onProgress)
   const rank = (items, key) => [...items].sort((a, b) => seed(key(a)) - seed(key(b)));
   const modern = isModernDraft(version);
   const hard = isHardDraft(version);
-  const poolCards = hasTech(version) ? techCatalog : draftRatingMax(version) === 7 ? eliteCatalog
+  const poolCards = version === expandedDraftVersion ? v12Catalog : hasTech(version) ? techCatalog : draftRatingMax(version) === 7 ? eliteCatalog
     : hard || version === '4' ? currentCatalog : version === '3' ? expandedCatalog : catalog;
-  const boss = version === '11' ? rotatingBoss(day) : modern ? rank(bosses, mission => mission.key)[0] : null;
+  const boss = usesBossCycle(version) ? rotatingBoss(day) : modern ? rank(bosses, mission => mission.key)[0] : null;
   const eligible = poolCards.filter(card => card.id !== boss?.boss);
   if (version === '6' || draftRatingMax(version) === 7) return screenedDraft(day, version, boss, eligible, attemptHint, onProgress);
   const shop = draftShop(eligible, seed);
@@ -582,13 +609,13 @@ const fallbackAttempts = {
   '9': [2, 4, 22, 4, 3, 15, 9, 7, 16, 2, 154, 0],
 };
 
-function techMissions(index, middle) {
+function techMissions(index, middle, rule = bossRules[index]) {
   const boss = bosses[index];
   const plan = techEncounters[index];
   const [opening] = openings[index];
   const [primaryName, alternateName, description] = openingApproaches[index];
   const first = { ...opening, weights: plan.opening[0] };
-  const missions = [first, plan.middles[middle], { ...boss, weights: plan.finale, rule: bossRules[index] }];
+  const missions = [first, plan.middles[middle], { ...boss, weights: plan.finale, rule }];
   const approaches = [
     { ...first, name: primaryName },
     { ...first, name: alternateName, description, weights: plan.opening[1] },
@@ -599,7 +626,11 @@ function techMissions(index, middle) {
 function screenedDraft(day, version, boss, eligible, attemptHint, onProgress) {
   const index = bosses.indexOf(boss);
   const tech = hasTech(version);
-  const finale = { ...boss, rule: bossRules[index] };
+  const expanded = version === expandedDraftVersion;
+  const rule = (expanded ? v12BossRules : bossRules)[index];
+  const twist = boss.twist?.kind === 'override' && expanded
+    ? { ...boss.twist, ids: [...boss.twist.ids, ...v12Hackers] } : boss.twist;
+  const finale = { ...boss, rule, ...(twist ? { twist } : {}) };
   const [primaryName, alternateName, description, weights] = openingApproaches[index] ?? [];
   const original = [...(openings[index] ?? []), finale];
   const newEncounter = marvelEncounters[marvelBosses.indexOf(boss)];
@@ -612,8 +643,8 @@ function screenedDraft(day, version, boss, eligible, attemptHint, onProgress) {
     const seed = value => hashSeed(`draft:${version}:${key}:${value}`);
     const middle = seed('middle') % 3;
     const { missions, approaches } = newEncounter ? {
-      missions: [newOpenings[0], newMiddles[middle], boss], approaches: newOpenings,
-    } : tech ? techMissions(index, middle) : {
+      missions: [newOpenings[0], newMiddles[middle], expanded && twist !== boss.twist ? finale : boss], approaches: newOpenings,
+    } : tech ? techMissions(index, middle, rule) : {
       missions: original,
       approaches: version === '9' ? [
         { ...original[0], name: primaryName },
@@ -622,7 +653,7 @@ function screenedDraft(day, version, boss, eligible, attemptHint, onProgress) {
     };
     const shop = draftShop(eligible, seed, tech ? [8, 6, 4] : undefined);
     if (finale.rule && shop.filter(card => affectedByBossRule(finale, card)).length < 2) return null;
-    if (boss.twist?.kind === 'override' && !shop.some(card => isBossCounter(boss, card))) return null;
+    if (twist?.kind === 'override' && !shop.some(card => isBossCounter(finale, card))) return null;
     const budget = hardDraftBudget(shop, seed('budget'));
     const benchmark = lineupScores(shop, missions, budget, version, approaches, alternateFinale);
     const gap = approaches.length ? Math.round((benchmark.best - Math.min(...benchmark.approachBests)) * 10) : 0;
@@ -711,7 +742,7 @@ export function encodeLineup(draft, picks) {
 export function challengeTarget(params) {
   const day = params.get('day');
   const version = params.get('v');
-  if (!['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', TEAM_VERSION].includes(version) || !/^\d{4}-\d{2}-\d{2}$/.test(day ?? '')) return null;
+  if (!['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', expandedDraftVersion].includes(version) || !/^\d{4}-\d{2}-\d{2}$/.test(day ?? '')) return null;
   const date = new Date(`${day}T00:00:00Z`);
   if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== day) return null;
   return { day, version };

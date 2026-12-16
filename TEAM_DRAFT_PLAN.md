@@ -17,6 +17,10 @@ Across the 365 days of 2027, the four new bosses appeared 23 times each. The sol
 | Loki | 38.66 | Moving one finale weight from Speed to Defense on the illusion route cut Power/Defense wins from 21 to 14 of 23 days. The average gap fell from 1.24 to 1.02 points, and all 23 shops passed screening. On the 2028 holdout calendar, Power/Defense led on 9 of 23 days, the gap averaged 1.03 points, and all 23 shops passed. |
 | Kingpin | 39.19 | Best lineups left an average of $1.39 unspent after the reserve increased to one point per dollar. |
 
+## Super-picks
+
+The [super-pick plan](SUPER_PICKS.md) covers Superboy-Prime and Franklin Richards, their proposed $11 abilities, all 20 prototype tests, and the shop screening that keeps ordinary lineups competitive.
+
 ## Build next
 
 ### Scoring and money
@@ -43,6 +47,31 @@ Across the 365 days of 2027, the four new bosses appeared 23 times each. The sol
 2. **Build a distinct bitmap.** Use the character portrait as a costume reference and the [roster sheet](art/roster-sprite-sheet.jpg) for the three-quarter stance, proportions, and outlines. Use green behind blue costumes so the sprite builder can distinguish the suit from the backdrop. Save `art/sprites/<character-id>.jpg`, using the [sheet slicer](scripts/slice-sprite-sheet.mjs) if the source is a 2×2 sheet. Run `node scripts/build-draft-sprites.mjs` and inspect the packaged sprite at playback size, including the silhouette, costume, and intentional gaps.
 3. **Choose playback effects.** Assign a suitable shared effect in [draft-effects.js](draft-effects.js). The phase determines how it moves or what it targets. A distinct bitmap is required for each card and variant. Custom poses or sequences are reserved for [standout moments](FUTURE_IDEAS.md#motion-comic-playback).
 4. **Verify balance and playback.** Use the [balance harness](scripts/stat-experiments.mjs) to compare against the published calendar baseline. Check shop frequency, optimal and must-pick rates, and whether cheap lineups and premium picks remain viable. Verify that the solver agrees with exhaustive scoring for the new version, then run `npm test` and `npm run check`.
+
+### Version 12 roster expansion
+
+[The v12 card table](draft-roster-v12.js) defines 136 additions, bringing Team Draft to 265 cards. Prices run from $2 to $7. The 16-encounter cycle and 18-card shop split carry forward. Power Matchup keeps its existing roster and seeds. Hal Jordan was already playable. Guy Gardner enters as his comics incarnation. Superboy-Prime and Franklin Richards stay in [the super-pick study](SUPER_PICKS.md).
+
+The v12 pool, boss tags, shop portraits, playback effects, and versioned challenge links are wired into the game. All 136 additions from the [sprite handoff](SPRITE_HANDOFF_V12.md) have packaged bitmaps, and the test suite verifies their presence. The daily default is v11.
+
+The initial roster audit enumerated legal lineups on both approaches for each generated shop. A must-pick appears in every lineup within one point of the day's best. The first 120 dates of 2028 were held out from the initial stat tuning.
+
+| Measure | v11, 365 dates in 2027 | v12, same dates | v12, 120 holdout dates |
+| --- | ---: | ---: | ---: |
+| Distinct cards drawn | 129 | 265 | 265 |
+| Median best score /45 | 38.4 | 38.3 | 38.4 |
+| Days using the closest shop | 14 | 10 | 7 |
+| Days with a near-best lineup using only $2–$5 cards | 220 | 225 | 78 |
+| Days with a near-best lineup using a $6–$7 card | 279 | 272 | 88 |
+| Days with an all-green lineup tied for best | 224 | 221 | 60 |
+
+In the first pass with the 265-card pool, X-23, Wonder Girl, and Sif were must-picks on 10/26, 7/24, and 9/34 shop days. Lowering X-23's Power and Sif's Speed by one and raising Wonder Girl to $6 brought those rates down to 1/17, 0/16, and 1/24. The 2027 audit put 90 of 136 additions in at least one optimal lineup. A few existing cards still dominated some shops. Bane was a must-pick on 26/64 v12 shop days and 7/12 in the holdout. The three-green guarantee and static precomputation remain the [urgent follow-up](FUTURE_IDEAS.md#urgent--precompute-daily-team-drafts-before-adding-the-three-green-rule).
+
+#### Rebalancing cards that never competed for the best score
+
+Across 365 dates in 2027 and the first 120 dates of 2028, 18 cards never appeared in a lineup within one point of the daily best. We tried changes on the same shops first, then reran shop selection with the adjusted roster. The final pass also covered 120 fresh dates in 2028. All 265 cards appeared in at least one near-best lineup across the resulting 605 dates, with 205 appearing in at least one optimal lineup. The median 2027 best stayed at 38.3, and closest-shop days went from 10 to 11.
+
+Cyclops went from $5 to $4 and Tactics 4 to 5. With Power 6 intact, he reached a near-best lineup on 6 of 39 shop days. Wally West went from $7 to $6 and kept Speed 7. He reached a near-best lineup 9 times in 36 shops and tied the optimum on 7 of those dates. Barry also costs $6 and now has Speed 6 in v12. A larger buff made Gamora a must-pick on 9 of 24 dates in the 2027 pass. Keeping only the Power increase brought her to 3 of 31 across the final audit. Reverse-Flash, Black Bolt, and Red Hulk moved to $6 after the first rerun. Among the adjusted cards, Reverse-Flash had the highest must-pick rate at 5 of 26 appearances.
 
 ### Candidate numerical stats
 

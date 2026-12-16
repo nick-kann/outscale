@@ -1,3 +1,5 @@
+import { v12Cards } from './draft-roster-v12.js';
+
 // Playback art only. These assignments have no effect on ratings or scoring.
 // Characters in the same group share a shape and color palette.
 const groups = [
@@ -54,6 +56,9 @@ for (const [kind, color, ids] of groups) {
     if (effects.has(id)) throw new Error(`Duplicate playback effect for ${id}`);
     effects.set(id, { kind, color });
   }
+}
+for (const [id, , , , , , , , kind, color] of v12Cards) {
+  if (!effects.has(id)) effects.set(id, { kind, color });
 }
 
 export const hasDraftEffect = id => effects.has(id);

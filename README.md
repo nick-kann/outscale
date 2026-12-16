@@ -72,6 +72,8 @@ The results reveal Power, Speed, Defense, Tactics, Utility, and Tech on a 1–7 
 
 After locking in, watch an optional pixel scene with the characters assigned to each phase taking action. Playback holds each outcome in the center of the scene for 1.5 seconds. Every draft card has its own sprite silhouette, costume art, and signature equipment or power detail. **Copy results** shares your score, the day's best possible score, one square per phase (🟩 cleared, 🟨 partial, 🟥 failed), and a link. The link names shop positions rather than characters, so it does not spoil the puzzle. Whoever opens it plays the same day, and after locking in sees your draft next to theirs, phase by phase. Each side's opening approach is shown, and tapping a character opens their ratings and how they scored. Results also show how your lineup ranks against every possible three-phase lineup, and today's best lineup sits behind a spoiler. Previous challenge links retain their matching historical shop and rules, including version 9's five stats and scoring curve.
 
+The proposed Franklin Richards and Superboy-Prime cards and their balance tests are documented in the [Team Draft super-pick plan](SUPER_PICKS.md).
+
 ## Checks
 
 ```sh
