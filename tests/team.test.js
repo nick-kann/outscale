@@ -132,13 +132,13 @@ test('elite ratings distinguish speed specialists and keep a phase out of 15', (
   const cards = new Map();
   for (let i = 0; i < 31; i++) {
     const day = new Date(Date.UTC(2027, 0, i + 1)).toISOString().slice(0, 10);
-    for (const card of dailyDraft(day).shop) cards.set(card.id, card);
+    for (const card of dailyDraft(day, '11').shop) cards.set(card.id, card);
   }
   const flash = cards.get('265-flash-ii');
   const nightcrawler = cards.get('490-nightcrawler');
   assert.equal(flash.stats[1], 7);
   assert.equal(nightcrawler.stats[1], 5);
-  const sprint = { version: TEAM_VERSION, shop: [flash, nightcrawler], missions: [{ weights: [0,6,0,0,0] }] };
+  const sprint = { version: '11', shop: [flash, nightcrawler], missions: [{ weights: [0,6,0,0,0] }] };
   assert.deepEqual(scoreTeam({ ...sprint, budget: flash.price }, [[flash.id]]).scores, [15]);
   assert.deepEqual(scoreTeam({ ...sprint, budget: nightcrawler.price }, [[nightcrawler.id]]).scores, [13.5]);
   assert.deepEqual(scoreTeam({ ...sprint, budget: flash.price + nightcrawler.price }, [[flash.id, nightcrawler.id]]).scores, [15]);
@@ -250,6 +250,8 @@ for (const [version, day, boss] of [
   ['11', '2027-01-08', 'Green Goblin'], ['11', '2027-01-10', 'Ultron'],
   ['11', '2027-01-11', 'Kingpin'], ['11', '2027-01-13', 'Loki'],
   ['12', '2027-01-10', 'Ultron'], ['12', '2027-01-13', 'Loki'],
+  ['13', '2027-01-08', 'Green Goblin'], ['13', '2027-01-10', 'Ultron'],
+  ['13', '2027-01-11', 'Kingpin'], ['13', '2027-01-13', 'Loki'],
 ]) test(`v${version} benchmark matches exhaustive scoring for ${boss}`, () => {
   const draft = dailyDraft(day, version);
   assert.equal(draft.boss, boss);
@@ -281,7 +283,7 @@ for (const [version, day, boss] of [
   }
   enumerate(0, draft.budget);
   const best = scores.reduce((highest, score) => Math.max(highest, score), 0);
-  const { bestLineup, threePhaseScores, ...summary } = draft.benchmark;
+  const { bestLineup, bestIsGreen, threePhaseScores, ...summary } = draft.benchmark;
   assert.deepEqual(summary, {
     best: best / 10,
     tiedBest: scores.filter(score => score === best).length,
@@ -289,8 +291,30 @@ for (const [version, day, boss] of [
     approachBests: approachBests.map(score => score / 10),
     coversAllPhases: threePhase.has(best),
   });
-  assert.equal(Math.round(scoreTeam(draft, bestLineup.picks, bestLineup.approach).total * 10), best);
+  const revealed = scoreTeam(draft, bestLineup.picks, bestLineup.approach);
+  assert.equal(Math.round(revealed.total * 10), best);
+  if (version === '13') {
+    assert.equal(bestIsGreen, true);
+    assert.ok(revealed.scores.every(score => missionOutcome(score).grade === 'clear'));
+    const params = new URLSearchParams({ day, v: version, team: encodeLineup(draft, bestLineup.picks), approach: bestLineup.approach });
+    assert.deepEqual(readChallenge(params, draft)?.ids, bestLineup.picks);
+  }
   assert.deepEqual(threePhaseScores, [...threePhase].sort((a, b) => a[0] - b[0]).map(([score, count]) => [score / 10, count]));
+});
+
+test('v13 can rebuild a verified all-green backup shop for every encounter', () => {
+  const encounters = new Set();
+  for (let index = 0; index < 16; index++) {
+    const day = new Date(Date.UTC(2027, 0, index + 1)).toISOString().slice(0, 10);
+    const draft = dailyDraft(day, '13', 576);
+    encounters.add(draft.missions[2].key);
+    const { picks, approach } = draft.benchmark.bestLineup;
+    const result = scoreTeam(draft, picks, approach);
+    assert.equal(draft.screened, undefined);
+    assert.equal(result.total, draft.benchmark.best);
+    assert.ok(result.scores.every(score => missionOutcome(score).grade === 'clear'), day);
+  }
+  assert.equal(encounters.size, 16);
 });
 
 test('v12 adds the expanded roster while preserving v11 challenge links', () => {

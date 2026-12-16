@@ -2,13 +2,9 @@
 
 Future changes to which boss, phases, shop, or scoring a day gets need a new draft version so published days and shared links stay intact.
 
-## URGENT — Precompute daily Team Drafts before adding the three-green rule
+## Daily precomputation and the three-green rule
 
-Run the shop search in the existing GitHub Actions deploy workflow and publish several months of drafts as versioned JSON on GitHub Pages. First-time visitors should download the draft for the current New York date and skip the browser’s search of up to 288 shops. This uses the existing free GitHub Pages setup for a public repository and needs no live backend.
-
-- For the next draft version, require at least one highest-scoring lineup to clear all three phases. Show that lineup in the best-lineup reveal when there’s a tie. Keep the three-green requirement even when falling back to a shop that misses another screening check.
-- Verify coverage before deploying and publish several months ahead so midnight in New York doesn’t depend on a deployment. Retain the existing worker for legacy challenge links and local development, and keep published drafts tied to their original version.
-- Before release, simulate a full year and log which checks fallback shops miss. In the initial 96-date simulation, all dates found a three-green top lineup within the existing search. Of those, 88 also met every existing check and 8 needed a fallback.
+Implemented in v13. The GitHub Actions workflow builds 120 days of drafts ahead for GitHub Pages. Every shop has at least one optimal lineup that clears all three phases. The browser worker handles dates without published files, including older challenge links. See the [v13 balance audit](TEAM_DRAFT_PLAN.md#version-13-three-green-drafts).
 
 ## v11 encounters
 

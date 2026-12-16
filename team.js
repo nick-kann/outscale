@@ -4,9 +4,11 @@ import { marvelEncounters } from './draft-encounters.js';
 import { v12CardAdjustments, v12Cards, v12DraftOnlyCharacters, v12ShopPortraits } from './draft-roster-v12.js';
 
 export const STATS = ['Power', 'Speed', 'Defense', 'Tactics', 'Utility'];
-export const TEAM_VERSION = '11';
 const expandedDraftVersion = '12';
-const usesBossCycle = version => version === '11' || version === expandedDraftVersion;
+export const ALL_GREEN_DRAFT_VERSION = '13';
+export const TEAM_VERSION = ALL_GREEN_DRAFT_VERSION;
+const usesExpandedRoster = version => version === expandedDraftVersion || version === ALL_GREEN_DRAFT_VERSION;
+const usesBossCycle = version => version === '11' || usesExpandedRoster(version);
 export const hasTech = version => version === '10' || usesBossCycle(version);
 export const isHardDraft = version => hasTech(version) || ['5', '6', '7', '8', '9'].includes(version);
 export const requiresFullBudget = version => version === '5' || version === '6' || version === '7';
@@ -169,7 +171,24 @@ const v12Catalog = [...techCatalog.map(card => {
   const card = toCard(row.slice(0, 8));
   return { ...card, image: v12ShopPortraits[card.id] ?? card.image };
 })];
-export const draftRosterSize = version => version === expandedDraftVersion ? v12Catalog.length
+const allGreenAdjustments = {
+  '60-bane': { price: 4 },
+  '361-jessica-jones': { price: 4 },
+  '530-punisher': { price: 2 },
+  '444-mera': { price: 4 },
+  'bloodsport-dceu': { price: 3, stats: [4, 3, 2, 4, 3, 4] },
+  'absolute-wonder-woman': { price: 6 },
+  '58-azrael': { price: 3 },
+  '391-kingpin': { price: 2 },
+  '591-shocker': { price: 2 },
+  '478-multiple-man': { price: 2 },
+  '480-mystique': { price: 3 },
+  '692-vibe': { stats: [5, 3, 3, 2, 6, 1] },
+  '211-dazzler': { price: 3 },
+  '306-hal-jordan': { price: 6 },
+};
+const v13Catalog = v12Catalog.map(card => ({ ...card, ...allGreenAdjustments[card.id] }));
+export const draftRosterSize = version => usesExpandedRoster(version) ? v12Catalog.length
   : hasTech(version) ? techCatalog.length : currentCatalog.length;
 
 // Weights are [power, speed, defense, tactics, utility] and always sum to 6.
@@ -426,8 +445,10 @@ export function isBossCounter(mission, card) {
   return mission.twist?.kind === 'override' && mission.twist.ids.includes(card.id);
 }
 
+const clearPhaseScore = 12;
+
 export function missionOutcome(score) {
-  if (score >= 12) return { grade: 'clear', label: 'Mission cleared' };
+  if (score >= clearPhaseScore) return { grade: 'clear', label: 'Mission cleared' };
   if (score >= 8) return { grade: 'partial', label: 'Partial success' };
   return { grade: 'failed', label: 'Mission failed' };
 }
@@ -461,7 +482,8 @@ export function dailyDraft(day, version = TEAM_VERSION, attemptHint, onProgress)
   const rank = (items, key) => [...items].sort((a, b) => seed(key(a)) - seed(key(b)));
   const modern = isModernDraft(version);
   const hard = isHardDraft(version);
-  const poolCards = version === expandedDraftVersion ? v12Catalog : hasTech(version) ? techCatalog : draftRatingMax(version) === 7 ? eliteCatalog
+  const poolCards = version === ALL_GREEN_DRAFT_VERSION ? v13Catalog
+    : version === expandedDraftVersion ? v12Catalog : hasTech(version) ? techCatalog : draftRatingMax(version) === 7 ? eliteCatalog
     : hard || version === '4' ? currentCatalog : version === '3' ? expandedCatalog : catalog;
   const boss = usesBossCycle(version) ? rotatingBoss(day) : modern ? rank(bosses, mission => mission.key)[0] : null;
   const eligible = poolCards.filter(card => card.id !== boss?.boss);
@@ -515,6 +537,8 @@ const reserveBonus = remaining => Math.min(20, remaining * 10);
 
 function lineupScores(shop, missions, budget, version, approaches, alternateFinale) {
   const fullBudget = requiresFullBudget(version);
+  const requireGreen = version === ALL_GREEN_DRAFT_VERSION;
+  const green = 10 * clearPhaseScore;
   const histogram = new Uint32Array(451);
   const values = [...missions, ...approaches.slice(1), ...(alternateFinale ? [alternateFinale] : [])].map(mission => {
     const backupBoost = mission.twist?.kind === 'backup';
@@ -544,6 +568,7 @@ function lineupScores(shop, missions, budget, version, approaches, alternateFina
   let bestCovered = 0;
   // Version 10 keeps one best assignment to reveal after lock-in, and how three-phase lineups scored.
   let bestSeen = -1;
+  let bestIsGreen = false;
   let bestAssignment;
   const threePhase = new Uint32Array(451);
   const reserves = missions[2].twist?.kind === 'reserve';
@@ -553,7 +578,9 @@ function lineupScores(shop, missions, budget, version, approaches, alternateFina
       const middle = values[1](b);
       const finale = Math.min(150, values[2](c) + (reserves && c ? reserveBonus(remaining) : 0));
       const primary = opening + middle + finale;
-      const alternative = (values[3]?.(a) ?? opening) + middle + (values[4]?.(c) ?? finale);
+      const alternateOpening = values[3]?.(a) ?? opening;
+      const alternateEnding = values[4]?.(c) ?? finale;
+      const alternative = alternateOpening + middle + alternateEnding;
       // Count the assignment once even if both approaches achieve the same score.
       const total = Math.max(primary, alternative);
       histogram[total]++;
@@ -563,9 +590,14 @@ function lineupScores(shop, missions, budget, version, approaches, alternateFina
         bestCovered = Math.max(bestCovered, total);
         threePhase[total]++;
       }
-      if (total > bestSeen) {
+      const primaryGreen = requireGreen && primary === total && middle >= green && opening >= green && finale >= green;
+      const alternateGreen = requireGreen && alternative === total && middle >= green && alternateOpening >= green && alternateEnding >= green;
+      const allGreen = primaryGreen || alternateGreen;
+      if (total > bestSeen || (total === bestSeen && allGreen && !bestIsGreen)) {
+        const approach = alternative > primary || (alternateGreen && !primaryGreen) ? 1 : 0;
         bestSeen = total;
-        bestAssignment = { masks: [a, b, c], approach: alternative > primary ? 1 : 0 };
+        bestIsGreen = allGreen;
+        bestAssignment = { masks: [a, b, c], approach };
       }
     }
     if (remaining === 0) return;
@@ -584,6 +616,7 @@ function lineupScores(shop, missions, budget, version, approaches, alternateFina
   while (best > 0 && !histogram[best]) best--;
   const nearBest = histogram.slice(Math.max(0, best - 10)).reduce((sum, count) => sum + count, 0);
   return { best: best / 10, tiedBest: histogram[best], nearBest,
+    ...(requireGreen ? { bestIsGreen } : {}),
     ...(approaches.length ? { approachBests: [bestPrimary / 10, bestAlternate / 10] } : {}),
     ...(hasTech(version) ? {
       coversAllPhases: bestCovered === best,
@@ -609,6 +642,26 @@ const fallbackAttempts = {
   '9': [2, 4, 22, 4, 3, 15, 9, 7, 16, 2, 154, 0],
 };
 
+// Fully screened v13 shops, one per encounter, for dates with zero all-green candidates.
+const allGreenFallbackSeeds = {
+  'boss-0': '2027-01-15:337',
+  'boss-1': '2027-01-06:199',
+  'boss-2': '2027-01-03:240',
+  'boss-3': '2027-01-02:54',
+  'boss-4': '2027-01-12:127',
+  'boss-5': '2027-01-07:204',
+  'boss-6': '2027-01-16:236',
+  'boss-7': '2027-01-04:43',
+  'boss-8': '2027-01-05:49',
+  'boss-9': '2027-01-01:468',
+  'boss-10': '2027-01-14:546',
+  'boss-11': '2027-01-09:37',
+  'marvel-299-green-goblin': '2027-01-08:521',
+  'marvel-391-kingpin': '2027-01-11:104',
+  'marvel-414-loki': '2027-01-13:121',
+  'marvel-680-ultron': '2027-01-10:5',
+};
+
 function techMissions(index, middle, rule = bossRules[index]) {
   const boss = bosses[index];
   const plan = techEncounters[index];
@@ -626,7 +679,8 @@ function techMissions(index, middle, rule = bossRules[index]) {
 function screenedDraft(day, version, boss, eligible, attemptHint, onProgress) {
   const index = bosses.indexOf(boss);
   const tech = hasTech(version);
-  const expanded = version === expandedDraftVersion;
+  const expanded = usesExpandedRoster(version);
+  const requireGreen = version === ALL_GREEN_DRAFT_VERSION;
   const rule = (expanded ? v12BossRules : bossRules)[index];
   const twist = boss.twist?.kind === 'override' && expanded
     ? { ...boss.twist, ids: [...boss.twist.ids, ...v12Hackers] } : boss.twist;
@@ -656,6 +710,7 @@ function screenedDraft(day, version, boss, eligible, attemptHint, onProgress) {
     if (twist?.kind === 'override' && !shop.some(card => isBossCounter(finale, card))) return null;
     const budget = hardDraftBudget(shop, seed('budget'));
     const benchmark = lineupScores(shop, missions, budget, version, approaches, alternateFinale);
+    if (requireGreen && !benchmark.bestIsGreen) return null;
     const gap = approaches.length ? Math.round((benchmark.best - Math.min(...benchmark.approachBests)) * 10) : 0;
     // Tenths of a point by which the shop misses each screening rule. Zero means it passes.
     const shortfall = 10 * Math.max(0, benchmark.tiedBest - 3) + Math.max(0, benchmark.nearBest - 10)
@@ -665,9 +720,15 @@ function screenedDraft(day, version, boss, eligible, attemptHint, onProgress) {
       ...(approaches.length ? { approaches } : {}), ...(alternateFinale ? { alternateFinale } : {}) };
     return { draft, shortfall };
   };
-  const attempts = tech ? 288 : version === '9' ? 144 : 16;
+  const attempts = requireGreen ? 576 : tech ? 288 : version === '9' ? 144 : 16;
   // Version 10 records which attempt it used, so a browser can rebuild the day from that attempt alone.
   const recorded = (result, attempt) => ({ ...result.draft, attempt, ...(result.shortfall ? { screened: false } : {}) });
+  const greenFallback = () => {
+    const result = candidate(allGreenFallbackSeeds[boss.key]);
+    if (!result || result.shortfall) throw new Error(`Invalid all-green fallback shop for ${boss.key}`);
+    return recorded(result, attempts);
+  };
+  if (requireGreen && attemptHint === attempts) return greenFallback();
   if (tech && Number.isInteger(attemptHint) && attemptHint >= 0 && attemptHint < attempts) {
     const result = candidate(`${day}:${attemptHint}`);
     if (result) return recorded(result, attemptHint);
@@ -682,6 +743,7 @@ function screenedDraft(day, version, boss, eligible, attemptHint, onProgress) {
   }
   // Version 10 keeps the closest shop it tried, so a hard day still gets its own shop.
   if (tech && closest) return recorded(closest.result, closest.attempt);
+  if (requireGreen) return greenFallback();
   const fallback = candidate(`fallback:${index}:${fallbackAttempts[version][index]}`);
   if (!fallback || fallback.shortfall) throw new Error(`Invalid fallback shop for ${boss.key}`);
   return fallback.draft;
@@ -742,7 +804,7 @@ export function encodeLineup(draft, picks) {
 export function challengeTarget(params) {
   const day = params.get('day');
   const version = params.get('v');
-  if (!['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', expandedDraftVersion].includes(version) || !/^\d{4}-\d{2}-\d{2}$/.test(day ?? '')) return null;
+  if (!['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', expandedDraftVersion, ALL_GREEN_DRAFT_VERSION].includes(version) || !/^\d{4}-\d{2}-\d{2}$/.test(day ?? '')) return null;
   const date = new Date(`${day}T00:00:00Z`);
   if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== day) return null;
   return { day, version };

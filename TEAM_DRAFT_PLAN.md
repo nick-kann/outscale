@@ -52,7 +52,7 @@ The [super-pick plan](SUPER_PICKS.md) covers Superboy-Prime and Franklin Richard
 
 [The v12 card table](draft-roster-v12.js) defines 136 additions, bringing Team Draft to 265 cards. Prices run from $2 to $7. The 16-encounter cycle and 18-card shop split carry forward. Power Matchup keeps its existing roster and seeds. Hal Jordan was already playable. Guy Gardner enters as his comics incarnation. Superboy-Prime and Franklin Richards stay in [the super-pick study](SUPER_PICKS.md).
 
-The v12 pool, boss tags, shop portraits, playback effects, and versioned challenge links are wired into the game. All 136 additions from the [sprite handoff](SPRITE_HANDOFF_V12.md) have packaged bitmaps, and the test suite verifies their presence. The daily default is v11.
+The v12 pool, boss tags, shop portraits, playback effects, and versioned challenge links are wired into the game. All 136 additions from the [sprite handoff](SPRITE_HANDOFF_V12.md) have packaged bitmaps, and the test suite verifies their presence.
 
 The initial roster audit enumerated legal lineups on both approaches for each generated shop. A must-pick appears in every lineup within one point of the day's best. The first 120 dates of 2028 were held out from the initial stat tuning.
 
@@ -65,13 +65,33 @@ The initial roster audit enumerated legal lineups on both approaches for each ge
 | Days with a near-best lineup using a $6–$7 card | 279 | 272 | 88 |
 | Days with an all-green lineup tied for best | 224 | 221 | 60 |
 
-In the first pass with the 265-card pool, X-23, Wonder Girl, and Sif were must-picks on 10/26, 7/24, and 9/34 shop days. Lowering X-23's Power and Sif's Speed by one and raising Wonder Girl to $6 brought those rates down to 1/17, 0/16, and 1/24. The 2027 audit put 90 of 136 additions in at least one optimal lineup. A few existing cards still dominated some shops. Bane was a must-pick on 26/64 v12 shop days and 7/12 in the holdout. The three-green guarantee and static precomputation remain the [urgent follow-up](FUTURE_IDEAS.md#urgent--precompute-daily-team-drafts-before-adding-the-three-green-rule).
+In the first pass with the 265-card pool, X-23, Wonder Girl, and Sif were must-picks on 10/26, 7/24, and 9/34 shop days. Lowering X-23's Power and Sif's Speed by one and raising Wonder Girl to $6 brought those rates down to 1/17, 0/16, and 1/24. The 2027 audit put 90 of 136 additions in at least one optimal lineup. A few existing cards still dominated some shops. Bane was a must-pick on 26/64 v12 shop days and 7/12 in the holdout.
 
 #### Rebalancing cards that never competed for the best score
 
 Across 365 dates in 2027 and the first 120 dates of 2028, 18 cards never appeared in a lineup within one point of the daily best. We tried changes on the same shops first, then reran shop selection with the adjusted roster. The final pass also covered 120 fresh dates in 2028. All 265 cards appeared in at least one near-best lineup across the resulting 605 dates, with 205 appearing in at least one optimal lineup. The median 2027 best stayed at 38.3, and closest-shop days went from 10 to 11.
 
 Cyclops went from $5 to $4 and Tactics 4 to 5. With Power 6 intact, he reached a near-best lineup on 6 of 39 shop days. Wally West went from $7 to $6 and kept Speed 7. He reached a near-best lineup 9 times in 36 shops and tied the optimum on 7 of those dates. Barry also costs $6 and now has Speed 6 in v12. A larger buff made Gamora a must-pick on 9 of 24 dates in the 2027 pass. Keeping only the Power increase brought her to 3 of 31 across the final audit. Reverse-Flash, Black Bolt, and Red Hulk moved to $6 after the first rerun. Among the adjusted cards, Reverse-Flash had the highest must-pick rate at 5 of 26 appearances.
+
+### Version 13 three-green drafts
+
+The shop screen requires a legal lineup at the daily maximum with 12 or more points in each phase. The reveal prefers an all-green lineup among tied optima. The search tries up to 576 shops. If none passes every check, it keeps the closest shop with an all-green optimum. A verified shop for each encounter covers dates whose search finds zero qualifying all-green shops. Scoring and challenge reconstruction retain their historical rules for older versions.
+
+The [Pages build](.github/workflows/pages.yml) publishes [120 days of drafts](scripts/precompute-drafts.mjs) in advance. The browser loads the date's file and can generate the same draft locally if the file is missing.
+
+The audit scored every legal assignment on both approaches. It compares v12 and v13 on the same 605 dates in 2027 and 2028, with a further 120 dates in 2029 as a holdout. Near-best means within one point of the daily optimum. Must-pick means the card appears in every near-best lineup on that date.
+
+| Measure | v12, 605 dates | v13, same dates | v13, 120 holdout dates |
+| --- | ---: | ---: | ---: |
+| Days with an all-green optimal lineup | 351 | 605 | 120 |
+| Median best score /45 | 38.4 | 38.5 | 38.4 |
+| Average must-picks per shop | 1.02 | 1.00 | 0.98 |
+| Days with a near-best lineup using only $2–$5 cards | 362 | 441 | 89 |
+| Days with a near-best lineup using a $6–$7 card | 461 | 409 | 79 |
+| Days with an opening-approach gap over 1.5 | 7 | 3 | 1 |
+| Days using the closest shop | 20 | 29 | 8 |
+
+The initial green-only screen produced seven cards that never made a near-best lineup and increased Bane's must-pick rate. After two tuning passes, 262 of 265 cards were near-best at least once on the matched dates. Bullseye and Doctor Strange each reached near-best in the holdout, leaving Apocalypse at 0 of 29 shop appearances across all 725 dates. Bane's must-pick rate fell from 44/98 in v12 to 3/42 in v13 on the matched dates. Absolute Batman had the highest must-pick rate among regularly appearing cards, at 23/56. Kingpin's first opening led on 36 of 38 matched days, with the other approach within 1.5 points on all 38. Every tested date found an all-green optimum in its regular search.
 
 ### Candidate numerical stats
 
