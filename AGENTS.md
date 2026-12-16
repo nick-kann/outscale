@@ -1,6 +1,6 @@
 # Super Scadle
 
-This is a static GitHub Pages game with two modes: Power Matchup and Team Draft. Team Draft is on **version 11** (16 encounters in a shuffled cycle, four new Marvel boss rules, and a 129-card roster). [TEAM_DRAFT_PLAN.md](TEAM_DRAFT_PLAN.md) holds the balance plan and the full experiment results. [UI_REWORK.md](UI_REWORK.md) is the in-progress visual redesign (chosen: clean dark comic book). [FUTURE_IDEAS.md](FUTURE_IDEAS.md) lists further boss rules, superbosses, team coverage, and character candidates.
+This is a static GitHub Pages game with two modes: Power Matchup and Team Draft. Team Draft is on **version 13** (16 encounters, a 265-card roster, and a three-green optimal lineup every day). [TEAM_DRAFT_PLAN.md](TEAM_DRAFT_PLAN.md) holds the balance plan and the full experiment results. [UI_REWORK.md](UI_REWORK.md) is the in-progress visual redesign (chosen: clean dark comic book). [FUTURE_IDEAS.md](FUTURE_IDEAS.md) lists further boss rules, superbosses, team coverage, and character candidates.
 
 ## Find the draft code
 
@@ -8,6 +8,7 @@ This is a static GitHub Pages game with two modes: Power Matchup and Team Draft.
 - [draft-encounters.js](draft-encounters.js) defines the new v11 Marvel encounters. The calendar and the rule calculations live in [team.js](team.js).
 - [draft/index.html](draft/index.html), [draft.js](draft.js), and [styles.css](styles.css) implement the draft screen, saves, results, comparison, and phone bar. [draft.html](draft.html) redirects old links. [draft-worker.js](draft-worker.js) builds the day off the main thread for the progress bar. [draft-playback.js](draft-playback.js) renders Motion Comic playback using the character effect assignments in [draft-effects.js](draft-effects.js).
 - [game.js](game.js) owns the day key (midnight **America/New_York**, both modes) and Power Matchup logic.
+- [scripts/precompute-drafts.mjs](scripts/precompute-drafts.mjs) generates the upcoming daily draft files for GitHub Pages.
 - [tests/team.test.js](tests/team.test.js) covers scoring, rotation, screening, links, sharing, solver agreement, and playback.
 - [art/sprites](art/sprites) holds sprite sources; [scripts/build-draft-sprites.mjs](scripts/build-draft-sprites.mjs) packages them (ImageMagick). [scripts/slice-sprite-sheet.mjs](scripts/slice-sprite-sheet.mjs) splits a generated 2×2 sheet into four sources.
 

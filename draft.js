@@ -1,5 +1,5 @@
 import { dateKey } from './game.js';
-import { affectedByBossRule, BOSS_PENALTY_POINTS, dailyDraft, draftMissions, draftRatingMax, draftRosterSize, draftStatGuide, challengeTarget, draftShareText, draftStats, fitRating, hasTech, isBossCounter, isHardDraft, isModernDraft, lineupRank, missionOutcome, readChallenge, requiresFullBudget, scoreTeam, TEAM_VERSION } from './team.js';
+import { affectedByBossRule, ALL_GREEN_DRAFT_VERSION, BOSS_PENALTY_POINTS, dailyDraft, draftMissions, draftRatingMax, draftRosterSize, draftStatGuide, challengeTarget, draftShareText, draftStats, fitRating, hasTech, isBossCounter, isHardDraft, isModernDraft, lineupRank, missionOutcome, readChallenge, requiresFullBudget, scoreTeam, TEAM_VERSION } from './team.js';
 import { playDraft } from './draft-playback.js';
 
 const $ = selector => document.querySelector(selector);
@@ -68,9 +68,28 @@ function generate(day, version) {
   });
 }
 
-// Rebuilding a day from its recorded attempt skips the shop search. The stored card list guards
-// against a stale entry, which falls back to the full search.
+async function fetchPublishedDraft(day, version) {
+  try {
+    const url = new URL(`./assets/drafts/${version}/${day}.json`, import.meta.url);
+    const response = await fetch(url, { signal: AbortSignal.timeout(3000) });
+    if (!response.ok) return null;
+    const built = await response.json();
+    if (built.day !== day || built.version !== version || built.benchmark?.bestIsGreen !== true) return null;
+    for (const mission of built.missions) {
+      if (mission.rule) mission.rule.ids = new Set(mission.rule.ids);
+    }
+    return built;
+  } catch {
+    return null;
+  }
+}
+
 async function buildDraft(day, version) {
+  if (version === ALL_GREEN_DRAFT_VERSION) {
+    const published = await fetchPublishedDraft(day, version);
+    if (published) return published;
+  }
+  // A cached attempt skips the shop search if it still produces the same card list.
   const key = `super-scadle-draft-shop-${version}:${day}`;
   const ids = shop => shop.map(card => card.id).join(',');
   let saved;
