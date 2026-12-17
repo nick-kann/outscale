@@ -1,4 +1,4 @@
-# Superscadle
+# Outscale
 
 A daily Marvel and DC drafting game. Build a team on a shared budget, clear three boss phases, and see how your lineup compares with the day's best.
 

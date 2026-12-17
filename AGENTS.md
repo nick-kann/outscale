@@ -1,6 +1,6 @@
-# Superscadle
+# Outscale
 
-Superscadle is a static daily Team Draft game on GitHub Pages. Use [team.js](team.js) for the active Team Draft version. Power Matchup is [archived](docs/archive/power-matchup.md) and remains outside the public build.
+Outscale is a static daily Team Draft game on GitHub Pages. Use [team.js](team.js) for the active Team Draft version. Power Matchup is [archived](docs/archive/power-matchup.md) and remains outside the public build.
 
 ## Where to start
 

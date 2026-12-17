@@ -181,7 +181,7 @@ test('shared results show phase squares and the daily best, and the link replays
   const picks = [[draft.shop[0].id], [draft.shop[1].id, draft.shop[2].id], [draft.shop[9].id]];
   const result = scoreTeam(draft, picks, 1);
   const lines = draftShareText(draft, result, picks, 1, 'https://example.github.io/super-scadle/').split('\n');
-  assert.equal(lines[0], 'SUPERSCADLE');
+  assert.equal(lines[0], 'OUTSCALE');
   assert.equal(lines[1], `2027-02-01 · ${result.total}/${draft.benchmark.best} daily best · Top ${lineupTopPercent(draft, result.total)}% of three-phase lineups`);
   const legacyText = draftShareText({ ...draft, benchmark: undefined }, result, picks, 1, 'https://example.github.io/super-scadle/');
   assert.equal(legacyText.split('\n')[1], `2027-02-01 · ${result.total}/45`);

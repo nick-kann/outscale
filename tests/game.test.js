@@ -153,7 +153,7 @@ test('static entry files resolve under a GitHub Pages project path', () => {
   const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const localRefs = [...index.matchAll(/(?:href|src)="(\.\/[^\"]+)"/g)].map(match => match[1]);
   assert.ok(localRefs.includes('./draft.js'));
-  assert.match(index, /<title>Superscadle/);
+  assert.match(index, /<title>Outscale/);
   assert.doesNotMatch(index, /Power Matchup|app\.js/);
   for (const ref of localRefs) assert.ok(existsSync(new URL(`../${ref}`, import.meta.url)), ref);
   assert.ok(existsSync(new URL('../.nojekyll', import.meta.url)));
@@ -174,7 +174,7 @@ test('static entry files resolve under a GitHub Pages project path', () => {
   checkImports('draft-worker.js');
 });
 
-test('Superscadle redirects legacy Team Draft links to the site root with the challenge intact', () => {
+test('Outscale redirects legacy Team Draft links to the site root with the challenge intact', () => {
   const challenge = '?day=2027-02-01&v=10&team=a-b-c&approach=1#draft-game';
   for (const prefix of ['https://example.github.io/super-scadle/', 'https://example.com/']) {
     for (const [route, file] of [
