@@ -30,7 +30,7 @@ User feedback already applied (keep these):
 
 ## Current draft layout
 
-- On wide screens, the phases sit beside the shop so players can browse cards as soon as the encounter loads. On phones, the bottom phase controls choose the briefing shown above the shop.
+- On wide screens, the budget bar keeps three phase buttons in view while players scroll the shop. Each button also accepts dropped cards. On phones, the bottom phase controls choose the briefing shown above the shop.
 - Boss art and satin price-tier cards carry the comic-book styling. The briefing uses quieter rules and borders so stat hints and the chosen route remain easy to scan.
 - Results start with the score and share action, followed by phase scores and inline character cards. The daily-best lineup remains behind its spoiler disclosure.
 

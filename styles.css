@@ -306,6 +306,10 @@ dialog::backdrop { background: #15161cdd; }
 .draft-workspace > * { min-width: 0; }
 @media (min-width: 701px) {
   .draft-workspace { grid-template-columns: minmax(220px, 27.7%) minmax(0, 1fr); align-items: start; }
+  .draft-budget:has(.phase-tabs button) {
+    position: sticky; top: 0; z-index: 20; background: var(--ink);
+    border-bottom: 1px solid var(--draft-line);
+  }
   .mission-grid { grid-template-columns: 1fr; }
 }
 .draft-mission, .shop-card, .draft-results { background: var(--panel); }
@@ -441,6 +445,16 @@ dialog::backdrop { background: #15161cdd; }
 }
 
 .phase-tabs { display: none; }
+.phase-tab-label { display: none; }
+@media (min-width: 701px) {
+  .draft-budget .phase-tabs { display: flex; gap: 6px; }
+  .phase-tab-label { display: inline; }
+  .phase-tab-short { display: none; }
+  .phase-tabs button { min-height: 42px; padding: 6px 10px; white-space: nowrap; border-width: 1px; box-shadow: none; }
+  .phase-tabs button[aria-pressed="true"] { border-color: var(--accent-border); background: var(--accent-surface); color: var(--accent); }
+  .phase-tabs button.can-drop { border-color: var(--blue); }
+  .phase-tabs button.drop-target { background: var(--blue-dark); color: white; outline: 2px solid var(--blue-light); outline-offset: -2px; }
+}
 @media (max-width: 700px) {
   html:has(.draft-budget:not(.locked)) { scroll-padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
   .draft-page:has(.draft-budget:not(.locked)) { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
