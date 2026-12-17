@@ -40,14 +40,6 @@ const bossPortraitPosition = {
 };
 const params = new URLSearchParams(location.search);
 const target = challengeTarget(params);
-const guidedPreview = params.get('view') === 'guided';
-if (guidedPreview) {
-  const fullView = $('#standard-draft-view');
-  const url = new URL(location.href);
-  url.searchParams.delete('view');
-  fullView.href = url.href;
-  fullView.hidden = false;
-}
 let challenge = null;
 let draft;
 let storageKey;
@@ -56,6 +48,9 @@ let locked;
 let activePhase;
 let approach;
 let stopPlayback;
+let draggedPick;
+let dropTarget;
+const desktopDrag = matchMedia('(min-width: 701px) and (pointer: fine) and (hover: hover)');
 const resultCard = document.createElement('div');
 resultCard.id = 'result-card';
 resultCard.className = 'result-card';
@@ -75,7 +70,6 @@ $('#dismiss-draft-patch').addEventListener('click', () => {
 });
 
 const modern = () => isModernDraft(draft.version);
-const guided = () => guidedPreview && modern();
 const stats = () => draftStats(draft.version);
 const picks = () => modern() ? groups : groups.map(group => group[0] ?? null);
 const selectedMissions = () => draftMissions(draft, approach);
@@ -218,12 +212,16 @@ function save() {
 function assignment(id, phase) {
   const card = findCard(id);
   const label = escapeHTML(card.name);
-  const move = modern() ? `<select data-move="${id}" aria-label="Move ${label} to another phase">
-    <option value="">Move to…</option>
-    ${draft.missions.map((mission, index) => index === phase ? '' : `<option value="${index}">Phase ${index + 1}</option>`).join('')}
-    </select>` : '';
-  return `<li><span>${label} <small>$${card.price}</small></span>${locked ? '' :
-    `<div class="assignment-controls">${move}<button type="button" class="secondary-button" data-remove="${id}" aria-label="Remove ${label}">Remove</button></div>`}</li>`;
+  const move = modern() ? `<details class="assignment-move">
+    <summary data-move-picker="${id}" aria-label="Move ${label}">Move <span aria-hidden="true">↗</span></summary>
+    <div class="assignment-destinations">
+      ${draft.missions.map((mission, index) => index === phase ? '' : `<button type="button" data-move="${id}" data-destination="${index}" aria-label="Move ${label} to Phase ${index + 1}">Phase ${index + 1}</button>`).join('')}
+    </div>
+  </details>` : '';
+  return `<li data-assigned-card="${id}"><span class="assignment-name"${modern() ? ` data-drag-card="${id}" data-source-phase="${phase}"` : ''}>
+    <span class="assignment-portrait" aria-hidden="true">${cardPortrait(card)}</span>
+    <span>${label} <small>$${card.price}</small></span></span>
+    <div class="assignment-controls">${move}<button type="button" data-remove="${id}" aria-label="Remove ${label}">Remove</button></div></li>`;
 }
 
 function phaseHints(mission, showWeights = false) {
@@ -255,47 +253,32 @@ function openingChoices() {
         <span>${escapeHTML(option.name)}</span>
       </label>
       <p>${escapeHTML(option.description)}</p>
-      ${phaseHints(option, !guided())}
+      ${phaseHints(option, true)}
       ${draft.alternateFinale ? `<p><strong>Finale</strong> · ${escapeHTML(draftMissions(draft, index).at(-1).name)}</p>
-      ${guided() ? '' : phaseHints(draftMissions(draft, index).at(-1), true)}` : ''}
+      ${phaseHints(draftMissions(draft, index).at(-1), true)}` : ''}
     </div>`).join('')}
   </div>`;
 }
 
-function guidedStatDetails(mission, opening, expanded) {
-  return `<details class="guided-stat-details"${expanded ? ' open' : ''}>
-    <summary>All stat weights</summary>
-    ${opening ? draft.approaches.map((option, index) => {
-      const finale = draftMissions(draft, index).at(-1);
-      return `<p>${escapeHTML(option.name)}</p>${phaseHints(option, true)}
-        ${draft.alternateFinale ? `<p>${escapeHTML(finale.name)}</p>${phaseHints(finale, true)}` : ''}`;
-    }).join('') : phaseHints(mission, true)}
-  </details>`;
-}
-
 function render() {
+  if (draggedPick) clearDraftDrag();
   const result = playerScore();
   const missions = selectedMissions();
   const showingResults = locked && !stopPlayback;
   const remaining = draft.budget - spent();
   const empty = groups.filter(group => !group.length).length;
   const finale = missions.at(-1);
-  const isGuided = guided();
-  const expandedStats = isGuided && Boolean($(`[data-mission-index="${activePhase}"] .guided-stat-details[open]`));
-  document.body.classList.toggle('guided-draft', isGuided);
   $('#draft-date').textContent = draft.day;
-  $('#draft-instructions').textContent = locked || isGuided ? '' : modern()
-    ? 'Pick a phase, then draft from the shop. Ratings appear after lock-in.'
-    : 'Draft one character for each of the three missions.';
+  $('#draft-instructions').textContent = locked || modern() ? '' : 'Draft one character for each of the three missions.';
   $('#challenge-status').textContent = challenge && !locked ? 'A shared draft is attached. Lock your lineup to see it next to yours.' :
     !challenge && params.has('team') ? 'That challenge link is invalid. You can play today’s draft below.' : '';
   $('#budget').innerHTML = `$${remaining} left<span class="budget-detail"> of $${draft.budget} · ${groups.flat().length} drafted</span>`;
   $('#draft-budget').classList.toggle('locked', locked);
   $('#draft-budget').hidden = locked;
-  $('#jump-to-shop').hidden = locked || isGuided;
+  $('#jump-to-shop').hidden = locked;
   $('#phase-tabs').innerHTML = modern() && !locked ? draft.missions.map((mission, index) =>
     `<button class="secondary-button" data-phase-tab="${index}" aria-pressed="${index === activePhase}"
-      aria-label="Draft into phase ${index + 1}, ${groups[index].length} assigned">${isGuided ? '<span class="guided-phase-prefix">Phase </span>' : 'P'}${index + 1}<span aria-hidden="true"> · ${groups[index].length}</span></button>`).join('') : '';
+      aria-label="Draft into phase ${index + 1}, ${groups[index].length} assigned">P${index + 1}<span aria-hidden="true"> · ${groups[index].length}</span></button>`).join('') : '';
   $('#lock-team').disabled = locked || !result;
   $('#lock-team').textContent = locked ? 'Lineup locked' : 'Lock lineup';
   $('#draft-workspace').hidden = locked;
@@ -313,54 +296,50 @@ function render() {
     : '';
   $('#draft-rule').textContent = modern() ? [budgetRule, phaseRule].filter(Boolean).join(' ') : '';
   $('#missions').innerHTML = missions.map((mission, index) => {
-    if (isGuided && index !== activePhase) return '';
-    const opening = index === 0 && draft.approaches;
     const twist = mission.twist;
-    const next = groups.findIndex((group, phase) => phase !== index && !group.length);
-    return `<article class="draft-mission ${index === activePhase ? 'active' : ''}" data-mission-index="${index}">
+    return `<article class="draft-mission ${index === activePhase ? 'active' : ''}" data-phase-drop="${index}">
       ${modern() ? `<span class="phase-label">Phase ${index + 1}</span>` : ''}
-      <h2${isGuided ? ' tabindex="-1"' : ''}>${escapeHTML(opening ? draft.missions[0].name : mission.name)}</h2>
-      ${opening ? openingChoices() : `
+      <h2>${escapeHTML(index === 0 && draft.approaches ? draft.missions[0].name : mission.name)}</h2>
+      ${index === 0 && draft.approaches ? openingChoices() : `
         <p>${escapeHTML(mission.description)}</p>
-        ${phaseHints(mission, !isGuided && Boolean(draft.approaches))}
+        ${phaseHints(missions[index], Boolean(draft.approaches))}
       `}
       ${mission.rule ? `<p class="boss-rule"><strong>${escapeHTML(mission.rule.description)}.</strong> ${escapeHTML(mission.rule.label)} picks lose up to ${BOSS_PENALTY_POINTS} points each in this phase.</p>` : ''}
       ${twist ? `<p class="boss-rule"><strong>${escapeHTML(twist.label)}.</strong> ${escapeHTML(twist.description)}</p>` : ''}
-      ${isGuided ? guidedStatDetails(mission, opening, expandedStats) : ''}
-      ${groups[index].length ? `<ul class="phase-lineup">${groups[index].map(id => assignment(id, index)).join('')}</ul>` : isGuided ? '' : '<p class="phase-empty">No characters assigned.</p>'}
-      ${isGuided ? `<div class="guided-phase-actions">
-        <a href="#shop-title">Browse characters ↓</a>
-        ${groups[index].length && next !== -1 ? `<button class="secondary-button guided-next-phase" data-phase="${next}">Go to Phase ${next + 1} →</button>` : ''}
-      </div>` : `<button class="secondary-button phase-select" data-phase="${index}" aria-pressed="${index === activePhase}">
-        ${index === activePhase ? 'Drafting here' : 'Draft here'}</button>`}
+      ${groups[index].length ? `<ul class="phase-lineup">${groups[index].map(id => assignment(id, index)).join('')}</ul>` : '<p class="phase-empty">No characters assigned.</p>'}
+      <button class="secondary-button phase-select" data-phase="${index}" aria-pressed="${index === activePhase}">
+        ${index === activePhase ? 'Drafting here' : 'Draft here'}</button>
     </article>`;
   }).join('');
   patchNotes.hidden = Boolean(challenge) || patchDismissed || draft.version !== patchNotes.dataset.version;
-  $('#shop-title').textContent = isGuided ? 'Choose your characters' : 'Shared shop';
-  $('#shop-instruction').textContent = isGuided ? `Picks go to Phase ${activePhase + 1}.` : `Drafting for ${missions[activePhase].name}`;
+  $('#shop-instruction').textContent = `Drafting for ${missions[activePhase].name}`;
   const spendable = remaining + (modern() ? 0 : findCard(groups[activePhase][0])?.price ?? 0);
-  const selected = new Set(groups.flat());
+  const assignments = new Map(groups.flatMap((group, index) => group.map(id => [id, index])));
   $('#shop').innerHTML = draft.shop.map(card => {
     const name = escapeHTML(card.name);
-    const onTeam = selected.has(card.id);
-    return `<article class="shop-card price-tier" data-price="${card.price}">
+    const phase = assignments.get(card.id);
+    const onTeam = phase !== undefined;
+    const available = !onTeam && card.price <= spendable;
+    return `<article class="shop-card price-tier" data-price="${card.price}"${modern() && available ? ` data-drag-card="${card.id}"` : ''}>
       <div class="shop-portrait">${cardPortrait(card, 'lazy')}</div>
       <div class="shop-content"><div class="shop-title"><h3>${name}</h3>
       <p class="shop-meta"><span>${escapeHTML(card.publisher)}</span>${affectedByBossRule(finale, card) ? `<span class="boss-tag" title="Loses up to ${BOSS_PENALTY_POINTS} points in the boss phase">${escapeHTML(finale.rule.label)}</span>` : ''}
       ${isBossCounter(finale, card) ? '<span class="boss-tag boss-counter" title="Assign to the finale to trigger Network Override">Hacker</span>' : ''}</p>
       <strong>$${card.price}</strong></div>
-      <button class="secondary-button" data-card="${card.id}" ${onTeam || card.price > spendable ? 'disabled' : ''}>
-      ${onTeam ? 'Drafted' : card.price > spendable ? 'Over budget' : 'Draft'}<span class="sr-only"> ${name}</span></button></div>
+      <button class="secondary-button" data-card="${card.id}" ${available ? '' : 'disabled'}${onTeam ? ' data-drafted' : ''}>
+      ${onTeam ? `<span aria-hidden="true">✓</span> In Phase ${phase + 1}` : card.price > spendable ? 'Over budget' : 'Draft'}<span class="sr-only"> ${name}</span></button></div>
     </article>`;
   }).join('');
   showPortraitFallbacks($('#shop'));
+  showPortraitFallbacks($('#missions'));
+  syncDesktopDrag();
 }
 
 function cardPortrait(card, loading = 'eager') {
   const initials = escapeHTML(card.name.split(/\W+/).filter(Boolean).slice(0, 2).map(word => word[0]).join(''));
   const image = portraitSource(card);
   return `<span aria-hidden="true">${initials}</span>${image
-    ? `<img src="${escapeHTML(image)}" alt="" loading="${loading}" referrerpolicy="no-referrer">` : ''}`;
+    ? `<img src="${escapeHTML(image)}" alt="" loading="${loading}" referrerpolicy="no-referrer" draggable="false">` : ''}`;
 }
 
 function showPortraitFallbacks(container) {
@@ -521,7 +500,7 @@ function renderResults(result) {
 }
 
 function focusPhase() {
-  $('#missions').querySelector(guided() ? '.draft-mission h2' : `[data-phase="${activePhase}"]`)?.focus({ preventScroll: true });
+  $('#missions').querySelector(`[data-phase="${activePhase}"]`)?.focus({ preventScroll: true });
 }
 
 $('#missions').addEventListener('click', event => {
@@ -535,17 +514,20 @@ $('#missions').addEventListener('click', event => {
     $('#missions').querySelector(`[data-approach="${approach}"]`)?.focus({ preventScroll: true });
     return;
   }
+  const move = event.target.closest('[data-move]');
+  if (move && movePick(move.dataset.move, Number(move.dataset.destination))) {
+    $('#missions').querySelector(`[data-move-picker="${move.dataset.move}"]`)?.focus();
+    return;
+  }
   const remove = event.target.closest('[data-remove]');
   const select = event.target.closest('[data-phase]');
   if (!select && !remove) return;
   if (remove) {
-    const id = remove.dataset.remove;
-    activePhase = groups.findIndex(group => group.includes(id));
-    if (activePhase < 0) return;
-    groups[activePhase] = groups[activePhase].filter(pick => pick !== id);
-    save();
-  } else activePhase = Number(select.dataset.phase);
-  render();
+    if (!removePick(remove.dataset.remove)) return;
+  } else {
+    activePhase = Number(select.dataset.phase);
+    render();
+  }
   focusPhase();
 });
 
@@ -563,37 +545,119 @@ $('#phase-tabs').addEventListener('click', event => {
   $('#phase-tabs').querySelector(`[data-phase-tab="${activePhase}"]`)?.focus({ preventScroll: true });
 });
 
-$('#missions').addEventListener('change', event => {
-  const control = event.target.closest('[data-move]');
-  if (locked || !modern() || !control || control.value === '') return;
-  const id = control.dataset.move;
+function removePick(id) {
+  if (locked) return false;
+  const phase = groups.findIndex(group => group.includes(id));
+  if (phase < 0) return false;
+  groups[phase] = groups[phase].filter(pick => pick !== id);
+  activePhase = phase;
+  save();
+  render();
+  $('#draft-feedback').textContent = `Removed ${findCard(id).name} from Phase ${phase + 1}.`;
+  return true;
+}
+
+function movePick(id, destination) {
+  if (locked || !modern()) return false;
   const previous = groups.findIndex(group => group.includes(id));
-  const destination = Number(control.value);
-  if (previous < 0 || !groups[destination] || previous === destination) return;
+  if (previous < 0 || !groups[destination] || previous === destination) return false;
   groups[previous] = groups[previous].filter(pick => pick !== id);
   groups[destination].push(id);
   activePhase = destination;
   save();
   render();
-  $('#missions').querySelector(`[data-move="${id}"]`)?.focus({ preventScroll: true });
-});
+  confirmAssignment(id, destination, 'Moved');
+  return true;
+}
 
-$('#shop').addEventListener('click', event => {
-  const button = event.target.closest('[data-card]');
-  if (locked || !button || button.disabled || groups.flat().includes(button.dataset.card)) return;
-  const card = findCard(button.dataset.card);
-  const replacement = modern() ? 0 : findCard(groups[activePhase][0])?.price ?? 0;
-  if (!card || spent() - replacement + card.price > draft.budget) return;
-  if (modern()) groups[activePhase].push(card.id);
+function draftPick(id, phase) {
+  if (locked || !groups[phase] || groups.some(group => group.includes(id))) return false;
+  const card = findCard(id);
+  const replacement = modern() ? 0 : findCard(groups[phase][0])?.price ?? 0;
+  if (!card || spent() - replacement + card.price > draft.budget) return false;
+  activePhase = phase;
+  if (modern()) groups[phase].push(id);
   else {
-    groups[activePhase] = [card.id];
+    groups[phase] = [id];
     const open = groups.findIndex(group => !group.length);
     if (open !== -1) activePhase = open;
   }
   save();
   render();
+  confirmAssignment(id, phase, 'Drafted');
+  return true;
+}
+
+function confirmAssignment(id, phase, action) {
+  $('#missions').querySelector(`[data-assigned-card="${id}"]`)?.classList.add('assignment-confirmed');
+  $('#draft-feedback').textContent = `${action} ${findCard(id).name} to Phase ${phase + 1}.`;
+}
+
+$('#shop').addEventListener('click', event => {
+  const button = event.target.closest('[data-card]');
+  if (!button || button.disabled || !draftPick(button.dataset.card, activePhase)) return;
   const nextCard = [...$('#shop').querySelectorAll('[data-card]:not(:disabled)')][0];
-  (nextCard ?? ($('#lock-team').disabled ? $('#missions').querySelector(`[data-remove="${card.id}"]`) : $('#lock-team')))?.focus({ preventScroll: true });
+  (nextCard ?? ($('#lock-team').disabled ? $('#missions').querySelector(`[data-remove="${button.dataset.card}"]`) : $('#lock-team')))?.focus({ preventScroll: true });
+});
+
+function syncDesktopDrag() {
+  $('#draft-workspace').querySelectorAll('[data-drag-card]').forEach(card => {
+    card.draggable = desktopDrag.matches;
+  });
+  if (!desktopDrag.matches) clearDraftDrag();
+}
+
+function clearDraftDrag() {
+  draggedPick?.source.classList.remove('dragging-card');
+  draggedPick = null;
+  dropTarget = null;
+  $('#draft-workspace').querySelectorAll('.can-drop, .drop-target').forEach(target => target.classList.remove('can-drop', 'drop-target'));
+}
+
+desktopDrag.addEventListener('change', syncDesktopDrag);
+$('#draft-workspace').addEventListener('dragstart', event => {
+  const source = event.target.closest('[data-drag-card]');
+  if (!source?.draggable || !desktopDrag.matches || locked || !event.dataTransfer) return;
+  const from = source.dataset.sourcePhase;
+  draggedPick = { source, id: source.dataset.dragCard, moving: from !== undefined };
+  event.dataTransfer.effectAllowed = draggedPick.moving ? 'move' : 'copy';
+  event.dataTransfer.setData('text/plain', findCard(draggedPick.id).name);
+  source.classList.add('dragging-card');
+  $('#missions').querySelectorAll('[data-phase-drop]').forEach(phase => {
+    phase.classList.toggle('can-drop', phase.dataset.phaseDrop !== from);
+  });
+  $('#shop-section').classList.toggle('can-drop', draggedPick.moving);
+});
+
+$('#draft-workspace').addEventListener('dragend', clearDraftDrag);
+$('#draft-workspace').addEventListener('dragover', event => {
+  if (!draggedPick) return;
+  const target = event.target.closest('.can-drop');
+  if (dropTarget !== target) {
+    dropTarget?.classList.remove('drop-target');
+    target?.classList.add('drop-target');
+    dropTarget = target;
+  }
+  if (!target) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = draggedPick.moving ? 'move' : 'copy';
+});
+
+$('#draft-workspace').addEventListener('dragleave', event => {
+  if (!dropTarget || dropTarget.contains(event.relatedTarget)) return;
+  dropTarget.classList.remove('drop-target');
+  dropTarget = null;
+});
+
+$('#draft-workspace').addEventListener('drop', event => {
+  const target = event.target.closest('.can-drop');
+  if (!draggedPick || !target) return;
+  event.preventDefault();
+  const { id, moving } = draggedPick;
+  clearDraftDrag();
+  if (target.id === 'shop-section') removePick(id);
+  else if (moving) movePick(id, Number(target.dataset.phaseDrop));
+  else draftPick(id, Number(target.dataset.phaseDrop));
 });
 
 $('#lock-team').addEventListener('click', () => {
