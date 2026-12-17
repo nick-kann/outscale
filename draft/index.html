@@ -3,54 +3,16 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#20222b">
-    <title>Team Draft · Super Scadle</title>
-    <link rel="icon" href="../assets/favicon.svg">
-    <link rel="stylesheet" href="../styles.css">
-    <script type="module" src="../draft.js"></script>
+    <title>Superscadle</title>
+    <link rel="canonical" href="../">
+    <script>
+      const home = new URL(location.pathname.endsWith('/draft') ? './' : '../', location.href);
+      home.search = location.search;
+      home.hash = location.hash;
+      location.replace(home.href);
+    </script>
   </head>
   <body>
-    <a class="skip-link" href="#draft-game">Skip to game</a>
-    <header class="site-header">
-      <a class="wordmark" href="../">SUPER<span class="wordmark-light">SCADLE</span></a>
-      <div class="header-end">
-        <nav class="mode-nav" aria-label="Game modes"><a href="../">Power Matchup</a><a href="./" aria-current="page">Team Draft</a></nav>
-      </div>
-    </header>
-    <main class="draft-page is-loading" id="draft-game" tabindex="-1">
-      <section class="draft-intro">
-        <p id="draft-date" class="eyebrow"></p>
-        <h1>TEAM <span>DRAFT</span></h1>
-        <p id="draft-boss"></p>
-        <p id="draft-instructions"></p>
-        <p id="challenge-status" role="status"></p>
-      </section>
-      <div class="draft-loading" id="draft-loading" role="progressbar" aria-label="Loading today’s draft" aria-valuemin="0" aria-valuemax="100" hidden><span></span></div>
-      <div class="draft-budget" id="draft-budget"><strong id="budget"></strong><div class="phase-tabs" id="phase-tabs" role="group" aria-label="Phase to draft into"></div><button id="lock-team" class="primary-button" disabled>Lock lineup</button></div>
-      <section aria-label="Phase assignments"><div class="mission-grid" id="missions"></div></section>
-      <p class="draft-rule" id="draft-rule" aria-live="polite"></p>
-      <section id="draft-playback" class="draft-playback" aria-labelledby="playback-title" hidden>
-        <header class="playback-header">
-          <h2 id="playback-title" tabindex="-1">Mission playback</h2>
-          <p id="playback-encounter"></p>
-        </header>
-        <div class="playback-layout">
-          <div class="playback-panel">
-            <canvas id="mission-screen" width="320" height="180" aria-hidden="true"></canvas>
-            <p id="playback-cue" role="status" aria-atomic="true"></p>
-          </div>
-          <ol id="playback-phases" class="playback-phases" aria-label="Phase results"></ol>
-        </div>
-        <button id="skip-playback" class="secondary-button">Skip to results</button>
-      </section>
-      <div id="draft-results" class="draft-results" hidden></div>
-      <section id="shop-section" aria-labelledby="shop-title">
-        <h2 id="shop-title">Shared shop</h2>
-        <p id="shop-instruction" aria-live="polite"></p>
-        <div class="shop-grid" id="shop"></div>
-      </section>
-      <noscript>Enable JavaScript to play Team Draft.</noscript>
-    </main>
-    <footer class="site-footer"><span>New shop and missions at midnight Eastern.</span><span>Unofficial fan game. Characters © Marvel &amp; DC.</span></footer>
+    <p>Team Draft has moved to the homepage. <a href="../">Open Superscadle</a>.</p>
   </body>
 </html>

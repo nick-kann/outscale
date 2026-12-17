@@ -1,9 +1,9 @@
 {
-  "name": "super-scadle",
+  "name": "superscadle",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "A daily Marvel and DC power matchup game for GitHub Pages",
+  "description": "A daily Marvel and DC team draft for GitHub Pages",
   "scripts": {
     "dev": "python3 -m http.server 4173 --bind 127.0.0.1",
     "test": "node --test tests/*.test.js",

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { affectedByBossRule, dailyDraft, draftMissions, draftRosterSize, draftShareText, draftStatGuide, draftStats, encodeLineup, isBossCounter, missionOutcome, readChallenge, scoreTeam, TEAM_VERSION } from '../team.js';
+import { affectedByBossRule, auditDraftLineups, dailyDraft, draftMissions, draftRosterSize, draftShareText, draftStatGuide, draftStats, encodeLineup, isBossCounter, lineupTopPercent, missionOutcome, readChallenge, scoreTeam, TEAM_VERSION, usesAllGreenScreen } from '../team.js';
 import { drawDraftSprite, hasDraftSprite, playDraft } from '../draft-playback.js';
 import { hasBitmapSprite } from '../draft-bitmap-sprites.js';
 import { draftEffect, hasDraftEffect, playbackAction } from '../draft-effects.js';
@@ -103,6 +103,7 @@ test('multiple picks contribute in one phase, other phases score zero, and over-
   assert.deepEqual(stacked.phases[0].contributions.map(({ card, points }) => [card.id, points]), [
     ['anchor', 15], ['specialist', 0], ['backup', 0], ['reserve', 0],
   ]);
+  assert.equal(stacked.phases[0].contributions[1].capReduction, 6);
   const distributed = scoreTeam(draft, [['anchor'], ['specialist'], ['backup', 'reserve']]);
   assert.deepEqual(distributed.scores, [15, 12, 11]);
   assert.equal(distributed.total, 38);
@@ -179,13 +180,25 @@ test('shared results show phase squares and the daily best, and the link replays
   const draft = dailyDraft('2027-02-01');
   const picks = [[draft.shop[0].id], [draft.shop[1].id, draft.shop[2].id], [draft.shop[9].id]];
   const result = scoreTeam(draft, picks, 1);
-  const lines = draftShareText(draft, result, picks, 1, 'https://example.github.io/super-scadle/draft/').split('\n');
-  assert.equal(lines[0], 'SUPER SCADLE TEAM DRAFT');
-  assert.equal(lines[1], `2027-02-01 · ${result.total}/45 · best ${draft.benchmark.best}`);
+  const lines = draftShareText(draft, result, picks, 1, 'https://example.github.io/super-scadle/').split('\n');
+  assert.equal(lines[0], 'SUPERSCADLE');
+  assert.equal(lines[1], `2027-02-01 · ${result.total}/${draft.benchmark.best} daily best · Top ${lineupTopPercent(draft, result.total)}% of three-phase lineups`);
+  const legacyText = draftShareText({ ...draft, benchmark: undefined }, result, picks, 1, 'https://example.github.io/super-scadle/');
+  assert.equal(legacyText.split('\n')[1], `2027-02-01 · ${result.total}/45`);
   assert.match(lines[2], /^(🟩|🟨|🟥){3}$/u);
   assert.ok(picks.flat().every(id => !lines[3].includes(id)));
-  assert.equal(new URL(lines[3]).pathname, '/super-scadle/draft/');
+  assert.equal(new URL(lines[3]).pathname, '/super-scadle/');
   assert.deepEqual(readChallenge(new URL(lines[3]).searchParams), { day: draft.day, ids: picks, version: TEAM_VERSION, approach: 1 });
+});
+
+test('the top percentage includes ties and rounds up', () => {
+  const draft = { benchmark: { threePhaseScores: [[30, 88], [35, 10], [40, 3]] } };
+  assert.equal(lineupTopPercent(draft, 30), 100);
+  assert.equal(lineupTopPercent(draft, 35), 13);
+  assert.equal(lineupTopPercent(draft, 37), 3);
+  assert.equal(lineupTopPercent(draft, 40), 3);
+  assert.equal(lineupTopPercent(draft, 41), 1);
+  assert.equal(lineupTopPercent({}, 40), null);
 });
 
 test('friend links preserve grouped phase assignments and reject invalid lineups', () => {
@@ -252,6 +265,8 @@ for (const [version, day, boss] of [
   ['12', '2027-01-10', 'Ultron'], ['12', '2027-01-13', 'Loki'],
   ['13', '2027-01-08', 'Green Goblin'], ['13', '2027-01-10', 'Ultron'],
   ['13', '2027-01-11', 'Kingpin'], ['13', '2027-01-13', 'Loki'],
+  ['14', '2027-01-13', 'Loki'],
+  ['15', '2027-01-02', 'Magneto'],
 ]) test(`v${version} benchmark matches exhaustive scoring for ${boss}`, () => {
   const draft = dailyDraft(day, version);
   assert.equal(draft.boss, boss);
@@ -261,11 +276,15 @@ for (const [version, day, boss] of [
   const scores = [];
   const groups = [[], [], []];
   const approachBests = [0, 0];
+  const nearLineups = [];
   const threePhase = new Map();
   function enumerate(start, money) {
     if (money < draft.budget) {
       const totals = [0, 1].map(approach => Math.round(scoreTeam(draft, groups, approach).total * 10));
       scores.push(Math.max(...totals));
+      if (Number(version) >= 14 && Math.max(...totals) >= Math.round(draft.benchmark.best * 10) - 10) {
+        nearLineups.push({ total: Math.max(...totals), ids: groups.flat() });
+      }
       if (groups.every(group => group.length)) threePhase.set(Math.max(...totals), (threePhase.get(Math.max(...totals)) ?? 0) + 1);
       for (const approach of [0, 1]) {
         if (totals[approach] > totals[1 - approach]) approachBests[approach] = Math.max(approachBests[approach], totals[approach]);
@@ -293,20 +312,31 @@ for (const [version, day, boss] of [
   });
   const revealed = scoreTeam(draft, bestLineup.picks, bestLineup.approach);
   assert.equal(Math.round(revealed.total * 10), best);
-  if (version === '13') {
+  if (usesAllGreenScreen(version)) {
     assert.equal(bestIsGreen, true);
     assert.ok(revealed.scores.every(score => missionOutcome(score).grade === 'clear'));
     const params = new URLSearchParams({ day, v: version, team: encodeLineup(draft, bestLineup.picks), approach: bestLineup.approach });
     assert.deepEqual(readChallenge(params, draft)?.ids, bestLineup.picks);
   }
+  if (Number(version) >= 14) {
+    const premium = new Set(draft.shop.filter(card => card.price >= 6).map(card => card.id));
+    const ids = draft.shop.map(card => card.id);
+    assert.deepEqual(auditDraftLineups(draft), {
+      optimal: ids.filter(id => nearLineups.some(lineup => lineup.total === best && lineup.ids.includes(id))),
+      nearBest: ids.filter(id => nearLineups.some(lineup => lineup.ids.includes(id))),
+      mustPick: ids.filter(id => nearLineups.every(lineup => lineup.ids.includes(id))),
+      affordable: nearLineups.some(lineup => !lineup.ids.some(id => premium.has(id))),
+      premium: nearLineups.some(lineup => lineup.ids.some(id => premium.has(id))),
+    });
+  }
   assert.deepEqual(threePhaseScores, [...threePhase].sort((a, b) => a[0] - b[0]).map(([score, count]) => [score / 10, count]));
 });
 
-test('v13 can rebuild a verified all-green backup shop for every encounter', () => {
+for (const version of ['13', '14', '15']) test(`v${version} can rebuild a verified all-green backup shop for every encounter`, () => {
   const encounters = new Set();
   for (let index = 0; index < 16; index++) {
     const day = new Date(Date.UTC(2027, 0, index + 1)).toISOString().slice(0, 10);
-    const draft = dailyDraft(day, '13', 576);
+    const draft = dailyDraft(day, version, 576);
     encounters.add(draft.missions[2].key);
     const { picks, approach } = draft.benchmark.bestLineup;
     const result = scoreTeam(draft, picks, approach);
@@ -315,6 +345,22 @@ test('v13 can rebuild a verified all-green backup shop for every encounter', () 
     assert.ok(result.scores.every(score => missionOutcome(score).grade === 'clear'), day);
   }
   assert.equal(encounters.size, 16);
+});
+
+test('v15 rebalances Absolute Bane while the published v14 Ultron challenge retains its scoring', () => {
+  const rebalance = dailyDraft('2027-01-02', '15');
+  const currentBane = rebalance.shop.find(card => card.id === 'absolute-bane');
+  assert.equal(currentBane.price, 5);
+  assert.deepEqual(currentBane.stats, [5, 3, 6, 5, 2, 1]);
+
+  const original = dailyDraft('2026-12-06', '14');
+  const link = new URLSearchParams('day=2026-12-06&v=14&team=o--');
+  const challenge = readChallenge(link, original);
+  assert.deepEqual(challenge.ids, [['absolute-bane'], [], []]);
+  const originalBane = original.shop.find(card => card.id === 'absolute-bane');
+  assert.equal(originalBane.price, 6);
+  assert.deepEqual(originalBane.stats, [6, 3, 6, 5, 2, 1]);
+  assert.equal(scoreTeam(original, challenge.ids).total, 7.5);
 });
 
 test('v12 adds the expanded roster while preserving v11 challenge links', () => {

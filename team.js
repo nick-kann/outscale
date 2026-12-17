@@ -6,8 +6,11 @@ import { v12CardAdjustments, v12Cards, v12DraftOnlyCharacters, v12ShopPortraits 
 export const STATS = ['Power', 'Speed', 'Defense', 'Tactics', 'Utility'];
 const expandedDraftVersion = '12';
 export const ALL_GREEN_DRAFT_VERSION = '13';
-export const TEAM_VERSION = ALL_GREEN_DRAFT_VERSION;
-const usesExpandedRoster = version => version === expandedDraftVersion || version === ALL_GREEN_DRAFT_VERSION;
+const variantDraftVersion = '14';
+const baneDraftVersion = '15';
+export const TEAM_VERSION = baneDraftVersion;
+export const usesAllGreenScreen = version => [ALL_GREEN_DRAFT_VERSION, variantDraftVersion, baneDraftVersion].includes(version);
+const usesExpandedRoster = version => version === expandedDraftVersion || usesAllGreenScreen(version);
 const usesBossCycle = version => version === '11' || usesExpandedRoster(version);
 export const hasTech = version => version === '10' || usesBossCycle(version);
 export const isHardDraft = version => hasTech(version) || ['5', '6', '7', '8', '9'].includes(version);
@@ -188,6 +191,26 @@ const allGreenAdjustments = {
   '306-hal-jordan': { price: 6 },
 };
 const v13Catalog = v12Catalog.map(card => ({ ...card, ...allGreenAdjustments[card.id] }));
+const variantAdjustments = {
+  '644-superman': { stats: [7, 6, 7, 3, 5, 3] },
+  'superman-dcu': { price: 6, stats: [5, 5, 5, 3, 4, 2] },
+  'batman-reeves': { price: 3 },
+  'absolute-batman': { stats: [3, 2, 4, 5, 3, 5] },
+  'absolute-flash': { stats: [3, 6, 3, 2, 5, 1] },
+  'absolute-catwoman': { stats: [2, 4, 3, 4, 3, 5] },
+  'absolute-wonder-woman': { stats: [5, 4, 5, 3, 6, 1] },
+  'absolute-bane': { price: 6, stats: [6, 3, 6, 5, 2, 1] },
+  'absolute-black-canary': { price: 3, stats: [3, 3, 3, 4, 3, 1] },
+  '390-king-shark': { price: 6, stats: [6, 4, 6, 2, 2, 1] },
+  '333-human-torch': { stats: [6, 5, 3, 2, 3, 1] },
+  'johnny-first-steps': { stats: [5, 5, 3, 3, 4, 1] },
+  '658-thing': { stats: [6, 1, 5, 2, 1, 2] },
+  'shalla-bal-first-steps': { price: 6 },
+};
+const v14Catalog = v13Catalog.map(card => ({ ...card, ...variantAdjustments[card.id] }));
+const v15Catalog = v14Catalog.map(card => card.id === 'absolute-bane'
+  ? { ...card, price: 5, stats: [5, 3, 6, 5, 2, 1] }
+  : card);
 export const draftRosterSize = version => usesExpandedRoster(version) ? v12Catalog.length
   : hasTech(version) ? techCatalog.length : currentCatalog.length;
 
@@ -482,7 +505,7 @@ export function dailyDraft(day, version = TEAM_VERSION, attemptHint, onProgress)
   const rank = (items, key) => [...items].sort((a, b) => seed(key(a)) - seed(key(b)));
   const modern = isModernDraft(version);
   const hard = isHardDraft(version);
-  const poolCards = version === ALL_GREEN_DRAFT_VERSION ? v13Catalog
+  const poolCards = version === baneDraftVersion ? v15Catalog : version === variantDraftVersion ? v14Catalog : version === ALL_GREEN_DRAFT_VERSION ? v13Catalog
     : version === expandedDraftVersion ? v12Catalog : hasTech(version) ? techCatalog : draftRatingMax(version) === 7 ? eliteCatalog
     : hard || version === '4' ? currentCatalog : version === '3' ? expandedCatalog : catalog;
   const boss = usesBossCycle(version) ? rotatingBoss(day) : modern ? rank(bosses, mission => mission.key)[0] : null;
@@ -535,9 +558,9 @@ const afterBossPenalty = (share, affected) => affected ? Math.max(0, share - 10 
 const overrideBonus = 20;
 const reserveBonus = remaining => Math.min(20, remaining * 10);
 
-function lineupScores(shop, missions, budget, version, approaches, alternateFinale) {
+function lineupScores(shop, missions, budget, version, approaches, alternateFinale, onLineup) {
   const fullBudget = requiresFullBudget(version);
-  const requireGreen = version === ALL_GREEN_DRAFT_VERSION;
+  const requireGreen = usesAllGreenScreen(version);
   const green = 10 * clearPhaseScore;
   const histogram = new Uint32Array(451);
   const values = [...missions, ...approaches.slice(1), ...(alternateFinale ? [alternateFinale] : [])].map(mission => {
@@ -584,6 +607,7 @@ function lineupScores(shop, missions, budget, version, approaches, alternateFina
       // Count the assignment once even if both approaches achieve the same score.
       const total = Math.max(primary, alternative);
       histogram[total]++;
+      onLineup?.(total, a | b | c);
       if (primary > alternative) bestPrimary = Math.max(bestPrimary, primary);
       if (alternative > primary) bestAlternate = Math.max(bestAlternate, alternative);
       if (a && b && c) {
@@ -625,13 +649,35 @@ function lineupScores(shop, missions, budget, version, approaches, alternateFina
     } : {}) };
 }
 
-// Share of lineups that use all three phases and score below this total, from the daily benchmark.
-export function lineupRank(draft, total) {
+// Audit the accepted shop once, using the same legal lineups as screening.
+export function auditDraftLineups(draft) {
+  const { shop, missions, budget, version, approaches, alternateFinale, benchmark } = draft;
+  const best = Math.round(benchmark.best * 10);
+  const premiumMask = shop.reduce((mask, card, index) => card.price >= 6 ? mask | (1 << index) : mask, 0);
+  let optimal = 0;
+  let nearBest = 0;
+  let mustPick = (1 << shop.length) - 1;
+  let affordable = false;
+  let premium = false;
+  lineupScores(shop, missions, budget, version, approaches, alternateFinale, (total, mask) => {
+    if (total < best - 10) return;
+    if (total === best) optimal |= mask;
+    nearBest |= mask;
+    mustPick &= mask;
+    if (mask & premiumMask) premium = true;
+    else affordable = true;
+  });
+  const idsFor = mask => shop.filter((_, index) => mask & (1 << index)).map(card => card.id);
+  return { optimal: idsFor(optimal), nearBest: idsFor(nearBest), mustPick: idsFor(mustPick), affordable, premium };
+}
+
+// Include ties and round up so the displayed percentile never overstates the rank.
+export function lineupTopPercent(draft, total) {
   const scores = draft.benchmark?.threePhaseScores;
   if (!scores) return null;
   const all = scores.reduce((sum, [, count]) => sum + count, 0);
-  const below = scores.reduce((sum, [score, count]) => score < total ? sum + count : sum, 0);
-  return all ? below / all : null;
+  const atOrAbove = scores.reduce((sum, [score, count]) => score >= total ? sum + count : sum, 0);
+  return all ? Math.max(1, Math.ceil(100 * atOrAbove / all)) : null;
 }
 
 // A verified shop for each encounter if the daily candidates miss the screening criteria.
@@ -662,6 +708,26 @@ const allGreenFallbackSeeds = {
   'marvel-680-ultron': '2027-01-10:5',
 };
 
+// Recheck the backup shops whenever a version changes a price or rating.
+const variantFallbackSeeds = {
+  'boss-0': '2027-01-31:260',
+  'boss-1': '2027-03-26:417',
+  'boss-2': '2027-01-03:542',
+  'boss-3': '2027-01-02:190',
+  'boss-4': '2027-01-12:151',
+  'boss-5': '2027-01-07:204',
+  'boss-6': '2027-01-16:236',
+  'boss-7': '2027-01-04:43',
+  'boss-8': '2027-01-05:16',
+  'boss-9': '2027-01-17:200',
+  'boss-10': '2027-01-14:546',
+  'boss-11': '2027-01-09:37',
+  'marvel-299-green-goblin': '2027-01-08:120',
+  'marvel-391-kingpin': '2027-01-11:104',
+  'marvel-414-loki': '2027-01-13:65',
+  'marvel-680-ultron': '2027-01-10:45',
+};
+
 function techMissions(index, middle, rule = bossRules[index]) {
   const boss = bosses[index];
   const plan = techEncounters[index];
@@ -680,7 +746,7 @@ function screenedDraft(day, version, boss, eligible, attemptHint, onProgress) {
   const index = bosses.indexOf(boss);
   const tech = hasTech(version);
   const expanded = usesExpandedRoster(version);
-  const requireGreen = version === ALL_GREEN_DRAFT_VERSION;
+  const requireGreen = usesAllGreenScreen(version);
   const rule = (expanded ? v12BossRules : bossRules)[index];
   const twist = boss.twist?.kind === 'override' && expanded
     ? { ...boss.twist, ids: [...boss.twist.ids, ...v12Hackers] } : boss.twist;
@@ -694,7 +760,8 @@ function screenedDraft(day, version, boss, eligible, attemptHint, onProgress) {
     ...boss, ...techPhase(newEncounter.alternateFinale),
   };
   const candidate = key => {
-    const seed = value => hashSeed(`draft:${version}:${key}:${value}`);
+    const seedVersion = requireGreen ? ALL_GREEN_DRAFT_VERSION : version;
+    const seed = value => hashSeed(`draft:${seedVersion}:${key}:${value}`);
     const middle = seed('middle') % 3;
     const { missions, approaches } = newEncounter ? {
       missions: [newOpenings[0], newMiddles[middle], expanded && twist !== boss.twist ? finale : boss], approaches: newOpenings,
@@ -724,7 +791,8 @@ function screenedDraft(day, version, boss, eligible, attemptHint, onProgress) {
   // Version 10 records which attempt it used, so a browser can rebuild the day from that attempt alone.
   const recorded = (result, attempt) => ({ ...result.draft, attempt, ...(result.shortfall ? { screened: false } : {}) });
   const greenFallback = () => {
-    const result = candidate(allGreenFallbackSeeds[boss.key]);
+    const seeds = version === ALL_GREEN_DRAFT_VERSION ? allGreenFallbackSeeds : variantFallbackSeeds;
+    const result = candidate(seeds[boss.key]);
     if (!result || result.shortfall) throw new Error(`Invalid all-green fallback shop for ${boss.key}`);
     return recorded(result, attempts);
   };
@@ -777,8 +845,10 @@ export function scoreTeam(draft, picks, approach = 0) {
       const points = modern ? Math.min(15 * scale - score, share) : fit;
       score += points;
       const penalty = (baseShare - share) / scale;
+      const capReduction = (share - points) / scale;
       const backupBonus = boosted ? Math.max(0, points - hardShare(fit, rank, draft.version)) / scale : 0;
-      return { card, fit, points: points / scale, ...(penalty ? { penalty } : {}), ...(backupBonus ? { backupBonus } : {}) };
+      return { card, fit, points: points / scale, ...(penalty ? { penalty } : {}),
+        ...(capReduction > 0 ? { capReduction } : {}), ...(backupBonus ? { backupBonus } : {}) };
     });
     const availableBonus = mission.twist?.kind === 'reserve' && fits.length ? reserveBonus(draft.budget - spent)
       : mission.twist?.kind === 'override' && fits.some(({ card }) => isBossCounter(mission, card)) ? overrideBonus : 0;
@@ -804,7 +874,8 @@ export function encodeLineup(draft, picks) {
 export function challengeTarget(params) {
   const day = params.get('day');
   const version = params.get('v');
-  if (!['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', expandedDraftVersion, ALL_GREEN_DRAFT_VERSION].includes(version) || !/^\d{4}-\d{2}-\d{2}$/.test(day ?? '')) return null;
+  if (!['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', expandedDraftVersion].includes(version) && !usesAllGreenScreen(version)) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day ?? '')) return null;
   const date = new Date(`${day}T00:00:00Z`);
   if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== day) return null;
   return { day, version };
@@ -829,12 +900,15 @@ export function readChallenge(params, built) {
 
 const OUTCOME_SQUARES = { clear: '🟩', partial: '🟨', failed: '🟥' };
 
-// Spoiler-free results: score, the day's best, one square per phase, and a link that replays this lineup.
+// Spoiler-free results include the score, rank, phase outcomes, and a replay link.
 export function draftShareText(draft, result, picks, approach, pageUrl) {
   const url = new URL(pageUrl);
   url.search = new URLSearchParams({ day: draft.day, v: draft.version, team: encodeLineup(draft, picks),
     ...(approach ? { approach: String(approach) } : {}) }).toString();
-  const best = draft.benchmark ? ` · best ${draft.benchmark.best}` : '';
+  const best = draft.benchmark?.best;
+  const score = `${result.total}/${best ?? 45}${best == null ? '' : ' daily best'}`;
+  const top = lineupTopPercent(draft, result.total);
+  const rank = top == null ? '' : ` · Top ${top}% of three-phase lineups`;
   const squares = result.scores.map(score => OUTCOME_SQUARES[missionOutcome(score).grade]).join('');
-  return `SUPER SCADLE TEAM DRAFT\n${draft.day} · ${result.total}/45${best}\n${squares}\n${url.href}`;
+  return `SUPERSCADLE\n${draft.day} · ${score}${rank}\n${squares}\n${url.href}`;
 }

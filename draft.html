@@ -3,16 +3,16 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Team Draft · Super Scadle</title>
-    <link rel="canonical" href="./draft/">
+    <title>Superscadle</title>
+    <link rel="canonical" href="./">
     <script>
-      const draftUrl = new URL('./draft/', location.href);
-      draftUrl.search = location.search;
-      draftUrl.hash = location.hash;
-      location.replace(draftUrl.href);
+      const home = new URL('./', location.href);
+      home.search = location.search;
+      home.hash = location.hash;
+      location.replace(home.href);
     </script>
   </head>
   <body>
-    <p>Team Draft has moved. <a href="./draft/">Open Team Draft</a>.</p>
+    <p>Team Draft has moved to the homepage. <a href="./">Open Superscadle</a>.</p>
   </body>
 </html>
