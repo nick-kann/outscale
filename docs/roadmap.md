@@ -6,7 +6,7 @@ Use the [balance workflow](balance/workflow.md) to run an experiment and the [ba
 
 ## Implemented in the working tree
 
-- **Draft-only homepage.** [Superscadle](../index.html) opens directly into the daily draft. New share links go to the site root. [Both legacy draft routes](../tests/game.test.js) retain the challenge parameters when redirecting. Power Matchup is archived and excluded from the Pages build.
+- **Draft-only homepage.** [Outscale](../index.html) opens directly into the daily draft. New share links go to the site root. [Both legacy draft routes](../tests/game.test.js) retain the challenge parameters when redirecting. Power Matchup is archived and excluded from the Pages build.
 - **V14 variant balance.** [14 cards were adjusted](balance/history.md#version-14-variant-balance) to better reflect their comic or screen incarnations. All 605 audited dates had an all-green optimum. The reproducible [calendar audit](../scripts/audit-draft-calendar.mjs) is now in the repo.
 - **V15 Absolute Bane.** [The Abomination card](balance/history.md#version-15-absolute-bane) now costs $5 with Power 5 and uses artwork from the giant Venom fight. All 605 audited dates had an all-green optimum.
 - **V16 premium prices.** [Apocalypse and Kyle Rayner](balance/history.md#version-16-apocalypse-and-kyle-rayner) now cost $6. Both reached near-best on the regenerated calendar, and every audited day retained an all-green optimum.
@@ -17,7 +17,7 @@ The v16 balance pass is in the working tree. The draft opens at the site root, a
 
 ## Open launch decisions
 
-- **Name and domain.** The site uses **Superscadle** while the final name and domain are undecided. The candidate subtitle is **“The daily superhero draft.”**
+- **Custom domain.** The game is named **Outscale**, and `playoutscale.com` is the chosen domain. Confirm the Pages deployment and HTTPS before sharing the launch URL. The candidate subtitle is **“The daily superhero draft.”**
 - **First-play check.** Watch a powerscaler and a comic fan play the root page on a phone. Check whether they can tell what the phase hints mean, draft and move a character, and understand the three results without coaching.
 
 ## Balance backlog

@@ -1,6 +1,6 @@
 # UI rework: handoff notes
 
-The clean dark comic-book direction applies to Superscadle at `index.html`. The original redesign also covered [Power Matchup](archive/power-matchup.md).
+The clean dark comic-book direction applies to Outscale at `index.html`. The original redesign also covered [Power Matchup](archive/power-matchup.md).
 
 ## Chosen direction: clean dark comic book
 
@@ -26,7 +26,7 @@ User feedback already applied (keep these):
 
 1. `npm run dev`
 2. Start Chrome headless: `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --remote-debugging-port=9333 --user-data-dir=/tmp/chrome-ui about:blank`
-3. Open `http://127.0.0.1:4173/` for Superscadle. The reference script `node design/preview-theme.mjs comic-clean` injects the prototype and writes `/tmp/comic-clean-full.png`.
+3. Open `http://127.0.0.1:4173/` for Outscale. The reference script `node design/preview-theme.mjs comic-clean` injects the prototype and writes `/tmp/comic-clean-full.png`.
 
 ## Current draft layout
 

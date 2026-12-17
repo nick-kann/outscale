@@ -917,5 +917,5 @@ export function draftShareText(draft, result, picks, approach, pageUrl) {
   const top = lineupTopPercent(draft, result.total);
   const rank = top == null ? '' : ` · Top ${top}% of three-phase lineups`;
   const squares = result.scores.map(score => OUTCOME_SQUARES[missionOutcome(score).grade]).join('');
-  return `SUPERSCADLE\n${draft.day} · ${score}${rank}\n${squares}\n${url.href}`;
+  return `OUTSCALE\n${draft.day} · ${score}${rank}\n${squares}\n${url.href}`;
 }

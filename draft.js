@@ -40,6 +40,14 @@ const bossPortraitPosition = {
 };
 const params = new URLSearchParams(location.search);
 const target = challengeTarget(params);
+const guidedPreview = params.get('view') === 'guided';
+if (guidedPreview) {
+  const fullView = $('#standard-draft-view');
+  const url = new URL(location.href);
+  url.searchParams.delete('view');
+  fullView.href = url.href;
+  fullView.hidden = false;
+}
 let challenge = null;
 let draft;
 let storageKey;
@@ -67,6 +75,7 @@ $('#dismiss-draft-patch').addEventListener('click', () => {
 });
 
 const modern = () => isModernDraft(draft.version);
+const guided = () => guidedPreview && modern();
 const stats = () => draftStats(draft.version);
 const picks = () => modern() ? groups : groups.map(group => group[0] ?? null);
 const selectedMissions = () => draftMissions(draft, approach);
@@ -239,15 +248,29 @@ function statIcon(stat) {
 }
 
 function openingChoices() {
-  return `<div class="draft-approaches" role="group" aria-label="Phase one approach">
+  return `<div class="draft-approaches" role="group" aria-label="Phase 1 approach">
     ${draft.approaches.map((option, index) => `<div class="draft-approach">
-      <button class="secondary-button" data-approach="${index}" aria-pressed="${index === approach}">${escapeHTML(option.name)}</button>
+      <label class="draft-approach-option">
+        <input type="radio" name="draft-approach" data-approach="${index}" ${index === approach ? 'checked' : ''}>
+        <span>${escapeHTML(option.name)}</span>
+      </label>
       <p>${escapeHTML(option.description)}</p>
-      ${phaseHints(option, true)}
+      ${phaseHints(option, !guided())}
       ${draft.alternateFinale ? `<p><strong>Finale</strong> · ${escapeHTML(draftMissions(draft, index).at(-1).name)}</p>
-      ${phaseHints(draftMissions(draft, index).at(-1), true)}` : ''}
+      ${guided() ? '' : phaseHints(draftMissions(draft, index).at(-1), true)}` : ''}
     </div>`).join('')}
   </div>`;
+}
+
+function guidedStatDetails(mission, opening, expanded) {
+  return `<details class="guided-stat-details"${expanded ? ' open' : ''}>
+    <summary>All stat weights</summary>
+    ${opening ? draft.approaches.map((option, index) => {
+      const finale = draftMissions(draft, index).at(-1);
+      return `<p>${escapeHTML(option.name)}</p>${phaseHints(option, true)}
+        ${draft.alternateFinale ? `<p>${escapeHTML(finale.name)}</p>${phaseHints(finale, true)}` : ''}`;
+    }).join('') : phaseHints(mission, true)}
+  </details>`;
 }
 
 function render() {
@@ -257,8 +280,11 @@ function render() {
   const remaining = draft.budget - spent();
   const empty = groups.filter(group => !group.length).length;
   const finale = missions.at(-1);
+  const isGuided = guided();
+  const expandedStats = isGuided && Boolean($(`[data-mission-index="${activePhase}"] .guided-stat-details[open]`));
+  document.body.classList.toggle('guided-draft', isGuided);
   $('#draft-date').textContent = draft.day;
-  $('#draft-instructions').textContent = locked ? '' : modern()
+  $('#draft-instructions').textContent = locked || isGuided ? '' : modern()
     ? 'Pick a phase, then draft from the shop. Ratings appear after lock-in.'
     : 'Draft one character for each of the three missions.';
   $('#challenge-status').textContent = challenge && !locked ? 'A shared draft is attached. Lock your lineup to see it next to yours.' :
@@ -266,10 +292,10 @@ function render() {
   $('#budget').innerHTML = `$${remaining} left<span class="budget-detail"> of $${draft.budget} · ${groups.flat().length} drafted</span>`;
   $('#draft-budget').classList.toggle('locked', locked);
   $('#draft-budget').hidden = locked;
-  $('#jump-to-shop').hidden = locked;
+  $('#jump-to-shop').hidden = locked || isGuided;
   $('#phase-tabs').innerHTML = modern() && !locked ? draft.missions.map((mission, index) =>
     `<button class="secondary-button" data-phase-tab="${index}" aria-pressed="${index === activePhase}"
-      aria-label="Draft into phase ${index + 1}, ${groups[index].length} assigned">P${index + 1}<span aria-hidden="true"> · ${groups[index].length}</span></button>`).join('') : '';
+      aria-label="Draft into phase ${index + 1}, ${groups[index].length} assigned">${isGuided ? '<span class="guided-phase-prefix">Phase </span>' : 'P'}${index + 1}<span aria-hidden="true"> · ${groups[index].length}</span></button>`).join('') : '';
   $('#lock-team').disabled = locked || !result;
   $('#lock-team').textContent = locked ? 'Lineup locked' : 'Lock lineup';
   $('#draft-workspace').hidden = locked;
@@ -287,23 +313,31 @@ function render() {
     : '';
   $('#draft-rule').textContent = modern() ? [budgetRule, phaseRule].filter(Boolean).join(' ') : '';
   $('#missions').innerHTML = missions.map((mission, index) => {
+    if (isGuided && index !== activePhase) return '';
+    const opening = index === 0 && draft.approaches;
     const twist = mission.twist;
-    return `<article class="draft-mission ${index === activePhase ? 'active' : ''}">
+    const next = groups.findIndex((group, phase) => phase !== index && !group.length);
+    return `<article class="draft-mission ${index === activePhase ? 'active' : ''}" data-mission-index="${index}">
       ${modern() ? `<span class="phase-label">Phase ${index + 1}</span>` : ''}
-      <h2>${escapeHTML(index === 0 && draft.approaches ? draft.missions[0].name : mission.name)}</h2>
-      ${index === 0 && draft.approaches ? openingChoices() : `
+      <h2${isGuided ? ' tabindex="-1"' : ''}>${escapeHTML(opening ? draft.missions[0].name : mission.name)}</h2>
+      ${opening ? openingChoices() : `
         <p>${escapeHTML(mission.description)}</p>
-        ${phaseHints(missions[index], Boolean(draft.approaches))}
+        ${phaseHints(mission, !isGuided && Boolean(draft.approaches))}
       `}
       ${mission.rule ? `<p class="boss-rule"><strong>${escapeHTML(mission.rule.description)}.</strong> ${escapeHTML(mission.rule.label)} picks lose up to ${BOSS_PENALTY_POINTS} points each in this phase.</p>` : ''}
       ${twist ? `<p class="boss-rule"><strong>${escapeHTML(twist.label)}.</strong> ${escapeHTML(twist.description)}</p>` : ''}
-      ${groups[index].length ? `<ul class="phase-lineup">${groups[index].map(id => assignment(id, index)).join('')}</ul>` : '<p class="phase-empty">No characters assigned.</p>'}
-      <button class="secondary-button phase-select" data-phase="${index}" aria-pressed="${index === activePhase}">
-        ${index === activePhase ? 'Drafting here' : 'Draft here'}</button>
+      ${isGuided ? guidedStatDetails(mission, opening, expandedStats) : ''}
+      ${groups[index].length ? `<ul class="phase-lineup">${groups[index].map(id => assignment(id, index)).join('')}</ul>` : isGuided ? '' : '<p class="phase-empty">No characters assigned.</p>'}
+      ${isGuided ? `<div class="guided-phase-actions">
+        <a href="#shop-title">Browse characters ↓</a>
+        ${groups[index].length && next !== -1 ? `<button class="secondary-button guided-next-phase" data-phase="${next}">Go to Phase ${next + 1} →</button>` : ''}
+      </div>` : `<button class="secondary-button phase-select" data-phase="${index}" aria-pressed="${index === activePhase}">
+        ${index === activePhase ? 'Drafting here' : 'Draft here'}</button>`}
     </article>`;
   }).join('');
   patchNotes.hidden = Boolean(challenge) || patchDismissed || draft.version !== patchNotes.dataset.version;
-  $('#shop-instruction').textContent = `Drafting for ${missions[activePhase].name}`;
+  $('#shop-title').textContent = isGuided ? 'Choose your characters' : 'Shared shop';
+  $('#shop-instruction').textContent = isGuided ? `Picks go to Phase ${activePhase + 1}.` : `Drafting for ${missions[activePhase].name}`;
   const spendable = remaining + (modern() ? 0 : findCard(groups[activePhase][0])?.price ?? 0);
   const selected = new Set(groups.flat());
   $('#shop').innerHTML = draft.shop.map(card => {
@@ -487,7 +521,7 @@ function renderResults(result) {
 }
 
 function focusPhase() {
-  $('#missions').querySelector(`[data-phase="${activePhase}"]`)?.focus({ preventScroll: true });
+  $('#missions').querySelector(guided() ? '.draft-mission h2' : `[data-phase="${activePhase}"]`)?.focus({ preventScroll: true });
 }
 
 $('#missions').addEventListener('click', event => {
