@@ -8,8 +8,9 @@ const expandedDraftVersion = '12';
 export const ALL_GREEN_DRAFT_VERSION = '13';
 const variantDraftVersion = '14';
 const baneDraftVersion = '15';
-export const TEAM_VERSION = baneDraftVersion;
-export const usesAllGreenScreen = version => [ALL_GREEN_DRAFT_VERSION, variantDraftVersion, baneDraftVersion].includes(version);
+const premiumDraftVersion = '16';
+export const TEAM_VERSION = premiumDraftVersion;
+export const usesAllGreenScreen = version => [ALL_GREEN_DRAFT_VERSION, variantDraftVersion, baneDraftVersion, premiumDraftVersion].includes(version);
 const usesExpandedRoster = version => version === expandedDraftVersion || usesAllGreenScreen(version);
 const usesBossCycle = version => version === '11' || usesExpandedRoster(version);
 export const hasTech = version => version === '10' || usesBossCycle(version);
@@ -210,6 +211,9 @@ const variantAdjustments = {
 const v14Catalog = v13Catalog.map(card => ({ ...card, ...variantAdjustments[card.id] }));
 const v15Catalog = v14Catalog.map(card => card.id === 'absolute-bane'
   ? { ...card, price: 5, stats: [5, 3, 6, 5, 2, 1] }
+  : card);
+const v16Catalog = v15Catalog.map(card => card.id === '35-apocalypse' || card.id === '397-kyle-rayner'
+  ? { ...card, price: 6 }
   : card);
 export const draftRosterSize = version => usesExpandedRoster(version) ? v12Catalog.length
   : hasTech(version) ? techCatalog.length : currentCatalog.length;
@@ -505,7 +509,8 @@ export function dailyDraft(day, version = TEAM_VERSION, attemptHint, onProgress)
   const rank = (items, key) => [...items].sort((a, b) => seed(key(a)) - seed(key(b)));
   const modern = isModernDraft(version);
   const hard = isHardDraft(version);
-  const poolCards = version === baneDraftVersion ? v15Catalog : version === variantDraftVersion ? v14Catalog : version === ALL_GREEN_DRAFT_VERSION ? v13Catalog
+  const poolCards = version === premiumDraftVersion ? v16Catalog : version === baneDraftVersion ? v15Catalog
+    : version === variantDraftVersion ? v14Catalog : version === ALL_GREEN_DRAFT_VERSION ? v13Catalog
     : version === expandedDraftVersion ? v12Catalog : hasTech(version) ? techCatalog : draftRatingMax(version) === 7 ? eliteCatalog
     : hard || version === '4' ? currentCatalog : version === '3' ? expandedCatalog : catalog;
   const boss = usesBossCycle(version) ? rotatingBoss(day) : modern ? rank(bosses, mission => mission.key)[0] : null;
@@ -727,6 +732,7 @@ const variantFallbackSeeds = {
   'marvel-414-loki': '2027-01-13:65',
   'marvel-680-ultron': '2027-01-10:45',
 };
+const premiumFallbackSeeds = { ...variantFallbackSeeds, 'boss-7': '2027-01-04:169' };
 
 function techMissions(index, middle, rule = bossRules[index]) {
   const boss = bosses[index];
@@ -791,7 +797,8 @@ function screenedDraft(day, version, boss, eligible, attemptHint, onProgress) {
   // Version 10 records which attempt it used, so a browser can rebuild the day from that attempt alone.
   const recorded = (result, attempt) => ({ ...result.draft, attempt, ...(result.shortfall ? { screened: false } : {}) });
   const greenFallback = () => {
-    const seeds = version === ALL_GREEN_DRAFT_VERSION ? allGreenFallbackSeeds : variantFallbackSeeds;
+    const seeds = version === premiumDraftVersion ? premiumFallbackSeeds
+      : version === ALL_GREEN_DRAFT_VERSION ? allGreenFallbackSeeds : variantFallbackSeeds;
     const result = candidate(seeds[boss.key]);
     if (!result || result.shortfall) throw new Error(`Invalid all-green fallback shop for ${boss.key}`);
     return recorded(result, attempts);

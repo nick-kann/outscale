@@ -9,10 +9,11 @@ Use the [balance workflow](balance/workflow.md) to run an experiment and the [ba
 - **Draft-only homepage.** [Superscadle](../index.html) opens directly into the daily draft. New share links go to the site root. [Both legacy draft routes](../tests/game.test.js) retain the challenge parameters when redirecting. Power Matchup is archived and excluded from the Pages build.
 - **V14 variant balance.** [14 cards were adjusted](balance/history.md#version-14-variant-balance) to better reflect their comic or screen incarnations. All 605 audited dates had an all-green optimum. The reproducible [calendar audit](../scripts/audit-draft-calendar.mjs) is now in the repo.
 - **V15 Absolute Bane.** [The Abomination card](balance/history.md#version-15-absolute-bane) now costs $5 with Power 5 and uses artwork from the giant Venom fight. All 605 audited dates had an all-green optimum.
+- **V16 premium prices.** [Apocalypse and Kyle Rayner](balance/history.md#version-16-apocalypse-and-kyle-rayner) now cost $6. Both reached near-best on the regenerated calendar, and every audited day retained an all-green optimum.
 - **One-time patch notes.** A dismissible banner above the shop lists buffs, nerfs, and price changes. Dismissal is remembered per update in the browser. Later releases can use a new patch ID.
 - **Daily precomputation.** The [Pages workflow](../.github/workflows/pages.yml) generates 120 days ahead, with local generation as a fallback. This and the all-green requirement carry forward from v13.
 
-The homepage rebrand, v15, the patch notes, and the archive change are local. The current GitHub Pages repository path remains `/super-scadle/`. The draft itself no longer needs a `/draft/` suffix.
+The v16 balance pass is in the working tree. The draft opens at the site root, and the old draft paths redirect there.
 
 ## Open launch decisions
 
@@ -23,12 +24,12 @@ The homepage rebrand, v15, the patch notes, and the archive change are local. Th
 
 | Issue | Current evidence | Next experiment |
 | --- | --- | --- |
-| Premium and affordable lineup coverage | On 605 matched dates, premium near-best coverage went from 455 days in v14 to 448 in v15. Affordable coverage went from 383 to 395. | Track both rates and check must-pick rates for Absolute Bane and Shalla-Bal on fresh dates. |
-| Cards that rarely compete | In v15, Apocalypse, Kyle Rayner, and Professor X never reached near-best on the audited dates. | Compare targeted price or signature-stat changes on matched shops, then rerun the calendar. |
-| Closest shops and opening approaches | V15 used the closest shop on 47 days, up from 46 in v14. The gap exceeded 1.5 on 13 days, up from 12. | Check individual encounters and track route wins alongside the gap before changing weights. |
-| Backup contribution rate | The 1/8 rate predates the expanded roster. | Compare 1/6, 1/8, and 1/10 on the current 265-card pool with the same encounter and shop baselines. |
+| Premium and affordable lineup coverage | On 485 matched dates, premium coverage went from 358 days in v15 to 359 in v16. Affordable coverage went from 316 to 314. | Track both rates and check must-pick rates for Spider-Man, Absolute Bane, and Shalla-Bal on fresh dates. |
+| Cards that rarely compete | At 1/8, John Constantine, Gambit, Thor, and Vision missed near-best across both v16 ranges. Professor X appeared in a near-best lineup once in 25 shops. | Review the phases where those cards come closest to competing, plus the high-volume misses for Bullseye and Red Hood. |
+| Closest shops and opening approaches | V15 and v16 both used the closest shop on 40 of 485 days. The gap exceeded 1.5 on nine v16 days, down from ten. | Check individual encounters and track route wins alongside the gap before changing weights. |
+| Backup contribution rate | The [v15 audit](balance/history.md#v15-backup-contribution-audit) compared 1/6, 1/8, and 1/10 on the 265-card roster. Keep 1/8 for now. | Revisit 1/10 if faster shop screening becomes a priority and reassess its impact on competitive stacks and underperforming cards. |
 
-See the [v15 calendar audit](balance/history.md#version-15-absolute-bane) for the current figures.
+See the [v16 calendar audit](balance/history.md#version-16-apocalypse-and-kyle-rayner) for the current figures.
 
 ## Proposed updates
 

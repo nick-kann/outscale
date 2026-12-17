@@ -13,7 +13,8 @@ const statIconPaths = {
   Tech: 'M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M5 5h14v14H5zm5 5h4v4h-4z',
 };
 const localPortraits = new Set([
-  '242-enchantress', '266-flash-iii', '325-hercules', '576-scarecrow', '719-wonder-man', '720-wonder-woman',
+  '107-black-widow', '242-enchantress', '253-faora', '266-flash-iii', '325-hercules',
+  '576-scarecrow', '719-wonder-man', '720-wonder-woman',
   'absolute-bane', 'batroc', 'ben-first-steps', 'grasshopper', 'king-shark-dceu', 'superman-dcu',
 ]);
 const portraitSource = card => localPortraits.has(card.id)
