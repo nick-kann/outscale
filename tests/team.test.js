@@ -267,6 +267,8 @@ for (const [version, day, boss] of [
   ['13', '2027-01-11', 'Kingpin'], ['13', '2027-01-13', 'Loki'],
   ['14', '2027-01-13', 'Loki'],
   ['15', '2027-01-02', 'Magneto'],
+  ['16', '2027-01-04', 'Carnage'],
+  ['16', '2027-01-09', 'Poison Ivy'],
 ]) test(`v${version} benchmark matches exhaustive scoring for ${boss}`, () => {
   const draft = dailyDraft(day, version);
   assert.equal(draft.boss, boss);
@@ -332,7 +334,7 @@ for (const [version, day, boss] of [
   assert.deepEqual(threePhaseScores, [...threePhase].sort((a, b) => a[0] - b[0]).map(([score, count]) => [score / 10, count]));
 });
 
-for (const version of ['13', '14', '15']) test(`v${version} can rebuild a verified all-green backup shop for every encounter`, () => {
+for (const version of ['13', '14', '15', '16']) test(`v${version} can rebuild a verified all-green backup shop for every encounter`, () => {
   const encounters = new Set();
   for (let index = 0; index < 16; index++) {
     const day = new Date(Date.UTC(2027, 0, index + 1)).toISOString().slice(0, 10);
@@ -361,6 +363,30 @@ test('v15 rebalances Absolute Bane while the published v14 Ultron challenge reta
   assert.equal(originalBane.price, 6);
   assert.deepEqual(originalBane.stats, [6, 3, 6, 5, 2, 1]);
   assert.equal(scoreTeam(original, challenge.ids).total, 7.5);
+});
+
+test('v16 discounts Apocalypse and Kyle Rayner while v15 challenges retain their original prices', () => {
+  for (const { id, stats, oldLink, newLink, oldTotal } of [
+    {
+      id: '35-apocalypse', stats: [6, 3, 6, 4, 5, 5],
+      oldLink: 'day=2027-01-04&v=15&team=q--', newLink: 'day=2027-01-22&v=16&team=o--', oldTotal: 11.8,
+    },
+    {
+      id: '397-kyle-rayner', stats: [5, 4, 5, 3, 7, 3],
+      oldLink: 'day=2027-02-10&v=15&team=r--', newLink: 'day=2027-01-09&v=16&team=o--', oldTotal: 13.8,
+    },
+  ]) {
+    for (const [query, price] of [[oldLink, 7], [newLink, 6]]) {
+      const params = new URLSearchParams(query);
+      const draft = dailyDraft(params.get('day'), params.get('v'));
+      const challenge = readChallenge(params, draft);
+      assert.deepEqual(challenge.ids, [[id], [], []]);
+      const result = scoreTeam(draft, challenge.ids);
+      assert.equal(result.spent, price);
+      assert.deepEqual(result.team[0].stats, stats);
+      if (price === 7) assert.equal(result.total, oldTotal);
+    }
+  }
 });
 
 test('v12 adds the expanded roster while preserving v11 challenge links', () => {

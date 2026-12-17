@@ -1,6 +1,6 @@
 # Team Draft balance workflow
 
-Start with the [roadmap](../roadmap.md#balance-backlog) for open issues and the [balance history](history.md#version-15-absolute-bane) for the current baseline. The default version is set in [team.js](../../team.js). Team Draft has 16 encounters, 265 cards, 18 shop slots, a $12–$14 budget, and an all-green highest-scoring lineup every day.
+Start with the [roadmap](../roadmap.md#balance-backlog) for open issues and the [balance history](history.md#version-16-apocalypse-and-kyle-rayner) for the current baseline. The default version is set in [team.js](../../team.js). Team Draft has 16 encounters, 265 cards, 18 shop slots, a $12–$14 budget, and an all-green highest-scoring lineup every day.
 
 ## Run a balance change
 
@@ -27,6 +27,7 @@ A near-best lineup scores within one point of the daily optimum. These are solve
 
 - [Team Draft tests](../../tests/team.test.js) verify the actual scorer, solver, and versioned challenges.
 - [Calendar audit](../../scripts/audit-draft-calendar.mjs) uses the production solver on versions 13 and later. Run `node scripts/audit-draft-calendar.mjs 14 2027-01-01 365` for a year or change the date and count for a holdout. It writes JSON with per-card rates, encounter results, and screening misses. Run the same dates with the baseline version for a comparison.
+- [Backup-rate audit](../../scripts/audit-backup-rates.mjs) isolates the v15 backup rate at 1/6, 1/8, or 1/10. Use `node scripts/audit-backup-rates.mjs 8 regenerate 2027-01-01 365` for regenerated shops. The `matched` mode scores the original shops, `verify` compares the solver with exhaustive scoring and checks the saved backups, and `cards` tests targeted changes in the original shops.
 - [Stat experiments](../../scripts/stat-experiments.mjs) has `verify`, candidate-stat sweeps, and the `v10calendar`, `v10diag`, `v10levers`, and `v10tune` modes. These modes model earlier versions.
 
 ## Adding a draft character

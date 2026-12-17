@@ -8,6 +8,8 @@ This plan keeps the draft short enough to play with a friend in about three minu
 
 ## Version history
 
+- [Version 16 Apocalypse and Kyle Rayner](#version-16-apocalypse-and-kyle-rayner)
+- [V15 backup contribution audit](#v15-backup-contribution-audit)
 - [Version 15 Absolute Bane](#version-15-absolute-bane)
 - [Version 14 variant balance](#version-14-variant-balance)
 - [Version 13 three-green drafts](#version-13-three-green-drafts)
@@ -175,6 +177,77 @@ The calendar audit regenerated both versions on the 365 dates beginning 2027-01-
 | Absolute Bane must-pick / shop appearances | 0/33 | 14/57 |
 
 All 265 cards appeared in each date range. Apocalypse, Kyle Rayner, and Professor X never reached near-best across both v15 ranges. Professor X reached near-best in v14. V15 used no fixed encounter backups during the audit. The lower price made Absolute Bane more competitive despite the Power reduction. Track his must-pick rate on fresh dates.
+
+### V15 backup contribution audit
+
+The [backup-rate audit](../../scripts/audit-backup-rates.mjs) compared 1/6, 1/8, and 1/10 on the same 365 v15 shops in 2027. It also regenerated shops with the same candidate seeds for each rate on those dates and on January 1 through April 30, 2029. Scoring kept Green Goblin's 1/4 first-backup bonus and the regular phase caps. The optimized solver agreed with exhaustive scoring on all 16 encounters at each rate.
+
+Run `node scripts/audit-backup-rates.mjs 6 matched 2027-01-01 365` for the fixed shops, then use `regenerate` for the new shops. Change the rate argument to `8` or `10` as needed. Use `regenerate 2029-01-01 120` for the holdout. At 1/8, the regenerated calendar also serves as the fixed-shop baseline.
+
+On the same 365 shops, the median best was 38.5 for each rate. The 1/6 rate pushed 170 shops above the 10-near-best-lineup screening target, compared with seven at 1/8 and six at 1/10. At 1/10, one fixed shop lost its all-green optimum and 24 shops exceeded the 1.5-point opening gap target, up from seven at 1/8.
+
+All 16 existing backup shops passed at 1/8. Seven failed at 1/6 and two at 1/10. Either experimental rate would need to revalidate or replace the affected backup shops before release.
+
+| Measure across 485 regenerated dates | 1/6 | 1/8 | 1/10 |
+| --- | ---: | ---: | ---: |
+| Days with an all-green optimum | 485 | 485 | 485 |
+| Days using the closest shop | 91 | 40 | 24 |
+| Days with a near-best lineup using a $6–$7 card | 327 | 358 | 366 |
+| Days with a near-best lineup using only $2–$5 cards | 355 | 316 | 313 |
+| Days with a near-best three-phase lineup stacking two $2–$3 cards in one phase | 239 | 157 | 121 |
+| Days with both a solo-per-phase and a stacked three-phase lineup in near-best | 252 | 166 | 127 |
+| Must-pick instances | 492 | 459 | 416 |
+| Cards with zero near-best appearances | 12 | 5 | 8 |
+
+Keep 1/8. The stronger 1/6 rate increases stacking options, but more shops miss screening and fewer premium picks compete. The 1/10 rate screens faster and concentrates must-picks less often across the calendar, but offers fewer days where both solo and stacked lineups are viable and leaves more cards with zero competitive appearances. All 265 cards appeared at each rate. The median best was 38.5 for each rate in 2027. In the holdout it was 38.4 at 1/6 and 38.5 at the other two rates.
+
+At 1/8, five cards missed near-best across the combined ranges. Near-best means within one point of the day's optimum. A must-pick appears in every lineup within that range.
+
+| Card | Near-best / shop appearances |
+| --- | ---: |
+| John Constantine | 0/21 |
+| Green Lantern (Kyle Rayner) | 0/20 |
+| Thor | 0/19 |
+| Apocalypse | 0/17 |
+| Vision | 0/16 |
+| Professor X | 1/25 |
+| Bullseye | 2/69 |
+| Red Hood | 2/60 |
+
+Spider-Man was must-pick on 20/58 shop appearances and optimal on 54/58. Red Robin was must-pick on 20/68, Black Panther on 19/68, Absolute Bane on 11/46, and Silver Surfer (First Steps) on 9/38. The recurring concentration in some mid-priced characters warrants targeted work alongside the underperformers.
+
+#### Targeted card trials
+
+The `cards` mode changed one card at a time in the original 1/8 shops, keeping the opponents and budget fixed. The table combines the 2027 calendar and 2029 holdout.
+
+| Card | Current near-best | With $1 discount | With one rating point added |
+| --- | ---: | ---: | ---: |
+| Apocalypse | 0/17 | 12/17 at $6 | 1/17 with Power 7 |
+| Kyle Rayner | 0/20 | 11/20 at $6 | 1/20 with Defense 6 |
+| Professor X | 1/25 | 4/25 at $4 | 1/25 with Utility 6 |
+
+None of these trials made the changed card a must-pick. At $6, Apocalypse was optimal on 4/17 days and Kyle on 5/20. The Apocalypse trial displaced the all-green optimum on one fixed shop. Try both $6 prices together in a future versioned calendar run, since the price changes would also affect which shops generate. Professor X's $4 trial gave a smaller lift.
+
+### Version 16 Apocalypse and Kyle Rayner
+
+Apocalypse and Green Lantern (Kyle Rayner) move from $7 to $6. The fixed-shop trial favored the discount for both cards. V16 uses the same ratings, 1/8 backup rate, and candidate seed namespace as v15. The previous Carnage backup shop failed screening at the new prices, so v16 uses the passing shop from `2027-01-04:169`. The other 15 backups still pass.
+
+The [calendar audit](../../scripts/audit-draft-calendar.mjs) regenerated the 365 dates starting 2027-01-01 and the 120 dates starting 2029-01-01. Reproduce with `node scripts/audit-draft-calendar.mjs 16 2027-01-01 365` and `node scripts/audit-draft-calendar.mjs 16 2029-01-01 120`, using version 15 for the baseline.
+
+| Measure | v15 | v16 |
+| --- | ---: | ---: |
+| Days with an all-green optimum | 485/485 | 485/485 |
+| Median best in 2027 / 2029 | 38.5 / 38.5 | 38.5 / 38.6 |
+| Days with a premium near-best lineup | 358 | 359 |
+| Days with an affordable near-best lineup | 316 | 314 |
+| Days using the closest shop | 40 | 40 |
+| Days with an approach gap above 1.5 | 10 | 9 |
+| Must-pick instances | 459 | 467 |
+| Cards with zero near-best appearances | 5 | 4 |
+| Apocalypse near-best / shop appearances | 0/17 | 13/20 |
+| Kyle Rayner near-best / shop appearances | 0/20 | 10/19 |
+
+Apocalypse was optimal on 7/20 shop days and Kyle on 5/19. Each was a must-pick once. All 265 cards appeared, and the calendar used no fixed backups. John Constantine, Gambit, Vision, and Thor had zero near-best appearances. Gambit had a near-best appearance in the v15 baseline. Professor X remained at 1/25, Bullseye fell from 2/69 to 1/68, and Red Hood went from 2/60 to 2/61. The v16 tests also verify the original $7 prices and scores on historical v15 challenge links.
 
 ### Candidate numerical stats
 
