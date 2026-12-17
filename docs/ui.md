@@ -37,5 +37,5 @@ User feedback already applied (keep these):
 ## Implementation
 
 - Power Matchup uses the new theme for the arena, tier reveal, completion screen, and dialogs.
-- Team Draft uses the theme for loading, phase assignments and the native “Move to…” menu, the phone bar, challenge comparisons, playback, scoring details, and sharing.
+- Team Draft uses the theme for loading, phase assignments, the phone bar, challenge comparisons, playback, scoring details, and sharing. The Move button opens inline phase choices. On desktop, drag cards into phases to assign them or back into the shop to remove them.
 - The shipped dark palette uses a charcoal masthead, toned-down borders, and muted amber accents. The encounter, budget, and rule callouts use dark backgrounds. A light variant remains a separate design decision.

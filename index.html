@@ -14,7 +14,6 @@
     <a class="skip-link" href="#draft-game">Skip to game</a>
     <header class="site-header">
       <a class="wordmark" href="./" aria-label="Outscale home">OUTSCALE</a>
-      <a id="standard-draft-view" href="./" hidden>Full view</a>
     </header>
     <main class="draft-page is-loading" id="draft-game" tabindex="-1">
       <section class="draft-intro">
@@ -44,6 +43,7 @@
         <button id="skip-playback" class="secondary-button">Skip to results</button>
       </section>
       <div id="draft-results" class="draft-results" hidden></div>
+      <div id="draft-feedback" class="sr-only" role="status"></div>
       <div id="draft-workspace" class="draft-workspace">
         <section class="draft-briefing" aria-label="Phase assignments">
           <div class="mission-grid" id="missions"></div>
@@ -62,6 +62,7 @@
           <header class="shop-heading">
             <h2 id="shop-title" tabindex="-1">Shared shop</h2>
             <p id="shop-instruction" aria-live="polite"></p>
+            <p class="shop-drop-instruction">Drop here to remove</p>
           </header>
           <div class="shop-grid" id="shop"></div>
         </section>

@@ -118,4 +118,4 @@ The v12 roster expansion is documented in the [roster audit](balance/history.md#
 - One scout per day: reveal one character's stats before lock-in.
 - A weekly rhythm, such as a harder weekend boss rush.
 - Playback polish: points popping over characters, a cheer on a clear, a shake on a failure.
-- Desktop quality of life: drag characters between phases and a "clear phase" button.
+- A "clear phase" button.
