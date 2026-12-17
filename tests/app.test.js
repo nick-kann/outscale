@@ -72,7 +72,7 @@ test('application completes ten rounds, prevents repeat guesses, resumes saves, 
   };
   async function boot({ blockedStorage = false, clipboardWorks = true } = {}) {
     const document = new Document();
-    document.parse(readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
+    document.parse(readFileSync(new URL('../archive/power-matchup.html', import.meta.url), 'utf8'));
     const window = new Element(document);
     setGlobal('document', document);
     setGlobal('window', window);

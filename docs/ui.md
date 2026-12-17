@@ -1,10 +1,10 @@
 # UI rework: handoff notes
 
-Goal: make the site look intentional instead of "vibecoded" (dark background, one neon accent, thin gray boxes everywhere, generic condensed font, template layout). Apply to **both modes** (Power Matchup `index.html` and Team Draft `draft/index.html`).
+The clean dark comic-book direction applies to Superscadle at `index.html`. The original redesign also covered [Power Matchup](archive/power-matchup.md).
 
 ## Chosen direction: clean dark comic book
 
-The user compared three working prototypes (comic book, pixel arcade like krillion.io, Wordle-style minimal) and chose comic book, then asked for a dark, cleaner version. Both modes use the approved direction in [styles.css](styles.css). [design/comic-clean.css](design/comic-clean.css) remains the prototype reference.
+The chosen direction is the clean dark comic-book theme in [styles.css](../styles.css). [design/comic-clean.css](../design/comic-clean.css) remains the prototype reference.
 
 What the approved look includes:
 
@@ -26,7 +26,13 @@ User feedback already applied (keep these):
 
 1. `npm run dev`
 2. Start Chrome headless: `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --remote-debugging-port=9333 --user-data-dir=/tmp/chrome-ui about:blank`
-3. Open `http://127.0.0.1:4173/` for Power Matchup or `http://127.0.0.1:4173/draft/` for Team Draft. The reference script `node design/preview-theme.mjs comic-clean` injects the prototype and writes `/tmp/comic-clean-full.png`.
+3. Open `http://127.0.0.1:4173/` for Superscadle. The reference script `node design/preview-theme.mjs comic-clean` injects the prototype and writes `/tmp/comic-clean-full.png`.
+
+## Current draft layout
+
+- On wide screens, the phases sit beside the shop so players can browse cards as soon as the encounter loads. On phones, the bottom phase controls choose the briefing shown above the shop.
+- Boss art and satin price-tier cards carry the comic-book styling. The briefing uses quieter rules and borders so stat hints and the chosen route remain easy to scan.
+- Results start with the score and share action, followed by phase scores and inline character cards. The daily-best lineup remains behind its spoiler disclosure.
 
 ## Implementation
 

@@ -1,14 +1,14 @@
 # Team Draft v12 sprite handoff
 
-Build one distinct bitmap source per card below. The IDs are the exact filenames the game uses.
+This completed handoff records the bitmap sources for the v12 expansion. The IDs are the exact filenames the game uses. For new work, follow the [current character workflow](../balance/workflow.md#adding-a-draft-character).
 
-- Match [the existing roster sheet](art/roster-sprite-sheet.jpg) and the playable art in [art/sprites](art/sprites). Use a full-body, three-quarter combat stance, readable silhouette, dark pixel outlines, and limited shaded clusters. Match the existing head, hand, and body proportions. Keep hands, feet, and signature props inside the crop.
+- Match [the existing roster sheet](../../art/roster-sprite-sheet.jpg) and the playable art in [art/sprites](../../art/sprites). Use a full-body, three-quarter combat stance, readable silhouette, dark pixel outlines, and limited shaded clusters. Match the existing head, hand, and body proportions. Keep hands, feet, and signature props inside the crop.
 - Use the character's game portrait and named incarnation as costume references. For variants, make sure the costume and silhouette read independently. Existing examples include Batman, Spider-Man, Hal Jordan, and the Green Goblin boss sprite.
-- Save the source as `art/sprites/<id>.jpg` with a solid, contrasting backdrop and padding. Use green for blue costumes and blue for green costumes. Use [the sheet slicer](scripts/slice-sprite-sheet.mjs) for 2×2 sheets if useful.
+- Save the source as `art/sprites/<id>.jpg` with a solid, contrasting backdrop and padding. Use green for blue costumes and blue for green costumes. Use [the sheet slicer](../../scripts/slice-sprite-sheet.mjs) for 2×2 sheets if useful.
 - Preview at roughly 78 pixels tall alongside existing characters. Check the packaged art on both dark and light backgrounds for backdrop remnants, costume pixels removed by keying, clipped props, and incorrect foot anchors.
 - The sprite agent owns the JPG sources. Leave stats, shared playback effects, and the generated bitmap module to the integration agent. Flag any files that need a keying exception. The integration agent will run `node scripts/build-draft-sprites.mjs` once the sources are ready.
 
-Hal Jordan already has a playable card and sprite. This list covers the draft-ready candidates and variants in [Future Ideas](FUTURE_IDEAS.md#7-character-candidates), including comics Guy Gardner. The 2025 Guy Gardner is not included. The Prime and Franklin experiments and boss-only cosmic candidates remain separate.
+Hal Jordan already has a playable card and sprite. The expansion included comics Guy Gardner. The 2025 Guy Gardner is not included. The Prime and Franklin experiments and boss-only cosmic candidates remain separate.
 
 Sources for every card below are saved in `art/sprites`. Kingpin, Loki, and Ultron were already there. Blue costumes were drawn on bright green so the builder can tell the suit from the backdrop: Mockingbird, Iceman, Havok, Nova, Nebula, Stargirl, Killer Frost, Black Bolt, Power Girl, Captain Atom, Superboy, General Zod, Bizarro, Superman (2025), Mister Fantastic (First Steps), Invisible Woman (First Steps), and Absolute Superman. Likely keying exceptions, because wings, tentacles, or a whip can enclose the backdrop: Vulture, Dinah Soar, Bumblebee, Doctor Octopus, Hawkman, Absolute Catwoman, Mister Fantastic (First Steps), Elasti-Woman, and Shalla-Bal.
 

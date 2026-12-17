@@ -1,8 +1,18 @@
-# Team Draft balance and build plan
+# Team Draft balance history
+
+This file preserves past proposals, checklists, and measured results. For current work, use the [balance workflow](workflow.md) and [roadmap](../roadmap.md).
 
 **Recommended pilot.** Keep the current five-stat game as the control. Test new numerical stats, then rebalance scoring, weights, prices, and the shop together. Compare **6 cheap, 6 mid-price, and 4 premium cards** with **7/5/4** for a 16-card shop. The stat list, formula, and shop mix are open decisions.
 
 This plan keeps the draft short enough to play with a friend in about three minutes. The balance goal is to make good character knowledge and phase assignments pay off, with viable solo and paired strategies and a daily best near 40. How hard it is to approach the daily best matters more than whether a lineup can reach 45.
+
+## Version history
+
+- [Version 15 Absolute Bane](#version-15-absolute-bane)
+- [Version 14 variant balance](#version-14-variant-balance)
+- [Version 13 three-green drafts](#version-13-three-green-drafts)
+- [Version 12 roster expansion](#version-12-roster-expansion)
+- [Version 11 Marvel encounters](#v11-marvel-encounters)
 
 ## v11 Marvel encounters
 
@@ -17,11 +27,25 @@ Across the 365 days of 2027, the four new bosses appeared 23 times each. The sol
 | Loki | 38.66 | Moving one finale weight from Speed to Defense on the illusion route cut Power/Defense wins from 21 to 14 of 23 days. The average gap fell from 1.24 to 1.02 points, and all 23 shops passed screening. On the 2028 holdout calendar, Power/Defense led on 9 of 23 days, the gap averaged 1.03 points, and all 23 shops passed. |
 | Kingpin | 39.19 | Best lineups left an average of $1.39 unspent after the reserve increased to one point per dollar. |
 
+### Boss rotation bias in v10
+
+In v10, the daily pick hashes the date with each boss key (`boss-0` … `boss-11`) and takes the lowest value. Those near-identical keys bias the result:
+
+| Boss | Days in 2027 | Days in 2028 |
+| --- | ---: | ---: |
+| Deathstroke | 86 | 93 |
+| Poison Ivy | 79 | 86 |
+| Bane | 52 | 38 |
+| Darkseid (Omega Beams) | 44 | 42 |
+| Every other boss | 9–16 | 8–21 |
+
+V11 uses a seeded cycle where every encounter appears once per cycle, with no consecutive appearances of the same boss. Darkseid retains two separate encounters.
+
 ## Super-picks
 
-The [super-pick plan](SUPER_PICKS.md) covers Superboy-Prime and Franklin Richards, their proposed $11 abilities, all 20 prototype tests, and the shop screening that keeps ordinary lineups competitive.
+The [super-pick plan](super-picks.md) covers Superboy-Prime and Franklin Richards, their proposed $11 abilities, all 20 prototype tests, and the shop screening that keeps ordinary lineups competitive.
 
-## Build next
+## Original pilot backlog
 
 ### Scoring and money
 
@@ -39,20 +63,17 @@ The [super-pick plan](SUPER_PICKS.md) covers Superboy-Prime and Franklin Richard
 - [ ] Price narrow specialists for what they contribute to a draft. Include cheap options for rescue, protection, investigation, and disruption. Audit frequent optimal picks for their price and stat spread, and prefer adjustments supported by matchup and mission data.
 - [ ] Revisit Cyborg and Squirrel Girl as part of that pass. Test Cyborg at **7 Utility / 4 Tactics** against technology phases and check his $5 price. Test Squirrel Girl at **$4 / 6 Utility** on the new shop mix. Treat both as comparison cases on the five-stat roster. Re-rate them under each new stat schema and check their prices again.
 - [ ] Track how often the same cards appear, especially in the cheap tier. Use a short, deterministic recency preference if rotation still feels repetitive. Preserve affordable teams and qualifying lineups when recent-card suppression constrains a shop.
-- [ ] Give **every new draft card and playable variant its own bitmap sprite**. Match the current roster sheet's three-quarter stances, outlines, proportions, palette, and signature silhouettes. Check each sprite at actual gameplay size alongside teammates. Generate and validate the packaged sprites through the existing builder. [Roster sheet](art/roster-sprite-sheet.jpg) · [Sprite builder](scripts/build-draft-sprites.mjs)
+- [ ] Give **every new draft card and playable variant its own bitmap sprite**. Match the current roster sheet's three-quarter stances, outlines, proportions, palette, and signature silhouettes. Check each sprite at actual gameplay size alongside teammates. Generate and validate the packaged sprites through the existing builder. [Roster sheet](../../art/roster-sprite-sheet.jpg) · [Sprite builder](../../scripts/build-draft-sprites.mjs)
 
 ### Adding a draft character
 
-1. **Define the card.** Pick the incarnation, confirm its character ID and portrait, and give it a draft role distinct from comparable cards. Set Power, Speed, Defense, Tactics, Utility, and Tech on the 1–7 scale for the version that adds it. Compare ratings against peers across both publishers and price it according to the character and draft role. Keep published versions intact.
-2. **Build a distinct bitmap.** Use the character portrait as a costume reference and the [roster sheet](art/roster-sprite-sheet.jpg) for the three-quarter stance, proportions, and outlines. Use green behind blue costumes so the sprite builder can distinguish the suit from the backdrop. Save `art/sprites/<character-id>.jpg`, using the [sheet slicer](scripts/slice-sprite-sheet.mjs) if the source is a 2×2 sheet. Run `node scripts/build-draft-sprites.mjs` and inspect the packaged sprite at playback size, including the silhouette, costume, and intentional gaps.
-3. **Choose playback effects.** Assign a suitable shared effect in [draft-effects.js](draft-effects.js). The phase determines how it moves or what it targets. A distinct bitmap is required for each card and variant. Custom poses or sequences are reserved for [standout moments](FUTURE_IDEAS.md#motion-comic-playback).
-4. **Verify balance and playback.** Use the [balance harness](scripts/stat-experiments.mjs) to compare against the published calendar baseline. Check shop frequency, optimal and must-pick rates, and whether cheap lineups and premium picks remain viable. Verify that the solver agrees with exhaustive scoring for the new version, then run `npm test` and `npm run check`.
+See the current [character workflow](workflow.md#adding-a-draft-character).
 
 ### Version 12 roster expansion
 
-[The v12 card table](draft-roster-v12.js) defines 136 additions, bringing Team Draft to 265 cards. Prices run from $2 to $7. The 16-encounter cycle and 18-card shop split carry forward. Power Matchup keeps its existing roster and seeds. Hal Jordan was already playable. Guy Gardner enters as his comics incarnation. Superboy-Prime and Franklin Richards stay in [the super-pick study](SUPER_PICKS.md).
+[The v12 card table](../../draft-roster-v12.js) defines 136 additions, bringing Team Draft to 265 cards. Prices run from $2 to $7. The 16-encounter cycle and 18-card shop split carry forward. Power Matchup keeps its existing roster and seeds. Hal Jordan was already playable. Guy Gardner enters as his comics incarnation. Superboy-Prime and Franklin Richards stay in [the super-pick study](super-picks.md).
 
-The v12 pool, boss tags, shop portraits, playback effects, and versioned challenge links are wired into the game. All 136 additions from the [sprite handoff](SPRITE_HANDOFF_V12.md) have packaged bitmaps, and the test suite verifies their presence.
+The v12 pool, boss tags, shop portraits, playback effects, and versioned challenge links are wired into the game. All 136 additions from the [sprite handoff](../archive/v12-sprite-handoff.md) have packaged bitmaps, and the test suite verifies their presence.
 
 The initial roster audit enumerated legal lineups on both approaches for each generated shop. A must-pick appears in every lineup within one point of the day's best. The first 120 dates of 2028 were held out from the initial stat tuning.
 
@@ -77,7 +98,7 @@ Cyclops went from $5 to $4 and Tactics 4 to 5. With Power 6 intact, he reached a
 
 The shop screen requires a legal lineup at the daily maximum with 12 or more points in each phase. The reveal prefers an all-green lineup among tied optima. The search tries up to 576 shops. If none passes every check, it keeps the closest shop with an all-green optimum. A verified shop for each encounter covers dates whose search finds zero qualifying all-green shops. Scoring and challenge reconstruction retain their historical rules for older versions.
 
-The [Pages build](.github/workflows/pages.yml) publishes [120 days of drafts](scripts/precompute-drafts.mjs) in advance. The browser loads the date's file and can generate the same draft locally if the file is missing.
+The [Pages build](../../.github/workflows/pages.yml) publishes [120 days of drafts](../../scripts/precompute-drafts.mjs) in advance. The browser loads the date's file and can generate the same draft locally if the file is missing.
 
 The audit scored every legal assignment on both approaches. It compares v12 and v13 on the same 605 dates in 2027 and 2028, with a further 120 dates in 2029 as a holdout. Near-best means within one point of the daily optimum. Must-pick means the card appears in every near-best lineup on that date.
 
@@ -92,6 +113,68 @@ The audit scored every legal assignment on both approaches. It compares v12 and 
 | Days using the closest shop | 20 | 29 | 8 |
 
 The initial green-only screen produced seven cards that never made a near-best lineup and increased Bane's must-pick rate. After two tuning passes, 262 of 265 cards were near-best at least once on the matched dates. Bullseye and Doctor Strange each reached near-best in the holdout, leaving Apocalypse at 0 of 29 shop appearances across all 725 dates. Bane's must-pick rate fell from 44/98 in v12 to 3/42 in v13 on the matched dates. Absolute Batman had the highest must-pick rate among regularly appearing cards, at 23/56. Kingpin's first opening led on 36 of 38 matched days, with the other approach within 1.5 points on all 38. Every tested date found an all-green optimum in its regular search.
+
+### Version 14 variant balance
+
+Each playable family was compared against the incarnation named on its card. V14 reuses v13's candidate seeds to make the before-and-after calendars comparable. It keeps the scoring formula, shop size, budget, and three-green screen.
+
+| Card | Change | Feats or role |
+| --- | --- | --- |
+| Superman | Power 6 → 7 at $7 | Mainline Clark has the strongest established raw power in the family. [DC profile](https://www.dc.com/characters/superman) |
+| Superman (2025) | $7 → $6, Power, Speed, and Defense 6 → 5 | Still a heavy hitter. His portrayal has a narrower record of physical feats, including the fight with a kaiju and recovery from injuries with concentrated sunlight. [DC's film breakdown](https://www.dc.com/blog/2025/06/11/superman-the-solar-battery) · [Warner Bros. kaiju scene](https://www.youtube.com/watch?v=fSlFLNktqvI) |
+| Batman (The Batman) | $4 → $3 | His armored detective role remains useful alongside comics Bruce's broader gadgets and planning. [DC's film page](https://www.dc.com/movies/the-batman-2022) |
+| Absolute Batman | Power 4 → 3 at $4 | The opening-arc axe and armor support a stronger physical profile than regular Bruce, within a human scale. [Snyder and Dragotta interview](https://www.dc.com/blog/2024/09/06/inspiring-the-next-generation-snyder-and-dragotta-talk-absolute-batman) |
+| Absolute Flash | Speed 7 → 6, Utility 6 → 5 at $5 | This card depicts an early Wally discovering his powers. Mainline Wally keeps Speed 7 and the broader Speed Force toolkit. [DC's *Of Two Worlds*](https://www.dc.com/graphic-novels/absolute-flash-2025/absolute-flash-vol-1-of-two-worlds) |
+| Absolute Catwoman | Defense 2 → 3, Tech 3 → 5 at $3 | Her armored suit uses an AI, a powered tail, and an EMP. [DC's Absolute Catwoman profile](https://www.dc.com/blog/2026-06-15/who-is-selina-kyle-in-absolute-catwoman) |
+| Absolute Wonder Woman | Utility 5 → 6 at $6 | Her spellcraft and weapons give her a wider toolkit, while mainline Diana leads in Defense and Tactics. [DC's *The Last Amazon*](https://www.dc.com/blog/2025-08-15/diana-is-hell-on-earth-in-absolute-wonder-woman-vol-1-the-last-amazon) |
+| Absolute Bane | $5 → $6, Power and Defense 5 → 6 | The card depicts his giant Abomination-arc Venom form. [DC's Absolute Batman rogues gallery](https://www.dc.com/blog/2026-01-28/we-rank-absolute-batman-s-rogues-gallery) |
+| Absolute Black Canary | $4 → $3, Power 4 → 3 | The executive-protection incarnation keeps Defense 3. Mainline Dinah leads in Power with her established sonic cry. [DC's Absolute series announcement](https://www.dc.com/blog/2026-02-18/dc-expands-the-absolute-universe-with-absolute-catwoman-and-absolute-green-arrow) · [Mainline profile](https://www.dc.com/characters/black-canary) |
+| King Shark | $5 → $6, Power and Defense 5 → 6 | Comics Nanaue can fight Aquaman evenly. His film version stays at $5 with Defense 6. [DC's Aquaman retrospective](https://www.dc.com/blog/2025-10-15/come-out-writing-stop-sleeping-on-aquaman) |
+| Human Torch | Power 5 → 6 at $5 | The comics Torch has Nova Flame. [Marvel's Fantastic Four reference](https://catalogimages.wiley.com/images/db/pdf/9781394299386.excerpt.pdf#page=13) |
+| Human Torch (First Steps) | Tactics 2 → 3 at $5 | Johnny decodes Shalla-Bal's transmission and persuades her to help. [Film ending breakdown](https://www.radiotimes.com/movies/scifi/fantastic-four-first-steps-ending-explained-spoilers/) |
+| Thing | Power 5 → 6 at $5 | Comics Ben has demonstrated higher-end strength. His film counterpart has a different mobility and Utility profile. [Comics Hulk fight analysis](https://muse.jhu.edu/pub/30/article/969127) · [Disney's film character guide](https://d23.com/meet-the-characters-of-marvel-studios-the-fantastic-four-first-steps/) |
+| Silver Surfer (First Steps) | $7 → $6 | Shalla-Bal's cosmic powers remain formidable. The lower price gives her a draft role alongside Norrin's stronger Power rating. [Disney's film character guide](https://d23.com/meet-the-characters-of-marvel-studios-the-fantastic-four-first-steps/) |
+
+We also reviewed the other playable incarnations in these families, including both Reeds, both Sues, both Riddlers, and Absolute Superman. The existing cards already reflected their differences. Standalone screen characters without a playable counterpart were outside this comparison.
+
+#### Calendar results
+
+The [calendar audit](../../scripts/audit-draft-calendar.mjs) regenerated v13 and v14 on all 365 dates in 2027 and the first 240 dates of 2028. All 16 v14 encounter backups were verified separately.
+
+| Measure | v13 | v14 |
+| --- | ---: | ---: |
+| All-green optimal days | 605/605 | 605/605 |
+| Median best score in 2027 /45 | 38.5 | 38.5 |
+| Median best score in the 2028 holdout /45 | 38.5 | 38.6 |
+| Average must-picks per shop | 1.00 | 0.96 |
+| Days with a near-best lineup using only $2–$5 cards | 441 | 383 |
+| Days with a near-best lineup using a $6–$7 card | 409 | 455 |
+| Days using the closest shop | 29 | 46 |
+| Days with an approach gap above 1.5 | 3 | 12 |
+| Cards that never made a near-best lineup | 3 | 2 |
+
+Absolute Batman went from must-pick on 23 of 56 shop days to 1 of 35. Movie Superman went from near-best on 5 of 28 to 15 of 29. Shalla-Bal became competitive on 46 of 50 shop days at $6, with 15 must-pick days. Absolute Black Canary reached near-best on only 2 of 69 shop days. Apocalypse and Kyle Rayner were the two cards with zero near-best appearances. The additional closest-shop days preserved the three-green guarantee. No calendar date needed a fixed encounter backup.
+
+### Version 15 Absolute Bane
+
+Absolute Bane moved from $6 to $5 and Power 6 to 5. His Abomination form keeps Defense 6 and Tactics 5. The full v15 statline is 5 Power, 3 Speed, 6 Defense, 5 Tactics, 2 Utility, and 1 Tech. V15 reuses v14's candidate seed namespace and all 16 verified backup seeds. V14 challenge links retain their original prices and ratings.
+
+The calendar audit regenerated both versions on the 365 dates beginning 2027-01-01 and the 240 holdout dates beginning 2028-01-01. Reproduce with `node scripts/audit-draft-calendar.mjs 15 2027-01-01 365` and `node scripts/audit-draft-calendar.mjs 15 2028-01-01 240`, using version 14 for the baseline.
+
+| Measure | v14 | v15 |
+| --- | ---: | ---: |
+| All-green optimal days | 605/605 | 605/605 |
+| Median best score in 2027 /45 | 38.5 | 38.5 |
+| Median best score in the 2028 holdout /45 | 38.6 | 38.6 |
+| Days with a near-best lineup using only $2–$5 cards | 383 | 395 |
+| Days with a near-best lineup using a $6–$7 card | 455 | 448 |
+| Days using the closest shop | 46 | 47 |
+| Days with an approach gap above 1.5 | 12 | 13 |
+| Absolute Bane near-best / shop appearances | 14/33 | 46/57 |
+| Absolute Bane optimal / shop appearances | 6/33 | 39/57 |
+| Absolute Bane must-pick / shop appearances | 0/33 | 14/57 |
+
+All 265 cards appeared in each date range. Apocalypse, Kyle Rayner, and Professor X never reached near-best across both v15 ranges. Professor X reached near-best in v14. V15 used no fixed encounter backups during the audit. The lower price made Absolute Bane more competitive despite the Power reduction. Track his must-pick rate on fresh dates.
 
 ### Candidate numerical stats
 
