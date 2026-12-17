@@ -277,8 +277,9 @@ function render() {
   $('#draft-budget').hidden = locked;
   $('#jump-to-shop').hidden = locked;
   $('#phase-tabs').innerHTML = modern() && !locked ? draft.missions.map((mission, index) =>
-    `<button class="secondary-button" data-phase-tab="${index}" aria-pressed="${index === activePhase}"
-      aria-label="Draft into phase ${index + 1}, ${groups[index].length} assigned">P${index + 1}<span aria-hidden="true"> · ${groups[index].length}</span></button>`).join('') : '';
+    `<button class="secondary-button" data-phase-tab="${index}" data-phase-drop="${index}" aria-pressed="${index === activePhase}"
+      title="${escapeHTML(missions[index].name)}" aria-label="Draft into phase ${index + 1}, ${groups[index].length} assigned">
+      <span class="phase-tab-label">Phase </span><span class="phase-tab-short">P</span>${index + 1}<span aria-hidden="true"> · ${groups[index].length}</span></button>`).join('') : '';
   $('#lock-team').disabled = locked || !result;
   $('#lock-team').textContent = locked ? 'Lineup locked' : 'Lock lineup';
   $('#draft-workspace').hidden = locked;
@@ -611,7 +612,7 @@ function clearDraftDrag() {
   draggedPick?.source.classList.remove('dragging-card');
   draggedPick = null;
   dropTarget = null;
-  $('#draft-workspace').querySelectorAll('.can-drop, .drop-target').forEach(target => target.classList.remove('can-drop', 'drop-target'));
+  $('#draft-game').querySelectorAll('.can-drop, .drop-target').forEach(target => target.classList.remove('can-drop', 'drop-target'));
 }
 
 desktopDrag.addEventListener('change', syncDesktopDrag);
@@ -623,14 +624,14 @@ $('#draft-workspace').addEventListener('dragstart', event => {
   event.dataTransfer.effectAllowed = draggedPick.moving ? 'move' : 'copy';
   event.dataTransfer.setData('text/plain', findCard(draggedPick.id).name);
   source.classList.add('dragging-card');
-  $('#missions').querySelectorAll('[data-phase-drop]').forEach(phase => {
+  $('#draft-game').querySelectorAll('[data-phase-drop]').forEach(phase => {
     phase.classList.toggle('can-drop', phase.dataset.phaseDrop !== from);
   });
   $('#shop-section').classList.toggle('can-drop', draggedPick.moving);
 });
 
 $('#draft-workspace').addEventListener('dragend', clearDraftDrag);
-$('#draft-workspace').addEventListener('dragover', event => {
+$('#draft-game').addEventListener('dragover', event => {
   if (!draggedPick) return;
   const target = event.target.closest('.can-drop');
   if (dropTarget !== target) {
@@ -643,13 +644,13 @@ $('#draft-workspace').addEventListener('dragover', event => {
   event.dataTransfer.dropEffect = draggedPick.moving ? 'move' : 'copy';
 });
 
-$('#draft-workspace').addEventListener('dragleave', event => {
+$('#draft-game').addEventListener('dragleave', event => {
   if (!dropTarget || dropTarget.contains(event.relatedTarget)) return;
   dropTarget.classList.remove('drop-target');
   dropTarget = null;
 });
 
-$('#draft-workspace').addEventListener('drop', event => {
+$('#draft-game').addEventListener('drop', event => {
   const target = event.target.closest('.can-drop');
   if (!draggedPick || !target) return;
   event.preventDefault();
