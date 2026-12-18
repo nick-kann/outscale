@@ -1,5 +1,5 @@
 import { dateKey } from './game.js';
-import { affectedByBossRule, BOSS_PENALTY_POINTS, dailyDraft, draftMissions, draftRatingMax, draftStatGuide, challengeTarget, draftShareText, draftStats, fitRating, hasTech, isBossCounter, isHardDraft, isModernDraft, lineupTopPercent, missionOutcome, readChallenge, requiresFullBudget, scoreTeam, TEAM_VERSION, usesAllGreenScreen } from './team.js';
+import { affectedByBossRule, BOSS_PENALTY_POINTS, dailyDraft, draftMissions, draftRatingMax, draftStatGuide, challengeTarget, draftShareText, draftStats, fitRating, hasTech, isBossCounter, isHardDraft, isModernDraft, lineupRankLabel, missionOutcome, readChallenge, requiresFullBudget, scoreTeam, TEAM_VERSION, usesAllGreenScreen } from './team.js';
 import { playDraft } from './draft-playback.js';
 
 const $ = selector => document.querySelector(selector);
@@ -454,7 +454,7 @@ function renderResults(result) {
   const rival = challenge && scoreTeam(draft, challenge.ids, challenge.approach ?? 0);
   const missions = selectedMissions();
   const rivalMissions = rival ? draftMissions(draft, challenge.approach ?? 0) : missions;
-  const top = lineupTopPercent(draft, result.total);
+  const top = lineupRankLabel(draft, result.total);
   const best = draft.benchmark?.bestLineup;
   const bestResult = best && scoreTeam(draft, best.picks, best.approach);
   const bestMissions = best ? draftMissions(draft, best.approach) : missions;
@@ -468,7 +468,7 @@ function renderResults(result) {
     ${rival ? `<p class="draft-total rival-total"><span>Them</span>${rival.total} <small>/ ${scoreLimit}</small></p>` : ''}</div>
     <div class="draft-score-context">
     ${dailyBest == null ? '' : `<p class="draft-score-caption">${result.total >= dailyBest ? 'Daily best matched' : `Daily best <strong>${dailyBest}</strong>`}</p>`}
-    ${top == null ? '' : `<p class="draft-rank"><strong>Top ${top}%</strong> of possible three-phase lineups.</p>`}
+    ${top == null ? '' : `<p class="draft-rank"><strong>${top}</strong> of possible three-phase lineups.</p>`}
     </div></div>
     <input id="team-link" class="manual-share" aria-label="Your results. Select and copy this text to share." readonly hidden>
     <p id="draft-share-status" role="status"></p>

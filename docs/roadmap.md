@@ -33,6 +33,7 @@ See the [v16 calendar audit](balance/history.md#version-16-apocalypse-and-kyle-r
 
 ## Proposed updates
 
+- **[Gauntlet — daily boss rush](gauntlet.md).** Prototype a separate daily run with four permanent recruitment picks, three escalating duo fights and boss-specific trait interactions. Start with the combat and stamina simulations. Every published day must have a three-win path.
 - **Two drafts per day.** Make the second slot optional. Use separate save and challenge identities, different encounters, and low shop overlap. Precompute and balance-test both slots. A pilot pairing 56 pairs of existing v12 drafts averaged 1.125 shared cards out of 18, with four at most and no repeated boss within a pair.
 - **More phase variety and distinct boss rules.** See the opening pools and boss mechanics below. Test how each rule changes lineup choices.
 - **Rare superbosses.** Prototype Galactus with the three-phase structure and shared Motion Comic playback. See the event ideas below.
