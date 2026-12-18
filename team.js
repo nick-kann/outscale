@@ -682,7 +682,14 @@ export function lineupTopPercent(draft, total) {
   if (!scores) return null;
   const all = scores.reduce((sum, [, count]) => sum + count, 0);
   const atOrAbove = scores.reduce((sum, [score, count]) => score >= total ? sum + count : sum, 0);
-  return all ? Math.max(1, Math.ceil(100 * atOrAbove / all)) : null;
+  if (!all) return null;
+  if (100 * atOrAbove <= all) return Math.max(1, Math.ceil(1000 * atOrAbove / all)) / 10;
+  return Math.ceil(100 * atOrAbove / all);
+}
+
+export function lineupRankLabel(draft, total) {
+  const percent = lineupTopPercent(draft, total);
+  return percent == null ? null : `Top ${percent.toFixed(percent <= 1 ? 1 : 0)}%`;
 }
 
 // A verified shop for each encounter if the daily candidates miss the screening criteria.
@@ -914,8 +921,8 @@ export function draftShareText(draft, result, picks, approach, pageUrl) {
     ...(approach ? { approach: String(approach) } : {}) }).toString();
   const best = draft.benchmark?.best;
   const score = `${result.total}/${best ?? 45}${best == null ? '' : ' daily best'}`;
-  const top = lineupTopPercent(draft, result.total);
-  const rank = top == null ? '' : ` · Top ${top}% of three-phase lineups`;
+  const top = lineupRankLabel(draft, result.total);
+  const rank = top == null ? '' : ` · ${top} of three-phase lineups`;
   const squares = result.scores.map(score => OUTCOME_SQUARES[missionOutcome(score).grade]).join('');
   return `OUTSCALE\n${draft.day} · ${score}${rank}\n${squares}\n${url.href}`;
 }

@@ -197,8 +197,22 @@ test('the top percentage includes ties and rounds up', () => {
   assert.equal(lineupTopPercent(draft, 35), 13);
   assert.equal(lineupTopPercent(draft, 37), 3);
   assert.equal(lineupTopPercent(draft, 40), 3);
-  assert.equal(lineupTopPercent(draft, 41), 1);
+  assert.equal(lineupTopPercent(draft, 41), 0.1);
   assert.equal(lineupTopPercent({}, 40), null);
+});
+
+test('ranks in the top 1% include ties and round up to tenths in shared results', () => {
+  const draft = dailyDraft('2027-02-01');
+  const picks = [[draft.shop[0].id], [draft.shop[1].id], [draft.shop[2].id]];
+  const result = scoreTeam(draft, picks);
+  const score = result.total;
+  for (const [count, expected] of [[1, '0.1'], [40, '0.4'], [41, '0.5'], [100, '1.0'], [101, '2']]) {
+    const threePhaseScores = [[score - 1, 10000 - count], [score, count]];
+    const ranked = { ...draft, benchmark: { ...draft.benchmark, threePhaseScores } };
+    assert.equal(lineupTopPercent(ranked, score), Number(expected));
+    const text = draftShareText(ranked, result, picks, 0, 'https://example.com/');
+    assert.ok(text.includes(`Top ${expected}% of three-phase lineups`));
+  }
 });
 
 test('friend links preserve grouped phase assignments and reject invalid lineups', () => {
@@ -552,7 +566,7 @@ test('playback combines character effects with the phase objective', () => {
   assert.equal(playbackAction({ primary: 1 }), 'pursue');
 });
 
-test('playback freezes each phase with its outcome stamp for 1.5 seconds', t => {
+test('1.25x playback runs each phase for 2.16 seconds and holds its outcome for 1.2 seconds', t => {
   let callback;
   const previousRequest = globalThis.requestAnimationFrame;
   const previousCancel = globalThis.cancelAnimationFrame;
@@ -582,21 +596,21 @@ test('playback freezes each phase with its outcome stamp for 1.5 seconds', t => 
   }, () => { finished = true; });
   callback(0);
   for (const [index, label] of ['MISSION FAILED', 'PARTIAL SUCCESS', 'MISSION CLEARED'].entries()) {
-    const start = index * 4200;
+    const start = index * 3360;
     drawCalls = [];
-    callback(start + 2699);
+    callback(start + 2159);
     assert.ok(!drawCalls.some(call => call[0] === label));
     drawCalls = [];
-    callback(start + 2700);
+    callback(start + 2160);
     assert.deepEqual(drawCalls.at(-1), [label, 230, 146]);
     const frozen = drawCalls;
     drawCalls = [];
-    callback(start + 4199);
+    callback(start + 3359);
     assert.deepEqual(drawCalls, frozen);
   }
   assert.equal(finished, false);
   assert.deepEqual(cues, [[0, undefined], [0, 'failed'], [1, undefined], [1, 'partial'], [2, undefined], [2, 'clear']]);
-  callback(12600);
+  callback(10080);
   assert.equal(finished, true);
   stop();
   assert.equal(callback, undefined);

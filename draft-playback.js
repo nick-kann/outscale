@@ -3,6 +3,7 @@ import { draftEffect, playbackAction } from './draft-effects.js';
 import { hasCustomDraftSprite, spriteDesign, spriteEquipment } from './draft-sprite-designs.js';
 import { drawBitmapSprite, hasBitmapSprite } from './draft-bitmap-sprites.js';
 
+const PLAYBACK_RATE = 1.25;
 const PACE = 2;
 const beat = ms => Math.round(ms * PACE);
 const ACTION_MS = beat(1350);
@@ -632,7 +633,7 @@ export function playDraft(canvas, draft, result, onBeat, onFinish) {
   }));
   function step(now) {
     start ??= now;
-    const elapsed = now - start;
+    const elapsed = (now - start) * PLAYBACK_RATE;
     const index = Math.floor(elapsed / FRAME_MS);
     if (index >= draft.missions.length) {
       onFinish();
