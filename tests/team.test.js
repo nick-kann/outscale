@@ -283,6 +283,10 @@ for (const [version, day, boss] of [
   ['15', '2027-01-02', 'Magneto'],
   ['16', '2027-01-04', 'Carnage'],
   ['16', '2027-01-09', 'Poison Ivy'],
+  ['17', '2027-01-02', 'Magneto'], ['17', '2027-01-06', 'Darkseid'],
+  ['17', '2027-01-07', 'Doctor Doom'], ['17', '2027-01-10', 'Ultron'],
+  ['17', '2027-01-15', 'Thanos'], ['17', '2027-01-21', 'Bane'],
+  ['17', '2027-01-29', 'Loki'],
 ]) test(`v${version} benchmark matches exhaustive scoring for ${boss}`, () => {
   const draft = dailyDraft(day, version);
   assert.equal(draft.boss, boss);
@@ -348,7 +352,7 @@ for (const [version, day, boss] of [
   assert.deepEqual(threePhaseScores, [...threePhase].sort((a, b) => a[0] - b[0]).map(([score, count]) => [score / 10, count]));
 });
 
-for (const version of ['13', '14', '15', '16']) test(`v${version} can rebuild a verified all-green backup shop for every encounter`, () => {
+for (const version of ['13', '14', '15', '16', '17']) test(`v${version} can rebuild a verified all-green backup shop for every encounter`, () => {
   const encounters = new Set();
   for (let index = 0; index < 16; index++) {
     const day = new Date(Date.UTC(2027, 0, index + 1)).toISOString().slice(0, 10);
@@ -614,4 +618,44 @@ test('1.25x playback runs each phase for 2.16 seconds and holds its outcome for 
   assert.equal(finished, true);
   stop();
   assert.equal(callback, undefined);
+});
+
+test('v17 rewards the stated finale condition once and respects the phase cap', () => {
+  const shop = [2, 2, 4, 4, 5].map((price, i) => ({
+    id: String(i), price, publisher: i === 1 ? 'DC' : 'Marvel', stats: [3,3,3,3,3,3],
+  }));
+  const phase = { weights: [2,2,2,0,0,0] };
+  function bonus(kind, finale, opening = [], middle = []) {
+    const twist = { kind, ids: ['0', '1'], points: 10 };
+    const draft = { version: '17', budget: 14, shop, missions: [phase, phase, { ...phase, twist }] };
+    return scoreTeam(draft, [opening, middle, finale]).phases[2].bossBonus ?? 0;
+  }
+  assert.equal(bonus('balanced', ['0','1'], ['2'], ['3']), 1.5);
+  assert.equal(bonus('balanced', ['2'], ['0'], ['3']), 0);
+  assert.equal(bonus('budget', ['0','1']), 1.5);
+  assert.equal(bonus('budget', ['4']), 0);
+  assert.equal(bonus('budget', [], ['1']), 0);
+  assert.equal(bonus('solo', ['0']), 1);
+  assert.equal(bonus('solo', ['0','1']), 0);
+  assert.equal(bonus('pair', ['0','1']), 1);
+  assert.equal(bonus('pair', ['0','1','2']), 0);
+  assert.equal(bonus('mixed', ['0','1']), 1);
+  assert.equal(bonus('mixed', ['0','2']), 0);
+  assert.equal(bonus('override', ['0','1']), 1);
+  assert.equal(bonus('override', ['2'], ['1']), 0);
+  shop[0].stats.fill(7);
+  assert.equal(bonus('override', ['0']), 0);
+});
+
+test('v17 rotates the opening and active rule when Magneto returns', () => {
+  const first = dailyDraft('2027-01-02', '17');
+  const next = dailyDraft('2027-01-18', '17');
+  const finale = first.missions[2];
+  assert.equal(finale.boss, next.missions[2].boss);
+  assert.notEqual(first.missions[0].name, next.missions[0].name);
+  assert.equal(finale.twist.tag, 'Telepath');
+  assert.ok(first.shop.some(card => isBossCounter(finale, card)));
+  assert.ok(first.shop.some(card => affectedByBossRule(finale, card)));
+  assert.equal(next.missions[2].twist, undefined);
+  assert.equal(next.missions[2].rule.label, 'Metal');
 });

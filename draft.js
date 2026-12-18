@@ -319,7 +319,7 @@ function render() {
         <p>${escapeHTML(mission.description)}</p>
         ${phaseHints(missions[index], Boolean(draft.approaches))}
       `}
-      ${mission.rule ? `<p class="boss-rule"><strong>${escapeHTML(mission.rule.description)}.</strong> ${escapeHTML(mission.rule.label)} picks lose up to ${BOSS_PENALTY_POINTS} points each in this phase.</p>` : ''}
+      ${mission.rule && !twist ? `<p class="boss-rule"><strong>${escapeHTML(mission.rule.description)}.</strong> ${escapeHTML(mission.rule.label)} picks lose up to ${BOSS_PENALTY_POINTS} points each in this phase.</p>` : ''}
       ${twist ? `<p class="boss-rule"><strong>${escapeHTML(twist.label)}.</strong> ${escapeHTML(twist.description)}</p>` : ''}
       ${groups[index].length ? `<ul class="phase-lineup">${groups[index].map(id => assignment(id, index)).join('')}</ul>` : '<p class="phase-empty">No characters assigned.</p>'}
       <button class="secondary-button phase-select" data-phase="${index}" aria-pressed="${index === activePhase}">
@@ -338,8 +338,8 @@ function render() {
     return `<article class="shop-card price-tier" data-price="${card.price}"${modern() && available ? ` data-drag-card="${card.id}"` : ''}>
       <div class="shop-portrait">${cardPortrait(card, 'lazy')}</div>
       <div class="shop-content"><div class="shop-title"><h3>${name}</h3>
-      <p class="shop-meta"><span>${escapeHTML(card.publisher)}</span>${affectedByBossRule(finale, card) ? `<span class="boss-tag" title="Loses up to ${BOSS_PENALTY_POINTS} points in the boss phase">${escapeHTML(finale.rule.label)}</span>` : ''}
-      ${isBossCounter(finale, card) ? '<span class="boss-tag boss-counter" title="Assign to the finale to trigger Network Override">Hacker</span>' : ''}</p>
+      <p class="shop-meta"><span>${escapeHTML(card.publisher)}</span>${affectedByBossRule(finale, card) ? `<span class="boss-tag" title="Loses up to ${BOSS_PENALTY_POINTS} points in the boss phase">− ${escapeHTML(finale.rule.label)}</span>` : ''}
+      ${isBossCounter(finale, card) ? `<span class="boss-tag boss-counter" title="Assign to the finale to trigger ${escapeHTML(finale.twist.label)}">+ ${escapeHTML(finale.twist.tag ?? 'Hacker')}</span>` : ''}</p>
       <strong>$${card.price}</strong></div>
       <button class="secondary-button" data-card="${card.id}" ${available ? '' : 'disabled'}${onTeam ? ' data-drafted' : ''}>
       ${onTeam ? `<span aria-hidden="true">✓</span> In Phase ${phase + 1}` : card.price > spendable ? 'Over budget' : 'Draft'}<span class="sr-only"> ${name}</span></button></div>

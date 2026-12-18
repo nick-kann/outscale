@@ -1,6 +1,6 @@
 import { CHARACTERS } from './characters.js';
 import { hashSeed } from './game.js';
-import { marvelEncounters } from './draft-encounters.js';
+import { encounterVariants, marvelEncounters } from './draft-encounters.js';
 import { v12CardAdjustments, v12Cards, v12DraftOnlyCharacters, v12ShopPortraits } from './draft-roster-v12.js';
 
 export const STATS = ['Power', 'Speed', 'Defense', 'Tactics', 'Utility'];
@@ -9,8 +9,9 @@ export const ALL_GREEN_DRAFT_VERSION = '13';
 const variantDraftVersion = '14';
 const baneDraftVersion = '15';
 const premiumDraftVersion = '16';
-export const TEAM_VERSION = premiumDraftVersion;
-export const usesAllGreenScreen = version => [ALL_GREEN_DRAFT_VERSION, variantDraftVersion, baneDraftVersion, premiumDraftVersion].includes(version);
+const rotatingDraftVersion = '17';
+export const TEAM_VERSION = rotatingDraftVersion;
+export const usesAllGreenScreen = version => [ALL_GREEN_DRAFT_VERSION, variantDraftVersion, baneDraftVersion, premiumDraftVersion, rotatingDraftVersion].includes(version);
 const usesExpandedRoster = version => version === expandedDraftVersion || usesAllGreenScreen(version);
 const usesBossCycle = version => version === '11' || usesExpandedRoster(version);
 export const hasTech = version => version === '10' || usesBossCycle(version);
@@ -509,7 +510,7 @@ export function dailyDraft(day, version = TEAM_VERSION, attemptHint, onProgress)
   const rank = (items, key) => [...items].sort((a, b) => seed(key(a)) - seed(key(b)));
   const modern = isModernDraft(version);
   const hard = isHardDraft(version);
-  const poolCards = version === premiumDraftVersion ? v16Catalog : version === baneDraftVersion ? v15Catalog
+  const poolCards = version === rotatingDraftVersion || version === premiumDraftVersion ? v16Catalog : version === baneDraftVersion ? v15Catalog
     : version === variantDraftVersion ? v14Catalog : version === ALL_GREEN_DRAFT_VERSION ? v13Catalog
     : version === expandedDraftVersion ? v12Catalog : hasTech(version) ? techCatalog : draftRatingMax(version) === 7 ? eliteCatalog
     : hard || version === '4' ? currentCatalog : version === '3' ? expandedCatalog : catalog;
@@ -563,6 +564,19 @@ const afterBossPenalty = (share, affected) => affected ? Math.max(0, share - 10 
 const overrideBonus = 20;
 const reserveBonus = remaining => Math.min(20, remaining * 10);
 
+// Bonuses use tenths of a point. Evaluate finale-only conditions once per cached group.
+function finaleBonus(twist, count, cost, mixed, counter) {
+  if (!count) return 0;
+  switch (twist?.kind) {
+    case 'override': return counter ? (twist.points ?? overrideBonus) : 0;
+    case 'pair': return count === 2 ? 10 : 0;
+    case 'solo': return count === 1 ? 10 : 0;
+    case 'mixed': return mixed ? 10 : 0;
+    case 'budget': return cost <= 4 ? 15 : 0;
+    default: return 0;
+  }
+}
+
 function lineupScores(shop, missions, budget, version, approaches, alternateFinale, onLineup) {
   const fullBudget = requiresFullBudget(version);
   const requireGreen = usesAllGreenScreen(version);
@@ -572,7 +586,7 @@ function lineupScores(shop, missions, budget, version, approaches, alternateFina
     const backupBoost = mission.twist?.kind === 'backup';
     const ranked = shop.map((card, index) => ({
       bit: 1 << index, fit: phaseFit(card, mission, version, true, true), affected: affectedByBossRule(mission, card),
-      counter: isBossCounter(mission, card), id: card.id,
+      counter: isBossCounter(mission, card), id: card.id, price: card.price, publisher: card.publisher,
     })).sort((a, b) => b.fit - a.fit || a.id.localeCompare(b.id, 'en'));
     const cache = new Int16Array(1 << shop.length).fill(-1);
     cache[0] = 0;
@@ -581,13 +595,19 @@ function lineupScores(shop, missions, budget, version, approaches, alternateFina
       let score = 0;
       let rank = 0;
       let counter = false;
+      let cost = 0;
+      let publisher;
+      let mixed = false;
       for (const card of ranked) {
         if (mask & card.bit) {
           score += afterBossPenalty(hardShare(card.fit, rank++, version, backupBoost), card.affected);
           counter ||= card.counter;
+          cost += card.price;
+          publisher ??= card.publisher;
+          mixed ||= publisher !== card.publisher;
         }
       }
-      return cache[mask] = Math.min(150, score + (counter ? overrideBonus : 0));
+      return cache[mask] = Math.min(150, score + finaleBonus(mission.twist, rank, cost, mixed, counter));
     };
   });
 
@@ -600,11 +620,17 @@ function lineupScores(shop, missions, budget, version, approaches, alternateFina
   let bestAssignment;
   const threePhase = new Uint32Array(451);
   const reserves = missions[2].twist?.kind === 'reserve';
+  const balanced = missions[2].twist?.kind === 'balanced';
+  // At the $2 minimum, any pair already spends at least $4.
+  const cheapSingles = balanced && new Set(shop.flatMap((card, i) => card.price < 4 ? [1 << i] : []));
+  const spendsFour = mask => mask && !cheapSingles.has(mask);
   function visit(first, remaining, a, b, c) {
     if (remaining === 0 || (!fullBudget && (a || b || c))) {
       const opening = values[0](a);
       const middle = values[1](b);
-      const finale = Math.min(150, values[2](c) + (reserves && c ? reserveBonus(remaining) : 0));
+      const bonus = reserves && c ? reserveBonus(remaining)
+        : balanced && spendsFour(a) && spendsFour(b) && spendsFour(c) ? 15 : 0;
+      const finale = Math.min(150, values[2](c) + bonus);
       const primary = opening + middle + finale;
       const alternateOpening = values[3]?.(a) ?? opening;
       const alternateEnding = values[4]?.(c) ?? finale;
@@ -755,6 +781,52 @@ function techMissions(index, middle, rule = bossRules[index]) {
   return { missions, approaches };
 }
 
+const counterTags = {
+  Telepath: '432-martian-manhunter 455-miss-martian 527-professor-x 517-phoenix 529-psylocke 241-emma-frost 145-cable 463-modok'.split(' '),
+  Detective: '70-batman batman-reeves absolute-batman 63-batgirl 491-nightwing 549-red-robin 361-jessica-jones 535-question 240-elongated-man detective-chimp 569-rorschach 73-batwoman-v 564-robin-v 565-robin-vi'.split(' '),
+  Sonic: '97-black-canary absolute-black-canary 96-black-bolt 692-vibe 591-shocker'.split(' '),
+};
+for (const rule of v12BossRules) {
+  counterTags[rule.label] ??= v16Catalog.filter(card => affectedByBossRule({ rule }, card)).map(card => card.id);
+}
+
+function rotatingEncounter(day, boss, base, alternateFinale) {
+  const cycle = Math.floor(Date.parse(day) / (86400000 * bossCalendar.length));
+  const variants = encounterVariants[boss.key];
+  const opening = (cycle + hashSeed(boss.key)) % 3;
+  const secondRule = (cycle + hashSeed('rule:' + boss.key)) % 2 === 1;
+  const { missions, approaches } = base;
+  if (opening) {
+    const [title, first, second] = variants.openings[opening - 1];
+    base.approaches = [techPhase(first), techPhase(second)];
+    missions[0] = { ...base.approaches[0], name: title };
+  }
+  if (secondRule) {
+    const finale = { ...missions[2] };
+    missions[2] = finale;
+    // Magneto's magnetic field is the one double-sided matchup.
+    if (boss.boss !== '423-magneto') delete finale.rule;
+    if (variants.counter) {
+      const [tag, label, flavor] = variants.counter;
+      finale.twist = { kind: 'override', tag, label, ids: counterTags[tag], points: 10,
+        description: finale.rule ? 'Metal picks lose up to 2 each. A Telepath breaks his focus for +1 team point, once.'
+          : `${flavor} ${tag} earns +1 team point in the finale, once.` };
+    } else {
+      finale.twist = variants.twist;
+    }
+    if (alternateFinale) {
+      // Loki's original route hints describe only the Shifting Illusions rule.
+      if (!opening) base.approaches = approaches.map(route => ({ ...route, description: route.description.split('. ')[0] + '.' }));
+      alternateFinale = undefined;
+    }
+  } else if (alternateFinale && opening) {
+    missions[2] = { ...missions[2], twist: { ...missions[2].twist,
+      description: 'The first opening favors Tactics and Utility in the finale. The second favors Power and Defense.' } };
+    alternateFinale = { ...alternateFinale, twist: missions[2].twist };
+  }
+  return { ...base, alternateFinale };
+}
+
 function screenedDraft(day, version, boss, eligible, attemptHint, onProgress) {
   const index = bosses.indexOf(boss);
   const tech = hasTech(version);
@@ -772,11 +844,21 @@ function screenedDraft(day, version, boss, eligible, attemptHint, onProgress) {
   const alternateFinale = newEncounter?.alternateFinale && {
     ...boss, ...techPhase(newEncounter.alternateFinale),
   };
-  const candidate = key => {
+  const rotating = version === rotatingDraftVersion;
+  // The opening and rule belong to the calendar. Only the middle and shop vary by attempt.
+  const plans = rotating ? Array.from({ length: 5 }, (_, middle) => {
+    const base = newEncounter
+      ? { missions: [newOpenings[0], newMiddles[middle], finale], approaches: newOpenings }
+      : techMissions(index, middle, rule);
+    if (middle >= 3) base.missions[1] = techPhase(encounterVariants[boss.key].middles[middle - 3]);
+    return rotatingEncounter(day, boss, base, alternateFinale);
+  }) : null;
+  const candidate = (key, backup = false) => {
     const seedVersion = requireGreen ? ALL_GREEN_DRAFT_VERSION : version;
     const seed = value => hashSeed(`draft:${seedVersion}:${key}:${value}`);
-    const middle = seed('middle') % 3;
-    const { missions, approaches } = newEncounter ? {
+    const vary = rotating && !backup;
+    const middle = seed('middle') % (vary ? 5 : 3);
+    const base = vary ? plans[middle] : newEncounter ? {
       missions: [newOpenings[0], newMiddles[middle], expanded && twist !== boss.twist ? finale : boss], approaches: newOpenings,
     } : tech ? techMissions(index, middle, rule) : {
       missions: original,
@@ -785,28 +867,38 @@ function screenedDraft(day, version, boss, eligible, attemptHint, onProgress) {
         { ...original[0], name: alternateName, description, weights },
       ] : [],
     };
+    const { missions, approaches } = base;
+    const ending = vary ? base.alternateFinale : alternateFinale;
+    const activeBoss = missions[2];
     const shop = draftShop(eligible, seed, tech ? [8, 6, 4] : undefined);
-    if (finale.rule && shop.filter(card => affectedByBossRule(finale, card)).length < 2) return null;
-    if (twist?.kind === 'override' && !shop.some(card => isBossCounter(finale, card))) return null;
+    if (activeBoss.rule && shop.filter(card => affectedByBossRule(activeBoss, card)).length < (activeBoss.twist ? 1 : 2)) return null;
+    if (activeBoss.twist?.kind === 'override' && !shop.some(card => isBossCounter(activeBoss, card))) return null;
     const budget = hardDraftBudget(shop, seed('budget'));
-    const benchmark = lineupScores(shop, missions, budget, version, approaches, alternateFinale);
+    // Intersect lineups by score so we can spot shops dominated by a single card.
+    const common = vary ? new Int32Array(451).fill(-1) : null;
+    const track = common ? (score, mask) => { common[score] &= mask; } : undefined;
+    const benchmark = lineupScores(shop, missions, budget, version, approaches, ending, track);
     if (requireGreen && !benchmark.bestIsGreen) return null;
+    const best = Math.round(benchmark.best * 10);
+    // Prefer a substitute within 1.3 points for every pick. Green always takes priority.
+    const required = common?.subarray(best - 13, best + 1).reduce((mask, group) => mask & group, -1);
     const gap = approaches.length ? Math.round((benchmark.best - Math.min(...benchmark.approachBests)) * 10) : 0;
     // Tenths of a point by which the shop misses each screening rule. Zero means it passes.
     const shortfall = 10 * Math.max(0, benchmark.tiedBest - 3) + Math.max(0, benchmark.nearBest - 10)
       + (approaches.length ? Math.max(0, (tech ? 380 : 335) - Math.round(benchmark.best * 10)) + Math.max(0, gap - 15) : 0)
-      + (tech && !benchmark.coversAllPhases ? 1000 : 0);
+      + (tech && !benchmark.coversAllPhases ? 1000 : 0)
+      + (required ? 1 : 0);
     const draft = { day, version, budget, missions, boss: heroes.get(boss.boss).name, shop, benchmark,
-      ...(approaches.length ? { approaches } : {}), ...(alternateFinale ? { alternateFinale } : {}) };
+      ...(approaches.length ? { approaches } : {}), ...(ending ? { alternateFinale: ending } : {}) };
     return { draft, shortfall };
   };
   const attempts = requireGreen ? 576 : tech ? 288 : version === '9' ? 144 : 16;
   // Version 10 records which attempt it used, so a browser can rebuild the day from that attempt alone.
   const recorded = (result, attempt) => ({ ...result.draft, attempt, ...(result.shortfall ? { screened: false } : {}) });
   const greenFallback = () => {
-    const seeds = version === premiumDraftVersion ? premiumFallbackSeeds
+    const seeds = rotating || version === premiumDraftVersion ? premiumFallbackSeeds
       : version === ALL_GREEN_DRAFT_VERSION ? allGreenFallbackSeeds : variantFallbackSeeds;
-    const result = candidate(seeds[boss.key]);
+    const result = candidate(seeds[boss.key], true);
     if (!result || result.shortfall) throw new Error(`Invalid all-green fallback shop for ${boss.key}`);
     return recorded(result, attempts);
   };
@@ -864,8 +956,17 @@ export function scoreTeam(draft, picks, approach = 0) {
       return { card, fit, points: points / scale, ...(penalty ? { penalty } : {}),
         ...(capReduction > 0 ? { capReduction } : {}), ...(backupBonus ? { backupBonus } : {}) };
     });
-    const availableBonus = mission.twist?.kind === 'reserve' && fits.length ? reserveBonus(draft.budget - spent)
-      : mission.twist?.kind === 'override' && fits.some(({ card }) => isBossCounter(mission, card)) ? overrideBonus : 0;
+    let availableBonus = 0;
+    if (mission.twist && fits.length) {
+      const cost = group => group.reduce((sum, id) => sum + cards.get(id).price, 0);
+      if (mission.twist.kind === 'reserve') availableBonus = reserveBonus(draft.budget - spent);
+      else if (mission.twist.kind === 'balanced') availableBonus = assignments.every(group => cost(group) >= 4) ? 15 : 0;
+      else {
+        const mixed = fits.some(({ card }) => card.publisher !== fits[0].card.publisher);
+        const counter = fits.some(({ card }) => isBossCounter(mission, card));
+        availableBonus = finaleBonus(mission.twist, fits.length, cost(assignments[index]), mixed, counter);
+      }
+    }
     const bonus = Math.min(15 * scale - score, availableBonus);
     return { contributions, score: (score + bonus) / scale, ...(bonus > 0 ? { bossBonus: bonus / scale } : {}) };
   });
