@@ -1,3 +1,4 @@
+import { dailyGauntlet, version as gauntletVersion } from '../gauntlet.js';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { dateKey } from '../game.js';
@@ -12,9 +13,12 @@ if (!site || !/^\d{4}-\d{2}-\d{2}$/.test(start) || !Number.isFinite(first.getTim
 }
 
 const directory = join(site, 'assets', 'drafts', TEAM_VERSION);
+const gauntletDirectory = join(site, 'assets', 'gauntlet', gauntletVersion);
+mkdirSync(gauntletDirectory, { recursive: true });
 mkdirSync(directory, { recursive: true });
 for (let offset = 0; offset < count; offset++) {
   const day = new Date(first.getTime() + offset * 86400000).toISOString().slice(0, 10);
+  writeFileSync(join(gauntletDirectory, day + '.json'), JSON.stringify(dailyGauntlet(day).attempt));
   const draft = dailyDraft(day, TEAM_VERSION);
   const { picks, approach } = draft.benchmark.bestLineup;
   const result = scoreTeam(draft, picks, approach);

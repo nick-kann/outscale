@@ -393,6 +393,30 @@ The +$1 and 32% options reached the same median daily best on accepted dates. Th
 - Test fit payout as part of the contribution calculation. Keep the score curve and the flat +3 for skills already counted in a phase outside the release plan.
 - Version 9's two approaches, weighted icons, underspend, centered outcome hold, and spoiler-free copy action are already present in the local code. The statline, scoring, shop, roster, and mobile controls in this document are the next work. No gameplay changes were made as part of writing this plan.
 
+## Gauntlet v1 calendar audit
+
+Run `node scripts/audit-gauntlet.mjs 1` with the [v1 rules](../gauntlet.md#v1-rules). The screen requires two or more viable first picks and limits sweeps to 32% of legal runs. The question was whether players could recover from different opening choices while keeping a sweep uncommon.
+
+| Dates inclusive | Days with a sweep | All three opening picks viable | Sweeps / legal runs |
+| --- | --- | --- | --- |
+| 2027-01-01 to 2027-12-31 | 365/365 | 305/365 | 33,950 / 208,575 (16.3%) |
+| 2028-01-01 to 2028-04-29 | 120/120 | 106/120 | 11,551 / 68,715 (16.8%) |
+
+The longest search used five candidates. Keep these settings for first-play testing. Exhaustive runs weight each legal path equally. Human first-attempt difficulty and the effects of hidden ratings remain unmeasured.
+
+## Gauntlet v1 decision-level difficulty
+
+Run `node scripts/gauntlet-difficulty.mjs`. Enumerate every legal path, weighting each recruit and available pair equally at its decision. This accounts for forced finales. The border strategy chooses the highest visible frame tier and maximizes summed frame tiers for each fight, splitting ties equally. Both strategies use only current choices. Average probabilities across days.
+
+| Period | Random | Border strategy | Random with +3 to each target | Days made impossible by +3 | Screened random | Screened border |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2027, 365 days | 16.61% | 40.05% | 6.60% | 15 | 5.72% | 17.45% |
+| Jan 1–Apr 29 2028, 120 days | 17.51% | 40.94% | 6.64% | 7 | 5.71% | 16.47% |
+
+The +3 comparison holds packs fixed. The proposed screen keeps v1 days with at most 10% random sweeps and replaces others with the first seeded candidate meeting that cap and allowing sweeps from at least two opening picks. All 485 dates passed. The largest replacement search took 29 attempts. On December 17, 2026 the random sweep probability was 22.77%, or 28.81% after recruiting Multiple Man first.
+
+The border strategy alone exceeds the intended 10–20% human first-attempt range. Test the stricter screen in a separate version before changing gameplay. Check human results and generation latency first. No v1 seeds changed.
+
 ## Version 17 rotating encounters
 
 V17 tests whether changing openings and boss incentives can keep more lineups competitive. It uses the v16 roster, prices, backup shares and 16-encounter calendar. Each encounter rotates three opening pairs and two rule options over six cycles. The shop search draws the middle from five missions. Attempt 576 uses the verified v16 encounter and shop as an emergency backup.
@@ -428,3 +452,11 @@ Rebuilt the 365 v17 days starting 2027-01-01 and the 120 starting 2029-01-01. He
 | Kid Flash Utility 4 → 5 and Defense 2 → 3 | 0/31 | 4/31 | 2.81 → 2.01 |
 
 The first three changes ran together. The Kid Flash alternatives kept the Juggernaut and Hela boosts. Each modified shop retained an all-green optimum and none of the tested cards became optimal or mandatory. The holdout produced one near-best appearance for Juggernaut at Power 6 and two for Kid Flash with both boosts. Hela missed near-best on all five holdout appearances. The trial leaves v17 ratings in place.
+
+## Gauntlet v2 daily selection
+
+V2 adopts the 10% decision-level cap above, preserving the candidate order, boss targets and two viable opening picks. Run `node scripts/gauntlet-difficulty.mjs` to compare the shipped selector against independent enumeration. Across all 365 dates in 2027, random play swept 5.72% and the border strategy swept 17.45%. Across the first 120 dates of 2028 those rates were 5.71% and 16.47%. All 485 days passed the opening check. The longest search evaluated 29 candidates. These are simulated strategies. First-attempt player results remain open.
+
+### Gauntlet v2 finale choices
+
+The same difficulty audit now tracks forced finales after pack four. Uniform random decisions left only one legal pair 32.94% of the time in 2027 and 32.78% in the 120-day holdout. At least one sweep kept multiple legal pairs available for the finale on 362/365 and 120/120 days respectively. These counts measure available choices, including pairs that would lose. The fourth recruit remains a choice even when both starters are exhausted.

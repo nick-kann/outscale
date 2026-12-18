@@ -10,6 +10,7 @@ Outscale is a static daily Team Draft game on GitHub Pages. Use [team.js](team.j
 | Change ratings, prices, shops, phases, or scoring | [Balance workflow](docs/balance/workflow.md) and [balance history](docs/balance/history.md) |
 | Add characters or prepare a sprite handoff | [Character workflow](docs/balance/workflow.md#adding-a-draft-character) |
 | Change the UI or review playback | [UI notes](docs/ui.md) and [Motion Comic guidance](docs/roadmap.md#motion-comic-playback) |
+| Prototype the second daily mode | [Gauntlet design and experiment plan](docs/gauntlet.md) |
 | Revisit experimental super-picks | [Super-pick study](docs/balance/super-picks.md) |
 
 ## Rules that still apply

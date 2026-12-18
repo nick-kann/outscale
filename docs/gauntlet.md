@@ -1,6 +1,18 @@
 # Outscale — Gauntlet
 
-Design handoff for a proposed second daily mode. Ready to prototype. Combat tuning, difficulty and the final boss roster still need testing. Start with the [experiment plan](#experiment-plan). The [roadmap](roadmap.md) tracks the wider game.
+[Gauntlet v2](../gauntlet.html) is playable alongside Team Draft. The [rules and solver](../gauntlet.js) use the v16 roster. The [UI](../gauntlet-ui.js) handles pack opening, saved runs and fight playback. The [calendar audit](../scripts/audit-gauntlet.mjs) checks daily solutions. The experiment ideas below remain available for tuning.
+
+## V2 daily selection
+
+V2 keeps the v1 candidate seeds and fight rules. Each candidate needs two or more first picks that can sweep and a random sweep probability of at most 10%. Each available recruit and each legal pair is equally likely at its decision. This accounts for the forced finale when both starters are exhausted. The [difficulty audit](../scripts/gauntlet-difficulty.mjs) checks those probabilities independently. Use `?v=1` to reopen a v1 save or challenge.
+
+## V1 rules
+
+Four packs draw from price bands $2–4, $3–5, $4–6 and $6–7. Each hero has a fixed passive, including special rules for standard Batman, Hulk, Captain America and Wolverine. Other characters share six abilities based on their strongest rating, with ties resolved in stat order. Most grant three raw points when paired with a complementary partner. Heroes have two uses except Wolverine, who has three.
+
+Each fight tests three stats. Apply stat passives, then the boss modifier. Sum the three combined stats, count the weakest twice more and add point bonuses. Targets are 24, 30 and 37. Score 12 plus half the difference from target rounded down, clamped to 0–15. Wins take priority over total score. The v1 generator keeps days with at least two winning first picks and at most 32% sweeps across legal runs.
+
+The Pages build saves the accepted attempt for each day. Local generation screens the same seeds. Keep the version, roster, pack order, boss rotation and passive rules pinned for historical links.
 
 ## Player promise
 
@@ -37,7 +49,7 @@ Proposed playtest target for returning players on their first scored attempt eac
 
 One possible difficulty curve is 80% winning the opener, 55% of those winners winning fight two, and 35% of players entering the finale undefeated winning it. Those conditional rates yield 15.4% sweeps. Track per-fight wins across all players as well. Never adjust difficulty based on a particular player's performance. Aim for close losses and worthwhile recoveries even after missing a sweep.
 
-## Combat prototype
+## Combat experiments
 
 Use the six existing ratings and the versioned roster. Each boss tests three stats. For each tested stat add both fighters’ raw ratings. Compare the following formulas on identical runs.
 
@@ -50,7 +62,7 @@ Use the six existing ratings and the versioned roster. Each boss tests three sta
 
 Count the minimum once per bonus even when multiple stats tie. Example using v16 Power, Defense and Tech against a hypothetical Ultron before any boss modifier. Hulk and Thor combine to 14, 11, 2 and score 31 with the last formula. Hulk and Batman combine to 8, 8, 7 and score 37. Batman covers Hulk’s vulnerable stat. Test whether generalists become too dominant.
 
-These values are internal. Keep the existing 15 per fight and 45 overall ceilings for the first experiment. Calibrate a transparent conversion and victory thresholds per difficulty tier. Use the displayed score for win checks and tie comparisons. Specific thresholds, rounding and scaling are open. Avoid normalizing each fight to its best available duo, which could erase meaningful recruitment differences.
+These values are internal. Keep the existing 15 per fight and 45 overall ceilings for the first experiment. Calibrate a transparent conversion and victory thresholds per difficulty tier. Use the displayed score for win checks and tie comparisons. See the v1 rules above for the initial calibration. Avoid normalizing each fight to its best available duo, which could erase meaningful recruitment differences.
 
 ### Stamina and pack experiments
 
@@ -60,7 +72,7 @@ These values are internal. Keep the existing 15 per fight and 45 overall ceiling
 
 ## Boss personality is a core requirement
 
-Use a stat-only baseline to measure the effect of adding signature mechanics. A finished boss should change which duo or recruit makes sense. Start with one short visible rule per boss. Build a reusable library of character traits that activate through boss interactions only. **Exclude universal passive abilities.** Keep the individual traits consistent with the specific incarnation.
+Use a stat-only baseline to measure the effect of adding signature mechanics. A finished boss should change which duo or recruit makes sense. Start with one short visible rule per boss. Combine universal hero passives with boss-specific effects. Keep the individual traits consistent with the specific incarnation.
 
 Illustrative first run, subject to balance and character review:
 

@@ -7,14 +7,20 @@
     <meta name="description" content="Draft a team of Marvel and DC characters, beat a new three-phase boss encounter each day, and share your score.">
     <title>Outscale — Daily Team Draft</title>
     <link rel="icon" href="./assets/favicon.svg">
-    <link rel="stylesheet" href="./styles.css">
-    <script type="module" src="./draft.js"></script>
+    <link rel="stylesheet" href="./styles.css?v=5">
+    <script type="module" src="./card-feedback.js"></script>
   </head>
   <body class="draft-site">
+    <div id="atmosphere" aria-hidden="true"></div>
     <a class="skip-link" href="#draft-game">Skip to game</a>
     <header class="site-header">
       <a class="wordmark" href="./" aria-label="Outscale home">OUTSCALE</a>
+      <a class="mode-link" href="./gauntlet.html">Gauntlet ↗</a>
     </header>
+    <div id="draft-start-error" role="alert" hidden>
+      Team Draft couldn’t load. <button type="button" class="secondary-button" onclick="location.reload()">Try again</button>
+    </div>
+    <script type="module" src="./draft.js?v=17.4" onerror="document.getElementById('draft-start-error').hidden = false"></script>
     <main class="draft-page is-loading" id="draft-game" tabindex="-1">
       <section class="draft-intro">
         <div class="draft-intro-copy">
@@ -56,7 +62,7 @@
             <ul>
               <li>New rescue missions and opening choices.</li>
               <li>Boss rules rotate. Check Phase 3 for today’s rule.</li>
-              <li>Green (+) tags earn a finale bonus. Gold (−) tags warn of a penalty.</li>
+              <li>Green tags earn a finale bonus. Gold tags warn of a penalty.</li>
             </ul>
           </aside>
         </section>

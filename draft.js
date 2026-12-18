@@ -1,6 +1,8 @@
+import { statIcon } from './stat-icons.js';
+import { portraitSource, bossPortraitPosition, bossPortraitSource, showBossAtmosphere } from './portraits.js?art=2';
 import { dateKey } from './game.js';
-import { affectedByBossRule, BOSS_PENALTY_POINTS, dailyDraft, draftMissions, draftRatingMax, draftStatGuide, challengeTarget, draftShareText, draftStats, fitRating, hasTech, isBossCounter, isHardDraft, isModernDraft, lineupRankLabel, missionOutcome, readChallenge, requiresFullBudget, scoreTeam, TEAM_VERSION, usesAllGreenScreen } from './team.js';
-import { playDraft } from './draft-playback.js';
+import { affectedByBossRule, BOSS_PENALTY_POINTS, dailyDraft, draftMissions, draftRatingMax, draftStatGuide, challengeTarget, draftShareText, draftStats, fitRating, hasTech, isBossCounter, isHardDraft, isModernDraft, lineupRankLabel, missionOutcome, readChallenge, requiresFullBudget, scoreTeam, TEAM_VERSION, usesAllGreenScreen } from './team.js?v=17.1';
+import { playDraft } from './draft-playback.js?v=2.2';
 
 const $ = selector => document.querySelector(selector);
 
@@ -18,40 +20,6 @@ function placeDraftBar() {
 phoneLayout.addEventListener('change', placeDraftBar);
 placeDraftBar();
 const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
-const statIconPaths = {
-  Power: 'M3 8v8m3-11v14m12-14v14m3-11v8M6 12h12',
-  Speed: 'm13 2-9 12h7l-1 8 10-12h-7l1-8Z',
-  Defense: 'M12 2 4 5v6c0 5 3 8 8 11 5-3 8-6 8-11V5l-8-3Z',
-  Tactics: 'M12 2v5m0 10v5M2 12h5m10 0h5M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
-  Utility: 'M3 8h18v12H3zM8 8V5h8v3M3 13h18m-9-1v3',
-  Tech: 'M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M5 5h14v14H5zm5 5h4v4h-4z',
-};
-const localPortraits = new Set([
-  '107-black-widow', '242-enchantress', '253-faora', '266-flash-iii', '325-hercules',
-  '576-scarecrow', '719-wonder-man', '720-wonder-woman',
-  'absolute-bane', 'batroc', 'ben-first-steps', 'grasshopper', 'king-shark-dceu', 'superman-dcu',
-]);
-const portraitSource = card => localPortraits.has(card.id)
-  ? new URL(`./assets/portraits/${card.id}.webp`, import.meta.url).href
-  : card.image;
-// The wide banner crops vertically. Frame each portrait around the face.
-const bossPortraitPosition = {
-  '162-carnage': '50% 18%',
-  '204-darkseid': '50% 31%',
-  '216-deathstroke': '50% 29%',
-  '222-doctor-doom': '50% 42%',
-  '230-doomsday': '50% 26%',
-  '299-green-goblin': '50% 35%',
-  '370-joker': '50% 46%',
-  '391-kingpin': '50% 54%',
-  '414-loki': '50% 27%',
-  '423-magneto': '50% 44%',
-  '522-poison-ivy': '50% 34%',
-  '60-bane': '50% 15%',
-  '655-thanos': '50% 33%',
-  '680-ultron': '50% 37%',
-  '95-black-adam': '50% 20%',
-};
 const params = new URLSearchParams(location.search);
 const target = challengeTarget(params);
 let challenge = null;
@@ -105,7 +73,7 @@ function generate(day, version) {
     const loader = $('#draft-loading');
     const fill = loader.querySelector('span');
     let worker;
-    try { worker = new Worker(new URL('./draft-worker.js', import.meta.url), { type: 'module' }); }
+    try { worker = new Worker(new URL('./draft-worker.js?v=17.1', import.meta.url), { type: 'module' }); }
     catch { resolve(dailyDraft(day, version)); return; }
     const reveal = setTimeout(() => { loader.hidden = false; }, 150);
     const finish = built => {
@@ -193,6 +161,8 @@ function useDraft(built) {
 }
 
 function renderBossBanner({ boss, missions }) {
+  const bossId = missions.at(-1)?.boss;
+  showBossAtmosphere($('#atmosphere'), bossId);
   const banner = $('#draft-boss');
   banner.classList.remove('has-portrait');
   if (!boss) {
@@ -201,7 +171,6 @@ function renderBossBanner({ boss, missions }) {
   }
 
   banner.innerHTML = `<span class="draft-boss-copy"><span>Boss encounter</span><strong>${escapeHTML(boss)}</strong></span>`;
-  const bossId = missions.at(-1)?.boss;
   if (!bossId) return;
 
   const portrait = new Image();
@@ -215,7 +184,7 @@ function renderBossBanner({ boss, missions }) {
   }, { once: true });
   banner.append(portrait);
   banner.classList.add('has-portrait');
-  portrait.src = new URL(`./assets/bosses/${encodeURIComponent(bossId)}.webp`, import.meta.url).href;
+  portrait.src = bossPortraitSource(bossId);
 }
 
 function save() {
@@ -252,11 +221,6 @@ function phaseHints(mission, showWeights = false) {
     return `<li>${statIcon(stat)}${stat}${showWeights && mission.weights
         ? `<span class="stat-weight" aria-hidden="true">${'•'.repeat(mission.weights[index])}</span><span class="sr-only"> weight ${mission.weights[index]}</span>` : ''}</li>`;
   }).join('')}</ul>`;
-}
-
-function statIcon(stat) {
-  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-    stroke-linejoin="round" aria-hidden="true"><path d="${statIconPaths[stat]}"/></svg>`;
 }
 
 function openingChoices() {
@@ -336,13 +300,16 @@ function render() {
     const onTeam = phase !== undefined;
     const available = !onTeam && card.price <= spendable;
     return `<article class="shop-card price-tier" data-price="${card.price}"${modern() && available ? ` data-drag-card="${card.id}"` : ''}>
-      <div class="shop-portrait">${cardPortrait(card, 'lazy')}</div>
+      <div class="shop-portrait">${cardPortrait(card, 'lazy')}
+      <div class="shop-tags">
+      ${affectedByBossRule(finale, card) ? `<span class="boss-tag" title="Loses up to ${BOSS_PENALTY_POINTS} points in the boss phase"><span class="sr-only">Finale penalty: </span>${escapeHTML(finale.rule.label)}</span>` : ''}
+      ${isBossCounter(finale, card) ? `<span class="boss-tag boss-counter" title="Assign to the finale to trigger ${escapeHTML(finale.twist.label)}"><span class="sr-only">Finale bonus: </span>${escapeHTML(finale.twist.tag ?? 'Hacker')}</span>` : ''}
+      </div></div>
       <div class="shop-content"><div class="shop-title"><h3>${name}</h3>
-      <p class="shop-meta"><span>${escapeHTML(card.publisher)}</span>${affectedByBossRule(finale, card) ? `<span class="boss-tag" title="Loses up to ${BOSS_PENALTY_POINTS} points in the boss phase">− ${escapeHTML(finale.rule.label)}</span>` : ''}
-      ${isBossCounter(finale, card) ? `<span class="boss-tag boss-counter" title="Assign to the finale to trigger ${escapeHTML(finale.twist.label)}">+ ${escapeHTML(finale.twist.tag ?? 'Hacker')}</span>` : ''}</p>
+      <p class="shop-meta">${escapeHTML(card.publisher)}</p>
       <strong>$${card.price}</strong></div>
       <button class="secondary-button" data-card="${card.id}" ${available ? '' : 'disabled'}${onTeam ? ' data-drafted' : ''}>
-      ${onTeam ? `<span aria-hidden="true">✓</span> In Phase ${phase + 1}` : card.price > spendable ? 'Over budget' : 'Draft'}<span class="sr-only"> ${name}</span></button></div>
+      ${onTeam ? `<span aria-hidden="true">✓</span> In Phase ${phase + 1}` : card.price > spendable ? 'Over budget' : '<span aria-hidden="true">+</span> Draft'}<span class="sr-only"> ${name}</span></button></div>
     </article>`;
   }).join('');
   showPortraitFallbacks($('#shop'));
@@ -768,4 +735,7 @@ async function start() {
   }, 1000);
 }
 
-start();
+start().catch(error => {
+  console.error(error);
+  $('#draft-start-error').hidden = false;
+});

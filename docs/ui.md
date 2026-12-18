@@ -24,7 +24,7 @@ User feedback already applied (keep these):
 
 ## Previewing
 
-1. `npm run dev`
+1. `npm run dev` starts the local preview with caching disabled. When changing shared module exports, update versioned import URLs in Team Draft, its worker and the Gauntlet import map together. Workers load their own dependencies independently of HTML import maps.
 2. Start Chrome headless: `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --remote-debugging-port=9333 --user-data-dir=/tmp/chrome-ui about:blank`
 3. Open `http://127.0.0.1:4173/` for Outscale. The reference script `node design/preview-theme.mjs comic-clean` injects the prototype and writes `/tmp/comic-clean-full.png`.
 
@@ -32,7 +32,7 @@ User feedback already applied (keep these):
 
 - On wide screens, the budget bar keeps three phase buttons in view while players scroll the shop. Each button also accepts dropped cards. On phones, the bottom phase controls choose the briefing shown above the shop.
 - On phones, the draft bar sits after the footer and uses the browser's native bottom-sticky positioning. The previous viewport offset caused the bar to jump while scrolling. Verify the toolbar hiding and returning on a physical iPhone.
-- Boss art and satin price-tier cards carry the comic-book styling. The briefing uses quieter rules and borders so stat hints and the chosen route remain easy to scan.
+- Team Draft and Gauntlet share a boss-tinted backdrop. The Team Draft encounter sets the artwork, and Gauntlet follows the current fight while scouting. The briefing uses quieter rules and borders so stat hints and the chosen route remain easy to scan.
 - Results start with the score and share action, followed by phase scores and inline character cards. The daily-best lineup remains behind its spoiler disclosure.
 - Results and copied text use the same rank label. Within the top 1%, the rank rounds up to a tenth, with 0.1% as the smallest label. Tied scores share a rank.
 
@@ -41,3 +41,9 @@ User feedback already applied (keep these):
 - Power Matchup uses the new theme for the arena, tier reveal, completion screen, and dialogs.
 - Team Draft uses the theme for loading, phase assignments, the phone bar, challenge comparisons, playback, scoring details, and sharing. The Move button opens inline phase choices. On desktop, drag cards into phases to assign them or back into the shop to remove them.
 - The shipped dark palette uses a charcoal masthead, toned-down borders, and muted amber accents. The encounter, budget, and rule callouts use dark backgrounds. A light variant remains a separate design decision.
+
+## Gauntlet
+
+Team Draft and Gauntlet cards lift slightly under a mouse pointer. On touch, pressing an active card control briefly compresses the card. With reduced motion, the feedback uses brightness alone.
+
+The active boss sets the backdrop. Selecting a different banner previews its rule in the same card space. Check the pack and team positions before and after switching bosses. Gauntlet shows the three stats with Team Draft icons and marks the single tripled value after each fight. Both fighters attack together in separate positions. Team Draft retains its lead and backup staging.

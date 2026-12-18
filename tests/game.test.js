@@ -152,7 +152,7 @@ test('roster entries have distinct IDs and complete playable metadata', () => {
 test('static entry files resolve under a GitHub Pages project path', () => {
   const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const localRefs = [...index.matchAll(/(?:href|src)="(\.\/[^\"]+)"/g)].map(match => match[1]);
-  assert.ok(localRefs.includes('./draft.js'));
+  assert.ok(localRefs.some(ref => ref.startsWith('./draft.js?v=')));
   assert.match(index, /<title>Outscale/);
   assert.doesNotMatch(index, /Power Matchup|app\.js/);
   for (const ref of localRefs) assert.ok(existsSync(new URL(`../${ref}`, import.meta.url)), ref);
@@ -167,11 +167,28 @@ test('static entry files resolve under a GitHub Pages project path', () => {
     visited.add(file);
     assert.ok(workflow.includes(file), `Deployment must copy ${file}`);
     const content = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
-    for (const match of content.matchAll(/from ['"]\.\/([^'"]+)['"]/g)) checkImports(match[1]);
+    for (const match of content.matchAll(/from ['"]\.\/([^'"]+)['"]/g)) checkImports(match[1].split('?')[0]);
   }
   assert.doesNotMatch(workflow, /\bapp\.js\b|\barchive\//);
   checkImports('draft.js');
   checkImports('draft-worker.js');
+  checkImports('gauntlet-ui.js');
+  const gauntlet = readFileSync(new URL('../gauntlet.html', import.meta.url), 'utf8');
+  const { imports } = JSON.parse(gauntlet.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]);
+  // Workers don't inherit a document's import map. Both contexts must request
+  // the same version of the rules and bypass the old unversioned encounters.
+  const sourceText = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+  for (const file of ['draft.js', 'draft-worker.js', 'draft-playback.js']) {
+    assert.ok(sourceText(file).includes(`from '${imports['./team.js']}'`), file);
+  }
+  assert.match(sourceText('draft.js'), /new Worker\(new URL\('\.\/draft-worker\.js\?v=/);
+  assert.match(sourceText('team.js'), /from '\.\/draft-encounters\.js\?v=/);
+  for (const [source, target] of Object.entries(imports)) {
+    const file = source.slice(2);
+    assert.ok(visited.has(file), file);
+    assert.equal(target.split('?')[0], source);
+    assert.ok(new URL(target, import.meta.url).searchParams.has('v'));
+  }
 });
 
 test('Outscale redirects legacy Team Draft links to the site root with the challenge intact', () => {

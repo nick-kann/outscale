@@ -1,4 +1,4 @@
-import { missionOutcome } from './team.js';
+import { missionOutcome } from './team.js?v=17.1';
 import { draftEffect, playbackAction } from './draft-effects.js';
 import { hasCustomDraftSprite, spriteDesign, spriteEquipment } from './draft-sprite-designs.js';
 import { drawBitmapSprite, hasBitmapSprite } from './draft-bitmap-sprites.js';
@@ -551,10 +551,26 @@ function drawScene(ctx, assigned, mission, action, outcome, elapsed, phase) {
     }
   }
 
+  const duo = mission.duo && assigned.length === 2;
+  const effects = assigned.map(card => draftEffect(card.id));
+  const melee = effect => action === 'attack' && (effect.kind === 'impact' || effect.kind === 'slash');
+  // Put a lone melee fighter in front regardless of selection order.
+  const front = duo && !melee(effects[0]) && melee(effects[1]) ? 1 : 0;
   const actors = assigned.map((card, index) => {
-    const effect = draftEffect(card.id);
+    const effect = effects[index];
     const progress = Math.sin(clamp(elapsed / beat(655)) * Math.PI / 2);
-    const close = action === 'attack' && (effect.kind === 'impact' || effect.kind === 'slash');
+    const close = melee(effect);
+    if (duo) {
+      // Keep two distinct lines of attack, including for two melee fighters.
+      const rear = index !== front;
+      const start = rear ? 33 : 83;
+      const finish = (close ? 189 : 121) - (rear ? 50 : 0);
+      return {
+        effect, card, scale: 1, x: lerp(start, finish, progress) - recoil,
+        y: rear ? 117 : 159, hitY: contactY + (rear ? -17 : 19),
+        effectTime: (elapsed - contact) / (settle - contact),
+      };
+    }
     const late = index >= 4;
     const x = index === 0 ? 61 + progress * (close ? 122 : action === 'pursue' ? 100 : scene === 'rescue' ? 111 : 53) - recoil
       : 22 + ((index - 1) % 3) * 24 + progress * (late ? 9 : 23);
@@ -564,26 +580,28 @@ function drawScene(ctx, assigned, mission, action, outcome, elapsed, phase) {
       effectTime: (elapsed - contact - index * 46) / (beat(305) - index * 32),
     };
   });
+  if (front === 1) actors.reverse();
   for (const actor of actors.slice().reverse()) {
     const { x, y, scale, card, effectTime } = actor;
     pixel(ctx, '#251d2c4d', x - 14 * scale, y, 28 * scale, 3 * scale);
     ctx.save();
     ctx.translate(Math.round(x), y);
     ctx.scale(scale, scale);
-    drawDraftSprite(ctx, card.id, 0, 0, 1, failed && card === assigned[0] ? 'fallen'
+    drawDraftSprite(ctx, card.id, 0, 0, 1, failed && (duo || card === assigned[0]) ? 'fallen'
       : effectTime > 0 && effectTime < 1 ? 'attack' : elapsed < beat(640) ? 'run' : 'idle', elapsed);
     ctx.restore();
   }
-  for (const { card, effect, x, y, scale, effectTime } of actors.slice().reverse()) {
+  for (const { card, effect, x, y, scale, effectTime, hitY = contactY } of actors.slice().reverse()) {
     const originX = x + 19 * scale;
     const originY = y - 35 * scale;
     const reinforced = mission.twist?.kind === 'backup' && phase.contributions[1]?.card === card;
     drawEffect(ctx, effect, action, originX, originY,
-      action === 'pursue' ? Math.min(targetX, originX + 55) : targetX - 7, contactY, effectTime, reinforced ? .85 : scale);
+      action === 'pursue' ? Math.min(targetX, originX + 55) : targetX - 7, hitY, effectTime, reinforced ? .85 : scale);
   }
   if (scene === 'boss' && failed && actors.length) {
-    const lead = actors[0];
-    drawEffect(ctx, draftEffect(mission.boss), 'attack', targetX - 18, contactY, lead.x, lead.y - 26, (elapsed - settle) / 520, .85);
+    for (const target of duo ? actors : [actors[0]]) {
+      drawEffect(ctx, draftEffect(mission.boss), 'attack', targetX - 18, contactY, target.x, target.y - 26, (elapsed - settle) / 520, .85);
+    }
   }
   if (phase.bossBonus) {
     const progress = (elapsed - contact) / (settle - contact);
@@ -627,7 +645,7 @@ export function playDraft(canvas, draft, result, onBeat, onFinish) {
   const scenes = draft.missions.map((mission, index) => ({
     mission,
     action: playbackAction(mission),
-    outcome: missionOutcome(result.scores[index]),
+    outcome: result.outcomes?.[index] ?? missionOutcome(result.scores[index]),
     assigned: result.phases[index].contributions.map(({ card }) => card),
     phase: result.phases[index],
   }));
