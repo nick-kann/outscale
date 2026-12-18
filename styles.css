@@ -459,7 +459,7 @@ dialog::backdrop { background: #15161cdd; }
   html:has(.draft-budget:not(.locked)) { scroll-padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
   .draft-page:has(.draft-budget:not(.locked)) { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
   .draft-budget:not(.locked) { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; margin: 0; padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
-    gap: 8px; background: var(--panel); border-top: 1px solid var(--line); box-shadow: 0 -4px 12px #0006; }
+    transform: translateY(var(--draft-bar-offset, 0px)); gap: 8px; background: var(--panel); border-top: 1px solid var(--line); box-shadow: 0 -4px 12px #0006; }
   .draft-budget:not(.locked) strong { font-size: 21px; white-space: nowrap; }
   .draft-budget:not(.locked) .budget-detail { display: none; }
   .draft-budget:not(.locked) .phase-tabs { display: flex; gap: 4px; }

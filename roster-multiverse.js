@@ -1,5 +1,5 @@
 // Catalog research: FiveThirtyEight comic-character CSVs, publisher guides, and issue indexes.
-// Each tuple records a specific incarnation. Tiers are Super Scadle game ratings.
+// Each tuple records a specific incarnation. Tiers are Power Matchup ratings.
 // [id, display name, publisher, identity, tier, version, reveal note, source, family?, image?]
 const entries = [
   ["absolute-batman","Absolute Batman","DC","Bruce Wayne",1,"Absolute Universe · equipment from the opening arc","This Bruce fights with training, homemade gear, and an armored costume.","https://www.dc.com/blog/2024/08/22/new-absolute-dc-cover-art-and-logos-are-revealed","DC:batman","https://static.dc.com/2024-08/ABS_BM_Cv1_00111_V3_R1.jpg"],

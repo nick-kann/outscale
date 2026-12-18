@@ -18,7 +18,7 @@ The v16 balance pass is in the working tree. The draft opens at the site root, a
 ## Open launch decisions
 
 - **Custom domain.** The game is named **Outscale**, and `playoutscale.com` is the chosen domain. Confirm the Pages deployment and HTTPS before sharing the launch URL. The candidate subtitle is **“The daily superhero draft.”**
-- **First-play check.** Watch a powerscaler and a comic fan play the root page on a phone. Check whether they can tell what the phase hints mean, draft and move a character, and understand the three results without coaching.
+- **First-play check.** Watch a powerscaler and a comic fan play the root page on a phone. Check whether they can tell what the phase hints mean, draft and move a character, and understand the three results without coaching. On iPhone, check that the phase bar stays flush with the visible page as the browser toolbar hides and returns.
 
 ## Balance backlog
 
