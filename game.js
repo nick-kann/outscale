@@ -198,7 +198,7 @@ export function statistics(state, today) {
 
 export function shareText(day, rounds, answers) {
   const grid = answers.map((side, index) => side === winningSide(rounds[index]) ? '🟩' : '🟥');
-  return `SUPER SCADLE #${issueNumber(day)}\n${day} · ${scoreAnswers(rounds, answers)}/${ROUND_COUNT}\n${grid.slice(0, 5).join('')}\n${grid.slice(5).join('')}\nTwo characters. One stronger.`;
+  return `OUTSCALE #${issueNumber(day)}\n${day} · ${scoreAnswers(rounds, answers)}/${ROUND_COUNT}\n${grid.slice(0, 5).join('')}\n${grid.slice(5).join('')}\nTwo characters. One stronger.`;
 }
 
 export function untilReset(date = new Date()) {

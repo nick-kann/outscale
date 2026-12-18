@@ -180,14 +180,14 @@ test('shared results show phase squares and the daily best, and the link replays
   const draft = dailyDraft('2027-02-01');
   const picks = [[draft.shop[0].id], [draft.shop[1].id, draft.shop[2].id], [draft.shop[9].id]];
   const result = scoreTeam(draft, picks, 1);
-  const lines = draftShareText(draft, result, picks, 1, 'https://example.github.io/super-scadle/').split('\n');
+  const lines = draftShareText(draft, result, picks, 1, 'https://example.github.io/outscale/').split('\n');
   assert.equal(lines[0], 'OUTSCALE');
   assert.equal(lines[1], `2027-02-01 · ${result.total}/${draft.benchmark.best} daily best · Top ${lineupTopPercent(draft, result.total)}% of three-phase lineups`);
-  const legacyText = draftShareText({ ...draft, benchmark: undefined }, result, picks, 1, 'https://example.github.io/super-scadle/');
+  const legacyText = draftShareText({ ...draft, benchmark: undefined }, result, picks, 1, 'https://example.github.io/outscale/');
   assert.equal(legacyText.split('\n')[1], `2027-02-01 · ${result.total}/45`);
   assert.match(lines[2], /^(🟩|🟨|🟥){3}$/u);
   assert.ok(picks.flat().every(id => !lines[3].includes(id)));
-  assert.equal(new URL(lines[3]).pathname, '/super-scadle/');
+  assert.equal(new URL(lines[3]).pathname, '/outscale/');
   assert.deepEqual(readChallenge(new URL(lines[3]).searchParams), { day: draft.day, ids: picks, version: TEAM_VERSION, approach: 1 });
 });
 

@@ -84,7 +84,7 @@ test('application completes ten rounds, prevents repeat guesses, resumes saves, 
     setGlobal('navigator', { clipboard: { async writeText(value) { if (!clipboardWorks) throw new Error('Clipboard blocked'); copied.push(value); } } });
     setGlobal('Image', class {});
     setGlobal('matchMedia', () => ({ matches: true }));
-    setGlobal('location', { origin: 'https://example.github.io', pathname: '/super-scadle/' });
+    setGlobal('location', { origin: 'https://example.github.io', pathname: '/outscale/' });
     setGlobal('setInterval', handler => { timers.push(handler); return timers.length; });
     setGlobal('setTimeout', (handler, delay) => {
       if (delay < 2000) reveals.push(handler);
@@ -129,7 +129,7 @@ test('application completes ten rounds, prevents repeat guesses, resumes saves, 
     app.$('#completion').dispatch('click', app.$('#share-button'));
     await Promise.resolve();
     assert.match(copied[0], /5\/10/);
-    assert.ok(copied[0].endsWith('https://example.github.io/super-scadle/'));
+    assert.ok(copied[0].endsWith('https://example.github.io/outscale/'));
     app = await boot({ clipboardWorks: false });
     assert.equal(app.$('#completion').hidden, false);
     app.$('#completion').dispatch('click', app.$('#share-button'));

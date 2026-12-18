@@ -2,7 +2,7 @@
 
 A daily Marvel and DC drafting game. Build a team on a shared budget, clear three boss phases, and see how your lineup compares with the day's best.
 
-Play at [nick-kann.github.io/super-scadle/](https://nick-kann.github.io/super-scadle/). Older draft challenge links still open the original puzzle.
+Play at [playoutscale.com](https://playoutscale.com/). Challenge links retain the original puzzle's date and rules.
 
 ## Play locally
 
