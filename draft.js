@@ -5,31 +5,18 @@ import { playDraft } from './draft-playback.js';
 const $ = selector => document.querySelector(selector);
 
 const phoneLayout = matchMedia('(max-width: 700px)');
-const visualViewport = window.visualViewport;
 const draftBar = $('#draft-budget');
-let draftBarOffset = 0;
-let draftBarFrame = null;
+const desktopBarPosition = document.createComment('Desktop draft controls');
+draftBar.before(desktopBarPosition);
 
-function alignDraftBar() {
-  if (draftBarFrame !== null || !visualViewport) return;
-  draftBarFrame = requestAnimationFrame(() => {
-    draftBarFrame = null;
-    let offset = 0;
-    if (phoneLayout.matches && visualViewport.scale === 1 && draftBar.matches('.draft-page:not(.is-loading) .draft-budget:not(.locked)')) {
-      // Mobile browser toolbars can move the visible edge before the fixed bar catches up.
-      const visibleBottom = visualViewport.offsetTop + visualViewport.height;
-      const fixedBottom = draftBar.getBoundingClientRect().bottom - draftBarOffset;
-      offset = Math.round(visibleBottom - fixedBottom);
-    }
-    if (offset === draftBarOffset) return;
-    draftBarOffset = offset;
-    draftBar.style.setProperty('--draft-bar-offset', `${offset}px`);
-  });
+function placeDraftBar() {
+  // A bottom-sticky control belongs after the page content it follows.
+  if (phoneLayout.matches) document.body.append(draftBar);
+  else desktopBarPosition.after(draftBar);
 }
 
-visualViewport?.addEventListener('resize', alignDraftBar);
-visualViewport?.addEventListener('scroll', alignDraftBar);
-phoneLayout.addEventListener('change', alignDraftBar);
+phoneLayout.addEventListener('change', placeDraftBar);
+placeDraftBar();
 const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const statIconPaths = {
   Power: 'M3 8v8m3-11v14m12-14v14m3-11v8M6 12h12',
@@ -302,7 +289,6 @@ function render() {
   $('#budget').innerHTML = `$${remaining} left<span class="budget-detail"> of $${draft.budget} · ${groups.flat().length} drafted</span>`;
   draftBar.classList.toggle('locked', locked);
   draftBar.hidden = locked;
-  alignDraftBar();
   $('#jump-to-shop').hidden = locked;
   $('#phase-tabs').innerHTML = modern() && !locked ? draft.missions.map((mission, index) =>
     `<button class="secondary-button" data-phase-tab="${index}" data-phase-drop="${index}" aria-pressed="${index === activePhase}"

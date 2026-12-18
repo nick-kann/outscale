@@ -31,8 +31,10 @@ User feedback already applied (keep these):
 ## Current draft layout
 
 - On wide screens, the budget bar keeps three phase buttons in view while players scroll the shop. Each button also accepts dropped cards. On phones, the bottom phase controls choose the briefing shown above the shop.
+- On phones, the draft bar sits after the footer and uses the browser's native bottom-sticky positioning. The previous viewport offset caused the bar to jump while scrolling. Verify the toolbar hiding and returning on a physical iPhone.
 - Boss art and satin price-tier cards carry the comic-book styling. The briefing uses quieter rules and borders so stat hints and the chosen route remain easy to scan.
 - Results start with the score and share action, followed by phase scores and inline character cards. The daily-best lineup remains behind its spoiler disclosure.
+- Results and copied text use the same rank label. Within the top 1%, the rank rounds up to a tenth, with 0.1% as the smallest label. Tied scores share a rank.
 
 ## Implementation
 
