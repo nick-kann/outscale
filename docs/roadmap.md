@@ -4,38 +4,40 @@ The game is a daily superhero draft for **powerscalers first and comic fans too*
 
 Use the [balance workflow](balance/workflow.md) to run an experiment and the [balance history](balance/history.md) for results. Gameplay changes to ratings, prices, shops, phases, bosses, or scoring need a new draft version so historical days and challenge links keep working.
 
-## Implemented in the working tree
+## Current Team Draft
 
+- **Custom domain.** GitHub Pages deployment and HTTPS are confirmed working at [playoutscale.com](https://playoutscale.com/).
 - **Draft-only homepage.** [Outscale](../index.html) opens directly into the daily draft. New share links go to the site root. [Both legacy draft routes](../tests/game.test.js) retain the challenge parameters when redirecting. Power Matchup is archived and excluded from the Pages build.
 - **V14 variant balance.** [14 cards were adjusted](balance/history.md#version-14-variant-balance) to better reflect their comic or screen incarnations. All 605 audited dates had an all-green optimum. The reproducible [calendar audit](../scripts/audit-draft-calendar.mjs) is now in the repo.
 - **V15 Absolute Bane.** [The Abomination card](balance/history.md#version-15-absolute-bane) now costs $5 with Power 5 and uses artwork from the giant Venom fight. All 605 audited dates had an all-green optimum.
 - **V16 premium prices.** [Apocalypse and Kyle Rayner](balance/history.md#version-16-apocalypse-and-kyle-rayner) now cost $6. Both reached near-best on the regenerated calendar, and every audited day retained an all-green optimum.
+- **V17 rotating encounters.** Each encounter cycles through three opening scenarios and two signature rules, with five middle missions available. Check the [calendar audit](balance/history.md#version-17-rotating-encounters) for the balance tradeoffs.
+- **Results.** Team Draft shows tenths of a percentile point within the top 1% on screen and in copied results. Motion Comic playback runs at 1.25× speed, about 10.1 seconds for all three phases.
+- **Draft controls.** Desktop supports dragging cards into, between, and out of phases. The phone bar uses native sticky positioning at the bottom of the viewport. See the [UI notes](ui.md#current-draft-layout) for verification status.
 - **One-time patch notes.** A dismissible banner above the shop lists buffs, nerfs, and price changes. Dismissal is remembered per update in the browser. Later releases can use a new patch ID.
 - **Daily precomputation.** The [Pages workflow](../.github/workflows/pages.yml) generates 120 days ahead, with local generation as a fallback. This and the all-green requirement carry forward from v13.
 
-The v16 balance pass is in the working tree. The draft opens at the site root, and the old draft paths redirect there.
-
 ## Open launch decisions
 
-- **Custom domain.** The game is named **Outscale**, and `playoutscale.com` is the chosen domain. Confirm the Pages deployment and HTTPS before sharing the launch URL. The candidate subtitle is **“The daily superhero draft.”**
+- **Subtitle.** The candidate is **“The daily superhero draft.”**
 - **First-play check.** Watch a powerscaler and a comic fan play the root page on a phone. Check whether they can tell what the phase hints mean, draft and move a character, and understand the three results without coaching. On iPhone, check that the phase bar stays flush with the visible page as the browser toolbar hides and returns.
 
 ## Balance backlog
 
 | Issue | Current evidence | Next experiment |
 | --- | --- | --- |
-| Premium and affordable lineup coverage | On 485 matched dates, premium coverage went from 358 days in v15 to 359 in v16. Affordable coverage went from 316 to 314. | Track both rates and check must-pick rates for Spider-Man, Absolute Bane, and Shalla-Bal on fresh dates. |
-| Cards that rarely compete | At 1/8, John Constantine, Gambit, Thor, and Vision missed near-best across both v16 ranges. Professor X appeared in a near-best lineup once in 25 shops. | Review the phases where those cards come closest to competing, plus the high-volume misses for Bullseye and Red Hood. |
-| Closest shops and opening approaches | V15 and v16 both used the closest shop on 40 of 485 days. The gap exceeded 1.5 on nine v16 days, down from ten. | Check individual encounters and track route wins alongside the gap before changing weights. |
+| Premium and affordable lineup coverage | Across 485 dates, premium coverage rose from 359 days in v16 to 382 in v17. Affordable coverage rose from 314 to 335. | Track both rates and check must-pick rates for Spider-Man, Absolute Bane, and Shalla-Bal on fresh dates. |
+| Cards that rarely compete | Juggernaut, Kid Flash and Hela missed near-best across both v17 ranges. The [fixed-shop rating trial](balance/history.md#v17-rating-trial-on-fixed-shops) found modest gains, strongest for Kid Flash with both Defense and Utility raised. | Test the strongest rating candidates on regenerated shops before adopting them. Review the high-volume misses for Bullseye and Red Hood. |
+| Closest shops and opening approaches | V17 used the closest shop on 60/485 days. The gap exceeded 1.5 on ten days. | Check individual encounters and track route wins alongside the gap before changing weights. |
 | Backup contribution rate | The [v15 audit](balance/history.md#v15-backup-contribution-audit) compared 1/6, 1/8, and 1/10 on the 265-card roster. Keep 1/8 for now. | Revisit 1/10 if faster shop screening becomes a priority and reassess its impact on competitive stacks and underperforming cards. |
 
-See the [v16 calendar audit](balance/history.md#version-16-apocalypse-and-kyle-rayner) for the current figures.
+See the [v17 calendar audit](balance/history.md#version-17-rotating-encounters) for the current figures.
 
 ## Proposed updates
 
 - **[Gauntlet — daily boss rush](gauntlet.md).** Prototype a separate daily run with four permanent recruitment picks, three escalating duo fights and boss-specific trait interactions. Start with the combat and stamina simulations. Every published day must have a three-win path.
 - **Two drafts per day.** Make the second slot optional. Use separate save and challenge identities, different encounters, and low shop overlap. Precompute and balance-test both slots. A pilot pairing 56 pairs of existing v12 drafts averaged 1.125 shared cards out of 18, with four at most and no repeated boss within a pair.
-- **More phase variety and distinct boss rules.** See the opening pools and boss mechanics below. Test how each rule changes lineup choices.
+- **Boss playtesting.** Check whether players notice the Phase 3 rule before choosing their opening and understand when a tagged bonus applies.
 - **Rare superbosses.** Prototype Galactus with the three-phase structure and shared Motion Comic playback. See the event ideas below.
 - **Super-picks.** Keep the [Superboy-Prime and Franklin Richards prototypes](balance/super-picks.md) available for a later decision.
 
@@ -57,25 +59,11 @@ Clearing phase two could disable Kang’s finale shield. For the first rare supe
 
 For future regular encounters, consider Kang, Apocalypse, Doctor Octopus, Venom, Red Skull, or Hela. Galactus and Dormammu are candidates for rare superboss events. Each needs two opening approaches, three phase-two options, a finale, a rule, and a boss sprite.
 
-## Opening-phase pools (small)
+## Rotating boss rules
 
-Each boss has one fixed opening with two approaches. Draw the opening from a small pool, as phase two already does, so a returning boss plays differently.
+Keep one active rule per day. The [encounter data](../draft-encounters.js) pairs each original rule with a second option. For example, Thanos can reward spending at least $4 in every phase. Magneto’s Break His Focus combines the Metal penalty and Telepath bonus in one matchup.
 
-## Boss rules with more personality (small to medium)
-
-Older boss rules can penalize marked characters by up to 2 points in the finale. The v11 encounters also use counters, different finales, backup boosts, and reserve spending. Further rules should be simple and visible before drafting.
-
-- **Rule pools.** Two or three rules per boss, drawn daily. Thanos might target flyers one day and ranged attackers the next.
-- **Counters as well as weaknesses.** A green tag for characters who gain points against this boss, beside the existing yellow penalty tag. "Thanos respects warriors: close-range fighters +1."
-- **Stat twists.** The boss changes the finale's stat weights. "Doom's decoys: Tactics counts double." "The Joker's gas: Tactics counts half."
-- **Assignment rules.** "Magneto locks down metal: metal characters cannot go in the finale." "Deathstroke picks off stragglers: backups in the finale score nothing." "Darkseid's Parademons: the finale needs at least two characters."
-- **Encounter-wide rules.** The rule reaches every phase, not just the finale. "Black Adam's storm: flyers −1 in every phase."
-- **Escalation.** Earlier phases matter to the boss. "Carnage spreads: if phase two fails, the finale is −2."
-- **Shop rules.** The boss touches the money. "Lex Luthor buys the market: $6+ cards cost $1 more today."
-
-The solver can model penalties, bonuses, weight changes, and bans directly. Minimum-count and escalation rules need small solver changes. Screening keeps each day's best near target either way.
-
-**Where to start.** Counter tags and stat shifts fit the current phase structure. Assignment rules can follow. Escalation and shop rules need the most solver and screening work.
+For a future pass, test whether a third rule or a change in finale weights adds meaningful variety. Keep escalation and shop price changes for later. Avoid hard bans, penalties across the whole encounter and universal passives in Team Draft.
 
 ## Superbosses (medium to big)
 

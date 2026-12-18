@@ -1,6 +1,6 @@
 # Team Draft balance workflow
 
-Start with the [roadmap](../roadmap.md#balance-backlog) for open issues and the [balance history](history.md#version-16-apocalypse-and-kyle-rayner) for the current baseline. The default version is set in [team.js](../../team.js). Team Draft has 16 encounters, 265 cards, 18 shop slots, a $12–$14 budget, and an all-green highest-scoring lineup every day.
+Start with the [roadmap](../roadmap.md#balance-backlog) for open issues and the [balance history](history.md#version-17-rotating-encounters) for the current baseline. The default version is set in [team.js](../../team.js). Team Draft has 16 encounters, 265 cards, 18 shop slots, a $12–$14 budget, and an all-green highest-scoring lineup every day.
 
 ## Run a balance change
 
@@ -8,7 +8,7 @@ Start with the [roadmap](../roadmap.md#balance-backlog) for open issues and the 
 2. **Verify scoring.** Compare the optimized solver with exhaustive calls to `scoreTeam` on representative encounters. Include both approaches, alternate finales, reserve bonuses, and other rules touched by the change.
 3. **Audit the daily calendar.** Use a full year and a fresh holdout range. Record the version, exact dates, command or script, and any experiment settings. Record sample counts alongside rates. Check the final roster or rules together, since a change in one card can alter which shops are accepted.
 4. **Decide and record.** Log the result in [balance history](history.md), or in a linked experiment note if it needs detail. Capture the hypothesis, matched and holdout results, decision, and remaining tradeoffs. Update the roadmap issue with the result and remaining work. For a gameplay change, use a new draft version and verify historical saves and challenge links against their original versions.
-5. **Check release paths.** Run `npm run check` and `npm test`. If the daily generator changed, verify sample precomputed files with `node scripts/precompute-drafts.mjs /tmp/outscale-preview 2027-01-01 16` from the repo root. Confirm the reveal agrees with the solver and the generated dates meet the three-green guarantee.
+5. **Check release paths.** Run `npm run check` and `npm test`. If the daily generator changed, run `node scripts/precompute-drafts.mjs /tmp/outscale-preview 2027-01-01 16` from the repo root. This generates 16 days for the active version. Confirm the reveal agrees with the solver and every generated date has an all-green optimum.
 
 ## What to measure
 

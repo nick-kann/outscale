@@ -8,6 +8,7 @@ This plan keeps the draft short enough to play with a friend in about three minu
 
 ## Version history
 
+- [Version 17 rotating encounters](#version-17-rotating-encounters)
 - [Version 16 Apocalypse and Kyle Rayner](#version-16-apocalypse-and-kyle-rayner)
 - [V15 backup contribution audit](#v15-backup-contribution-audit)
 - [Version 15 Absolute Bane](#version-15-absolute-bane)
@@ -391,3 +392,39 @@ The +$1 and 32% options reached the same median daily best on accepted dates. Th
 - A new trait or badge system, gear, unique moves on every card, extra phases, and additional game modes stay outside this release.
 - Test fit payout as part of the contribution calculation. Keep the score curve and the flat +3 for skills already counted in a phase outside the release plan.
 - Version 9's two approaches, weighted icons, underspend, centered outcome hold, and spoiler-free copy action are already present in the local code. The statline, scoring, shop, roster, and mobile controls in this document are the next work. No gameplay changes were made as part of writing this plan.
+
+## Version 17 rotating encounters
+
+V17 tests whether changing openings and boss incentives can keep more lineups competitive. It uses the v16 roster, prices, backup shares and 16-encounter calendar. Each encounter rotates three opening pairs and two rule options over six cycles. The shop search draws the middle from five missions. Attempt 576 uses the verified v16 encounter and shop as an emergency backup.
+
+Run `node scripts/audit-draft-calendar.mjs 17 2027-01-01 365` and `node scripts/audit-draft-calendar.mjs 17 2029-01-01 120`. The audit ran these ranges in batches of up to 40 days and summed the counts. The baseline uses the same dates from the v16 audit. A must-pick instance counts one card on one day when every lineup within a point of best contains it.
+
+| Measure across 485 days | v16 | v17 first pass | v17 with substitute check |
+| --- | ---: | ---: | ---: |
+| All-green optima | 485 | 485 | 485 |
+| Distinct cards seen | 265 | 265 | 265 |
+| Must-pick instances | 467 | 498 | 347 |
+| Cards never within one point | 4 | 2 | 3 |
+| Days with a competitive premium lineup | 359 | 375 | 382 |
+| Days with a competitive affordable lineup | 314 | 321 | 335 |
+| Closest shops | 40 | 20 | 60 |
+| Opening gap above 1.5 | 9 | 7 | 10 |
+| Fixed backups | 0 | 0 | 0 |
+
+In the first pass Daredevil was required on 30/58 appearances. The final screen prefers shops where every card has an alternative within 1.3 points of the best. This is a soft target alongside the earlier checks. The closest shop still needs an all-green optimum. Daredevil dropped to 12/44 and the highest rate was Mister Terrific (DCU) at 10/35. Juggernaut, Kid Flash and Hela missed near-best. The first approach led 169 times and the second led 312 times, with four ties. Monitor route dominance and the three underused cards.
+
+For the 64 days starting 2027-01-01, 32 used the new rules. On those shops, remove only the new finale twist, keep any Metal penalty, and run `lineupScores` with both approaches. Rescore its selected winner under the live rule. It fell below the new optimum on 10/32 days. The displayed optimum earned a bonus on 22/32. Neither the pair nor solo bonus displaced the original winner in their small samples (four and two days). Review these with more days before tuning. These are solver comparisons. Player difficulty and enjoyment need playtesting.
+
+### V17 rating trial on fixed shops
+
+Rebuilt the 365 v17 days starting 2027-01-01 and the 120 starting 2029-01-01. Held shops, prices, budgets and missions fixed. Recomputed the daily best for each variant and measured the best legal lineup containing each card. Near-best means within one point of the recomputed daily best.
+
+| Card and rating change | Near-best before | Near-best after | Average gap before → after |
+| --- | ---: | ---: | ---: |
+| Juggernaut Power 5 → 6 | 0/24 | 3/24 | 2.86 → 2.62 |
+| Kid Flash Utility 4 → 5 | 0/31 | 1/31 | 2.81 → 2.57 |
+| Hela Utility 5 → 6 | 0/21 | 1/21 | 1.94 → 1.90 |
+| Kid Flash Defense 2 → 3 alone | 0/31 | 1/31 | 2.81 → 2.21 |
+| Kid Flash Utility 4 → 5 and Defense 2 → 3 | 0/31 | 4/31 | 2.81 → 2.01 |
+
+The first three changes ran together. The Kid Flash alternatives kept the Juggernaut and Hela boosts. Each modified shop retained an all-green optimum and none of the tested cards became optimal or mandatory. The holdout produced one near-best appearance for Juggernaut at Power 6 and two for Kid Flash with both boosts. Hela missed near-best on all five holdout appearances. The trial leaves v17 ratings in place.
