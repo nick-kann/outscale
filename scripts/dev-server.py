@@ -1,0 +1,23 @@
+"""Serve local edits without mixing cached modules from different builds."""
+
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+
+class PreviewHandler(SimpleHTTPRequestHandler):
+    def send_head(self):
+        # An edit can land within the same second as the previous response.
+        del self.headers["If-Modified-Since"]
+        return super().send_head()
+
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
+
+if __name__ == "__main__":
+    with ThreadingHTTPServer(("127.0.0.1", 4173), PreviewHandler) as server:
+        print("Serving Outscale at http://127.0.0.1:4173/", flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass

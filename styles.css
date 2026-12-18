@@ -370,15 +370,41 @@ dialog::backdrop { background: #15161cdd; }
 .draft-rule { margin: 10px 0 14px; font-size: 13px; }
 .draft-rule:empty { display: none; }
 .draft-mission .boss-rule { color: var(--paper); background: var(--accent-surface); border-left: 2px solid var(--accent-border); padding: 7px 8px; font-size: 13px; line-height: 1.4; }
-.boss-tag { display: inline-block; margin-left: 4px; padding: 1px 5px; border: 2px solid var(--black); color: var(--black); background: var(--accent); font-size: .78rem; font-weight: 800; }
+.boss-tag { padding: 2px 6px; border: 1px solid #000b; border-radius: 3px; box-shadow: 0 1px 4px #0009; color: var(--black); background: var(--accent); font-size: .78rem; font-weight: 800; }
 .boss-counter { background: var(--green); }
 .draft-breakdown .draft-boss-bonus { color: var(--green); font-weight: 800; }
 .shop-card.price-tier {
   display: flex;
+  position: relative;
   flex-direction: column;
   min-width: 0;
   border: 7px solid transparent;
   background: linear-gradient(var(--panel), var(--panel)) padding-box, var(--card-foil) border-box;
+}
+.shop-card:is(:enabled, :has(button:enabled), details) {
+  transition: translate 160ms ease-out, scale 160ms ease-out, filter 160ms ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  .shop-card:is(:enabled, :has(button:enabled), details):hover {
+    z-index: 1;
+    filter: brightness(1.07);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .shop-card:is(:enabled, :has(button:enabled), details):hover {
+      translate: 0 -3px;
+      scale: 1.022;
+    }
+  }
+}
+.shop-card:is(.is-pressed, button:enabled:active, :has(button:enabled:active, summary:active)) {
+  filter: brightness(1.12);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shop-card:is(.is-pressed, button:enabled:active, :has(button:enabled:active, summary:active)) {
+    translate: none;
+    scale: .985;
+    transition-duration: 75ms;
+  }
 }
 .shop-portrait { position: relative; flex: none; aspect-ratio: 1; background: var(--panel); border-bottom: var(--panel-border); }
 .shop-portrait > span:not([hidden]) { position: absolute; inset: 0; display: grid; place-items: center; font: 400 43px/1 var(--display); color: #f3e9d255; }
@@ -397,16 +423,26 @@ dialog::backdrop { background: #15161cdd; }
 .shop-title h3 { grid-column: 1 / -1; align-self: start; margin: 0; font: 400 23px/1 var(--display); letter-spacing: .5px; overflow-wrap: anywhere; }
 .shop-title strong { align-self: end; font: 800 16px/1 var(--body); color: var(--paper); background: var(--card-satin-base); border: 1px solid var(--card-frame); border-radius: 4px; padding: 5px 8px; }
 .shop-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; margin: 0; color: var(--muted); }
-.shop-meta .boss-tag { margin: 0; }
+.shop-tags { position: absolute; inset: 5px 5px auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 3px; pointer-events: none; }
+.shop-tags .boss-tag { pointer-events: auto; }
 .shop-content dl { margin: 8px 0 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(50px, 1fr)); gap: 4px; }
 .shop-content dt { color: var(--muted); font-size: 12px; }
 .shop-content dd { margin: 2px 0 0; font-weight: 700; }
 .shop-content .secondary-button {
   width: 100%;
+  min-height: 40px;
+  padding: 6px 4px;
+  font: 800 13px/1.15 var(--body);
+  text-transform: none;
+  letter-spacing: .02em;
   border: 1px solid var(--card-frame);
   border-radius: 3px;
-  background: linear-gradient(var(--card-satin-top), var(--card-satin-base));
-  box-shadow: inset 0 1px #ffffff20, 0 2px 4px #180f1566;
+  background: var(--card-satin-base);
+  box-shadow: none;
+}
+.shop-content .secondary-button:not(:disabled) > [aria-hidden] {
+  color: var(--accent);
+  margin-right: 3px;
 }
 .shop-content .secondary-button:hover:not(:disabled) {
   color: var(--paper);
@@ -668,7 +704,53 @@ dialog::backdrop { background: #15161cdd; }
 .compare-pick-buttons { display: flex; flex-wrap: wrap; align-items: start; gap: 6px; }
 .pick > summary::after { content: '▸' / ''; color: var(--muted); }
 .pick[open] > summary::after { content: '▾' / ''; color: var(--black); }
+#draft-start-error { padding:24px 12px; text-align:center; }
 .draft-loading { height: 17px; max-width: 420px; margin: 28px auto; border: var(--panel-border); box-shadow: var(--control-shadow); overflow: hidden; background: var(--panel); }
 .draft-loading span { display: block; width: 8%; height: 100%; background: repeating-linear-gradient(135deg, var(--accent) 0 9px, #aa8b5e 9px 12px, var(--accent) 12px 15px); transition: width .2s ease-out; }
 .draft-site:has(.draft-page.is-loading) .draft-budget,
 .draft-page.is-loading .draft-workspace { display: none; }
+
+.mode-link { color: var(--accent); font: 400 21px/1 var(--display); letter-spacing: 1px; text-decoration: none; padding: 9px 12px; border: 1px solid var(--draft-line); border-radius: 6px; }
+.mode-link:hover { background: var(--panel); }
+
+/* The arena belongs to the active boss, even when scouting another fight. */
+.draft-site { isolation:isolate; --aura:#d6b47c; }
+#atmosphere[data-boss] {
+  position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden;
+  background:
+    radial-gradient(ellipse at 8% 33%,color-mix(in srgb,var(--aura) 18%,transparent),transparent 47%),
+    radial-gradient(ellipse at 100% 90%,color-mix(in srgb,var(--aura) 12%,transparent),transparent 50%);
+}
+#atmosphere[data-boss]:before {
+  content:""; position:absolute; inset:0;
+  background:
+    radial-gradient(#15161c 1px,transparent 1.4px) 0 0 / 5px 5px,
+    linear-gradient(var(--aura),var(--aura)),
+    var(--portrait) var(--crop) / cover no-repeat;
+  background-blend-mode:normal,color,normal;
+  width:clamp(440px,40vw,1050px); height:92vh;
+  mask-image:radial-gradient(ellipse 65% 64% at 27% 40%,black 14%,transparent 91%);
+  opacity:.29;
+}
+#atmosphere[data-boss]:after {
+  content:""; position:absolute; inset:0;
+  background:repeating-conic-gradient(from 12deg at 42% 45%,transparent 0deg 9deg,var(--aura) 9.2deg,transparent 10.5deg 17deg);
+  mask-image:linear-gradient(90deg,#000,transparent 32% 65%,#000);
+  opacity:.09;
+}
+@media(max-width:1400px) {
+  #atmosphere[data-boss]:before { opacity:.17; }
+}
+@media(max-width:850px) {
+  #atmosphere[data-boss]:before { width:100%; height:62vh; opacity:.15; }
+}
+@media(min-width:1401px) {
+  #atmosphere[data-boss]:before {
+    transform:translateX(-24%);
+    mask-image:radial-gradient(ellipse 55% 65% at 48% 39%,black 10%,transparent 90%);
+  }
+  #atmosphere[data-boss="60-bane"]:before {
+    transform:none;
+    mask-image:radial-gradient(ellipse 62% 65% at 32% 34%,black 12%,transparent 89%);
+  }
+}

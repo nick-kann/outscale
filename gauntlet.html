@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17171e">
+  <title>Gauntlet · Outscale</title>
+  <link rel="icon" href="./assets/favicon.svg">
+  <link rel="stylesheet" href="./styles.css?v=3">
+  <link rel="stylesheet" href="./gauntlet.css?v=3">
+  <!-- Keep the roster and encounter exports in sync across cached releases. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "./gauntlet-ui.js": "./gauntlet-ui.js?v=2.2",
+        "./draft-playback.js": "./draft-playback.js?v=2.2",
+        "./gauntlet.js": "./gauntlet.js?v=2",
+        "./team.js": "./team.js?v=17.1"
+      }
+    }
+  </script>
+  <script type="module">
+    const game = document.querySelector('#game');
+    function offerRetry(message) {
+      if (game.childElementCount) return;
+      const retry = document.createElement('button');
+      retry.className = 'secondary-button';
+      retry.textContent = 'Retry loading Gauntlet';
+      retry.onclick = () => location.reload();
+      game.replaceChildren(message + ' ', retry);
+    }
+    const timeout = setTimeout(() => offerRetry('Gauntlet is taking longer than expected.'), 8000);
+    import('./gauntlet-ui.js').catch(error => {
+      console.error(error);
+      offerRetry('Gauntlet could not start. ' + error.message);
+    }).finally(() => clearTimeout(timeout));
+  </script>
+  <script type="module" src="./card-feedback.js"></script>
+</head>
+<body class="draft-site">
+  <div id="atmosphere" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="wordmark" href="./">OUTSCALE</a>
+    <a class="mode-link" href="./">Team Draft ↗</a>
+  </header>
+  <main>
+    <div class="g-heading">
+      <div><small id="day"></small><h1>Gauntlet</h1></div>
+      <button class="secondary-button" id="help">How to play</button>
+    </div>
+    <p id="warning" role="alert"></p>
+    <div id="game" tabindex="-1">Drawing today’s packs…</div>
+  </main>
+  <dialog id="guide">
+    <h2>Run the Gauntlet</h2>
+    <p>Everyone gets the same four packs and three bosses each New York day. Check the bosses before you recruit. Tap any boss to scout its rule.</p>
+    <p>Take one hero per pack. Picks are permanent. Card borders match Team Draft prices, but recruitment is free. Ratings appear after a hero fights.</p>
+    <p>Fight in pairs after packs 2, 3 and 4. Each hero normally has two fights. You can keep going after a loss.</p>
+    <p>Add the pair’s ratings for each of the three listed stats. Apply hero effects and the boss rule. Each stat counts once. Count the lowest total twice more, even if several stats tie for lowest. Then add any point bonuses. Hit the target to win.</p>
+    <p>The target earns 12/15. Each two extra points earn one more, rounded down. Wins rank first, then total score. One scored run per browser each day.</p>
+    <form method="dialog"><button class="primary-button">Got it</button></form>
+  </dialog>
+  <dialog id="movie"><canvas width="320" height="180"></canvas><button class="secondary-button">Skip fight</button></dialog>
+</body>
+</html>

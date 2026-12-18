@@ -1,6 +1,6 @@
 import { CHARACTERS } from './characters.js';
 import { hashSeed } from './game.js';
-import { encounterVariants, marvelEncounters } from './draft-encounters.js';
+import { encounterVariants, marvelEncounters } from './draft-encounters.js?v=17';
 import { v12CardAdjustments, v12Cards, v12DraftOnlyCharacters, v12ShopPortraits } from './draft-roster-v12.js';
 
 export const STATS = ['Power', 'Speed', 'Defense', 'Tactics', 'Utility'];
@@ -213,7 +213,7 @@ const v14Catalog = v13Catalog.map(card => ({ ...card, ...variantAdjustments[card
 const v15Catalog = v14Catalog.map(card => card.id === 'absolute-bane'
   ? { ...card, price: 5, stats: [5, 3, 6, 5, 2, 1] }
   : card);
-const v16Catalog = v15Catalog.map(card => card.id === '35-apocalypse' || card.id === '397-kyle-rayner'
+export const v16Catalog = v15Catalog.map(card => card.id === '35-apocalypse' || card.id === '397-kyle-rayner'
   ? { ...card, price: 6 }
   : card);
 export const draftRosterSize = version => usesExpandedRoster(version) ? v12Catalog.length
