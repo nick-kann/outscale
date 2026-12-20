@@ -155,12 +155,17 @@ test('static entry files resolve under a GitHub Pages project path', () => {
   assert.ok(localRefs.some(ref => ref.startsWith('./draft.js?v=')));
   assert.match(index, /<title>Outscale/);
   assert.doesNotMatch(index, /Power Matchup|app\.js/);
-  for (const ref of localRefs) assert.ok(existsSync(new URL(`../${ref}`, import.meta.url)), ref);
+  assert.ok(localRefs.includes('./gauntlet'));
+  for (const ref of localRefs) {
+    const file = ref === './gauntlet' ? './gauntlet.html' : ref;
+    assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), ref);
+  }
   assert.ok(existsSync(new URL('../.nojekyll', import.meta.url)));
   assert.ok(!/(?:href|src)="\/(?!\/)/.test(index));
   // Every application module must be included in the deployed site, including
   // transitive roster imports which the HTML entry point does not reference.
   const workflow = readFileSync(new URL('../.github/workflows/pages.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /\bgauntlet\.html\b/);
   const visited = new Set();
   function checkImports(file) {
     if (visited.has(file)) return;

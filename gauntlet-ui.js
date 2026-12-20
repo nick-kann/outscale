@@ -1,7 +1,9 @@
 import { statIcon } from './stat-icons.js';
+import { copyResults, copyResultsButton } from './results-copy.js';
+import { escapeHTML, resultCharacterCard, showPortraitFallbacks } from './result-character-card.js?v=3';
 import { dateKey } from './game.js';
-import { dailyGauntlet, generate, replay, solve, stats, remaining, version as currentVersion } from './gauntlet.js';
-import { portraitSource, bossPortraitPosition, bossPortraitSource, showBossAtmosphere } from './portraits.js?art=2';
+import { dailyGauntlet, generate, replay, solve, gauntletRankLabel, stats, remaining, version as currentVersion } from './gauntlet.js';
+import { portraitSource, bossPortraitPosition, bossPortraitSource, showBossAtmosphere } from './portraits.js?art=3';
 // Keep the sprite bundle off the critical path to the first pack.
 let playback;
 function loadPlayback() {
@@ -36,6 +38,11 @@ async function load() {
 }
 
 const day=await load();
+const fighterCard = document.createElement('div');
+fighterCard.id = 'gauntlet-fighter-card';
+fighterCard.className = 'gauntlet-fighter-card';
+let expandedFighter;
+let solved;
 let actions=[], opened=false, selected=[], scout, recap=false, stored=null;
 let state=replay(day,actions);
 const warning=()=>$('#warning').textContent='Progress cannot be saved in this browser.';
@@ -172,22 +179,60 @@ function arena(picking,animate) {
 
 function report(f,i) {
   const b=day.bosses[i];
-  return `<article class="report" style="--glow:${bossGlow(b)}"><h2>${b.name} · <span class="${f.win?'won':'lost'}">${f.win?'Victory':'Defeat'}</span> · ${f.score}/15</h2>
-    <b>${f.duo.map(c=>c.name).join(' + ')}</b>
+  return `<article class="report results-panel" style="--glow:${bossGlow(b)}">
+    <header><h3>${b.name}</h3><span class="results-outcome ${f.win?'won':'lost'}">${f.win?'Victory':'Defeat'} <strong>${f.score}/15</strong></span></header>
     ${statTiles(b,f.values)}
+    <ul class="report-duo" aria-label="Fighters">${f.duo.map(card => {
+      const image = portraitSource(card);
+      return `<li><button type="button" class="result-pick" data-report-fighter="${escapeHTML(card.id)}" aria-expanded="false">${image
+        ? `<img src="${escapeHTML(image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}${escapeHTML(card.name)}</button></li>`;
+    }).join('')}</ul>
     <strong>${f.raw} points · ${b.target} needed</strong>
-    <p>${f.effects.join(' · ')}</p></article>`;
+    ${f.effects.length ? '<p>'+f.effects.join(' · ')+'</p>' : ''}</article>`;
 }
+
+function closeFighterCard() {
+  expandedFighter?.setAttribute('aria-expanded', 'false');
+  expandedFighter?.removeAttribute('aria-controls');
+  expandedFighter = undefined;
+  fighterCard.remove();
+}
+
+function toggleFighterCard(button) {
+  const wasExpanded = expandedFighter === button;
+  closeFighterCard();
+  if (wasExpanded) return;
+
+  const card = day.packs.flat().find(hero => hero.id === button.dataset.reportFighter);
+  fighterCard.innerHTML = resultCharacterCard(card, stats, { showAbility: true });
+  button.closest('.report-duo').after(fighterCard);
+  showPortraitFallbacks(fighterCard);
+  button.setAttribute('aria-expanded', 'true');
+  button.setAttribute('aria-controls', fighterCard.id);
+  expandedFighter = button;
+}
+
 function results() {
-  const best=solve(day).best;
-  return `<h2>${state.wins===3?'Clean sweep!':'Gauntlet complete'}</h2>
-    <p>${state.wins}/3 wins · ${state.total}/45 points</p>
-    <button class="primary-button" id="copy">Copy result</button>
+  solved ??= solve(day);
+  const { best } = solved;
+  const rank = gauntletRankLabel(solved, state);
+  return `<section class="gauntlet-results results-surface" aria-labelledby="gauntlet-result-title">
+    <header><h2 id="gauntlet-result-title">${state.wins===3?'Clean sweep!':'Gauntlet complete'}</h2>
+    ${copyResultsButton('copy')}</header>
+    <div class="draft-score-summary results-score-strip">
+      <p class="draft-total"><span>Your score</span>${state.total} <small>/ 45</small></p>
+      <div class="draft-score-context">
+        <p><strong>${state.wins}/3 wins</strong></p>
+        <p class="gauntlet-rank draft-rank"><strong>${rank}</strong> of possible runs</p>
+      </div>
+    </div>
     ${state.fights.map(report).join('')}
-    <details><summary>Reveal a best run · spoilers</summary>
-    <p>Recruit in order · ${best.roster.map(c=>c.name).join(' → ')}</p>${best.fights.map(report).join('')}</details>`;
+    <details class="gauntlet-best"><summary>Reveal a best run · spoilers</summary>
+    <p>Recruit in order · ${best.roster.map(c=>c.name).join(' → ')}</p>${best.fights.map(report).join('')}</details>
+    </section>`;
 }
 function render(animate=false) {
+  closeFighterCard();
   const {roster,fights}=state;
   const picking=roster.length<fights.length+2;
   const done=fights.length===3;
@@ -203,7 +248,7 @@ function render(animate=false) {
     }
   }
   setAtmosphere();
-  game.innerHTML=banners()+`<div class="arena">${opponent()}<section class="tabletop">${content}</section></div>`+lineup(roster,fights);
+  game.innerHTML=banners()+`<div class="gauntlet-arena">${opponent()}<section class="tabletop">${content}</section></div>`+lineup(roster,fights);
   for(const img of game.querySelectorAll('.shop-portrait img')) {
     const fallback=async ()=>{
       const canvas=img.previousElementSibling;
@@ -241,7 +286,9 @@ game.onclick=async event=>{
   if (!btn||btn.disabled) return;
   const {boss,card}=btn.dataset;
   const picking=state.roster.length<state.fights.length+2;
-  if (boss!==undefined) {
+  if (btn.hasAttribute('data-report-fighter')) {
+    toggleFighterCard(btn);
+  } else if (boss!==undefined) {
     scout=scout===Number(boss) && activeFight()<3 ? activeFight() : Number(boss);
     game.querySelectorAll('[data-boss]').forEach((tab,i)=>tab.setAttribute('aria-pressed',i===scout));
     game.querySelectorAll('.opponent').forEach((panel,i)=>panel.setAttribute('aria-hidden',i!==scout));
@@ -284,9 +331,9 @@ game.onclick=async event=>{
   } else if(btn.id==='copy') {
     const url=new URL(location.pathname,location.origin);
     url.search=new URLSearchParams({day:date,v:version});
-    const text=`Outscale Gauntlet · ${date}\n${state.fights.map(f=>f.win?'🟩':'🟥').join('')} ${state.wins}/3 wins · ${state.total}/45\n${url}`;
-    try {await navigator.clipboard.writeText(text);btn.textContent='Copied!';}
-    catch {window.prompt('Copy result',text);}
+    const rank = gauntletRankLabel(solved, state);
+    const text=`Outscale Gauntlet · ${date}\n${state.fights.map(f=>f.win?'🟩':'🟥').join('')} ${state.wins}/3 wins · ${state.total}/45 · ${rank} of possible runs\n${url}`;
+    if (!await copyResults(btn, text)) window.prompt('Copy result',text);
   }
 };
 restore();

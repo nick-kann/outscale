@@ -7,7 +7,7 @@
     <meta name="description" content="Draft a team of Marvel and DC characters, beat a new three-phase boss encounter each day, and share your score.">
     <title>Outscale — Daily Team Draft</title>
     <link rel="icon" href="./assets/favicon.svg">
-    <link rel="stylesheet" href="./styles.css?v=5">
+    <link rel="stylesheet" href="./styles.css?v=15">
     <script type="module" src="./card-feedback.js"></script>
   </head>
   <body class="draft-site">
@@ -15,12 +15,12 @@
     <a class="skip-link" href="#draft-game">Skip to game</a>
     <header class="site-header">
       <a class="wordmark" href="./" aria-label="Outscale home">OUTSCALE</a>
-      <a class="mode-link" href="./gauntlet.html">Gauntlet ↗</a>
+      <a class="mode-link" href="./gauntlet">Gauntlet ↗</a>
     </header>
     <div id="draft-start-error" role="alert" hidden>
       Team Draft couldn’t load. <button type="button" class="secondary-button" onclick="location.reload()">Try again</button>
     </div>
-    <script type="module" src="./draft.js?v=17.4" onerror="document.getElementById('draft-start-error').hidden = false"></script>
+    <script type="module" src="./draft.js?v=17.10" onerror="document.getElementById('draft-start-error').hidden = false"></script>
     <main class="draft-page is-loading" id="draft-game" tabindex="-1">
       <section class="draft-intro">
         <div class="draft-intro-copy">
@@ -48,7 +48,7 @@
         </div>
         <button id="skip-playback" class="secondary-button">Skip to results</button>
       </section>
-      <div id="draft-results" class="draft-results" hidden></div>
+      <div id="draft-results" class="draft-results results-surface" hidden></div>
       <div id="draft-feedback" class="sr-only" role="status"></div>
       <div id="draft-workspace" class="draft-workspace">
         <section class="draft-briefing" aria-label="Phase assignments">

@@ -4,7 +4,9 @@ const localPortraits = new Set([
   'absolute-bane', 'batroc', 'ben-first-steps', 'grasshopper', 'king-shark-dceu', 'superman-dcu',
 ]);
 const baneArt = new URL('./assets/bosses/60-bane.webp?art=2', import.meta.url).href;
+const milesArt = new URL('./assets/portraits/miles-morales.png', import.meta.url).href;
 export const portraitSource = card => card.id === '60-bane' ? baneArt
+  : card.id === 'miles-morales' ? milesArt
   : localPortraits.has(card.id)
   ? new URL(`./assets/portraits/${card.id}.webp`, import.meta.url).href
   : card.image;

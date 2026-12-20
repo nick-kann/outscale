@@ -1,9 +1,15 @@
 """Serve local edits without mixing cached modules from different builds."""
 
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlsplit
 
 
 class PreviewHandler(SimpleHTTPRequestHandler):
+    def translate_path(self, path):
+        if urlsplit(path).path == "/gauntlet":
+            path = "/gauntlet.html"
+        return super().translate_path(path)
+
     def send_head(self):
         # An edit can land within the same second as the previous response.
         del self.headers["If-Modified-Since"]

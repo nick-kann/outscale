@@ -1,8 +1,10 @@
 import { statIcon } from './stat-icons.js';
-import { portraitSource, bossPortraitPosition, bossPortraitSource, showBossAtmosphere } from './portraits.js?art=2';
+import { portraitSource, bossPortraitPosition, bossPortraitSource, showBossAtmosphere } from './portraits.js?art=3';
 import { dateKey } from './game.js';
 import { affectedByBossRule, BOSS_PENALTY_POINTS, dailyDraft, draftMissions, draftRatingMax, draftStatGuide, challengeTarget, draftShareText, draftStats, fitRating, hasTech, isBossCounter, isHardDraft, isModernDraft, lineupRankLabel, missionOutcome, readChallenge, requiresFullBudget, scoreTeam, TEAM_VERSION, usesAllGreenScreen } from './team.js?v=17.1';
 import { playDraft } from './draft-playback.js?v=2.2';
+import { copyResults, copyResultsButton } from './results-copy.js';
+import { cardPortrait, escapeHTML, resultCharacterCard, showPortraitFallbacks } from './result-character-card.js?v=3';
 
 const $ = selector => document.querySelector(selector);
 
@@ -19,7 +21,6 @@ function placeDraftBar() {
 
 phoneLayout.addEventListener('change', placeDraftBar);
 placeDraftBar();
-const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const params = new URLSearchParams(location.search);
 const target = challengeTarget(params);
 let challenge = null;
@@ -207,6 +208,10 @@ function assignment(id, phase) {
     <div class="assignment-controls">${move}<button type="button" data-remove="${id}" aria-label="Remove ${label}">Remove</button></div></li>`;
 }
 
+function weightDots(weight) {
+  return `<span class="stat-weight" aria-hidden="true">${'•'.repeat(weight)}</span><span class="sr-only"> weight ${weight}</span>`;
+}
+
 function phaseHints(mission, showWeights = false) {
   let shown = [mission.primary, mission.secondary];
   if (modern() && mission.weights) {
@@ -219,7 +224,7 @@ function phaseHints(mission, showWeights = false) {
   return `<ul class="phase-stat-hints" aria-label="Key stats">${shown.map(index => {
     const stat = stats()[index];
     return `<li>${statIcon(stat)}${stat}${showWeights && mission.weights
-        ? `<span class="stat-weight" aria-hidden="true">${'•'.repeat(mission.weights[index])}</span><span class="sr-only"> weight ${mission.weights[index]}</span>` : ''}</li>`;
+        ? weightDots(mission.weights[index]) : ''}</li>`;
   }).join('')}</ul>`;
 }
 
@@ -317,43 +322,30 @@ function render() {
   syncDesktopDrag();
 }
 
-function cardPortrait(card, loading = 'eager') {
-  const initials = escapeHTML(card.name.split(/\W+/).filter(Boolean).slice(0, 2).map(word => word[0]).join(''));
-  const image = portraitSource(card);
-  return `<span aria-hidden="true">${initials}</span>${image
-    ? `<img src="${escapeHTML(image)}" alt="" loading="${loading}" referrerpolicy="no-referrer" draggable="false">` : ''}`;
-}
-
-function showPortraitFallbacks(container) {
-  container.querySelectorAll('img').forEach(img => {
-    const initials = img.previousElementSibling;
-    const showPortrait = () => { initials.hidden = true; };
-    const showInitials = () => {
-      img.hidden = true;
-      initials.hidden = false;
-    };
-    if (img.complete) {
-      if (img.naturalWidth) showPortrait();
-      else showInitials();
-      return;
-    }
-    img.addEventListener('load', showPortrait, { once: true });
-    img.addEventListener('error', showInitials, { once: true });
-  });
-}
-
 const formatFit = value => Number(value.toFixed(3));
 
+function phaseStatWeights(mission) {
+  const weights = modern() && mission.weights;
+  return stats().map((stat, index) => ({
+    stat,
+    index,
+    weight: weights ? weights[index] : (index === mission.primary ? 2 : 0) + (index === mission.secondary ? 1 : 0),
+  })).filter(({ weight }) => weight > 0).sort((a, b) => b.weight - a.weight);
+}
+
 function phasePicks(phase, mission) {
+  const weights = phaseStatWeights(mission).map(({ stat, weight }) =>
+    `<li>${statIcon(stat)}${stat}${weightDots(weight)}</li>`).join('');
   const chips = phase.contributions.map((pick, rank) => {
     const index = resultPicks.push({ pick, rank, mission }) - 1;
     const { card, points } = pick;
     const image = portraitSource(card);
-    return `<button type="button" class="pick" data-result-pick="${index}" aria-expanded="false">${image
+    return `<button type="button" class="pick result-pick" data-result-pick="${index}" aria-expanded="false">${image
       ? `<img src="${escapeHTML(image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
       ${escapeHTML(card.name)} <b class="pick-points">+${points}<span class="sr-only"> points</span></b></button>`;
   });
-  return `<div class="compare-picks"><div class="compare-pick-buttons">${chips.join('') || '<span class="compare-pick">Unassigned</span>'}</div></div>`;
+  return `<div class="compare-picks"><ul class="phase-stat-hints" aria-label="Phase stat weights">${weights}</ul>
+    <div class="compare-pick-buttons">${chips.join('') || '<span class="compare-pick">Unassigned</span>'}</div></div>`;
 }
 
 function closeResultCard() {
@@ -372,13 +364,10 @@ function toggleResultCard(button) {
   const { card, fit, points, penalty, capReduction } = pick;
   const names = stats();
   const weighted = modern() && Boolean(mission.weights);
-  const weights = weighted ? mission.weights : names.map((_, i) =>
-    (i === mission.primary ? 2 : 0) + (i === mission.secondary ? 1 : 0));
-  const terms = [...names.keys()].filter(i => weights[i] > 0).sort((a, b) => weights[b] - weights[a]).map(i => {
-    const rating = card.stats[i];
+  const terms = phaseStatWeights(mission).map(({ stat, index, weight }) => {
+    const rating = card.stats[index];
     const value = weighted ? fitRating(rating, draft.version) : rating;
-    const weight = weights[i];
-    return { stat: names[i], rating, value, weight, subtotal: value * weight / (weighted ? 2 : 1) };
+    return { stat, rating, value, weight, subtotal: value * weight / (weighted ? 2 : 1) };
   });
   const roundedFit = formatFit(terms.reduce((sum, term) => sum + term.subtotal, 0)) !== fit;
   const tech = hasTech(draft.version);
@@ -391,15 +380,7 @@ function toggleResultCard(button) {
     penalty && `Boss rule · −${penalty} points`,
     capReduction && `Phase cap · −${capReduction} points`,
   ].filter(Boolean);
-  resultCard.innerHTML = `<article class="result-card-collectible price-tier" data-price="${card.price}" aria-labelledby="result-card-name">
-      <div class="shop-portrait result-card-art">${cardPortrait(card)}</div>
-      <header class="result-card-identity">
-        <div><p>${escapeHTML(card.publisher)}</p><h2 id="result-card-name">${escapeHTML(card.name)}</h2></div>
-        <strong class="result-card-price">$${card.price}</strong>
-      </header>
-      <dl class="result-card-ratings" aria-label="Character ratings">${names.map((stat, i) =>
-        `<div><dt>${statIcon(stat)}${stat}</dt><dd>${card.stats[i]}</dd></div>`).join('')}</dl>
-    </article>
+  resultCard.innerHTML = `${resultCharacterCard(card, names)}
     <section class="result-card-phase" aria-labelledby="result-card-phase">
       <p class="result-card-role">${rank === 0 ? 'Lead pick' : 'Backup pick'}</p>
       <h3 id="result-card-phase">${escapeHTML(mission.name)}</h3>
@@ -407,7 +388,7 @@ function toggleResultCard(button) {
       <table class="result-card-math">
         <thead><tr><th scope="col">Stat</th><th scope="col">Calculation</th><th scope="col">Subtotal</th></tr></thead>
         <tbody>${terms.map(({ stat, value, weight, subtotal }) =>
-          `<tr><th scope="row">${stat}</th><td>${value} × ${weight}${weighted ? ' ÷ 2' : ''}</td><td>${formatFit(subtotal)}</td></tr>`).join('')}</tbody>
+          `<tr><th scope="row">${stat}</th><td>${value} × <strong class="stat-weight" title="Stat weight">${weight}</strong>${weighted ? ' ÷ 2' : ''}</td><td>${formatFit(subtotal)}</td></tr>`).join('')}</tbody>
         <tfoot><tr><th scope="row" colspan="2">Stat total${roundedFit ? ' (rounded)' : ''}</th><td>${formatFit(fit)}</td></tr></tfoot>
       </table>
       ${terms.some(({ rating, value }) => rating !== value)
@@ -443,8 +424,8 @@ function renderResults(result) {
   const scoreLimit = dailyBest ?? 45;
   $('#draft-results').innerHTML = `<header class="draft-result-header">
     <h2 tabindex="-1" id="draft-result-title">Encounter results</h2>
-    <button id="share-team" class="primary-button">Copy results</button>
-  </header><div class="draft-score-summary"><div class="draft-scores">
+    ${copyResultsButton('share-team')}
+  </header><div class="draft-score-summary results-score-strip"><div class="draft-scores">
     <p class="draft-total"><span>${rival ? 'You' : 'Your score'}</span>${result.total} <small>/ ${scoreLimit}</small></p>
     ${rival ? `<p class="draft-total rival-total"><span>Them</span>${rival.total} <small>/ ${scoreLimit}</small></p>` : ''}</div>
     <div class="draft-score-context">
@@ -461,7 +442,7 @@ function renderResults(result) {
       const showPaths = rival && mission.name !== rivalMission.name;
       const heading = showPaths ? `Phase ${index + 1}` : escapeHTML(mission.name);
       const outcome = missionOutcome(score);
-      return `<li><header class="draft-phase-result"><h3>${heading}</h3>
+      return `<li class="results-panel"><header class="draft-phase-result"><h3>${heading}</h3>
       ${rival ? '' : `<span class="mission-outcome ${outcome.grade}">${outcome.label} <strong>${score}/15</strong></span>`}</header>
       ${rival ? `<div class="draft-compare">${compareRow('You', phase, mission, showPaths ? mission.name : '')}${
         compareRow('Them', rival.phases[index], rivalMission, showPaths ? rivalMission.name : '')}</div>`
@@ -696,21 +677,22 @@ $('#draft-results').addEventListener('click', async event => {
     toggleResultCard(resultPick);
     return;
   }
-  if (!event.target.closest('#share-team')) return;
+  const shareButton = event.target.closest('#share-team');
+  if (!shareButton) return;
   const result = playerScore();
   if (!result) return;
   const text = draftShareText(draft, result, picks(), approach, new URL('./', import.meta.url).href);
-  try {
-    await navigator.clipboard.writeText(text);
-    if ($('#draft-share-status')) $('#draft-share-status').textContent = 'Results copied. Paste them anywhere to share.';
-  } catch {
-    const field = $('#team-link');
-    if (!field) return;
+  const field = $('#team-link');
+  const status = $('#draft-share-status');
+  if (await copyResults(shareButton, text)) {
+    field.hidden = true;
+    status.textContent = '';
+  } else {
     field.hidden = false;
     field.value = text;
     field.focus();
     field.select();
-    $('#draft-share-status').textContent = 'Select and copy your results below.';
+    status.textContent = 'Select and copy your results below.';
   }
 });
 

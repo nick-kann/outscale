@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {dailyGauntlet,generate,replay,remaining,solve,fight} from '../gauntlet.js';
+import {dailyGauntlet,generate,replay,remaining,solve,fight,gauntletRankLabel} from '../gauntlet.js';
 
 test('daily Gauntlet matches the precomputed seed and exhaustive legal runs',()=>{
   for(const date of ['2026-12-17','2027-01-01','2028-02-29']) {
@@ -8,7 +8,7 @@ test('daily Gauntlet matches the precomputed seed and exhaustive legal runs',()=
     assert.deepEqual(generate(date,day.attempt),day);
     assert.equal(new Set(day.packs.flat().map(c=>c.name)).size,12);
     const result=solve(day);
-    let best=0, runs=0;
+    let best=0, runs=0, atOrAbove=0;
     for(let n=0;n<81;n++) {
       const [a,b,c,d]=day.packs.map((_,i)=>Math.floor(n/3**i)%3);
       for(const mid of [[0,1],[0,2],[1,2]]) {
@@ -18,12 +18,17 @@ test('daily Gauntlet matches the precomputed seed and exhaustive legal runs',()=
           if(unavailable) {assert.throws(()=>replay(day,actions),/Unavailable/);continue;}
           const state=replay(day,actions);
           runs++;
+          if (state.wins>2 || (state.wins===2 && state.total>=38)) atOrAbove++;
           assert.ok(state.total<=45);
           if(state.wins===3) best=Math.max(best,state.total);
         }
       }
     }
     assert.equal(result.runs,runs);
+    assert.equal(
+      gauntletRankLabel(result,{wins:2,total:38}),
+      `Top ${Math.ceil(100*atOrAbove/runs)}%`,
+    );
     assert.equal(result.best.wins,3);
     assert.equal(result.best.total,best);
     assert.ok(result.openings>=2);

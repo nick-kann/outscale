@@ -26,14 +26,17 @@ User feedback already applied (keep these):
 
 1. `npm run dev` starts the local preview with caching disabled. When changing shared module exports, update versioned import URLs in Team Draft, its worker and the Gauntlet import map together. Workers load their own dependencies independently of HTML import maps.
 2. Start Chrome headless: `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --remote-debugging-port=9333 --user-data-dir=/tmp/chrome-ui about:blank`
-3. Open `http://127.0.0.1:4173/` for Outscale. The reference script `node design/preview-theme.mjs comic-clean` injects the prototype and writes `/tmp/comic-clean-full.png`.
+3. Open `http://127.0.0.1:4173/` for Team Draft or `http://127.0.0.1:4173/gauntlet` for Gauntlet. The reference script `node design/preview-theme.mjs comic-clean` injects the prototype and writes `/tmp/comic-clean-full.png`.
 
 ## Current draft layout
 
 - On wide screens, the budget bar keeps three phase buttons in view while players scroll the shop. Each button also accepts dropped cards. On phones, the bottom phase controls choose the briefing shown above the shop.
+- The budget bar and phase panels use the same boss-tinted borders as the results. The budget has a halftone background, and the active phase has a gold edge.
 - On phones, the draft bar sits after the footer and uses the browser's native bottom-sticky positioning. The previous viewport offset caused the bar to jump while scrolling. Verify the toolbar hiding and returning on a physical iPhone.
 - Team Draft and Gauntlet share a boss-tinted backdrop. The Team Draft encounter sets the artwork, and Gauntlet follows the current fight while scouting. The briefing uses quieter rules and borders so stat hints and the chosen route remain easy to scan.
-- Results start with the score and share action, followed by phase scores and inline character cards. The daily-best lineup remains behind its spoiler disclosure.
+- Results start with the score and share action. The copy button shows a checkmark and reads COPIED after a successful copy. Each phase uses the same weight dots as the briefing, and the inline card highlights the weights in its calculations. The daily-best lineup remains behind its spoiler disclosure.
+- Team Draft and Gauntlet share the boss-tinted results panel, halftone score strip, and comic copy button. Gauntlet fight reports use the same panel spacing and outcome styling when shown between fights or in the final results.
+- Gauntlet fighter chips open the same character card used by Team Draft. The card shows the fighter’s base ratings and Gauntlet ability.
 - Results and copied text use the same rank label. Within the top 1%, the rank rounds up to a tenth, with 0.1% as the smallest label. Tied scores share a rank.
 
 ## Implementation

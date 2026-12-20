@@ -5,16 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#17171e">
   <title>Gauntlet · Outscale</title>
+  <script>
+    if (location.pathname.endsWith('/gauntlet.html')) {
+      history.replaceState(history.state, '', './gauntlet' + location.search + location.hash);
+    }
+  </script>
   <link rel="icon" href="./assets/favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=3">
-  <link rel="stylesheet" href="./gauntlet.css?v=3">
+  <link rel="stylesheet" href="./styles.css?v=15">
+  <link rel="stylesheet" href="./gauntlet.css?v=4">
   <!-- Keep the roster and encounter exports in sync across cached releases. -->
   <script type="importmap">
     {
       "imports": {
-        "./gauntlet-ui.js": "./gauntlet-ui.js?v=2.2",
+        "./gauntlet-ui.js": "./gauntlet-ui.js?v=2.3",
         "./draft-playback.js": "./draft-playback.js?v=2.2",
-        "./gauntlet.js": "./gauntlet.js?v=2",
+        "./gauntlet.js": "./gauntlet.js?v=2.1",
         "./team.js": "./team.js?v=17.1"
       }
     }

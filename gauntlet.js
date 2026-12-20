@@ -1,5 +1,5 @@
 import { hashSeed } from './game.js';
-import { v16Catalog, draftStats } from './team.js';
+import { v16Catalog, draftStats, lineupRankLabel } from './team.js';
 
 export const version = '2';
 export const stats = draftStats('16');
@@ -92,7 +92,10 @@ export function replay(day, actions) {
   return {roster,fights,...summary(fights)};
 }
 
-function enumerate(day, screening) {
+// Each win outranks the entire possible score range of 0–45.
+const runScore = ({ wins, total }) => 46 * wins + total;
+
+function enumerate(day, screening, scores) {
   let best, runs=0, sweeps=0, probability=0;
   const openings=new Set();
   function visit(actions, weight) {
@@ -107,6 +110,10 @@ function enumerate(day, screening) {
     }
     if (fights.length===3) {
       runs++;
+      if (scores) {
+        const score = runScore(state);
+        scores.set(score, (scores.get(score) ?? 0) + 1);
+      }
       if (!best||wins>best.wins||(wins===best.wins&&total>best.total)) best=state;
     } else if (roster.length<fights.length+2) {
       for(let i=0;i<3;i++) visit([...actions,i],weight/3);
@@ -123,7 +130,12 @@ function enumerate(day, screening) {
 }
 
 export function solve(day) {
-  return enumerate(day,false);
+  const scores = new Map();
+  return { ...enumerate(day, false, scores), scores: [...scores] };
+}
+
+export function gauntletRankLabel({ scores }, result) {
+  return lineupRankLabel({ benchmark: { threePhaseScores: scores } }, runScore(result));
 }
 
 export function generate(date, attempt) {
