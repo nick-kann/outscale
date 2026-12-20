@@ -56,17 +56,17 @@ Keep existing links working with either approach. Check that recipients can reco
 
 Start with the [five-fight handoff](gauntlet-v3.md#handoff) for the current playtest, code map, and release checks.
 
-The [playable v2](../gauntlet.html) has four recruits and three duo fights against nine rotating bosses. Every screened day has a sweep from at least two opening picks.
+The [V2 archive](../gauntlet.html?v=2) has four recruits and three duo fights against nine rotating bosses. Every screened day has a sweep from at least two opening picks.
 
 The [v3 design and build checklist](gauntlet-v3.md#build-checklist) covers five bosses, six manual pack openings, visible boss targets and ratings revealed after a hero fights. The [v3 preview](../gauntlet.html?v=3) includes 15 bosses and 15 shared passives across all 265 heroes. The [v4 balance preview](../gauntlet.html?v=4) gives all first picks a sweep route and makes Fourth Wall optional for a sweep. The [v5 rating-range preview](../gauntlet.html?v=5) shows ranges before deployment on the V4 calendar. The [v6 preview](../gauntlet.html?v=6&day=2027-01-02) gives Speed specialists a Darkseid finale and preserves the opening guarantees. Compare players' deployment decisions and how often they still rely on Armor. [Passive decision audit](balance/history.md#gauntlet-passive-decisions) · [Matchup trial](balance/history.md#gauntlet-undertested-stat-matchups)
 
-The [pack and stamina trials](balance/history.md#gauntlet-packs-and-stamina-trials) compare late recruit strength and a third use for the first recruit. The [boss and scoring trials](balance/history.md#gauntlet-boss-difficulty-and-daily-best-ties) measured conditional win rates and tested smaller penalties. The [v7 preview](../gauntlet.html?v=7) uses the same fight rules with a rotating finale and a preference for more viable opening duos. Compare V6 and V7 in player tests, including how players plan after the opening and whether they can preserve stamina for the finale. [Selection and rotation results](balance/history.md#gauntlet-planning-and-boss-rotation)
+The [pack and stamina trials](balance/history.md#gauntlet-packs-and-stamina-trials) compare late recruit strength and a third use for the first recruit. The [boss and scoring trials](balance/history.md#gauntlet-boss-difficulty-and-daily-best-ties) measured conditional win rates and tested smaller penalties. The [public V7](../gauntlet.html) uses the same fight rules with a rotating finale and a preference for more viable opening duos. Recruits show their tier finish, and exact ratings unlock when you recruit the hero. Compare V6 and V7 in player tests, including how players plan after the opening and whether they can preserve stamina for the finale. [Selection and rotation results](balance/history.md#gauntlet-planning-and-boss-rotation)
 
 The [targeted assignment trials](balance/history.md#gauntlet-targeted-passive-assignments) compared Armor, Mastery and underused recruits. V7 keeps its assignments. Use the dated Darkseid and Ultron fixtures for playtests that compare matchup recognition and how players preserve a fighter for the finale.
 
 ## Open launch decisions
 
-- **Gauntlet first public release.** The current release plan is screened v2. Before announcing it, play a full run on a physical phone and verify that a copied dated link opens the same challenge on the deployed site.
+- **Gauntlet V7 playtest.** Play a full run on a physical phone and verify that a copied dated link opens the same challenge on the deployed site.
 
 - **Subtitle.** The candidate is **“The daily superhero draft.”**
 - **First-play check.** Watch a powerscaler and a comic fan play the root page on a phone. Check whether they can tell what the phase hints mean, draft and move a character, and understand the three results without coaching. On iPhone, check that the phase bar stays flush with the visible page as the browser toolbar hides and returns.

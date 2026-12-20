@@ -62,7 +62,7 @@ h1 { font-size:60px; text-shadow:3px 4px #000; }
 }
 .stage { display:grid; place-items:center; padding:20px 0 26px; background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--aura) 14%, transparent),transparent); }
 .wrapper { position:relative; display:grid; justify-items:center; align-content:center; width:178px; height:242px; overflow:hidden; background:linear-gradient(125deg,#170f33,#342058 36%,#d04a5c 36.5%,#79173d 65%,#3d1548 65.5%,#191227); box-shadow:inset 0 0 0 3px #ffc77477, 0 9px 18px #0009; color:#fff1be; border:0; border-block:14px solid; border-image:repeating-linear-gradient(90deg,#89603c,#ffde8f 2px,#ba7947 4px) 14; }
-.wrapper:enabled:is(:hover, :focus-visible) .pack-open-label { background:#fff1be; }
+.wrapper:enabled:focus-visible { outline:3px solid #ffe28e; outline-offset:4px; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .wrapper:enabled:hover:not(:active, .is-pressed) { translate:0 -3px; }
 }
@@ -70,7 +70,6 @@ h1 { font-size:60px; text-shadow:3px 4px #000; }
 .wrapper svg { width:77px; fill:#ffe28e; stroke:#211633; stroke-width:3px; filter:drop-shadow(3px 4px #240d29); }
 .wrapper b { text-shadow:2px 3px #1e122a; }
 .wrapper small { margin-top:5px; color:white; }
-.pack-open-label { margin-top:10px; padding:4px 10px; background:#ffe28e; color:#211633; font-weight:900; font-size:13px; }
 .cards { display:flex; justify-content:center; gap:18px; margin:22px auto 10px; }
 .cards .shop-card { width:210px; padding:0; }
 .cards .shop-card[aria-pressed=true] { outline:3px solid #ffdc82; outline-offset:3px; box-shadow:0 0 28px #ffc85970; }

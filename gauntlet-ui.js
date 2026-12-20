@@ -8,7 +8,7 @@ import * as balanced from './gauntlet-v4.js';
 import * as speedPreview from './gauntlet-v6.js';
 import * as rotationPreview from './gauntlet-v7.js';
 import { portraitSource, bossPortraitPosition, bossPortraitSource, showBossAtmosphere } from './portraits.js?art=4';
-const {stats, remaining, version: currentVersion} = legacy;
+const {stats, remaining} = legacy;
 // Keep the sprite bundle off the critical path to the first pack.
 let playback;
 function loadPlayback() {
@@ -22,12 +22,13 @@ const requested = params.get('day');
 const valid = /^\d{4}-\d{2}-\d{2}$/.test(requested) && Number.isFinite(Date.parse(requested))
   && new Date(requested).toISOString().startsWith(requested);
 const date = valid ? requested : dateKey();
-const version = params.get('v') ?? currentVersion;
-const ratingBands = version === '5' || version === speedPreview.version || version === rotationPreview.version;
+const version = params.get('v') ?? rotationPreview.version;
+const publicRules = version === rotationPreview.version;
+const ratingBands = version === '5' || version === speedPreview.version;
 const rulesVersion = version === '5' ? balanced.version : version;
 const fiveBossRules = [preview, balanced, speedPreview, rotationPreview].find(rules => rules.version === rulesVersion);
 const v3 = Boolean(fiveBossRules);
-const hiddenRatings = ratingBands || version === balanced.version;
+const hiddenRatings = publicRules || ratingBands || version === balanced.version;
 const {dailyGauntlet, generate, replay, solve, gauntletRankLabel} = fiveBossRules ?? legacy;
 if (v3) {
   game.classList.add('five-boss');
@@ -35,14 +36,14 @@ if (v3) {
   $('#guide form').insertAdjacentHTML('beforebegin', `
     <p>Scout five bosses. Open six packs yourself and keep one hero per pack. You start with two recruits and add one before each later fight.</p>
     <p>Field two heroes per fight. Each has two uses unless their ability says otherwise. Fourth Wall brings the next pack forward, so you skip recruitment after that fight.</p>
-    <p>Add both heroes’ ratings, apply their bonuses and the boss rule, then meet two of the three targets to win. ${hiddenRatings ? 'A hero’s ratings unlock after they fight for the first time.' : 'The preview shows your totals before you commit.'}</p>
+    <p>Add both heroes’ ratings, apply their bonuses and the boss rule, then meet two of the three targets to win. ${publicRules ? 'A hero’s ratings unlock when you recruit them.' : hiddenRatings ? 'A hero’s ratings unlock after they fight for the first time.' : 'The preview shows your totals before you commit.'}</p>
     ${ratingBands ? '<p>Before their first fight, cards show rating ranges of 1–3, 4–5 or 6–7.</p>' : ''}
     <p>Each challenge earns up to 5 points in proportion to its target, rounded down. Wins rank first, then points. Keep playing after a loss. One scored run per New York day.</p>`);
 }
 const key = 'outscale-gauntlet-'+version+'-'+date;
 $('#day').textContent = 'Daily boss rush  /  '+date;
 $('#help').onclick = ()=>$('#guide').showModal();
-if (!v3 && version!=='1' && version!==currentVersion) {
+if (!v3 && version!=='1' && version!==legacy.version) {
   game.textContent='Unknown Gauntlet version. Open Gauntlet from the homepage for today’s run.';
   throw Error('Unsupported version');
 }
@@ -177,8 +178,8 @@ function lineup(roster,fights) {
   return `<aside class="lineup"><small>Your team · ${roster.length}/${packCount}</small>
     <div class="bench">${roster.map(c=>{
       const left=remaining(c,fights);
-      const known = ratingsUnlocked(c,fights);
-      return `<details class="shop-card price-tier"${!hiddenRatings||known?` data-price="${c.price}"`:''}>
+      const known = publicRules || ratingsUnlocked(c,fights);
+      return `<details class="shop-card price-tier"${publicRules||!hiddenRatings||known?` data-price="${c.price}"`:''}>
         <summary>${portrait(c)}<span class="shop-content">
           <b>${c.name}</b><em>${left?left+' fight'+(left===1?'':'s')+' left':'Exhausted'}</em>
           <strong>${c.ability} ▾</strong>
@@ -204,11 +205,11 @@ function cardStats(c, picking, known) {
 }
 
 function duoPreview() {
-  if (selected.length !== 2) return hiddenRatings ? '' : 'Select two heroes to see their combined stats.';
+  if (selected.length !== 2) return hiddenRatings && !publicRules ? '' : 'Select two heroes to see their combined stats.';
   const duo = selected.map(i => state.roster[i]);
   const exhausted = duo.filter(c => remaining(c,state.fights) === 1);
   const lastUse = exhausted.length ? '<strong>Last use · '+exhausted.map(c=>c.name).join(', ')+'</strong>' : '';
-  if (!duo.every(c => ratingsUnlocked(c))) return 'Ratings unlock after each hero’s first fight.' + lastUse;
+  if (!publicRules && !duo.every(c => ratingsUnlocked(c))) return 'Ratings unlock after each hero’s first fight.' + lastUse;
   const boss = day.bosses[state.fights.length];
   const result = fiveBossRules.fight(boss, duo, state.fights);
   return `<b>${boss.name} · ${result.cleared}/3 met · ${result.score}/15 points</b>
@@ -218,9 +219,9 @@ function duoPreview() {
 
 function card(c,i,picking) {
   const left=remaining(c,state.fights);
-  const known = ratingsUnlocked(c);
+  const known = publicRules ? !picking : ratingsUnlocked(c);
   const text=v3 && !picking && c.ability==='Fourth Wall' ? 'Pack '+(i+2)+' recruited early.' : c.text;
-  return `<button class="shop-card price-tier" data-card="${i}"${!hiddenRatings||known?` data-price="${c.price}"`:''} style="--offset:${1-i}" aria-pressed="${selected.includes(i)}" ${!left?'disabled':''}>
+  return `<button class="shop-card price-tier" data-card="${i}"${publicRules||!hiddenRatings||known?` data-price="${c.price}"`:''} style="--offset:${1-i}" aria-pressed="${selected.includes(i)}" ${!left?'disabled':''}>
     ${portrait(c)}
     <span class="shop-content"><b>${c.name}</b>${v3&&(known||ratingBands)?cardStats(c,picking,known):''}<strong>${c.ability}</strong>${text}
     ${picking?'':`<em>${left?left+' fight'+(left===1?'':'s')+' left':'Exhausted'}</em>`}</span></button>`;
@@ -229,7 +230,6 @@ function pack(n) {
   return `<div class="stage"><button type="button" id="open" class="wrapper action-feedback" aria-label="Open pack ${n} of ${packCount}">
     <span>OUTSCALE</span><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M52 3 12 58h32L33 97l56-62H57L77 3Z"/></svg>
     <b>Gauntlet</b><small>Pack ${n} of ${packCount}</small>
-    <span class="pack-open-label">Open pack <span aria-hidden="true">↗</span></span>
   </button></div>`;
 }
 function arena(picking,animate) {
@@ -323,10 +323,10 @@ function render(animate=false) {
   const done=fights.length===rounds;
   const early=v3 && picking && roster.length===fights.length+2;
   const title=early?'Recruit early with Fourth Wall':roster.length?'Recruit your next hero':'Recruit your first hero';
-  const packHint=early?'Use your new hero now. There’s no pack after this fight.':!roster.length?'Select a boss above to see what your team will face.':'';
+  const packHint=early?'Select the pack to open it. You can use this recruit in the upcoming fight.':'Select the pack to open it.';
   const content=done?results():recap?report(fights.at(-1),fights.length-1)+`<button class="primary-button" id="next">${picking?'Next pack':'Next fight'}</button>`
     :picking&&!opened?`<h2>${title}</h2>
-      ${packHint ? `<p>${packHint}</p>` : ''}${pack(roster.length+1)}`
+      <p>${packHint}</p>${pack(roster.length+1)}`
     :arena(picking,animate);
   if (!done && picking && !opened) {
     for (const c of day.packs[roster.length]) {
