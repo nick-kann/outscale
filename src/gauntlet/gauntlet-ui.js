@@ -1,18 +1,18 @@
-import { statIcon } from './stat-icons.js';
-import { copyResults, copyResultsButton } from './results-copy.js';
-import { escapeHTML, resultCharacterCard, showPortraitFallbacks } from './result-character-card.js?v=6';
-import { dateKey } from './game.js';
+import { statIcon } from '../shared/stat-icons.js';
+import { copyResults, copyResultsButton } from '../shared/results-copy.js';
+import { escapeHTML, resultCharacterCard, showPortraitFallbacks } from '../shared/result-character-card.js?v=6';
+import { dateKey } from '../shared/game.js';
 import * as legacy from './gauntlet.js';
 import * as preview from './gauntlet-v3.js';
 import * as balanced from './gauntlet-v4.js';
 import * as speedPreview from './gauntlet-v6.js';
 import * as rotationPreview from './gauntlet-v7.js';
-import { portraitSource, bossPortraitPosition, bossPortraitSource, showBossAtmosphere } from './portraits.js?art=5';
+import { portraitSource, bossPortraitPosition, bossPortraitSource, showBossAtmosphere } from '../shared/portraits.js?art=5';
 const {stats, remaining} = legacy;
 // Keep the sprite bundle off the critical path to the first pack.
 let playback;
 function loadPlayback() {
-  return playback ??= import('./draft-playback.js').catch(()=>null);
+  return playback ??= import('../playback/draft-playback.js').catch(()=>null);
 }
 
 const $ = selector => document.querySelector(selector);

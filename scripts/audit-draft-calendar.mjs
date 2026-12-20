@@ -1,4 +1,4 @@
-import { auditDraftLineups, challengeTarget, dailyDraft, missionOutcome, scoreTeam, TEAM_VERSION } from '../team.js';
+import { auditDraftLineups, challengeTarget, dailyDraft, missionOutcome, scoreTeam, TEAM_VERSION } from '../src/team-draft/team.js';
 
 const [version = TEAM_VERSION, start = '2027-01-01', days = '365'] = process.argv.slice(2);
 const count = Number(days);

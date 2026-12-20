@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const sourceDir = new URL('../art/sprites/', import.meta.url).pathname;
-const outFile = new URL('../draft-sprite-bitmaps.js', import.meta.url).pathname;
+const outFile = new URL('../src/playback/draft-sprite-bitmaps.js', import.meta.url).pathname;
 const work = mkdtempSync(join(tmpdir(), 'draft-sprites-'));
 const tall = { 'absolute-batman': 118 };
 // Sue's suit overlaps the blue key range. The flood fill already isolates the backdrop.

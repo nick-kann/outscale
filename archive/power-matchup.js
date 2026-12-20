@@ -1,5 +1,5 @@
-import { CHARACTERS, TIERS, ROSTER_VERSION } from './characters.js';
-import { ROUND_COUNT, STORAGE_KEY, dateKey, issueNumber, dailyMatchups, winningSide, scoreAnswers, parseState, statistics, shareText, untilReset } from './game.js';
+import { CHARACTERS, TIERS, ROSTER_VERSION } from '../src/roster/characters.js';
+import { ROUND_COUNT, STORAGE_KEY, dateKey, issueNumber, dailyMatchups, winningSide, scoreAnswers, parseState, statistics, shareText, untilReset } from '../src/shared/game.js';
 
 const $ = selector => document.querySelector(selector);
 const escapeHTML = text => String(text).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));

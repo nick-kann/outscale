@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { dailyMatchups, winningSide, STORAGE_KEY } from '../game.js';
+import { dailyMatchups, winningSide, STORAGE_KEY } from '../src/shared/game.js';
 
 class Element {
   constructor(document, tag = 'div', attributes = '', owner = null) {
@@ -91,7 +91,7 @@ test('application completes ten rounds, prevents repeat guesses, resumes saves, 
       return reveals.length;
     });
     setGlobal('clearTimeout', () => {});
-    await import(`../app.js?test=${bootCount++}`);
+    await import(`../archive/power-matchup.js?test=${bootCount++}`);
     return { document, window, $: selector => document.querySelector(selector) };
   }
   try {

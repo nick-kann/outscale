@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { dailyGauntlet, generate, solve } from '../gauntlet-v4.js';
+import { dailyGauntlet, generate, solve } from '../src/gauntlet/gauntlet-v4.js';
 import { play } from './gauntlet-strategies.mjs';
 
 const [dateArg = '2027-01-01', countArg = '365', mode = 'fixed', ...requested] = process.argv.slice(2);

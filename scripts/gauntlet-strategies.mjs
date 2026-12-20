@@ -1,7 +1,7 @@
-import { remaining } from '../gauntlet.js';
-import { heroes } from '../gauntlet-abilities.js';
-import { fight, picking, replay } from '../gauntlet-v3.js';
-import { ratingBand } from '../gauntlet-v4.js';
+import { remaining } from '../src/gauntlet/gauntlet.js';
+import { heroes } from '../src/gauntlet/gauntlet-abilities.js';
+import { fight, picking, replay } from '../src/gauntlet/gauntlet-v3.js';
+import { ratingBand } from '../src/gauntlet/gauntlet-v4.js';
 
 function ratingAverages(keyFor) {
   const peersByKey = new Map();

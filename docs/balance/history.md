@@ -74,7 +74,7 @@ See the current [character workflow](workflow.md#adding-a-draft-character).
 
 ### Version 12 roster expansion
 
-[The v12 card table](../../draft-roster-v12.js) defines 136 additions, bringing Team Draft to 265 cards. Prices run from $2 to $7. The 16-encounter cycle and 18-card shop split carry forward. Power Matchup keeps its existing roster and seeds. Hal Jordan was already playable. Guy Gardner enters as his comics incarnation. Superboy-Prime and Franklin Richards stay in [the super-pick study](super-picks.md).
+[The v12 card table](../../src/team-draft/draft-roster-v12.js) defines 136 additions, bringing Team Draft to 265 cards. Prices run from $2 to $7. The 16-encounter cycle and 18-card shop split carry forward. Power Matchup keeps its existing roster and seeds. Hal Jordan was already playable. Guy Gardner enters as his comics incarnation. Superboy-Prime and Franklin Richards stay in [the super-pick study](super-picks.md).
 
 The v12 pool, boss tags, shop portraits, playback effects, and versioned challenge links are wired into the game. All 136 additions from the [sprite handoff](../archive/v12-sprite-handoff.md) have packaged bitmaps, and the test suite verifies their presence.
 

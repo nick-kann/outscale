@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { abilities, eligible, heroes } from '../gauntlet-abilities.js';
-import { dailyGauntlet, generate, replay, solve, fight, tiers } from '../gauntlet-v3.js';
-import { remaining, usesSpent } from '../gauntlet.js';
+import { abilities, eligible, heroes } from '../src/gauntlet/gauntlet-abilities.js';
+import { dailyGauntlet, generate, replay, solve, fight, tiers } from '../src/gauntlet/gauntlet-v3.js';
+import { remaining, usesSpent } from '../src/gauntlet/gauntlet.js';
 
 test('v3 assigns all heroes one shared passive and has art for every boss', () => {
   assert.equal(heroes.length, 265);
@@ -115,7 +115,7 @@ test('v3 cached ranks, best and sweep odds agree with exhaustive replay', () => 
 });
 
 test('a finale with a rest penalty and individual target agrees with exhaustive replay', async () => {
-  const balanced = await import('../gauntlet-v4.js');
+  const balanced = await import('../src/gauntlet/gauntlet-v4.js');
   const day = balanced.dailyGauntlet('2027-01-14');
   const finale = day.bosses.at(-1);
   const bosses = [...day.bosses.slice(0, -1), {...finale, restedPenalty:0, challengeTargets:{[finale.tests[0]]:11}}];
@@ -128,7 +128,7 @@ test('a finale with a rest penalty and individual target agrees with exhaustive 
 });
 
 test('a reserved finale use opens only after the qualifying rest and preserves use counts', async () => {
-  const speed = await import('../gauntlet-v6.js');
+  const speed = await import('../src/gauntlet/gauntlet-v6.js');
   const day = speed.dailyGauntlet('2027-01-02');
   const [first, ...later] = day.packs;
   const starter = {...first[0], stamina:2, restForFinale:2};
@@ -152,7 +152,7 @@ test('a reserved finale use opens only after the qualifying rest and preserves u
 
 
 test('v4 supports all first picks and a sweep without early recruitment', async () => {
-  const balanced = await import('../gauntlet-v4.js');
+  const balanced = await import('../src/gauntlet/gauntlet-v4.js');
   const day = balanced.dailyGauntlet('2027-01-14');
   assert.deepEqual(balanced.generate(day.date, day.attempt), day);
   assert.equal(day.bosses.at(-1).target, 12);
@@ -168,8 +168,8 @@ test('v4 supports all first picks and a sweep without early recruitment', async 
 });
 
 test('v6 rebuilds the Speed finale and offers usable passives while v4 retains its published rules', async () => {
-  const balanced = await import('../gauntlet-v4.js');
-  const speed = await import('../gauntlet-v6.js');
+  const balanced = await import('../src/gauntlet/gauntlet-v4.js');
+  const speed = await import('../src/gauntlet/gauntlet-v6.js');
   const date = '2027-01-02';
   const day = speed.dailyGauntlet(date);
   assert.deepEqual(speed.generate(date,day.attempt),day);
@@ -187,7 +187,7 @@ test('v6 rebuilds the Speed finale and offers usable passives while v4 retains i
 });
 
 test('v7 rotates finale bosses across years while rebuilding each screened day', async () => {
-  const rotation = await import('../gauntlet-v7.js');
+  const rotation = await import('../src/gauntlet/gauntlet-v7.js');
   const finales = [];
   for (let i = 0; i < 9; i++) {
     const date = new Date(Date.UTC(2026,11,28+i)).toISOString().slice(0,10);

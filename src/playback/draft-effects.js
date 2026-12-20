@@ -1,4 +1,4 @@
-import { v12Cards } from './draft-roster-v12.js';
+import { v12Cards } from '../team-draft/draft-roster-v12.js';
 
 // Playback art only. These assignments have no effect on ratings or scoring.
 // Characters in the same group share a shape and color palette.

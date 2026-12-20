@@ -1,5 +1,5 @@
 // Isolated v3 design experiment. Use one passive per six-recruit lineup.
-import { draftStats, v16Catalog } from '../team.js';
+import { draftStats, v16Catalog } from '../src/team-draft/team.js';
 
 const stats = draftStats('16');
 const specialties = ['Heavy Hitter', 'Burst Speed', 'Armor', 'Field Tactics', 'Wild Card', 'Overclock'];

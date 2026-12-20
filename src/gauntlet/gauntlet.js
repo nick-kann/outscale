@@ -1,5 +1,5 @@
-import { hashSeed } from './game.js';
-import { v16Catalog, draftStats, lineupRankLabel } from './team.js';
+import { hashSeed } from '../shared/game.js';
+import { v16Catalog, draftStats, lineupRankLabel } from '../team-draft/team.js';
 
 export const version = '2';
 export const stats = draftStats('16');

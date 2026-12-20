@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { hashSeed } from '../game.js';
-import { tiers } from '../gauntlet-v3.js';
-import { dailyGauntlet, generate, solve } from '../gauntlet-v6.js';
-import { dailyGauntlet as rotatingDaily, generate as generateWithRotation } from '../gauntlet-v7.js';
+import { hashSeed } from '../src/shared/game.js';
+import { tiers } from '../src/gauntlet/gauntlet-v3.js';
+import { dailyGauntlet, generate, solve } from '../src/gauntlet/gauntlet-v6.js';
+import { dailyGauntlet as rotatingDaily, generate as generateWithRotation } from '../src/gauntlet/gauntlet-v7.js';
 import { play } from './gauntlet-strategies.mjs';
 
 const [dateArg = '2027-01-01', countArg = '365', ...requested] = process.argv.slice(2);

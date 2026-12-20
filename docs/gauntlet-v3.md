@@ -1,6 +1,6 @@
 # Gauntlet five-fight previews
 
-Open the [v4 balance preview](../gauntlet.html?v=4) with `?v=4`. The [original v3 preview](../gauntlet.html?v=3) is available for comparison. The [rules and solver](../gauntlet-v3.js) use the [shared passives and assignments](../gauntlet-abilities.js). [Playable v2 and earlier experiments](gauntlet.md) cover the three-boss game.
+Open the [v4 balance preview](../gauntlet.html?v=4) with `?v=4`. The [original v3 preview](../gauntlet.html?v=3) is available for comparison. The [rules and solver](../src/gauntlet/gauntlet-v3.js) use the [shared passives and assignments](../src/gauntlet/gauntlet-abilities.js). [Playable v2 and earlier experiments](gauntlet.md) cover the three-boss game.
 
 The [v5 rating-range preview](../gauntlet.html?v=5) uses the same calendar and fights as V4 with separate saves. Before a recruit first fights, cards show rating ranges of 1–3, 4–5 or 6–7. The exact ratings appear after deployment. [Rating clue results](balance/history.md#gauntlet-boss-rule-and-hidden-rating-trials)
 
@@ -13,9 +13,9 @@ Players should be able to explain a pick before committing it. “I can beat thi
 ## Handoff
 
 - The [Gauntlet entry](../gauntlet.html) opens V7, with 15 bosses across five tiers. [V2](../gauntlet.html?v=2) remains available for its original three-fight challenges. Use the [Darkseid](../gauntlet.html?day=2027-01-10&v=7) and [Ultron](../gauntlet.html?day=2027-02-19&v=7) fixtures to see whether players recognize a specialist, save a use for the finale, and understand the loss when a pick fails.
-- [Gauntlet V3](../gauntlet-v3.js) defines the five-fight boss pool, base rules, and solver. [V4](../gauntlet-v4.js) adds opening fairness, [V6](../gauntlet-v6.js) adds the Speed matchup, and [V7](../gauntlet-v7.js) schedules finales and selects daily packs. [Gauntlet UI](../gauntlet-ui.js) dispatches by link version and saves by New York date and version. V5 shares V4's generated days with its own presentation and saves.
+- [Gauntlet V3](../src/gauntlet/gauntlet-v3.js) defines the five-fight boss pool, base rules, and solver. [V4](../src/gauntlet/gauntlet-v4.js) adds opening fairness, [V6](../src/gauntlet/gauntlet-v6.js) adds the Speed matchup, and [V7](../src/gauntlet/gauntlet-v7.js) schedules finales and selects daily packs. [Gauntlet UI](../src/gauntlet/gauntlet-ui.js) dispatches by link version and saves by New York date and version. V5 shares V4's generated days with its own presentation and saves.
 - The [Pages generator](../scripts/precompute-drafts.mjs) writes daily candidate numbers for V2, V3, V4, V6 and V7. The UI reconstructs the run from that number and generates the day locally when the file is unavailable. Keep existing dated links and saves pinned to their original rules. Run `npm run check` and `npm test` after changes. Reproduce the V7 calendar audit using the commands in the [rotation results](balance/history.md#gauntlet-planning-and-boss-rotation).
-- [Boss WebPs](../assets/bosses/) are shared by Gauntlet's start cards, scouting banners and fight panels, and by Team Draft encounters that use those bosses. [Portrait positions](../portraits.js) control the cover crops. Doctor Doom, Black Adam, Thanos, Deathstroke and Poison Ivy use the supplied replacement art. Check the vertical cards and wide banners at desktop and phone widths when changing art.
+- [Boss WebPs](../assets/bosses/) are shared by Gauntlet's start cards, scouting banners and fight panels, and by Team Draft encounters that use those bosses. [Portrait positions](../src/shared/portraits.js) control the cover crops. Doctor Doom, Black Adam, Thanos, Deathstroke and Poison Ivy use the supplied replacement art. Check the vertical cards and wide banners at desktop and phone widths when changing art.
 - Finish the [playtest checklist](#4-build-and-playtest), including a physical-phone run and a deployed dated link. Expand the pool toward 25 bosses after launch.
 
 ## Daily run

@@ -1,6 +1,6 @@
 import zlib from 'node:zlib';
 import { writeFileSync, mkdirSync } from 'node:fs';
-import { drawBitmapSprite, hasBitmapSprite } from '../draft-bitmap-sprites.js';
+import { drawBitmapSprite, hasBitmapSprite } from '../src/playback/draft-bitmap-sprites.js';
 
 const IDS = process.argv.length > 2 ? process.argv.slice(2) : [
   '470-moon-knight',

@@ -1,6 +1,6 @@
 # Team Draft balance workflow
 
-Start with the [roadmap](../roadmap.md#balance-backlog) for open issues and the [balance history](history.md#version-17-rotating-encounters) for the current baseline. The default version is set in [team.js](../../team.js). Team Draft has 16 encounters, 265 cards, 18 shop slots, a $12–$14 budget, and an all-green highest-scoring lineup every day.
+Start with the [roadmap](../roadmap.md#balance-backlog) for open issues and the [balance history](history.md#version-17-rotating-encounters) for the current baseline. The default version is set in [team.js](../../src/team-draft/team.js). Team Draft has 16 encounters, 265 cards, 18 shop slots, a $12–$14 budget, and an all-green highest-scoring lineup every day.
 
 ## Run a balance change
 
@@ -34,5 +34,5 @@ A near-best lineup scores within one point of the daily optimum. These are solve
 
 1. Pick the incarnation and confirm the ID and shop portrait. Give the card a role with ratings that fit its specialties and a price in the character's tier. Compare nearby cards across both publishers.
 2. If sprite work runs in parallel, hand off exact IDs, incarnations, and source filenames first. Save each distinct bitmap source as `art/sprites/<id>.jpg`. Use the [roster sheet](../../art/roster-sprite-sheet.jpg) for the three-quarter stance, proportions, outlines, and silhouettes. Pick a backdrop that contrasts with the costume. The [sheet slicer](../../scripts/slice-sprite-sheet.mjs) can split a 2×2 source sheet.
-3. Run `node scripts/build-draft-sprites.mjs` and inspect the sprites at playback size for stray backdrop pixels, missing costume pixels, and clipped props. Assign a shared [playback effect](../../draft-effects.js) that suits the character. Reserve bespoke sequences for [standout moments](../roadmap.md#motion-comic-playback).
+3. Run `node scripts/build-draft-sprites.mjs` and inspect the sprites at playback size for stray backdrop pixels, missing costume pixels, and clipped props. Assign a shared [playback effect](../../src/playback/draft-effects.js) that suits the character. Reserve bespoke sequences for [standout moments](../roadmap.md#motion-comic-playback).
 4. Audit the candidate roster and confirm every new card has its portrait, bitmap, and effect. The [v12 sprite handoff](../archive/v12-sprite-handoff.md) is an example of the division of work.

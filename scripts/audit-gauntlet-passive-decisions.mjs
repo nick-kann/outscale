@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { remaining } from '../gauntlet.js';
-import { abilities, eligible } from '../gauntlet-abilities.js';
-import { dailyGauntlet, fight, generate, picking, selectDailyGauntlet, solve } from '../gauntlet-v4.js';
-import { bossOverrides as speedPreview } from '../gauntlet-v6.js';
+import { remaining } from '../src/gauntlet/gauntlet.js';
+import { abilities, eligible } from '../src/gauntlet/gauntlet-abilities.js';
+import { dailyGauntlet, fight, generate, picking, selectDailyGauntlet, solve } from '../src/gauntlet/gauntlet-v4.js';
+import { bossOverrides as speedPreview } from '../src/gauntlet/gauntlet-v6.js';
 import { play } from './gauntlet-strategies.mjs';
 
 const [dateArg = '2027-01-01', countArg = '365', mode = 'decisions', ...requested] = process.argv.slice(2);

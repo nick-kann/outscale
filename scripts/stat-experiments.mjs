@@ -3,11 +3,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { hashSeed } from '../game.js';
+import { hashSeed } from '../src/shared/game.js';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const internalsPath = path.join(root, `.team-internals-${process.pid}.mjs`);
-fs.writeFileSync(internalsPath, `${fs.readFileSync(path.join(root, 'team.js'), 'utf8')}
+const teamPath = fileURLToPath(new URL('../src/team-draft/team.js', import.meta.url));
+const internalsPath = path.join(path.dirname(teamPath), `.team-internals-${process.pid}.mjs`);
+fs.writeFileSync(internalsPath, `${fs.readFileSync(teamPath, 'utf8')}
 export { bosses, bossRules, openings, openingApproaches, eliteCatalog, hardDraftBudget, techCatalog, techMissions, draftShop, techEncounters };\n`);
 let T;
 try { T = await import(pathToFileURL(internalsPath)); } finally { fs.unlinkSync(internalsPath); }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { remaining } from '../gauntlet.js';
-import { abilities, eligible, heroes } from '../gauntlet-abilities.js';
-import { dailyGauntlet, fight, picking, solve } from '../gauntlet-v4.js';
+import { remaining } from '../src/gauntlet/gauntlet.js';
+import { abilities, eligible, heroes } from '../src/gauntlet/gauntlet-abilities.js';
+import { dailyGauntlet, fight, picking, solve } from '../src/gauntlet/gauntlet-v4.js';
 
 const start = new Date(`${process.argv[2] ?? '2027-01-01'}T00:00:00Z`);
 const count = Number(process.argv[3] ?? 365);

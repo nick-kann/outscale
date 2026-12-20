@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { remaining } from '../gauntlet.js';
-import { abilities, eligible, heroes } from '../gauntlet-abilities.js';
-import { dailyGauntlet, fight, picking, replay, solve } from '../gauntlet-v7.js';
+import { remaining } from '../src/gauntlet/gauntlet.js';
+import { abilities, eligible, heroes } from '../src/gauntlet/gauntlet-abilities.js';
+import { dailyGauntlet, fight, picking, replay, solve } from '../src/gauntlet/gauntlet-v7.js';
 import { play } from './gauntlet-strategies.mjs';
 
 const [dateArg = '2027-01-01', countArg = '365', mode = 'offers', ...requested] = process.argv.slice(2);

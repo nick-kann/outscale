@@ -1,4 +1,4 @@
-import { dailyGauntlet, solve, replay, remaining } from '../gauntlet.js';
+import { dailyGauntlet, solve, replay, remaining } from '../src/gauntlet/gauntlet.js';
 import assert from 'node:assert/strict';
 
 // Equal probability at each decision, including when the finale is forced.

@@ -1,4 +1,4 @@
-import {dailyGauntlet,solve} from '../gauntlet.js';
+import {dailyGauntlet,solve} from '../src/gauntlet/gauntlet.js';
 for(const [start,count] of [['2027-01-01',365],['2028-01-01',120]]) {
   let runs=0,sweeps=0,maxAttempt=0,allOpen=0;
   for(let i=0;i<count;i++) {

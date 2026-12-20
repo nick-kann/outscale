@@ -1,5 +1,5 @@
-import { hashSeed } from './game.js';
-import { lineupRankLabel } from './team.js';
+import { hashSeed } from '../shared/game.js';
+import { lineupRankLabel } from '../team-draft/team.js';
 import { remaining, stats, summary, usesSpent } from './gauntlet.js';
 import { abilities, eligible, heroes } from './gauntlet-abilities.js';
 

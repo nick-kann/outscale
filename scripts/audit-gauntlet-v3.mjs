@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { dailyGauntlet as original, solve } from '../gauntlet-v3.js';
-import { abilities, eligible, heroes } from '../gauntlet-abilities.js';
+import { dailyGauntlet as original, solve } from '../src/gauntlet/gauntlet-v3.js';
+import { abilities, eligible, heroes } from '../src/gauntlet/gauntlet-abilities.js';
 import { play } from './gauntlet-strategies.mjs';
-import { dailyGauntlet as balanced } from '../gauntlet-v4.js';
+import { dailyGauntlet as balanced } from '../src/gauntlet/gauntlet-v4.js';
 
 const v4 = process.argv.includes('--v4');
 const dailyGauntlet = v4 ? balanced : original;

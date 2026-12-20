@@ -3,12 +3,12 @@ const localPortraits = new Set([
   '576-scarecrow', '719-wonder-man', '720-wonder-woman',
   'absolute-bane', 'batroc', 'ben-first-steps', 'grasshopper', 'king-shark-dceu', 'ms-marvel-kamala', 'superman-dcu',
 ]);
-const baneArt = new URL('./assets/bosses/60-bane.webp?art=2', import.meta.url).href;
-const milesArt = new URL('./assets/portraits/miles-morales.png', import.meta.url).href;
+const baneArt = new URL('../../assets/bosses/60-bane.webp?art=2', import.meta.url).href;
+const milesArt = new URL('../../assets/portraits/miles-morales.png', import.meta.url).href;
 export const portraitSource = card => card.id === '60-bane' ? baneArt
   : card.id === 'miles-morales' ? milesArt
   : localPortraits.has(card.id)
-  ? new URL(`./assets/portraits/${card.id}.webp`, import.meta.url).href
+  ? new URL(`../../assets/portraits/${card.id}.webp`, import.meta.url).href
   : card.image;
 // The wide banner crops vertically. Frame each portrait around the face.
 export const bossPortraitPosition = {
@@ -41,7 +41,7 @@ const refreshedBossArt = new Set([
   '216-deathstroke', '222-doctor-doom', '522-poison-ivy', '655-thanos', '95-black-adam',
 ]);
 export const bossPortraitSource = id => id === '60-bane' ? baneArt
-  : new URL(`./assets/bosses/${encodeURIComponent(id)}.webp${refreshedBossArt.has(id) ? '?art=2' : ''}`, import.meta.url).href;
+  : new URL(`../../assets/bosses/${encodeURIComponent(id)}.webp${refreshedBossArt.has(id) ? '?art=2' : ''}`, import.meta.url).href;
 
 export function showBossAtmosphere(layer, id, color = bossColors[id] ?? '#d6b47c') {
   if (!Object.hasOwn(bossPortraitPosition, id)) {

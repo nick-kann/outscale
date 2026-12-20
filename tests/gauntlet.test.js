@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {dailyGauntlet,generate,replay,remaining,solve,fight,gauntletRankLabel} from '../gauntlet.js';
+import {dailyGauntlet,generate,replay,remaining,solve,fight,gauntletRankLabel} from '../src/gauntlet/gauntlet.js';
 
 test('daily Gauntlet matches the precomputed seed and exhaustive legal runs',()=>{
   for(const date of ['2026-12-17','2027-01-01','2028-02-29']) {

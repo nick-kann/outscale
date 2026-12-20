@@ -6,14 +6,11 @@ Use the [balance workflow](balance/workflow.md) to run an experiment and the [ba
 
 ## Top priorities on return
 
-### 1. Make the repository easier to browse on GitHub
+### 1. Refresh buttons, headers, and How to Play
 
-Improve the first impression for players and résumé reviewers while keeping day-to-day development and the static build easy to maintain.
-
-1. Refresh the [README](../README.md). Lead with the live game, a current screenshot, and a short description of Team Draft and the playable Gauntlet release. Link to the preview notes for experimental versions. Summarize the lineup solver, versioned challenge links, and daily precomputation. Keep local startup and test commands easy to find, and link to the detailed rules, balance audits, and code map.
-2. Audit the root files against browser imports, the worker, asset generation, tests, docs, and the Pages build before moving anything. Start with the unreferenced `team-draft-animation-sample.gif`. Check `app.js` alongside the archived Power Matchup entry point. The roster modules and generated bitmap bundle are active dependencies, even where their names look historical.
-3. Move confirmed archive material or obsolete media in small, reviewable changes. Keep the existing dev and test commands, public URLs, historical challenges and saves, and the active Gauntlet work. Avoid broad file moves or adding a framework or build step for presentation alone. Update every affected import, generator, test, workflow, and doc link if a path changes.
-4. Run `npm run check` and `npm test`, then build the Pages output and smoke-test both modes, an old challenge link, and the local fallback. Confirm that the README links and screenshot render from GitHub.
+1. Review every button in Team Draft and Gauntlet. Start with the Draft and Gauntlet navigation buttons. Give both modes a consistent comic-book button style, with clear primary actions and distinct selected, pressed, focus, and disabled states. Check how the buttons look and feel on desktop and phones.
+2. Match the site headers and browser tab titles across both modes. Use the same Outscale branding, mode-name placement, and title format across the current “Outscale — Daily Team Draft” and “Gauntlet · Outscale” pages.
+3. Turn How to Play into a flip-through comic for both modes. Use one illustrated example per panel, short captions, and clear Previous and Next controls. Walk through choosing an approach, drafting, and locking a lineup in Team Draft, and recruiting, fielding a duo, and saving stamina in Gauntlet. Check that the panels are easy to read and navigate on a phone.
 
 ### 2. Decide where older Team Draft links should open
 
@@ -26,12 +23,13 @@ Keep the original shop, rules, saves, and lineup comparison available through ex
 
 ### 3. Review opening-approach spoilers in Team Draft links
 
-Copied results omit the sender’s opening approach from the share text. The URL includes `approach=1` for the second approach and omits the field for the first, so a recipient can infer the choice before locking in. Decide whether new links should carry the approach inside the encoded lineup instead of a readable URL field. [Current share format](../team.js#L1019)
+Copied results omit the sender’s opening approach from the share text. The URL includes `approach=1` for the second approach and omits the field for the first, so a recipient can infer the choice before locking in. Decide whether new links should carry the approach inside the encoded lineup instead of a readable URL field. [Current share format](../src/team-draft/team.js#L1019)
 
 Keep existing links working with either approach. Check that recipients can recover the sender’s original score and approach in the comparison after lock-in.
 
 ## Completed repository work
 
+- **GitHub repository cleanup.** Grouped the application files under [src](../src) by mode, shared code, roster, and playback. Updated the [README](../README.md), [agent guide](../AGENTS.md), and Pages build to match. Moved the [detailed rules](team-draft.md) into the docs and the [Power Matchup UI](../archive/power-matchup.js) next to its local page. Removed obsolete art previews and duplicate sprite sources.
 - **Contributor cleanup.** Removed seven Cursor Agent co-author trailers from the published history on December 20, 2026. The rewrite preserved all file trees, and GitHub’s contributors API lists only the repository owner. [Verified Pages deployment](https://github.com/nick-kann/outscale/actions/runs/50674878228)
 
 ## Current Team Draft
@@ -104,7 +102,7 @@ For future regular encounters, consider Kang, Apocalypse, Doctor Octopus, Venom,
 
 ## Rotating boss rules
 
-Keep one active rule per day. The [encounter data](../draft-encounters.js) pairs each original rule with a second option. For example, Thanos can reward spending at least $4 in every phase. Magneto’s Break His Focus combines the Metal penalty and Telepath bonus in one matchup.
+Keep one active rule per day. The [encounter data](../src/team-draft/draft-encounters.js) pairs each original rule with a second option. For example, Thanos can reward spending at least $4 in every phase. Magneto’s Break His Focus combines the Metal penalty and Telepath bonus in one matchup.
 
 For a future pass, test whether a third rule or a change in finale weights adds meaningful variety. Keep escalation and shop price changes for later. Avoid hard bans, penalties across the whole encounter and universal passives in Team Draft.
 

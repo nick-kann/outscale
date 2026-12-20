@@ -1,10 +1,10 @@
-import { statIcon } from './stat-icons.js';
-import { portraitSource, bossPortraitPosition, bossPortraitSource, showBossAtmosphere } from './portraits.js?art=5';
-import { dateKey } from './game.js';
+import { statIcon } from '../shared/stat-icons.js';
+import { portraitSource, bossPortraitPosition, bossPortraitSource, showBossAtmosphere } from '../shared/portraits.js?art=5';
+import { dateKey } from '../shared/game.js';
 import { affectedByBossRule, BOSS_PENALTY_POINTS, dailyDraft, draftMissions, draftRatingMax, draftStatGuide, challengeTarget, draftShareText, draftStats, fitRating, hasTech, isBossCounter, isHardDraft, isModernDraft, lineupRankLabel, missionOutcome, readChallenge, requiresFullBudget, scoreTeam, TEAM_VERSION, usesAllGreenScreen } from './team.js?v=17.1';
-import { playDraft } from './draft-playback.js?v=2.2';
-import { copyResults, copyResultsButton } from './results-copy.js';
-import { cardPortrait, escapeHTML, resultCharacterCard, showPortraitFallbacks } from './result-character-card.js?v=6';
+import { playDraft } from '../playback/draft-playback.js?v=2.2';
+import { copyResults, copyResultsButton } from '../shared/results-copy.js';
+import { cardPortrait, escapeHTML, resultCharacterCard, showPortraitFallbacks } from '../shared/result-character-card.js?v=6';
 
 const $ = selector => document.querySelector(selector);
 
@@ -104,7 +104,7 @@ function generate(day, version) {
 
 async function fetchPublishedDraft(day, version) {
   try {
-    const url = new URL(`./assets/drafts/${version}/${day}.json`, import.meta.url);
+    const url = new URL(`../../assets/drafts/${version}/${day}.json`, import.meta.url);
     const response = await fetch(url, { signal: AbortSignal.timeout(3000) });
     if (!response.ok) return null;
     const built = await response.json();
@@ -704,7 +704,7 @@ $('#draft-results').addEventListener('click', async event => {
   if (!shareButton) return;
   const result = playerScore();
   if (!result) return;
-  const text = draftShareText(draft, result, picks(), approach, new URL('./', import.meta.url).href);
+  const text = draftShareText(draft, result, picks(), approach, new URL('../../', import.meta.url).href);
   const field = $('#team-link');
   const status = $('#draft-share-status');
   if (await copyResults(shareButton, text)) {

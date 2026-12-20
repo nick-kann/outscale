@@ -1,4 +1,4 @@
-import { hashSeed } from './game.js';
+import { hashSeed } from '../shared/game.js';
 import { tiers } from './gauntlet-v3.js';
 import { generate as generateV4, screenedCandidates } from './gauntlet-v4.js';
 import { bossOverrides as v6Overrides } from './gauntlet-v6.js';

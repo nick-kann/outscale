@@ -1,5 +1,5 @@
-import { CHARACTERS } from './characters.js';
-import { hashSeed } from './game.js';
+import { CHARACTERS } from '../roster/characters.js';
+import { hashSeed } from '../shared/game.js';
 import { encounterVariants, marvelEncounters } from './draft-encounters.js?v=17';
 import { v12CardAdjustments, v12Cards, v12DraftOnlyCharacters, v12ShopPortraits } from './draft-roster-v12.js';
 

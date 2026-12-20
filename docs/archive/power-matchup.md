@@ -1,6 +1,6 @@
 # Power Matchup archive
 
-Power Matchup is on the backlog. The original game remains playable locally at `/archive/power-matchup.html` after starting `npm run dev`. Its [HTML](../../archive/power-matchup.html), [UI module](../../app.js), and existing tests are retained. The Pages build publishes Outscale's daily draft.
+The original Power Matchup game is playable locally at `/archive/power-matchup.html` after starting `npm run dev`. Its [HTML](../../archive/power-matchup.html) and [UI module](../../archive/power-matchup.js) live together in the archive. GitHub Pages publishes Team Draft and Gauntlet.
 
 ## Daily rules
 

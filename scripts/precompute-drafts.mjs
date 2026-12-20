@@ -1,12 +1,12 @@
-import { dailyGauntlet as rotationGauntlet, version as rotationVersion } from '../gauntlet-v7.js';
-import { dailyGauntlet as speedGauntlet, version as speedVersion } from '../gauntlet-v6.js';
-import { dailyGauntlet as balancedGauntlet, version as balancedVersion } from '../gauntlet-v4.js';
-import { dailyGauntlet as previewGauntlet, version as previewVersion } from '../gauntlet-v3.js';
-import { dailyGauntlet, version as gauntletVersion } from '../gauntlet.js';
+import { dailyGauntlet as rotationGauntlet, version as rotationVersion } from '../src/gauntlet/gauntlet-v7.js';
+import { dailyGauntlet as speedGauntlet, version as speedVersion } from '../src/gauntlet/gauntlet-v6.js';
+import { dailyGauntlet as balancedGauntlet, version as balancedVersion } from '../src/gauntlet/gauntlet-v4.js';
+import { dailyGauntlet as previewGauntlet, version as previewVersion } from '../src/gauntlet/gauntlet-v3.js';
+import { dailyGauntlet, version as gauntletVersion } from '../src/gauntlet/gauntlet.js';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { dateKey } from '../game.js';
-import { TEAM_VERSION, dailyDraft, missionOutcome, scoreTeam } from '../team.js';
+import { dateKey } from '../src/shared/game.js';
+import { TEAM_VERSION, dailyDraft, missionOutcome, scoreTeam } from '../src/team-draft/team.js';
 
 const [site, start = dateKey(), days = '120'] = process.argv.slice(2);
 const first = new Date(`${start}T00:00:00Z`);

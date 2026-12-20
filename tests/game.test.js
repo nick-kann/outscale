@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { CHARACTERS, LEGACY_CHARACTERS, V3_CHARACTERS, TIERS, ROSTER_VERSION } from '../characters.js';
-import { ROUND_COUNT, dateKey, issueNumber, dailyMatchups, winningSide, scoreAnswers, parseState, statistics, shareText, untilReset } from '../game.js';
+import { CHARACTERS, LEGACY_CHARACTERS, V3_CHARACTERS, TIERS, ROSTER_VERSION } from '../src/roster/characters.js';
+import { ROUND_COUNT, dateKey, issueNumber, dailyMatchups, winningSide, scoreAnswers, parseState, statistics, shareText, untilReset } from '../src/shared/game.js';
 
 test('a daily issue is deterministic and changes with the date', () => {
   assert.deepEqual(dailyMatchups('2026-12-05'), dailyMatchups('2026-12-05'));
@@ -152,7 +152,8 @@ test('roster entries have distinct IDs and complete playable metadata', () => {
 test('static entry files resolve under a GitHub Pages project path', () => {
   const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const localRefs = [...index.matchAll(/(?:href|src)="(\.\/[^\"]+)"/g)].map(match => match[1]);
-  assert.ok(localRefs.some(ref => ref.startsWith('./draft.js?v=')));
+  const draftModule = 'src/team-draft/draft.js';
+  assert.ok(localRefs.some(ref => ref.startsWith(`./${draftModule}?v=`)));
   assert.match(index, /<title>Outscale/);
   assert.doesNotMatch(index, /Power Matchup|app\.js/);
   assert.ok(localRefs.includes('./gauntlet'));
@@ -164,30 +165,38 @@ test('static entry files resolve under a GitHub Pages project path', () => {
   assert.ok(!/(?:href|src)="\/(?!\/)/.test(index));
   // Every application module must be included in the deployed site, including
   // transitive roster imports which the HTML entry point does not reference.
-  const workflow = readFileSync(new URL('../.github/workflows/pages.yml', import.meta.url), 'utf8');
+  const root = new URL('../', import.meta.url);
+  const workflow = readFileSync(new URL('.github/workflows/pages.yml', root), 'utf8');
   assert.match(workflow, /\bgauntlet\.html\b/);
+  const copiedDirectories = workflow.match(/^\s*cp -R (.+) _site\/$/m)[1].split(/\s+/);
   const visited = new Set();
-  function checkImports(file) {
+  function checkImports(url) {
+    const file = decodeURIComponent(url.pathname.slice(root.pathname.length));
     if (visited.has(file)) return;
     visited.add(file);
-    assert.ok(workflow.includes(file), `Deployment must copy ${file}`);
-    const content = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
-    for (const match of content.matchAll(/from ['"]\.\/([^'"]+)['"]/g)) checkImports(match[1].split('?')[0]);
+    assert.ok(copiedDirectories.includes(file.split('/')[0]), `Deployment must copy ${file}`);
+    const content = readFileSync(url, 'utf8');
+    for (const [, specifier] of content.matchAll(/(?:from\s+|import\()['"](\.{1,2}\/[^'"]+)['"]/g)) {
+      checkImports(new URL(specifier, url));
+    }
   }
   assert.doesNotMatch(workflow, /\bapp\.js\b|\barchive\//);
-  checkImports('draft.js');
-  checkImports('draft-worker.js');
-  checkImports('gauntlet-ui.js');
+  const draftWorker = 'src/team-draft/draft-worker.js';
+  const gauntletModule = 'src/gauntlet/gauntlet-ui.js';
+  for (const file of [draftModule, draftWorker, gauntletModule]) checkImports(new URL(file, root));
   const gauntlet = readFileSync(new URL('../gauntlet.html', import.meta.url), 'utf8');
   const { imports } = JSON.parse(gauntlet.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]);
   // Workers don't inherit a document's import map. Both contexts must request
   // the same version of the rules and bypass the old unversioned encounters.
-  const sourceText = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
-  for (const file of ['draft.js', 'draft-worker.js', 'draft-playback.js']) {
-    assert.ok(sourceText(file).includes(`from '${imports['./team.js']}'`), file);
+  const sourceText = file => readFileSync(new URL(file, root), 'utf8');
+  const teamPath = './src/team-draft/team.js';
+  for (const file of [draftModule, draftWorker, 'src/playback/draft-playback.js']) {
+    const importsInFile = [...sourceText(file).matchAll(/from '([^']+)'/g)];
+    const targets = importsInFile.map(([, specifier]) => new URL(specifier, new URL(file, root)).href);
+    assert.ok(targets.includes(new URL(imports[teamPath], root).href), file);
   }
-  assert.match(sourceText('draft.js'), /new Worker\(new URL\('\.\/draft-worker\.js\?v=/);
-  assert.match(sourceText('team.js'), /from '\.\/draft-encounters\.js\?v=/);
+  assert.match(sourceText(draftModule), /new Worker\(new URL\('\.\/draft-worker\.js\?v=/);
+  assert.match(sourceText(teamPath), /from '\.\/draft-encounters\.js\?v=/);
   for (const [source, target] of Object.entries(imports)) {
     const file = source.slice(2);
     assert.ok(visited.has(file), file);

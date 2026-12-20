@@ -1,4 +1,4 @@
-import { v16Catalog } from './team.js';
+import { v16Catalog } from '../team-draft/team.js';
 
 const power = 0, speed = 1, defense = 2, tactics = 3, utility = 4, tech = 5;
 

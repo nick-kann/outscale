@@ -4,7 +4,7 @@ The clean dark comic-book direction applies to Outscale at `index.html`. The ori
 
 ## Chosen direction: clean dark comic book
 
-The chosen direction is the clean dark comic-book theme in [styles.css](../styles.css). [design/comic-clean.css](../design/comic-clean.css) remains the prototype reference.
+The chosen direction is the clean dark comic-book theme in [styles.css](../src/shared/styles.css). [design/comic-clean.css](../design/comic-clean.css) remains the prototype reference.
 
 What the approved look includes:
 

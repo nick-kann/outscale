@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { affectedByBossRule, auditDraftLineups, dailyDraft, draftMissions, draftRosterSize, draftShareText, draftStatGuide, draftStats, encodeLineup, isBossCounter, lineupTopPercent, missionOutcome, readChallenge, scoreTeam, TEAM_VERSION, usesAllGreenScreen } from '../team.js';
-import { drawDraftSprite, hasDraftSprite, playDraft } from '../draft-playback.js';
-import { hasBitmapSprite } from '../draft-bitmap-sprites.js';
-import { draftEffect, hasDraftEffect, playbackAction } from '../draft-effects.js';
-import { CHARACTERS } from '../characters.js';
-import { v12Cards, v12DraftOnlyCharacters, v12ShopPortraits } from '../draft-roster-v12.js';
+import { affectedByBossRule, auditDraftLineups, dailyDraft, draftMissions, draftRosterSize, draftShareText, draftStatGuide, draftStats, encodeLineup, isBossCounter, lineupTopPercent, missionOutcome, readChallenge, scoreTeam, TEAM_VERSION, usesAllGreenScreen } from '../src/team-draft/team.js';
+import { drawDraftSprite, hasDraftSprite, playDraft } from '../src/playback/draft-playback.js';
+import { hasBitmapSprite } from '../src/playback/draft-bitmap-sprites.js';
+import { draftEffect, hasDraftEffect, playbackAction } from '../src/playback/draft-effects.js';
+import { CHARACTERS } from '../src/roster/characters.js';
+import { v12Cards, v12DraftOnlyCharacters, v12ShopPortraits } from '../src/team-draft/draft-roster-v12.js';
 
 function fullSpend(draft, start = 0, remaining = draft.budget) {
   if (remaining === 0) return [];

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import * as baseline from '../team.js';
+import * as baseline from '../src/team-draft/team.js';
 
 const [rate = '8', mode = 'regenerate', start = '2027-01-01', days = '365'] = process.argv.slice(2);
 const version = '15';
@@ -13,7 +13,7 @@ assert.ok([6, 8, 10].includes(denominator) && ['matched', 'regenerate', 'verify'
 
 // Load a private copy of the production engine with one scoring change. Keep
 // Green Goblin's explicit first-backup boost at 1/4 in every experiment.
-const teamUrl = new URL('../team.js', import.meta.url);
+const teamUrl = new URL('../src/team-draft/team.js', import.meta.url);
 let engine = await readFile(teamUrl, 'utf8');
 function replaceOnce(before, after) {
   assert.equal(engine.split(before).length, 2, `Expected exactly one match for ${before}`);
@@ -21,7 +21,7 @@ function replaceOnce(before, after) {
 }
 replaceOnce('firstBackupBoost && rank === 1 ? 4 : 8 ** rank', `firstBackupBoost && rank === 1 ? 4 : ${denominator} ** rank`);
 replaceOnce('onLineup?.(total, a | b | c)', 'onLineup?.(total, a | b | c, a, b, c)');
-engine = engine.replace(/from '(\.\/[^']+)'/g, (_, relative) => `from '${new URL(relative, teamUrl).href}'`);
+engine = engine.replace(/from '(\.{1,2}\/[^']+)'/g, (_, relative) => `from '${new URL(relative, teamUrl).href}'`);
 const { dailyDraft, lineupScores, scoreTeam } = await import('data:text/javascript;base64,'
   + Buffer.from(engine + '\nexport { lineupScores };').toString('base64'));
 

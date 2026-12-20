@@ -1,6 +1,6 @@
 # Outscale
 
-Outscale is a static daily Team Draft game on GitHub Pages. Use [team.js](team.js) for the active Team Draft version. Power Matchup is [archived](docs/archive/power-matchup.md) and remains outside the public build.
+Outscale is a static daily Marvel and DC drafting game on GitHub Pages. Team Draft and Gauntlet are the public modes. Power Matchup is [archived](docs/archive/power-matchup.md) and remains outside the public build.
 
 ## Where to start
 
@@ -10,7 +10,7 @@ Outscale is a static daily Team Draft game on GitHub Pages. Use [team.js](team.j
 | Change ratings, prices, shops, phases, or scoring | [Balance workflow](docs/balance/workflow.md) and [balance history](docs/balance/history.md) |
 | Add characters or prepare a sprite handoff | [Character workflow](docs/balance/workflow.md#adding-a-draft-character) |
 | Change the UI or review playback | [UI notes](docs/ui.md) and [Motion Comic guidance](docs/roadmap.md#motion-comic-playback) |
-| Prototype the second daily mode | [Gauntlet design and experiment plan](docs/gauntlet.md) |
+| Change or playtest Gauntlet | [Gauntlet handoff](docs/gauntlet-v3.md#handoff) and [earlier experiments](docs/gauntlet.md) |
 | Revisit experimental super-picks | [Super-pick study](docs/balance/super-picks.md) |
 
 ## Rules that still apply
@@ -22,10 +22,15 @@ Outscale is a static daily Team Draft game on GitHub Pages. Use [team.js](team.j
 
 ## Code map
 
-- [team.js](team.js) owns versioned rosters, scoring, shop screening, the solver, the encounter calendar, and challenge links. [draft-encounters.js](draft-encounters.js) holds the four Marvel encounters added in v11. [draft-roster-v12.js](draft-roster-v12.js) holds the expansion cards.
-- [index.html](index.html), [draft.js](draft.js), and [styles.css](styles.css) implement the draft UI, saves, and comparisons. [draft.html](draft.html) and [draft/index.html](draft/index.html) redirect old links. [draft-worker.js](draft-worker.js) generates days when the precomputed file is unavailable.
-- [draft-playback.js](draft-playback.js) renders Motion Comic playback using [draft-effects.js](draft-effects.js) and bitmap sources from [art/sprites](art/sprites).
-- [game.js](game.js) owns the New York date key and the archived Power Matchup rules. [The Pages workflow](.github/workflows/pages.yml) deploys the static site and runs [daily precomputation](scripts/precompute-drafts.mjs).
+| Location | What lives there |
+| --- | --- |
+| [Public HTML](index.html) | `index.html` serves Team Draft, `gauntlet.html` serves Gauntlet, and `draft.html` and `draft/index.html` redirect older links. |
+| [src/team-draft](src/team-draft) | [team.js](src/team-draft/team.js) owns versioned scoring, shop screening, the solver, encounters, and challenge links. `draft.js` owns the UI and saves, and `draft-worker.js` generates missing daily shops. |
+| [src/gauntlet](src/gauntlet) | Gauntlet UI, passives, versioned rules, solver, and daily pack selection. Start with [gauntlet-v7.js](src/gauntlet/gauntlet-v7.js) for the public calendar and [gauntlet-v3.js](src/gauntlet/gauntlet-v3.js) for combat. |
+| [src/shared](src/shared) and [src/roster](src/roster) | Shared styles, portraits, result controls, New York date keys, and character data. |
+| [src/playback](src/playback) and [art/sprites](art/sprites) | Motion Comic playback, effects, generated bitmap bundle, and source art. |
+| [assets](assets), [scripts](scripts), and [tests](tests) | Site artwork, daily generation and balance tools, and the test suite. The [Pages workflow](.github/workflows/pages.yml) copies the public site and runs [precomputation](scripts/precompute-drafts.mjs). |
+| [archive](archive) | The local Power Matchup page and UI. Its versioned rules remain in [game.js](src/shared/game.js). |
 
 ## Checks
 
