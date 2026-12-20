@@ -31,6 +31,7 @@ User feedback already applied (keep these):
 ## Current draft layout
 
 - On wide screens, the budget bar keeps three phase buttons in view while players scroll the shop. Each button also accepts dropped cards. On phones, the bottom phase controls choose the briefing shown above the shop.
+- The phone shop shows three cards per row with 44px draft buttons.
 - The budget bar and phase panels use the same boss-tinted borders as the results. The budget has a halftone background, and the active phase has a gold edge.
 - Team Draft shows a loading bar from the first paint. It shows measured progress when the browser generates a missing daily shop.
 - On phones, the draft bar sits after the footer and uses the browser's native bottom-sticky positioning. The previous viewport offset caused the bar to jump while scrolling. Verify the toolbar hiding and returning on a physical iPhone.

@@ -517,7 +517,16 @@ dialog::backdrop { background: #15161cdd; }
   .mission-grid { grid-template-columns: 1fr; }
   .draft-site:has(.phase-tabs button) .draft-mission:not(.active),
   .draft-site:has(.phase-tabs button) .phase-select { display: none; }
-  .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shop-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .shop-grid .shop-card { border-width: clamp(3px, .9vw, 5px); }
+  .shop-grid .shop-content { padding: clamp(4px, 1.4vw, 9px); }
+  .shop-grid .shop-title { gap: 4px; margin-bottom: 5px; }
+  .shop-grid .shop-title h3 { font-size: clamp(17px, 4.4vw, 23px); letter-spacing: .3px; }
+  .shop-grid .shop-meta { font-size: 11px; }
+  .shop-grid .shop-title strong { font-size: 13px; padding: 3px 4px; }
+  .shop-grid .shop-tags { inset: 3px 3px auto; }
+  .shop-grid .boss-tag { padding: 2px 4px; font-size: 11px; overflow-wrap: anywhere; }
+  .shop-grid .shop-content .secondary-button { min-height: 44px; padding: 4px 2px; font-size: 12px; }
   .draft-workspace { margin-top: 12px; gap: 13px; }
   .draft-rule { margin-bottom: 0; }
 }
