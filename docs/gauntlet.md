@@ -1,5 +1,7 @@
 # Outscale — Gauntlet
 
+**Next version** · [Five-fight preview handoff](gauntlet-v3.md#handoff) and [build checklist](gauntlet-v3.md#build-checklist). This page records the playable three-boss rules and the original experiments behind them.
+
 [Gauntlet v2](../gauntlet.html) is playable alongside Team Draft. The [rules and solver](../gauntlet.js) use the v16 roster. The [UI](../gauntlet-ui.js) handles pack opening, saved runs and fight playback. The [calendar audit](../scripts/audit-gauntlet.mjs) checks daily solutions. The experiment ideas below remain available for tuning.
 
 ## V2 daily selection

@@ -460,3 +460,423 @@ V2 adopts the 10% decision-level cap above, preserving the candidate order, boss
 ### Gauntlet v2 finale choices
 
 The same difficulty audit now tracks forced finales after pack four. Uniform random decisions left only one legal pair 32.94% of the time in 2027 and 32.78% in the 120-day holdout. At least one sweep kept multiple legal pairs available for the finale on 362/365 and 120/120 days respectively. These counts measure available choices, including pairs that would lose. The fourth recruit remains a choice even when both starters are exhausted.
+
+## Gauntlet v3 shared passives
+
+The [first pool](../gauntlet-v3.md#first-pool) aims to keep timing, coverage and extra stamina competitive on undefeated routes. Run `node scripts/gauntlet-passives.mjs 301` for the tuning sample and `node scripts/gauntlet-passives.mjs 302` for the holdout.
+
+Each seed draws 50,000 six-hero lineups without replacement from the v16 catalog. The provisional price bands are 2–4, 3–5, 3–5, 4–6, 4–6 and 6–7. Each fight draws three distinct stats with equal probability. Targets rise from 6 through 10. Clearing two challenges wins. Search legal deployments for a sweep with fixed recruits, then give one hero a passive and repeat on the same lineup. Rotate the tested slot across all six positions. Baseline sweeps were possible for 2,143 and 2,071 lineups respectively.
+
+Each cell shows newly sweepable lineups / eligible lineups. The percentage is the change in sweep availability for that passive’s eligible sample. Eligibility varies by slot, remaining tests and printed ratings.
+
+| Passive | Tuning | Holdout |
+| --- | ---: | ---: |
+| Heavy Hitter | 727 / 41,584 (1.75%) | 721 / 41,600 (1.73%) |
+| Burst Speed | 775 / 41,633 (1.86%) | 705 / 41,689 (1.69%) |
+| Armor | 810 / 41,703 (1.94%) | 745 / 41,744 (1.78%) |
+| Field Tactics | 884 / 41,585 (2.13%) | 860 / 41,639 (2.07%) |
+| Wild Card | 924 / 41,735 (2.21%) | 957 / 41,556 (2.30%) |
+| Overclock | 819 / 41,798 (1.96%) | 799 / 41,627 (1.92%) |
+| Leadership | 894 / 47,906 (1.87%) | 850 / 47,926 (1.77%) |
+| Adaptation | 879 / 46,199 (1.90%) | 861 / 46,208 (1.86%) |
+| Mastery | 668 / 38,600 (1.73%) | 614 / 38,432 (1.60%) |
+| Quick Start | 1,115 / 50,000 (2.23%) | 1,037 / 50,000 (2.07%) |
+| Prep Time | 775 / 41,667 (1.86%) | 751 / 41,667 (1.80%) |
+| Momentum | 769 / 41,667 (1.85%) | 827 / 41,667 (1.98%) |
+| Regeneration | 654 / 33,334 (1.96%) | 630 / 33,334 (1.89%) |
+| Fourth Wall combat bonus | 586 / 24,999 (2.34%) | 594 / 24,999 (2.38%) |
+
+On seed 301, a flat +2 Speed opened 1,128 sweeps, while +2 Utility and +2 Tech opened 664 and 546. Reduce Speed on the second use and raise Utility and Tech to +3. A repeated-duo +1 across all tests opened only 189 of 41,667 eligible lineups. Drop that trigger.
+
+**Fourth Wall.** Separately, sample an undefeated prefix with at least two winning duos. Compare choosing the best current duo across three possible next packs with choosing separately for each revealed pack. Both strategies optimize the next recruit and pair. The preview alone improved next-fight win probability by 0.11, 0.11 and 0.13 percentage points in packs 3–5 on seed 301 (18,965, 5,225 and 1,492 decisions). Seed 302 gave 0.11, 0.11 and 0.05 points (18,918, 5,320 and 1,478). Test the preview with a timed combat bonus. The two experiments have different outcomes and their rates cannot be added.
+
+These estimates isolate mechanics on synthetic fights. The solver knows future recruits. Real assignment, simultaneous passives, boss rules, points and player decisions could shift their relative value. Recheck the pool with those systems before release, especially Fourth Wall and Mastery at opposite ends of the holdout range.
+
+## Gauntlet v3 preview calendar
+
+Run `node scripts/audit-gauntlet-v3.mjs` for the 2027 calendar and the first 120 days of 2028. Both ranges informed preview tuning. Reserve fresh dates for release validation. V3 uses all 265 v16 cards, one of 15 passives per hero, 15 bosses and targets 6, 8, 9, 10 and 11. Each day must allow a sweep from at least two first picks. The cap on the probability of sweeping through uniform random decisions is 0.025%. This is a generator setting. Human difficulty still needs playtesting.
+
+The initial 6–10 targets, 2% random cap and 4–6 fifth pack let the immediate strategy sweep 169/365 and 49/120 days. Four heroes never appeared. Widening pack 5 to 4–7, raising later targets and tightening screening produced the following results.
+
+| Measure | 2027 | First 120 days of 2028 |
+| --- | ---: | ---: |
+| Days passing the two-opening check | 365/365 | 120/120 |
+| Average random sweep probability | 0.0137% | 0.0143% |
+| Highest total printed ratings, then best current pair | 10/365 | 3/120 |
+| Best immediate fight | 66/365 | 20/120 |
+| Immediate fight plus future stamina value | 91/365 | 31/120 |
+| Planner forced to use one final pair | 1/365 | 0/120 |
+| Same boss as yesterday, by tier | 594/1,820 | 194/595 |
+| Days offering Fourth Wall | 44/365 | 8/120 |
+| Highest accepted attempt index | 122 | 112 |
+
+All 15 bosses appeared in each period and all 265 heroes appeared across both. The immediate strategy uses the first boss’s printed stat sum for pick one and prioritizes victory then points on later decisions. The planner adds 30% of the best remaining printed stat sums each hero could cover with their remaining uses. Both see only available packs. Ties take the first option. The planner swept 122/485 days (25.2%), so check real first attempts against the provisional 5–10% target.
+
+### Passive checks on assigned heroes
+
+For each offer, remove just that hero’s ability, including any extra stamina or early pack access, then solve the same day again. “Changed” counts offers where the random sweep probability moved in either direction. “Essential” counts offers where removing the ability eliminated all sweeps. Results include effects of the assigned heroes and pack restrictions.
+
+| Passive | Offers | Changed | Essential |
+| --- | ---: | ---: | ---: |
+| Fourth Wall | 52 | 26 | 10 |
+| Mastery | 752 | 347 | 117 |
+| Heavy Hitter | 882 | 344 | 98 |
+| Quick Start | 1,032 | 351 | 97 |
+| Wild Card | 629 | 174 | 57 |
+| Overclock | 635 | 130 | 54 |
+| Leadership | 750 | 229 | 59 |
+| Momentum | 437 | 124 | 31 |
+| Burst Speed | 299 | 81 | 18 |
+| Rage | 465 | 128 | 27 |
+| Armor | 674 | 176 | 39 |
+| Prep Time | 488 | 136 | 27 |
+| Adaptation | 912 | 234 | 35 |
+| Strategist | 397 | 115 | 7 |
+| Regeneration | 326 | 140 | 4 |
+
+Fourth Wall now advances one manual pack opening, limited to packs 3 and 4. Review its high essential rate (10/52) alongside Mastery (117/752). Test whether Strategist and Regeneration give enough alternate winning choices. Test consecutive-day boss variety before launch.
+
+## Gauntlet v4 opening fairness
+
+V4 accepts dates where all three first picks and at least four of the nine opening duos can sweep. At least one sweep uses neither Deadpool nor She-Hulk, so early recruiting cannot be compulsory. The final target rises to 12. The uniform random sweep cap is 0.05%. Among candidates that pass those checks, the generator prefers days where even with full recruitment knowledge, every sweep requires fielding a duo that gives up points in a fight it wins. It searches up to 96 candidates for that preference, then uses the first otherwise eligible day. If none qualify, the search continues until one does.
+
+Run `node scripts/audit-gauntlet-v3.mjs` for v3 and append `--v4` for the balanced preview. Both start with the same seeded candidates. Raising the finale target to 13 or tightening the cap to 0.022% increased candidate search lengths on the first 120 dates of 2027, with planner sweep rates of 40.0% and 37.5% respectively.
+
+| Measure | V3 | V4 |
+| --- | ---: | ---: |
+| Days with a sweep from every first pick | 125/485 | 485/485 |
+| Planner's opening duo has no sweep | 199/485 | 64/485 |
+| Planner sweeps | 122/485 (25.2%) | 178/485 (36.7%) |
+| Immediate strategy sweeps | 86/485 (17.7%) | 122/485 (25.2%) |
+| Strongest printed ratings strategy sweeps | 13/485 (2.7%) | 33/485 (6.8%) |
+| Fourth Wall required on days offered | 10/52 | 0/48 |
+| Forced planner finale | 1/485 | 1/485 |
+
+All 265 heroes appeared across the two periods. The greatest accepted attempt indices were 205 in 2027 and 201 in 2028. Fifty dates required giving up immediate points on every sweep. The broader opening coverage made five greens more attainable for both visible-information strategies despite the higher final target. This is a fairness pass. Test human sweep frequency before release and consider moving difficulty into later deployment decisions if needed.
+
+In the matched removal audit, Mastery remained essential on 144 of 794 offers and Heavy Hitter on 140 of 846. Regeneration changed random sweep odds in 204 of its 338 offers without ever becoming compulsory. Use these results to prioritize the next passive experiments. Each test removes one offered hero's passive with all other cards and boss rules held fixed.
+
+The first 120 dates of 2029 passed all opening and Fourth Wall checks. The planner swept 37/120 (30.8%) and picked a dead opening duo on 25/120 (20.8%). The immediate strategy swept 24/120 (20.0%). The highest accepted attempt index was 266. Run the same audit with `--v4 --fresh` to reproduce.
+
+## Gauntlet v4 sweep routes and finale choices
+
+Run `node scripts/measure-gauntlet-v4.mjs 2027-01-01 365` and `node scripts/measure-gauntlet-v4.mjs 2029-05-01 120` for the full 2027 calendar and the May 1–August 28, 2029 holdout. The script enumerates undefeated paths and checks each day's sweep count, random odds and best score against the production solver. Hero counts use deployments. A recruit who stays benched for a whole sweep counts as unused, including when they trigger Fourth Wall. The script emits per-hero and per-boss results as JSON.
+
+| Measure | 2027 | Holdout |
+| --- | ---: | ---: |
+| Sweep-capable finale decisions with exactly one legal duo | 218/6,065 | 84/1,992 |
+| Sweep-capable finale decisions with multiple winning duos | 195/6,065 | 70/1,992 |
+| Days with at least one undefeated finale decision offering multiple winning duos | 46/365 | 15/120 |
+| Days where every sweep has a forced legal finale duo | 10/365 | 3/120 |
+| Days with tied daily-best routes | 231/365 | 80/120 |
+| Days with a perfect 75-point route | 0/365 | 0/120 |
+| Sweep routes benching the sixth recruit throughout | 162/6,279 | 123/2,064 |
+
+V2's forced-finale baseline weights all random decisions. V4's first two rows count each sweep-capable decision equally and include the final recruit choice in the prefix. For a day-level comparison, at least one sweep kept more than one legal finale duo on 355/365 V4 dates in 2027 and 117/120 in the holdout, compared with 362/365 and 120/120 in the [V2 audit](#gauntlet-v2-finale-choices), which used a different holdout. A legal alternative can still lose. The table shows that viable alternatives are scarce even when stamina leaves several legal pairs.
+
+With uniform random decisions, the chance of winning each fight among runs that entered undefeated was 84.9%, 30.7%, 22.8%, 12.0% and 4.2% across 2027. The holdout gave 84.8%, 28.3%, 22.1%, 11.7% and 4.9%. Poison Ivy was the easiest fight-two boss in both samples at 40.5% and 42.4%. Green Goblin was the hardest at 22.1% and 18.6%. These rates weight every recruit and legal deployment equally at its decision and describe the screened dates.
+
+Mastery heroes were deployed on every sweep in 159/599 offers in 2027 and 42/199 in the holdout. Heavy Hitter heroes were deployed on every sweep in 149/636 and 59/220. Across the same offers, Mastery went unused on all sweeps 213/599 and 68/199 times, and Heavy Hitter 256/636 and 74/220. These counts reflect the hero's ratings, pack and bosses as well as the passive.
+
+### Trials on fixed bosses and packs
+
+| Variant | Days losing every sweep, 2027 / holdout | Days below the V4 opening guarantee, 2027 / holdout |
+| --- | ---: | ---: |
+| Mastery applies to ratings of 6+ | 54/365 · 14/120 | 101/365 · 27/120 |
+| Heavy Hitter grants +1 Power | 66/365 · 29/120 | 95/365 · 45/120 |
+
+Mastery at 6+ also makes 276 of 599 existing Mastery offers ineligible in 2027 and 94 of 199 in the holdout. Heavy Hitter at +1 preserves offer eligibility. Keep the current effects for the preview while testing narrower changes.
+
+Lowering the final target from 12 to 11 increased days with multiple winning pairs at an undefeated finale decision to 223/365 and 70/120. Average random sweep odds rose from 0.030% in both samples to 0.122% and 0.105%. The 0.05% cap was exceeded on 261/365 and 90/120 days. Keep 12 for V4. The next experiment should compare finale boss rules or a generator preference for multiple winning finale pairs, with the V4 opening guarantees and sweep cap held in place. These trials used identical packs and bosses. A regenerated calendar and hidden-rating playtests remain open.
+
+## Gauntlet finale selection trial
+
+Run `node scripts/compare-gauntlet-finale-selection.mjs 2027-01-01 365` for the full year, `node scripts/compare-gauntlet-finale-selection.mjs 2029-05-01 120` for the previous holdout range, and `node scripts/compare-gauntlet-finale-selection.mjs 2030-01-01 120` for the fresh January 1–April 30, 2030 holdout. Each policy starts with the same versioned candidate sequence and keeps the all-three first-pick, four opening-duo, optional Fourth Wall and 0.05% random sweep guarantees. The script checks the baseline attempt against V4 for every date. It counts candidate evaluations, including when the search continues past the stated limit to find its first eligible day.
+
+The planning-first and finale-first policies prefer a date with both a sweep-capable finale decision offering multiple winning duos and a required trade of immediate points earlier in the route. They differ in which of those conditions takes priority when no date has both. The broadest-finale policies choose the date with the highest fraction of sweep-capable finale decisions offering at least two winners. They break equal fractions in favor of the required points trade. Each finale decision includes the final recruit and an undefeated deployment history.
+
+| Policy | Days with at least one alternative finale, 2027 / 2029 / 2030 | Days the planner reached an alternative finale, 2027 / 2029 / 2030 | Mean candidates evaluated in 2027 |
+| --- | ---: | ---: | ---: |
+| V4 | 46/365 · 15/120 · 22/120 | 4/365 · 0/120 · 3/120 | 92.9 |
+| Planning first | 102/365 · 36/120 · 42/120 | 13/365 · 1/120 · 6/120 | 97.7 |
+| Finale first | 113/365 · 43/120 · 46/120 | 14/365 · 2/120 · 6/120 | 97.7 |
+| Finale first, 192 candidates | 196/365 · 72/120 · 78/120 | 24/365 · 9/120 · 9/120 | 190.5 |
+| Broadest finale | 113/365 · 43/120 · 46/120 | 16/365 · 3/120 · 8/120 | 98.0 |
+| Broadest finale, 192 candidates | 196/365 · 72/120 · 78/120 | 31/365 · 12/120 · 10/120 | 192.0 |
+
+Across the full year, the 192-candidate broadest-finale policy raised the average share of sweep-capable decisions with multiple winning duos from 2.48% to 12.45%. The planner still encountered those choices on only 31/365 dates. It swept 151/365, versus 137/365 under V4, while the immediate strategy swept 103/365, versus 89/365 under V4. Both policies preserve the random cap. The planner knows every available card's ratings and sees packs as they open. These are simulated decisions with more information than players have in V4.
+
+Keep this as a selector experiment. The 96-candidate planning-first policy preserves V4's required points-trade days in all three samples and provides a comparison with modest extra search. The 192-candidate broadest-finale policy provides the most alternatives, with roughly twice the generation work and a small improvement in how often the planner reaches them. Test changes to the finale boss rules on fixed packs before versioning a new preview, then use hidden-rating decisions to compare the combined changes.
+
+## Gauntlet boss rule and hidden-rating trials
+
+Run `node scripts/compare-gauntlet-finale-rules.mjs 2027-01-01 365 fixed v4 flat-one rest-one rest-zero` and repeat with `2030-05-01 120` for the May 1–August 28, 2030 holdout. The fixed comparison uses each original V4 day's seed, packs and bosses. Switch `fixed` to `regenerate` and use `v4 rest-one rest-zero v4-choice rest-zero-choice` to compare whole calendars. Regeneration preserves the V4 opening checks, optional Fourth Wall and 0.05% uniform random sweep cap. The `choice` variants keep the first qualified day requiring an immediate points trade when found. Otherwise they prefer a candidate with a finale decision that has multiple winning pairs.
+
+The hidden-rating strategies use the average ratings for the recruit's visible passive, rounded by stat, until the recruit first fights. They see only current offers and use real results to update revealed ratings. One strategy chooses for the current fight and the planner also values future uses. A first loss is the first uncleared fight, even if the strategy later recovers. This simulation treats knowledge of character identity as ability knowledge and gives no estimate of human sweep rates.
+
+### Finale penalties
+
+At the same target of 12, compare the current penalty of 2 with a flat penalty of 1. The rest variants reduce the penalty to 1 or 0 if at least one fighter was already recruited and sat out fight four. A new finale recruit can fight beside a rested hero. The new recruit alone does not trigger the reduction.
+
+| Fixed-packs finale rule | Days with at least one alternative finale, 2027 / holdout | Days above the random sweep cap, 2027 / holdout |
+| --- | ---: | ---: |
+| V4 | 46/365 · 15/120 | 0/365 · 0/120 |
+| Flat penalty of 1 | 105/365 · 36/120 | 104/365 · 36/120 |
+| Rested hero reduces penalty to 1 | 83/365 · 26/120 | 61/365 · 15/120 |
+| Rested hero cancels penalty | 119/365 · 34/120 | 107/365 · 30/120 |
+
+| Regenerated finale rule and selector | Days with at least one alternative finale, 2027 / holdout | Days the hidden-rating planner swept, 2027 / holdout |
+| --- | ---: | ---: |
+| V4 | 46/365 · 15/120 | 11/365 · 2/120 |
+| Rested hero reduces penalty to 1 | 58/365 · 22/120 | 9/365 · 5/120 |
+| Rested hero cancels penalty | 72/365 · 27/120 | 10/365 · 4/120 |
+| V4 with finale choice preference | 102/365 · 33/120 | 12/365 · 2/120 |
+| Rested hero cancels penalty with finale choice preference | 145/365 · 48/120 | 11/365 · 5/120 |
+
+The combined rest and selection change produces more days with a possible backup duo at an average of 94.5 candidate evaluations in 2027, versus 92.9 for V4. With ratings known, the simulated planner reaches a finale with multiple winning duos on 18/365 days versus 4/365 under V4. With estimated ratings it does so on 1/365 in both cases and 0/120 in the holdout. The current preview keeps its penalty. More routes in the solver establish how much choice a well-prepared roster can have. The simulations with hidden ratings give limited evidence that this change would make those choices easier to reach.
+
+The targeted trials `thanos-defense` and `thanos-rest-zero` use fixed days and change only Thanos. Moving Infinity Crush from Power to Defense yielded 51/365 and 14/120 days with an alternative finale, versus 46/365 and 15/120 under V4, and reduced the number meeting the opening guarantees to 311/365 and 96/120. Letting one rested hero cancel Infinity Crush raised alternative finales to 81/365 and 23/120. It pushed 47 and 16 dates over the sweep cap. Keep the Power rule for the preview.
+
+### Early fights and information before the first deployment
+
+Run the same script with `fixed v4 opener-five fight-two-one fight-two-seven` and `regenerate opener-five fight-two-one fight-two-seven` on both ranges. The V4 hidden-rating planner most often lost its first green on fight two, on 108/365 and 42/120 days. Lowering the opener target from 6 to 5 cut first-fight losses from 45 to 20 in 2027 and from 24 to 10 in the holdout after regeneration. Both samples produced the same number of sweeps as V4. Lowering fight two from 8 to 7 cut first losses there from 108 to 77 and from 42 to 21, while first losses on fights three and four increased. After regeneration the hidden-rating planner swept 11/365 and 6/120, compared with 11/365 and 2/120 under V4. The planner with known ratings swept 104/365 and 22/120, down from 137/365 and 41/120. The smaller fight-two penalty generated 7/365 and 2/120 hidden-rating sweeps. Keep the existing targets and penalties for the rating clue trial.
+
+Run `node scripts/compare-gauntlet-finale-rules.mjs 2027-01-01 365 clues` and repeat with `2030-05-01 120`. Use the same V4 days and planner. The strengths strategy sees the names of the two highest stats and substitutes average ratings among heroes with those strengths. The band strategy sees ranges of 1–3, 4–5 and 6–7 and uses estimates of 2, 5 and 6. Printed ratings replace those estimates after the first fight. The clue comparison preserves the underlying routes and random sweep odds because the fights, packs and decisions available to players are identical.
+
+| Clues for unrevealed recruits | Planner sweeps, 2027 / holdout | Planner picked an opening duo with no sweep route, 2027 / holdout |
+| --- | ---: | ---: |
+| Ability only | 11/365 · 2/120 | 123/365 · 47/120 |
+| Two strongest stats | 22/365 · 4/120 | 93/365 · 42/120 |
+| Rating ranges | 58/365 · 10/120 | 77/365 · 33/120 |
+
+The planner with ranges reached a finale with more than one winning duo on 3/365 and 0/120 dates. Rating clues made the bigger difference to finishing a sweep and made blind openings less common. V5 exposes the ranges for playtesting on the same V4 calendar. Exact ratings and fight totals still unlock through deployment. Test whether players can use the extra information quickly and whether it leaves enough discovery. [V5 rating-range preview](../../gauntlet.html?v=5)
+
+## Gauntlet passive decisions
+
+Run `node scripts/audit-gauntlet-passive-decisions.mjs 2027-01-01 365 decisions` and repeat with `2031-06-01 120` for the June 1–September 28, 2031 holdout. Enumerate every undefeated path on the V4 calendar used by V5. Count one opportunity per available hero and deployment decision that offers at least one winning pair. Remove that hero's passive from the current decision while preserving previous results, recruits and deployments. The numerator counts decisions where at least one winning pair disappears. An essential result removes every winning pair from that particular decision. The audit checks enumerated sweep counts against the solver on each date.
+
+Regeneration is tested by removing duos using the hero's third deployment. Fourth Wall is tested only at the fight where its early recruit is available, by removing pairs that use that recruit. The Fourth Wall row describes those early-pack decisions. It cannot be compared directly with abilities that are counted every time their owner is available.
+
+| Passive | Changes a winning choice, 2027 | Changes a winning choice, holdout |
+| --- | ---: | ---: |
+| Mastery | 5,488/10,697 (51.3%) | 1,892/3,759 (50.3%) |
+| Heavy Hitter | 3,887/8,551 (45.5%) | 1,181/2,798 (42.2%) |
+| Rage | 2,305/5,811 (39.7%) | 835/2,249 (37.1%) |
+| Leadership | 3,144/8,795 (35.7%) | 943/3,059 (30.8%) |
+| Armor | 2,192/7,092 (30.9%) | 593/1,812 (32.7%) |
+| Wild Card | 2,398/7,854 (30.5%) | 1,017/3,519 (28.9%) |
+| Momentum | 1,300/4,598 (28.3%) | 544/1,579 (34.5%) |
+| Burst Speed | 1,519/5,705 (26.6%) | 522/2,040 (25.6%) |
+| Prep Time | 1,381/5,697 (24.2%) | 355/1,539 (23.1%) |
+| Adaptation | 1,953/8,984 (21.7%) | 708/3,080 (23.0%) |
+| Strategist | 705/4,020 (17.5%) | 293/1,508 (19.4%) |
+| Overclock | 1,291/7,388 (17.5%) | 453/2,374 (19.1%) |
+| Quick Start | 2,835/16,220 (17.5%) | 1,332/5,301 (25.1%) |
+| Regeneration | 767/6,700 (11.4%) | 208/1,821 (11.4%) |
+| Fourth Wall | 709/781 (90.8%) | 460/523 (88.0%) |
+
+Every finale tests Power and Defense. At the finale, removing Mastery took away a winning pair in 72.4% and 74.9% of opportunities. Heavy Hitter affected 62.8% and 66.8%, Armor affected 63.0% and 63.4%, and Rage affected 78.2% and 76.6%. Burst Speed affected none because Speed is absent from the finale. Adaptation and Quick Start also affected none there on these screened days, after contributing to earlier fights. These are opportunities weighted equally across enumerated histories, not rates of player choices.
+
+### Fixed pack trials
+
+Use the same command and dates with `fixed`. `mastery-follow-up` keeps the 5+ threshold on debut and raises it to 6+ on the second deployment. `heavy-follow-up` grants +2 Power on debut and +1 on the second deployment. `heavy-rest` grants +2 Power except when appearing in consecutive fights, when it grants +1. `combined` tests the Mastery and Heavy Hitter rest changes together. The Darkseid variants replace Power with Speed or Tactics and keep the same Defense and Utility tests and Omega Beams rule.
+
+| Fixed pack variant | Days losing every sweep, 2027 / holdout | Days below the opening guarantees, 2027 / holdout |
+| --- | ---: | ---: |
+| Mastery follow-up | 22/365 · 9/120 | 57/365 · 19/120 |
+| Heavy Hitter follow-up | 15/365 · 5/120 | 27/365 · 12/120 |
+| Heavy Hitter rest | 13/365 · 4/120 | 23/365 · 10/120 |
+| Combined | 36/365 · 13/120 | 79/365 · 28/120 |
+| Darkseid tests Speed | 68/365 · 12/120 | 81/365 · 17/120 |
+| Darkseid tests Tactics | 56/365 · 11/120 | 73/365 · 16/120 |
+
+The passive trials keep the same offers eligible. Both Darkseid trials make 106 existing offers ineligible in 2027 and 30 in the holdout because their passive can no longer affect any remaining test. The changed fight appears only on Darkseid days. Compare the regenerated calendars to evaluate the variants with their own eligible offers.
+
+### Regenerated calendars
+
+Use the same dates with `regenerate`. Each variant draws packs using its own boss tests and passive eligibility and applies the existing V4 guarantees. The planner sees the V5 rating ranges until a hero fights. The audit checks all three first picks, four opening duos, optional Fourth Wall and the 0.05% random sweep cap on every generated day.
+
+| Variant | Rating-range planner sweeps, 2027 / holdout | Days with more than one winning duo at some undefeated finale, 2027 / holdout |
+| --- | ---: | ---: |
+| V4 rules | 58/365 · 18/120 | 46/365 · 22/120 |
+| Mastery follow-up | 53/365 · 16/120 | 53/365 · 24/120 |
+| Heavy Hitter follow-up | 57/365 · 18/120 | 38/365 · 20/120 |
+| Heavy Hitter rest | 57/365 · 18/120 | 40/365 · 21/120 |
+| Combined passive changes | 55/365 · 16/120 | 46/365 · 22/120 |
+| Darkseid tests Speed | 49/365 · 15/120 | 41/365 · 18/120 |
+| Darkseid tests Tactics | 61/365 · 15/120 | 46/365 · 17/120 |
+
+Mastery follow-up reduced the finale decisions it changed to 63.1% and 67.4%, compared with 72.4% and 74.9% in V4. Its changes raised the reliance on Heavy Hitter to 64.5% and 72.7% from 62.8% and 66.8%. Heavy Hitter rest cut its own rates to 60.8% and 62.0%, while Mastery rates rose to 74.2% and 78.9%. Darkseid's Speed test gave Burst Speed a way to enable a winning finale duo and lowered the planner's sweep count in both samples. Tactics lowered Heavy Hitter reliance in both samples and had mixed planner results across the year and holdout.
+
+The combined change reduced Mastery's rates to 65.9% and 66.6%, and Heavy Hitter's rates to 61.5% and 63.5%. Days with alternative finale duos matched V4 in both samples, and the rating-range planner swept fewer days. Keep the current passive rules and boss tests for the V5 preview. The next balance work is to give underused passives clearer boss matchups and test targeted assignments using the same decision audit.
+
+## Gauntlet undertested stat matchups
+
+Run `node scripts/audit-gauntlet-passive-decisions.mjs 2027-01-01 365 regenerate v4 darkseid-speed-10` and repeat with `2032-05-01 120` for the fresh May 1–August 28, 2032 holdout. Both dates use the V5 rating-range planner. Use `fixed` instead of `regenerate` to compare the same V4 packs and bosses, with only the named matchup changed. All regenerated days met the three-first-pick, four-opening-duo and optional Fourth Wall guarantees and the 0.05% random sweep cap.
+
+Darkseid at Speed 10 preserves the Defense and Utility targets at 12 and uses the original Omega Beams rule. Darkseid at Speed 11 uses the same matchup with a higher Speed target. Thanos Utility replaces Defense with Utility at 11 and leaves Power and Tactics at 12. The combined variant uses Darkseid at Speed 11 and Thanos at Utility 11. The two Tactics variants swap Darkseid's Defense challenge for Tactics and make it the answer to Omega Beams. Doomsday's fourth-fight trial replaces Power with Speed and moves his penalty to Speed. Doctor Doom's fourth-fight trial replaces Power with Utility and moves his penalty to Utility.
+
+| Regenerated matchup | Rating-range planner sweeps, 2027 / holdout | Days with an alternative winning finale duo, 2027 / holdout |
+| --- | ---: | ---: |
+| V5 calendar | 58/365 · 18/120 | 46/365 · 19/120 |
+| Darkseid Speed 10 | 54/365 · 18/120 | 49/365 · 18/120 |
+| Darkseid Speed 11 | 49/365 · 18/120 | 48/365 · 13/120 |
+| Thanos Utility 11 | 45/365 · 21/120 | 47/365 · 25/120 |
+| Combined Speed 11 and Utility 11 | 39/365 · 23/120 | 49/365 · 15/120 |
+| Darkseid Speed 10 and Tactics 12 | 44/365 · 13/120 | 37/365 · 14/120 |
+| Darkseid Speed 10 and Tactics 11 | 44/365 · 13/120 | 47/365 · 16/120 |
+| Doomsday Speed | 51/365 · 17/120 | 45/365 · 16/120 |
+| Doctor Doom Utility | 46/365 · 18/120 | 46/365 · 17/120 |
+
+Other variant names are `darkseid-speed-11`, `thanos-utility-11`, `diverse-finales`, `darkseid-evasion`, `darkseid-evasion-11`, `doomsday-speed` and `doom-utility`. At fixed packs, Darkseid Speed 10 removed the last sweep on 42/365 and 10/120 dates, so V6 regenerates eligible packs and screened attempt numbers. Mean random sweep odds on V6 were 0.030% and 0.029%, versus 0.030% and 0.028% on V5. The immediate strategy swept 38/365 and 15/120 on V6, versus 37/365 and 17/120 on V5.
+
+On the regenerated Speed-10 calendar, Burst Speed changed 25.8% and 13.2% of qualifying finale decisions, up from zero in both V5 samples. Adaptation changed 4.7% and 9.8%, also up from zero. Armor's rates increased from 63.0% to 66.2% and from 55.5% to 69.2%. In the holdout, the rating-range planner beat the new Darkseid 8 of 13 times after entering undefeated, versus 5 of 8 on V5. V6 makes this matchup available for playtesting with a separate save version. The dated example uses the same boss lineup in V5 and V6, with packs generated for each version's tests. [V6 Darkseid preview](../../gauntlet.html?day=2027-01-02&v=6) · [V5 comparison](../../gauntlet.html?day=2027-01-02&v=5)
+
+## Gauntlet packs and stamina trials
+
+Run `node scripts/audit-gauntlet-packs-stamina.mjs 2027-01-01 365 matched` and repeat with `2033-05-01 120` for the fresh May 1–August 28, 2033 holdout. The matched trial preserves V6's accepted attempt and boss lineup. Pack variants preserve the offers before the changed pack. The stamina variants preserve every offer. Use `regenerate` in place of `matched` to screen each variant's own days. The planner and immediate strategy see the V5 and V6 rating ranges and actual ratings after deployment.
+
+The pack trials cap pack four at $5, raise pack five's minimum from $4 to $5, or lower pack six's minimum from $6 to $5. The stamina trials give the first recruit three uses at recruitment or let a two-use first recruit earn a finale-only third use by sitting out fight two or fight three. Regeneration keeps all three normal uses under either reserve variant.
+
+| Regenerated rule | Planner sweeps, 2027 / holdout | Planner used an opening recruit in fight four or five, 2027 / holdout | Days with an alternate winning finale, 2027 / holdout |
+| --- | ---: | ---: | ---: |
+| V6 | 54/365 · 22/120 | 103/365 · 31/120 | 49/365 · 23/120 |
+| Pack four caps at $5 | 53/365 · 15/120 | 131/365 · 39/120 | 46/365 · 22/120 |
+| Pack five starts at $5 | 39/365 · 18/120 | 113/365 · 35/120 | 55/365 · 12/120 |
+| Pack six starts at $5 | 41/365 · 15/120 | 111/365 · 34/120 | 51/365 · 12/120 |
+| First recruit starts with three uses | 55/365 · 16/120 | 164/365 · 58/120 | 129/365 · 42/120 |
+| First recruit earns a reserve by resting in fight two | 53/365 · 17/120 | 126/365 · 43/120 | 64/365 · 23/120 |
+| First recruit earns a reserve by resting in fight three | 49/365 · 12/120 | 158/365 · 56/120 | 66/365 · 26/120 |
+
+At fixed V6 seeds, changing the later packs removed all sweeps on 103–147 dates in 2027 and 35–51 dates in the holdout, depending on the pack. Keep the V6 bands for the preview. In V6, 2,472 of 8,311 sweep routes used an opening recruit in one of the last two fights. The planner fielded the sixth recruit on 471 of 485 dates. The first recruit with three uses increased the number of sweeps the solver could find and lowered random sweep odds from about 0.030% in V6 to 0.023% and 0.022%. Uniform random play also had more legal choices to divide its probability across. The planner saw more alternative finales but had a lower sweep rate in the holdout.
+
+Under uniform random decisions, one legal finale duo remained in 20.1% and 20.7% of V6 runs. The fight-two reserve reduced that to 14.6% and 15.2%. The fight-three reserve reduced it to 3.0% in both samples. The always-on third use eliminated it. The V6 rating-range planner reached a forced finale on 3/485 dates and the immediate strategy on 14/485. Those rates support keeping two normal uses while testing whether players can manage stamina with the existing clues.
+
+Every regenerated day passed the V6 opening checks, optional Fourth Wall and 0.05% random sweep cap. To verify every legal history, the audit enumerates stamina and pack-timing states through the finale, including after lost fights. Histories that differ only in stats or stat bonuses have the same legal choices and share a memoized calculation. Before fight `r + 1`, at least `r + 2` heroes have joined, each starts with at least two uses, and exactly `2r` uses have been spent. That leaves at least four uses across the roster. With at most three uses on one hero, at least two are available.
+
+## Gauntlet boss difficulty and daily-best ties
+
+Run `node scripts/audit-gauntlet-boss-scoring.mjs 2027-01-01 365 fixed v6` and repeat with `2034-05-01 120` for the fresh May 1–August 28, 2034 holdout. The audit counts conditional win rates for the rating-range planner, the immediate strategy, a planner with exact available ratings, and uniform random decisions. The denominators are runs that reached that fight undefeated. The JSON gives all 15 bosses. The independent path traversal checks daily sweep counts, random sweep odds, and the best score against the solver.
+
+| Fight | Rating-range planner, 2027 | Rating-range planner, holdout | Random win rate, 2027 / holdout |
+| --- | ---: | ---: | ---: |
+| 1 | 360/365 (98.6%) | 120/120 (100%) | 85.3% · 85.3% |
+| 2 | 284/360 (78.9%) | 87/120 (72.5%) | 30.1% · 28.8% |
+| 3 | 189/284 (66.5%) | 58/87 (66.7%) | 23.3% · 23.0% |
+| 4 | 116/189 (61.4%) | 40/58 (69.0%) | 12.9% · 11.8% |
+| 5 | 54/116 (46.6%) | 22/40 (55.0%) | 3.9% · 4.5% |
+
+The rating-range planner found Deathstroke the hardest fight-two boss in both samples, at 82/116 and 24/41. Poison Ivy was the easiest at 126/148 and 38/46. The hardest fight-three boss was Magneto, at 45/78 and 16/29. The finale recorded the lowest conditional win rate in both samples. The holdout planner cleared fight four slightly more often than fight three among the runs that reached each undefeated.
+
+Every boss had multiple pairs that could beat it on some sweep paths in both samples. In 2027, this was true on all 365 dates for fights one and two, 334/365 for fight three, 284/365 for fight four, and 174/365 for the finale. This counts pairs across different paths, including their individual picks and deployments.
+
+### How much score rounding contributes to ties
+
+| Scoring or tie measure | 2027 | Holdout |
+| --- | ---: | ---: |
+| Daily best tied under V6 | 247/365 | 75/120 |
+| Daily-best runs fielded different sets of heroes | 234/365 | 71/120 |
+| Tie remains after preferring more cleared challenges | 224/365 | 68/120 |
+| Tie remains after comparing unrounded capped points | 170/365 | 49/120 |
+| Daily best tied when points are rounded once per fight | 247/365 | 75/120 |
+
+The score trials use the same fights and sweep routes. Exact points compare ties using capped `5 × total / target` values before rounding, with integer fractions in the audit. The once-per-fight trial adds those capped points for a fight and rounds the subtotal down. Both respect the 15/75 ceilings. Most ties already reward different teams. Exact tie scoring would add a comparison beyond the shown integer score and still leaves 219 tied days across the samples. Keep the current scoring and credit tied runs equally. The planner matched the daily best on 21/365 and 9/120 days.
+
+### Deathstroke and Magneto trials
+
+Run the same commands with `fixed` and `regenerate`, leaving the variant names blank to run every option. Deathstroke trials either lower his Defense penalty from 2 to 1 or lower his Speed target from 8 to 7. Magneto trials either lower his Speed penalty from 2 to 1 or trigger it only at base Tech 6+, which aligns with the visible 6–7 rating range. The combined trial lowers both penalties to 1.
+
+On fixed V6 days, Deathstroke's Speed target of 7 increased the planner's conditional wins from 82/116 to 95/116 in 2027 and from 24/41 to 33/41 in the holdout. It also pushed 68 and 21 days above the random sweep cap. The smaller penalty changed the planner's conditional results to 80/116 and 28/41, with 15 and 11 days above the cap. Magneto's variants produced small, mixed changes in the planner's win rate on fixed packs. Rescreening is required for a playable rules variant.
+
+| Regenerated rule | Planner sweeps, 2027 / holdout | Immediate strategy sweeps, 2027 / holdout |
+| --- | ---: | ---: |
+| V6 | 54/365 · 22/120 | 38/365 · 12/120 |
+| Deathstroke penalty of 1 | 50/365 · 22/120 | 35/365 · 12/120 |
+| Deathstroke Speed target of 7 | 44/365 · 15/120 | 28/365 · 9/120 |
+| Magneto penalty of 1 | 54/365 · 22/120 | 37/365 · 12/120 |
+| Magneto triggers at Tech 6+ | 54/365 · 21/120 | 35/365 · 8/120 |
+| Both penalties of 1 | 51/365 · 23/120 | 34/365 · 13/120 |
+
+All regenerated candidates kept the V6 opening guarantees, optional Fourth Wall and the 0.05% random sweep cap. The lower Speed target improved the chance of clearing Deathstroke, even after rescreening. Across the full days, both simulated strategies swept less often and the planner matched the daily best less often. The mild Magneto nerf made little difference. Keep the current V6 boss rules and track Deathstroke and Magneto in playtests.
+
+## Gauntlet planning and boss rotation
+
+Run `node scripts/audit-gauntlet-daily-selection.mjs 2027-01-01 365` and repeat with `2035-05-01 120` for the fresh May 1–August 28, 2035 holdout. Each policy searches the same V6 candidate sequence. Every chosen day retains all three first picks, four opening duos, a sweep without Fourth Wall, and the 0.05% random sweep cap. The script verifies V6's accepted attempt on every day. The planner uses the visible rating ranges and values remaining uses against later bosses. The immediate strategy uses the same information and prioritizes the current fight.
+
+V6 prefers a day where every sweep requires giving up points in at least one fight it wins. The openings-first trial chooses more sweepable opening duos when candidates share that property. The all-tier schedule prefers each boss once in every three days. The pair and weekly selectors compare with the previously selected day inside each group. The planning-first selectors prioritize days that require a points trade. Weekly rotation first prioritizes fewer repeated bosses. An uncached browser using an anchored selector has to rebuild the earlier days in its group to recover the same challenge.
+
+| Selector | Planner sweeps, 2027 / holdout | Immediate sweeps, 2027 / holdout | Boss repeats across adjacent dates, 2027 / holdout | Mean uncached candidates evaluated, 2027 / holdout |
+| --- | ---: | ---: | ---: | ---: |
+| V6 | 54/365 · 18/120 | 38/365 · 7/120 | 604/1,820 · 211/595 | 92.0 · 92.6 |
+| Openings first | 50/365 · 19/120 | 35/365 · 10/120 | 596/1,820 · 221/595 | 97.0 · 99.4 |
+| All-tier schedule | 49/365 · 18/120 | 35/365 · 10/120 | 599/1,820 · 207/595 | 97.7 · 99.4 |
+| Paired planning first | 48/365 · 20/120 | 40/365 · 6/120 | 499/1,820 · 179/595 | 141.1 · 140.6 |
+| Weekly planning first | 42/365 · 18/120 | 36/365 · 7/120 | 445/1,820 · 159/595 | 385.8 · 383.1 |
+| Weekly rotation first | 44/365 · 19/120 | 38/365 · 7/120 | 419/1,820 · 140/595 | 385.8 · 383.1 |
+
+On V6 in 2027, the planner swept 29 dates the immediate strategy missed, and the immediate strategy swept 13 the planner missed. The holdout split was 14 to 3. Openings first reduced planner picks of an opening duo with no sweep route from 65 to 47 in 2027 and from 24 to 17 in the holdout. In 2027 it also produced fewer days with an alternative winning finale and fewer planner sweeps. The strongest weekly rotation cut many repeats but cost about four times as much cold generation. It favored the required points trade on 28/365 dates versus 43/365 under V6.
+
+### Rotate the finale before drawing packs
+
+Preference-only finale selectors reduced repeats modestly. Replacing V6 only when a pair or week would repeat the finale kept more of its daily boards. Paired replacement reduced finale repeats from 131 to 107 in 2027 and from 43 to 32 in the first holdout at about 1.5 times the cold-generation work. Locking the finale by rejecting mismatched boards eliminated the repeats but evaluated an average of 144.8 candidates in 2027.
+
+V7 assigns the finale boss before drawing packs. It rotates through all three finale bosses in a three-date block and shuffles the second and third slots. The first slot stays fixed so there is no consecutive repeat at the block boundary. Packs are drawn for the selected boss's challenges. V7 prefers candidates where a sweep requires a points trade, then those with more opening duos that can sweep. Each date can be rebuilt independently, including when precomputed attempts are unavailable.
+
+Run `node scripts/audit-gauntlet-daily-selection.mjs 2027-01-01 365 v6 direct-finales direct-openings` and repeat for `2035-05-01 120` and the second fresh holdout `2036-05-01 120`. The `direct-openings` option checks its accepted attempts against V7. `direct-finales` applies the same scheduled boss with the old opening preference.
+
+| Measure | V6, 2027 / 2035 / 2036 | V7, 2027 / 2035 / 2036 |
+| --- | ---: | ---: |
+| Consecutive finale repeats | 131/364 · 43/119 · 46/119 | 0/364 · 0/119 · 0/119 |
+| Planner sweeps | 54/365 · 18/120 · 13/120 | 49/365 · 18/120 · 19/120 |
+| Immediate strategy sweeps | 38/365 · 7/120 · 10/120 | 37/365 · 12/120 · 17/120 |
+| Planner opening duos without a sweep route | 65/365 · 24/120 · 32/120 | 57/365 · 15/120 · 19/120 |
+| Mean sweepable opening duos, out of nine | 5.66 · 5.42 · 5.60 | 6.21 · 6.19 · 6.42 |
+| Planner reached a forced finale | 2/365 · 0/120 · 0/120 | 2/365 · 1/120 · 0/120 |
+| Mean candidate evaluations | 92.0 · 92.6 · 87.8 | 97.5 · 99.9 · 95.9 |
+
+The old opening preference with direct rotation produced 42, 17 and 15 planner sweeps and 78, 22 and 23 planner picks from dead opening duos. V7's wider-opening preference kept the planner ahead in all three windows. The aggregate sweep advantage over the immediate strategy narrowed from 30 days to 20. V7 lowered the number of dead openings from 121 to 91 and kept every existing sweep guarantee. Other bosses can still repeat. Compare how players notice the finale rotation and plan after the opening. [V7 preview](../../gauntlet.html?v=7)
+
+## Gauntlet targeted passive assignments
+
+Run `node scripts/audit-gauntlet-hero-assignments.mjs 2027-01-01 365 offers` and repeat with `2037-05-01 120` for the May 1–August 28, 2037 holdout. The audit enumerates sweep routes for every offer and verifies their count against the V7 solver. It measures how often a card is fielded in every sweep or in none. It then removes the passive from that one card with the same heroes, packs and bosses. Removing Regeneration also removes its third use, and removing Fourth Wall removes early recruitment.
+
+| V7 hero | Offers, 2027 / holdout | Offers where no sweep fielded the hero, 2027 / holdout | Offers where removing the passive removed every sweep, 2027 / holdout |
+| --- | ---: | ---: | ---: |
+| Sentry | 32 · 9 | 4 · 0 | 12 · 4 |
+| General Zod | 40 · 12 | 16 · 4 | 13 · 2 |
+| Vision | 28 · 15 | 11 · 5 | 9 · 4 |
+| Firestorm | 26 · 12 | 22 · 10 | 1 · 0 |
+| Mister Miracle | 31 · 9 | 26 · 5 | 0 · 0 |
+| Rogue | 23 · 7 | 21 · 6 | 0 · 0 |
+| Cable | 39 · 19 | 29 · 14 | 4 · 1 |
+
+Firestorm, Mister Miracle and Rogue never appeared in a winning finale in these samples, despite offers in packs four to six. Vision's Armor was required for a sweep on 13 of its 43 offers. General Zod's Leadership had a comparable rate in the full year. The concentration extends beyond a single ability.
+
+### Assignment trials
+
+With the same start and count, use `fixed` for the original boards and `regenerate` to draw and screen a new calendar from each variant's eligible heroes. Select variants by name after the mode. The planner sees rating ranges for unrevealed recruits and exact values once a recruit fights. The global Armor and Mastery counts remove that passive from every offered hero who carries it, then check whether every sweep disappears.
+
+- `armor-tech` assigns Overclock to Vision, Steel and War Machine. It uses their Tech ratings while maintaining the printed Defense on their cards.
+- `armor-flex` assigns Wild Card to Jessica Cruz and Burst Speed to Superman (2025). Their Utility and Speed give them distinct matchups.
+- `mastery-specialists` assigns Burst Speed to Sentry and Wild Card to Phoenix, narrowing their bonuses to specific strengths.
+- `utility-tech` assigns Wild Card to Firestorm and Mister Miracle, and Overclock to Cable. These bonuses use transmutation, escape tools and advanced weapons to give the three roles more chances at a late deployment.
+- `terrific-overclock` assigns Overclock to Mister Terrific (2025) for his T-Spheres.
+- `combined` runs `armor-flex` and `utility-tech` together. `firestorm-wild`, `miracle-wild`, `miracle-prep`, `cable-overclock` and `rogue-wild` isolate assignments. Mister Miracle's Prep Time trial rewards benching him before deployment.
+
+The matched Armor Tech, Armor Flex and Mastery Specialists trials removed all sweeps on 18, 14 and 22 of 485 existing days respectively. The Utility and Tech group removed all sweeps on two days. It also made 86 existing offers ineligible after the assignment changes. Regeneration is required to compare how each roster works with its own offers.
+
+| Regenerated assignment | Planner sweeps, 2027 / 2037 | Days where Armor was essential, 2027 / 2037 | Days with an alternative winning finale duo, 2027 / 2037 |
+| --- | ---: | ---: | ---: |
+| V7 | 49/365 · 23/120 | 67/365 · 18/120 | 47/365 · 19/120 |
+| Armor Tech | 56/365 · 14/120 | 43/365 · 11/120 | 48/365 · 16/120 |
+| Armor Flex | 54/365 · 27/120 | 49/365 · 20/120 | 42/365 · 16/120 |
+| Mastery Specialists | 52/365 · 21/120 | 69/365 · 24/120 | 46/365 · 16/120 |
+| Utility and Tech | 50/365 · 14/120 | 81/365 · 15/120 | 50/365 · 17/120 |
+| Mister Terrific Overclock | 45/365 · 17/120 | 66/365 · 21/120 | 58/365 · 18/120 |
+| Combined | 57/365 · 15/120 | 48/365 · 18/120 | 43/365 · 21/120 |
+
+In the individual tests, Mister Miracle could fight in a winning finale on 6 of 40 original offers with Prep Time, up from zero with Adaptation. Each fixed day still had a sweep through at least four opening duos covering all three first picks. After regeneration, he could fight in a winning finale on 4 of 18 offers, and the planner swept 68 of 485 days versus 72 on V7. Wild Card gave him more winning finales and produced mixed planner results across the samples. Firestorm and Rogue with Wild Card were offered less often under their new eligibility. Cable with Overclock improved his finale use on fixed offers in 2027, but the regenerated planner swept fewer days in the holdout.
+
+Use `jessica-wild` and `superman-speed` to isolate Armor Flex. A second holdout starts on May 1, 2038 and runs 120 dates. Both isolated changes produced fewer planner sweeps than V7 in 2027. In the fresh holdout, Armor Flex swept 22/120 versus 20/120 for V7. Across all three samples it reduced Armor-essential dates from 99 to 77, raised Mastery-essential dates from 168 to 181, and reduced days with multiple winning finale duos from 84 to 72. Mister Miracle with Prep Time swept 18/120 against 20/120 and could fight in a winning finale on one of nine offers. All regenerated variants preserved the V7 opening guarantees, optional Fourth Wall, and the 0.05% random sweep cap.
+
+Keep the V7 assignments for playtesting. January 10, 2027 offers a Darkseid finale where Burst Speed opens additional winning routes and a sweep also survives without the Armor bonus. February 19, 2027 offers an Ultron matchup where Vision's Armor is essential. Use these days to observe whether players recognize a specialist as a finale counter and save a deployment for it. [Darkseid fixture](../../gauntlet.html?day=2027-01-10&v=7) · [Ultron fixture](../../gauntlet.html?day=2027-02-19&v=7)

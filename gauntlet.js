@@ -39,8 +39,14 @@ const heroes = v16Catalog.map(card => {
   return {...card,ability,text,compare,stamina:ability==='Regeneration'?3:2};
 });
 
-export function remaining(card, fights) {
-  return card.stamina - fights.filter(f => f.duo.includes(card)).length;
+export function usesSpent(card, fights) {
+  return fights.filter(fight => fight.duo.includes(card)).length;
+}
+
+export function remaining(card, fights, spent = usesSpent(card, fights)) {
+  const rest = card.restForFinale;
+  const reserve = rest && fights.length >= 4 && !fights[rest - 1].duo.includes(card);
+  return card.stamina + Number(Boolean(reserve)) - spent;
 }
 
 export function fight(boss, duo, fights) {

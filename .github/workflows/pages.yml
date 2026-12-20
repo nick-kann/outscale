@@ -30,7 +30,7 @@ jobs:
         run: |
           mkdir _site
           cp index.html draft.html styles.css draft.js draft-worker.js draft-playback.js draft-effects.js draft-sprite-designs.js draft-bitmap-sprites.js draft-sprite-bitmaps.js game.js team.js draft-encounters.js characters.js roster-expansion.js roster-research.js roster-variants.js roster-multiverse.js .nojekyll _site/
-          cp card-feedback.js stat-icons.js results-copy.js result-character-card.js gauntlet.html gauntlet.js gauntlet-ui.js gauntlet.css portraits.js draft-roster-v12.js _site/
+          cp card-feedback.js stat-icons.js results-copy.js result-character-card.js gauntlet.html gauntlet.js gauntlet-ui.js gauntlet-v3.js gauntlet-v4.js gauntlet-v6.js gauntlet-v7.js gauntlet-abilities.js gauntlet.css portraits.js draft-roster-v12.js _site/
           cp -R assets draft _site/
       - name: Precompute daily Team Drafts
         run: node scripts/precompute-drafts.mjs _site

@@ -1,5 +1,5 @@
 import { statIcon } from './stat-icons.js';
-import { portraitSource, bossPortraitPosition, bossPortraitSource, showBossAtmosphere } from './portraits.js?art=3';
+import { portraitSource, bossPortraitPosition, bossPortraitSource, showBossAtmosphere } from './portraits.js?art=4';
 import { dateKey } from './game.js';
 import { affectedByBossRule, BOSS_PENALTY_POINTS, dailyDraft, draftMissions, draftRatingMax, draftStatGuide, challengeTarget, draftShareText, draftStats, fitRating, hasTech, isBossCounter, isHardDraft, isModernDraft, lineupRankLabel, missionOutcome, readChallenge, requiresFullBudget, scoreTeam, TEAM_VERSION, usesAllGreenScreen } from './team.js?v=17.1';
 import { playDraft } from './draft-playback.js?v=2.2';

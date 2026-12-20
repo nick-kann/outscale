@@ -17,13 +17,21 @@ Use the [balance workflow](balance/workflow.md) to run an experiment and the [ba
 - **One-time patch notes.** A dismissible banner above the shop lists buffs, nerfs, and price changes. Dismissal is remembered per update in the browser. Later releases can use a new patch ID.
 - **Daily precomputation.** The [Pages workflow](../.github/workflows/pages.yml) generates 120 days ahead, with local generation as a fallback. This and the all-green requirement carry forward from v13.
 
-## [Gauntlet v2](gauntlet.md)
+## [Gauntlet](gauntlet.md)
 
-The [second daily mode](../gauntlet.html) has animated packs, four recruits, universal hero abilities and three duo fights against nine rotating bosses. It uses separate saves and dated links. Every screened day has a sweep from at least two opening picks.
+Start with the [five-fight handoff](gauntlet-v3.md#handoff) for the current playtest, code map, and release checks.
+
+The [playable v2](../gauntlet.html) has four recruits and three duo fights against nine rotating bosses. Every screened day has a sweep from at least two opening picks.
+
+The [v3 design and build checklist](gauntlet-v3.md#build-checklist) covers five bosses, six manual pack openings, visible boss targets and ratings revealed after a hero fights. The [v3 preview](../gauntlet.html?v=3) includes 15 bosses and 15 shared passives across all 265 heroes. The [v4 balance preview](../gauntlet.html?v=4) gives all first picks a sweep route and makes Fourth Wall optional for a sweep. The [v5 rating-range preview](../gauntlet.html?v=5) shows ranges before deployment on the V4 calendar. The [v6 preview](../gauntlet.html?v=6&day=2027-01-02) gives Speed specialists a Darkseid finale and preserves the opening guarantees. Compare players' deployment decisions and how often they still rely on Armor. [Passive decision audit](balance/history.md#gauntlet-passive-decisions) · [Matchup trial](balance/history.md#gauntlet-undertested-stat-matchups)
+
+The [pack and stamina trials](balance/history.md#gauntlet-packs-and-stamina-trials) compare late recruit strength and a third use for the first recruit. The [boss and scoring trials](balance/history.md#gauntlet-boss-difficulty-and-daily-best-ties) measured conditional win rates and tested smaller penalties. The [v7 preview](../gauntlet.html?v=7) uses the same fight rules with a rotating finale and a preference for more viable opening duos. Compare V6 and V7 in player tests, including how players plan after the opening and whether they can preserve stamina for the finale. [Selection and rotation results](balance/history.md#gauntlet-planning-and-boss-rotation)
+
+The [targeted assignment trials](balance/history.md#gauntlet-targeted-passive-assignments) compared Armor, Mastery and underused recruits. V7 keeps its assignments. Use the dated Darkseid and Ultron fixtures for playtests that compare matchup recognition and how players preserve a fighter for the finale.
 
 ## Open launch decisions
 
-- **Gauntlet first public release.** Ship the screened v2 rules as the first public release. Before announcing it, play a full run on a physical phone and verify that a copied dated link opens the same challenge on the deployed site.
+- **Gauntlet first public release.** The current release plan is screened v2. Before announcing it, play a full run on a physical phone and verify that a copied dated link opens the same challenge on the deployed site.
 
 - **Subtitle.** The candidate is **“The daily superhero draft.”**
 - **First-play check.** Watch a powerscaler and a comic fan play the root page on a phone. Check whether they can tell what the phase hints mean, draft and move a character, and understand the three results without coaching. On iPhone, check that the phase bar stays flush with the visible page as the browser toolbar hides and returns.
@@ -41,8 +49,6 @@ See the [v17 calendar audit](balance/history.md#version-17-rotating-encounters) 
 
 ## Proposed updates
 
-- **Gauntlet finale choices.** Keep two fighters per fight for now. [In simulations](balance/history.md#gauntlet-v2-finale-choices), 32.9% of random runs had only one legal final pair. Watch whether players anticipate exhaustion and enjoy choosing the fourth recruit. If the finale feels automatic, compare stamina changes with a larger final team and retest boss difficulty.
-- **Gauntlet playtesting.** V2 applies the [10% random sweep cap](balance/history.md#gauntlet-v2-daily-selection). Check first-attempt sweep rates and whether players understand passive triggers. Review underused heroes and tune the difficulty for a future version.
 - **Two drafts per day.** Make the second slot optional. Use separate save and challenge identities, different encounters, and low shop overlap. Precompute and balance-test both slots. A pilot pairing 56 pairs of existing v12 drafts averaged 1.125 shared cards out of 18, with four at most and no repeated boss within a pair.
 - **Boss playtesting.** Check whether players notice the Phase 3 rule before choosing their opening and understand when a tagged bonus applies.
 - **Rare superbosses.** Prototype Galactus with the three-phase structure and shared Motion Comic playback. See the event ideas below.

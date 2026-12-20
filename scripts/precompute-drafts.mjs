@@ -1,3 +1,7 @@
+import { dailyGauntlet as rotationGauntlet, version as rotationVersion } from '../gauntlet-v7.js';
+import { dailyGauntlet as speedGauntlet, version as speedVersion } from '../gauntlet-v6.js';
+import { dailyGauntlet as balancedGauntlet, version as balancedVersion } from '../gauntlet-v4.js';
+import { dailyGauntlet as previewGauntlet, version as previewVersion } from '../gauntlet-v3.js';
 import { dailyGauntlet, version as gauntletVersion } from '../gauntlet.js';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -14,11 +18,23 @@ if (!site || !/^\d{4}-\d{2}-\d{2}$/.test(start) || !Number.isFinite(first.getTim
 
 const directory = join(site, 'assets', 'drafts', TEAM_VERSION);
 const gauntletDirectory = join(site, 'assets', 'gauntlet', gauntletVersion);
+const previewDirectory = join(site, 'assets', 'gauntlet', previewVersion);
+const balancedDirectory = join(site, 'assets', 'gauntlet', balancedVersion);
+const speedDirectory = join(site, 'assets', 'gauntlet', speedVersion);
+const rotationDirectory = join(site, 'assets', 'gauntlet', rotationVersion);
+mkdirSync(rotationDirectory, { recursive: true });
+mkdirSync(speedDirectory, { recursive: true });
+mkdirSync(balancedDirectory, { recursive: true });
+mkdirSync(previewDirectory, { recursive: true });
 mkdirSync(gauntletDirectory, { recursive: true });
 mkdirSync(directory, { recursive: true });
 for (let offset = 0; offset < count; offset++) {
   const day = new Date(first.getTime() + offset * 86400000).toISOString().slice(0, 10);
   writeFileSync(join(gauntletDirectory, day + '.json'), JSON.stringify(dailyGauntlet(day).attempt));
+  writeFileSync(join(previewDirectory, day + '.json'), JSON.stringify(previewGauntlet(day).attempt));
+  writeFileSync(join(balancedDirectory, day + '.json'), JSON.stringify(balancedGauntlet(day).attempt));
+  writeFileSync(join(speedDirectory, day + '.json'), JSON.stringify(speedGauntlet(day).attempt));
+  writeFileSync(join(rotationDirectory, day + '.json'), JSON.stringify(rotationGauntlet(day).attempt));
   const draft = dailyDraft(day, TEAM_VERSION);
   const { picks, approach } = draft.benchmark.bestLineup;
   const result = scoreTeam(draft, picks, approach);
