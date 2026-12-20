@@ -10,6 +10,8 @@ const $ = selector => document.querySelector(selector);
 
 const phoneLayout = matchMedia('(max-width: 700px)');
 const draftBar = $('#draft-budget');
+const stickyPhaseWeights = $('#sticky-phase-weights');
+let displayedPhaseWeights = '';
 const desktopBarPosition = document.createComment('Desktop draft controls');
 draftBar.before(desktopBarPosition);
 
@@ -21,6 +23,9 @@ function placeDraftBar() {
 
 phoneLayout.addEventListener('change', placeDraftBar);
 placeDraftBar();
+new ResizeObserver(() => {
+  if (phoneLayout.matches) document.documentElement.style.setProperty('--draft-bar-height', `${draftBar.offsetHeight}px`);
+}).observe(draftBar);
 const params = new URLSearchParams(location.search);
 const target = challengeTarget(params);
 let challenge = null;
@@ -259,16 +264,20 @@ function render() {
   $('#draft-instructions').textContent = locked || modern() ? '' : 'Draft one character for each of the three missions.';
   $('#challenge-status').textContent = challenge && !locked ? 'A shared draft is attached. Lock your lineup to see it next to yours.' :
     !challenge && params.has('team') ? 'That challenge link is invalid. You can play today’s draft below.' : '';
-  $('#budget').innerHTML = `$${remaining} left<span class="budget-detail"> of $${draft.budget} · ${groups.flat().length} drafted</span>`;
+  $('#budget').innerHTML = `$${remaining}<span class="budget-left"> left</span><span class="budget-detail"> of $${draft.budget} · ${groups.flat().length} drafted</span>`;
   draftBar.classList.toggle('locked', locked);
   draftBar.hidden = locked;
   $('#jump-to-shop').hidden = locked;
   $('#phase-tabs').innerHTML = modern() && !locked ? draft.missions.map((mission, index) =>
     `<button class="secondary-button" data-phase-tab="${index}" data-phase-drop="${index}" aria-pressed="${index === activePhase}"
       title="${escapeHTML(missions[index].name)}" aria-label="Draft into phase ${index + 1}, ${groups[index].length} assigned">
-      <span class="phase-tab-label">Phase </span><span class="phase-tab-short">P</span>${index + 1}<span aria-hidden="true"> · ${groups[index].length}</span></button>`).join('') : '';
+      <span class="phase-tab-label">Phase </span><span class="phase-tab-short">P</span>${index + 1}<span class="phase-tab-count" aria-hidden="true"> · ${groups[index].length}</span></button>`).join('') : '';
+  const weights = locked ? '' : compactPhaseWeights(missions[activePhase], activePhase + 1);
+  if (weights !== displayedPhaseWeights) {
+    displayedPhaseWeights = weights;
+    stickyPhaseWeights.innerHTML = weights;
+  }
   $('#lock-team').disabled = locked || !result;
-  $('#lock-team').textContent = locked ? 'Lineup locked' : 'Lock lineup';
   $('#draft-workspace').hidden = locked;
   $('#draft-playback').hidden = !stopPlayback;
   $('#draft-results').hidden = !showingResults;
@@ -337,9 +346,19 @@ function phaseStatWeights(mission) {
   })).filter(({ weight }) => weight > 0).sort((a, b) => b.weight - a.weight);
 }
 
-function phasePicks(phase, mission) {
+function compactPhaseWeights(mission, phaseNumber) {
+  const weights = phaseStatWeights(mission).map(({ stat, weight }) =>
+    `<li title="${stat} weight ${weight}">${statIcon(stat)}<span class="stat-weight" aria-hidden="true">${'<span></span>'.repeat(weight)}</span><span class="sr-only">${stat} weight ${weight}</span></li>`).join('');
+  return `<ul aria-label="Phase ${phaseNumber} stat weights">${weights}</ul>`;
+}
+
+function weightedStatHints(mission) {
   const weights = phaseStatWeights(mission).map(({ stat, weight }) =>
     `<li>${statIcon(stat)}${stat}${weightDots(weight)}</li>`).join('');
+  return `<ul class="phase-stat-hints" aria-label="Phase stat weights">${weights}</ul>`;
+}
+
+function phasePicks(phase, mission) {
   const chips = phase.contributions.map((pick, rank) => {
     const index = resultPicks.push({ pick, rank, mission }) - 1;
     const { card, points } = pick;
@@ -348,7 +367,7 @@ function phasePicks(phase, mission) {
       ? `<img src="${escapeHTML(image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
       ${escapeHTML(card.name)} <b class="pick-points">+${points}<span class="sr-only"> points</span></b></button>`;
   });
-  return `<div class="compare-picks"><ul class="phase-stat-hints" aria-label="Phase stat weights">${weights}</ul>
+  return `<div class="compare-picks">${weightedStatHints(mission)}
     <div class="compare-pick-buttons">${chips.join('') || '<span class="compare-pick">Unassigned</span>'}</div></div>`;
 }
 

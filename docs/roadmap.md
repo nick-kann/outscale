@@ -13,7 +13,7 @@ Use the [balance workflow](balance/workflow.md) to run an experiment and the [ba
 - **V16 premium prices.** [Apocalypse and Kyle Rayner](balance/history.md#version-16-apocalypse-and-kyle-rayner) now cost $6. Both reached near-best on the regenerated calendar, and every audited day retained an all-green optimum.
 - **V17 rotating encounters.** Each encounter cycles through three opening scenarios and two signature rules, with five middle missions available. Check the [calendar audit](balance/history.md#version-17-rotating-encounters) for the balance tradeoffs.
 - **Results.** Team Draft shows tenths of a percentile point within the top 1% on screen and in copied results. Motion Comic playback runs at 1.25× speed, about 10.1 seconds for all three phases.
-- **Draft controls.** Desktop supports dragging cards into, between, and out of phases. The phone bar uses native sticky positioning at the bottom of the viewport. See the [UI notes](ui.md#current-draft-layout) for verification status.
+- **Draft controls.** Desktop supports dragging cards into, between, and out of phases. The phone bar sticks to the bottom of the viewport and shows the active phase’s weights. See the [UI notes](ui.md#current-draft-layout) for verification status.
 - **One-time patch notes.** A dismissible banner above the shop lists buffs, nerfs, and price changes. Dismissal is remembered per update in the browser. Later releases can use a new patch ID.
 - **Daily precomputation.** The [Pages workflow](../.github/workflows/pages.yml) generates 120 days ahead, with local generation as a fallback. This and the all-green requirement carry forward from v13.
 

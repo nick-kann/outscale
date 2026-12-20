@@ -7,7 +7,7 @@
     <meta name="description" content="Draft a team of Marvel and DC characters, beat a new three-phase boss encounter each day, and share your score.">
     <title>Outscale — Daily Team Draft</title>
     <link rel="icon" href="./assets/favicon.svg">
-    <link rel="stylesheet" href="./styles.css?v=18">
+    <link rel="stylesheet" href="./styles.css?v=23">
     <script type="module" src="./card-feedback.js?v=2"></script>
   </head>
   <body class="draft-site">
@@ -20,7 +20,7 @@
     <div id="draft-start-error" role="alert" hidden>
       Team Draft couldn’t load. <button type="button" class="secondary-button" onclick="location.reload()">Try again</button>
     </div>
-    <script type="module" src="./draft.js?v=17.11" onerror="document.getElementById('draft-loading')?.setAttribute('hidden', ''); document.getElementById('draft-start-error').hidden = false"></script>
+    <script type="module" src="./draft.js?v=17.16" onerror="document.getElementById('draft-loading')?.setAttribute('hidden', ''); document.getElementById('draft-start-error').hidden = false"></script>
     <main class="draft-page is-loading" id="draft-game" tabindex="-1">
       <section class="draft-intro">
         <div class="draft-intro-copy">
@@ -36,7 +36,12 @@
         <p id="draft-load-label">Loading Team Draft…</p>
         <div id="draft-load-progress" class="draft-load-track" role="progressbar" aria-labelledby="draft-load-label"><span></span></div>
       </div>
-      <div class="draft-budget" id="draft-budget"><strong id="budget"></strong><div class="phase-tabs" id="phase-tabs" role="group" aria-label="Phase to draft into"></div><button id="lock-team" class="primary-button" disabled>Lock lineup</button></div>
+      <div class="draft-budget" id="draft-budget">
+        <strong id="budget"></strong>
+        <div class="phase-tabs" id="phase-tabs" role="group" aria-label="Phase to draft into"></div>
+        <div id="sticky-phase-weights" aria-live="polite"></div>
+        <button id="lock-team" class="primary-button" aria-label="Lock lineup" disabled><span class="lock-label">Lock lineup</span><span class="lock-label-short" aria-hidden="true">Lock</span></button>
+      </div>
       <section id="draft-playback" class="draft-playback" aria-labelledby="playback-title" hidden>
         <header class="playback-header">
           <h2 id="playback-title" tabindex="-1">Mission playback</h2>
