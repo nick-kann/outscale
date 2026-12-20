@@ -1,22 +1,24 @@
-let pressedCard;
+let pressedControl;
 let pressedPointer;
 
 document.addEventListener('pointerdown', event => {
   if (event.pointerType !== 'touch' || !event.isPrimary) return;
-  const card = event.target.closest('.shop-card');
   const control = event.target.closest('button:enabled, summary');
-  if (!card || !card.contains(control)) return;
-  pressedCard = card;
+  if (!control) return;
+  const target = control.matches('.primary-button, .results-copy, .action-feedback')
+    ? control : control.closest('.shop-card');
+  if (!target) return;
+  pressedControl = target;
   pressedPointer = event.pointerId;
-  card.classList.add('is-pressed');
+  target.classList.add('is-pressed');
 });
 
-function releaseCard(event) {
+function releaseControl(event) {
   if (event.pointerId !== pressedPointer) return;
-  pressedCard.classList.remove('is-pressed');
-  pressedCard = undefined;
+  pressedControl.classList.remove('is-pressed');
+  pressedControl = undefined;
   pressedPointer = undefined;
 }
 
-document.addEventListener('pointerup', releaseCard);
-document.addEventListener('pointercancel', releaseCard);
+document.addEventListener('pointerup', releaseControl);
+document.addEventListener('pointercancel', releaseControl);

@@ -32,9 +32,11 @@ User feedback already applied (keep these):
 
 - On wide screens, the budget bar keeps three phase buttons in view while players scroll the shop. Each button also accepts dropped cards. On phones, the bottom phase controls choose the briefing shown above the shop.
 - The budget bar and phase panels use the same boss-tinted borders as the results. The budget has a halftone background, and the active phase has a gold edge.
+- Team Draft shows a loading bar from the first paint. It shows measured progress when the browser generates a missing daily shop.
 - On phones, the draft bar sits after the footer and uses the browser's native bottom-sticky positioning. The previous viewport offset caused the bar to jump while scrolling. Verify the toolbar hiding and returning on a physical iPhone.
 - Team Draft and Gauntlet share a boss-tinted backdrop. The Team Draft encounter sets the artwork, and Gauntlet follows the current fight while scouting. The briefing uses quieter rules and borders so stat hints and the chosen route remain easy to scan.
 - Results start with the score and share action. The copy button shows a checkmark and reads COPIED after a successful copy. Each phase uses the same weight dots as the briefing, and the inline card highlights the weights in its calculations. The daily-best lineup remains behind its spoiler disclosure.
+- Lock lineup, the main Gauntlet actions, and the playback skip buttons use the same press feedback as Copy results. Enabled buttons darken and move into their shadow while pressed. Reduced motion keeps the color and shadow feedback.
 - Team Draft and Gauntlet share the boss-tinted results panel, halftone score strip, and comic copy button. Gauntlet fight reports use the same panel spacing and outcome styling when shown between fights or in the final results.
 - Gauntlet fighter chips open the same character card used by Team Draft. The card shows the fighter’s base ratings and Gauntlet ability.
 - Results and copied text use the same rank label. Within the top 1%, the rank rounds up to a tenth, with 0.1% as the smallest label. Tied scores share a rank.
@@ -46,6 +48,8 @@ User feedback already applied (keep these):
 - The shipped dark palette uses a charcoal masthead, toned-down borders, and muted amber accents. The encounter, budget, and rule callouts use dark backgrounds. A light variant remains a separate design decision.
 
 ## Gauntlet
+
+The start screen shows the day’s bosses in fight order. Start Gauntlet opens the scouting area and first pack. Select the upright pack to open it. Saved runs resume at their current step.
 
 Team Draft and Gauntlet cards lift slightly under a mouse pointer. On touch, pressing an active card control briefly compresses the card. With reduced motion, the feedback uses brightness alone.
 

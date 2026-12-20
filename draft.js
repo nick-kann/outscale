@@ -67,28 +67,32 @@ function compareRow(label, phase, mission, path) {
     <strong>${phase.score}/15</strong>${phasePicks(phase, mission)}</div>`;
 }
 
-// Screening runs in a worker so the page can show a moving progress bar. Fast days finish before
-// the bar appears, and browsers without module workers build the draft directly.
+// Keep screening off the main thread so the loading indicator can report real progress.
 function generate(day, version) {
-  return new Promise(resolve => {
-    const loader = $('#draft-loading');
-    const fill = loader.querySelector('span');
+  return new Promise((resolve, reject) => {
+    const progress = $('#draft-load-progress');
+    const fill = progress.firstElementChild;
+    progress.removeAttribute('aria-valuenow');
+    fill.style.removeProperty('width');
+    $('#draft-loading').hidden = false;
     let worker;
     try { worker = new Worker(new URL('./draft-worker.js?v=17.1', import.meta.url), { type: 'module' }); }
     catch { resolve(dailyDraft(day, version)); return; }
-    const reveal = setTimeout(() => { loader.hidden = false; }, 150);
-    const finish = built => {
-      clearTimeout(reveal);
-      worker.terminate();
-      loader.hidden = true;
-      resolve(built);
-    };
     worker.addEventListener('message', ({ data }) => {
-      if (data.draft) return finish(data.draft);
-      fill.style.width = `${Math.round(8 + data.progress * 92)}%`;
-      loader.setAttribute('aria-valuenow', Math.round(data.progress * 100));
+      if (data.draft) {
+        worker.terminate();
+        resolve(data.draft);
+        return;
+      }
+      const percent = Math.round(data.progress * 100);
+      fill.style.width = `${percent}%`;
+      progress.setAttribute('aria-valuenow', percent);
     });
-    worker.addEventListener('error', () => finish(dailyDraft(day, version)));
+    worker.addEventListener('error', () => {
+      worker.terminate();
+      try { resolve(dailyDraft(day, version)); }
+      catch (error) { reject(error); }
+    });
     worker.postMessage({ day, version });
   });
 }
@@ -704,6 +708,7 @@ async function start() {
   }
   if (!challenge) built = await buildDraft(dateKey(), TEAM_VERSION);
   useDraft(built);
+  $('#draft-loading').hidden = true;
   $('.draft-page').classList.remove('is-loading');
   render();
   let rolling = false;
@@ -711,13 +716,20 @@ async function start() {
     const today = dateKey();
     if (challenge || rolling || today === draft.day) return;
     rolling = true;
-    useDraft(await buildDraft(today, TEAM_VERSION));
-    rolling = false;
-    render();
+    try {
+      useDraft(await buildDraft(today, TEAM_VERSION));
+      render();
+    } catch (error) {
+      console.error(error);
+    } finally {
+      $('#draft-loading').hidden = true;
+      rolling = false;
+    }
   }, 1000);
 }
 
 start().catch(error => {
   console.error(error);
+  $('#draft-loading').hidden = true;
   $('#draft-start-error').hidden = false;
 });

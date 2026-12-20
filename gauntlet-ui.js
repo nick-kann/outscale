@@ -42,8 +42,10 @@ const fighterCard = document.createElement('div');
 fighterCard.id = 'gauntlet-fighter-card';
 fighterCard.className = 'gauntlet-fighter-card';
 let expandedFighter;
+const rounds = day.bosses.length;
+const packCount = day.packs.length;
 let solved;
-let actions=[], opened=false, selected=[], scout, recap=false, stored=null;
+let actions=[], started=false, opened=false, selected=[], scout, recap=false, stored=null;
 let state=replay(day,actions);
 const warning=()=>$('#warning').textContent='Progress cannot be saved in this browser.';
 function restore() {
@@ -52,6 +54,7 @@ function restore() {
     const saved=JSON.parse(stored)||[];
     state=replay(day,saved);
     actions=saved;
+    started=stored!==null;
   } catch { warning(); }
   reset();
 }
@@ -62,14 +65,18 @@ function reset() {
   scout=Math.min(2,activeFight());
   render();
 }
-function commit(action) {
-  const next=[...actions,action];
-  const result=replay(day,next);
+function saveProgress(next) {
   try {
     if (localStorage.getItem(key)!==stored) {restore();return false;}
     localStorage.setItem(key,JSON.stringify(next));
     stored=JSON.stringify(next);
   } catch { warning(); }
+  return true;
+}
+function commit(action) {
+  const next=[...actions,action];
+  const result=replay(day,next);
+  if (!saveProgress(next)) return false;
   actions=next;
   state=result;
   reset();
@@ -161,17 +168,18 @@ function card(c,i,picking) {
     ${picking?'':`<em>${left?left+' fight'+(left===1?'':'s')+' left':'Exhausted'}</em>`}</span></button>`;
 }
 function pack(n) {
-  return `<div class="stage"><button id="open" class="wrapper" aria-label="Open pack ${n}">
+  return `<div class="stage"><button type="button" id="open" class="wrapper action-feedback" aria-label="Open pack ${n} of ${packCount}">
     <span>OUTSCALE</span><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M52 3 12 58h32L33 97l56-62H57L77 3Z"/></svg>
-    <b>Gauntlet</b><small>PACK 0${n} / 04</small></button></div>
-    <button class="primary-button" id="rip">Open pack ${n}</button>`;
+    <b>Gauntlet</b><small>Pack ${n} of ${packCount}</small>
+    <span class="pack-open-label">Open pack <span aria-hidden="true">↗</span></span>
+  </button></div>`;
 }
 function arena(picking,animate) {
   const {roster,fights}=state;
   const n=roster.length;
   const cards=picking?day.packs[n]:roster;
   const ready=selected.length===(picking?1:2);
-  return `<h2>${picking?'Pack '+(n+1)+' of 4 · Pick one':'Fight '+(fights.length+1)+' · '+day.bosses[fights.length].name}</h2>
+  return `<h2 tabindex="-1">${picking?'Pack '+(n+1)+' of '+packCount+' · Pick one':'Fight '+(fights.length+1)+' · '+day.bosses[fights.length].name}</h2>
     <p>${picking?'Keep one hero. The other two leave the pack.':'Choose two fighters. Each use costs one fight.'}</p>
     <div class="cards ${animate?'deal':''} size-${cards.length}">${cards.map((c,i)=>card(c,i,picking)).join('')}</div>
     <div class="controls"><button class="primary-button" id="commit" ${ready?'':'disabled'}>${picking?ready?'Recruit '+cards[selected[0]].name:'Select a hero':'Fight '+day.bosses[fights.length].name}</button></div>`;
@@ -233,12 +241,33 @@ function results() {
 }
 function render(animate=false) {
   closeFighterCard();
+  if (!started) {
+    setAtmosphere();
+    game.innerHTML=`<section class="gauntlet-start" aria-labelledby="gauntlet-start-title">
+      <h2 id="gauntlet-start-title">Today’s bosses</h2>
+      <ol class="gauntlet-start-bosses" role="list">${day.bosses.map((boss,i)=>`
+        <li style="--glow:${bossGlow(boss)}">
+          <img src="${bossPortraitSource(boss.id)}" alt="" style="object-position:${bossPortraitPosition[boss.id]}">
+          <div class="gauntlet-start-boss-label">
+            <small>${i+1===rounds ? 'Finale' : 'Fight '+(i+1)}</small>
+            <strong>${escapeHTML(boss.name)}</strong>
+          </div>
+        </li>`).join('')}</ol>
+      <div class="gauntlet-start-controls">
+        <p>Pick one hero from each pack and send two into each fight.</p>
+        <button type="button" class="primary-button" id="start-run">Start Gauntlet</button>
+      </div>
+    </section>`;
+    return;
+  }
   const {roster,fights}=state;
   const picking=roster.length<fights.length+2;
   const done=fights.length===3;
+  const title=roster.length?'Recruit your next hero':'Recruit your first hero';
+  const packHint=!roster.length?'Select a boss above to see what your team will face.':'';
   const content=done?results():recap?report(fights.at(-1),fights.length-1)+'<button class="primary-button" id="next">Next pack</button>'
-    :picking&&!opened?`<h2>${roster.length?'Recruit your next hero':'Four packs. Three bosses.'}</h2>
-      <p>${roster.length?'Tap a boss to scout ahead.':'Take one hero per pack. Fight in pairs. Each hero gets two fights unless their ability says otherwise.'}</p>${pack(roster.length+1)}`
+    :picking&&!opened?`<h2>${title}</h2>
+      ${packHint ? `<p>${packHint}</p>` : ''}${pack(roster.length+1)}`
     :arena(picking,animate);
   if (!done && picking && !opened) {
     for (const c of day.packs[roster.length]) {
@@ -286,7 +315,12 @@ game.onclick=async event=>{
   if (!btn||btn.disabled) return;
   const {boss,card}=btn.dataset;
   const picking=state.roster.length<state.fights.length+2;
-  if (btn.hasAttribute('data-report-fighter')) {
+  if (btn.id==='start-run') {
+    if (!saveProgress(actions)) return;
+    started=true;
+    render();
+    game.focus({preventScroll:true});
+  } else if (btn.hasAttribute('data-report-fighter')) {
     toggleFighterCard(btn);
   } else if (boss!==undefined) {
     scout=scout===Number(boss) && activeFight()<3 ? activeFight() : Number(boss);
@@ -295,24 +329,25 @@ game.onclick=async event=>{
     if (state.fights.length===3) game.querySelectorAll('.report')[scout].scrollIntoView({block:'center'});
   } else if(btn.id==='next') {
     recap=false; scout=state.fights.length; render();
-  } else if(btn.id==='open'||btn.id==='rip') {
-    const wrapper=$('#open');
+  } else if(btn.id==='open') {
+    const wrapper=btn;
     const pos=wrapper.getBoundingClientRect();
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) loadPlayback();
     opened=true;
     render(true);
+    $('.tabletop > h2').focus();
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       for(const top of [true,false]) {
         const piece=wrapper.cloneNode(true);
         piece.removeAttribute('id');
         piece.disabled=true;
         piece.setAttribute('aria-hidden','true');
-        Object.assign(piece.style,{position:'fixed',translate:'-50% 0',pointerEvents:'none',zIndex:2,
-          left:pos.left+pos.width/2+'px',top:pos.top+pos.height/2+'px',
+        Object.assign(piece.style,{position:'fixed',pointerEvents:'none',zIndex:2,
+          left:pos.left+'px',top:pos.top+'px',
           clipPath:top?'inset(0 0 84% 0)':'inset(16% 0 0 0)'});
         document.body.append(piece);
         const motion=piece.animate([
-          {transform:'translateY(-50%) rotate(-6deg)'},
+          {transform:'none'},
           {transform:top?'translate(55%,-110%) rotate(28deg)':'translate(-12%,-5%) rotate(-16deg)',opacity:0}
         ],{duration:430,easing:'ease-out'});
         motion.onfinish=()=>piece.remove();

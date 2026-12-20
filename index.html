@@ -7,8 +7,8 @@
     <meta name="description" content="Draft a team of Marvel and DC characters, beat a new three-phase boss encounter each day, and share your score.">
     <title>Outscale — Daily Team Draft</title>
     <link rel="icon" href="./assets/favicon.svg">
-    <link rel="stylesheet" href="./styles.css?v=15">
-    <script type="module" src="./card-feedback.js"></script>
+    <link rel="stylesheet" href="./styles.css?v=17">
+    <script type="module" src="./card-feedback.js?v=2"></script>
   </head>
   <body class="draft-site">
     <div id="atmosphere" aria-hidden="true"></div>
@@ -20,7 +20,7 @@
     <div id="draft-start-error" role="alert" hidden>
       Team Draft couldn’t load. <button type="button" class="secondary-button" onclick="location.reload()">Try again</button>
     </div>
-    <script type="module" src="./draft.js?v=17.10" onerror="document.getElementById('draft-start-error').hidden = false"></script>
+    <script type="module" src="./draft.js?v=17.11" onerror="document.getElementById('draft-loading')?.setAttribute('hidden', ''); document.getElementById('draft-start-error').hidden = false"></script>
     <main class="draft-page is-loading" id="draft-game" tabindex="-1">
       <section class="draft-intro">
         <div class="draft-intro-copy">
@@ -32,7 +32,10 @@
         <div id="draft-boss"></div>
         <p id="challenge-status" role="status"></p>
       </section>
-      <div class="draft-loading" id="draft-loading" role="progressbar" aria-label="Loading today’s draft" aria-valuemin="0" aria-valuemax="100" hidden><span></span></div>
+      <div class="draft-loading" id="draft-loading">
+        <p id="draft-load-label">Loading Team Draft…</p>
+        <div id="draft-load-progress" class="draft-load-track" role="progressbar" aria-labelledby="draft-load-label"><span></span></div>
+      </div>
       <div class="draft-budget" id="draft-budget"><strong id="budget"></strong><div class="phase-tabs" id="phase-tabs" role="group" aria-label="Phase to draft into"></div><button id="lock-team" class="primary-button" disabled>Lock lineup</button></div>
       <section id="draft-playback" class="draft-playback" aria-labelledby="playback-title" hidden>
         <header class="playback-header">
@@ -46,7 +49,7 @@
           </div>
           <ol id="playback-phases" class="playback-phases" aria-label="Phase results"></ol>
         </div>
-        <button id="skip-playback" class="secondary-button">Skip to results</button>
+        <button id="skip-playback" class="secondary-button action-feedback">Skip to results</button>
       </section>
       <div id="draft-results" class="draft-results results-surface" hidden></div>
       <div id="draft-feedback" class="sr-only" role="status"></div>
