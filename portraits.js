@@ -1,7 +1,7 @@
 const localPortraits = new Set([
   '107-black-widow', '242-enchantress', '253-faora', '266-flash-iii', '325-hercules',
   '576-scarecrow', '719-wonder-man', '720-wonder-woman',
-  'absolute-bane', 'batroc', 'ben-first-steps', 'grasshopper', 'king-shark-dceu', 'superman-dcu',
+  'absolute-bane', 'batroc', 'ben-first-steps', 'grasshopper', 'king-shark-dceu', 'ms-marvel-kamala', 'superman-dcu',
 ]);
 const baneArt = new URL('./assets/bosses/60-bane.webp?art=2', import.meta.url).href;
 const milesArt = new URL('./assets/portraits/miles-morales.png', import.meta.url).href;

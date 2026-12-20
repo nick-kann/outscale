@@ -1,4 +1,4 @@
-import { portraitSource } from './portraits.js?art=3';
+import { portraitSource } from './portraits.js?art=5';
 import { statIcon } from './stat-icons.js';
 
 export const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
@@ -28,17 +28,21 @@ export function showPortraitFallbacks(container) {
   });
 }
 
-export function resultCharacterCard(card, names, { showAbility = false } = {}) {
-  return `<article class="result-card-collectible price-tier" data-price="${card.price}" aria-labelledby="result-card-name">
+export function resultCharacterCard(card, names, { showAbility = false, showTier = true, fightsLeft, ratings = card.stats } = {}) {
+  const name = escapeHTML(card.name);
+  const publisher = `<p>${escapeHTML(card.publisher)}</p>`;
+  const teamCard = fightsLeft !== undefined;
+  const identity = teamCard
+    ? `<div class="result-card-meta">${publisher}<strong class="result-card-stamina">${fightsLeft ? `${fightsLeft} fight${fightsLeft === 1 ? '' : 's'} left` : 'Exhausted'}</strong></div>
+       <h2>${name}</h2>`
+    : `<div>${publisher}<h2>${name}</h2></div><strong class="result-card-price">$${card.price}</strong>`;
+  return `<article class="result-card-collectible price-tier"${showTier ? ` data-price="${card.price}"` : ''} aria-label="${name}">
       <div class="shop-portrait result-card-art">${cardPortrait(card)}</div>
-      <header class="result-card-identity">
-        <div><p>${escapeHTML(card.publisher)}</p><h2 id="result-card-name">${escapeHTML(card.name)}</h2></div>
-        <strong class="result-card-price">$${card.price}</strong>
-      </header>
-      <dl class="result-card-ratings" aria-label="Character ratings">${names.map((stat, i) =>
-        `<div><dt>${statIcon(stat)}${stat}</dt><dd>${card.stats[i]}</dd></div>`).join('')}</dl>
+      <header class="result-card-identity${teamCard ? ' result-card-team-identity' : ''}">${identity}</header>
+      ${ratings ? `<dl class="result-card-ratings" aria-label="Character ratings">${names.map((stat, i) =>
+        `<div><dt>${statIcon(stat)}${stat}</dt><dd>${ratings[i]}</dd></div>`).join('')}</dl>` : ''}
       ${showAbility ? `<footer class="result-card-ability">
-        <h3 id="fighter-ability">${escapeHTML(card.ability)}</h3>
+        <h3>${escapeHTML(card.ability)}</h3>
         <p>${escapeHTML(card.text)}</p>
       </footer>` : ''}
     </article>`;

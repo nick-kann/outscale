@@ -1,13 +1,13 @@
 import { statIcon } from './stat-icons.js';
 import { copyResults, copyResultsButton } from './results-copy.js';
-import { escapeHTML, resultCharacterCard, showPortraitFallbacks } from './result-character-card.js?v=3';
+import { escapeHTML, resultCharacterCard, showPortraitFallbacks } from './result-character-card.js?v=6';
 import { dateKey } from './game.js';
 import * as legacy from './gauntlet.js';
 import * as preview from './gauntlet-v3.js';
 import * as balanced from './gauntlet-v4.js';
 import * as speedPreview from './gauntlet-v6.js';
 import * as rotationPreview from './gauntlet-v7.js';
-import { portraitSource, bossPortraitPosition, bossPortraitSource, showBossAtmosphere } from './portraits.js?art=4';
+import { portraitSource, bossPortraitPosition, bossPortraitSource, showBossAtmosphere } from './portraits.js?art=5';
 const {stats, remaining} = legacy;
 // Keep the sprite bundle off the critical path to the first pack.
 let playback;
@@ -131,8 +131,8 @@ function statTiles(boss,values) {
   if (v3) return `<div class="stat-tiles">${boss.tests.map((index,i)=>{
     const target = preview.challengeTarget(boss,index);
     const met = values && values[i] >= target;
-    const value = values ? (met ? '✓ ' : '✕ ') + values[i] + '/' + target : target;
-    return `<span>${statIcon(stats[index])}${stats[index]}<b class="${values ? (met?'won':'lost') : ''}">${value}</b></span>`;
+    const value = values ? values[i] + '/' + target : target;
+    return `<span${values ? ` class="${met ? 'target-met' : 'target-missed'}"` : ''}>${statIcon(stats[index])}${stats[index]}<b>${value}</b>${values ? `<small class="sr-only">${met ? 'Target met' : 'Target missed'}</small>` : ''}</span>`;
   }).join('')}</div>`;
   const lowest=values?.indexOf(Math.min(...values));
   return `<div class="stat-tiles">${boss.tests.map((index,i)=>{
@@ -177,23 +177,18 @@ function lineup(roster,fights) {
   if (!roster.length) return '';
   return `<aside class="lineup"><small>Your team · ${roster.length}/${packCount}</small>
     <div class="bench">${roster.map(c=>{
-      const left=remaining(c,fights);
       const known = publicRules || ratingsUnlocked(c,fights);
-      return `<details class="shop-card price-tier"${publicRules||!hiddenRatings||known?` data-price="${c.price}"`:''}>
-        <summary>${portrait(c)}<span class="shop-content">
-          <b>${c.name}</b><em>${left?left+' fight'+(left===1?'':'s')+' left':'Exhausted'}</em>
-          <strong>${c.ability} ▾</strong>
-        </span></summary>
-        <div class="ability">${c.text}${known||ratingBands?'<p>'+ratings(c,known)+'</p>':''}</div>
-      </details>`;
+      return resultCharacterCard(c, stats, {
+        showAbility: true,
+        showTier: !hiddenRatings || known,
+        fightsLeft: remaining(c, fights),
+        ratings: known || ratingBands ? c.stats.map(rating => displayedRating(rating, known)) : null,
+      });
     }).join('')}</div></aside>`;
 }
 
 function displayedRating(rating, known) {
   return known ? rating : ['1–3', '4–5', '6–7'][balanced.ratingBand(rating)];
-}
-function ratings(c, known) {
-  return stats.map((s,i)=>s+' '+displayedRating(c.stats[i],known)).join(' · ');
 }
 function ratingsUnlocked(card, fights = state.fights) {
   return (v3 && !hiddenRatings) || remaining(card,fights) < card.stamina;
@@ -223,7 +218,7 @@ function card(c,i,picking) {
   const text=v3 && !picking && c.ability==='Fourth Wall' ? 'Pack '+(i+2)+' recruited early.' : c.text;
   return `<button class="shop-card price-tier" data-card="${i}"${publicRules||!hiddenRatings||known?` data-price="${c.price}"`:''} style="--offset:${1-i}" aria-pressed="${selected.includes(i)}" ${!left?'disabled':''}>
     ${portrait(c)}
-    <span class="shop-content"><b>${c.name}</b>${v3&&(known||ratingBands)?cardStats(c,picking,known):''}<strong>${c.ability}</strong>${text}
+    <span class="shop-content"><b>${c.name}</b>${v3&&(known||ratingBands)?cardStats(c,picking,known):''}<span class="card-ability"><strong>${c.ability}</strong>${text}</span>
     ${picking?'':`<em>${left?left+' fight'+(left===1?'':'s')+' left':'Exhausted'}</em>`}</span></button>`;
 }
 function pack(n) {
@@ -239,7 +234,7 @@ function arena(picking,animate) {
   const ready=selected.length===(picking?1:2);
   return `<h2 tabindex="-1">${picking?'Pack '+(n+1)+' of '+packCount+' · Pick one':'Fight '+(fights.length+1)+' · '+day.bosses[fights.length].name}</h2>
     <p>${picking?'Keep one hero. The other two leave the pack.':'Choose two fighters. Each use costs one fight.'}</p>
-    <div class="cards ${!picking && v3 ? 'fighters' : ''} ${animate?'deal':''} size-${cards.length}">${cards.map((c,i)=>card(c,i,picking)).join('')}</div>
+    <div class="cards ${picking ? 'recruit-cards' : v3 ? 'fighters' : ''} ${animate?'deal':''} size-${cards.length}">${cards.map((c,i)=>card(c,i,picking)).join('')}</div>
     <div class="controls">${v3&&!picking?'<div class="duo-preview" aria-live="polite">'+duoPreview()+'</div>':''}<button class="primary-button" id="commit" ${ready?'':'disabled'}>${picking?ready?'Recruit '+cards[selected[0]].name:'Select a hero':'Fight '+day.bosses[fights.length].name}</button></div>`;
 }
 
@@ -337,7 +332,9 @@ function render(animate=false) {
   }
   setAtmosphere();
   game.innerHTML=banners()+`<div class="gauntlet-arena">${opponent()}<section class="tabletop">${content}</section></div>`+lineup(roster,fights);
-  for(const img of game.querySelectorAll('.shop-portrait img')) {
+  const bench = game.querySelector('.bench');
+  if (bench) showPortraitFallbacks(bench);
+  for(const img of game.querySelectorAll('.shop-card .shop-portrait img')) {
     const fallback=async ()=>{
       const canvas=img.previousElementSibling;
       img.hidden=true;

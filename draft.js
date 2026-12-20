@@ -1,10 +1,10 @@
 import { statIcon } from './stat-icons.js';
-import { portraitSource, bossPortraitPosition, bossPortraitSource, showBossAtmosphere } from './portraits.js?art=4';
+import { portraitSource, bossPortraitPosition, bossPortraitSource, showBossAtmosphere } from './portraits.js?art=5';
 import { dateKey } from './game.js';
 import { affectedByBossRule, BOSS_PENALTY_POINTS, dailyDraft, draftMissions, draftRatingMax, draftStatGuide, challengeTarget, draftShareText, draftStats, fitRating, hasTech, isBossCounter, isHardDraft, isModernDraft, lineupRankLabel, missionOutcome, readChallenge, requiresFullBudget, scoreTeam, TEAM_VERSION, usesAllGreenScreen } from './team.js?v=17.1';
 import { playDraft } from './draft-playback.js?v=2.2';
 import { copyResults, copyResultsButton } from './results-copy.js';
-import { cardPortrait, escapeHTML, resultCharacterCard, showPortraitFallbacks } from './result-character-card.js?v=3';
+import { cardPortrait, escapeHTML, resultCharacterCard, showPortraitFallbacks } from './result-character-card.js?v=6';
 
 const $ = selector => document.querySelector(selector);
 

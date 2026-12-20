@@ -6,16 +6,7 @@ Use the [balance workflow](balance/workflow.md) to run an experiment and the [ba
 
 ## Top priorities on return
 
-### 1. Remove Cursor Agent from GitHub’s contributors list
-
-**Remove Cursor Agent from Outscale’s GitHub contributors list.** As of December 20, 2026, the local `origin/main` reference contains seven commits with `Co-authored-by: Grok Build <cursoragent@cursor.com>`. The oldest is `e7b53ba`. Rewriting from that commit would change 25 published commit IDs at the current tip. The cleanup is pending, and a force-push requires explicit approval.
-
-1. Fetch the latest `origin/main` and confirm the affected range. Record its tip and keep a local backup ref. Prepare the rewrite in an isolated checkout so the current working tree and Gauntlet experiments stay intact.
-2. Remove only the seven Cursor Agent trailers. Verify the old and rewritten tips have identical Git tree IDs, confirm the trailers are gone from the rewritten branch, and run `npm run check` and `npm test`.
-3. Confirm approval to replace the published history before pushing. Use `--force-with-lease` against the recorded remote tip so the push stops if someone has updated `main`. Old commit links and other clones may still point to the previous history.
-4. Verify the Pages deployment and check GitHub’s contributors list after it refreshes. [GitHub contributor refresh guidance](https://docs.github.com/en/repositories/viewing-activity-and-data-for-your-repository/viewing-a-projects-contributors)
-
-### 2. Make the repository easier to browse on GitHub
+### 1. Make the repository easier to browse on GitHub
 
 Improve the first impression for players and résumé reviewers while keeping day-to-day development and the static build easy to maintain.
 
@@ -24,7 +15,7 @@ Improve the first impression for players and résumé reviewers while keeping da
 3. Move confirmed archive material or obsolete media in small, reviewable changes. Keep the existing dev and test commands, public URLs, historical challenges and saves, and the active Gauntlet work. Avoid broad file moves or adding a framework or build step for presentation alone. Update every affected import, generator, test, workflow, and doc link if a path changes.
 4. Run `npm run check` and `npm test`, then build the Pages output and smoke-test both modes, an old challenge link, and the local fallback. Confirm that the README links and screenshot render from GitHub.
 
-### 3. Decide where older Team Draft links should open
+### 2. Decide where older Team Draft links should open
 
 A shared link currently opens its original date and version, including the original shop and lineup comparison. Decide what a visitor should see when the link’s date is earlier than the current New York day. [Example dated link](https://playoutscale.com/?day=2026-12-19&v=17&team=h-m-o)
 
@@ -33,11 +24,15 @@ A shared link currently opens its original date and version, including the origi
 
 Keep the original shop, rules, saves, and lineup comparison available through existing links. Check both current and older links around midnight Eastern.
 
-### 4. Review opening-approach spoilers in Team Draft links
+### 3. Review opening-approach spoilers in Team Draft links
 
 Copied results omit the sender’s opening approach from the share text. The URL includes `approach=1` for the second approach and omits the field for the first, so a recipient can infer the choice before locking in. Decide whether new links should carry the approach inside the encoded lineup instead of a readable URL field. [Current share format](../team.js#L1019)
 
 Keep existing links working with either approach. Check that recipients can recover the sender’s original score and approach in the comparison after lock-in.
+
+## Completed repository work
+
+- **Contributor cleanup.** Removed seven Cursor Agent co-author trailers from the published history on December 20, 2026. The rewrite preserved all file trees, and GitHub’s contributors API lists only the repository owner. [Verified Pages deployment](https://github.com/nick-kann/outscale/actions/runs/50674878228)
 
 ## Current Team Draft
 

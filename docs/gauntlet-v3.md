@@ -36,7 +36,7 @@ Show all five bosses in order, including their challenges and special rules. Eve
 
 ## Combat and results
 
-Each boss shows its three challenge targets and one short special rule. V4 recruits show their identity, ability and available uses. Numerical ratings and price-tier borders unlock after the hero’s first committed fight. Pre-fight totals and stat-dependent passive feedback appear once both heroes have fought. Players learn unfamiliar characters through deployment. Add both heroes’ ratings for each challenge, apply the displayed effects and compare each total to its target. Meeting the target counts. **Clear two challenges to win a green.** Clear all three for a perfect fight.
+Each boss shows its three challenge targets and one short special rule. In V7, pack cards show each hero’s identity, ability, and tier finish. Recruiting a hero reveals their ratings in **Your team** and lets players preview a selected duo’s totals and passive effects before committing. In V4, ratings and tier finishes unlock after each hero’s first fight. Add both heroes’ ratings for each challenge, apply the displayed effects and compare each total to its target. Meeting the target counts. **Clear two challenges to win a green.** Clear all three for a perfect fight.
 
 For example, against targets of 10 Power, 10 Defense and 10 Tech, a duo with 11 Power, 11 Defense and 6 Tech wins 2–1. Show which challenges passed and what each effect changed.
 
