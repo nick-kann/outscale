@@ -117,13 +117,19 @@ function bossGlow(boss) {
   return boss.id === '60-bane' ? '#ff994f' : boss.color;
 }
 
+function bossStatIcons(boss) {
+  const names = boss.tests.map(index => stats[index]);
+  return `<span class="boss-stat-icons"><span class="sr-only">Tests ${names.join(', ')}</span>${names.map(name => `<span title="${name}">${statIcon(name)}</span>`).join('')}</span>`;
+}
+
 function banners() {
   return `<div class="bosses">${day.bosses.map((boss,i)=>{
     const f=state.fights[i];
-    return `<button data-boss="${i}" aria-current="${i===activeFight()}" aria-pressed="${i===scout}" style="--glow:${bossGlow(boss)}">
+    const outcome = f ? (f.win ? ' data-outcome="win"' : ' data-outcome="loss"') : '';
+    return `<button type="button" data-boss="${i}"${outcome} aria-current="${i===activeFight()}" aria-pressed="${i===scout}" style="--glow:${bossGlow(boss)}">
       <img src="${bossPortraitSource(boss.id)}" alt="" style="object-position:${bossPortraitPosition[boss.id]}">
-      <small>${f?(f.win?'✓ Win':'✕ Loss')+' · '+f.score+'/15':'0'+(i+1)+' / '+(i===activeFight()?'Now':i===rounds-1?'Finale':'Next')}</small>
-      <b>${boss.name}</b></button>`;
+      <small>${f?`<span aria-hidden="true">${f.win?'✓':'✕'}</span> ${f.win?'Win':'Loss'} · ${f.score}/15`:'0'+(i+1)+' / '+(i===activeFight()?'Now':i===rounds-1?'Finale':'Next')}</small>
+      <span class="boss-banner-label"><b>${escapeHTML(boss.name)}</b>${bossStatIcons(boss)}</span></button>`;
   }).join('')}</div>`;
 }
 
@@ -281,10 +287,11 @@ function results() {
     <header><h2 id="gauntlet-result-title">${state.wins===rounds?'Clean sweep!':'Gauntlet complete'}</h2>
     ${copyResultsButton('copy')}</header>
     <div class="draft-score-summary results-score-strip">
-      <p class="draft-total"><span>Your score</span>${state.total} <small>/ ${rounds*15}</small></p>
+      <p class="draft-total"><span>Bosses cleared</span>${state.wins} <small>/ ${rounds}</small></p>
       <div class="draft-score-context">
-        <p><strong>${state.wins}/${rounds} wins</strong>${v3 ? ' · Daily best '+best.total+'/75' : ''}</p>
+        <p><strong>${state.total}/${rounds*15} points</strong> · Daily best ${best.wins}/${rounds} wins, ${best.total}/${rounds*15} points</p>
         <p class="gauntlet-rank draft-rank"><strong>${rank}</strong> of possible runs</p>
+        <p class="gauntlet-rank-rule">Ranked by wins, then points.</p>
       </div>
     </div>
     ${state.fights.map(report).join('')}
@@ -304,6 +311,7 @@ function render(animate=false) {
           <div class="gauntlet-start-boss-label">
             <small>${i+1===rounds ? 'Finale' : 'Fight '+(i+1)}</small>
             <strong>${escapeHTML(boss.name)}</strong>
+            ${bossStatIcons(boss)}
           </div>
         </li>`).join('')}</ol>
       <div class="gauntlet-start-controls">

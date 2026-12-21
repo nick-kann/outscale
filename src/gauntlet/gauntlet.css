@@ -6,16 +6,23 @@ h1 { font-size:60px; text-shadow:3px 4px #000; }
 #game { outline:none; }
 #warning:empty { display:none; }
 .bosses { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
-.bosses button { position:relative; isolation:isolate; overflow:hidden; height:98px; padding:12px; text-align:left; border:1px solid var(--glow); border-radius:10px; background:#121217; transition:transform .22s; }
-.bosses button[aria-pressed=true] { box-shadow:0 0 0 2px var(--glow),0 0 30px -5px var(--glow); }
+.bosses button { --badge-color:var(--glow); position:relative; isolation:isolate; overflow:hidden; height:106px; padding:12px; text-align:left; border:1px solid var(--badge-color); border-radius:10px; background:#121217; transition:transform .22s; }
+.bosses button[data-outcome=win] { --badge-color:var(--green); }
+.bosses button[data-outcome=loss] { --badge-color:var(--red); }
+.bosses button[aria-pressed=true] { box-shadow:0 0 0 2px var(--badge-color),0 0 30px -5px var(--badge-color); }
 .bosses button:hover { transform:translateY(-4px); }
 .bosses img,.bosses button:before,.bosses button:after { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-3; }
 .bosses button:before,.bosses button:after { content:""; z-index:-2; }
 .bosses button:before { background:radial-gradient(ellipse, transparent 36%,var(--glow) 110%),repeating-conic-gradient(from 20deg, transparent 0 8deg,var(--glow) 9deg, transparent 10deg 17deg); mix-blend-mode:screen; mask-image:radial-gradient(ellipse, transparent 30%,black 80%); animation:aura 3s ease-in-out infinite alternate; }
 @keyframes aura { from { opacity:.5; transform:scale(1.18); } to { opacity:1; transform:scale(1); } }
-.bosses button:after { background:linear-gradient(transparent 40%,#070713ee); }
-.bosses small { position:absolute; left:8px; top:9px; background:#121219f2; color:var(--glow); padding:3px 7px; border-radius:4px; letter-spacing:1px; }
-.bosses b { position:absolute; bottom:7px; left:12px; font-size:26px; color:white; text-shadow:2px 2px 2px black; }
+.bosses button[data-outcome]::before { display:none; }
+.bosses button:after { background:linear-gradient(transparent 24%,#070713f5); }
+.bosses small { position:absolute; left:8px; top:9px; background:#121219f2; color:var(--badge-color); padding:3px 7px; border-radius:4px; letter-spacing:1px; }
+.boss-banner-label { position:absolute; inset:auto 8px 7px 12px; }
+.bosses b { display:block; font-size:26px; color:white; text-shadow:2px 2px 2px black; }
+.boss-stat-icons { display:flex; gap:4px; margin-top:4px; color:var(--ink); }
+.boss-stat-icons > span:not(.sr-only) { display:grid; place-items:center; padding:2px; border-radius:3px; background:#f3d995; box-shadow:0 0 0 1px #121219; }
+.boss-stat-icons svg { display:block; width:14px; height:14px; stroke-width:2.6; }
 .tabletop { text-align:center; }
 .tabletop p:where(:not(.result-card-collectible p)) { margin:6px auto 14px; color:var(--muted); }
 .gauntlet-start {
@@ -105,9 +112,11 @@ dialog { padding:20px; border-radius:10px; }
   h2 { font-size:28px; }
   small { font-size:10px; letter-spacing:1px; }
   .bosses,.cards { gap:8px; }
-  .bosses button { height:82px; }
+  .bosses button { height:86px; }
   .bosses small { top:4px; left:3px; font-size:9px; padding:3px; letter-spacing:.3px; }
-  .bosses b { font-size:clamp(16px,5vw,26px); left:5px; bottom:6px; }
+  .boss-banner-label { inset:auto 4px 5px; }
+  .bosses b { font-size:clamp(16px,5vw,26px); }
+  .boss-stat-icons svg { width:12px; height:12px; }
   .tabletop p:where(:not(.draft-total, .result-card-collectible p)) { font-size:13px; }
   .cards { margin-top:14px; }
   .cards .shop-card { border-width:4px; }
@@ -134,8 +143,8 @@ dialog { padding:20px; border-radius:10px; }
   .cards { margin:14px auto 0; }
 }
 
-.bosses button:not([aria-current=true],[aria-pressed=true]) { filter:saturate(.65) brightness(.8); }
-.bosses button[aria-current=true] { border:2px solid var(--glow); }
+.bosses button:not([aria-current=true],[aria-pressed=true],[data-outcome]) img { filter:saturate(.65) brightness(.8); }
+.bosses button[aria-current=true] { border:2px solid var(--badge-color); }
 .gauntlet-arena { margin-top:26px; }
 .gauntlet-rank strong { color:var(--accent); }
 .gauntlet-arena:has(> .opponents) { display:grid; grid-template-columns: minmax(255px,29%) minmax(0,1fr); gap:32px; align-items:center; }
@@ -243,6 +252,7 @@ dialog { padding:20px; border-radius:10px; }
 .gauntlet-results .draft-total { margin:0; color:var(--accent); }
 .gauntlet-results .draft-total small { font:inherit; font-size:.57em; letter-spacing:0; }
 .gauntlet-results .draft-score-context p { margin:4px 0; }
+.gauntlet-results .gauntlet-rank-rule { font-size:12px; }
 .report { max-width:760px; margin:0 auto 8px; text-align:left; container-type:inline-size; }
 .report > header h3 { margin:0; font:400 25px/1.1 var(--display); letter-spacing:.5px; }
 .report > header { margin-bottom:12px; }
@@ -311,8 +321,7 @@ dialog { padding:20px; border-radius:10px; }
 }
 @media (max-width:700px) {
   .five-boss .bosses { gap:5px; }
-  .five-boss .bosses button { height:76px; }
-  .five-boss .bosses b { font-size:14px; left:0; width:100%; text-align:center; letter-spacing:.2px; }
+  .five-boss .bosses b { font-size:16px; letter-spacing:.2px; }
   .five-boss .bosses small { font-size:9px; letter-spacing:0; padding:2px; }
   .five-boss .cards { gap:8px; }
   .five-boss .recruit-cards { row-gap:0; }
@@ -325,6 +334,12 @@ dialog { padding:20px; border-radius:10px; }
   .five-boss .card-stats svg { display:block; width:11px; height:11px; }
   .five-boss .controls:has(.duo-preview) { padding:7px 0; background:var(--panel); border-radius:8px; }
   .duo-preview { font-size:12px; margin-bottom:5px; }
+}
+
+@media (max-width:480px) {
+  .five-boss .bosses { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .five-boss .bosses button { grid-column:span 2; }
+  .five-boss .bosses button:nth-child(n+4) { grid-column:span 3; }
 }
 
 /* The roster below keeps all six ratings available during duo selection. */

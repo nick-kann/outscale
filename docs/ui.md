@@ -52,6 +52,8 @@ User feedback already applied (keep these):
 
 The start screen shows the day’s bosses in fight order. Start Gauntlet opens the scouting area and first pack. The instruction above the pack tells players to select it. The entire wrapper opens the pack. Saved runs resume at their current step.
 
+The start cards and scouting banners show each boss’s three tested stat icons. Completed banners use green for wins and red for losses, with an icon, label, and score. The run summary leads with bosses cleared because wins determine rank and points break ties.
+
 Team Draft and Gauntlet cards lift slightly under a mouse pointer. On touch, pressing an active card control briefly compresses the card. With reduced motion, the feedback uses brightness alone.
 
 The active boss sets the backdrop. Selecting a different banner previews its rule in the same card space. Check the pack and team positions before and after switching bosses. V1 and V2 mark the tripled stat after each fight. V7 shows three separate challenge targets, with two clears needed for a win. Card tier finishes are visible at recruitment. Each recruit’s exact ratings unlock when you recruit the hero. **Your team** uses the full Team Draft result card layout. The fights-left badge sits beside the publisher, above the name, ratings, and ability. Pack cards align their ability headings even when names wrap. Fight previews and reports center each total over its target, with green tiles for targets met and red tiles for targets missed. Both Gauntlet fighters attack together in separate positions. Team Draft retains its lead and backup staging. See the [five-fight handoff](gauntlet-v3.md#handoff) for the current playtest and boss art.
