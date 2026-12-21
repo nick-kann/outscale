@@ -33,7 +33,7 @@ User feedback already applied (keep these):
 - On wide screens, the budget bar keeps three phase buttons in view while players scroll the shop. Each button also accepts dropped cards. On phones, the single-row bottom bar shows the selected phase’s stat icons and weight dots. Switching phases updates the briefing above the shop.
 - The phone shop shows three cards per row with 44px draft buttons.
 - The budget bar and phase panels use the same boss-tinted borders as the results. The budget has a halftone background, and the active phase has a gold edge.
-- Team Draft shows a loading bar from the first paint. It shows measured progress when the browser generates a missing daily shop.
+- Team Draft shows a loading bar from the first paint. It shows measured progress when the browser generates a missing daily shop. Motion Comic sprites load in the background after the shop renders for players with motion enabled.
 - On phones, the draft bar sits after the footer and uses the browser's native bottom-sticky positioning. The previous viewport offset caused the bar to jump while scrolling. Verify the toolbar hiding and returning on a physical iPhone.
 - Team Draft and Gauntlet share a boss-tinted backdrop. The Team Draft encounter sets the artwork, and Gauntlet follows the current fight while scouting. The briefing uses quieter rules and borders so stat hints and the chosen route remain easy to scan.
 - Results start with the score and share action. The copy button shows a checkmark and reads COPIED after a successful copy. Each phase uses the same weight dots as the briefing, and the inline card highlights the weights in its calculations. The daily-best lineup remains behind its spoiler disclosure.
@@ -61,6 +61,8 @@ User feedback already applied (keep these):
 The start screen shows the day’s bosses in fight order. Start Gauntlet opens the scouting area and first pack. The instruction above the pack tells players to select it. The entire wrapper opens the pack. Saved runs resume at their current step.
 
 The start cards and scouting banners show each boss’s three tested stat icons. Completed banners use green for wins and red for losses, with an icon, label, and score. The run summary leads with bosses cleared because wins determine rank and points break ties.
+
+Gauntlet’s Copy results link carries the original date, rules version, and choices. Players who open it see the shared score, recruit order, and fighters for each boss once they finish that run.
 
 Team Draft and Gauntlet cards lift slightly under a mouse pointer. On touch, pressing an active card control briefly compresses the card. With reduced motion, the feedback uses brightness alone.
 

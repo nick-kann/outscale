@@ -2,12 +2,15 @@ import { statIcon } from '../shared/stat-icons.js';
 import { portraitSource, bossPortraitPosition, bossPortraitSource, showBossAtmosphere } from '../shared/portraits.js?art=5';
 import { dateKey } from '../shared/game.js';
 import { affectedByBossRule, BOSS_PENALTY_POINTS, dailyDraft, draftMissions, draftRatingMax, draftStatGuide, challengeTarget, draftShareText, draftStats, fitRating, hasTech, isBossCounter, isHardDraft, isModernDraft, lineupRankLabel, missionOutcome, readChallenge, requiresFullBudget, scoreTeam, TEAM_VERSION, usesAllGreenScreen } from './team.js?v=17.2';
-import { playDraft } from '../playback/draft-playback.js?v=2.3';
 import { copyResults, copyResultsButton } from '../shared/results-copy.js';
 import { setupHowToPlay, teamDraftGuide } from '../shared/how-to-play.js?v=2';
 import { cardPortrait, escapeHTML, resultCharacterCard, showPortraitFallbacks } from '../shared/result-character-card.js?v=6';
 
 const $ = selector => document.querySelector(selector);
+let playback;
+function loadPlayback() {
+  return playback ??= import('../playback/draft-playback.js?v=2.3').catch(() => null);
+}
 
 const phoneLayout = matchMedia('(max-width: 700px)');
 const draftBar = $('#draft-budget');
@@ -658,7 +661,7 @@ $('#draft-game').addEventListener('drop', event => {
   else draftPick(id, Number(target.dataset.phaseDrop));
 });
 
-$('#lock-team').addEventListener('click', () => {
+$('#lock-team').addEventListener('click', async () => {
   const result = playerScore();
   if (locked || !result) return;
   locked = true;
@@ -666,12 +669,20 @@ $('#lock-team').addEventListener('click', () => {
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const missions = selectedMissions();
     $('#playback-encounter').textContent = draft.boss ?? '';
-    $('#playback-cue').textContent = 'Sending in your lineup…';
+    $('#playback-cue').textContent = 'Preparing mission playback…';
     renderPlaybackPhases(missions, result);
-    stopPlayback = () => {};
+    const pending = () => {};
+    stopPlayback = pending;
     render();
     $('#playback-title').focus();
-    const cancel = playDraft($('#mission-screen'), { ...draft, missions }, result, (index, outcome) => {
+    const renderer = await loadPlayback();
+    if (stopPlayback !== pending) return;
+    if (!renderer) {
+      finishPlayback();
+      return;
+    }
+    $('#playback-cue').textContent = 'Sending in your lineup…';
+    const cancel = renderer.playDraft($('#mission-screen'), { ...draft, missions }, result, (index, outcome) => {
       renderPlaybackPhases(missions, result, index, Boolean(outcome));
       const bonus = outcome && bossBonusText(missions[index], result.phases[index]);
       $('#playback-cue').textContent = outcome
@@ -755,6 +766,11 @@ async function start() {
   $('#draft-loading').hidden = true;
   $('.draft-page').classList.remove('is-loading');
   render();
+  if (!locked && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const warmPlayback = () => { void loadPlayback(); };
+    if ('requestIdleCallback' in window) window.requestIdleCallback(warmPlayback, { timeout: 1000 });
+    else requestAnimationFrame(() => setTimeout(warmPlayback, 0));
+  }
   let rolling = false;
   setInterval(async () => {
     const today = dateKey();

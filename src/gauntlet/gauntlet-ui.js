@@ -1,5 +1,6 @@
 import { statIcon } from '../shared/stat-icons.js';
 import { copyResults, copyResultsButton } from '../shared/results-copy.js';
+import { encodeGauntletRun, readGauntletRun } from './gauntlet-share.js';
 import { gauntletGuide, setupHowToPlay } from '../shared/how-to-play.js?v=2';
 import { escapeHTML, resultCharacterCard, showPortraitFallbacks } from '../shared/result-character-card.js?v=6';
 import { dateKey } from '../shared/game.js';
@@ -58,6 +59,7 @@ async function load() {
 }
 
 const day=await load();
+const sharedRun = valid && params.has('v') ? readGauntletRun(params.get('run'), day, replay) : null;
 const fighterCard = document.createElement('div');
 fighterCard.id = 'gauntlet-fighter-card';
 fighterCard.className = 'gauntlet-fighter-card';
@@ -242,18 +244,30 @@ function arena(picking,animate) {
     <div class="controls">${v3&&!picking?'<div class="duo-preview" aria-live="polite">'+duoPreview()+'</div>':''}<button class="primary-button" id="commit" ${ready?'':'disabled'}>${picking?ready?'Recruit '+cards[selected[0]].name:'Select a hero':'Fight '+day.bosses[fights.length].name}</button></div>`;
 }
 
-function report(f,i) {
+function fightOutcome(fight) {
+  return `<span class="results-outcome ${fight.win?'won':'lost'}">${fight.win?'Victory':'Defeat'} <strong>${fight.score}/15</strong></span>`;
+}
+
+function reportDuo(fight, label) {
+  return `<ul class="report-duo" aria-label="${label}">${fight.duo.map(card => {
+    const image = portraitSource(card);
+    return `<li><button type="button" class="result-pick" data-report-fighter="${escapeHTML(card.id)}" aria-expanded="false">${image
+      ? `<img src="${escapeHTML(image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}${escapeHTML(card.name)}</button></li>`;
+  }).join('')}</ul>`;
+}
+
+function report(f,i,sharedFight) {
   const b=day.bosses[i];
   return `<article class="report results-panel" style="--glow:${bossGlow(b)}">
-    <header><h3>${b.name}</h3><span class="results-outcome ${f.win?'won':'lost'}">${f.win?'Victory':'Defeat'} <strong>${f.score}/15</strong></span></header>
+    <header><h3>${b.name}</h3>${fightOutcome(f)}</header>
     ${statTiles(b,f.values)}
-    <ul class="report-duo" aria-label="Fighters">${f.duo.map(card => {
-      const image = portraitSource(card);
-      return `<li><button type="button" class="result-pick" data-report-fighter="${escapeHTML(card.id)}" aria-expanded="false">${image
-        ? `<img src="${escapeHTML(image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}${escapeHTML(card.name)}</button></li>`;
-    }).join('')}</ul>
+    ${reportDuo(f, sharedFight ? 'Your fighters' : 'Fighters')}
     <strong>${v3 ? f.cleared+' of 3 challenges cleared' : f.raw+' points · '+b.target+' needed'}</strong>
-    ${f.effects.length ? '<p>'+f.effects.join(' · ')+'</p>' : ''}</article>`;
+    ${f.effects.length ? '<p>'+f.effects.join(' · ')+'</p>' : ''}
+    ${sharedFight ? `<div class="shared-fight">
+      <div><strong>Shared fight</strong>${fightOutcome(sharedFight)}</div>
+      ${reportDuo(sharedFight, 'Shared fighters')}
+    </div>` : ''}</article>`;
 }
 
 function closeFighterCard() {
@@ -292,13 +306,29 @@ function results() {
         <p class="gauntlet-rank-rule">Ranked by wins, then points.</p>
       </div>
     </div>
-    ${state.fights.map(report).join('')}
+    ${sharedRun ? `<section class="gauntlet-comparison results-panel" aria-labelledby="gauntlet-comparison-title">
+      <h3 id="gauntlet-comparison-title">Compare runs</h3>
+      <div class="gauntlet-comparison-grid">
+        ${[[state, 'Your run'], [sharedRun, 'Shared run']].map(([run, label]) => `<div>
+          <h4>${label}</h4>
+          <p><strong>${run.wins}/${rounds} wins · ${run.total}/${rounds*15} points</strong></p>
+          <p>Recruit order</p>
+          <ol>${run.roster.map(card => `<li>${escapeHTML(card.name)}</li>`).join('')}</ol>
+        </div>`).join('')}
+      </div>
+    </section>` : ''}
+    ${state.fights.map((fight, i) => report(fight, i, sharedRun?.fights[i])).join('')}
     <details class="gauntlet-best"><summary>Reveal a best run · spoilers</summary>
-    <p>Recruit in order · ${best.roster.map(c=>c.name).join(' → ')}</p>${best.fights.map(report).join('')}</details>
+    <p>Recruit in order · ${best.roster.map(c=>c.name).join(' → ')}</p>${best.fights.map((fight, i) => report(fight, i)).join('')}</details>
     </section>`;
 }
 function render(animate=false) {
   closeFighterCard();
+  const status = $('#gauntlet-share-status');
+  status.textContent = sharedRun
+    ? state.fights.length < rounds ? 'Finish this Gauntlet to compare with the shared run.' : ''
+    : params.has('run') ? 'That shared run is invalid. You can still play this Gauntlet.' : '';
+  status.hidden = !status.textContent;
   if (!started) {
     setAtmosphere();
     game.innerHTML=`<section class="gauntlet-start" aria-labelledby="gauntlet-start-title">
@@ -435,7 +465,7 @@ game.onclick=async event=>{
     if(commit(picking?selected[0]:selected)&&!picking) movie();
   } else if(btn.id==='copy') {
     const url=new URL(location.pathname,location.origin);
-    url.search=new URLSearchParams({day:date,v:version});
+    url.search=new URLSearchParams({day:date,v:version,run:encodeGauntletRun(actions)});
     const rank = gauntletRankLabel(solved, state);
     const text=`Outscale Gauntlet · ${date}\n${state.fights.map(f=>f.win?'🟩':'🟥').join('')} ${state.wins}/${rounds} wins · ${state.total}/${rounds*15} · ${rank} of possible runs\n${url}`;
     if (!await copyResults(btn, text)) window.prompt('Copy result',text);

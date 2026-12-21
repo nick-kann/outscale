@@ -268,6 +268,17 @@ summary { cursor:pointer; color:var(--accent); font-weight:900; }
 .result-card-ability h3 { margin:0 0 3px; font:400 19px/1.1 var(--display); letter-spacing:.4px; }
 .result-card-ability p { margin:0; font-size:12px; line-height:1.4; }
 .report > p:last-child { margin:6px 0 0; }
+#gauntlet-share-status { margin:12px 0; color:var(--paper); }
+.gauntlet-comparison { margin-bottom:14px; }
+.gauntlet-comparison h3 { margin:0 0 12px; font:400 25px/1.1 var(--display); }
+.gauntlet-comparison-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.gauntlet-comparison-grid > div { padding:10px; border:1px solid var(--draft-line); background:var(--panel-recess); overflow-wrap:anywhere; }
+.gauntlet-comparison-grid h4 { margin:0; color:var(--accent); }
+.gauntlet-comparison-grid p { margin:6px 0 4px; }
+.gauntlet-comparison-grid ol { margin:0; padding-inline-start:1.4em; }
+.shared-fight { margin-top:12px; padding-top:10px; border-top:1px solid var(--draft-line); }
+.shared-fight > div:first-child { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; margin-bottom:8px; }
+.shared-fight .report-duo { margin-bottom:0; }
 .gauntlet-best { margin-top:12px; padding-top:8px; border-top:1px solid var(--draft-line); }
 .gauntlet-best > summary { width:fit-content; min-height:28px; color:var(--paper); }
 .gauntlet-best > summary::marker { color:var(--accent); }

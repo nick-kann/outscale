@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import { abilities, eligible, heroes } from '../src/gauntlet/gauntlet-abilities.js';
 import { dailyGauntlet, generate, replay, solve, fight, tiers } from '../src/gauntlet/gauntlet-v3.js';
 import { remaining, usesSpent } from '../src/gauntlet/gauntlet.js';
+import { encodeGauntletRun, readGauntletRun } from '../src/gauntlet/gauntlet-share.js';
 
 test('v3 assigns all heroes one shared passive and has art for every boss', () => {
   assert.equal(heroes.length, 265);
@@ -36,6 +37,9 @@ test('Fourth Wall moves one manual pick forward and preserves saves and stamina'
   assert.equal(end.fights.length, 5);
   assert.equal(end.roster.length, 6);
   assert.throws(() => replay(day,[...full,0]), /finished/);
+  assert.deepEqual(readGauntletRun(encodeGauntletRun(full), day, replay), end);
+  assert.equal(readGauntletRun(encodeGauntletRun(full.slice(0, -1)), day, replay), null);
+  assert.equal(readGauntletRun(encodeGauntletRun([...full.slice(0, -1), [0, 0]]), day, replay), null);
 });
 
 test('v3 checks rest, deployment and stacked bonuses before boss rules', () => {
