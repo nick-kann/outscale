@@ -23,8 +23,8 @@ h1 { font-size:60px; text-shadow:3px 4px #000; }
 .bosses small { position:absolute; left:8px; top:9px; background:#121219f2; color:var(--badge-color); padding:3px 7px; border-radius:4px; letter-spacing:1px; }
 .boss-banner-label { position:absolute; inset:auto 8px 7px 12px; }
 .bosses b { display:block; font-size:26px; color:white; text-shadow:2px 2px 2px black; }
-.boss-stat-icons { display:flex; gap:4px; margin-top:4px; color:var(--ink); }
-.boss-stat-icons > span:not(.sr-only) { display:grid; place-items:center; padding:2px; border-radius:3px; background:#f3d995; box-shadow:0 0 0 1px #121219; }
+.boss-stat-icons { display:flex; gap:4px; margin-top:4px; color:var(--paper); }
+.boss-stat-icons > span:not(.sr-only) { display:grid; place-items:center; padding:2px; border-radius:3px; background:var(--panel); box-shadow:0 0 0 1px #f3e9d233; }
 .boss-stat-icons svg { display:block; width:14px; height:14px; stroke-width:2.6; }
 .tabletop { text-align:center; }
 .tabletop p:where(:not(.result-card-collectible p)) { margin:6px auto 14px; color:var(--muted); }
