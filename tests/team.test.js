@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { affectedByBossRule, auditDraftLineups, dailyDraft, draftMissions, draftRosterSize, draftShareText, draftStatGuide, draftStats, encodeLineup, isBossCounter, lineupTopPercent, missionOutcome, readChallenge, scoreTeam, TEAM_VERSION, usesAllGreenScreen } from '../src/team-draft/team.js';
+import { affectedByBossRule, auditDraftLineups, dailyDraft, DOOMSDAY_DAY, DOOMSDAY_VERSION, draftMissions, draftRosterSize, draftShareText, draftStatGuide, draftStats, encodeLineup, isBossCounter, lineupTopPercent, missionOutcome, readChallenge, scoreTeam, TEAM_VERSION, usesAllGreenScreen } from '../src/team-draft/team.js';
+import { cloudTeam, FOG_DOOMSDAY_VERSION, FULL_TEAM_DOOMSDAY_VERSION, ORIGINAL_DOOMSDAY_VERSION } from '../src/team-draft/doomsday-draft.js';
 import { drawDraftSprite, hasDraftSprite, playDraft } from '../src/playback/draft-playback.js';
 import { hasBitmapSprite } from '../src/playback/draft-bitmap-sprites.js';
 import { draftEffect, hasDraftEffect, playbackAction } from '../src/playback/draft-effects.js';
@@ -302,6 +303,7 @@ for (const [version, day, boss] of [
   ['17', '2027-01-07', 'Doctor Doom'], ['17', '2027-01-10', 'Ultron'],
   ['17', '2027-01-15', 'Thanos'], ['17', '2027-01-21', 'Bane'],
   ['17', '2027-01-29', 'Loki'],
+  [ORIGINAL_DOOMSDAY_VERSION, DOOMSDAY_DAY, 'Doctor Doom'],
 ]) test(`v${version} benchmark matches exhaustive scoring for ${boss}`, () => {
   const draft = dailyDraft(day, version);
   assert.equal(draft.boss, boss);
@@ -365,6 +367,63 @@ for (const [version, day, boss] of [
     });
   }
   assert.deepEqual(threePhaseScores, [...threePhase].sort((a, b) => a[0] - b[0]).map(([score, count]) => [score / 10, count]));
+});
+
+test('Doomsday promo picks fail all three phases and share a versioned lineup', () => {
+  const draft = dailyDraft(DOOMSDAY_DAY, ORIGINAL_DOOMSDAY_VERSION);
+  const picks = [['31-ant-man-ii'], ['196-cyclops'], ['659-thor']];
+  const result = scoreTeam(draft, picks, 0);
+  assert.equal(draft.shop.length, 18);
+  assert.ok(draft.shop.every(card => hasDraftSprite(card.id) && hasDraftEffect(card.id)));
+  assert.deepEqual(result.scores, [7.8, 6, 7.5]);
+  assert.equal(result.spent, draft.budget);
+  assert.deepEqual(result.scores.map(score => missionOutcome(score).grade), ['failed', 'failed', 'failed']);
+  const text = draftShareText(draft, result, picks, 0, 'https://playoutscale.com/');
+  assert.match(text, /Doomsday · 21\.3\/38\.1 challenge best/);
+  assert.ok(text.includes('🟥🟥🟥'));
+  const url = new URL(text.split('\n').at(-1));
+  assert.deepEqual(readChallenge(url.searchParams)?.ids, picks);
+  url.searchParams.set('day', '2026-12-22');
+  assert.equal(readChallenge(url.searchParams), null);
+});
+
+test('the Doomsday cloud run fits the available cast and no lineup can clear a phase', () => {
+  const draft = dailyDraft(DOOMSDAY_DAY, DOOMSDAY_VERSION);
+  const picks = [['31-ant-man-ii'], cloudTeam, ['149-captain-america', '659-thor', 'sue-first-steps', '423-magneto']];
+  const result = scoreTeam(draft, picks);
+  assert.deepEqual(cloudTeam, ['251-falcon', 'johnny-first-steps', 'ben-first-steps', '714-winter-soldier', 'shuri']);
+  assert.ok(draft.shop.every(card => hasDraftSprite(card.id) && hasDraftEffect(card.id)));
+  assert.equal(result.spent, 48);
+  assert.deepEqual(result.scores, [0, 3.5, 5.3]);
+  assert.deepEqual(draft.missions[2].weights, [3, 3, 3, 3, 3, 3]);
+  assert.ok(draft.shop.every((card, index) => !index || card.price >= draft.shop[index - 1].price));
+  assert.equal(draft.shop.at(-1).id, '659-thor');
+  assert.equal(draft.shop.length, 16);
+  const removed = [['490-nightcrawler'], ['481-namor'], ['480-mystique']];
+  assert.ok(removed.flat().every(id => !draft.shop.some(card => card.id === id)));
+  const oldShop = dailyDraft(DOOMSDAY_DAY, FULL_TEAM_DOOMSDAY_VERSION);
+  const oldLink = new URLSearchParams({ day: DOOMSDAY_DAY, v: FULL_TEAM_DOOMSDAY_VERSION, team: encodeLineup(oldShop, removed) });
+  assert.deepEqual(readChallenge(oldLink)?.ids, removed);
+  assert.equal(draft.benchmark, undefined);
+  const fullShop = { ...draft, budget: draft.shop.reduce((sum, card) => sum + card.price, 0) };
+  for (const approach of [0, 1]) {
+    for (const phase of [0, 1, 2]) {
+      // With this budget any legal assignment is a subset of the full shop in that phase.
+      const assigned = [[], [], []];
+      assigned[phase] = draft.shop.map(card => card.id);
+      assert.equal(missionOutcome(scoreTeam(fullShop, assigned, approach).scores[phase]).grade, 'failed');
+    }
+  }
+  const text = draftShareText(draft, result, picks, 0, 'https://playoutscale.com/');
+  assert.match(text, /Doomsday · 8\.8\/45\n🟥🟥🟥/);
+  assert.deepEqual(readChallenge(new URL(text.split('\n').at(-1)).searchParams)?.ids, picks);
+
+  const previous = dailyDraft(DOOMSDAY_DAY, FOG_DOOMSDAY_VERSION);
+  const previousPicks = [picks[0], cloudTeam, ['659-thor']];
+  const previousResult = scoreTeam(previous, previousPicks);
+  assert.deepEqual(previousResult.scores, [0, 3.5, 1.5]);
+  const previousText = draftShareText(previous, previousResult, previousPicks, 0, 'https://playoutscale.com/');
+  assert.deepEqual(readChallenge(new URL(previousText.split('\n').at(-1)).searchParams)?.ids, previousPicks);
 });
 
 for (const version of ['13', '14', '15', '16', '17']) test(`v${version} can rebuild a verified all-green backup shop for every encounter`, () => {

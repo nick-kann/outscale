@@ -614,6 +614,9 @@ html:has(> body.draft-site) { overscroll-behavior-y: none; }
   #sticky-phase-weights ul {
     display: flex; align-items: center; gap: clamp(3px, 1vw, 7px); margin: 0; padding: 0; list-style: none;
   }
+  #sticky-phase-weights ul:has(> li:nth-child(6)) {
+    display: grid; grid-template-columns: repeat(3, max-content); row-gap: 3px;
+  }
   #sticky-phase-weights li { display: flex; align-items: center; gap: 2px; }
   #sticky-phase-weights svg { width: 12px; height: 12px; color: var(--blue-light); }
   #sticky-phase-weights .stat-weight { display: flex; gap: 1px; }

@@ -2,14 +2,14 @@ import { statIcon } from '../shared/stat-icons.js';
 import { copyResults, copyResultsButton } from '../shared/results-copy.js';
 import { encodeGauntletRun, readGauntletRun } from './gauntlet-share.js';
 import { gauntletGuide, setupHowToPlay } from '../shared/how-to-play.js?v=2';
-import { escapeHTML, resultCharacterCard, showPortraitFallbacks } from '../shared/result-character-card.js?v=6';
+import { escapeHTML, resultCharacterCard, showPortraitFallbacks } from '../shared/result-character-card.js?v=7';
 import { dateKey } from '../shared/game.js';
 import * as legacy from './gauntlet.js';
 import * as preview from './gauntlet-v3.js';
 import * as balanced from './gauntlet-v4.js';
 import * as speedPreview from './gauntlet-v6.js';
 import * as rotationPreview from './gauntlet-v7.js';
-import { portraitSource, bossPortraitPosition, bossPortraitSource, showBossAtmosphere } from '../shared/portraits.js?art=5';
+import { portraitSource, portraitCrop, bossPortraitPosition, bossPortraitSource, showBossAtmosphere } from '../shared/portraits.js?art=6';
 const {stats, remaining} = legacy;
 // Keep the sprite bundle off the critical path to the first pack.
 let playback;
@@ -176,7 +176,7 @@ function setAtmosphere() {
 }
 
 function portrait(c) {
-  return `<span class="shop-portrait"><canvas width="110" height="110" data-id="${c.id}"></canvas><img alt="" src="${portraitSource(c)}" referrerpolicy="no-referrer"></span>`;
+  return `<span class="shop-portrait"><canvas width="110" height="110" data-id="${c.id}"></canvas><img alt="" src="${portraitSource(c)}"${portraitCrop(c)} referrerpolicy="no-referrer"></span>`;
 }
 
 function lineup(roster,fights) {
@@ -252,7 +252,7 @@ function reportDuo(fight, label) {
   return `<ul class="report-duo" aria-label="${label}">${fight.duo.map(card => {
     const image = portraitSource(card);
     return `<li><button type="button" class="result-pick" data-report-fighter="${escapeHTML(card.id)}" aria-expanded="false">${image
-      ? `<img src="${escapeHTML(image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}${escapeHTML(card.name)}</button></li>`;
+      ? `<img src="${escapeHTML(image)}"${portraitCrop(card)} alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}${escapeHTML(card.name)}</button></li>`;
   }).join('')}</ul>`;
 }
 

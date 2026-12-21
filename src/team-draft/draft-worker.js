@@ -1,5 +1,5 @@
 // Builds a daily draft off the main thread so the page can show progress while shops are screened.
-import { dailyDraft } from './team.js?v=17.2';
+import { dailyDraft } from './team.js?v=21.1';
 
 self.addEventListener('message', ({ data: { day, version } }) => {
   let reported = 0;

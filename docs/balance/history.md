@@ -8,6 +8,10 @@ This plan keeps the draft short enough to play with a friend in about three minu
 
 ## Version history
 
+- [Version 21 Doomsday shop trim](#version-21-doomsday-shop-trim)
+- [Version 20 Doomsday finale lineup](#version-20-doomsday-finale-lineup)
+- [Version 19 Doomsday fog draft](#version-19-doomsday-fog-draft)
+- [Version 18 Doomsday bonus draft](#version-18-doomsday-bonus-draft)
 - [Version 17 rotating encounters](#version-17-rotating-encounters)
 - [Version 16 Apocalypse and Kyle Rayner](#version-16-apocalypse-and-kyle-rayner)
 - [V15 backup contribution audit](#v15-backup-contribution-audit)
@@ -16,6 +20,29 @@ This plan keeps the draft short enough to play with a friend in about three minu
 - [Version 13 three-green drafts](#version-13-three-green-drafts)
 - [Version 12 roster expansion](#version-12-roster-expansion)
 - [Version 11 Marvel encounters](#v11-marvel-encounters)
+
+## Version 21 Doomsday shop trim
+
+The 16-card shop drops Nightcrawler, Namor, and Mystique. The $48 recording lineup still scores 8.8 across three failed phases. Earlier versions retain their original shop positions in shared lineups.
+
+## Version 20 Doomsday finale lineup
+
+The $48 budget covers Ant-Man, the five fog picks, and Captain America (Steve Rogers), Thor, Sue Storm, and Magneto in the finale. The shop sorts by price and the finale shows three dots on all six stats. Fit remains out of 15. The recording lineup scores 0, 3.5, and 5.3 for three reds, and all lineups still fail every phase.
+
+## Version 19 Doomsday fog draft
+
+The recording lineup spends all $32 on Ant-Man in the cannon phase, Sam Wilson, Johnny Storm, Ben Grimm, Winter Soldier, and Shuri in the fog, and Thor in the finale. It scores 0, 3.5, and 1.5 points. The eight-point setback per pick means a lead can contribute at most seven points and every backup contributes zero. The test confirms a red outcome with the full shop assigned to any phase under either approach.
+
+## Version 18 Doomsday bonus draft
+
+The fixed Doomsday draft uses the V17 fit and scoring rules with an 18-card Marvel shop and a $14 budget. It has a separate save and share version. The daily calendar continues to use V17.
+
+| Lineup | Disarm the cannon | Evacuate the X-Mansion | Fight Doctor Doom | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Ant-Man, Cyclops, Thor | 7.8 | 6 | 7.5 | 21.3 |
+| Best lineup | 12.5 | 12.8 | 12.8 | 38.1 |
+
+The exhaustive test scores both openings for every legal lineup. Disarming leads at 38.1 points and flooding leads at 37.9. The 38.1-point optimum clears all three phases.
 
 ## v11 Marvel encounters
 

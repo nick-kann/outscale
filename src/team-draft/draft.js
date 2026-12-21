@@ -1,15 +1,15 @@
 import { statIcon } from '../shared/stat-icons.js';
-import { portraitSource, bossPortraitPosition, bossPortraitSource, showBossAtmosphere } from '../shared/portraits.js?art=5';
+import { portraitSource, portraitCrop, bossPortraitPosition, bossPortraitSource, showBossAtmosphere } from '../shared/portraits.js?art=6';
 import { dateKey } from '../shared/game.js';
-import { affectedByBossRule, BOSS_PENALTY_POINTS, dailyDraft, draftMissions, draftRatingMax, draftStatGuide, challengeTarget, draftShareText, draftStats, fitRating, hasTech, isBossCounter, isHardDraft, isModernDraft, lineupRankLabel, missionOutcome, readChallenge, requiresFullBudget, scoreTeam, TEAM_VERSION, usesAllGreenScreen } from './team.js?v=17.2';
+import { affectedByBossRule, BOSS_PENALTY_POINTS, dailyDraft, DOOMSDAY_DAY, DOOMSDAY_VERSION, draftMissions, draftRatingMax, draftStatGuide, challengeTarget, draftShareText, draftStats, fitRating, hasTech, isBossCounter, isDoomsdayDraft, isHardDraft, isModernDraft, lineupRankLabel, missionOutcome, readChallenge, requiresFullBudget, scoreTeam, TEAM_VERSION, usesAllGreenScreen, weightedFitDivisor } from './team.js?v=21.1';
 import { copyResults, copyResultsButton } from '../shared/results-copy.js';
 import { setupHowToPlay, teamDraftGuide } from '../shared/how-to-play.js?v=2';
-import { cardPortrait, escapeHTML, resultCharacterCard, showPortraitFallbacks } from '../shared/result-character-card.js?v=6';
+import { cardPortrait, escapeHTML, resultCharacterCard, showPortraitFallbacks } from '../shared/result-character-card.js?v=7';
 
 const $ = selector => document.querySelector(selector);
 let playback;
 function loadPlayback() {
-  return playback ??= import('../playback/draft-playback.js?v=2.3').catch(() => null);
+  return playback ??= import('../playback/draft-playback.js?v=2.8').catch(() => null);
 }
 
 const phoneLayout = matchMedia('(max-width: 700px)');
@@ -33,7 +33,8 @@ new ResizeObserver(() => {
 const params = new URLSearchParams(location.search);
 const target = challengeTarget(params);
 const home = new URL('../../', import.meta.url);
-const pastChallenge = target && target.day < dateKey() && Boolean(params.get('team'));
+const doomsdayMap = params.get('map') === 'doomsday' || isDoomsdayDraft(target?.version);
+const pastChallenge = !doomsdayMap && target && target.day < dateKey() && Boolean(params.get('team'));
 const offerReplay = pastChallenge && params.get('replay') !== '1';
 let challenge = null;
 let draft;
@@ -96,7 +97,7 @@ function generate(day, version) {
     fill.style.removeProperty('width');
     $('#draft-loading').hidden = false;
     let worker;
-    try { worker = new Worker(new URL('./draft-worker.js?v=17.2', import.meta.url), { type: 'module' }); }
+    try { worker = new Worker(new URL('./draft-worker.js?v=21.1', import.meta.url), { type: 'module' }); }
     catch { resolve(dailyDraft(day, version)); return; }
     worker.addEventListener('message', ({ data }) => {
       if (data.draft) {
@@ -275,10 +276,10 @@ function render() {
   const remaining = draft.budget - spent();
   const empty = groups.filter(group => !group.length).length;
   const finale = missions.at(-1);
-  $('#draft-date').textContent = draft.day;
+  $('#draft-date').textContent = draft.event ? 'Bonus Team Draft' : draft.day;
   $('#draft-instructions').textContent = locked || modern() ? '' : 'Draft one character for each of the three missions.';
   $('#challenge-status').textContent = challenge && !locked ? 'A shared draft is attached. Lock your lineup to see it next to yours.' :
-    !offerReplay && !challenge && params.has('team') ? 'That challenge link is invalid. You can play today’s draft below.' : '';
+    !offerReplay && !challenge && params.has('team') ? 'That shared lineup is invalid. You can still play this draft.' : '';
   $('#budget').innerHTML = `$${remaining}<span class="budget-left"> left</span><span class="budget-detail"> of $${draft.budget} · ${groups.flat().length} drafted</span>`;
   draftBar.classList.toggle('locked', locked);
   draftBar.hidden = locked;
@@ -379,7 +380,7 @@ function phasePicks(phase, mission) {
     const { card, points } = pick;
     const image = portraitSource(card);
     return `<button type="button" class="pick result-pick" data-result-pick="${index}" aria-expanded="false">${image
-      ? `<img src="${escapeHTML(image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
+      ? `<img src="${escapeHTML(image)}"${portraitCrop(card)} alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
       ${escapeHTML(card.name)} <b class="pick-points">+${points}<span class="sr-only"> points</span></b></button>`;
   });
   return `<div class="compare-picks">${weightedStatHints(mission)}
@@ -402,10 +403,11 @@ function toggleResultCard(button) {
   const { card, fit, points, penalty, capReduction } = pick;
   const names = stats();
   const weighted = modern() && Boolean(mission.weights);
+  const fitDivisor = weighted ? weightedFitDivisor(mission) : 1;
   const terms = phaseStatWeights(mission).map(({ stat, index, weight }) => {
     const rating = card.stats[index];
     const value = weighted ? fitRating(rating, draft.version) : rating;
-    return { stat, rating, value, weight, subtotal: value * weight / (weighted ? 2 : 1) };
+    return { stat, rating, value, weight, subtotal: value * weight / fitDivisor };
   });
   const roundedFit = formatFit(terms.reduce((sum, term) => sum + term.subtotal, 0)) !== fit;
   const tech = hasTech(draft.version);
@@ -415,7 +417,7 @@ function toggleResultCard(button) {
   const notes = [
     hard && !tech && 'This draft uses a scoring curve before awarding points.',
     rank > 0 && `Backup share · 1/${divisor}${boosted ? ` with ${mission.twist.label}` : ''}`,
-    penalty && `Boss rule · −${penalty} points`,
+    penalty && `${mission.setback?.label ?? 'Boss rule'} · −${penalty} points`,
     capReduction && `Phase cap · −${capReduction} points`,
   ].filter(Boolean);
   resultCard.innerHTML = `${resultCharacterCard(card, names)}
@@ -426,7 +428,7 @@ function toggleResultCard(button) {
       <table class="result-card-math">
         <thead><tr><th scope="col">Stat</th><th scope="col">Calculation</th><th scope="col">Subtotal</th></tr></thead>
         <tbody>${terms.map(({ stat, value, weight, subtotal }) =>
-          `<tr><th scope="row">${stat}</th><td>${value} × <strong class="stat-weight" title="Stat weight">${weight}</strong>${weighted ? ' ÷ 2' : ''}</td><td>${formatFit(subtotal)}</td></tr>`).join('')}</tbody>
+          `<tr><th scope="row">${stat}</th><td>${value} × <strong class="stat-weight" title="Stat weight">${weight}</strong>${weighted ? ` ÷ ${fitDivisor}` : ''}</td><td>${formatFit(subtotal)}</td></tr>`).join('')}</tbody>
         <tfoot><tr><th scope="row" colspan="2">Stat total${roundedFit ? ' (rounded)' : ''}</th><td>${formatFit(fit)}</td></tr></tfoot>
       </table>
       ${terms.some(({ rating, value }) => rating !== value)
@@ -459,6 +461,7 @@ function renderResults(result) {
   const bestResult = best && scoreTeam(draft, best.picks, best.approach);
   const bestMissions = best ? draftMissions(draft, best.approach) : missions;
   const dailyBest = draft.benchmark?.best;
+  const bestLabel = draft.event ? 'Challenge best' : 'Daily best';
   const scoreLimit = dailyBest ?? 45;
   $('#draft-results').innerHTML = `<header class="draft-result-header">
     <h2 tabindex="-1" id="draft-result-title">Encounter results</h2>
@@ -467,7 +470,7 @@ function renderResults(result) {
     <p class="draft-total"><span>${rival ? 'You' : 'Your score'}</span>${result.total} <small>/ ${scoreLimit}</small></p>
     ${rival ? `<p class="draft-total rival-total"><span>Them</span>${rival.total} <small>/ ${scoreLimit}</small></p>` : ''}</div>
     <div class="draft-score-context">
-    ${dailyBest == null ? '' : `<p class="draft-score-caption">${result.total >= dailyBest ? 'Daily best matched' : `Daily best <strong>${dailyBest}</strong>`}</p>`}
+    ${dailyBest == null ? '' : `<p class="draft-score-caption">${result.total >= dailyBest ? bestLabel + ' matched' : `${bestLabel} <strong>${dailyBest}</strong>`}</p>`}
     ${top == null ? '' : `<p class="draft-rank"><strong>${top}</strong> of possible three-phase lineups.</p>`}
     </div></div>
     <input id="team-link" class="manual-share" aria-label="Your results. Select and copy this text to share." readonly hidden>
@@ -482,11 +485,12 @@ function renderResults(result) {
       const outcome = missionOutcome(score);
       return `<li class="results-panel"><header class="draft-phase-result"><h3>${heading}</h3>
       ${rival ? '' : `<span class="mission-outcome ${outcome.grade}">${outcome.label} <strong>${score}/15</strong></span>`}</header>
+      ${mission.setback ? `<p class="draft-boss-bonus"><strong>${escapeHTML(mission.setback.label)}.</strong> Each pick loses up to ${mission.setback.points} points.</p>` : ''}
       ${rival ? `<div class="draft-compare">${compareRow('You', phase, mission, showPaths ? mission.name : '')}${
         compareRow('Them', rival.phases[index], rivalMission, showPaths ? rivalMission.name : '')}</div>`
         : `${bonus ? `<p class="draft-boss-bonus">${escapeHTML(bonus)}</p>` : ''}${phasePicks(phase, mission)}`}</li>`;
     }).join('')}</ol>
-    ${bestResult ? `<details class="draft-best"><summary>Show the daily best lineup (spoiler)</summary>
+    ${bestResult ? `<details class="draft-best"><summary>Show the ${bestLabel.toLowerCase()} lineup (spoiler)</summary>
       <div class="draft-compare">${bestResult.phases.map((phase, index) => compareRow(`P${index + 1}`, phase, bestMissions[index],
         index === 0 && draft.approaches ? bestMissions[0].name : bestMissions[index].name)).join('')}</div></details>` : ''}
     <details class="draft-score-rules"><summary>How scoring works</summary>
@@ -744,7 +748,17 @@ $('#draft-results').addEventListener('click', async event => {
 
 async function start() {
   let built;
-  if (offerReplay) {
+  if (doomsdayMap) {
+    const version = isDoomsdayDraft(target?.version) ? target.version : DOOMSDAY_VERSION;
+    built = dailyDraft(DOOMSDAY_DAY, version);
+    if (target?.version === version) challenge = readChallenge(params, built);
+    document.title = 'Outscale — Doomsday Team Draft';
+    $('.draft-intro h1').innerHTML = 'DOOMS<span>DAY</span>';
+    const link = $('#challenge-navigation');
+    link.href = home.href;
+    link.textContent = 'Play today’s Team Draft';
+    link.hidden = false;
+  } else if (offerReplay) {
     const replay = new URL(location.href);
     replay.searchParams.set('replay', '1');
     const link = $('#challenge-navigation');
@@ -761,16 +775,17 @@ async function start() {
       link.hidden = false;
     }
   }
-  if (!challenge) built = await buildDraft(dateKey(), TEAM_VERSION);
+  if (!challenge && !doomsdayMap) built = await buildDraft(dateKey(), TEAM_VERSION);
   useDraft(built);
   $('#draft-loading').hidden = true;
   $('.draft-page').classList.remove('is-loading');
   render();
   if (!locked && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const warmPlayback = () => { void loadPlayback(); };
+    const warmPlayback = () => { void loadPlayback().then(renderer => renderer?.preloadDraftObjectives(built.missions)); };
     if ('requestIdleCallback' in window) window.requestIdleCallback(warmPlayback, { timeout: 1000 });
     else requestAnimationFrame(() => setTimeout(warmPlayback, 0));
   }
+  if (doomsdayMap) return;
   let rolling = false;
   setInterval(async () => {
     const today = dateKey();

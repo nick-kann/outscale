@@ -1,7 +1,8 @@
 const localPortraits = new Set([
-  '107-black-widow', '242-enchantress', '253-faora', '266-flash-iii', '325-hercules',
-  '576-scarecrow', '719-wonder-man', '720-wonder-woman',
-  'absolute-bane', 'batroc', 'ben-first-steps', 'grasshopper', 'king-shark-dceu', 'ms-marvel-kamala', 'superman-dcu',
+  '75-beast', '107-black-widow', '242-enchantress', '253-faora', '266-flash-iii', '325-hercules',
+  '480-mystique', '576-scarecrow', '719-wonder-man', '720-wonder-woman',
+  'absolute-bane', 'batroc', 'ben-first-steps', 'grasshopper', 'johnny-first-steps', 'king-shark-dceu',
+  'ms-marvel-kamala', 'reed-first-steps', 'sue-first-steps', 'superman-dcu',
 ]);
 const baneArt = new URL('../../assets/bosses/60-bane.webp?art=2', import.meta.url).href;
 const milesArt = new URL('../../assets/portraits/miles-morales.png', import.meta.url).href;
@@ -10,6 +11,18 @@ export const portraitSource = card => card.id === '60-bane' ? baneArt
   : localPortraits.has(card.id)
   ? new URL(`../../assets/portraits/${card.id}.webp`, import.meta.url).href
   : card.image;
+const portraitPositions = {
+  '75-beast': '50% 12%',
+  '480-mystique': '58% 25%',
+  'johnny-first-steps': '50% 12%',
+  'reed-first-steps': '50% 9%',
+  'sue-first-steps': '56% 28%',
+  'shang-chi-mcu': '50% 9%',
+};
+export function portraitCrop(card) {
+  const position = portraitPositions[card.id];
+  return position ? ` style="object-position:${position}"` : '';
+}
 // The wide banner crops vertically. Frame each portrait around the face.
 export const bossPortraitPosition = {
   '162-carnage': '50% 18%',

@@ -1,4 +1,4 @@
-import { portraitSource } from './portraits.js?art=5';
+import { portraitSource, portraitCrop } from './portraits.js?art=6';
 import { statIcon } from './stat-icons.js';
 
 export const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
@@ -7,7 +7,7 @@ export function cardPortrait(card, loading = 'eager') {
   const initials = escapeHTML(card.name.split(/\W+/).filter(Boolean).slice(0, 2).map(word => word[0]).join(''));
   const image = portraitSource(card);
   return `<span aria-hidden="true">${initials}</span>${image
-    ? `<img src="${escapeHTML(image)}" alt="" loading="${loading}" referrerpolicy="no-referrer" draggable="false">` : ''}`;
+    ? `<img src="${escapeHTML(image)}"${portraitCrop(card)} alt="" loading="${loading}" referrerpolicy="no-referrer" draggable="false">` : ''}`;
 }
 
 export function showPortraitFallbacks(container) {

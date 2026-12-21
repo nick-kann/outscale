@@ -1,4 +1,4 @@
-import { missionOutcome } from '../team-draft/team.js?v=17.2';
+import { missionOutcome } from '../team-draft/team.js?v=21.1';
 import { draftEffect, playbackAction } from './draft-effects.js';
 import { hasCustomDraftSprite, spriteDesign, spriteEquipment } from './draft-sprite-designs.js';
 import { drawBitmapSprite, hasBitmapSprite } from './draft-bitmap-sprites.js';
@@ -10,6 +10,31 @@ const ACTION_MS = beat(1350);
 const OUTCOME_HOLD_MS = 1500;
 const FRAME_MS = ACTION_MS + OUTCOME_HOLD_MS;
 const OUTCOMES = { clear: '#a8f478', partial: '#ffd481', failed: '#ff8293' };
+const objectiveArt = {
+  cannon: new URL('../../assets/playback/doomsday-cannon.webp', import.meta.url),
+  cloud: new URL('../../assets/playback/doomsday-cloud.webp', import.meta.url),
+};
+const objectiveImages = new Map();
+
+export function preloadDraftObjectives(missions) {
+  const objectives = new Set(missions.map(mission => mission.objective));
+  const pending = [];
+  for (const objective of objectives) {
+    if (!Object.hasOwn(objectiveArt, objective)) continue;
+    if (!objectiveImages.has(objective)) {
+      const image = new Image();
+      image.src = objectiveArt[objective].href;
+      objectiveImages.set(objective, { image, ready: image.decode().catch(() => {}) });
+    }
+    pending.push(objectiveImages.get(objective).ready);
+  }
+  return pending.length ? Promise.all(pending) : null;
+}
+
+function objectiveSprite(objective) {
+  const image = objectiveImages.get(objective)?.image;
+  return image?.naturalWidth ? image : null;
+}
 
 // Base colors sit beneath each character's individual silhouette and costume art.
 const styles = {
@@ -421,8 +446,10 @@ function backdrop(ctx, scene, intensity) {
   }
 }
 
-function drawTarget(ctx, scene, x, y, color) {
-  if (scene === 'rescue') {
+function drawTarget(ctx, scene, x, y, color, sprite) {
+  if (sprite) {
+    ctx.drawImage(sprite, x - 49, y - 94, 98, 98);
+  } else if (scene === 'rescue') {
     shape(ctx, COMIC_INK, [[x-28,y], [x-28,y-19], [x-15,y-19], [x-10,y-28], [x+10,y-28], [x+28,y-13], [x+28,y]]);
     shape(ctx, '#5a7386', [[x-25,y-3], [x-25,y-16], [x-12,y-16], [x-8,y-25], [x+8,y-25], [x+24,y-12], [x+24,y-3]]);
     pixel(ctx, PAPER, x-6, y-21, 12, 7);
@@ -509,7 +536,33 @@ function drawEffect(ctx, { kind, color }, action, x, y, targetX, targetY, t, sca
   ctx.restore();
 }
 
+function drawCloudScene(ctx, assigned, elapsed) {
+  backdrop(ctx, 'device', 0);
+  const entry = 185;
+  const runTime = 470;
+  const interval = (beat(1000) - runTime) / Math.max(1, assigned.length - 1);
+  assigned.forEach((card, index) => {
+    const progress = (elapsed - index * interval) / runTime;
+    if (progress < 0 || progress >= 1) return;
+    const x = lerp(24, entry + 24, progress);
+    ctx.save();
+    ctx.globalAlpha = 1 - clamp((progress - .82) / .18);
+    drawDraftSprite(ctx, card.id, x, 147 + index % 3 * 8, 1, 'run', elapsed);
+    ctx.restore();
+  });
+  const cloud = objectiveSprite('cloud');
+  if (cloud) {
+    const x = entry - 19 + Math.round(4 * Math.sin(elapsed / 420));
+    const y = 61 + Math.round(2 * Math.cos(elapsed / 560));
+    ctx.drawImage(cloud, x, y, 200, 100);
+  }
+}
+
 function drawScene(ctx, assigned, mission, action, outcome, elapsed, phase) {
+  if (mission.objective === 'cloud') {
+    drawCloudScene(ctx, assigned, elapsed);
+    return;
+  }
   const scene = mission.boss ? 'boss' : mission.scene === 'rescue' ? 'rescue' : 'device';
   const contact = beat(730);
   const settle = beat(1050);
@@ -539,7 +592,8 @@ function drawScene(ctx, assigned, mission, action, outcome, elapsed, phase) {
     drawDraftSprite(ctx, mission.boss, 0, 0, -1, cleared ? 'fallen' : failed ? 'attack' : 'idle', elapsed);
     ctx.restore();
   } else {
-    drawTarget(ctx, scene, scene === 'rescue' ? convoyX : targetX, targetY, visible ? OUTCOMES[outcome.grade] : '#bfc7fc');
+    drawTarget(ctx, scene, scene === 'rescue' ? convoyX : targetX, targetY,
+      visible ? OUTCOMES[outcome.grade] : '#bfc7fc', objectiveSprite(mission.objective));
   }
   if (scene === 'rescue' && elapsed >= contact && !visible) {
     const approach = clamp((elapsed - contact) / beat(290));
@@ -635,6 +689,7 @@ function drawOutcome(ctx, canvas, outcome) {
 export function playDraft(canvas, draft, result, onBeat, onFinish) {
   const ctx = canvas.getContext('2d');
   let frame;
+  let stopped = false;
   let start;
   let lastCue = '';
   if (!ctx) {
@@ -642,13 +697,16 @@ export function playDraft(canvas, draft, result, onBeat, onFinish) {
     return () => {};
   }
   ctx.imageSmoothingEnabled = false;
-  const scenes = draft.missions.map((mission, index) => ({
-    mission,
-    action: playbackAction(mission),
-    outcome: result.outcomes?.[index] ?? missionOutcome(result.scores[index]),
-    assigned: result.phases[index].contributions.map(({ card }) => card),
-    phase: result.phases[index],
-  }));
+  const scenes = draft.missions.map((mission, index) => {
+    const phase = result.phases[index];
+    const assigned = phase.contributions.map(({ card }) => card);
+    if (mission.entryOrder) {
+      const order = new Map(mission.entryOrder.map((id, position) => [id, position]));
+      const position = card => order.get(card.id) ?? order.size;
+      assigned.sort((a, b) => position(a) - position(b));
+    }
+    return { mission, action: playbackAction(mission), outcome: result.outcomes?.[index] ?? missionOutcome(result.scores[index]), assigned, phase };
+  });
   function step(now) {
     start ??= now;
     const elapsed = (now - start) * PLAYBACK_RATE;
@@ -670,6 +728,11 @@ export function playDraft(canvas, draft, result, onBeat, onFinish) {
     }
     frame = requestAnimationFrame(step);
   }
-  frame = requestAnimationFrame(step);
-  return () => cancelAnimationFrame(frame);
+  const ready = preloadDraftObjectives(draft.missions);
+  if (ready) ready.then(() => { if (!stopped) frame = requestAnimationFrame(step); });
+  else frame = requestAnimationFrame(step);
+  return () => {
+    stopped = true;
+    cancelAnimationFrame(frame);
+  };
 }

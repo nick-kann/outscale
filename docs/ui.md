@@ -34,6 +34,7 @@ User feedback already applied (keep these):
 - The phone shop shows three cards per row with 44px draft buttons.
 - The budget bar and phase panels use the same boss-tinted borders as the results. The budget has a halftone background, and the active phase has a gold edge.
 - Team Draft shows a loading bar from the first paint. It shows measured progress when the browser generates a missing daily shop. Motion Comic sprites load in the background after the shop renders for players with motion enabled.
+- The fixed Doomsday bonus draft opens at `/?map=doomsday`. Its results links return directly to the same bonus draft with the sender’s lineup after lock-in.
 - On phones, the draft bar sits after the footer and uses the browser's native bottom-sticky positioning. The previous viewport offset caused the bar to jump while scrolling. Verify the toolbar hiding and returning on a physical iPhone.
 - Team Draft and Gauntlet share a boss-tinted backdrop. The Team Draft encounter sets the artwork, and Gauntlet follows the current fight while scouting. The briefing uses quieter rules and borders so stat hints and the chosen route remain easy to scan.
 - Results start with the score and share action. The copy button shows a checkmark and reads COPIED after a successful copy. Each phase uses the same weight dots as the briefing, and the inline card highlights the weights in its calculations. The daily-best lineup remains behind its spoiler disclosure.

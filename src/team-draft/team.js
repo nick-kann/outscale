@@ -2,6 +2,10 @@ import { CHARACTERS } from '../roster/characters.js';
 import { hashSeed } from '../shared/game.js';
 import { encounterVariants, marvelEncounters } from './draft-encounters.js?v=17';
 import { v12CardAdjustments, v12Cards, v12DraftOnlyCharacters, v12ShopPortraits } from './draft-roster-v12.js';
+import { DOOMSDAY_DAY, DOOMSDAY_VERSION, FOG_DOOMSDAY_VERSION, FULL_TEAM_DOOMSDAY_VERSION, ORIGINAL_DOOMSDAY_VERSION, currentDoomsdayShop, doomsdayShop, doomsdayOpenings, doomsdayEvacuation, doomsdayFinale, fogShop, cloudMission, cloudTeam } from './doomsday-draft.js';
+
+export { DOOMSDAY_DAY, DOOMSDAY_VERSION };
+export const isDoomsdayDraft = version => [ORIGINAL_DOOMSDAY_VERSION, FOG_DOOMSDAY_VERSION, FULL_TEAM_DOOMSDAY_VERSION, DOOMSDAY_VERSION].includes(version);
 
 export const STATS = ['Power', 'Speed', 'Defense', 'Tactics', 'Utility'];
 const expandedDraftVersion = '12';
@@ -11,10 +15,10 @@ const baneDraftVersion = '15';
 const premiumDraftVersion = '16';
 const rotatingDraftVersion = '17';
 export const TEAM_VERSION = rotatingDraftVersion;
-export const usesAllGreenScreen = version => [ALL_GREEN_DRAFT_VERSION, variantDraftVersion, baneDraftVersion, premiumDraftVersion, rotatingDraftVersion].includes(version);
+export const usesAllGreenScreen = version => [ALL_GREEN_DRAFT_VERSION, variantDraftVersion, baneDraftVersion, premiumDraftVersion, rotatingDraftVersion, ORIGINAL_DOOMSDAY_VERSION].includes(version);
 const usesExpandedRoster = version => version === expandedDraftVersion || usesAllGreenScreen(version);
 const usesBossCycle = version => version === '11' || usesExpandedRoster(version);
-export const hasTech = version => version === '10' || usesBossCycle(version);
+export const hasTech = version => version === '10' || isDoomsdayDraft(version) || usesBossCycle(version);
 export const isHardDraft = version => hasTech(version) || ['5', '6', '7', '8', '9'].includes(version);
 export const requiresFullBudget = version => version === '5' || version === '6' || version === '7';
 export const draftRatingMax = version => hasTech(version) || ['7', '8', '9'].includes(version) ? 7 : 5;
@@ -506,6 +510,7 @@ function draftShop(eligible, seed, [cheap, mid, premium] = [5, 5, 5]) {
 
 // onProgress, if given, receives the share of screening attempts completed so far, from 0 to 1.
 export function dailyDraft(day, version = TEAM_VERSION, attemptHint, onProgress) {
+  if (isDoomsdayDraft(version)) return buildDoomsdayDraft(version);
   const seed = key => hashSeed(`draft:1:${day}:${key}`);
   const rank = (items, key) => [...items].sort((a, b) => seed(key(a)) - seed(key(b)));
   const modern = isModernDraft(version);
@@ -535,16 +540,58 @@ export function dailyDraft(day, version = TEAM_VERSION, attemptHint, onProgress)
   return { day, version, budget, missions: chosenMissions, shop };
 }
 
+function buildDoomsdayDraft(version) {
+  const approaches = doomsdayOpenings.map(opening => ({ ...techPhase(opening), objective: 'cannon' }));
+  const draft = { day: DOOMSDAY_DAY, version, event: 'Doomsday', boss: 'Doctor Doom', approaches };
+  if (version !== ORIGINAL_DOOMSDAY_VERSION) {
+    const expandedFinale = version !== FOG_DOOMSDAY_VERSION;
+    const shopIds = version === DOOMSDAY_VERSION ? currentDoomsdayShop : fogShop;
+    const shop = shopIds.map(id => {
+      const card = v16Catalog.find(entry => entry.id === id);
+      return id === '251-falcon' ? { ...card, name: 'Captain America (Sam Wilson)' } : card;
+    });
+    if (expandedFinale) shop.sort((a, b) => a.price - b.price);
+    // Every lead gets at most 15 fit and every backup gets less than 2 points before the setback.
+    const setback = { label: 'Doom was ready', points: 8 };
+    const routes = approaches.map(opening => ({ ...opening, setback }));
+    const cloud = { ...techPhase(cloudMission), objective: 'cloud', entryOrder: cloudTeam, setback: { ...setback, label: 'Nobody comes back' } };
+    const finale = { ...techPhase(doomsdayFinale), boss: '222-doctor-doom', setback: { ...setback, label: 'Doom’s last word' } };
+    if (expandedFinale) {
+      finale.weights = [3,3,3,3,3,3];
+      // Normalize the six equal weights to keep fit out of 15.
+      finale.fitDivisor = 6;
+    }
+    const budget = expandedFinale ? 48 : 32;
+    return { ...draft, budget, shop, approaches: routes, missions: [routes[0], cloud, finale] };
+  }
+
+  const budget = 14;
+  const shop = doomsdayShop.map(id => v16Catalog.find(card => card.id === id));
+  const finale = {
+    ...techPhase(doomsdayFinale),
+    boss: '222-doctor-doom',
+    rule: {
+      label: 'Direct assault',
+      description: 'Doom’s wards punish a direct assault. Tagged picks lose up to 2 points in the finale.',
+      ids: new Set(['423-magneto', '481-namor', '659-thor']),
+    },
+  };
+  const missions = [approaches[0], techPhase(doomsdayEvacuation), finale];
+  const benchmark = lineupScores(shop, missions, budget, version, approaches);
+  return { ...draft, budget, missions, shop, benchmark };
+}
+
 // Express normalized ratings in twentieths so tied fits stay exactly tied.
 const fitUnits = [0, 20, 40, 60, 76, 86, 93, 100];
 const approachFitUnits = [0, 20, 40, 60, 80, 90, 95, 100];
 const fitScale = version => version === '9' || hasTech(version) ? approachFitUnits : fitUnits;
 export const fitRating = (rating, version) => draftRatingMax(version) === 7 ? fitScale(version)[rating] / 20 : rating;
+export const weightedFitDivisor = mission => mission.fitDivisor ?? 2;
 
 function phaseFit(card, mission, version, modern, hard) {
   if (draftRatingMax(version) === 7 && mission.weights) {
     const scale = fitScale(version);
-    return mission.weights.reduce((sum, weight, stat) => sum + weight * scale[card.stats[stat]], 0) / 40;
+    return mission.weights.reduce((sum, weight, stat) => sum + weight * scale[card.stats[stat]], 0) / (20 * weightedFitDivisor(mission));
   }
   const fit = modern && mission.weights
     ? mission.weights.reduce((sum, weight, stat) => sum + weight * card.stats[stat], 0) / 2
@@ -560,7 +607,8 @@ function hardShare(fit, rank, version, firstBackupBoost = false) {
 }
 
 export const BOSS_PENALTY_POINTS = 2;
-const afterBossPenalty = (share, affected) => affected ? Math.max(0, share - 10 * BOSS_PENALTY_POINTS) : share;
+const penaltyForPick = (mission, card) => mission.setback?.points ?? (affectedByBossRule(mission, card) ? BOSS_PENALTY_POINTS : 0);
+const afterBossPenalty = (share, penalty) => Math.max(0, share - 10 * penalty);
 const overrideBonus = 20;
 const reserveBonus = remaining => Math.min(20, remaining * 10);
 
@@ -585,7 +633,7 @@ function lineupScores(shop, missions, budget, version, approaches, alternateFina
   const values = [...missions, ...approaches.slice(1), ...(alternateFinale ? [alternateFinale] : [])].map(mission => {
     const backupBoost = mission.twist?.kind === 'backup';
     const ranked = shop.map((card, index) => ({
-      bit: 1 << index, fit: phaseFit(card, mission, version, true, true), affected: affectedByBossRule(mission, card),
+      bit: 1 << index, fit: phaseFit(card, mission, version, true, true), penalty: penaltyForPick(mission, card),
       counter: isBossCounter(mission, card), id: card.id, price: card.price, publisher: card.publisher,
     })).sort((a, b) => b.fit - a.fit || a.id.localeCompare(b.id, 'en'));
     const cache = new Int16Array(1 << shop.length).fill(-1);
@@ -600,7 +648,7 @@ function lineupScores(shop, missions, budget, version, approaches, alternateFina
       let mixed = false;
       for (const card of ranked) {
         if (mask & card.bit) {
-          score += afterBossPenalty(hardShare(card.fit, rank++, version, backupBoost), card.affected);
+          score += afterBossPenalty(hardShare(card.fit, rank++, version, backupBoost), card.penalty);
           counter ||= card.counter;
           cost += card.price;
           publisher ??= card.publisher;
@@ -947,7 +995,7 @@ export function scoreTeam(draft, picks, approach = 0) {
     const contributions = fits.map(({ card, fit }, rank) => {
       const boosted = mission.twist?.kind === 'backup' && rank === 1;
       const baseShare = hard ? hardShare(fit, rank, draft.version, boosted) : Math.ceil(fit / (2 ** rank));
-      const share = afterBossPenalty(baseShare, affectedByBossRule(mission, card));
+      const share = afterBossPenalty(baseShare, penaltyForPick(mission, card));
       const points = modern ? Math.min(15 * scale - score, share) : fit;
       score += points;
       const penalty = (baseShare - share) / scale;
@@ -989,7 +1037,8 @@ export function encodeLineup(draft, picks) {
 export function challengeTarget(params) {
   const day = params.get('day');
   const version = params.get('v');
-  if (!['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', expandedDraftVersion].includes(version) && !usesAllGreenScreen(version)) return null;
+  if (!['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', expandedDraftVersion].includes(version) && !usesAllGreenScreen(version) && !isDoomsdayDraft(version)) return null;
+  if (isDoomsdayDraft(version) && day !== DOOMSDAY_DAY) return null;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day ?? '')) return null;
   const date = new Date(`${day}T00:00:00Z`);
   if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== day) return null;
@@ -1031,9 +1080,9 @@ export function draftShareText(draft, result, picks, approach, pageUrl) {
     .replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
   url.search = new URLSearchParams({ day: draft.day, v: draft.version, team: `.${payload}` }).toString();
   const best = draft.benchmark?.best;
-  const score = `${result.total}/${best ?? 45}${best == null ? '' : ' daily best'}`;
+  const score = `${result.total}/${best ?? 45}${best == null ? '' : draft.event ? ' challenge best' : ' daily best'}`;
   const top = lineupRankLabel(draft, result.total);
   const rank = top == null ? '' : ` · ${top} of three-phase lineups`;
   const squares = result.scores.map(score => OUTCOME_SQUARES[missionOutcome(score).grade]).join('');
-  return `OUTSCALE\n${draft.day} · ${score}${rank}\n${squares}\n${url.href}`;
+  return `OUTSCALE\n${draft.event ?? draft.day} · ${score}${rank}\n${squares}\n${url.href}`;
 }
