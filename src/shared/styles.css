@@ -271,6 +271,9 @@ dialog::backdrop { background: #15161cdd; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
+/* Keep the browser's vertical scroll bounce from exposing the backdrop above the masthead. */
+html:has(> body.draft-site) { overscroll-behavior-y: none; }
+
 .draft-site {
   --draft-line: #45434b;
   background-image: radial-gradient(#ffffff05 1px, transparent 1.2px);
@@ -283,7 +286,13 @@ dialog::backdrop { background: #15161cdd; }
   border-bottom: 2px solid var(--accent-border);
   background: linear-gradient(120deg, #25232e, var(--ink) 62%);
 }
-.draft-site .wordmark { justify-self: start; font-size: 36px; color: var(--paper); }
+.draft-site .wordmark {
+  display: inline-flex; align-items: center; justify-self: start; min-height: 44px;
+  font-size: 38px; letter-spacing: .015em;
+  -webkit-text-stroke: 0; text-shadow: none;
+}
+.wordmark-out { color: #f16d70; }
+.wordmark-scale { color: #81afff; }
 .draft-site .mode-nav { gap: 6px; justify-self: center; }
 .mode-link {
   display: inline-flex; align-items: center; justify-content: center;
@@ -841,7 +850,7 @@ dialog::backdrop { background: #15161cdd; }
 
 @media (max-width: 520px) {
   .draft-site .site-header { grid-template-columns: auto 1fr auto; gap: 6px; padding: 8px 10px; }
-  .draft-site .site-header .wordmark { font-size: clamp(23px, 6vw, 32px); letter-spacing: .6px; }
+  .draft-site .site-header .wordmark { font-size: clamp(23px, 6vw, 32px); }
   .draft-site .mode-nav { gap: 4px; }
   .mode-link { padding: 4px clamp(6px, 1.8vw, 13px); font-size: clamp(16px, 4vw, 21px); letter-spacing: .25px; }
   .draft-site .guide-trigger { padding: 4px 7px; font-size: clamp(11px, 2.75vw, 13px); }
