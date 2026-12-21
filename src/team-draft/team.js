@@ -1001,9 +1001,18 @@ export function readChallenge(params, built) {
   const target = challengeTarget(params);
   if (!target) return null;
   const { day, version } = target;
-  const lineup = params.get('team') ?? '';
+  let lineup = params.get('team') ?? '';
   if (lineup.length > 512) return null;
-  const approach = params.get('approach');
+  let approach = params.get('approach');
+  // A leading dot marks an encoded lineup with its approach in the last byte.
+  if (lineup.startsWith('.')) {
+    const payload = lineup.slice(1);
+    if (approach !== null || !/^[A-Za-z0-9_-]+$/.test(payload)) return null;
+    try { lineup = atob(payload.replaceAll('-', '+').replaceAll('_', '/')); }
+    catch { return null; }
+    approach = lineup.slice(-1);
+    lineup = lineup.slice(0, -1);
+  }
   if (approach !== null && approach !== '0' && approach !== '1') return null;
   if (hasTech(version) && !/^[a-z]*-[a-z]*-[a-z]*$/.test(lineup)) return null;
   const draft = built?.day === day && built.version === version ? built : dailyDraft(day, version);
@@ -1018,8 +1027,9 @@ const OUTCOME_SQUARES = { clear: '🟩', partial: '🟨', failed: '🟥' };
 // Spoiler-free results include the score, rank, phase outcomes, and a replay link.
 export function draftShareText(draft, result, picks, approach, pageUrl) {
   const url = new URL(pageUrl);
-  url.search = new URLSearchParams({ day: draft.day, v: draft.version, team: encodeLineup(draft, picks),
-    ...(approach ? { approach: String(approach) } : {}) }).toString();
+  const payload = btoa(encodeLineup(draft, picks) + (approach ?? 0))
+    .replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+  url.search = new URLSearchParams({ day: draft.day, v: draft.version, team: `.${payload}` }).toString();
   const best = draft.benchmark?.best;
   const score = `${result.total}/${best ?? 45}${best == null ? '' : ' daily best'}`;
   const top = lineupRankLabel(draft, result.total);

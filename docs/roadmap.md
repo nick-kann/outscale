@@ -4,31 +4,11 @@ The game is a daily superhero draft for **powerscalers first and comic fans too*
 
 Use the [balance workflow](balance/workflow.md) to run an experiment and the [balance history](balance/history.md) for results. Gameplay changes to ratings, prices, shops, phases, bosses, or scoring need a new draft version so historical days and challenge links keep working.
 
-## Top priorities on return
-
-### 1. Refresh buttons, headers, and How to Play
-
-1. Review every button in Team Draft and Gauntlet. Start with the Draft and Gauntlet navigation buttons. Give both modes a consistent comic-book button style, with clear primary actions and distinct selected, pressed, focus, and disabled states. Check how the buttons look and feel on desktop and phones.
-2. Match the site headers and browser tab titles across both modes. Use the same Outscale branding, mode-name placement, and title format across the current “Outscale — Daily Team Draft” and “Gauntlet · Outscale” pages.
-3. Turn How to Play into a flip-through comic for both modes. Use one illustrated example per panel, short captions, and clear Previous and Next controls. Walk through choosing an approach, drafting, and locking a lineup in Team Draft, and recruiting, fielding a duo, and saving stamina in Gauntlet. Check that the panels are easy to read and navigate on a phone.
-
-### 2. Decide where older Team Draft links should open
-
-A shared link currently opens its original date and version, including the original shop and lineup comparison. Decide what a visitor should see when the link’s date is earlier than the current New York day. [Example dated link](https://playoutscale.com/?day=2026-12-19&v=17&team=h-m-o)
-
-- Open today’s daily by default and provide an explicit way to open the original challenge.
-- Open the original challenge with an **Outscale Archive** label, the puzzle date, and a link to today’s daily.
-
-Keep the original shop, rules, saves, and lineup comparison available through existing links. Check both current and older links around midnight Eastern.
-
-### 3. Review opening-approach spoilers in Team Draft links
-
-Copied results omit the sender’s opening approach from the share text. The URL includes `approach=1` for the second approach and omits the field for the first, so a recipient can infer the choice before locking in. Decide whether new links should carry the approach inside the encoded lineup instead of a readable URL field. [Current share format](../src/team-draft/team.js#L1019)
-
-Keep existing links working with either approach. Check that recipients can recover the sender’s original score and approach in the comparison after lock-in.
-
 ## Completed repository work
 
+- **Buttons, headers, and How to Play.** Team Draft and Gauntlet share the same masthead, tab title format, and button feedback. Each mode has a four-panel comic guide using the game’s sprite art, with captions and touch and keyboard navigation. [UI notes](ui.md#headers-buttons-and-how-to-play)
+- **Past Team Draft challenges.** Links from before the current New York day open today’s game with a dated replay option. The replay restores the original shop, rules, saves, and lineup comparison, with a link back to today.
+- **Team Draft share links.** New links carry the sender’s opening approach inside the encoded lineup. Both new and older links recover the sender’s approach and score for the post-lock comparison.
 - **GitHub repository cleanup.** Grouped the application files under [src](../src) by mode, shared code, roster, and playback. Updated the [README](../README.md), [agent guide](../AGENTS.md), and Pages build to match. Moved the [detailed rules](team-draft.md) into the docs and the [Power Matchup UI](../archive/power-matchup.js) next to its local page. Removed obsolete art previews and duplicate sprite sources.
 - **Contributor cleanup.** Removed seven Cursor Agent co-author trailers from the published history on December 20, 2026. The rewrite preserved all file trees, and GitHub’s contributors API lists only the repository owner. [Verified Pages deployment](https://github.com/nick-kann/outscale/actions/runs/50674878228)
 

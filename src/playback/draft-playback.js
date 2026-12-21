@@ -1,4 +1,4 @@
-import { missionOutcome } from '../team-draft/team.js?v=17.1';
+import { missionOutcome } from '../team-draft/team.js?v=17.2';
 import { draftEffect, playbackAction } from './draft-effects.js';
 import { hasCustomDraftSprite, spriteDesign, spriteEquipment } from './draft-sprite-designs.js';
 import { drawBitmapSprite, hasBitmapSprite } from './draft-bitmap-sprites.js';

@@ -1,5 +1,6 @@
 main { max-width: 1160px; padding-bottom: 60px; }
-.g-heading { display:flex; align-items:center; justify-content:space-between; padding:18px 0; }
+.g-heading { padding:24px 0 19px; border-bottom:1px solid var(--draft-line); }
+.g-heading .eyebrow { margin:0 0 5px; }
 small { font: 900 12px var(--body); color:var(--accent); text-transform:uppercase; letter-spacing:1.7px; }
 h1,h2,.bosses b,.shop-content b,.wrapper b { margin:0; font:400 36px/1 var(--display); letter-spacing:1px; }
 h1 { font-size:60px; text-shadow:3px 4px #000; }
@@ -10,7 +11,9 @@ h1 { font-size:60px; text-shadow:3px 4px #000; }
 .bosses button[data-outcome=win] { --badge-color:var(--green); }
 .bosses button[data-outcome=loss] { --badge-color:var(--red); }
 .bosses button[aria-pressed=true] { box-shadow:0 0 0 2px var(--badge-color),0 0 30px -5px var(--badge-color); }
-.bosses button:hover { transform:translateY(-4px); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .bosses button:hover:not(:active) { transform:translateY(-3px); }
+}
 .bosses img,.bosses button:before,.bosses button:after { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-3; }
 .bosses button:before,.bosses button:after { content:""; z-index:-2; }
 .bosses button:before { background:radial-gradient(ellipse, transparent 36%,var(--glow) 110%),repeating-conic-gradient(from 20deg, transparent 0 8deg,var(--glow) 9deg, transparent 10deg 17deg); mix-blend-mode:screen; mask-image:radial-gradient(ellipse, transparent 30%,black 80%); animation:aura 3s ease-in-out infinite alternate; }
@@ -98,12 +101,10 @@ h1 { font-size:60px; text-shadow:3px 4px #000; }
   100% { transform:none; }
 }
 .controls { position:sticky; bottom:0; padding:14px 0; background:linear-gradient(transparent,#15161ce6 40%); z-index:1; }
-.controls button:disabled { background:var(--divider); color:white; }
 .won {color:var(--green)}
 .lost {color:var(--red)}
 summary { cursor:pointer; color:var(--accent); font-weight:900; }
-dialog { padding:20px; border-radius:10px; }
-#movie { text-align:center; }
+#movie { padding:20px; border-radius:10px; text-align:center; }
 #movie canvas { width:100%; image-rendering:pixelated; }
 @media(max-width:700px) {
   main { padding:0 12px 36px; }
@@ -335,7 +336,6 @@ dialog { padding:20px; border-radius:10px; }
   .five-boss .controls:has(.duo-preview) { padding:7px 0; background:var(--panel); border-radius:8px; }
   .duo-preview { font-size:12px; margin-bottom:5px; }
 }
-
 @media (max-width:480px) {
   .five-boss .bosses { grid-template-columns:repeat(6,minmax(0,1fr)); }
   .five-boss .bosses button { grid-column:span 2; }

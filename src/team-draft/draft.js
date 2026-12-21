@@ -1,9 +1,10 @@
 import { statIcon } from '../shared/stat-icons.js';
 import { portraitSource, bossPortraitPosition, bossPortraitSource, showBossAtmosphere } from '../shared/portraits.js?art=5';
 import { dateKey } from '../shared/game.js';
-import { affectedByBossRule, BOSS_PENALTY_POINTS, dailyDraft, draftMissions, draftRatingMax, draftStatGuide, challengeTarget, draftShareText, draftStats, fitRating, hasTech, isBossCounter, isHardDraft, isModernDraft, lineupRankLabel, missionOutcome, readChallenge, requiresFullBudget, scoreTeam, TEAM_VERSION, usesAllGreenScreen } from './team.js?v=17.1';
-import { playDraft } from '../playback/draft-playback.js?v=2.2';
+import { affectedByBossRule, BOSS_PENALTY_POINTS, dailyDraft, draftMissions, draftRatingMax, draftStatGuide, challengeTarget, draftShareText, draftStats, fitRating, hasTech, isBossCounter, isHardDraft, isModernDraft, lineupRankLabel, missionOutcome, readChallenge, requiresFullBudget, scoreTeam, TEAM_VERSION, usesAllGreenScreen } from './team.js?v=17.2';
+import { playDraft } from '../playback/draft-playback.js?v=2.3';
 import { copyResults, copyResultsButton } from '../shared/results-copy.js';
+import { setupHowToPlay, teamDraftGuide } from '../shared/how-to-play.js?v=2';
 import { cardPortrait, escapeHTML, resultCharacterCard, showPortraitFallbacks } from '../shared/result-character-card.js?v=6';
 
 const $ = selector => document.querySelector(selector);
@@ -28,8 +29,19 @@ new ResizeObserver(() => {
 }).observe(draftBar);
 const params = new URLSearchParams(location.search);
 const target = challengeTarget(params);
+const home = new URL('../../', import.meta.url);
+const pastChallenge = target && target.day < dateKey() && Boolean(params.get('team'));
+const offerReplay = pastChallenge && params.get('replay') !== '1';
 let challenge = null;
 let draft;
+setupHowToPlay(() => {
+  const finale = draft?.missions.at(-1);
+  return teamDraftGuide({
+    hasOpening: !draft || Boolean(draft.approaches),
+    hasBossRule: !draft || Boolean(finale.rule || finale.twist || draft.alternateFinale),
+    fullBudget: draft && requiresFullBudget(draft.version),
+  });
+});
 let storageKey;
 let groups;
 let locked;
@@ -81,7 +93,7 @@ function generate(day, version) {
     fill.style.removeProperty('width');
     $('#draft-loading').hidden = false;
     let worker;
-    try { worker = new Worker(new URL('./draft-worker.js?v=17.1', import.meta.url), { type: 'module' }); }
+    try { worker = new Worker(new URL('./draft-worker.js?v=17.2', import.meta.url), { type: 'module' }); }
     catch { resolve(dailyDraft(day, version)); return; }
     worker.addEventListener('message', ({ data }) => {
       if (data.draft) {
@@ -263,7 +275,7 @@ function render() {
   $('#draft-date').textContent = draft.day;
   $('#draft-instructions').textContent = locked || modern() ? '' : 'Draft one character for each of the three missions.';
   $('#challenge-status').textContent = challenge && !locked ? 'A shared draft is attached. Lock your lineup to see it next to yours.' :
-    !challenge && params.has('team') ? 'That challenge link is invalid. You can play today’s draft below.' : '';
+    !offerReplay && !challenge && params.has('team') ? 'That challenge link is invalid. You can play today’s draft below.' : '';
   $('#budget').innerHTML = `$${remaining}<span class="budget-left"> left</span><span class="budget-detail"> of $${draft.budget} · ${groups.flat().length} drafted</span>`;
   draftBar.classList.toggle('locked', locked);
   draftBar.hidden = locked;
@@ -704,7 +716,7 @@ $('#draft-results').addEventListener('click', async event => {
   if (!shareButton) return;
   const result = playerScore();
   if (!result) return;
-  const text = draftShareText(draft, result, picks(), approach, new URL('../../', import.meta.url).href);
+  const text = draftShareText(draft, result, picks(), approach, home.href);
   const field = $('#team-link');
   const status = $('#draft-share-status');
   if (await copyResults(shareButton, text)) {
@@ -721,9 +733,22 @@ $('#draft-results').addEventListener('click', async event => {
 
 async function start() {
   let built;
-  if (target) {
+  if (offerReplay) {
+    const replay = new URL(location.href);
+    replay.searchParams.set('replay', '1');
+    const link = $('#challenge-navigation');
+    link.href = replay.href;
+    link.textContent = `Replay original challenge · ${target.day}`;
+    link.hidden = false;
+  } else if (target) {
     built = await buildDraft(target.day, target.version);
     challenge = readChallenge(params, built);
+    if (pastChallenge && challenge) {
+      const link = $('#challenge-navigation');
+      link.href = home.href;
+      link.textContent = 'Play today’s Team Draft';
+      link.hidden = false;
+    }
   }
   if (!challenge) built = await buildDraft(dateKey(), TEAM_VERSION);
   useDraft(built);

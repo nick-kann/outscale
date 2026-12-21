@@ -1,5 +1,6 @@
 import { statIcon } from '../shared/stat-icons.js';
 import { copyResults, copyResultsButton } from '../shared/results-copy.js';
+import { gauntletGuide, setupHowToPlay } from '../shared/how-to-play.js?v=2';
 import { escapeHTML, resultCharacterCard, showPortraitFallbacks } from '../shared/result-character-card.js?v=6';
 import { dateKey } from '../shared/game.js';
 import * as legacy from './gauntlet.js';
@@ -30,19 +31,16 @@ const fiveBossRules = [preview, balanced, speedPreview, rotationPreview].find(ru
 const v3 = Boolean(fiveBossRules);
 const hiddenRatings = publicRules || ratingBands || version === balanced.version;
 const {dailyGauntlet, generate, replay, solve, gauntletRankLabel} = fiveBossRules ?? legacy;
-if (v3) {
-  game.classList.add('five-boss');
-  $('#guide').querySelectorAll('p').forEach(p => p.remove());
-  $('#guide form').insertAdjacentHTML('beforebegin', `
-    <p>Scout five bosses. Open six packs yourself and keep one hero per pack. You start with two recruits and add one before each later fight.</p>
-    <p>Field two heroes per fight. Each has two uses unless their ability says otherwise. Fourth Wall brings the next pack forward, so you skip recruitment after that fight.</p>
-    <p>Add both heroes’ ratings, apply their bonuses and the boss rule, then meet two of the three targets to win. ${publicRules ? 'A hero’s ratings unlock when you recruit them.' : hiddenRatings ? 'A hero’s ratings unlock after they fight for the first time.' : 'The preview shows your totals before you commit.'}</p>
-    ${ratingBands ? '<p>Before their first fight, cards show rating ranges of 1–3, 4–5 or 6–7.</p>' : ''}
-    <p>Each challenge earns up to 5 points in proportion to its target, rounded down. Wins rank first, then points. Keep playing after a loss. One scored run per New York day.</p>`);
-}
+if (v3) game.classList.add('five-boss');
+setupHowToPlay(() => gauntletGuide({
+  fiveFights: v3,
+  ratings: publicRules ? 'Recruiting reveals the hero’s ratings.'
+    : ratingBands ? 'Rating ranges help you choose. Exact ratings appear after a hero fights.'
+    : hiddenRatings || !v3 ? 'Ratings appear after a hero fights.'
+    : 'Check their ratings and ability before you choose.',
+}));
 const key = 'outscale-gauntlet-'+version+'-'+date;
-$('#day').textContent = 'Daily boss rush  /  '+date;
-$('#help').onclick = ()=>$('#guide').showModal();
+$('#day').textContent = date;
 if (!v3 && version!=='1' && version!==legacy.version) {
   game.textContent='Unknown Gauntlet version. Open Gauntlet from the homepage for today’s run.';
   throw Error('Unsupported version');

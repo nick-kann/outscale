@@ -7,20 +7,25 @@
     <meta name="description" content="Draft a team of Marvel and DC characters, beat a new three-phase boss encounter each day, and share your score.">
     <title>Outscale — Daily Team Draft</title>
     <link rel="icon" href="./assets/favicon.svg">
-    <link rel="stylesheet" href="./src/shared/styles.css?v=23">
-    <script type="module" src="./src/shared/card-feedback.js?v=2"></script>
+    <link rel="stylesheet" href="./src/shared/styles.css?v=25">
+    <link rel="stylesheet" href="./src/shared/how-to-play.css?v=2">
+    <script type="module" src="./src/shared/card-feedback.js?v=3"></script>
   </head>
   <body class="draft-site">
     <div id="atmosphere" aria-hidden="true"></div>
     <a class="skip-link" href="#draft-game">Skip to game</a>
     <header class="site-header">
       <a class="wordmark" href="./" aria-label="Outscale home">OUTSCALE</a>
-      <a class="mode-link" href="./gauntlet">Gauntlet ↗</a>
+      <nav class="mode-nav" aria-label="Game modes">
+        <a class="mode-link" href="./" aria-current="page">Team Draft</a>
+        <a class="mode-link" href="./gauntlet">Gauntlet</a>
+      </nav>
+      <button type="button" class="secondary-button guide-trigger" data-guide-open aria-haspopup="dialog" hidden>How to play</button>
     </header>
     <div id="draft-start-error" role="alert" hidden>
       Team Draft couldn’t load. <button type="button" class="secondary-button" onclick="location.reload()">Try again</button>
     </div>
-    <script type="module" src="./src/team-draft/draft.js?v=17.20" onerror="document.getElementById('draft-loading')?.setAttribute('hidden', ''); document.getElementById('draft-start-error').hidden = false"></script>
+    <script type="module" src="./src/team-draft/draft.js?v=17.24" onerror="document.getElementById('draft-loading')?.setAttribute('hidden', ''); document.getElementById('draft-start-error').hidden = false"></script>
     <main class="draft-page is-loading" id="draft-game" tabindex="-1">
       <section class="draft-intro">
         <div class="draft-intro-copy">
@@ -30,6 +35,7 @@
           <a id="jump-to-shop" class="jump-to-shop" href="#shop-title" hidden>Browse shop <span aria-hidden="true">↓</span></a>
         </div>
         <div id="draft-boss"></div>
+        <a id="challenge-navigation" hidden></a>
         <p id="challenge-status" role="status"></p>
       </section>
       <div class="draft-loading" id="draft-loading">

@@ -42,6 +42,12 @@ User feedback already applied (keep these):
 - Gauntlet fighter chips open the same character card used by Team Draft. The card shows the fighter’s base ratings and Gauntlet ability.
 - Results and copied text use the same rank label. Within the top 1%, the rank rounds up to a tenth, with 0.1% as the smallest label. Tied scores share a rank.
 
+## Headers, buttons, and How to Play
+
+- Both modes use the same Outscale masthead with two mode tabs, a highlighted current tab, and a How to Play button. The browser titles use **Outscale — Daily Team Draft** and **Outscale — Daily Gauntlet**.
+- Primary, secondary, navigation, and game controls share press and focus feedback. Game-specific states still identify the active phase, selected fighters, scouted boss, and unavailable actions. Reduced motion keeps the color and shadow feedback without the press movement.
+- Each mode’s guide has four illustrated panels with short captions. The dialog supports Previous, Next, arrow keys, and Escape, and returns focus to How to Play when it closes. Gauntlet guides describe the rules for the version opened. The small WebP sprites in [assets/guide](../assets/guide) come from the existing playback sprites.
+
 ## Implementation
 
 - Power Matchup uses the new theme for the arena, tier reveal, completion screen, and dialogs.

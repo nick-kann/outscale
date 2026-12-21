@@ -187,8 +187,23 @@ test('shared results show phase squares and the daily best, and the link replays
   assert.equal(legacyText.split('\n')[1], `2027-02-01 · ${result.total}/45`);
   assert.match(lines[2], /^(🟩|🟨|🟥){3}$/u);
   assert.ok(picks.flat().every(id => !lines[3].includes(id)));
-  assert.equal(new URL(lines[3]).pathname, '/outscale/');
-  assert.deepEqual(readChallenge(new URL(lines[3]).searchParams), { day: draft.day, ids: picks, version: TEAM_VERSION, approach: 1 });
+  for (const approach of [0, 1]) {
+    const original = scoreTeam(draft, picks, approach);
+    const text = draftShareText(draft, original, picks, approach, 'https://example.github.io/outscale/');
+    const link = new URL(text.split('\n').at(-1));
+    assert.equal(link.pathname, '/outscale/');
+    assert.equal(link.searchParams.has('approach'), false);
+    assert.match(link.searchParams.get('team'), /^\.[A-Za-z0-9_-]+$/);
+    const challenge = readChallenge(link.searchParams, draft);
+    assert.deepEqual(challenge, { day: draft.day, ids: picks, version: TEAM_VERSION, ...(approach ? { approach } : {}) });
+    assert.deepEqual(scoreTeam(draft, challenge.ids, challenge.approach), original);
+  }
+  const invalid = new URL(lines[3]).searchParams;
+  invalid.set('approach', '1');
+  assert.equal(readChallenge(invalid, draft), null);
+  invalid.delete('approach');
+  invalid.set('team', '.A');
+  assert.equal(readChallenge(invalid, draft), null);
 });
 
 test('the top percentage includes ties and rounds up', () => {

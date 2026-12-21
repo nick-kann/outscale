@@ -3,15 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#17171e">
-  <title>Gauntlet · Outscale</title>
+  <meta name="theme-color" content="#20222b">
+  <title>Outscale — Daily Gauntlet</title>
   <script>
     if (location.pathname.endsWith('/gauntlet.html')) {
       history.replaceState(history.state, '', './gauntlet' + location.search + location.hash);
     }
   </script>
   <link rel="icon" href="./assets/favicon.svg">
-  <link rel="stylesheet" href="./src/shared/styles.css?v=23">
+  <link rel="stylesheet" href="./src/shared/styles.css?v=25">
+  <link rel="stylesheet" href="./src/shared/how-to-play.css?v=2">
   <link rel="stylesheet" href="./src/gauntlet/gauntlet.css?v=19">
   <!-- Keep the roster and encounter exports in sync across cached releases. -->
   <script type="importmap">
@@ -23,9 +24,9 @@
         "./src/gauntlet/gauntlet-v6.js": "./src/gauntlet/gauntlet-v6.js?v=6.1",
         "./src/gauntlet/gauntlet-v7.js": "./src/gauntlet/gauntlet-v7.js?v=7.0",
         "./src/gauntlet/gauntlet-abilities.js": "./src/gauntlet/gauntlet-abilities.js?v=3.0",
-        "./src/playback/draft-playback.js": "./src/playback/draft-playback.js?v=2.2",
+        "./src/playback/draft-playback.js": "./src/playback/draft-playback.js?v=2.3",
         "./src/gauntlet/gauntlet.js": "./src/gauntlet/gauntlet.js?v=2.2",
-        "./src/team-draft/team.js": "./src/team-draft/team.js?v=17.1"
+        "./src/team-draft/team.js": "./src/team-draft/team.js?v=17.2"
       }
     }
   </script>
@@ -45,31 +46,26 @@
       offerRetry('Gauntlet could not start. ' + error.message);
     }).finally(() => clearTimeout(timeout));
   </script>
-  <script type="module" src="./src/shared/card-feedback.js?v=2"></script>
+  <script type="module" src="./src/shared/card-feedback.js?v=3"></script>
 </head>
 <body class="draft-site">
   <div id="atmosphere" aria-hidden="true"></div>
+  <a class="skip-link" href="#game">Skip to game</a>
   <header class="site-header">
-    <a class="wordmark" href="./">OUTSCALE</a>
-    <a class="mode-link" href="./">Team Draft ↗</a>
+    <a class="wordmark" href="./" aria-label="Outscale home">OUTSCALE</a>
+    <nav class="mode-nav" aria-label="Game modes">
+      <a class="mode-link" href="./">Team Draft</a>
+      <a class="mode-link" href="./gauntlet" aria-current="page">Gauntlet</a>
+    </nav>
+    <button type="button" class="secondary-button guide-trigger" data-guide-open aria-haspopup="dialog" hidden>How to play</button>
   </header>
   <main>
     <div class="g-heading">
-      <div><small id="day"></small><h1>Gauntlet</h1></div>
-      <button class="secondary-button" id="help">How to play</button>
+      <div><p id="day" class="eyebrow"></p><h1>Gauntlet</h1></div>
     </div>
     <p id="warning" role="alert"></p>
     <div id="game" tabindex="-1">Loading today’s Gauntlet…</div>
   </main>
-  <dialog id="guide">
-    <h2>Run the Gauntlet</h2>
-    <p>Everyone gets the same four packs and three bosses each New York day. Check the bosses before you recruit. Tap any boss to scout its rule.</p>
-    <p>Take one hero per pack. Picks are permanent. Card borders match Team Draft prices, but recruitment is free. Ratings appear after a hero fights.</p>
-    <p>Fight in pairs after packs 2, 3 and 4. Each hero normally has two fights. You can keep going after a loss.</p>
-    <p>Add the pair’s ratings for each of the three listed stats. Apply hero effects and the boss rule. Each stat counts once. Count the lowest total twice more, even if several stats tie for lowest. Then add any point bonuses. Hit the target to win.</p>
-    <p>The target earns 12/15. Each two extra points earn one more, rounded down. Wins rank first, then total score. One scored run per browser each day.</p>
-    <form method="dialog"><button class="primary-button">Got it</button></form>
-  </dialog>
   <dialog id="movie"><canvas width="320" height="180"></canvas><button class="secondary-button action-feedback">Skip fight</button></dialog>
 </body>
 </html>

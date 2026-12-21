@@ -3,11 +3,10 @@ let pressedPointer;
 
 document.addEventListener('pointerdown', event => {
   if (event.pointerType !== 'touch' || !event.isPrimary) return;
-  const control = event.target.closest('button:enabled, summary');
+  const control = event.target.closest('button:enabled, summary, .mode-link');
   if (!control) return;
   const target = control.matches('.primary-button, .results-copy, .action-feedback')
-    ? control : control.closest('.shop-card');
-  if (!target) return;
+    ? control : control.closest('.shop-card') ?? control;
   pressedControl = target;
   pressedPointer = event.pointerId;
   target.classList.add('is-pressed');
