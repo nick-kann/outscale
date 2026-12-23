@@ -1,0 +1,66 @@
+[
+  {
+    "id": "kraken",
+    "jobs": ["Evacuate the harbor", "Fortify the fleet", "Sever the tentacles", "Bait and hold the Kraken"],
+    "phases": [[0, 3, 0, 0, 0, 0, 3], [0, 0, 3, 1, 2, 0, 0], [2, 1, 0, 3, 0, 0, 0], [1, 0, 2, 0, 0, 3, 0]]
+  },
+  {
+    "id": "cthulhu",
+    "name": "Cthulhu",
+    "source": "Lovecraft’s The Call of Cthulhu",
+    "theme": "Eldritch horror",
+    "bossOnly": true,
+    "jobs": ["Decode a distress signal", "Anticipate a feint", "Extract stranded survivors", "Seal the breach against the tide"],
+    "phases": [[0, 0, 0, 3, 3, 0, 0], [0, 1, 0, 0, 2, 3, 0], [0, 2, 0, 0, 1, 0, 3], [3, 0, 2, 0, 0, 0, 1]]
+  },
+  {
+    "id": "hydra",
+    "jobs": ["Outflank the heads", "Shield the scouts", "Identify the immortal head", "Sever and cauterize"],
+    "phases": [[0, 3, 0, 1, 0, 2, 0], [0, 0, 3, 0, 0, 1, 2], [0, 0, 0, 2, 3, 1, 0], [3, 0, 0, 3, 0, 0, 0]]
+  },
+  {
+    "id": "sphinx",
+    "jobs": ["Solve the riddle", "Bypass the lock", "Clear the passage", "Lead the lost out of the maze"],
+    "phases": [[0, 0, 0, 0, 3, 3, 0], [0, 2, 0, 3, 1, 0, 0], [3, 0, 3, 0, 0, 0, 0], [0, 1, 0, 0, 2, 0, 3]]
+  },
+  {
+    "id": "fenrir",
+    "jobs": ["Reinforce the binding", "Pursue the wolf", "Lure it into a trap", "Fasten the chain"],
+    "phases": [[0, 0, 3, 2, 1, 0, 0], [2, 3, 0, 0, 0, 1, 0], [0, 0, 0, 0, 2, 3, 1], [2, 0, 0, 3, 0, 0, 1]]
+  },
+  {
+    "id": "basilisk",
+    "jobs": ["Retrieve the antidote", "Prepare a remedy", "Distract the sentries", "Hold the gate blindfolded"],
+    "phases": [[0, 3, 0, 1, 0, 0, 2], [0, 0, 0, 1, 3, 0, 2], [0, 1, 0, 2, 0, 3, 0], [2, 1, 3, 0, 0, 0, 0]]
+  },
+  {
+    "id": "typhon",
+    "jobs": ["Draw the storm inland", "Restore the warning beacon", "Shelter the city", "Strike the eye of the storm"],
+    "phases": [[0, 2, 0, 0, 0, 3, 1], [0, 1, 0, 3, 2, 0, 0], [0, 0, 3, 0, 0, 0, 3], [3, 2, 0, 1, 0, 0, 0]]
+  },
+  {
+    "id": "ares",
+    "jobs": ["Rally the defenders", "Silence the artillery", "Intercept a raid", "Repel a siege"],
+    "phases": [[0, 0, 1, 0, 0, 2, 3], [3, 0, 0, 1, 0, 2, 0], [0, 3, 0, 3, 0, 0, 0], [0, 0, 2, 0, 1, 3, 0]]
+  },
+  {
+    "id": "dragon",
+    "jobs": ["Escape the flames", "Locate the lair", "Carry out the wounded", "Exploit the opening"],
+    "phases": [[0, 3, 2, 1, 0, 0, 0], [0, 0, 0, 2, 3, 0, 1], [0, 1, 2, 0, 0, 0, 3], [0, 0, 0, 3, 0, 3, 0]]
+  },
+  {
+    "id": "atlas",
+    "jobs": ["Brace the pillars", "Repair the supports", "Evacuate the valley", "Prevent the collapse"],
+    "phases": [[3, 1, 2, 0, 0, 0, 0], [0, 0, 0, 3, 2, 0, 1], [0, 3, 0, 0, 0, 1, 2], [0, 0, 3, 0, 2, 1, 0]]
+  },
+  {
+    "id": "leviathan",
+    "jobs": ["Divert the beast", "Locate the missing fleet", "Cut the anchor chains", "Escort ships to safety"],
+    "phases": [[0, 0, 0, 2, 1, 3, 0], [0, 3, 0, 0, 3, 0, 0], [3, 0, 1, 2, 0, 0, 0], [0, 0, 2, 0, 0, 1, 3]]
+  },
+  {
+    "id": "eclipse",
+    "jobs": ["Restore the light", "Destroy the lens", "Cross the shattered bridge", "Ambush the invaders"],
+    "phases": [[0, 0, 0, 0, 3, 0, 3], [3, 0, 0, 1, 2, 0, 0], [0, 2, 1, 3, 0, 0, 0], [2, 1, 0, 0, 0, 3, 0]]
+  }
+]

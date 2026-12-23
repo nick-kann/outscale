@@ -26,11 +26,23 @@ jobs:
           node-version: 22
       - run: npm run check
       - run: npm test
+      - run: node --test prototypes/outscale/harbor.test.mjs
       - name: Prepare static site
         run: |
           mkdir _site
           cp index.html draft.html gauntlet.html .nojekyll _site/
           cp -R assets draft src _site/
+          # Publish only the playable Kraken preview and its versioned data.
+          cd prototypes/outscale
+          dest=../../_site/prototypes/outscale
+          mkdir -p "$dest/balance" "$dest/art/generated"
+          cp shop.html shop.css gallery.css shop.js harbor*.js roster.json ratings-v{5,6}.json "$dest/"
+          cp balance/encounters{,-v6}.json "$dest/balance/"
+          cp -R art/harbor art/sprites art/paper.svg "$dest/art/"
+          cp art/generated/kraken.webp "$dest/art/generated/"
+          node -e "for (const card of require('./roster.json').first) {
+            require('node:fs').copyFileSync(card.portrait, process.argv[1] + '/' + card.portrait);
+          }" "$dest"
       - name: Precompute daily puzzles
         run: node scripts/precompute-drafts.mjs _site
       - uses: actions/configure-pages@v5

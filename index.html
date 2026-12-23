@@ -2,6 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8">
+    <script>
+      if (new URLSearchParams(location.search).has('prototype')) {
+        location.replace('./prototypes/outscale/shop.html' + location.search + location.hash);
+      }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#20222b">
     <meta name="description" content="Draft a team of Marvel and DC characters, beat a new three-phase boss encounter each day, and share your score.">

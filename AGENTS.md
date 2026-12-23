@@ -1,11 +1,12 @@
-# Outscale
+# OUTSCALE
 
-Outscale is a static daily Marvel and DC drafting game on GitHub Pages. Team Draft and Gauntlet are the public modes. Power Matchup is [archived](docs/archive/power-matchup.md) and remains outside the public build.
+OUTSCALE is a static daily Marvel and DC drafting game on GitHub Pages. Team Draft and Gauntlet are the public modes. Power Matchup is [archived](docs/archive/power-matchup.md) and remains outside the public build.
 
 ## Where to start
 
 | Task | Read first |
 | --- | --- |
+| Work on the commercial OUTSCALE prototype | Start with the [OUTSCALE prototype roadmap and agent handoff](prototypes/outscale/roadmap.md), [shop proposal](prototypes/outscale/README.md) and [art direction for portraits, sprites and backgrounds](prototypes/outscale/art/README.md). Write the commercial brand as **OUTSCALE**. Keep prototype files under `prototypes/outscale/`. Pages exposes the playable shop through `?prototype` only. Exclude the gallery, studies and balance tools from Pages. |
 | Find the next task or track an open issue | [Team Draft roadmap](docs/roadmap.md) |
 | Change ratings, prices, shops, phases, or scoring | [Balance workflow](docs/balance/workflow.md) and [balance history](docs/balance/history.md) |
 | Add characters or prepare a sprite handoff | [Character workflow](docs/balance/workflow.md#adding-a-draft-character) |
