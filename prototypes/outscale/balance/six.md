@@ -1,6 +1,6 @@
 # OUTSCALE · Six stats versus seven
 
-**Adopted for harbor-2.** The [72-card sheet](six-roster.md) fits the results card in three pairs. Power and Speed occupy the first row, Defense and Skill the second, Intelligence and Tactics the third. The six-stat version passed all puzzle checks on 605 regenerated dates. Premium cards lost some ground, and a few openings need more variety. The [default shop](../shop.html) uses six stats. [Legacy harbor-1](../shop.html?v=harbor-1) retains seven.
+**Adopted for harbor-2.** The [72-card sheet](six-roster.md) fits the results card in three pairs. Power and Speed occupy the first row, Defense and Skill the second, Intelligence and Tactics the third. The six-stat version passed all puzzle checks on 605 regenerated dates. Premium cards lost some ground, and a few openings need more variety. The [Skill version](../shop.html?v=harbor-2) remains available alongside [Combat](combat.md). [Legacy harbor-1](../shop.html?v=harbor-1) retains seven.
 
 ## What changed
 

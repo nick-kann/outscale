@@ -1,0 +1,593 @@
+{
+  "version": "proposal-6",
+  "first": [
+    {
+      "id": "holmes",
+      "name": "Sherlock Holmes",
+      "price": 3,
+      "source": "Doyle",
+      "role": "Deduce the location of a hidden threat from clues",
+      "portrait": "art/generated/scene-holmes.webp"
+    },
+    {
+      "id": "medusa",
+      "name": "Medusa",
+      "price": 5,
+      "source": "Greek myth",
+      "role": "Petrify a charging attacker with eye contact",
+      "portrait": "art/generated/scene-medusa.webp"
+    },
+    {
+      "id": "santa",
+      "name": "Santa Claus",
+      "price": 5,
+      "source": "Christmas folklore",
+      "role": "Deliver supplies to scattered rooftops in one night",
+      "portrait": "art/generated/scene-santa.webp"
+    },
+    {
+      "id": "dracula",
+      "name": "Dracula",
+      "price": 5,
+      "source": "Stoker",
+      "role": "Enter a guarded fortress as mist",
+      "portrait": "art/generated/scene-dracula.webp"
+    },
+    {
+      "id": "hercules",
+      "name": "Hercules",
+      "price": 6,
+      "source": "Classical mythology",
+      "role": "Wrestle a monster off a trapped ship",
+      "portrait": "art/generated/scene-hercules.webp"
+    },
+    {
+      "id": "wukong",
+      "name": "Sun Wukong",
+      "price": 7,
+      "source": "Journey to the West",
+      "role": "Send hair clones to defend several gates at once",
+      "portrait": "art/generated/scene-wukong.webp"
+    },
+    {
+      "id": "zeus",
+      "name": "Zeus",
+      "price": 7,
+      "source": "Greek myth",
+      "role": "Strike an airborne target with lightning",
+      "portrait": "art/generated/scene-zeus.webp"
+    },
+    {
+      "id": "anubis",
+      "name": "Anubis",
+      "price": 7,
+      "source": "Egyptian mythology",
+      "role": "Guide lost souls safely through the underworld",
+      "portrait": "art/generated/scene-anubis.webp"
+    },
+    {
+      "id": "houdini",
+      "name": "Harry Houdini",
+      "price": 2,
+      "source": "Historical escape artist",
+      "role": "Escape underwater restraints to open a flooded hold",
+      "portrait": "art/generated/scene-houdini.webp"
+    },
+    {
+      "id": "puss",
+      "name": "Puss in Boots",
+      "price": 2,
+      "source": "Perrault",
+      "role": "Trick a stronger enemy into making itself vulnerable",
+      "portrait": "art/generated/scene-puss.webp"
+    },
+    {
+      "id": "alice",
+      "name": "Alice",
+      "price": 2,
+      "source": "Carroll",
+      "role": "Shrink to squeeze through a blocked passage",
+      "portrait": "art/generated/scene-alice.webp"
+    },
+    {
+      "id": "robin",
+      "name": "Robin Hood",
+      "price": 3,
+      "source": "English ballads",
+      "role": "Cut a distant rope with an arrow",
+      "portrait": "art/generated/scene-robin.webp"
+    },
+    {
+      "id": "mulan",
+      "name": "Mulan",
+      "price": 3,
+      "source": "Ballad of Mulan",
+      "role": "Lead a mounted counterattack",
+      "portrait": "art/generated/scene-mulan.webp"
+    },
+    {
+      "id": "blackbeard",
+      "name": "Blackbeard",
+      "price": 3,
+      "source": "Historical pirate",
+      "role": "Direct a cannon broadside against tentacles",
+      "portrait": "art/generated/scene-blackbeard.webp"
+    },
+    {
+      "id": "tesla",
+      "name": "Nikola Tesla",
+      "price": 3,
+      "source": "Historical inventor",
+      "role": "Restore power to a harbor beacon",
+      "portrait": "art/generated/scene-tesla.webp"
+    },
+    {
+      "id": "arthur",
+      "name": "King Arthur",
+      "price": 4,
+      "source": "Arthurian legend",
+      "role": "Hold a breach with Excalibur and its protective scabbard",
+      "portrait": "art/generated/scene-arthur.webp"
+    },
+    {
+      "id": "monster",
+      "name": "Frankenstein’s Monster",
+      "price": 4,
+      "source": "Shelley",
+      "role": "Carry survivors through freezing surf",
+      "portrait": "art/generated/scene-monster.webp"
+    },
+    {
+      "id": "horseman",
+      "name": "Headless Horseman",
+      "price": 5,
+      "source": "Irving",
+      "role": "Run down a fleeing enemy at night",
+      "portrait": "art/generated/scene-horseman.webp"
+    }
+  ],
+  "rotation1": [
+    {
+      "id": "piper",
+      "name": "Pied Piper",
+      "price": 2,
+      "source": "Hamelin legend",
+      "role": "Lure a swarm out of the city",
+      "portrait": null
+    },
+    {
+      "id": "mermaid",
+      "name": "The Little Mermaid",
+      "price": 2,
+      "source": "Andersen’s The Little Mermaid",
+      "role": "Dive beneath a wreck to rescue a drowning sailor",
+      "portrait": null
+    },
+    {
+      "id": "joan",
+      "name": "Joan of Arc",
+      "price": 3,
+      "source": "Historical commander",
+      "role": "Rally retreating defenders around a banner",
+      "portrait": null
+    },
+    {
+      "id": "leonardo",
+      "name": "Leonardo da Vinci",
+      "price": 3,
+      "source": "Historical engineer",
+      "role": "Design a pulley system to raise a collapsed gate",
+      "portrait": null
+    },
+    {
+      "id": "achilles",
+      "name": "Achilles",
+      "price": 5,
+      "source": "Trojan War legend",
+      "role": "Face an enemy champion in single combat",
+      "portrait": null
+    },
+    {
+      "id": "peter",
+      "name": "Peter Pan",
+      "price": 4,
+      "source": "Barrie",
+      "role": "Teach stranded allies to fly out of danger",
+      "portrait": null
+    },
+    {
+      "id": "invisible",
+      "name": "Invisible Man",
+      "price": 4,
+      "source": "Wells",
+      "role": "Scout enemy positions unseen",
+      "portrait": null
+    },
+    {
+      "id": "poseidon",
+      "name": "Poseidon",
+      "price": 7,
+      "source": "Greek myth",
+      "role": "Calm a tidal surge threatening the fleet",
+      "portrait": null
+    },
+    {
+      "id": "merlin",
+      "name": "Merlin",
+      "price": 6,
+      "source": "Arthurian legend",
+      "role": "Foresee an ambush and redirect the convoy",
+      "portrait": null
+    }
+  ],
+  "rotation2": [
+    {
+      "id": "david",
+      "name": "David",
+      "price": 2,
+      "source": "David and Goliath, 1 Samuel 17",
+      "role": "Hit an exposed weak point with a sling before the giant closes in",
+      "portrait": null
+    },
+    {
+      "id": "zorro",
+      "name": "Zorro",
+      "price": 3,
+      "source": "McCulley",
+      "role": "Disarm a guard with a whip before the alarm sounds",
+      "portrait": null
+    },
+    {
+      "id": "odysseus",
+      "name": "Odysseus",
+      "price": 3,
+      "source": "Greek epic",
+      "role": "Smuggle a strike team past a fortified gate",
+      "portrait": null
+    },
+    {
+      "id": "earhart",
+      "name": "Amelia Earhart",
+      "price": 3,
+      "source": "Historical aviator",
+      "role": "Search open water for a missing ship by plane",
+      "portrait": null
+    },
+    {
+      "id": "nemo",
+      "name": "Captain Nemo",
+      "price": 5,
+      "source": "Verne",
+      "role": "Use the Nautilus to intercept a submerged threat",
+      "portrait": null
+    },
+    {
+      "id": "midas",
+      "name": "King Midas",
+      "price": 4,
+      "source": "Greek myth",
+      "role": "Turn a moving mechanism to solid gold by touch",
+      "portrait": null
+    },
+    {
+      "id": "wolf",
+      "name": "Big Bad Wolf",
+      "price": 4,
+      "source": "The Three Little Pigs",
+      "role": "Blow away flimsy barricades",
+      "portrait": null
+    },
+    {
+      "id": "thor",
+      "name": "Thor",
+      "price": 7,
+      "source": "Norse mythology",
+      "role": "Smash a giant’s armor with Mjölnir",
+      "portrait": null
+    },
+    {
+      "id": "ra",
+      "name": "Ra",
+      "price": 7,
+      "source": "Egyptian mythology",
+      "role": "Drive back darkness with sunlight",
+      "portrait": null
+    }
+  ],
+  "rotation3": [
+    {
+      "id": "gingerbread",
+      "name": "Gingerbread Man",
+      "price": 2,
+      "source": "Folk tale",
+      "role": "Outrun pursuers while carrying a warning to the next village",
+      "portrait": null
+    },
+    {
+      "id": "pigs",
+      "name": "The Third Little Pig",
+      "price": 2,
+      "source": "The brick-house builder in The Three Little Pigs",
+      "role": "Build a brick shelter that can withstand a blast",
+      "portrait": null
+    },
+    {
+      "id": "helsing",
+      "name": "Van Helsing",
+      "price": 3,
+      "source": "Bram Stoker’s Dracula",
+      "role": "Identify signs of a vampire attack and lead the hunt for its lair",
+      "portrait": null
+    },
+    {
+      "id": "napoleon",
+      "name": "Napoleon Bonaparte",
+      "price": 3,
+      "source": "Historical commander",
+      "role": "Position artillery to cover a retreat",
+      "portrait": null
+    },
+    {
+      "id": "shere",
+      "name": "Shere Khan",
+      "price": 4,
+      "source": "Rudyard Kipling’s The Jungle Book",
+      "role": "Stalk a sentry under cover and pounce before the alarm sounds",
+      "portrait": null
+    },
+    {
+      "id": "bunyan",
+      "name": "Paul Bunyan",
+      "price": 4,
+      "source": "North American lumberjack folklore",
+      "role": "Fell a tree with an axe and haul it across a ravine for a bridge",
+      "portrait": null
+    },
+    {
+      "id": "cyclops",
+      "name": "Cyclops (Polyphemus)",
+      "price": 5,
+      "source": "Homer’s Odyssey",
+      "role": "Hurl boulders at ships beyond the shoreline",
+      "portrait": null
+    },
+    {
+      "id": "reaper",
+      "name": "Grim Reaper",
+      "price": 7,
+      "source": "Death personified as the scythe-bearing Grim Reaper",
+      "role": "Sever the bond between a spirit and its host",
+      "portrait": null
+    },
+    {
+      "id": "michael",
+      "name": "Archangel Michael",
+      "price": 7,
+      "source": "Revelation 12, Michael and the dragon",
+      "role": "Shield an evacuation route while driving back a dragon",
+      "portrait": null
+    }
+  ],
+  "rotation4": [
+    {
+      "id": "nightingale",
+      "name": "Florence Nightingale",
+      "price": 2,
+      "source": "Historical nurse",
+      "role": "Organize a field hospital during a mass evacuation",
+      "portrait": null
+    },
+    {
+      "id": "sandman",
+      "name": "The Sandman",
+      "price": 2,
+      "source": "Ole Lukøje in Hans Christian Andersen’s tale",
+      "role": "Put sentries to sleep so a rescue party can pass quietly",
+      "portrait": null
+    },
+    {
+      "id": "suntzu",
+      "name": "Sun Tzu",
+      "price": 3,
+      "source": "The Art of War",
+      "role": "Lure a larger army into splitting its forces",
+      "portrait": null
+    },
+    {
+      "id": "genghis",
+      "name": "Genghis Khan",
+      "price": 3,
+      "source": "Historical commander",
+      "role": "Coordinate mounted columns to encircle a moving army",
+      "portrait": null
+    },
+    {
+      "id": "snowqueen",
+      "name": "The Snow Queen",
+      "price": 5,
+      "source": "Andersen’s The Snow Queen",
+      "role": "Freeze a flooded crossing into an ice bridge for evacuees",
+      "portrait": null
+    },
+    {
+      "id": "pegasus",
+      "name": "Pegasus",
+      "price": 4,
+      "source": "Greek mythology",
+      "role": "Fly a stranded rider off a cliff",
+      "portrait": null
+    },
+    {
+      "id": "cerberus",
+      "name": "Cerberus",
+      "price": 5,
+      "source": "Greek mythology",
+      "role": "Guard several approaches to an underworld gate at once",
+      "portrait": null
+    },
+    {
+      "id": "odin",
+      "name": "Odin",
+      "price": 7,
+      "source": "Norse mythology",
+      "role": "Send ravens across distant lands to reveal an enemy plan",
+      "portrait": null
+    },
+    {
+      "id": "hades",
+      "name": "Hades",
+      "price": 7,
+      "source": "Greek mythology",
+      "role": "Command the dead to block an escape through the underworld",
+      "portrait": null
+    }
+  ],
+  "rotation5": [
+    {
+      "id": "tinker",
+      "name": "Tinker Bell",
+      "price": 2,
+      "source": "J. M. Barrie’s Peter and Wendy",
+      "role": "Fly through a barred opening to warn a trapped crew",
+      "portrait": null
+    },
+    {
+      "id": "musashi",
+      "name": "Miyamoto Musashi",
+      "price": 3,
+      "source": "Historical swordsman",
+      "role": "Counter a rival swordsman in single combat",
+      "portrait": null
+    },
+    {
+      "id": "billy",
+      "name": "Billy the Kid",
+      "price": 3,
+      "source": "American frontier legend",
+      "role": "Draw first to interrupt an ambush",
+      "portrait": null
+    },
+    {
+      "id": "leonidas",
+      "name": "Leonidas",
+      "price": 3,
+      "source": "Leonidas I of Sparta at Thermopylae",
+      "role": "Fight at the front of a shield wall to hold a narrow pass",
+      "portrait": null
+    },
+    {
+      "id": "cheshire",
+      "name": "Cheshire Cat",
+      "price": 4,
+      "source": "Carroll",
+      "role": "Distract sentries with a grin that appears out of thin air",
+      "portrait": null
+    },
+    {
+      "id": "minotaur",
+      "name": "Minotaur (Asterion)",
+      "price": 5,
+      "source": "The Minotaur of the Cretan labyrinth in the story of Theseus",
+      "role": "Charge through a shield wall in a narrow corridor",
+      "portrait": null
+    },
+    {
+      "id": "perseus",
+      "name": "Perseus",
+      "price": 5,
+      "source": "Greek myth of Perseus and Medusa",
+      "role": "Fly over a barricade and approach a deadly gaze using a reflective shield",
+      "portrait": null
+    },
+    {
+      "id": "loki",
+      "name": "Loki",
+      "price": 6,
+      "source": "Norse mythology",
+      "role": "Change shape to impersonate an enemy messenger",
+      "portrait": null
+    },
+    {
+      "id": "buddha",
+      "name": "Buddha",
+      "price": 7,
+      "source": "Journey to the West",
+      "role": "Contain an otherwise unstoppable opponent beneath a mountain",
+      "portrait": null
+    }
+  ],
+  "rotation6": [
+    {
+      "id": "mowgli",
+      "name": "Mowgli",
+      "price": 2,
+      "source": "Kipling’s The Jungle Book",
+      "role": "Recruit jungle animals to guide lost travelers to safety",
+      "portrait": null
+    },
+    {
+      "id": "hannibal",
+      "name": "Hannibal Barca",
+      "price": 3,
+      "source": "Historical Carthaginian commander",
+      "role": "Lead war elephants through a mountain pass to flank a fortified position",
+      "portrait": null
+    },
+    {
+      "id": "hook",
+      "name": "Captain Hook",
+      "price": 3,
+      "source": "Barrie",
+      "role": "Lead a boarding party in a fight on deck",
+      "portrait": null
+    },
+    {
+      "id": "lupin",
+      "name": "Arsène Lupin",
+      "price": 3,
+      "source": "Leblanc",
+      "role": "Steal a guarded object disguised as a guest",
+      "portrait": null
+    },
+    {
+      "id": "tin",
+      "name": "Tin Woodman",
+      "price": 4,
+      "source": "Baum’s The Wonderful Wizard of Oz",
+      "role": "Chop a path through fallen trees without tiring",
+      "portrait": null
+    },
+    {
+      "id": "witch",
+      "name": "Wicked Witch of the West",
+      "price": 5,
+      "source": "Baum’s The Wonderful Wizard of Oz",
+      "role": "Use the Golden Cap to summon Winged Monkeys for a raid",
+      "portrait": null
+    },
+    {
+      "id": "beowulf",
+      "name": "Beowulf",
+      "price": 5,
+      "source": "Old English epic",
+      "role": "Grapple a monster that weapons cannot pierce",
+      "portrait": null
+    },
+    {
+      "id": "athena",
+      "name": "Athena",
+      "price": 6,
+      "source": "Greek mythology",
+      "role": "Plan a city’s defense and repel attackers with the aegis",
+      "portrait": null
+    },
+    {
+      "id": "hermes",
+      "name": "Hermes",
+      "price": 6,
+      "source": "Greek mythology, Homeric Hymn to Hermes",
+      "role": "Race a warning across enemy lines or steal a guarded key",
+      "portrait": null
+    }
+  ]
+}

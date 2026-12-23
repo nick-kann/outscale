@@ -1,6 +1,6 @@
 # OUTSCALE prototype
 
-The [playable Kraken draft](shop.html) uses six stats and a $14 budget. See the [balance comparison](balance/six.md) for the transition from seven stats. [Legacy drafts](shop.html?v=harbor-1) retain their original scoring.
+The [playable Kraken draft](shop.html) uses six stats and a $14 budget. See the [balance comparison](balance/combat.md) for the transition from Skill to Combat. Both [harbor-1](shop.html?v=harbor-1) and [harbor-2](shop.html?v=harbor-2) retain their original scoring.
 
 **Start with the [roadmap and agent handoff](roadmap.md)** for current progress, local preview instructions and the next task. This page holds the roster proposal, playtest plan, art comparisons and site decisions.
 
@@ -10,7 +10,7 @@ Can a shop full of gods, monsters and folk heroes make someone stop scrolling an
 
 ## Proposed first shop
 
-Use [roster.json](roster.json) for the commercial prototype. The gallery preserves the original art comparisons, including Red Riding Hood, who is out of the draft pool. The [local Kraken draft](http://127.0.0.1:4173/prototypes/outscale/shop.html) includes the eight retained portraits and all ten additions below. Run `npm run dev` from the repository root. The shop opens in ascending price order. **The Kraken** is the boss. That leaves Dracula available to draft. The original Dracula encounter idea can return in a shop where he sits out.
+The playable challenge uses [proposal 5](roster.json). The [next roster](roster-v6.md) keeps all 18 recruits and tests Anubis at $6 instead of the playable $7. The gallery preserves the original art comparisons, including Red Riding Hood, who is out of the draft pool. The [local Kraken draft](http://127.0.0.1:4173/prototypes/outscale/shop.html) includes the eight retained portraits and all ten additions below. Run `npm run dev` from the repository root. The shop opens in ascending price order. **The Kraken** is the boss. That leaves Dracula available to draft. The original Dracula encounter idea can return in a shop where he sits out.
 
 | New card | Sample cost | Draft appeal | Portrait idea |
 | --- | --- | --- | --- |
@@ -29,30 +29,53 @@ With Dracula at a provisional $5, the eight existing portraits contribute one ch
 
 ## Roster growth
 
-Require three things from each candidate. Can players recognize the character without a label? Can they name a mission where they would pick them? Can they explain why they would choose them over a similarly priced alternative? Test those answers with players before committing to the full set of portraits.
+### Roster philosophy
 
-Aim for four $2–$3 cards, three $4–$5 cards and two $6–$7 cards per nine additions after the first shop. Proposal 5 keeps the 72-character pool at 32 cheap, 24 mid and 16 top-tier recruits.
+**Players should be able to predict what a recruit can do and still debate where to use them.** A single famous trait can make one pick obvious while leaving every other rating feeling arbitrary. Start with what an average player already knows. Avoid inventing secondary strengths to balance the numbers.
 
-The [candidate list](roster.json) records the source, sample price and intended job of each card. The first 18 form the playable shop. The six groups of nine are planning batches. Daily shops can mix candidates across batches.
+**Choose named characters.** Start with a concrete action the recruit can reliably perform for the team. Ask what gives them an advantage over an ordinary person and where a similarly priced rival would do better. A personality adjective, a material or a situation someone survived is weak evidence. Red Riding Hood walking through the woods gives players little reason to trust her to navigate a rescue. Pinocchio’s nose exposes a lie. It gives him no advantage in a bluff.
+
+Sun Wukong can race to the boats, fight the tentacles with his staff or withstand the Kraken. Spending him early costs an option later. With Holmes and Tesla, ask when deduction beats engineering and when players would reverse the pick. If players understand the distinction but the jobs reward the same thing, review the missions.
+
+Favor recognizable characters with multiple familiar abilities, clear weaknesses and similarly priced rivals. Lean toward mythology, legendary warriors, monsters and supernatural folklore. Apply the same test to historical figures, ordinary humans and fairy-tale characters. Mixing worlds is welcome. Players should be able to picture how each recruit helps against a supernatural threat. Keep some cheap specialists when the savings unlock a meaningful choice elsewhere. Avoid filling the shop with interchangeable gods and fighters.
+
+**Price changes the test.** A $2 specialist can do one thing exceptionally well if the saved dollar changes the team. A $3 recruit should offer an elite specialty or an extra option. Expect several plausible uses from mid-price recruits and a genuine dilemma about when to spend a premium card.
+
+Use [proposal 6 and its full list by price](roster-v6.md) for the next playtest. The [original review](roster-review.md) and [balance report](balance/proposal6.md) explain the choices.
+
+### Reviewing all 72 recruits
+
+1. Start with the name and available art. Before reading the intended role or ratings, list the abilities a casual player might expect. Flag anything that depends on obscure lore, such as the protection from Arthur’s scabbard. Label predictions separately from observed feedback.
+2. Look for two plausible jobs competing for that recruit. Name a similarly priced rival and explain what would make the player switch. For a specialist, explain what the saved budget buys. Check the [mission examples](stats.md#roster-review) and [Combat results](balance/combat.md#ratings) afterward.
+3. Record one row per recruit with price, recognizable abilities, competing jobs or specialist value, closest rival, and a recommendation to **keep, rework or replace**. Distinguish a confusing portrait, an unclear mission and a weak character fit. Suggest a replacement only when it improves the choice, and apply the same test to the newcomer.
+4. Review the proposed mix across tiers. Preserve the 18-card shop, its 8/6/4 split and Cthulhu’s boss-only role. Settle the roster before retuning ratings or producing more art. Keep existing challenge data intact and version any adopted changes separately.
+
+### Price mix and rotation groups
+
+Aim for four $2–$3 cards, three $4–$5 cards and two $6–$7 cards per nine additions after the first shop. Proposal 6 keeps the 72-character pool at 32 cheap, 24 mid and 16 top-tier recruits.
+
+The [next playtest](roster-v6.md#the-72-by-price) uses seven $6 recruits and nine $7 recruits. Apply two changes to the [baseline prices](roster-v6.json) for this test. Anubis and Ra cost $6 each. Grim Reaper stays at $7. The [price experiment](balance/premium.md) explains the choice.
+
+The candidate list records the source and intended job of each card. The first 18 form the playable shop. The six groups of nine are planning batches. Daily shops can mix candidates across batches.
 
 | Group | Cheap | Mid | Top |
 | --- | --- | --- | --- |
 | 19–27 | Pied Piper, The Little Mermaid, Joan of Arc, Leonardo da Vinci | Achilles, Peter Pan, Invisible Man | Poseidon, Merlin |
-| 28–36 | Rapunzel, Zorro, Odysseus, Amelia Earhart | Captain Nemo, Midas, Big Bad Wolf | Thor, Ra |
-| 37–45 | Gingerbread Man, Three Little Pigs, Albert Einstein, Napoleon Bonaparte | Werewolf, Bigfoot, Cyclops (Polyphemus) | Grim Reaper, Archangel Michael |
+| 28–36 | David, Zorro, Odysseus, Amelia Earhart | Captain Nemo, Midas, Big Bad Wolf | Thor, Ra |
+| 37–45 | Gingerbread Man, The Third Little Pig, Van Helsing, Napoleon Bonaparte | Shere Khan, Paul Bunyan, Cyclops (Polyphemus) | Grim Reaper, Archangel Michael |
 | 46–54 | Florence Nightingale, The Sandman, Sun Tzu, Genghis Khan | The Snow Queen, Pegasus, Cerberus | Odin, Hades |
-| 55–63 | Dorothy, Miyamoto Musashi, Billy the Kid, Cleopatra | Cheshire Cat, Minotaur, The Mummy | Loki, Buddha |
-| 64–72 | Mowgli, Hannibal Barca, Captain Hook, Arsène Lupin | Tin Woodman, Wicked Witch of the West, Beowulf | Athena, Phoenix |
+| 55–63 | Tinker Bell, Miyamoto Musashi, Billy the Kid, Leonidas | Cheshire Cat, Minotaur (Asterion), Perseus | Loki, Buddha |
+| 64–72 | Mowgli, Hannibal Barca, Captain Hook, Arsène Lupin | Tin Woodman, Wicked Witch of the West, Beowulf | Athena, Hermes |
 
 **Cthulhu is an exclusive boss.** Archangel Michael takes the $7 recruit slot and can face Cthulhu. His role is to protect an evacuation route while driving back a dragon.
 
 ## Character stats
 
-The [stat guide](stats.md) defines **Power, Speed, Defense, Skill, Intelligence and Tactics**. Each phase shows two or three weighted stats. Players see the 1–7 ratings after locking in. For instance, Intelligence helps Holmes deduce where captives are held, Tactics helps Odysseus get past the guards and Skill helps Houdini open the locks.
+The [stat guide](stats.md) defines **Power, Speed, Defense, Combat, Intelligence and Tactics**. Each phase shows two or three weighted stats. Players see the 1–7 ratings after locking in. For instance, Intelligence helps Holmes deduce where captives are held, Tactics helps Odysseus get past the guards and Combat helps Mulan fight through a blockade.
 
-Use the [72-recruit rating sheet](balance/six-roster.md) or [v6 JSON](ratings-v6.json) for prototype drafts. The [balance report](balance/six.md) compares the rating passes and recommends $14 for this specific Kraken shop.
+Use [v8](ratings-v8.json) with [proposal 6](roster-v6.json) for offline tests. Keep the [v7 ratings](ratings-v7.json) and [original roster](roster.json) together for harbor-3. The [balance report](balance/combat.md) compares the rating passes and recommends $14 for this specific Kraken shop.
 
-See the [Kraken example](stats.md#kraken-example) for both openings and the [roster review](stats.md#roster-review) for all 72 recruits.
+See the [Kraken example](stats.md#kraken-example) for both openings and the [proposal 5 comparisons](stats.md#roster-review) for the earlier cast.
 
 ## Daily shop rotation
 
@@ -66,7 +89,8 @@ Use the versioned New York calendar and prior scheduled shops so everyone gets t
 
 1. Open the shop in a fresh private browsing session on a phone for each participant. Locked results persist on refresh. Select **Hide names** before handing it over.
 2. Show the shop to current players and people who have never played OUTSCALE. Hide names briefly to check recognition. Then reveal the names and ask which card they want first, who they would team up with and why.
-3. After lock-in, check whether players recognize the [new sprites](art/harbor-sprites.png) during playback. Ask them to read the outcome from the comic panel, then open a portrait in the results and explain the points. Record recognition, unprompted picks and requests to play or share the challenge. Prioritize characters players want to draft before tuning ratings.
+3. Before lock-in, ask “Where else would you use that recruit?” and “Who would you choose instead, and why?” Record their reasoning before offering any explanation. For the 54 recruits without portraits, test names and perceived abilities separately from visual recognition.
+4. After lock-in, check whether players recognize the [new sprites](art/harbor-sprites.png) during playback. Ask them to read the outcome from the comic panel, then open a portrait in the results and explain the points. Record recognition, unprompted picks and requests to play or share the challenge. Prioritize characters players want to draft before tuning ratings.
 
 ## Art Deco palette study
 
@@ -108,12 +132,12 @@ Open [the sheet layout](index.html) to compare the same nine characters across f
 
 ## Keep the projects separate
 
-**Current setup** — The Marvel/DC game stays at `playoutscale.com` while the prototype runs locally. No domain move has been approved.
+**Current setup** — The Marvel/DC game remains the default at `playoutscale.com`. The [unlisted prototype](https://playoutscale.com/?prototype) opens the Kraken shop on the same domain. Anyone with the link can play. Keep it out of the main navigation. No domain move has been approved.
 
 **Launch recommendation** — Test the new game on a separate preview site. If the OUTSCALE name is cleared and the new game launches under it, consider giving it `playoutscale.com` and moving the original game to a separate noncommercial home. Before switching, plan how to route existing dated challenges and preserve browser saves. Keeping a local copy of the original is also an option.
 
 Keep prototype pages, code, data, tests and art in this directory. Use the original game as a reference. Bring over only reusable code and assets with documented rights. Give playable builds separate save keys, version IDs and challenge links. Leave published puzzles, routes and the original domain alone.
 
-The [Pages workflow](../../.github/workflows/pages.yml) copies the root public pages and the `assets/`, `draft/` and `src/` trees. It skips `prototypes/`. This keeps the prototype off the live site. Files pushed to a public repository are still visible there.
+The [Pages workflow](../../.github/workflows/pages.yml) includes the playable shop, its art and data for all three challenge versions. The gallery, studies and balance tools stay out of the Pages build. Files in a public repository remain visible there.
 
 **Name review** — The US search found [OUTSCALE registration 4348462](https://tsdr.uspto.gov/#caseNumber=79105169&caseSearchType=US_APPLICATION&caseType=DEFAULT&searchType=statusSearch). Commercial clearance is unresolved. Review [similar marks and unregistered uses](https://www.uspto.gov/trademarks/search/comprehensive-clearance-search-similar-trademarks) before committing to a name.

@@ -1,13 +1,18 @@
 # OUTSCALE
 
-OUTSCALE is a static daily Marvel and DC drafting game on GitHub Pages. Team Draft and Gauntlet are the public modes. Power Matchup is [archived](docs/archive/power-matchup.md) and remains outside the public build.
+## Current priority — commercial OUTSCALE prototype
 
-## Where to start
+**Start with the [prototype roadmap and agent handoff](prototypes/outscale/roadmap.md).** When the user asks to continue or find the next task without specifying a project, follow the prototype handoff. Read the [prototype README](prototypes/outscale/README.md), [current roster and playtest prices](prototypes/outscale/roster-v6.md) and [art direction](prototypes/outscale/art/README.md) before making changes.
+
+Write the commercial brand as **OUTSCALE**. Keep prototype files under `prototypes/outscale/`. Pages exposes the playable shop through `?prototype` only. Exclude the gallery, studies and balance tools from Pages.
+
+## Public Marvel and DC game
+
+OUTSCALE is a static daily Marvel and DC drafting game on GitHub Pages. Team Draft and Gauntlet are the public modes. Power Matchup is [archived](docs/archive/power-matchup.md) and remains outside the public build.
 
 | Task | Read first |
 | --- | --- |
-| Work on the commercial OUTSCALE prototype | Start with the [OUTSCALE prototype roadmap and agent handoff](prototypes/outscale/roadmap.md), [shop proposal](prototypes/outscale/README.md) and [art direction for portraits, sprites and backgrounds](prototypes/outscale/art/README.md). Write the commercial brand as **OUTSCALE**. Keep prototype files under `prototypes/outscale/`. Pages exposes the playable shop through `?prototype` only. Exclude the gallery, studies and balance tools from Pages. |
-| Find the next task or track an open issue | [Team Draft roadmap](docs/roadmap.md) |
+| Find the next public Team Draft task or track an open issue | [Team Draft roadmap](docs/roadmap.md) |
 | Change ratings, prices, shops, phases, or scoring | [Balance workflow](docs/balance/workflow.md) and [balance history](docs/balance/history.md) |
 | Add characters or prepare a sprite handoff | [Character workflow](docs/balance/workflow.md#adding-a-draft-character) |
 | Change the UI or review playback | [UI notes](docs/ui.md) and [Motion Comic guidance](docs/roadmap.md#motion-comic-playback) |

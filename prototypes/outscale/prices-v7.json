@@ -1,0 +1,10 @@
+{
+  "version": "proposal-7",
+  "baseRoster": "proposal-6",
+  "ratings": "outscale-ratings-v8",
+  "prices": {
+    "anubis": 6,
+    "ra": 6,
+    "reaper": 6
+  }
+}

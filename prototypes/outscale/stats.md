@@ -1,10 +1,12 @@
 # OUTSCALE stat system
 
-**Six stats adopted for `harbor-2`.** See the [balance comparison](balance/six.md) and [legacy rules and ratings](ratings.md).
+[Proposal 6](roster-v6.md) uses the same six stats and jobs with [trial ratings v8](ratings-v8.json). The examples below document the playable draft and proposal 5.
 
-**Playable harbor-2 rules** · Six ratings per recruit, each from 1 to 7. Show the two or three stats that matter to the current phase and their weights. Reveal each recruit’s ratings only after lock-in.
+**Combat replaces Skill in `harbor-3`.** [Version 7 results and all 72 ratings](balance/combat.md) · [Six-stat legacy](balance/six.md) · [Seven-stat legacy](ratings.md)
 
-Match the [72 recruits](balance/six-roster.md) in [v6](ratings-v6.json) to [proposal 5](roster.json) by ID. Use the [six-stat missions](balance/encounters-v6.json).
+**Playable harbor-3 rules** · Six ratings per recruit, each from 1 to 7. Show the two or three stats that matter to the phase and their weights. Hover, focus or tap a stat to see its meaning. Reveal recruit ratings only after lock-in.
+
+Match the [72 recruits](balance/combat.md#ratings) in [v7](ratings-v7.json) to [proposal 5](roster.json) by ID. Use the [Combat missions](balance/encounters-v7.json).
 
 ## What players need to know
 
@@ -13,21 +15,20 @@ Match the [72 recruits](balance/six-roster.md) in [v6](ratings-v6.json) to [prop
 | **Power** | How much force can they deliver? | Break the chains across the harbor. |
 | **Speed** | How quickly can they move or react? | Reach the last boat before it sinks. |
 | **Defense** | How well can they withstand harm or shield others? | Keep the sea wall standing through the next wave. |
-| **Skill** | How precisely can they execute a difficult action? | Cut a rope without hitting the sailor tangled in it. |
+| **Combat** | How well can they fight with weapons or bare hands? | Parry an attack or shoot a moving target. |
 | **Intelligence** | How well can they investigate, reason or invent? | Work out why the lighthouse went dark. |
 | **Tactics** | How well can they anticipate and outmaneuver opposition? | Draw the fleet into an ambush. |
 
-
 ## Where to draw the line
 
-- **Intelligence, Tactics and Skill.** Einstein calculates a trajectory. Napoleon decides where the battery should fire to cover a retreat. Robin Hood makes the shot. A broken generator calls for Intelligence to diagnose the fault and Skill to repair it. Add Tactics only when anticipating an opponent matters.
-- **Defense and rescue.** The Three Little Pigs earn Defense for a shelter that absorbs a blast. Nightingale uses Intelligence to triage the wounded and Skill to treat them.
-- **Speed and rescue.** The Gingerbread Man can reach survivors first. Pegasus uses Speed to get there and Skill to land on a narrow ledge. Give each rescue a specific action.
-- **Power and Skill.** Hercules can tear the gate loose. Houdini can open the lock without setting off a trap. Rate the strength and precision separately, regardless of weapon or source of power.
+- **Intelligence, Tactics and Combat.** Einstein calculates a trajectory. Napoleon decides where to fire to cover a retreat. Robin Hood makes the shot. Diagnosing a broken generator uses Intelligence. Fighting through guards to reach it adds Combat.
+- **Defense and rescue.** The Three Little Pigs earn Defense for a shelter that absorbs a blast. Nightingale uses Intelligence to triage the wounded.
+- **Speed and rescue.** The Gingerbread Man can reach survivors first. Pegasus can carry them to safety with Speed and Power.
+- **Power and Combat.** Cyclops can smash a gate. Musashi can win a duel. Only give Combat weight when the task involves fighting. Opening a lock or repairing a mast calls for a different ability.
 
 ### Supernatural abilities
 
-Rate the result a character can reliably produce. Zeus’s lightning delivers Power. The Snow Queen can make an precise ice crossing with Skill or shield them with Defense. Magic and Tech describe how someone works. Control mixes several different jobs, from deception to containment. None needs a separate rating.
+Rate the result a character can reliably produce. Zeus’s lightning delivers Power. The Snow Queen can make an ice crossing with Power or shield them with Defense. Magic and Tech describe how someone works. Control mixes several different jobs, from deception to containment. None needs a separate rating.
 
 **Check that the rating travels well.** Giving Medusa enough Power to lift a ship because she can petrify a charging attacker would distort every strength challenge. Give her credit for stopping a threat where that translates to holding ground. Handle a narrow advantage through the existing visible finale counter when the exact method matters.
 
@@ -54,11 +55,11 @@ Use six weight dots per phase, split **3/3**, **3/2/1** or **2/2/2**. Omit all z
 | Phase | Job | Weights |
 | --- | --- | --- |
 | 1A | Route the last evacuation boats | Speed 3 · Intelligence 3 |
-| 1B | Fortify the fleet before impact | Defense 3 · Intelligence 2 · Skill 1 |
-| 2 | Sever the tentacles without hitting the crew | Skill 3 · Power 2 · Speed 1 |
+| 1B | Fortify the fleet before impact | Defense 3 · Power 2 · Intelligence 1 |
+| 2 | Sever the tentacles without hitting the crew | Power 2 · Speed 2 · Combat 2 |
 | 3 | Bait the Kraken away from the city and hold it there | Tactics 3 · Defense 2 · Power 1 |
 
-The opening changes who gets saved for later. Spending a precise attacker on fortifications may leave the team short on Skill in phase 2. With the first 18 recruits and v6 ratings, use $14. At $12 or $13 the highest-scoring lineup falls short of green in at least one phase.
+The evacuation needs a fast problem solver. Fortifying the ships calls for a strong defender who might also excel in the finale. The first 18 recruits share $14.
 
 ## Roster review
 
@@ -66,32 +67,32 @@ Each [proposal 5 recruit](roster.json) appears once below. These are matchups to
 
 | Job | Stats to emphasize | Candidates to compare |
 | --- | --- | --- |
-| Pinpoint the source of a strange signal | Intelligence · Skill | Sherlock Holmes, Albert Einstein, Nikola Tesla |
-| Disable a lock without destroying the gate | Intelligence · Skill | Leonardo da Vinci, King Midas, Harry Houdini |
+| Pinpoint the source of a strange signal before it fades | Intelligence · Speed | Sherlock Holmes, Albert Einstein, Nikola Tesla |
+| Free the crew from a locked hold before it floods | Intelligence · Speed | Leonardo da Vinci, King Midas, Harry Houdini |
 | Locate a ship lost in fog | Intelligence · Speed | Amelia Earhart, Captain Nemo, Odin |
 | Predict a feint and set a trap | Tactics · Intelligence | Sun Tzu, Merlin, Odysseus |
 | Coordinate a flanking attack through rough ground | Tactics · Speed | Genghis Khan, Hannibal Barca, Mulan |
 | Cover a retreat with a broadside | Tactics · Power | Napoleon Bonaparte, Blackbeard |
 | Bluff a hostile commander into letting a convoy through | Tactics · Intelligence | Cleopatra, Puss in Boots, Loki |
-| Slip past a guarded checkpoint | Tactics · Skill | Invisible Man, Arsène Lupin, Dracula, Alice |
-| Divert sentries while allies pass | Tactics · Skill | Cheshire Cat, The Sandman, Pied Piper |
+| Slip past a guarded checkpoint | Tactics · Speed | Invisible Man, Arsène Lupin, Dracula, Alice |
+| Divert sentries while allies pass | Tactics · Intelligence | Cheshire Cat, The Sandman, Pied Piper |
 | Disrupt the enemy’s command before a raid | Tactics · Power | The Mummy, Wicked Witch of the West |
 | Rally a scattered defensive line | Tactics · Defense | Joan of Arc, Athena, King Arthur |
 | Hold several gates at once | Defense · Tactics | Cerberus, Sun Wukong, Hades |
 | Shield the harbor from a surge | Defense · Power | Three Little Pigs, Poseidon, The Snow Queen |
-| Stop a charge without collateral damage | Defense · Skill | Medusa, Buddha, Zorro |
+| Stop a charge without collateral damage | Defense · Combat | Medusa, Buddha, Zorro |
 | Fight through repeated attacks without tiring | Defense · Power | Phoenix, Achilles, Tin Woodman |
-| Win a close duel on a pitching deck | Skill · Tactics | Miyamoto Musashi, Captain Hook |
-| Interrupt an attack in a split second | Skill · Speed | Robin Hood, Billy the Kid |
+| Win a close duel on a pitching deck | Combat · Tactics | Miyamoto Musashi, Captain Hook |
+| Interrupt an attack in a split second | Combat · Speed | Robin Hood, Billy the Kid |
 | Break an armored barricade | Power · Speed | Thor, Big Bad Wolf, Minotaur |
-| Hit a moving target offshore | Power · Skill | Zeus, Cyclops (Polyphemus) |
-| Force a monster off a trapped ship | Power · Defense · Skill | Archangel Michael, Hercules, Beowulf, Frankenstein’s Monster |
-| Pursue a fleeing target through the woods | Speed · Skill | Headless Horseman, Werewolf |
+| Hit a moving target offshore | Power · Combat | Zeus, Cyclops (Polyphemus) |
+| Force a monster off a trapped ship | Power · Defense · Combat | Archangel Michael, Hercules, Beowulf, Frankenstein’s Monster |
+| Catch and fight a fleeing target in the woods | Speed · Combat | Headless Horseman, Werewolf |
 | Carry supplies through a storm | Speed · Power · Defense | Santa Claus, Bigfoot |
 | Deliver a warning before the exits close | Speed · Tactics | Gingerbread Man, Dorothy |
-| Extract people from a cliff face | Skill · Speed | Pegasus, Peter Pan, Rapunzel |
-| Reach and stabilize stranded survivors | Skill · Intelligence · Speed | Florence Nightingale, The Little Mermaid, Mowgli |
-| Guide lost souls out of darkness | Skill · Intelligence | Anubis, Grim Reaper, Ra |
+| Extract people from a cliff face | Defense · Speed | Pegasus, Peter Pan, Rapunzel |
+| Reach and stabilize stranded survivors | Intelligence · Speed | Florence Nightingale, The Little Mermaid, Mowgli |
+| Guide lost souls safely out of darkness | Defense · Intelligence | Anubis, Grim Reaper, Ra |
 
 ## First balance checks
 

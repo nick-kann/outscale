@@ -1,5 +1,11 @@
 # OUTSCALE rating experiments
 
+**[Premium price experiment](premium.md)** · Use the `anubis+ra` variant for the [next playtest](../roster-v6.md#the-72-by-price). Anubis and Ra cost $6 and Grim Reaper stays at $7. The experiment covers all eight variants and checks $6 + $6 + $2 teams separately.
+
+**[Next roster and price experiments](proposal6.md)** · [Proposal 6](../roster-v6.json) uses [v8](../ratings-v8.json) and the v7 jobs offline. See the [cast by price](../roster-v6.md).
+
+**[Current Combat version](combat.md)** · Use [v7](../ratings-v7.json) with [the v7 encounters](encounters-v7.json) and $14 for harbor-3.
+
 **[Six-stat comparison](six.md)** · The [v6 roster](six-roster.md) and [adapted jobs](encounters-v6.json) passed all checks across 605 regenerated dates. Keep the original fixtures for v5 and earlier.
 
 **Use [v6](../ratings-v6.json) and $14 for harbor-2.**
@@ -104,6 +110,6 @@ The Python verification compares the optimized search with exhaustive direct sco
 
 ## Playable Kraken check
 
-The [harbor-1 and harbor-2 tests](../harbor.test.mjs) compare each phase and total in the playable draft against the original v17 scorer using the prototype fixtures. For each version, all 219,240 calls matched across both openings for 109,620 legal nonempty assignments. The optimized solver matched the entire score distribution when counting each assignment once at its better opening. The two openings peaked at 38.6 and 37.5. One assignment reached the overall maximum and cleared every phase. Run `node --test prototypes/outscale/harbor.test.mjs` from the repository root.
+The [three Kraken versions’ tests](../harbor.test.mjs) compare each phase and total in the playable draft against the original v17 scorer using the prototype fixtures. For each version, all 219,240 calls matched across both openings for 109,620 legal nonempty assignments. The optimized solver matched the entire score distribution when counting each assignment once at its better opening. The openings peaked at 39.6 and 38.6 for Combat and 38.6 and 37.5 for both legacy versions. One assignment reached the overall maximum and cleared every phase. Run `node --test prototypes/outscale/harbor.test.mjs` from the repository root.
 
-The displayed percentile uses the original Team Draft comparison group. Of those assignments, 50,586 put at least one recruit in each phase. The comparison counts every covered assignment at or above the player’s score, using its better opening. The tests compare every score through 38.6 with the original percentile labels. The score strip and copied results show the challenge best as the denominator. The scoring ceiling remains 45.
+The displayed percentile uses the original Team Draft comparison group. Of those assignments, 50,586 put at least one recruit in each phase. The comparison counts every covered assignment at or above the player’s score, using its better opening. The tests compare every score through each version’s optimum with the original percentile labels. The score strip and copied results show the challenge best as the denominator. The scoring ceiling remains 45.

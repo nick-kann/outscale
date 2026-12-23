@@ -37,12 +37,12 @@ def profile_summary(roster, ratings):
     }
 
 
-def load_six(roster, encounters, model, fixtures):
+def load_six(roster, encounters, model, fixtures, *, combat=False, roster_version="proposal-5"):
     stats = model["stats"]
-    if stats != ["Power", "Speed", "Defense", "Skill", "Intelligence", "Tactics"]:
+    if stats != ["Power", "Speed", "Defense", "Combat" if combat else "Skill", "Intelligence", "Tactics"]:
         raise ValueError("Expected the six retained stats in encounter weight order")
-    if model["rosterVersion"] != "proposal-5":
-        raise ValueError("The candidate must use proposal 5")
+    if model["rosterVersion"] != roster_version:
+        raise ValueError(f"The candidate must use {roster_version}")
     ratings = model["ratings"]
     if ratings.keys() != roster.keys() or any(
         len(row) != len(stats) or any(type(value) is not int or not 1 <= value <= 7 for value in row)

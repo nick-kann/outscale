@@ -36,8 +36,8 @@ jobs:
           cd prototypes/outscale
           dest=../../_site/prototypes/outscale
           mkdir -p "$dest/balance" "$dest/art/generated"
-          cp shop.html shop.css gallery.css shop.js harbor*.js roster.json ratings-v{5,6}.json "$dest/"
-          cp balance/encounters{,-v6}.json "$dest/balance/"
+          cp shop.html shop.css gallery.css shop.js harbor*.js roster.json ratings-v{5,6,7}.json "$dest/"
+          cp balance/encounters{,-v6,-v7}.json "$dest/balance/"
           cp -R art/harbor art/sprites art/paper.svg "$dest/art/"
           cp art/generated/kraken.webp "$dest/art/generated/"
           node -e "for (const card of require('./roster.json').first) {

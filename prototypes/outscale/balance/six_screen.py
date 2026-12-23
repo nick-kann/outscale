@@ -1,4 +1,4 @@
-"""Compare six-stat OUTSCALE ratings with v5 on matched and regenerated screened shops."""
+"""Compare six-stat OUTSCALE ratings against the prior version on matched and regenerated screened shops."""
 
 import argparse
 from collections import defaultdict
@@ -22,6 +22,7 @@ from six_matched import load_six
 
 BASELINE = HERE.parent / "ratings-v5.json"
 SUITES = {name: SUITES[name] for name in ("training", "fresh")}
+SUITES["combat-holdout"] = (date(2034, 1, 1), 120)
 SUITES["unseen"] = (date(2032, 1, 1), 120)
 MAX_ATTEMPTS = 576
 
@@ -152,8 +153,9 @@ def main():
     parser.add_argument("--suite", choices=SUITES, default="training")
     parser.add_argument("--days", type=int, help="Use the first N dates of the suite")
     parser.add_argument("--workers", type=int, default=4)
-    parser.add_argument("--ratings", type=Path, default=HERE.parent / "ratings-v6.json")
-    parser.add_argument("--encounters", type=Path, default=HERE / "encounters-v6.json")
+    parser.add_argument("--combat", action="store_true", help="Compare Combat v7 against Skill v6")
+    parser.add_argument("--ratings", type=Path)
+    parser.add_argument("--encounters", type=Path)
     parser.add_argument("--baseline-cache", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
@@ -165,25 +167,33 @@ def main():
 
     roster, first, baseline_encounters, versions = load_inputs([BASELINE])
     baseline_version, baseline_ratings = next(iter(versions.items()))
+    if args.combat:
+        previous = read_json(HERE.parent / "ratings-v6.json")
+        baseline_version = previous["version"]
+        baseline_encounters, baseline_ratings = load_six(
+            roster, baseline_encounters, previous, read_json(HERE / "encounters-v6.json"))
+    version = "v7" if args.combat else "v6"
+    args.ratings = args.ratings or HERE.parent / f"ratings-{version}.json"
+    args.encounters = args.encounters or HERE / f"encounters-{version}.json"
     model = read_json(args.ratings)
-    encounters, ratings = load_six(roster, baseline_encounters, model, read_json(args.encounters))
+    encounters, ratings = load_six(roster, baseline_encounters, model, read_json(args.encounters), combat=args.combat)
     bosses = shuffled_cycles(baseline_encounters, Random(f"outscale-calendar-v1:{start}:proposal-4:boss"))
     days = [(str(start + timedelta(days=index)), next(bosses)) for index in range(count)]
 
     with ProcessPoolExecutor(args.workers) as pool:
         baseline = baseline_rows(pool, days, roster, baseline_encounters, baseline_ratings, args.baseline_cache)
         baseline_report = report_rows(baseline, roster, regenerating=True)
-        print_summary("Regenerated v5", baseline_report)
+        print_summary(f"Regenerated {baseline_version}", baseline_report)
         evaluate_candidate = partial(evaluate, roster=roster, encounters=encounters, ratings=ratings)
         selected_baseline = [(board, result) for board, result, _ in baseline if result is not None]
         selected_boards = [board for board, _ in selected_baseline]
         rescored = list(pool.map(evaluate_candidate, selected_boards))
         matched_rows = [(board, result, None) for board, result in zip(selected_boards, rescored, strict=True)]
         matched_report = report_rows(matched_rows, roster, regenerating=False)
-        print_summary("v6 on v5 shops", matched_report)
+        print_summary(f"{version} on {baseline_version} shops", matched_report)
         run = partial(screen_selected, roster=roster, encounters=encounters, ratings=ratings)
         regenerated_report = report_rows(list(pool.map(run, days)), roster, regenerating=True)
-        print_summary("Regenerated v6", regenerated_report)
+        print_summary(f"Regenerated {version}", regenerated_report)
 
     args.output.write_text(json.dumps({
         "suite": args.suite, "start": days[0][0], "end": days[-1][0], "dates": count,

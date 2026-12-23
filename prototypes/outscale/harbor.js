@@ -1,8 +1,9 @@
 // Immutable challenge identity. Shop positions are the order in proposal 5, independent of display sort.
-export const challenge = 'harbor-2';
+export const challenge = 'harbor-3';
 export const challenges = new Map([
   ['harbor-1', { ratings: 'ratings-v5.json', encounters: 'balance/encounters.json', count: 7 }],
-  [challenge, { ratings: 'ratings-v6.json', encounters: 'balance/encounters-v6.json', count: 6 }],
+  ['harbor-2', { ratings: 'ratings-v6.json', encounters: 'balance/encounters-v6.json', count: 6 }],
+  [challenge, { ratings: 'ratings-v7.json', encounters: 'balance/encounters-v7.json', count: 6 }],
 ]);
 export const budget = 14;
 export const slots = 18;

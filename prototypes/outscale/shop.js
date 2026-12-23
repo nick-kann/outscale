@@ -5,15 +5,27 @@ import { statIcon } from '../../src/shared/stat-icons.js';
 
 // Match the original stat set's 24px grid and stroke.
 const extraIcons = {
-  Skill: 'M5 19 18 6m-7 1 4-4h6v6l-4 4m-7-3 4 4m-12 0 8 8M3 21l3-3',
+  Combat: 'M5 19 18 6m-7 1 4-4h6v6l-4 4m-7-3 4 4m-12 0 8 8M3 21l3-3',
   Intelligence: 'M9 17v-1c0-3-4-4-4-8a7 7 0 0 1 14 0c0 4-4 5-4 8v1H9Zm1 4h4M12 17v-6m-2-2 2 2 2-2',
   Support: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z',
 };
 function icon(stat) {
+  if (stat === 'Skill') stat = 'Combat'; // Legacy challenges use the same sword.
   if (!extraIcons[stat]) return statIcon(stat);
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
     stroke-linejoin="round" aria-hidden="true"><path d="${extraIcons[stat]}"/></svg>`;
 }
+
+const statHelp = {
+  Power: 'Raw force, like smashing through a barricade.',
+  Speed: 'Moving or reacting quickly, like dodging a tentacle as it strikes.',
+  Defense: 'Withstanding hits or shielding others, like bracing a ship against a wave.',
+  Combat: 'Fighting with weapons or bare hands, like parrying a strike or landing a shot.',
+  Skill: 'Precision in a tricky task, like cutting a sailor free without hurting them.',
+  Intelligence: 'Solving problems, like figuring out why the lighthouse went dark.',
+  Tactics: 'Anticipating an opponent’s moves, like baiting the Kraken into a trap.',
+  Support: 'Helping others, like treating wounded sailors or getting them to safety.',
+};
 
 const byId = id => document.getElementById(id);
 const modal = byId('modal');
@@ -24,6 +36,67 @@ const challenge = params.get('v') ?? current;
 const key = 'outscale:prototype:' + challenge;
 const empty = () => ({ route: 0, picks: [[], [], []] });
 const format = n => (n / 10).toFixed(1);
+
+// The briefing, mobile bar and results redraw their buttons as the draft changes.
+function setupStatHelp(stats) {
+  for (const name of stats) {
+    const tip = document.createElement('div');
+    tip.id = 'help-' + name;
+    tip.className = 'stat-tip';
+    tip.setAttribute('role', 'tooltip');
+    tip.hidden = true;
+    tip.innerHTML = `<b>${icon(name)}${name}</b>${statHelp[name]}`;
+    document.body.append(tip);
+  }
+  let current;
+  function hide() {
+    if (!current) return;
+    current.tip.hidden = true;
+    current.button.classList.remove('explaining');
+    current = null;
+  }
+  function show(button, hover = false) {
+    hide();
+    const tip = byId(button.getAttribute('aria-describedby'));
+    const rect = button.getBoundingClientRect();
+    button.classList.add('explaining');
+    tip.hidden = false;
+    const center = rect.left + rect.width / 2;
+    const left = Math.max(10, Math.min(center - tip.offsetWidth / 2, document.documentElement.clientWidth - tip.offsetWidth - 10));
+    tip.style.left = left + 'px';
+    tip.style.top = (rect.top >= tip.offsetHeight + 8 ? rect.top - tip.offsetHeight : rect.bottom) + 'px';
+    current = { button, tip, hover };
+  }
+  document.addEventListener('pointerover', event => {
+    const button = event.target.closest('.stat-info');
+    if (button && event.pointerType === 'mouse' && button !== current?.button) show(button, true);
+  });
+  document.addEventListener('pointerout', event => {
+    if (!current?.hover || event.pointerType !== 'mouse') return;
+    const { button, tip } = current;
+    if (!button.contains(event.relatedTarget) && !tip.contains(event.relatedTarget)) hide();
+  });
+  let usingPointer = false;
+  document.addEventListener('pointerdown', () => { usingPointer = true; });
+  document.addEventListener('focusin', event => {
+    if (!usingPointer && event.target.matches('.stat-info')) show(event.target);
+  });
+  document.addEventListener('focusout', event => {
+    if (event.target === current?.button) hide();
+  });
+  document.addEventListener('click', event => {
+    const button = event.target.closest('.stat-info');
+    if (!button || (button === current?.button && !current.hover)) hide();
+    else show(button, event.pointerType === 'mouse');
+  });
+  document.addEventListener('keydown', event => {
+    usingPointer = false;
+    if (event.key === 'Escape') hide();
+  });
+  window.addEventListener('scroll', hide);
+  window.addEventListener('resize', hide);
+}
+
 const frame = (title, body) => `<div class="line"><h2 id="dialog-title">${title}</h2>
   <button class="close" data-close aria-label="Close">×</button></div>${body}`;
 
@@ -56,6 +129,7 @@ async function start() {
     ['roster.json', rules.ratings, rules.encounters].map(load));
   const kraken = encounters.find(e => e.id === 'kraken');
   const game = createGame(roster, ratings, kraken, challenge);
+  setupStatHelp(ratings.stats);
   const { cards } = game;
   const shared = params.get('v') === challenge && game.decode(params.get('team'));
   let state = empty(), locked = false, active = 0, blind = false;
@@ -92,9 +166,10 @@ async function start() {
     const chips = stats.map((n, i) => ({ n, name: ratings.stats[i] })).filter(x => x.n)
       .sort((a, b) => b.n - a.n).map(({ n, name }) => {
         const dots = compact ? '<span></span>'.repeat(n) : '•'.repeat(n);
-        return `<li title="${name} weight ${n}">${icon(name)}${compact ? '' : name}
+        return `<li><button type="button" class="stat-info" aria-describedby="help-${name}"
+          aria-label="${name}, weight ${n}">${icon(name)}${compact ? '' : `<span>${name}</span>`}
           <span class="stat-weight" aria-hidden="true">${dots}</span>
-          <span class="sr-only">${compact ? name : ''} weight ${n}</span></li>`;
+          </button></li>`;
       }).join('');
     return `<ul class="${compact ? '' : 'phase-stat-hints'}" aria-label="Phase ${slot + 1} stat weights">${chips}</ul>`;
   }
@@ -410,7 +485,7 @@ async function start() {
   byId('guide').onclick = () => dialog('How to play', `
     <p>Choose an opening, select a phase, then tap a recruit to assign them. Tap them again to move or remove them.</p>
     <p>Split $${budget} across three phases. You can leave money unspent. Each recruit can serve once.</p>
-    <p>More gold dots mean a stat matters more. Guess who fits each job. Ratings stay hidden until you lock in.</p>
+    <p>Hover over a stat or tap its icon to see what it means. More gold dots give it more weight. Recruit ratings stay hidden until you lock in.</p>
     <p>Your strongest match leads. The next recruit adds one eighth of their usual score, then one sixty-fourth. A phase clears at 12 and caps at 15. Score 8 for a partial success.</p>
     <p>Try to clear all three phases and get as close to 45 as possible.</p>
     <div class="actions"><button data-close>Got it</button></div>`);

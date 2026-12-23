@@ -1,6 +1,6 @@
 # OUTSCALE legacy recruit ratings · harbor-1
 
-For the current six-stat version, see [all 72 v6 cards and individual results](balance/six-roster.md) and the [comparison with v5](balance/six.md).
+For the current six-stat version, see [all 72 v7 cards and the Combat comparison](balance/combat.md).
 
 The [v5 ratings](ratings-v5.json) cover all 72 recruits in [roster proposal 5](roster.json). Each row uses the same [1–7 scale](stats.md#rating-and-phase-rules). The last two columns explain the intended tradeoff. They do not grant extra powers or trigger scoring bonuses.
 

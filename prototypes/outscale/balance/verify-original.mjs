@@ -6,10 +6,26 @@ import { readFileSync } from 'node:fs';
 import { scoreTeam } from '../../../src/team-draft/team.js';
 
 const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url)));
-const model = read('../ratings-' + (process.argv[2] ?? 'v5') + '.json');
-const roster = read(model.rosterVersion ? '../roster.json' : 'roster-v4.json');
+const version = process.argv[2] ?? 'v5';
+const model = read('../ratings-' + version + '.json');
+const roster = read(model.rosterVersion === 'proposal-6' ? '../roster-v6.json' :
+  model.rosterVersion ? '../roster.json' : 'roster-v4.json');
 assert.equal(roster.version, model.rosterVersion ?? 'proposal-4');
-const encounters = read(model.stats.length === 6 ? 'encounters-v6.json' : 'encounters.json');
+const priceTrial = process.argv[3];
+if (priceTrial) {
+  assert.equal(priceTrial, 'proposal-7');
+  const { baseRoster, ratings, prices } = read('../prices-v7.json');
+  assert.equal(baseRoster, roster.version);
+  assert.equal(ratings, model.version);
+  const cards = Object.values(roster).filter(Array.isArray).flat();
+  for (const [id, price] of Object.entries(prices)) {
+    const card = cards.find(c => c.id === id);
+    assert.equal(card.price, 7);
+    card.price = price;
+  }
+}
+const jobs = version === 'v8' ? 'v7' : version;
+const encounters = read(model.stats.length === 6 ? `encounters-${jobs}.json` : 'encounters.json');
 const { ratings } = model;
 const candidates = [...roster.first, ...roster.rotation1, ...roster.rotation2];
 const cases = [
@@ -19,6 +35,14 @@ const cases = [
   ['cthulhu', 13, candidates.slice(18)],
   ['kraken', 13, [...roster.rotation3, ...roster.rotation4]],
 ];
+if (version === 'v8') cases.push(['hydra', 14, [...roster.rotation5, ...roster.rotation6]]);
+
+if (priceTrial) {
+  const mixed = [...roster.first];
+  mixed[5] = roster.rotation2.find(c => c.id === 'ra');
+  mixed[6] = roster.rotation3.find(c => c.id === 'reaper');
+  cases.push(['ares', 14, mixed]);
+}
 
 function exhaustive(draft) {
   const { shop } = draft;
