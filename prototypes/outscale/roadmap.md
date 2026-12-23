@@ -51,11 +51,12 @@
 - [x] Compare [eight premium price combinations](balance/premium.md) across 485 dates. Use seven $6 recruits and nine $7 recruits for the next playtest.
 - [ ] Run the [recognition and first-pick playtest](README.md#next-playtest). Record the shop version, participant count, who people recognized without labels, who they wanted to draft and whether they wanted another challenge. Keep observed player behavior separate from solver results.
 
-### Future portrait review
+### Portrait review
 
-- [ ] Inspect all 18 shop portraits at full size for AI drawing errors, especially hands, grips and how props fit together. Start with [Robin Hood](art/generated/scene-robin.webp) and correct the orientation of his hand on the bow. Check [Harry Houdini](art/generated/scene-houdini.webp) wrist by wrist so the cuffs close around his wrists and the chain connects them plausibly.
-- [ ] Review the [shop grid](previews/desktop.webp) as a set. Flag repeated head-and-shoulders poses, especially characters looking up and to the right. Keep the [Row C print style](art/README.md#what-makes-a-row-c-card) while mixing close-ups, waist-up scenes and full-body action. Vary the camera angle, gaze and silhouette.
-- [ ] Try [Blackbeard](art/generated/scene-blackbeard.webp) in a full-body shot on his ship’s deck signaling a broadside, and [Nikola Tesla](art/generated/scene-tesla.webp) adjusting a coil as a spark jumps between electrodes. Check that the character and action still read at phone and desktop card sizes with names hidden.
+- [x] Inspect all 18 portraits at full size. Correct Robin’s bow grip and give Houdini two closed cuffs joined by a continuous chain.
+- [x] Break up the row of upward-looking faces. Blackbeard signals a broadside, Tesla tunes a sparking coil and Arthur draws the sword from the stone. Hercules lifts a slab overhead. Keep the original Row C study and use the [revised composition guide](art/README.md#what-makes-a-row-c-card) for future batches.
+- [x] Open the shop in price order and select **Hide names**. Checked all 18 printed portraits in Chrome at [390 px](previews/portraits-phone.png) and [1512 px](previews/portraits-desktop.png). Both rosters use the six new files.
+- [ ] During the recognition playtest, ask what each recruit is doing before revealing names. Check whether players identify Blackbeard at full length and understand Tesla’s equipment at phone size.
 
 ## 2. First playable Team Draft
 

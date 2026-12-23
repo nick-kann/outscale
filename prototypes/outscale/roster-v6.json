@@ -39,7 +39,7 @@
       "price": 6,
       "source": "Classical mythology",
       "role": "Wrestle a monster off a trapped ship",
-      "portrait": "art/generated/scene-hercules.webp"
+      "portrait": "art/generated/action-hercules.webp"
     },
     {
       "id": "wukong",
@@ -71,7 +71,7 @@
       "price": 2,
       "source": "Historical escape artist",
       "role": "Escape underwater restraints to open a flooded hold",
-      "portrait": "art/generated/scene-houdini.webp"
+      "portrait": "art/generated/action-houdini.webp"
     },
     {
       "id": "puss",
@@ -95,7 +95,7 @@
       "price": 3,
       "source": "English ballads",
       "role": "Cut a distant rope with an arrow",
-      "portrait": "art/generated/scene-robin.webp"
+      "portrait": "art/generated/action-robin.webp"
     },
     {
       "id": "mulan",
@@ -111,7 +111,7 @@
       "price": 3,
       "source": "Historical pirate",
       "role": "Direct a cannon broadside against tentacles",
-      "portrait": "art/generated/scene-blackbeard.webp"
+      "portrait": "art/generated/action-blackbeard.webp"
     },
     {
       "id": "tesla",
@@ -119,7 +119,7 @@
       "price": 3,
       "source": "Historical inventor",
       "role": "Restore power to a harbor beacon",
-      "portrait": "art/generated/scene-tesla.webp"
+      "portrait": "art/generated/action-tesla.webp"
     },
     {
       "id": "arthur",
@@ -127,7 +127,7 @@
       "price": 4,
       "source": "Arthurian legend",
       "role": "Hold a breach with Excalibur and its protective scabbard",
-      "portrait": "art/generated/scene-arthur.webp"
+      "portrait": "art/generated/action-arthur.webp"
     },
     {
       "id": "monster",

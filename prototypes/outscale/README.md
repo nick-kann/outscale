@@ -14,14 +14,14 @@ The playable challenge uses [proposal 5](roster.json). The [next roster](roster-
 
 | New card | Sample cost | Draft appeal | Portrait idea |
 | --- | --- | --- | --- |
-| Harry Houdini | $2 | Slip out of chains in a flooded hold and unlock the hatch for the crew | Raised wrists in open cuffs, broken reflections in a teal water tank, white shirt and brass locks |
+| Harry Houdini | $2 | Slip out of chains in a flooded hold and unlock the hatch for the crew | Raised wrists in linked cuffs, broken reflections in a teal water tank, white shirt and brass locks |
 | Puss in Boots | $2 | A bluffing cat who can outwit an ogre | Perrault's clever cat in high boots, whiskers and a rabbit sack against wheat fields in rust and cornflower blue |
 | Alice | $2 | Changing size to get past an obstacle | Carroll's Alice clutching a tiny key at a giant keyhole, lilac and butter yellow |
 | Robin Hood | $3 | A precision shot from cover | Arrow drawn level with one eye, yew branches in pine green and copper |
 | Mulan | $3 | A cavalry commander who can hold the line | Warrior from the ballad, windblown helmet plume above a mountain pass in indigo and vermilion |
-| Blackbeard | $3 | Cannon fire and intimidation | Smoking fuses under a broad hat, torn sails in charcoal and sea green |
-| Nikola Tesla | $3 | Restore power to a damaged beacon | Narrow face and high collar framed by coils in electric violet and white |
-| King Arthur | $4 | Protecting allies with Excalibur and its scabbard | Sword reflecting the lake, silver and royal blue |
+| Blackbeard | $3 | Cannon fire and intimidation | Full-length command on deck, pointing over a firing cannon beneath torn sails |
+| Nikola Tesla | $3 | Restore power to a damaged beacon | Leaning over a violet coil, adjusting the dial as a white spark jumps |
+| King Arthur | $4 | Protecting allies with Excalibur and its scabbard | Kneeling over the sword in the stone, silver and royal blue |
 | Frankenstein’s Monster | $4 | Strength and endurance | Shelley's long black hair and watery eyes, glacial peaks in cold turquoise and slate |
 | Headless Horseman | $5 | A high-speed supernatural pursuit | Empty collar, raised pumpkin and covered bridge in ember orange and midnight purple |
 
