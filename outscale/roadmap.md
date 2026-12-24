@@ -1,0 +1,110 @@
+# OUTSCALE roadmap and agent handoff
+
+## Start here
+
+**Live routes** — [OUTSCALE](https://playoutscale.com/) opens Tides. [Original Team Draft](https://playoutscale.com/?og) retains Marvel/DC saves and challenges. Numeric versioned challenges still open the original game. Old `?prototype` links and the [legacy shop redirect](../prototypes/outscale/shop.html) resolve to the commercial draft.
+
+**Current milestone — Tides daily draft.** Run `npm run dev` and open the [local shop](http://127.0.0.1:4173/). Team Draft and Gauntlet show the date as a label. Keep dated challenge links playable. [All 72 portraits](previews/tides-roster.jpg) · [Boss banners](previews/tides-banners.png) · [Playback](previews/tides-playback.png) · [Balance audit](balance/tides.md).
+
+The `tides-1` calendar uses [proposal 6](roster-v6.md), [v8 ratings](ratings-v8.json) and a $14 budget. Anubis and Ra cost $6, Grim Reaper $7. Each [encounter](balance/tides-encounters.json) has two opening approaches, three possible middle missions and a fixed finale. Keep the ordered [504 shops](balance/tides-v1.json) frozen for saves and shared links. Change the challenge version for new calendars, prices, missions or ratings.
+
+[Harbor 3](../index.html?v=harbor-3), [Harbor 2](../index.html?v=harbor-2) and [Harbor 1](../index.html?v=harbor-1) use proposal 5 and ratings v7, v6 and v5 respectively. See the [Combat comparison](balance/combat.md).
+
+**Gauntlet — Legends 1.** Open the [local Gauntlet](http://127.0.0.1:4173/outscale/gauntlet/) for the [28-day rotation](balance/gauntlet.md). Keep [OG Gauntlet](../gauntlet.html) at its original URL. Kraken and Hydra guard fight four. Cthulhu and Fenrir appear only as finales.
+
+**Scouting** — The gold badge stays on the current fight. The glow follows the selected preview until you select another boss or advance. Next Pack reveals the incoming boss and pack in 275 ms, with an instant change for reduced motion. Check [banner crops](art/README.md#visual-standards) on phones and desktop when updating boss art. The scenery on the right follows the current encounter. See [Dracula’s recap](previews/gauntlet-dracula.jpg) and [Fenrir’s finale](previews/gauntlet-fenrir.jpg).
+
+**Fight reports** — Select a fighter to inspect their card in a dialog. The boss effect shows the trigger and the penalty or avoidance. Team Draft stat weights are static labels.
+
+**Card motion** — [Shared effects](card-motion.js) send recruits to the bench or a temporary team confirmation when the bench is below the screen. Team Draft uses the assigned portrait or sticky phase button. The [Gauntlet pack](gauntlet/open-pack.js) tears and deals three cards in 711 ms. The bench keeps short origins and grays out exhausted recruits. Check rapid picks, scrolling and reduced motion when changing either layout.
+
+**Pack ratings experiment** — [Play with visible stats](http://127.0.0.1:4173/outscale/gauntlet/?stats=1) or compare the [desktop](previews/recruit-stats-desktop.png) and [phone](previews/recruit-stats-phone.png) layouts. The six base ratings keep their usual order beneath the name. Scouting leaves them unchanged. This preview shares the daily lineup but saves progress separately and preserves `stats=1` in challenge links. The standard run reveals ratings after recruitment.
+
+**Next task** — Playtest both finales on a phone. Check whether players can predict useful passives, save a last use for the finale and explain a failed target. Compare the two opening packs with the solver’s sweepable pairs.
+
+**Tides playtest** — Run the [hidden-rating comparisons](roster-v6.md#first-playtest) with players across a week of Tides. Check whether they can identify the new recruits and explain where Leonardo and Tesla can lead.
+
+**Playtest follow-up** — Run the [recognition and first-pick playtest](README.md#next-playtest) to check those predictions. Check whether players can explain Combat versus Power, read stat weights and recognize sprites on deck. Keep player feedback separate from solver results. Check whether players find the Reaper worth $7. Check whether players spot the Sandman’s solo clear on Set the snare. Watch for players repeatedly choosing pursuit against Fenrir or outflanking against Hydra. These openings lead on 102 and 97 of their 126 dates respectively.
+
+1. Read [the repository guide](../AGENTS.md), [the proposed shop](README.md#proposed-first-shop), [the stat guide](stats.md) and [the visual standards and examples](art/README.md#visual-standards).
+2. Run `git status --short` from the repository root. Keep unrelated edits intact. All commercial game implementation, assets, tests and notes belong under `outscale/`.
+3. To compare the original style studies, open the [palette study](http://127.0.0.1:4173/outscale/index.html?study=palette). Scroll to **Row C**. The [saved sheet](outscale-palette.jpg) and [detail view](outscale-palette-detail.jpg) work without the server. The default gallery opens the first experiment.
+4. Check the user's latest request against the decisions below. Update this section and check off completed milestones as work lands.
+
+## Decisions to carry forward
+
+| Status | Decision |
+| --- | --- |
+| Chosen | Use **OUTSCALE** in all caps for the commercial game. Use lowercase `outscale` in paths and technical identifiers. Keep the original Marvel/DC game available for fun and separate from the commercial game. |
+| Chosen | Reuse the playing-card feel, price frames, wordmark, three-column mobile shop and familiar mechanics. Team Draft comes first, then Gauntlet. Power Matchup stays archived. |
+| Chosen | Keep the original Team Draft layout and [shared styles](../src/shared/styles.css). Show five cards per row at 1120–1339 CSS pixels and six from 1340 upward. Keep the existing playback and results widths. On desktop, put phase assignments left of the shop and pin the budget and phase controls at the top. On phones, show the active briefing and one sticky bottom row. Keep boss art in the background, stat icons with gold weight dots, drag-and-drop and gray shading on unaffordable cards. Sort the shop by ascending price on entry. Keep saved picks tied to the ordered shop for that date and version. |
+| Chosen | Follow the original Motion Comic timing. Stamp each outcome and score inside the [Kraken scene](harbor-playback.js) before moving on. Use the [native 320 × 180 coastline](harbor-coast.js) and [limited-palette sprites](art/harbor/) with smoothing disabled. Robin Hood fires a feathered arrow. Phase 2 fights an arm at the dock. In Phase 3 a flare draws the Kraken into moonlit open water. A clear secures two chains, a partial one and a failure none. Keep sprites in playback. Use portrait buttons in stacked phase panels and expand the full shop card and score calculation inline. Lock once per challenge. Omit replay, retry and the full roster ratings list. |
+| Chosen | **Row C** uses Art Deco shapes, distinct expressions, individual palettes and story-specific backgrounds with Row 5's print finish. Use AI-assisted original art to keep costs down. The earlier search for five free alternatives per character is closed. |
+| Playable harbor-3 | Use [Power, Speed, Defense, Combat, Intelligence and Tactics](stats.md). Show two or three weighted stats per phase. Reveal ratings after lock-in. |
+| Chosen | Reserve Cthulhu exclusively for an eldritch boss encounter. Archangel Michael is a $7 recruit. |
+| Proposed | The [ten additional characters and sample prices](README.md#proposed-first-shop), Dracula at $5 and the Kraken as first boss. The prototype benchmark covers these sample prices. The existing sheets show Dracula at $6. |
+| Open | Commercial name and asset clearance, launch host, domain migration, which features to sell and what to charge. The commercial draft uses the existing domain. |
+
+## 1. From portraits to an 18-card shop
+
+- [x] Compare five art styles, ink hybrids and palette variations. Select Row C and document the [generation brief](art/README.md#reusable-prompt-for-a-new-character).
+- [x] Create nine reference portraits. The gallery IDs are `wukong`, `zeus`, `anubis`, `dracula`, `medusa`, `hercules`, `holmes`, `santa` and `red`. Use `art/generated/scene-<id>.webp`. The other prefixes are studies. The pixel portraits are not the required playback sprites.
+- [x] Record [roster criteria and growth targets](README.md#roster-growth). Proposal 2 removes Red from the active pool, keeps her art in the studies and proposes 18 first-shop cards plus two groups of nine for rotation.
+- [x] Expand to 72 candidates in proposal 3. The 36 additions bring the totals to 32 cheap, 24 mid and 16 top-tier.
+- [x] Settle the initial cast in proposal 4. The Little Mermaid replaces Pinocchio, the Sandman replaces William Tell, Rapunzel replaces Jack, Hannibal Barca replaces Hattori Hanzo and the Snow Queen ($5) replaces Mr. Hyde ($4). The tier counts and first 18 are unchanged.
+- [x] Replace Cthulhu in the recruit pool with Archangel Michael in proposal 5. Keep the first 18 unchanged. The [proposal 4 snapshot](balance/roster-v4.json) preserves the historical rating experiments.
+- [x] Check Houdini at $2 beside the eight retained portraits at phone size before extending the set to 18. Reference [the gallery markup](index.html) and [shared card styles](../src/shared/styles.css). Apply [the print layers](gallery.css) once via `.printed`. The gallery's fixed 1,920-pixel width is for exports. Keep that width out of the phone preview.
+- [x] Verify three columns on phones, a usable desktop grid, legible faces and prices, full names and no horizontal scrolling. Check that the dots still read as print at card size. Capture desktop and phone previews.
+- [x] Extend to 18 once the cast is settled. Review the first new portrait at phone size before producing the other nine. Use the revised [Anubis](art/generated/scene-anubis.webp) as the detail benchmark. Preserve facial structure, distinctive props and an imposing silhouette. Avoid repeated faces, generic sunbursts and sparse logo-like figures.
+- [x] Review [all 72 recruits](roster-review.md) for recognizable abilities, competing uses and similarly priced alternatives. The review records the earlier proposal 5 decisions.
+- [x] Choose [proposal 6](roster-v6.md) and test the eight new profiles, two price reductions and the roles of the twelve $2 recruits. Keep Sun Tzu and Billy the Kid at $3.
+- [x] Compare [eight premium price combinations](balance/premium.md) across 485 dates. Use seven $6 recruits and nine $7 recruits for the next playtest.
+- [ ] Run the [recognition and first-pick playtest](README.md#next-playtest). Record the shop version, participant count, who people recognized without labels, who they wanted to draft and whether they wanted another challenge. Keep observed player behavior separate from solver results.
+
+### Portrait review
+
+- [x] Rework the [Kraken banner](previews/kraken-banner.png) as a maritime woodblock print. A blood moon frames the Kraken as one arm curls around a ship. Checked title clearance and the crop in Chrome at 320, 390 and 1512 CSS pixels.
+- [x] Inspect all 18 portraits at full size. Correct Robin’s bow grip and give Houdini two closed cuffs joined by a continuous chain.
+- [x] Break up the row of upward-looking faces. Blackbeard signals a broadside, Tesla tunes a sparking coil and Arthur draws the sword from the stone. Hercules lifts a slab overhead. Keep the original Row C study and use the [revised composition guide](art/README.md#what-makes-a-row-c-card) for future batches.
+- [x] Open the shop in price order and select **Hide names**. Checked all 18 printed portraits in Chrome at [390 px](previews/portraits-phone.png) and [1512 px](previews/portraits-desktop.png). Both rosters use the six new files.
+- [ ] During the recognition playtest, ask what each recruit is doing before revealing names. Check whether players identify Blackbeard at full length and understand Tesla’s equipment at phone size.
+
+## 2. First playable Team Draft
+
+The [playable page](../index.html) uses [its own scoring and solver](harbor.js) and [draft controls](shop.js). The historical gallery remains in `index.html`. An earlier exploratory Dracula draft used a different cast. Its score and lineups do not establish balance for this shop.
+
+- [x] Define the [six stats](stats.md) and group all 72 recruits into mission comparisons.
+- [x] Rate all 72 and run [matched and regenerated calendar tests](balance/README.md), the Intelligence and Tactics comparison, and exhaustive checks against the public scorer.
+- [x] Check that Pied Piper, Florence Nightingale, Amelia Earhart, Joan of Arc, Tin Woodman, Beowulf and Pegasus each have a competitive use against a similarly priced alternative without relying on a finale bonus.
+- [x] Build one fixed, independently versioned [Team Draft](../docs/team-draft.md). Reference [scoring and solver](../src/team-draft/team.js) and [draft controls and saves](../src/team-draft/draft.js). Check imports for dependencies on the superhero roster, art and encounters before reusing code.
+- [x] Use an 18-card shop with eight $2–$3, six $4–$5 and four $6–$7 cards. Preserve the shared $12–$14 budget, underspending, two openings, three phases, hidden ratings until lock-in and 15/45 ceilings.
+- [x] Try the [Kraken encounter](stats.md#kraken-example) with the first 18, v7 ratings and $14. Provide original boss art, a distinct bitmap sprite for every recruit and an appropriate shared playback effect. Review [Motion Comic guidance](../docs/roadmap.md#motion-comic-playback).
+- [x] Verify drafting, moving, removing, locking, playback, results and spoiler-free sharing. Use separate save keys, seed identities and challenge URLs. Confirm that at least one best lineup clears every phase and that old OUTSCALE links still work.
+
+## 3. Daily play and Gauntlet
+
+- [x] Add Cthulhu, Hydra and Fenrir alongside the Kraken. Keep bosses outside the recruit pool and rotate all 12 encounter variants.
+- [x] Publish 72 portraits, sprites and six-stat profiles on the homepage. Check the four bosses at 320, 390 and 1512 CSS pixels and round-trip their shared results.
+- [x] Combine rotation with screening over a full year and holdout. Verify weekly coverage, repeats and all-green optima across the [calendar](balance/tides.md).
+- [ ] Recheck Anubis and Hades across more mission types. Monitor Peter Pan and Tesla for high forced-pick rates. See [individual results](balance/recruits.md).
+- [x] Test the OG five-fight rules against the 72 recruits and verify one board for each [Tides finale](balance/gauntlet.md).
+- [x] Adapt [Gauntlet](../docs/gauntlet-v3.md#handoff) with six recruits across five fights, limited uses, visible boss rules and exact ratings on recruitment. Verify every opening pick has a sweep route.
+- [ ] Test return play and shared challenges with existing players and newcomers. Use those results to decide whether to invest in a larger roster.
+
+## 4. Commercial release decisions
+
+- [ ] Review source versions, visual rights, credits and the working name. See [name and site notes](README.md#keep-the-projects-separate). Keep Marvel/DC assets, characters and promotional material out of this build.
+- [x] Serve Tides from the site root and keep original Team Draft under `?og`. Preserve the earlier routes and saves.
+- [ ] Test demand for optional purchases while keeping the shared daily competition free and fair. Ideas include a founder cosmetic pack, custom challenges, practice and archive access. No payment integration or pricing is settled.
+
+## Verification and handoff
+
+For code changes run `npm run check` and `npm test` from the root. The [package scripts](../package.json) cover both games. Check the UI using the [browser preview workflow](../docs/ui.md#previewing). For scoring work, compare the optimized solver with exhaustive `scoreTeam` calls for both openings and record measured results under this directory. Version changes to shops, stats, prices, bosses, phases or scoring independently of published puzzles.
+
+For Tides and all three Kraken versions, run `node --test outscale/*.test.mjs` from the root. The [exhaustive comparison](balance/README.md#playable-kraken-check) covers both openings. Keep the ordered IDs in proposal 5 stable for saved teams. Version any future shop independently.
+
+The Combat release has eight prototype tests. Checked phase tips by mouse, keyboard and simulated touch, the mobile bar at 320–700 CSS pixels, desktop layout up to 1512 pixels and all three versions’ results, saves and share links in Chrome.
+
+The earlier results and playback update passed all 84 public tests, the syntax checks and four prototype tests. Replayed Mulan alone on Fortify the fleet, confirmed a partial success at 9/15 and two unassigned phases, and checked the expanded calculation. Also checked an all-clear lineup, shared scores, a backup pick and reduced motion. Chrome at 320, 390, 521, 701, 768, 980 and 1280 CSS pixels showed no horizontal scrolling. Checked the Kraken background, the sticky controls and simulated desktop drops onto tabs, phase panels and the shop. The commercial game adds a sword for Combat and legacy Skill, a light bulb for Intelligence and a legacy-only cross for Support alongside the four [shared icons](../src/shared/stat-icons.js). The phone run exercised hiding names, switching approaches, moving and refunding recruits, budget enforcement, reload, lock, phase panels, inspection, copying a result with a simulated clipboard, loading the link and reduced motion. Checked all three finale outcomes in Chrome and verified that individual portrait buttons still expand after removing the replay, retry and full ratings controls. Shared results include the prototype flag, version and encoded team.
+
+When handing off, record the next specific task, what changed, how to reproduce it, checks run and any open decisions. Keep the [shop proposal](README.md) and [art guide](art/README.md) as the detailed references for their respective topics.

@@ -18,17 +18,18 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>OUTSCALE · Team Draft</title>
   <link rel="stylesheet" href="./src/shared/styles.css">
-  <link rel="stylesheet" href="./prototypes/outscale/gallery.css">
-  <link rel="stylesheet" href="./prototypes/outscale/shop.css">
+  <link rel="stylesheet" href="./outscale/gallery.css">
+  <link rel="stylesheet" href="./outscale/shop.css">
   <script type="module" src="./src/shared/card-feedback.js"></script>
 </head>
 <body class="draft-site">
-  <div id="atmosphere" data-boss="kraken" aria-hidden="true"></div>
+  <div id="atmosphere" data-boss="kraken" aria-hidden="true"><div class="scenery"></div></div>
   <a class="skip-link" href="#draft-game">Skip to game</a>
   <header class="site-header">
     <a class="wordmark" href="./" aria-label="OUTSCALE home"><span class="wordmark-out">OUT</span><span class="wordmark-scale">SCALE</span></a>
     <nav class="mode-nav" aria-label="Game modes">
       <a class="mode-link" href="./" aria-current="page">Team Draft</a>
+      <a class="mode-link" href="./outscale/gauntlet/">Gauntlet</a>
     </nav>
     <button id="guide" class="secondary-button guide-trigger" aria-haspopup="dialog">How to play</button>
   </header>
@@ -63,7 +64,7 @@
           <h2 id="shop-title" tabindex="-1">Shared shop</h2>
           <div id="filters">
             <button class="secondary-button" id="names" aria-pressed="false">Hide names</button>
-            <select aria-label="Sort recruits" id="sort">
+            <select aria-label="Sort cards" id="sort">
               <option value="low">Price ↑</option>
               <option value="high">Price ↓</option>
               <option value="alpha">Name A–Z</option>
@@ -94,6 +95,6 @@
     <div id="notice" role="status"></div>
   </main>
   <dialog id="modal" aria-labelledby="dialog-title"><div id="content"></div></dialog>
-  <script type="module" src="./prototypes/outscale/shop.js"></script>
+  <script type="module" src="./outscale/shop.js"></script>
 </body>
 </html>

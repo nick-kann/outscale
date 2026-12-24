@@ -1,0 +1,177 @@
+.five-boss .recruit-cards .shop-portrait { aspect-ratio:3/4 }
+.pack-stats {
+  display:grid; grid-template-columns:repeat(6,1fr);
+  margin-top:5px; padding:4px 0;
+  border-block:1px solid color-mix(in srgb,var(--card-frame) 46%,transparent);
+  color:var(--card-paper); font:900 14px/1 var(--body);
+}
+.pack-stats > span { display:flex; flex-direction:column; align-items:center; gap:2px }
+.pack-stats svg { width:14px; height:14px; stroke-width:2.4 }
+.pack-stats + .card-ability strong { margin-top:5px }
+@media (max-width:700px) {
+  .pack-stats { grid-template-columns:repeat(3,1fr); row-gap:4px; font-size:12px }
+  .pack-stats > span { flex-direction:row; justify-content:center }
+  .pack-stats svg { width:12px; height:12px }
+}
+.five-boss .fighters .shop-portrait { aspect-ratio:1.65 }
+.five-boss .result-card-art img { object-fit:cover; object-position:50% 25% }
+.five-boss .result-card-ratings > div { min-width:0 }
+.five-boss .result-card-ratings svg { flex:none }
+.five-boss .shop-content, .bosses b { overflow-wrap:anywhere }
+.five-boss .villain h2 { font-size:clamp(30px,3.4vw,48px) }
+.boss-grain {
+  position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:url("../art/paper.svg"); mix-blend-mode:overlay; opacity:.33;
+}
+.bosses .boss-grain { z-index:-2 }
+/* Give the portrait 20px from the challenge panel without shrinking the text. */
+@media (min-width:851px) {
+  .five-boss .villain { height:clamp(215px,26vh + 20px,305px) }
+  .opponent .challenge { padding-block:12px }
+  .opponent .target { margin-bottom:7px }
+  .opponent .stat-tiles > span { padding-block:4px }
+  .opponent .stat-tiles svg { width:18px; height:18px }
+  .five-boss .signature { margin-top:7px; padding-top:7px }
+}
+@media (min-width:390px) and (max-width:850px) {
+  .five-boss .opponent { grid-template-columns:38% 1fr }
+}
+@media (max-width:850px) {
+  /* Keep the glow inside the viewport at the peak of its 1.1x pulse. */
+  .five-boss .opponent::before { inset-inline:5% }
+}
+#movie { width:min(740px,96vw) }
+.guide-actors img { image-rendering:pixelated }
+@media (max-width:700px) {
+  .five-boss .fighters .shop-portrait { aspect-ratio:1.2 }
+  .five-boss .villain h2 { font-size:24px }
+  .five-boss .stat-tiles > span { font-size:11px }
+  .five-boss .fighters .card-stats > span { font-size:10px; padding-inline:2px }
+}
+/* Give Intelligence extra room in the center column of the second row. */
+.five-boss .result-card-ratings { grid-template-columns:1fr 1.25fr 1fr }
+.five-boss .result-card-ratings > div { padding:4px 1px }
+.five-boss .result-card-ratings dt { flex-direction:column; gap:1px; font-size:11px; line-height:1.2 }
+.five-boss .result-card-ratings dd { margin:0; line-height:1.2 }
+@container (max-width:190px) {
+  .five-boss .bench .result-card-ratings { grid-template-columns:1fr 1.45fr 1fr }
+  .five-boss .bench .result-card-ratings dt { font-size:10px }
+}
+.five-boss .gauntlet-start-boss-label { text-shadow:0 1px 4px #080810,0 1px 2px #080810 }
+.five-boss .gauntlet-start-bosses li::after {
+  background:linear-gradient(0deg,#121217 3%,#13131aeb 18%,#13131a40 55%,transparent 75%);
+}
+.five-boss .bosses b { line-height:1.04 }
+/* Leave room between two-line names and the outcome badge. */
+@media (min-width:701px) {
+  .five-boss .bosses b { font-size:clamp(17px, 1.85vw, 22px); letter-spacing:.5px }
+  .five-boss .bosses button:has(img[src$="banner-horseman.webp"]) b {
+    max-width:6em; font-size:17px;
+  }
+  .five-boss .bosses small { font-size:clamp(10px, 1.1vw, 12px); letter-spacing:.5px }
+}
+.five-boss .bosses button::after {
+  background:linear-gradient(90deg,#0707139c,transparent 70%),linear-gradient(transparent 55%,#070713bb);
+}
+/* The gold marker stays on the current fight. The glow follows the preview. */
+.bosses button[aria-current=true] small {
+  background:var(--accent); color:var(--black);
+  box-shadow:0 0 0 1px var(--black), 0 2px var(--black);
+}
+@media (min-width:701px) {
+  .bosses button[aria-current=true] small::after {
+    content:""; position:absolute; left:50%; top:100%;
+    transform:translateX(-50%); border:5px solid transparent;
+    border-top-color:var(--accent); filter:drop-shadow(0 2px var(--black));
+  }
+}
+@media (max-width:620px) {
+  .five-boss .gauntlet-start-bosses > li { min-height:clamp(140px,41vw,210px) }
+  .five-boss .gauntlet-start-bosses > li:nth-child(n+4) { min-height:clamp(116px,33vw,155px) }
+}
+@media (max-width:380px) {
+  .five-boss .villain small { font-size:8px; letter-spacing:0 }
+  .five-boss .opponent .stat-tiles > span { font-size:9px; padding-inline:0 }
+  .five-boss .fighters .card-stats > span { font-size:9px; padding-inline:1px }
+  .five-boss .villain h2 { font-size:20px }
+}
+
+.torn-pack.wrapper {
+  position:fixed; z-index:4; pointer-events:none; margin:0; translate:none;
+}
+.pack-back {
+  position:absolute; inset:-1px; z-index:3; display:grid; place-items:center;
+  pointer-events:none; border:3px double #ffdb8f; border-radius:6px;
+  background:repeating-linear-gradient(45deg,#ffd49015 0 1px,transparent 1px 7px),
+    linear-gradient(130deg,#18132e,#41225f 38%,#b5374e 38.5%,#7b193b 65%,#28183b 65.5%,#161026);
+  box-shadow:inset 0 0 0 4px #21132e,inset 0 0 0 5px #ffcd80;
+}
+.pack-back svg { width:46%; fill:#ffe28e; stroke:#211633; stroke-width:3; filter:drop-shadow(3px 4px #240d29) }
+
+.five-boss .bench .result-card-collectible {
+  position:relative; display:grid; grid-template-rows:subgrid; grid-row:span 4;
+  row-gap:0; align-self:stretch;
+}
+.bench .result-card-stamina {
+  position:absolute; top:6px; right:6px; z-index:2; color:var(--paper);
+  background:#15121af2; border:1px solid var(--card-frame);
+}
+.bench .result-card-team-identity { align-content:start; gap:3px }
+.bench .result-card-meta p { margin:0; font-size:10px; line-height:1.2; letter-spacing:.05em }
+.bench .exhausted { filter:grayscale(1) brightness(.78) }
+.bench .exhausted .result-card-stamina { color:#fff; border-color:#ddd }
+
+/* Keep the recap in place while a fighter is inspected. */
+#fighter-detail {
+  width:min(280px, calc(100vw - 32px), max(210px, 44dvh));
+  max-height:calc(100dvh - 24px);
+  border:0; border-radius:14px; background:transparent;
+}
+#fighter-detail::backdrop { background:rgb(8 9 16 / .76) }
+#fighter-detail .dialog-close { z-index:3 }
+#fighter-content .result-card-collectible { width:100%; margin:0 }
+body:has(#fighter-detail[open]) { overflow:hidden }
+
+.report .stat-tiles { max-width:none }
+.fight-effects { display:grid; gap:6px; margin-top:10px }
+.boss-effect {
+  --status:var(--green);
+  display:flex; align-items:center; gap:10px;
+  background:var(--panel-recess); padding:8px 12px 8px 8px;
+  border-left:3px solid var(--glow); border-radius:4px;
+}
+.boss-effect.triggered { --status:var(--red) }
+.boss-effect img { width:46px; height:46px; object-fit:cover; border-radius:3px }
+.boss-effect b { display:block; font:400 21px/1.1 var(--display); letter-spacing:.5px }
+.boss-effect span { color:var(--muted); font-size:14px }
+.boss-effect strong {
+  display:inline-flex; align-items:center; gap:5px; margin-left:auto;
+  color:var(--status); background:color-mix(in srgb,var(--status) 12%,transparent);
+  border:1px solid currentColor; border-radius:5px; padding:5px 8px;
+  font-size:14px; white-space:nowrap;
+}
+.boss-effect strong svg { display:block; width:17px; height:17px }
+.fighter-bonuses { display:flex; gap:6px; flex-wrap:wrap }
+.fighter-bonuses span { padding:3px 7px; color:var(--accent); background:var(--panel-recess); border-radius:4px; font-size:13px }
+.duo-preview .fight-effects { margin-top:5px; justify-items:center }
+.duo-preview .boss-effect { border:0; padding:0; background:none }
+.duo-preview .boss-effect b { font-size:17px }
+.duo-preview .boss-effect strong { padding:2px 6px; font-size:13px }
+.duo-preview .fighter-bonuses { justify-content:center }
+@container (max-width:380px) {
+  .report .boss-effect { gap:7px; padding:7px }
+  .report .boss-effect img { display:none }
+  .report .boss-effect span { display:block; font-size:12px }
+  .report .boss-effect strong { padding:4px; font-size:12px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  /* Reveal the next panel on a diagonal, then settle the pack into place. */
+  .advancing .opponents { animation:boss-reveal 260ms cubic-bezier(.22,.7,.25,1) }
+  @keyframes boss-reveal {
+    from { clip-path:polygon(-40% -20%, 0 -20%, -35% 120%, -40% 120%) }
+    to { clip-path:polygon(-40% -20%, 155% -20%, 120% 120%, -40% 120%) }
+  }
+  .advancing .tabletop { animation:show-detail 210ms 65ms ease-out backwards }
+  #fighter-detail[open], .duo-preview .boss-effect strong { animation:show-detail 170ms ease-out }
+  @keyframes show-detail { from { opacity:0; transform:translateY(6px) scale(.96) } }
+}

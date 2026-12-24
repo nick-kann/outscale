@@ -1,0 +1,20 @@
+{
+  "generator": "OpenAI built-in imagegen",
+  "references": "Matching OUTSCALE recruit portraits from roster-v6.json",
+  "format": "Three strips per sheet, exported as individual banner-{id}.webp assets",
+  "opening": {
+    "prompt": "Three horizontal landscape illustrations stacked vertically with perfectly equal heights. Each strip is a wide banner extension of one given original art print. Match its face, authentic limited ink palette, excellent art deco graphic negative spaces and bold flat colored silhouettes, black shadows, paper tooth exactly. Place the boss's eyes 73% across the canvas, 40% down that strip. Show face in entirety, large and imposing. Left half of each separate panoramic banner is an extension of their original environment.",
+    "hook": "Proud pirate with very distinctive thin black mustache and hook, face right of center, orange sky, giant clock rising behind a pirate galleon with billowing sails on the left side over crashing waves.",
+    "wolf": "Puffing top-hatted wolf at right, wind hitting a collapsing straw house on left under vivid red sky.",
+    "shere": "Crouching orange snarling scarred tiger seen frontally, both paws, offset to right side and lush green and gold jungle bamboo grove with curving leaves at left against black shadows."
+  },
+  "middle": {
+    "prompt": "Extend existing portrait into 2:1 wide Art Deco screenprint. Maintain exact character design, palette, large graphic shapes and spot inks. Eyes 73% across, 42% down, scenery centered at 20% from left. Keep entire face fully visible with commanding scale. No frame, typography or mockup.",
+    "witch": "Golden moon with violet clouds and castle",
+    "minotaur": "Cretan red labyrinth at dusk",
+    "horseman": "Covered bridge in moonlit forest",
+    "medusa": "Shattered temple in lightning",
+    "dracula": "Cliff castle against white moon with bats",
+    "snowqueen": "Ice palace with snow crystals blown by the queen"
+  }
+}

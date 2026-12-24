@@ -1,0 +1,88 @@
+/* Keep the center quiet. The environment occupies the left third of each wide print. */
+@media (min-width:851px) {
+  #atmosphere .scenery {
+    position:absolute; inset:8% 0 0 auto; width:min(36vw, 59vh);
+    background:
+      radial-gradient(#15161c 1px, transparent 1.4px) 0 0 / 5px 5px,
+      linear-gradient(var(--aura),var(--aura)),
+      var(--landscape,var(--portrait)) left center / cover no-repeat;
+    background-blend-mode:normal,color,normal;
+    mask-image:radial-gradient(ellipse 82% 56% at 84% 54%,black 16%,transparent 96%);
+    opacity:.16;
+  }
+}
+@media (min-width:1401px) {
+  #atmosphere .scenery { opacity:.21 }
+}
+
+/* Preserve all nine columns for side-by-side review and high-resolution export. */
+.sheet { width: 1920px; max-width: none; padding: 0 36px 32px; }
+.sheet header { height: 76px; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid var(--accent-border); }
+.sheet .wordmark { font-size: 50px; }
+.sheet h1 { font-size: 32px; margin: 0; }
+.sheet h2 { height: 71px; margin: 0; display: flex; align-items: center; gap: 15px; font: 400 35px/1 var(--display); letter-spacing: 1px; }
+.sheet h2::after { content: ""; height: 1px; background: var(--draft-line); flex: 1; }
+.sheet h2 span { padding: 5px 13px; background: var(--accent); color: var(--ink); font-size: 28px; border-radius: 3px; box-shadow: var(--control-shadow); }
+.sheet .shop-grid { grid-template-columns: repeat(9, minmax(0,1fr)); gap: 15px; }
+.sheet .shop-title { margin-bottom: 0; }
+.sheet .shop-title h3 { font-size: 23px; }
+.sheet .shop-meta { font-size: 14px; font-weight: 700; }
+.sheet h2 small { font: 800 13px/1 var(--body); text-transform: uppercase; color: var(--muted); }
+.sheet.closeup { width: 678px; }
+.sheet.closeup .shop-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.sheet.closeup h2 small { display: none; }
+
+/* The print pass sits above the original portraits, inside the foil frames. */
+.printed .shop-portrait { isolation: isolate; }
+.printed .shop-portrait::before, .printed .shop-portrait::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+}
+.printed .shop-portrait::before {
+  background: url("art/paper.svg") repeat;
+  mix-blend-mode: overlay;
+  opacity: .55;
+}
+.printed .shop-portrait::after {
+  background-image: radial-gradient(circle, #21162380 .31px, transparent .68px),
+                    radial-gradient(circle, #21162380 .31px, transparent .68px);
+  background-size: 3px 3px;
+  background-position: 0 0, 1.5px 1.5px;
+  mix-blend-mode: multiply;
+}
+
+/* Light the nameplate without obscuring the tier finish. */
+.result-card-collectible .result-card-identity {
+  background:
+    linear-gradient(118deg, #fff4da38, transparent 47%, #2114241f),
+    var(--card-finish);
+  box-shadow: inset 0 1px #fff8, inset 0 -2px #21142438, 0 2px 4px #0003;
+}
+.result-card-identity h2 { text-shadow: 0 1px #fff6 }
+.result-card-collectible[data-price="2"] .result-card-identity h2 { text-shadow: 0 1px #0009 }
+
+/* A moving portrait uses the same warm foil and ink as the printed cards. */
+.flying-card, .team-receipt {
+  position:fixed; z-index:35; pointer-events:none; user-select:none;
+  background:var(--panel); border-radius:8px; overflow:hidden;
+  box-shadow:0 0 0 2px #ffe8ac, 0 0 0 5px #a17340, 0 9px 18px #09081099;
+}
+.flying-card img, .team-receipt img { width:100%; height:100%; object-fit:cover; object-position:50% 25%; display:block }
+.team-receipt {
+  bottom:calc(18px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%);
+  display:flex; gap:12px; align-items:center; padding:7px 18px 7px 7px; width:max-content;
+  max-width:92vw; font:400 23px/1 var(--display); color:var(--paper);
+}
+.team-receipt small { display:block; margin-bottom:4px; font:900 11px var(--body); letter-spacing:1.4px; color:var(--accent) }
+.team-receipt span { flex:none; width:42px; height:56px; border-radius:4px; overflow:hidden; background:var(--ink) }
+@media (prefers-reduced-motion:no-preference) {
+  .flying-card::after, .five-boss .shop-card[aria-pressed=true] .shop-portrait::after {
+    content:""; position:absolute; inset:0; z-index:2; pointer-events:none;
+    background:linear-gradient(115deg, transparent 35%, #ffea9a55 43%, #fff8daac 48%, transparent 49% 51%, #fff6cc66 52%, transparent 60%) 110% 0 / 350% 100%;
+    mix-blend-mode:normal; animation:foil-pass 340ms ease-out forwards;
+  }
+  @keyframes foil-pass { to { background-position:-10% 0 } }
+}

@@ -2,7 +2,7 @@
 
 [Play OUTSCALE](https://playoutscale.com/) · [Original Team Draft](https://playoutscale.com/?og) · [Gauntlet](https://playoutscale.com/gauntlet)
 
-Draft from 72 figures drawn from myth, history and literature. Each day brings 18 recruits, a $14 budget and three missions against one boss. See the [commercial game guide](prototypes/outscale/README.md) and [balance results](prototypes/outscale/balance/tides.md).
+Draft from 72 figures drawn from myth, history and literature. Each day brings 18 recruits, a $14 budget and three missions against one boss. See the [commercial game guide](outscale/README.md) and [balance results](outscale/balance/tides.md).
 
 ## Original Marvel and DC game
 
@@ -15,7 +15,7 @@ Outscale is an unofficial daily Marvel and DC drafting game. Both modes reset at
 | **Team Draft** | Draft from a shared shop, choose an opening approach, and assign heroes to three phases on one budget. Lock your lineup to reveal ratings and compare your score with the daily best. [Full rules](docs/team-draft.md) |
 | **Gauntlet** | Recruit six heroes over five boss fights. Field a duo each round and save your specialists for the bosses ahead. [Current release and earlier previews](docs/gauntlet-v3.md#handoff) |
 
-## How the daily puzzles work
+## How the original games generate puzzles
 
 Team Draft's lineup solver evaluates legal lineups for both opening approaches. It screens the daily shop so at least one highest-scoring lineup clears all three phases, and gives players a benchmark for their own score. Gauntlet's solver checks that each opening pick has a path to winning all five fights.
 
@@ -29,7 +29,7 @@ Use Python 3 for the local server and Node.js 22 or later for the checks.
 npm run dev
 ```
 
-Open [OUTSCALE](http://localhost:4173/), [original Team Draft](http://localhost:4173/?og) or [Gauntlet](http://localhost:4173/gauntlet).
+Open [OUTSCALE](http://localhost:4173/), [OUTSCALE Gauntlet](http://localhost:4173/outscale/gauntlet/), [original Team Draft](http://localhost:4173/?og) or [original Gauntlet](http://localhost:4173/gauntlet).
 
 ```sh
 npm run check
@@ -40,8 +40,10 @@ npm test
 
 | Area | Start here |
 | --- | --- |
-| Team Draft rules, daily shops, and UI | [team.js](src/team-draft/team.js) · [draft.js](src/team-draft/draft.js) |
-| Gauntlet combat, daily selection, and UI | [gauntlet-v3.js](src/gauntlet/gauntlet-v3.js) · [gauntlet-v7.js](src/gauntlet/gauntlet-v7.js) · [gauntlet-ui.js](src/gauntlet/gauntlet-ui.js) |
+| OUTSCALE daily game | [Homepage](index.html) · [Calendar](outscale/harbor-tides.js) · [Shop](outscale/shop.js) · [Roadmap](outscale/roadmap.md) |
+| Original Team Draft rules, daily shops, and UI | [team.js](src/team-draft/team.js) · [draft.js](src/team-draft/draft.js) |
+| OUTSCALE Gauntlet | [Game](outscale/gauntlet/index.html) · [Rules](outscale/gauntlet/rules.js) · [Calendar audit](outscale/balance/gauntlet.md) |
+| Original Gauntlet combat, daily selection, and UI | [gauntlet-v3.js](src/gauntlet/gauntlet-v3.js) · [gauntlet-v7.js](src/gauntlet/gauntlet-v7.js) · [gauntlet-ui.js](src/gauntlet/gauntlet-ui.js) |
 | Shared UI and character data | [src/shared](src/shared) · [src/roster](src/roster) |
 | Motion Comic playback and sprite sources | [draft-playback.js](src/playback/draft-playback.js) · [art/sprites](art/sprites) · [UI notes](docs/ui.md) |
 | Daily generation and deployment | [Precompute script](scripts/precompute-drafts.mjs) · [GitHub Pages workflow](.github/workflows/pages.yml) |

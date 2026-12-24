@@ -1,0 +1,200 @@
+import { dayOffset } from '../harbor-tides.js';
+import { rankLabel } from '../harbor.js';
+
+export const version = 'legends-1';
+export const stats = ['Power', 'Speed', 'Defense', 'Combat', 'Intelligence', 'Tactics'];
+const [P,S,D,C,I,T] = stats.map((_,i) => i);
+export const tiers = [
+  ['hook','wolf','shere'], ['witch','minotaur','horseman'], ['medusa','dracula','snowqueen'],
+  ['kraken','hydra'], ['fenrir','cthulhu'],
+];
+const opponents = {
+  hook: ['Captain Hook','#ffac75',[S,C,T],'Dirty tricks',C,T],
+  wolf: ['Big Bad Wolf','#ecc16b',[P,D,I],'Disguise',D,I],
+  shere: ['Shere Khan','#ff994f',[S,D,C],'Pounce',D,S],
+  witch: ['Wicked Witch','#adcc75',[S,T,I],'Flying monkeys',S,I],
+  minotaur: ['Minotaur','#ffa663',[P,C,T],'Labyrinth',P,T],
+  horseman: ['Headless Horseman','#e99852',[S,D,C],'Midnight ride',C,S],
+  medusa: ['Medusa','#a9df81',[C,D,I],'Stone gaze',C,I],
+  dracula: ['Dracula','#ff7181',[S,C,T],'Blood thirst',S,'veterans'],
+  snowqueen: ['Snow Queen','#9ee2ff',[P,D,I],'Ice storm',D,'repeat'],
+  kraken: ['Kraken','#ff8965',[P,D,T],'Crushing grip',P,T],
+  hydra: ['Hydra','#ffcb57',[P,C,I],'Regrowth',C,I],
+  fenrir: ['Fenrir','#92ceff',[S,D,C],'Wolf chase',D,S],
+  cthulhu: ['Cthulhu','#e5a0ff',[D,T,I],'Seal the gate',T,I],
+};
+const abilities = {
+  'Heavy Hitter': ['+2 Power.', P, () => 2],
+  'Burst Speed': ['+2 Speed on debut, +1 next time.', S, h => h.used ? 1 : 2],
+  Armor: ['+2 Defense.', D, () => 2],
+  Strategist: ['+3 Tactics when your partner makes their debut.', T, (_,partner) => partner.used ? 0 : 3],
+  Duelist: ['+3 Combat.', C, () => 3],
+  Eureka: ['+4 Intelligence on debut.', I, h => h.used ? 0 : 4],
+  Leadership: ['+1 Defense and +1 Tactics.', [D,T], () => 1],
+  'Quick Start': ['+1 to all stats on debut.', stats.map((_,i) => i), h => h.used ? 0 : 1],
+  Preparation: ['+1 to all stats after sitting out the last fight.', stats.map((_,i) => i), h => h.rested ? 1 : 0],
+  Momentum: ['+1 to all stats if deployed last fight.', stats.map((_,i) => i), h => h.returning ? 1 : 0],
+};
+const assignments = {
+  'Heavy Hitter': 'hercules zeus blackbeard monster poseidon wolf bunyan cyclops minotaur thor',
+  'Burst Speed': 'santa horseman peter earhart gingerbread pegasus tinker hermes',
+  Armor: 'medusa pigs leonidas tin cerberus buddha anubis',
+  Strategist: 'piper odysseus napoleon suntzu genghis hannibal loki',
+  Duelist: 'robin mulan achilles david zorro shere musashi billy perseus hook beowulf',
+  Eureka: 'holmes houdini tesla leonardo nemo helsing nightingale',
+  Leadership: 'arthur joan michael athena odin',
+  'Quick Start': 'alice puss mermaid invisible mowgli lupin cheshire',
+  Preparation: 'sandman merlin snowqueen hades witch',
+  Momentum: 'dracula wukong midas ra reaper',
+};
+export const bands = [[2,4],[3,5],[3,5],[4,6],[4,7],[6,7]];
+export function catalog({version: rosterVersion, ...groups}, ratings) {
+  if (rosterVersion !== 'proposal-6' || ratings.version !== 'outscale-ratings-v8' ||
+      ratings.stats.join() !== stats.join()) throw Error('Incompatible Gauntlet roster');
+  const cards = Object.values(groups).flat().map(card => {
+    const ability = Object.keys(assignments).find(key => assignments[key].split(' ').includes(card.id));
+    const [text, affected, bonus] = abilities[ability];
+    return {...card, ability, text, affected: [affected].flat(), bonus, stats: ratings.ratings[card.id],
+      price: ['ra','anubis'].includes(card.id) ? 6 : card.price,
+      portrait: new URL('../' + card.portrait, import.meta.url).href};
+  });
+  return new Map(cards.map(c => [c.id,c]));
+}
+
+export function opponentsFor(ids, cards) {
+  return ids.map((id, i) => {
+    if (!tiers[i].includes(id)) throw Error('Invalid boss tier');
+    const [name,color,tests,title,hit,trigger] = opponents[id];
+    const rule = trigger === 'repeat' ? 'Lose 2 Defense if both fought last time.'
+      : trigger === 'veterans' ? 'Lose 2 Speed unless a fighter makes their debut.'
+      : 'Lose 2 ' + stats[hit] + ' unless you meet ' + stats[trigger] + '.';
+    // Bosses who double as recruits keep their original card portrait.
+    const recruit = cards.get(id);
+    const banner = new URL('../art/generated/' + (recruit ? 'banner-' : '') + id + '.webp', import.meta.url).href;
+    const portrait = recruit?.portrait ?? banner;
+    return {id,name,color,tests,title,hit,trigger,rule,portrait,banner,target:[6,8,9,10,12][i]};
+  });
+}
+
+export function eligible(card, pack, bosses) {
+  const [min,max] = bands[pack];
+  if (card.price < min || card.price > max || bosses.some(b => b.id === card.id)) return false;
+  if (pack === 5 && ['Momentum','Preparation'].includes(card.ability)) return false;
+  return bosses.slice(Math.max(0,pack-1)).some(b => b.tests.some(s => card.affected.includes(s)));
+}
+
+export function daily(date, calendar, cards) {
+  const n = calendar.length;
+  const entry = calendar[(dayOffset(date) % n + n) % n];
+  const bosses = opponentsFor(entry.bosses, cards);
+  const packs = entry.packs.map(pack => pack.map(id => cards.get(id)));
+  if (bosses.length !== 5 || packs.length !== 6 || new Set(packs.flat()).size !== 18 ||
+      packs.some((pack,i) => pack.length !== 3 || pack.some(c => !c || !eligible(c,i,bosses)))) throw Error('Invalid Gauntlet');
+  return {bosses,packs};
+}
+
+export const remaining = (card, fights) => 2 - fights.filter(f => f.duo.includes(card)).length;
+export const picking = ({roster,fights}) => fights.length < 5 && roster.length < fights.length + 2;
+
+export function fight(boss, duo, fights) {
+  const last = fights.at(-1);
+  const history = duo.map(c => ({
+    used: 2 - remaining(c, fights),
+    returning: last?.duo.includes(c),
+    rested: last?.roster.includes(c) && !last.duo.includes(c),
+  }));
+  const effects = [];
+  const values = boss.tests.map(s => duo.reduce((sum,c,i) => {
+    const bonus = c.affected.includes(s) ? c.bonus(history[i], history[1-i]) : 0;
+    if (bonus) effects.push(c.name + ' +' + bonus + ' ' + stats[s]);
+    return sum + c.stats[s] + bonus;
+  },0));
+  const penalty = boss.trigger === 'repeat' ? history.every(h => h.returning)
+    : boss.trigger === 'veterans' ? history.every(h => h.used)
+    : values[boss.tests.indexOf(boss.trigger)] < boss.target;
+  const index = boss.tests.indexOf(boss.hit);
+  if (penalty) values[index] = Math.max(0, values[index] - 2);
+  const cleared = values.filter(v => v >= boss.target).length;
+  const score = values.reduce((total,v) => total + Math.min(5,Math.floor(5*v/boss.target)),0);
+  return {duo, values, effects, penalty, cleared, score, win:cleared >= 2};
+}
+
+export function replay(day, actions) {
+  if (!Array.isArray(actions)) throw Error('Invalid run');
+  const roster = [], fights = [];
+  let total = 0, wins = 0;
+  for (const action of actions) {
+    if (fights.length === 5) throw Error('Run complete');
+    if (picking({roster,fights})) {
+      if (![0,1,2].includes(action)) throw Error('Invalid pick');
+      roster.push(day.packs[roster.length][action]);
+    } else {
+      if (!Array.isArray(action) || action.length !== 2 || action[0] === action[1] ||
+          !action.every(i => Number.isInteger(i) && roster[i] && remaining(roster[i],fights))) throw Error('Invalid pair');
+      const result = fight(day.bosses[fights.length],action.map(i => roster[i]),fights);
+      fights.push({...result, roster:roster.slice()});
+      total += result.score;
+      wins += Number(result.win);
+    }
+  }
+  return {roster,fights,wins,total};
+}
+
+const points = run => 76 * run.wins + run.total;
+export const gauntletRankLabel = ({scores}, run) => rankLabel(scores, points(run));
+
+// Only the last deployment and each partner's remaining uses affect a fight.
+// The same card always arrives in the same round, so its rest status is fixed
+// by the round and previous deployment.
+export function solve(day, screen = false) {
+  const roster = [], fights = [], actions = [], scores = Array(456).fill(0);
+  const openings = new Set(), pairs = new Set(), cache = new Map();
+  let bestScore = -1, bestActions, probability = 0, greedySweep = false, sweeps = 0;
+  function visit(wins,total,weight,greedy) {
+    const round = fights.length;
+    if (round === 5) {
+      if (wins === 5) {
+        openings.add(actions[0]);
+        pairs.add(3 * actions[0] + actions[1]);
+        probability += weight;
+        greedySweep ||= greedy;
+        sweeps++;
+      }
+      const score = points({wins,total});
+      scores[score]++;
+      if (score > bestScore) { bestScore = score; bestActions = actions.slice(); }
+      return;
+    }
+    if (picking({roster,fights})) {
+      day.packs[roster.length].forEach((card,i) => {
+        roster.push(card); actions.push(i);
+        visit(wins,total,weight/3,greedy);
+        roster.pop(); actions.pop();
+      });
+      return;
+    }
+    const left = roster.map(c => remaining(c,fights));
+    const keys = roster.map((c,i) => c.id + left[i] + Number(!!fights.at(-1)?.duo.includes(c)));
+    const options = [];
+    let count = 0, high = -1;
+    for (let i=0; i<roster.length; i++) for (let j=i+1; j<roster.length; j++) {
+      if (!left[i] || !left[j]) continue;
+      count++;
+      const key = round + '/' + keys[i] + '/' + keys[j];
+      if (!cache.has(key)) cache.set(key, fight(day.bosses[round],[roster[i],roster[j]],fights));
+      const f = cache.get(key);
+      if (screen && !f.win) continue;
+      const value = f.score + 16 * Number(f.win);
+      high = Math.max(high,value);
+      options.push({i,j,f,value});
+    }
+    const lineup = roster.slice();
+    for (const {i,j,f,value} of options) {
+      actions.push([i,j]); fights.push({duo:f.duo,roster:lineup});
+      visit(wins+Number(f.win),total+f.score,weight/count,greedy && value === high);
+      fights.pop(); actions.pop();
+    }
+  }
+  visit(0,0,1,true);
+  return {best:bestActions && replay(day,bestActions), bestActions, scores, probability, greedySweep, sweeps, openings, pairs};
+}

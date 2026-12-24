@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OUTSCALE — Portrait comparison</title>
+  <link rel="stylesheet" href="../src/shared/styles.css">
+  <link rel="stylesheet" href="gallery.css">
+</head>
+<body class="draft-site">
+  <main class="sheet">
+    <header>
+      <div class="wordmark"><span class="wordmark-out">OUT</span><span class="wordmark-scale">SCALE</span></div>
+      <h1>Character shop</h1>
+    </header>
+    <template id="card">
+      <article class="shop-card price-tier">
+        <div class="shop-portrait"><img alt=""></div>
+        <div class="shop-content">
+          <div class="shop-title"><h3></h3><p class="shop-meta"></p><strong></strong></div>
+        </div>
+      </article>
+    </template>
+  </main>
+  <script>
+    const roster = [
+      ['wukong', 'Sun Wukong', 'Chinese', 7],
+      ['zeus', 'Zeus', 'Greek', 7],
+      ['anubis', 'Anubis', 'Egyptian', 7],
+      ['dracula', 'Dracula', 'Gothic', 6],
+      ['medusa', 'Medusa', 'Greek', 5],
+      ['hercules', 'Hercules', 'Greek', 6],
+      ['holmes', 'Sherlock Holmes', 'Literary', 3],
+      ['santa', 'Santa Claus', 'Folklore', 5],
+      ['red', 'Red Riding Hood', 'Fairy tale', 2]
+    ];
+    const study = new URLSearchParams(location.search).get('study');
+    const original = [
+      ['ink', 'Comic ink'], ['paint', 'Painted fantasy'], ['cel', 'Retro anime'],
+      ['deco', 'Art Deco'], ['pixel', 'Pixel art']
+    ];
+    const hybrids = [
+      ['ink', 'Comic ink', 'Original'],
+      ['brush', 'Deco + bold comic ink', 'Character palettes'],
+      ['prism', 'Deco + fine comic ink', 'Character palettes'],
+      ['deco', 'Art Deco', 'Original'],
+      ['deco', 'Art Deco + grain & fine halftone', 'Same art as row 4', 'printed']
+    ];
+    const palettes = [
+      ['deco', 'Original Row 5', 'Shared palette', 'printed'],
+      ['palette', 'Character palettes', 'Original compositions', 'printed'],
+      ['scene', 'Character palettes + settings', 'Individual backgrounds', 'printed']
+    ];
+    const closeup = study === 'texture' || study === 'palette-detail';
+    const styles = study === 'palette' || study === 'palette-detail' ? palettes
+      : study === 'hybrids' || study === 'texture' ? hybrids : original;
+    const sheet = document.querySelector('.sheet');
+    if (styles === hybrids) sheet.querySelector('h1').textContent = 'Ink & Art Deco';
+    if (styles === palettes) sheet.querySelector('h1').textContent = 'Art Deco · Palette study';
+    if (closeup) {
+      sheet.classList.add('closeup');
+      sheet.querySelector('h1').textContent = styles === palettes ? 'Palette detail' : 'Print detail';
+    }
+    styles.forEach(([style, label, note, finish], index) => {
+      if (study === 'texture' && index < 3) return;
+      const section = document.createElement('section');
+      if (finish) section.classList.add(finish);
+      const row = styles === palettes ? 'ABC'[index] : index + 1;
+      section.innerHTML = '<h2><span>Row ' + row + '</span>' + label +
+        (note ? '<small>' + note + '</small>' : '') + '</h2><div class="shop-grid"></div>';
+      for (const [id, name, origin, price] of roster) {
+        if (closeup && !['wukong', 'anubis', 'medusa'].includes(id)) continue;
+        const card = document.querySelector('#card').content.firstElementChild.cloneNode(true);
+        card.dataset.price = price;
+        card.querySelector('img').src = 'art/generated/' + style + '-' + id + '.webp';
+        card.querySelector('img').alt = name + ' — ' + label;
+        card.querySelector('h3').textContent = name;
+        card.querySelector('p').textContent = origin;
+        card.querySelector('strong').textContent = '$' + price;
+        section.querySelector('.shop-grid').append(card);
+      }
+      sheet.append(section);
+    });
+  </script>
+</body>
+</html>

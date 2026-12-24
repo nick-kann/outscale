@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#20222b">
+  <title>OUTSCALE — Daily Gauntlet</title>
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../src/shared/styles.css?v=31">
+  <link rel="stylesheet" href="../../src/shared/how-to-play.css?v=2">
+  <link rel="stylesheet" href="../../src/gauntlet/gauntlet.css?v=21">
+  <link rel="stylesheet" href="../gallery.css">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module">
+    const game = document.querySelector('#game');
+    function offerRetry(message) {
+      if (game.childElementCount) return;
+      const retry = document.createElement('button');
+      retry.className = 'secondary-button';
+      retry.textContent = 'Retry loading Gauntlet';
+      retry.onclick = () => location.reload();
+      game.replaceChildren(message + ' ', retry);
+    }
+    const timeout = setTimeout(() => offerRetry('Gauntlet is taking longer than expected.'), 8000);
+    import('./ui.js').catch(error => {
+      console.error(error);
+      offerRetry('Gauntlet could not start. ' + error.message);
+    }).finally(() => clearTimeout(timeout));
+  </script>
+  <script type="module" src="../../src/shared/card-feedback.js?v=3"></script>
+</head>
+<body class="draft-site">
+  <div id="atmosphere" aria-hidden="true"><div class="scenery"></div></div>
+  <a class="skip-link" href="#game">Skip to game</a>
+  <header class="site-header">
+    <a class="wordmark" href="../../" aria-label="OUTSCALE home"><span class="wordmark-out">OUT</span><span class="wordmark-scale">SCALE</span></a>
+    <nav class="mode-nav" aria-label="Game modes">
+      <a class="mode-link" href="../../">Team Draft</a>
+      <a class="mode-link" href="./" aria-current="page">Gauntlet</a>
+    </nav>
+    <button type="button" class="secondary-button guide-trigger" data-guide-open aria-haspopup="dialog" hidden>How to play</button>
+  </header>
+  <main>
+    <div class="g-heading">
+      <div><p id="day" class="eyebrow"></p><h1>Gauntlet</h1></div>
+    </div>
+    <p id="warning" role="alert"></p>
+    <p id="gauntlet-share-status" role="status" hidden></p>
+    <div id="game" class="five-boss printed" tabindex="-1">Loading today’s Gauntlet…</div>
+  </main>
+  <dialog id="fighter-detail" class="five-boss printed">
+    <form method="dialog"><button class="dialog-close" aria-label="Close fighter card" autofocus>×</button></form>
+    <div id="fighter-content"></div>
+  </dialog>
+  <dialog id="movie"><canvas width="640" height="360"></canvas><button class="secondary-button action-feedback">Skip fight</button></dialog>
+</body>
+</html>

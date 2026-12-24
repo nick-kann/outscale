@@ -66,7 +66,7 @@ export function gauntletGuide({ fiveFights, ratings }) {
   ];
 }
 
-export function setupHowToPlay(getPanels) {
+export function setupHowToPlay(getPanels, spriteSource = sprite) {
   const trigger = document.querySelector('[data-guide-open]');
   const guide = document.createElement('dialog');
   guide.className = 'how-to-play';
@@ -110,7 +110,7 @@ export function setupHowToPlay(getPanels) {
     actors.replaceChildren(...panel.actors.map(id => {
       const actor = new Image();
       actor.alt = '';
-      actor.src = sprite(id);
+      actor.src = spriteSource(id);
       return actor;
     }));
     packs.hidden = panel.scene !== 'recruitment';
