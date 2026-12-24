@@ -1,12 +1,15 @@
 # OUTSCALE stat system
 
-[Proposal 6](roster-v6.md) uses [ratings v8](ratings-v8.json) and [24 Tides missions](balance/tides-encounters.json). The examples below document the original Kraken draft and proposal 5.
+[Tides Team Draft](balance/tides.md) and [Legends Gauntlet](balance/gauntlet.md) use the same [72 recruits](roster-v6.md) and [six ratings per recruit](ratings-v8.json), each from 1 to 7.
 
-**Combat replaces Skill in `harbor-3`.** [Version 7 results and all 72 ratings](balance/combat.md) · [Six-stat legacy](balance/six.md) · [Seven-stat legacy](ratings.md)
+- **Team Draft** shows two or three weighted stats per [mission](balance/tides-encounters.json). The dots show how much each stat counts. Lock in the team to reveal recruit ratings.
+- **Gauntlet** shows all six base ratings as soon as a pack opens. Each boss tests three stats. A pair wins by meeting at least two targets after abilities and the boss rule apply.
 
-**Playable harbor-3 rules** · Six ratings per recruit, each from 1 to 7. Show the two or three stats that matter to the phase and their weights. Reveal recruit ratings only after lock-in.
+Both modes use the [shared stat icons](../src/shared/stat-icons.js). The sword represents Combat. Older `harbor-1` and `harbor-2` challenges use the same sword for Skill and keep their original ratings. The cross represents Support in `harbor-1`.
 
-Match the [72 recruits](balance/combat.md#ratings) in [v7](ratings-v7.json) to [proposal 5](roster.json) by ID. Use the [Combat missions](balance/encounters-v7.json).
+## Original Kraken draft
+
+Combat replaced Skill in `harbor-3`. Match the [72 recruits](balance/combat.md#ratings) in [v7](ratings-v7.json) to [proposal 5](roster.json) by ID. Use the [Combat missions](balance/encounters-v7.json). Earlier versions used [six stats](balance/six.md) or [seven stats](ratings.md).
 
 ## What players need to know
 

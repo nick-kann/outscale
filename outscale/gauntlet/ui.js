@@ -1,33 +1,33 @@
 import { openPack } from './open-pack.js';
+import { cardTap, sound } from '../sounds.js';
 import { accent, flyCard, takeCard } from '../card-motion.js';
 import { statIcon } from '../../src/shared/stat-icons.js';
 import { resultButtons, shareResults } from '../results-share.js';
 import { encodeGauntletRun, readGauntletRun } from '../../src/gauntlet/gauntlet-share.js';
 import { setupHowToPlay } from '../../src/shared/how-to-play.js?v=3';
 import { escapeHTML, resultCharacterCard, showPortraitFallbacks } from '../../src/shared/result-character-card.js?v=8';
-import { newYorkDay as dateKey } from '../harbor-tides.js';
+import { newYorkDay as dateKey, dayLabel } from '../harbor-tides.js';
 import { catalog, daily, version, stats, remaining, fight, solve, picking, replay, gauntletRankLabel } from './rules.js';
 import { playDuel } from '../harbor-playback.js';
 
 const $ = selector => document.querySelector(selector);
 const game = $('#game');
+const ripPack = sound('foil-rip');
 const params = new URLSearchParams(location.search);
 const requested = params.get('day');
 const valid = /^\d{4}-\d{2}-\d{2}$/.test(requested) && Number.isFinite(Date.parse(requested))
   && new Date(requested).toISOString().startsWith(requested);
 const date = valid ? requested : dateKey();
 if (params.has('v') && params.get('v') !== version) throw Error('Unknown Gauntlet version');
-// Keep the open-ratings experiment separate from daily progress.
-const showPackStats = params.get('stats') === '1';
-const key = 'outscale:gauntlet:' + version + ':' + date + (showPackStats ? ':stats' : '');
-$('#day').textContent = date;
+// Old preview links can still resume their separate saves.
+const dailyKey = 'outscale:gauntlet:' + version + ':' + date;
+let key = dailyKey;
+$('#day').textContent = dayLabel(date);
 async function load(file) {
   const response = await fetch(new URL(file,import.meta.url));
   if (!response.ok) throw Error('Could not load ' + file);
   return response.json();
 }
-const [roster, ratings, calendar] = await Promise.all(['../roster-v6.json','../ratings-v8.json', version+'.json'].map(load));
-const day = daily(date,calendar,catalog(roster,ratings));
 setupHowToPlay(() => [
   {
     title: 'Scout the bosses',
@@ -36,8 +36,7 @@ setupHowToPlay(() => [
   },
   {
     title: 'Pick one card per pack',
-    caption: 'Open two packs before the first fight, then one before each later fight. ' +
-      (showPackStats ? 'Compare the six base ratings and each card’s ability before recruiting.' : 'Each recruit joins your team with all six ratings revealed.'),
+    caption: 'Open two packs before the first fight, then one before each later fight. Compare each card’s six base ratings and ability before recruiting.',
     scene: 'recruitment', actors: ['pegasus','mulan'], dialogue: 'Let’s open the packs!',
   },
   {
@@ -52,6 +51,8 @@ setupHowToPlay(() => [
   },
 ], id => new URL('../art/sprites/' + id + '.png',import.meta.url).href);
 
+const [roster, ratings, calendar] = await Promise.all(['../roster-v6.json','../ratings-v8.json', version+'.json'].map(load));
+const day = daily(date,calendar,catalog(roster,ratings));
 const sharedRun = valid && params.has('v') ? readGauntletRun(params.get('run'), day, replay) : null;
 const fighterDialog = $('#fighter-detail');
 fighterDialog.addEventListener('click', e => {
@@ -68,6 +69,9 @@ let state=replay(day,actions);
 const warning=()=>$('#warning').textContent='Progress cannot be saved in this browser.';
 function restore() {
   try {
+    if (params.get('stats') === '1' && localStorage.getItem(dailyKey + ':stats') !== null) {
+      key = dailyKey + ':stats';
+    }
     stored=localStorage.getItem(key);
     const saved=JSON.parse(stored)||[];
     state=replay(day,saved);
@@ -209,7 +213,6 @@ function duoPreview() {
 }
 
 function packStats(card) {
-  if (!showPackStats) return '';
   return `<span class="pack-stats">${stats.map((name,i) =>
     `<span>${statIcon(name)}<span class="sr-only">${name} </span>${card.stats[i]}</span>`).join('')}</span>`;
 }
@@ -222,10 +225,7 @@ function card(c,i,picking) {
     ${picking?'':`<em>${left?left+' fight'+(left===1?'':'s')+' left':'Exhausted'}</em>`}</span></button>`;
 }
 function pack(n) {
-  return `<div class="stage"><button type="button" id="open" class="wrapper action-feedback" aria-label="Open pack ${n} of ${packCount}">
-    <span>OUTSCALE</span><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M52 3 12 58h32L33 97l56-62H57L77 3Z"/></svg>
-    <b>Gauntlet</b><small>Pack ${n} of ${packCount}</small>
-  </button></div>`;
+  return `<div class="stage"><button type="button" id="open" class="booster" aria-label="Open pack ${n} of ${packCount}"></button></div>`;
 }
 function recruitLabel(cards) {
   return selected.length ? 'Recruit ' + cards[selected[0]].name : 'Select a card';
@@ -356,18 +356,12 @@ function render() {
   const picking=needsPick();
   const done=fights.length===rounds;
   const title=roster.length?'Choose your next recruit':'Choose your first recruit';
-  const packHint='Select the pack to open it.';
+  const packHint=`Pack ${roster.length+1} of ${packCount} · Select to open`;
   const content=done?results():recap?report(fights.at(-1),fights.length-1)+`<button class="primary-button" id="next">${picking?'Next pack':'Next fight'}</button>`
-    :picking&&!opened?`<h2>${title}</h2>
-      <p>${packHint}</p>${pack(roster.length+1)}`
+    :picking&&!opened?`<div class="sealed-pack"><h2>${title}</h2>
+      <p>${packHint}</p>${pack(roster.length+1)}</div>
+      <div class="pack-preview" inert>${arena(true)}</div>`
     :arena(picking);
-  if (!done && picking && !opened) {
-    for (const c of day.packs[roster.length]) {
-      const img=new Image();
-      img.referrerPolicy='no-referrer';
-      img.src=c.portrait;
-    }
-  }
   setAtmosphere();
   game.innerHTML=banners()+`<div class="gauntlet-arena">${opponent()}<section class="tabletop">${content}</section></div>`+lineup(roster,fights);
   const bench = game.querySelector('.bench');
@@ -424,6 +418,7 @@ game.onclick=async event=>{
     $(picking ? '#open' : '.tabletop > h2').focus({preventScroll:true});
   } else if(btn.id==='open') {
     const origin = btn.getBoundingClientRect();
+    ripPack();
     opened=true;
     render();
     $('.tabletop > h2').focus({preventScroll:true});
@@ -442,13 +437,13 @@ game.onclick=async event=>{
     const card = picking && takeCard($('.recruit-cards [aria-pressed=true] img'));
     if (!commit(picking ? selected[0] : selected)) return;
     if (!picking) return movie();
-    flyCard(card, $('.bench article:last-child .result-card-art img'), {
+    const landing = flyCard(card, $('.bench article:last-child .result-card-art img'), {
       name:state.roster.at(-1).name, count:state.roster.length+'/'+packCount,
     });
+    cardTap(landing);
   } else if(btn.classList.contains('results-copy')) {
     const url=new URL(location.pathname,location.origin);
     url.search=new URLSearchParams({day:date,v:version,run:encodeGauntletRun(actions)});
-    if (showPackStats) url.searchParams.set('stats','1');
     const rank = gauntletRankLabel(solved, state);
     const text=`OUTSCALE Gauntlet · ${date}\n${state.fights.map(f=>f.win?'🟩':'🟥').join('')} ${state.wins}/${rounds} wins · ${state.total}/${rounds*15} · ${rank} of possible runs\n${url}`;
     if (!await shareResults(btn, text)) window.prompt('Copy result',text);

@@ -10,7 +10,9 @@ Can a shop full of gods, monsters and folk heroes make someone stop scrolling an
 
 ## Gauntlet
 
-[Play locally](http://127.0.0.1:4173/outscale/gauntlet/) or review the [Legends 1 rules and calendar](balance/gauntlet.md). Recruit six fighters across five battles. Save your best pair for Fenrir or Cthulhu. The original Marvel/DC Gauntlet remains at `/gauntlet`.
+[Play OUTSCALE Gauntlet](https://playoutscale.com/outscale/gauntlet/) · [Local preview](http://127.0.0.1:4173/outscale/gauntlet/) · [Legends 1 rules and calendar](balance/gauntlet.md)
+
+Scout all five bosses before opening a pack. Recruit twice before the first fight and once before each later fight. Compare the six base ratings and ability on each of the three cards before choosing one. Choose two fighters to meet at least two of the boss’s three targets. Each fighter has two uses, so plan ahead for Fenrir or Cthulhu.
 
 ## Proposed first shop
 
@@ -75,7 +77,7 @@ The candidate list records the source and intended job of each card. The first 1
 
 ## Character stats
 
-The [stat guide](stats.md) defines **Power, Speed, Defense, Combat, Intelligence and Tactics**. Each phase shows two or three weighted stats. Players see the 1–7 ratings after locking in. For instance, Intelligence helps Holmes deduce where captives are held, Tactics helps Odysseus get past the guards and Combat helps Mulan fight through a blockade.
+The [stat guide](stats.md) defines **Power, Speed, Defense, Combat, Intelligence and Tactics** for both modes. In Team Draft, each phase shows two or three weighted stats. Players see the 1–7 ratings after locking in. For instance, Intelligence helps Holmes deduce where captives are held, Tactics helps Odysseus get past the guards and Combat helps Mulan fight through a blockade.
 
 Use [v8](ratings-v8.json) with [proposal 6](roster-v6.json) for Tides. Keep the [v7 ratings](ratings-v7.json) and [original roster](roster.json) together for harbor-3. The [balance report](balance/combat.md) compares the rating passes and recommends $14 for this specific Kraken shop.
 
@@ -138,6 +140,6 @@ Open [the sheet layout](index.html) to compare the same nine characters across f
 
 The [homepage](../index.html) loads the commercial game from this directory. Use the original game as a reference. Bring over only reusable code and assets with documented rights. Give playable builds separate save keys, version IDs and challenge links. Leave published puzzles, routes and the original domain alone.
 
-The [Pages workflow](../.github/workflows/pages.yml) includes the playable shop, its art and data for Tides and all three original Kraken versions. The gallery, studies and balance tools stay out of the Pages build. Files in a public repository remain visible there.
+The [Pages workflow](../.github/workflows/pages.yml) publishes Tides, Legends Gauntlet and all three original Kraken drafts with their art and game data. The gallery, studies and balance tools stay out of the Pages build. Files in a public repository remain visible there.
 
 **Name review** — The US search found [OUTSCALE registration 4348462](https://tsdr.uspto.gov/#caseNumber=79105169&caseSearchType=US_APPLICATION&caseType=DEFAULT&searchType=statusSearch). Commercial clearance is unresolved. Review [similar marks and unregistered uses](https://www.uspto.gov/trademarks/search/comprehensive-clearance-search-similar-trademarks) before committing to a name.

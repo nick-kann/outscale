@@ -1,12 +1,15 @@
 # OUTSCALE
 
-[Play OUTSCALE](https://playoutscale.com/) · [Original Team Draft](https://playoutscale.com/?og) · [Gauntlet](https://playoutscale.com/gauntlet)
+[OUTSCALE Team Draft](https://playoutscale.com/) · [OUTSCALE Gauntlet](https://playoutscale.com/outscale/gauntlet/)
 
-Draft from 72 figures drawn from myth, history and literature. Each day brings 18 recruits, a $14 budget and three missions against one boss. See the [commercial game guide](outscale/README.md) and [balance results](outscale/balance/tides.md).
+Both daily modes feature the same 72 figures from myth, history and literature. See the [OUTSCALE guide](outscale/README.md).
+
+- **[Team Draft](outscale/balance/tides.md)** gives you $14 to pick from 18 recruits across three missions against one boss. Lock in your team to reveal ratings.
+- **[Gauntlet](outscale/balance/gauntlet.md)** gives you six packs across five boss fights. Recruit one card per pack and field a pair each round. You can use each fighter twice.
 
 ## Original Marvel and DC game
 
-Outscale is an unofficial daily Marvel and DC drafting game. Both modes reset at midnight Eastern.
+The original [Team Draft](https://playoutscale.com/?og) and [Gauntlet](https://playoutscale.com/gauntlet) are unofficial Marvel and DC games. Both reset at midnight Eastern.
 
 ![Outscale Team Draft showing the boss encounter, phase choices, shared budget, and hero shop](docs/images/team-draft.webp)
 

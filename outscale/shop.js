@@ -1,6 +1,7 @@
 import { accent, flyCard, takeCard } from './card-motion.js';
+import { cardTap } from './sounds.js';
 import { budget, rotation, tidesRules, challenges, createGame, fitRating, rankLabel } from './harbor.js';
-import { tidesDraft, newYorkDay } from './harbor-tides.js';
+import { tidesDraft, newYorkDay, dayLabel } from './harbor-tides.js';
 import { playHarbor, outcome } from './harbor-playback.js';
 import { resultButtons, shareResults } from './results-share.js';
 import { statIcon as icon } from '../src/shared/stat-icons.js';
@@ -60,10 +61,7 @@ async function start() {
   byId('playback-encounter').textContent = bossName;
   document.title = 'OUTSCALE · ' + bossName;
   if (rotating) {
-    const date = new Date(day + 'T12:00:00Z');
-    document.querySelector('.draft-intro .eyebrow').textContent = date.toLocaleDateString('en-US', {
-      month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
-    });
+    document.querySelector('.draft-intro .eyebrow').textContent = dayLabel(day);
   }
   const { cards } = game;
   for (const card of cards) card.portrait = new URL(card.portrait, import.meta.url).href;
@@ -198,6 +196,7 @@ async function start() {
     const picks = state.picks.map(row => row.filter(index => i !== index));
     if (slot >= 0) picks[slot].push(i);
     if (!game.valid({ ...state, picks })) return notify(`You need $${cards[i].price - remaining()} more.`);
+    const newPick = slot >= 0 && findSlot(i) < 0;
     const assigned = () => document.querySelector(`.assignment-name[data-drag-card="${i}"] .mini`);
     const portrait = () => byId('card-' + cards[i].id).closest('.shop-card').querySelector('img');
     const card = takeCard(assigned()) ?? (slot >= 0 && takeCard(portrait()));
@@ -210,7 +209,8 @@ async function start() {
     const sticky = bar.getBoundingClientRect();
     const inView = box.height && box.top >= 0 && box.bottom <= innerHeight &&
       (box.bottom <= sticky.top || box.top >= sticky.bottom);
-    flyCard(card, inView ? target : slot >= 0 ? byId('tab-' + slot) : null);
+    const landing = flyCard(card, inView ? target : slot >= 0 ? byId('tab-' + slot) : null);
+    if (newPick) cardTap(landing);
     accent(byId('balance'));
     notify(slot < 0 ? `${title(i)} removed` : `${title(i)} → Phase ${slot + 1}`);
   }

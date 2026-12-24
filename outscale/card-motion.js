@@ -72,7 +72,8 @@ export function flyCard(card, target, recruit) {
   ],{duration,easing:'cubic-bezier(.25,.55,.32,1)'});
   const arrival = target.matches('img') && target.animate([{opacity:0},{opacity:1}],
     {duration:90,delay:duration-60,fill:'backwards'});
-  accent(target.closest('.result-card-collectible') ?? target,duration-30);
+  const landing = duration - 30;
+  accent(target.closest('.result-card-collectible') ?? target, landing);
 
   const events = new AbortController();
   function finish(cancelled) {
@@ -97,4 +98,5 @@ export function flyCard(card, target, recruit) {
     }, {signal:events.signal});
   }
   window.addEventListener('resize',cancelFlight,{signal:events.signal});
+  return landing;
 }

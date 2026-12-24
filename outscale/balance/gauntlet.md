@@ -4,7 +4,7 @@
 
 The [28-day cycle](../gauntlet/legends-1.json) starts December 23, 2026 and rolls over at New York midnight. The first three opponents come from the recruit pool and sit out their own packs. Fight four features Kraken or Hydra. **Cthulhu only appears in fight five**, alternating with Fenrir. All 72 recruits appear across the cycle. Keep the ordered offers and [rules](../gauntlet/rules.js) frozen for dated links and saves.
 
-Open two packs before the first fight, then one before each remaining fight. From each pack of three keep one recruit. Each has one passive and two uses. Compare each pair’s combined ratings after bonuses and the boss penalty with three targets. Win by meeting at least two. Each met target earns five points. A miss earns five times the fraction reached, rounded down. Rank by wins, then points out of 75.
+Open two packs before the first fight, then one before each remaining fight. Compare the six base ratings and passive on each card, then keep one of the three recruits. Each has one passive and two uses. Compare each pair’s combined ratings after bonuses and the boss penalty with three targets. Win by meeting at least two. Each met target earns five points. A miss earns five times the fraction reached, rounded down. Rank by wins, then points out of 75.
 
 ## Calendar checks
 

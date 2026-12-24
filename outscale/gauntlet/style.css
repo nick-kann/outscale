@@ -1,3 +1,7 @@
+/* Let the actual cards size the arena before the pack opens, including wrapped text. */
+.tabletop:has(.sealed-pack) { display:grid; grid-template-columns:minmax(0,1fr) }
+.sealed-pack, .pack-preview { grid-area:1 / 1 }
+.pack-preview { visibility:hidden }
 .five-boss .recruit-cards .shop-portrait { aspect-ratio:3/4 }
 .pack-stats {
   display:grid; grid-template-columns:repeat(6,1fr);
@@ -41,7 +45,24 @@
   .five-boss .opponent::before { inset-inline:5% }
 }
 #movie { width:min(740px,96vw) }
-.guide-actors img { image-rendering:pixelated }
+.guide-packs { width:30%; gap:5%; padding:0 }
+.guide-packs span, .booster {
+  background:url("../art/harbor/pack.png") center bottom / contain no-repeat;
+  image-rendering:pixelated; aspect-ratio:4/7; border:0;
+  filter:drop-shadow(2px 3px #15111f);
+}
+.guide-packs span {
+  width:47%; height:100%; font-size:0; box-shadow:none;
+}
+.guide-packs span::after { content:none }
+.booster { width:160px; padding:0; display:block }
+.booster:focus-visible { outline:3px solid #ffe28e; outline-offset:4px }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .booster:enabled:hover:not(:active,.is-pressed) { translate:0 -3px }
+}
+@media (max-width:850px) {
+  .booster { width:112px }
+}
 @media (max-width:700px) {
   .five-boss .fighters .shop-portrait { aspect-ratio:1.2 }
   .five-boss .villain h2 { font-size:24px }
@@ -96,17 +117,16 @@
   .five-boss .villain h2 { font-size:20px }
 }
 
-.torn-pack.wrapper {
-  position:fixed; z-index:4; pointer-events:none; margin:0; translate:none;
-}
+.torn-pack { position:fixed; z-index:4; pointer-events:none; filter:drop-shadow(2px 3px #15111f) }
+.torn-pack .booster { position:absolute; inset:0; width:100%; height:100%; filter:none }
 .pack-back {
   position:absolute; inset:-1px; z-index:3; display:grid; place-items:center;
   pointer-events:none; border:3px double #ffdb8f; border-radius:6px;
-  background:repeating-linear-gradient(45deg,#ffd49015 0 1px,transparent 1px 7px),
-    linear-gradient(130deg,#18132e,#41225f 38%,#b5374e 38.5%,#7b193b 65%,#28183b 65.5%,#161026);
+  background:radial-gradient(ellipse,#a82451,#380d2b);
+  font:400 clamp(18px,4vw,36px)/1 var(--display); color:#fff1be;
+  text-shadow:2px 3px #1e122a;
   box-shadow:inset 0 0 0 4px #21132e,inset 0 0 0 5px #ffcd80;
 }
-.pack-back svg { width:46%; fill:#ffe28e; stroke:#211633; stroke-width:3; filter:drop-shadow(3px 4px #240d29) }
 
 .five-boss .bench .result-card-collectible {
   position:relative; display:grid; grid-template-rows:subgrid; grid-row:span 4;

@@ -1,3 +1,22 @@
+/* The navigation stays in place when the shop, results or Gauntlet is shown. */
+.draft-site { --shop-width:1380px }
+.draft-site .site-header { --draft-panel-edge:var(--divider) }
+.game-tools { display:flex; justify-self:end; gap:6px }
+.game-tools .sound-toggle { display:grid; place-items:center; width:44px; padding:0 }
+.sound-toggle svg { width:21px; height:21px }
+.sound-toggle[aria-pressed="true"] .mute,
+.sound-toggle[aria-pressed="false"] .waves { display:none }
+@media (max-width:399px), (min-width:521px) and (max-width:620px) {
+  .game-tools { gap:4px }
+  .game-tools .guide-trigger { width:40px; padding:0 }
+  .game-tools .sound-toggle { width:40px }
+  .game-tools .guide-trigger span { display:none }
+  .game-tools .guide-trigger::before { content:"?"; font:400 25px/1 var(--display) }
+}
+@media (min-width:1120px) {
+  .draft-site .site-header { padding-inline:max(30px, (100% - var(--shop-width)) / 2) }
+}
+
 /* Keep both result controls together when the heading wraps on phones. */
 .results-sharing { display:contents }
 .results-share { display:none }

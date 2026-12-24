@@ -26,10 +26,6 @@ body:has(#atmosphere[data-boss="fenrir"]) #draft-boss { background:linear-gradie
 #notice:empty { display:none }
 /* Give extra desktop space to the shop while keeping playback and results compact. */
 @media (min-width:1120px) {
-  .draft-site:has(#draft:not([hidden])) { --shop-width:1380px }
-  .draft-site:has(#draft:not([hidden])) .site-header {
-    padding-inline:max(30px, (100% - var(--shop-width)) / 2);
-  }
   .draft-page:has(#draft:not([hidden])) { max-width:calc(var(--shop-width) + 60px) }
   .draft-workspace { grid-template-columns:292px minmax(0, 1fr) }
   #cards { grid-template-columns:repeat(5, minmax(0, 1fr)) }

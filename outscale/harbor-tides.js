@@ -5,6 +5,12 @@ export function newYorkDay(now = new Date()) {
   }).format(now);
 }
 
+export function dayLabel(day) {
+  return new Date(day + 'T12:00:00Z').toLocaleDateString('en-US', {
+    month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
+  });
+}
+
 export function dayOffset(day) {
   const time = Date.parse(day + 'T00:00:00Z');
   if (!Number.isFinite(time) || new Date(time).toISOString().slice(0, 10) !== day) {
