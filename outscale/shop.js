@@ -3,18 +3,7 @@ import { budget, rotation, tidesRules, challenges, createGame, fitRating, rankLa
 import { tidesDraft, newYorkDay } from './harbor-tides.js';
 import { playHarbor, outcome } from './harbor-playback.js';
 import { copyResultsButton, copyResults } from '../src/shared/results-copy.js';
-import { statIcon } from '../src/shared/stat-icons.js';
-
-// Match the original stat set's 24px grid and stroke.
-const extraIcons = {
-  Skill: 'M5 19 18 6m-7 1 4-4h6v6l-4 4m-7-3 4 4m-12 0 8 8M3 21l3-3',
-  Support: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z',
-};
-function icon(stat) {
-  if (!extraIcons[stat]) return statIcon(stat);
-  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-    stroke-linejoin="round" aria-hidden="true"><path d="${extraIcons[stat]}"/></svg>`;
-}
+import { statIcon as icon } from '../src/shared/stat-icons.js';
 
 const byId = id => document.getElementById(id);
 const modal = byId('modal');
