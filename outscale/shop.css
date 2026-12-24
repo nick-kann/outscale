@@ -82,21 +82,11 @@ body:has(#atmosphere[data-boss="fenrir"]) #draft-boss { background:linear-gradie
   #cards .shop-title strong { grid-column:1 / -1; justify-self:start }
 }
 
-/* Keep the original result layout and use the shop's full 3:4 art. */
-#results .result-card-art { aspect-ratio:3/4 }
-#results .result-card-identity h2 { font-size:26px; letter-spacing:.02em }
-#results .result-card-ratings { grid-template-columns:repeat(2,minmax(0,1fr)) }
-#results .result-card-ratings > div:last-child:nth-child(odd) { grid-column:1 / -1 }
-#results .result-card-ratings svg { flex:none }
 #results .result-pick img { border:0 }
 #results .compare-row .draft-phase-result { grid-column:1 / -1 }
-#results .result-card-math { overflow-wrap:anywhere }
 .line, .actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
 #draft-playback #next { margin-left:6px }
 @media (max-width:400px) {
-  #results .result-card-math { font-size:12px }
-  #results .result-card-math :is(th,td) { padding-right:4px }
-  #results .result-card-ratings dt { font-size:10px }
   #draft-playback :is(#next,#skip-playback) { padding-inline:8px }
 }
 
