@@ -30,6 +30,7 @@
 .bosses .boss-grain { z-index:-2 }
 /* Give the portrait 20px from the challenge panel without shrinking the text. */
 @media (min-width:851px) {
+  .five-boss .opponents { position:static }
   .five-boss .villain { height:clamp(215px,26vh + 20px,305px) }
   .opponent .challenge { padding-block:12px }
   .opponent .target { margin-bottom:7px }
