@@ -79,10 +79,20 @@ export function flyCard(card, target, recruit) {
     {transform:pose(dx*.66,dy*.52-22,tilt*8,.45*start+.55*scale),offset:.58},
     {transform:pose(dx,dy,0,scale)},
   ],{duration,easing:'cubic-bezier(.25,.55,.32,1)'});
-  const arrival = target.matches('img') && target.animate([{opacity:0},{opacity:1}],
-    {duration:returning ? 60 : 90,delay:duration-60,fill:'backwards'});
   const landing = duration - 30;
-  if (!returning) accent(target.closest('.result-card-collectible') ?? target, landing);
+  let arrival;
+  if (returning) {
+    // The shop keeps its portrait. Only the traveling copy fades away.
+    tile.animate([{opacity:1},{opacity:0}], {duration:120, delay:duration-120, fill:'forwards'});
+    arrival = target.animate([
+      {filter:'brightness(1)'}, {filter:'brightness(1.16)', offset:.35}, {filter:'brightness(1)'},
+    ], {duration:200, delay:landing, easing:'ease-out'});
+  } else {
+    if (target.matches('img')) {
+      arrival = target.animate([{opacity:0},{opacity:1}], {duration:90,delay:duration-60,fill:'backwards'});
+    }
+    accent(target.closest('.result-card-collectible') ?? target, landing);
+  }
 
   const events = new AbortController();
   function finish(cancelled) {
