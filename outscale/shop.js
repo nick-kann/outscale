@@ -234,13 +234,14 @@ async function start() {
   const playbackNode = byId('draft-playback');
   let displayedPicks = [];
 
-  function collectible(card) {
+  function collectible(card, detail = '') {
     return `<article class="result-card-collectible price-tier printed" data-price="${card.price}" aria-label="${card.name}">
       <div class="shop-portrait result-card-art"><img src="${card.portrait}" alt=""></div>
       <header class="result-card-identity"><div><p>${card.source}</p><h2>${card.name}</h2></div>
         <strong class="result-card-price">$${card.price}</strong></header>
       <dl class="result-card-ratings" aria-label="Character ratings">${ratings.stats.map((name, i) =>
         `<div><dt>${icon(name)}${name}</dt><dd>${card.stats[i]}</dd></div>`).join('')}</dl>
+      ${detail}
     </article>`;
   }
 
@@ -268,7 +269,37 @@ async function start() {
     </section>`;
   }
 
+  const pickDetail = byId('pick-detail');
+  pickDetail.onclick = event => {
+    if (event.target === pickDetail) pickDetail.close();
+  };
+
+  function syncPickControls() {
+    pickDetail.close();
+    resultsNode.querySelector('#result-card')?.remove();
+    for (const button of resultsNode.querySelectorAll('[data-pick]')) {
+      if (phone.matches) {
+        button.removeAttribute('aria-expanded');
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.setAttribute('aria-controls', pickDetail.id);
+      } else {
+        button.removeAttribute('aria-haspopup');
+        button.removeAttribute('aria-controls');
+        button.setAttribute('aria-expanded', 'false');
+      }
+    }
+  }
+  phone.addEventListener('change', syncPickControls);
+
   function toggleCard(button) {
+    const { card, mission, rank, points } = displayedPicks[button.dataset.pick];
+    if (phone.matches) {
+      byId('pick-content').innerHTML = collectible(card, calculation(card, mission, rank, points));
+      pickDetail.setAttribute('aria-label', card.name);
+      pickDetail.showModal();
+      pickDetail.scrollTop = 0;
+      return;
+    }
     const open = resultsNode.querySelector('[aria-expanded="true"]');
     if (open) {
       open.setAttribute('aria-expanded', 'false');
@@ -276,7 +307,6 @@ async function start() {
       byId('result-card').remove();
     }
     if (open === button) return;
-    const { card, mission, rank, points } = displayedPicks[button.dataset.pick];
     const panel = document.createElement('div');
     panel.id = 'result-card';
     panel.className = 'result-card';
@@ -290,7 +320,7 @@ async function start() {
   function pickButton({ index, points }, rank, mission) {
     const card = cards[index];
     const id = displayedPicks.push({ card, points, rank, mission }) - 1;
-    return `<button class="pick result-pick" data-pick="${id}" aria-expanded="false">
+    return `<button class="pick result-pick" data-pick="${id}">
       ${thumbnail(index)}${card.name} <b class="pick-points">+${format(points)}</b></button>`;
   }
 
@@ -342,6 +372,7 @@ async function start() {
         <p>Rating curve · ${[1,2,3,4,5,6,7].map(n => `${n} → ${fitRating(n)}`).join(' · ')}</p>
         <p>Rank counts lineups that fill all three phases. Each counts once at its better opening, including ties.</p>
       </details>`;
+    syncPickControls();
     byId('draft-result-title').focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }

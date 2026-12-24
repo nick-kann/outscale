@@ -116,3 +116,49 @@ dialog { border:1px solid var(--draft-panel-edge); border-radius:10px; width:min
 .placement strong { width:100% }
 .placement .failed { color:var(--red) }
 textarea { width:100%; margin-top:12px }
+
+/* Keep the phase weights legible without adding a second control row. */
+@media (max-width:700px) {
+  #sticky-phase-weights { padding:0; border:0 }
+  #sticky-phase-weights ul { gap:clamp(5px,2vw,12px) }
+  #sticky-phase-weights li { flex-direction:column; gap:4px }
+  #sticky-phase-weights svg { width:clamp(20px,6vw,25px); height:auto; aspect-ratio:1 }
+  #sticky-phase-weights .stat-weight { gap:2px }
+  #sticky-phase-weights .stat-weight span { width:5px; height:5px }
+  #results .result-pick { min-height:44px }
+}
+
+/* One foil frame holds the face, ratings and contribution. */
+#pick-detail {
+  width:min(310px, calc(100vw - 28px), max(270px, 37dvh));
+  max-height:calc(100dvh - 24px); border:0; border-radius:13px;
+  background:transparent; box-shadow:none;
+}
+#pick-detail::backdrop { background:rgb(8 9 16 / .76) }
+body:has(#pick-detail[open]) { overflow:hidden }
+#pick-detail form { position:sticky; top:0; height:0; z-index:3 }
+#pick-detail .dialog-close { width:44px; height:44px; top:9px; right:9px; border-radius:5px }
+#pick-detail .result-card-art { width:100%; aspect-ratio:3/4; max-height:max(155px, 100dvh - 440px) }
+#pick-detail .result-card-ratings > div:last-child:nth-child(odd) { grid-column:1 / -1 }
+@media (max-height:480px) {
+  #pick-detail form { position:relative }
+}
+#pick-detail .result-card-ratings dt { font-size:10.5px }
+#pick-detail .result-card-ratings svg { flex:none }
+#pick-detail .result-card-phase {
+  display:grid; grid-template-columns:1fr auto; align-items:center; column-gap:8px;
+  border:0; border-top:1px solid var(--card-frame); padding:12px;
+  background:linear-gradient(var(--card-satin-top),var(--card-satin-base)); color:var(--paper);
+}
+#pick-detail .result-card-phase > * { grid-column:1 / -1; margin:0 }
+#pick-detail .result-card-role { grid-column:1; color:var(--card-paper); text-transform:uppercase; letter-spacing:.08em }
+#pick-detail .result-card-phase h3 { grid-column:1; font-size:22px; margin-top:3px }
+#pick-detail .result-card-points { grid-column:2; grid-row:1 / 3; text-align:right; font-size:11px }
+#pick-detail .result-card-points strong { display:block; margin:0; font-size:32px }
+#pick-detail .result-card-math { margin-top:8px }
+#pick-detail .result-card-math :is(th,td) { padding-block:3px }
+#pick-detail .result-card-math ~ p { margin-top:5px; font-size:12px; color:var(--card-paper) }
+@media (prefers-reduced-motion:no-preference) {
+  #pick-detail[open] { animation:pick-reveal 170ms ease-out }
+  @keyframes pick-reveal { from { opacity:0; transform:translateY(6px) scale(.96) } }
+}
