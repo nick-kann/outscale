@@ -20,7 +20,9 @@ The `tides-1` calendar uses [proposal 6](roster-v6.md), [v8 ratings](ratings-v8.
 
 **Sound** — [Playback](sounds.js) uses two short clips generated with OpenAI Sound. A [foil rip](sounds/foil-rip.mp3) starts when a Gauntlet pack opens. A [soft tap](sounds/card-tap.mp3) accompanies a new card landing in either mode. The speaker button remembers the mute setting across both modes. Browsing, moving cards and battles stay quiet.
 
-**Shop controls** — A drafted card shows its phase. Tap it again to remove it, or select a different phase and tap to move it. The shop portrait stays visible in both directions. On removal, the returning copy fades into the portrait as it briefly brightens. Selecting a recruit in the lock review returns to their lineup controls.
+**Mobile header** — At 700px and below, the page heading identifies the current game. The header links directly to the other mode and keeps sound and help visible.
+
+**Shop controls** — A drafted card shows its phase. Tap it again to remove it, or select a different phase and tap to move it. The shop portrait stays visible in both directions. On phones, the sticky phase tab stands in for an offscreen lineup. On removal, the returning copy fades into the portrait as it briefly brightens. Selecting a recruit in the lock review returns to their lineup controls.
 
 **Pack layout** — The sealed pack shares a grid cell with the hidden, inert recruitment panel so the cards reserve their full height before the reveal. Check that the heading, bosses, bench and scroll position stay fixed when opening each pack. When scrolling, the current boss moves with the recruit cards. Verified all six packs on December 23, 2026 at 320, 390, 820, 900 and 1512 CSS pixels in Chrome.
 

@@ -2,9 +2,9 @@
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const visible = r => r.width && r.height && r.bottom > 0 && r.top < innerHeight;
 
-export function takeCard(image) {
+export function takeCard(image, anchor = image) {
   if (reduced.matches || !image?.animate) return;
-  const box = image.getBoundingClientRect();
+  const box = anchor.getBoundingClientRect();
   if (!visible(box)) return;
   return {box, src:image.src};
 }

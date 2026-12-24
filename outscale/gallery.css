@@ -6,12 +6,27 @@
 .sound-toggle svg { width:21px; height:21px }
 .sound-toggle[aria-pressed="true"] .mute,
 .sound-toggle[aria-pressed="false"] .waves { display:none }
-@media (max-width:399px), (min-width:521px) and (max-width:620px) {
-  .game-tools { gap:4px }
-  .game-tools .guide-trigger { width:40px; padding:0 }
-  .game-tools .sound-toggle { width:40px }
+@media (max-width:700px) {
+  /* The page heading already names the current game. */
+  .draft-site .site-header { grid-template-columns:1fr auto auto; gap:6px; padding:5px 10px }
+  .draft-site .site-header .wordmark { font-size:clamp(27px,8vw,34px) }
+  .mode-link[aria-current="page"] { display:none }
+  .draft-site .mode-link {
+    background:none; border:0; box-shadow:none; padding:0 7px; gap:6px;
+    color:var(--accent); font-size:clamp(17px,4.8vw,21px); letter-spacing:.4px;
+  }
+  .mode-link::after { content:"→"; font:900 16px var(--body) }
+  .game-tools { gap:0; align-items:center }
+  .game-tools::before { content:""; height:22px; border-left:1px solid var(--divider) }
+  .game-tools .secondary-button {
+    display:grid; place-items:center; width:44px; height:44px; padding:0;
+    background:none; border:0; box-shadow:none;
+  }
   .game-tools .guide-trigger span { display:none }
-  .game-tools .guide-trigger::before { content:"?"; font:400 25px/1 var(--display) }
+  .game-tools .guide-trigger::before {
+    content:"?"; font:900 15px/18px var(--body); width:18px; height:18px;
+    border:2px solid currentColor; border-radius:50%;
+  }
 }
 @media (min-width:1120px) {
   .draft-site .site-header { padding-inline:max(30px, (100% - var(--shop-width)) / 2) }

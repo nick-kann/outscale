@@ -198,10 +198,16 @@ async function start() {
     const picks = state.picks.map(row => row.filter(index => i !== index));
     if (slot >= 0) picks[slot].push(i);
     if (!game.valid({ ...state, picks })) return notify(`You need $${cards[i].price - remaining()} more.`);
-    const newPick = slot >= 0 && findSlot(i) < 0;
+    const previous = findSlot(i);
+    const newPick = slot >= 0 && previous < 0;
     const assigned = () => document.querySelector(`.assignment-name[data-drag-card="${i}"] .mini`);
     const portrait = () => byId('card-' + cards[i].id).closest('.shop-card').querySelector('img');
-    const card = takeCard(assigned()) ?? (slot >= 0 && takeCard(portrait()));
+    // Reverse the trip to the sticky phase tab when the lineup is offscreen.
+    let card = takeCard(assigned());
+    if (!card && slot >= 0) card = takeCard(portrait());
+    if (!card && slot < 0 && phone.matches && previous >= 0) {
+      card = takeCard(portrait(), byId('tab-' + previous));
+    }
     state.picks = picks;
     if (slot >= 0) active = slot;
     save();
