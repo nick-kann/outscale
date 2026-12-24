@@ -89,7 +89,7 @@ The [playable page](../index.html) uses [its own scoring and solver](harbor.js) 
 - [ ] Recheck Anubis and Hades across more mission types. Monitor Peter Pan and Tesla for high forced-pick rates. See [individual results](balance/recruits.md).
 - [x] Test the OG five-fight rules against the 72 recruits and verify one board for each [Tides finale](balance/gauntlet.md).
 - [x] Adapt [Gauntlet](../docs/gauntlet-v3.md#handoff) with six recruits across five fights, limited uses, visible boss rules and exact ratings on recruitment. Verify every opening pick has a sweep route.
-- [ ] Test return play and shared challenges with existing players and newcomers. Use those results to decide whether to invest in a larger roster.
+- [ ] Test return play and shared challenges with existing players and newcomers. The [two-week growth experiment](growth.md#two-weeks-to-decide-what-to-build) tracks who finishes a friend's draft and who initiates the next one. Use those results to decide whether to invest in a larger roster.
 
 ## 4. Commercial release decisions
 

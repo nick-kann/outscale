@@ -2,7 +2,7 @@ import { accent, flyCard, takeCard } from './card-motion.js';
 import { budget, rotation, tidesRules, challenges, createGame, fitRating, rankLabel } from './harbor.js';
 import { tidesDraft, newYorkDay } from './harbor-tides.js';
 import { playHarbor, outcome } from './harbor-playback.js';
-import { copyResultsButton, copyResults } from '../src/shared/results-copy.js';
+import { resultButtons, shareResults } from './results-share.js';
 import { statIcon as icon } from '../src/shared/stat-icons.js';
 
 const byId = id => document.getElementById(id);
@@ -318,7 +318,7 @@ async function start() {
     const top = rankLabel(threePhase, own.total);
     const total = (label, score, style = '') => `<p class="draft-total ${style}"><span>${label}</span>${format(score)} <small>/ ${format(best)}</small></p>`;
     resultsNode.innerHTML = `<header class="draft-result-header">
-      <h2 id="draft-result-title" tabindex="-1">Encounter results</h2>${copyResultsButton('share')}</header>
+      <h2 id="draft-result-title" tabindex="-1">Encounter results</h2>${resultButtons('share')}</header>
       <div class="draft-score-summary results-score-strip">
         <div class="draft-scores">${total(rival ? 'You' : 'Your score', own.total)}
           ${rival ? total('Them', rival.total, 'rival-total') : ''}</div>
@@ -360,14 +360,14 @@ async function start() {
     })), results, encounter.id);
   }
 
-  async function share() {
+  async function share(button) {
     const { scores, total } = game.score(state);
     const url = new URL('./', location.href);
     url.search = '?v=' + challenge + (rotating ? '&day=' + day : '') + '&team=' + game.encode(state);
     const { best, threePhase } = game.solve();
     const top = rankLabel(threePhase, total);
     const result = `OUTSCALE · ${bossName}\n${scores.map(n => n >= 120 ? '🟩' : n >= 80 ? '🟨' : '🟥').join('')} ${format(total)}/${format(best)} challenge best · ${top} of three-phase lineups\n${url}`;
-    if (!await copyResults(byId('share'), result)) {
+    if (!await shareResults(button, result)) {
       dialog('Copy your result', '<textarea readonly aria-label="Your result" rows="5"></textarea>');
       const field = modal.querySelector('textarea');
       field.value = result;
@@ -440,7 +440,7 @@ async function start() {
     if ('close' in data) return modal.close();
     if (locked) {
       if ('pick' in data) return toggleCard(button);
-      if (button.id === 'share') return share();
+      if (button.classList.contains('results-copy')) return share(button);
       return;
     }
     if ('slot' in data) {

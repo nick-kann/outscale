@@ -1,3 +1,12 @@
+/* Keep both result controls together when the heading wraps on phones. */
+.results-sharing { display:contents }
+.results-share { display:none }
+@media (max-width:700px) {
+  .results-sharing { display:flex; gap:8px }
+  .results-share { display:inline-flex; width:44px }
+  .results-share svg { width:22px; height:22px }
+}
+
 /* Keep the center quiet. The environment occupies the left third of each wide print. */
 @media (min-width:851px) {
   #atmosphere .scenery {

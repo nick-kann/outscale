@@ -38,7 +38,7 @@ jobs:
           dest=../_site/outscale
           mkdir -p "$dest/balance" "$dest/art/generated"
           cp -R gauntlet "$dest/"
-          cp shop.css gallery.css card-motion.js shop.js harbor*.js roster{,-v6}.json ratings-v{5,6,7,8}.json "$dest/"
+          cp shop.css gallery.css card-motion.js results-share.js shop.js harbor*.js roster{,-v6}.json ratings-v{5,6,7,8}.json "$dest/"
           cp balance/encounters{,-v6,-v7}.json balance/tides-{encounters,v1}.json "$dest/balance/"
           cp -R art/harbor art/sprites art/paper.svg "$dest/art/"
           cp art/generated/{kraken,cthulhu,hydra,fenrir}.webp art/generated/banner-*.webp "$dest/art/generated/"

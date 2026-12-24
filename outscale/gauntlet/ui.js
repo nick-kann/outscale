@@ -1,7 +1,7 @@
 import { openPack } from './open-pack.js';
 import { accent, flyCard, takeCard } from '../card-motion.js';
 import { statIcon } from '../../src/shared/stat-icons.js';
-import { copyResults, copyResultsButton } from '../../src/shared/results-copy.js';
+import { resultButtons, shareResults } from '../results-share.js';
 import { encodeGauntletRun, readGauntletRun } from '../../src/gauntlet/gauntlet-share.js';
 import { setupHowToPlay } from '../../src/shared/how-to-play.js?v=3';
 import { escapeHTML, resultCharacterCard, showPortraitFallbacks } from '../../src/shared/result-character-card.js?v=8';
@@ -300,7 +300,7 @@ function results() {
   const rank = gauntletRankLabel(solved, state);
   return `<section class="gauntlet-results results-surface" aria-labelledby="gauntlet-result-title">
     <header><h2 id="gauntlet-result-title">${state.wins===rounds?'Clean sweep!':'Gauntlet complete'}</h2>
-    ${copyResultsButton('copy')}</header>
+    ${resultButtons('copy')}</header>
     <div class="draft-score-summary results-score-strip">
       <p class="draft-total"><span>Bosses cleared</span>${state.wins} <small>/ ${rounds}</small></p>
       <div class="draft-score-context">
@@ -445,13 +445,13 @@ game.onclick=async event=>{
     flyCard(card, $('.bench article:last-child .result-card-art img'), {
       name:state.roster.at(-1).name, count:state.roster.length+'/'+packCount,
     });
-  } else if(btn.id==='copy') {
+  } else if(btn.classList.contains('results-copy')) {
     const url=new URL(location.pathname,location.origin);
     url.search=new URLSearchParams({day:date,v:version,run:encodeGauntletRun(actions)});
     if (showPackStats) url.searchParams.set('stats','1');
     const rank = gauntletRankLabel(solved, state);
     const text=`OUTSCALE Gauntlet · ${date}\n${state.fights.map(f=>f.win?'🟩':'🟥').join('')} ${state.wins}/${rounds} wins · ${state.total}/${rounds*15} · ${rank} of possible runs\n${url}`;
-    if (!await copyResults(btn, text)) window.prompt('Copy result',text);
+    if (!await shareResults(btn, text)) window.prompt('Copy result',text);
   }
 };
 restore();
