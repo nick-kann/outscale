@@ -20,6 +20,8 @@ The `tides-1` calendar uses [proposal 6](roster-v6.md), [v8 ratings](ratings-v8.
 
 **Sound** — [Playback](sounds.js) uses two short clips generated with OpenAI Sound. A [foil rip](sounds/foil-rip.mp3) starts when a Gauntlet pack opens. A [soft tap](sounds/card-tap.mp3) accompanies a new card landing in either mode. The speaker button remembers the mute setting across both modes. Browsing, moving cards and battles stay quiet.
 
+**Shop controls** — A drafted card shows its phase. Tap it again to remove it, or select a different phase and tap to move it. Returning recruits land flush with the shop portrait without a second foil frame. Selecting a recruit in the lock review returns to their lineup controls.
+
 **Pack layout** — The sealed pack shares a grid cell with the hidden, inert recruitment panel so the cards reserve their full height before the reveal. Check that the heading, bosses, bench and scroll position stay fixed when opening each pack. When scrolling, the current boss moves with the recruit cards. Verified all six packs on December 23, 2026 at 320, 390, 820, 900 and 1512 CSS pixels in Chrome.
 
 **Pack ratings** — All three cards show their six base ratings before recruitment, in one row on [desktop](previews/recruit-stats-desktop.png) and two rows on [phones](previews/recruit-stats-phone.png). Scouting another boss leaves the order and styling unchanged.
@@ -70,7 +72,7 @@ The `tides-1` calendar uses [proposal 6](roster-v6.md), [v8 ratings](ratings-v8.
 - [x] Rework the [Kraken banner](previews/kraken-banner.png) as a maritime woodblock print. A blood moon frames the Kraken as one arm curls around a ship. Checked title clearance and the crop in Chrome at 320, 390 and 1512 CSS pixels.
 - [x] Inspect all 18 portraits at full size. Correct Robin’s bow grip and give Houdini two closed cuffs joined by a continuous chain.
 - [x] Break up the row of upward-looking faces. Blackbeard signals a broadside, Tesla tunes a sparking coil and Arthur draws the sword from the stone. Hercules lifts a slab overhead. Keep the original Row C study and use the [revised composition guide](art/README.md#what-makes-a-row-c-card) for future batches.
-- [x] Open the shop in price order and select **Hide names**. Checked all 18 printed portraits in Chrome at [390 px](previews/portraits-phone.png) and [1512 px](previews/portraits-desktop.png). Both rosters use the six new files.
+- [x] Verify the portraits in price order. The shop now keeps names visible and offers one-tap sorting by ascending price, descending price or name. Checked all 18 printed portraits in Chrome at [390 px](previews/portraits-phone.png) and [1512 px](previews/portraits-desktop.png). Both rosters use the six new files.
 - [ ] During the recognition playtest, ask what each recruit is doing before revealing names. Check whether players identify Blackbeard at full length and understand Tesla’s equipment at phone size.
 
 ## 2. First playable Team Draft

@@ -50,30 +50,39 @@ export function flyCard(card, target, recruit) {
   const to = receipt ? target.getBoundingClientRect() : dest;
   if (!visible(to)) return;
   const duration = recruit ? 440 : 330;
+  // A square lineup thumbnail returns to a tall portrait. Scale the final
+  // artwork uniformly so the last frame matches the shop without a crop jump.
+  const returning = target.matches('.shop-portrait img');
+  const face = returning ? to : from;
+  const start = returning ? Math.min(from.width/to.width, from.height/to.height) : 1;
   const tile = document.createElement('div');
-  tile.className = 'flying-card';
+  tile.className = returning ? 'returning-card' : 'flying-card';
   tile.setAttribute('aria-hidden','true');
   const image = new Image();
   image.src = card.src;
   tile.append(image);
-  Object.assign(tile.style, {left:from.left+'px',top:from.top+'px',width:from.width+'px',height:from.height+'px'});
+  Object.assign(tile.style, {
+    left:from.left + (from.width-face.width)/2 + 'px',
+    top:from.top + (from.height-face.height)/2 + 'px',
+    width:face.width+'px', height:face.height+'px',
+  });
   document.body.append(tile);
 
   const dx = to.left + to.width/2 - from.left - from.width/2;
   const dy = to.top + to.height/2 - from.top - from.height/2;
-  const scale = Math.min(to.width/from.width,to.height/from.height);
+  const scale = returning ? 1 : Math.min(to.width/from.width,to.height/from.height);
   const tilt = dx < 0 ? -1 : 1;
   const pose = (x,y,angle,size) => `translate(${x}px,${y}px) rotate(${angle}deg) scale(${size})`;
   const flight = tile.animate([
-    {transform:pose(0,0,0,1)},
-    {transform:pose(dx*.06,dy*.04-14,tilt*4,1.035),offset:.19},
-    {transform:pose(dx*.66,dy*.52-22,tilt*8,.45+.55*scale),offset:.58},
+    {transform:pose(0,0,0,start)},
+    {transform:pose(dx*.06,dy*.04-14,tilt*4,start*1.035),offset:.19},
+    {transform:pose(dx*.66,dy*.52-22,tilt*8,.45*start+.55*scale),offset:.58},
     {transform:pose(dx,dy,0,scale)},
   ],{duration,easing:'cubic-bezier(.25,.55,.32,1)'});
   const arrival = target.matches('img') && target.animate([{opacity:0},{opacity:1}],
-    {duration:90,delay:duration-60,fill:'backwards'});
+    {duration:returning ? 60 : 90,delay:duration-60,fill:'backwards'});
   const landing = duration - 30;
-  accent(target.closest('.result-card-collectible') ?? target, landing);
+  if (!returning) accent(target.closest('.result-card-collectible') ?? target, landing);
 
   const events = new AbortController();
   function finish(cancelled) {

@@ -13,11 +13,41 @@ body:has(#atmosphere[data-boss="fenrir"]) #draft-boss { background:linear-gradie
 #status { margin-top:12px; color:var(--aqua); font-weight:800 }
 .shop-heading { display:grid; grid-template-columns:1fr auto; align-items:center; gap:0 8px }
 .shop-heading p { grid-column:1 / -1 }
-#filters { display:flex; gap:6px }
-#filters > * { padding:6px 9px; min-height:36px; border:1px solid var(--draft-panel-edge); box-shadow:none; border-radius:3px; color:var(--paper); font:800 13px var(--body); background:var(--panel-recess) }
-#names[aria-pressed=true] { background:var(--accent-surface); border-color:var(--accent-border); color:var(--accent) }
+#sort {
+  display:grid; grid-template-columns:repeat(3,1fr); position:relative; isolation:isolate;
+  background:var(--panel-recess); border:1px solid var(--draft-panel-edge);
+  border-radius:7px; box-shadow:2px 3px #000; padding:3px;
+}
+#sort::before {
+  content:""; position:absolute; inset:3px auto 3px 3px; width:calc((100% - 6px)/3);
+  border-radius:4px; background:repeating-linear-gradient(135deg,#0001 0 2px,transparent 2px 8px),var(--accent);
+}
+#sort:has([value=high]:checked)::before { translate:100% }
+#sort:has([value=alpha]:checked)::before { translate:200% }
+#sort label {
+  position:relative; display:grid; place-items:center; min-height:34px;
+  padding:0 clamp(7px, calc(10vw - 65px), 14px); white-space:nowrap; font:900 14px var(--body); border-radius:4px;
+}
+#sort input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer }
+#sort label:has(:checked) { color:var(--ink) }
+#sort label:has(:focus-visible) { outline:2px solid var(--paper); outline-offset:1px }
+@media (hover:hover) {
+  #sort label:hover:not(:has(:checked)) { background:var(--accent-surface); color:var(--accent) }
+}
+@media (prefers-reduced-motion:no-preference) {
+  #sort::before { transition:translate 160ms cubic-bezier(.2,.85,.25,1.1) }
+  #sort label { transition:color 140ms, background-color 140ms }
+}
+@media (forced-colors:active) {
+  #sort label:has(:checked) { text-decoration:underline }
+}
 #cards .shop-meta { font-size:13px; overflow-wrap:anywhere }
 #cards .shop-card.chosen { outline:2px solid var(--accent); outline-offset:2px; cursor:pointer }
+#cards .assigned-phase {
+  position:absolute; z-index:2; inset:auto auto 5px 4px; padding:3px 6px;
+  background:var(--accent); color:var(--ink); border-radius:3px; box-shadow:2px 2px var(--ink);
+  font:900 12px var(--body);
+}
 #cards .chosen button { background:var(--accent-surface); border-color:var(--accent-border); color:var(--accent) }
 #cards .expensive { opacity:.54; filter:grayscale(.7) }
 #cards .expensive button { color:var(--paper) }
@@ -42,13 +72,12 @@ body:has(#atmosphere[data-boss="fenrir"]) #draft-boss { background:linear-gradie
 }
 @media (max-width:700px) {
   #cards .shop-meta { font-size:11px }
-  #filters > * { font-size:12px; min-height:44px; padding:5px }
+  #sort label { min-height:44px; padding:0 6px; font-size:12px }
   #shop-title { font-size:clamp(22px,6.6vw,34px) }
   #cards .shop-card:not(.expensive) { cursor:pointer }
 }
 @media (max-width:370px) {
-  #filters { gap:3px }
-  #filters > * { font-size:11px; padding:4px }
+  #sort label { padding:0 3px }
   #cards .shop-meta { display:none }
   #cards .shop-title strong { grid-column:1 / -1; justify-self:start }
 }

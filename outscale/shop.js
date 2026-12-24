@@ -66,7 +66,7 @@ async function start() {
   const { cards } = game;
   for (const card of cards) card.portrait = new URL(card.portrait, import.meta.url).href;
   const shared = params.get('v') === challenge && (!rotating || params.has('day')) && game.decode(params.get('team'));
-  let state = empty(), locked = false, active = 0, blind = false;
+  let state = empty(), locked = false, active = 0;
   try {
     const save = JSON.parse(localStorage.getItem(key));
     if (game.valid(save?.state)) {
@@ -83,7 +83,7 @@ async function start() {
   const job = slot => encounter.jobs[phase(slot)];
   const findSlot = i => state.picks.findIndex(row => row.includes(i));
   const thumbnail = i => `<img class="mini" src="${cards[i].portrait}" draggable="false" alt="">`;
-  const title = i => blind ? `Card ${i + 1}` : cards[i].name;
+  const title = i => cards[i].name;
 
   const bar = byId('draft-budget');
   const phone = matchMedia('(max-width: 700px)');
@@ -108,7 +108,7 @@ async function start() {
 
   function renderCards() {
     const order = cards.map(card => card.index);
-    const sort = byId('sort').value;
+    const sort = byId('sort').querySelector(':checked').value;
     if (sort === 'alpha') order.sort((a, b) => cards[a].name.localeCompare(cards[b].name));
     else order.sort((a, b) => (cards[a].price - cards[b].price) * (sort === 'low' ? 1 : -1));
     byId('cards').innerHTML = order.map(i => {
@@ -116,13 +116,17 @@ async function start() {
       const slot = findSlot(i);
       const chosen = slot >= 0;
       const expensive = !chosen && price > remaining();
-      const action = chosen ? `✓ Phase ${slot + 1} · Edit` : expensive ? 'Over budget' : '<span aria-hidden="true">+</span> Draft';
+      const action = chosen
+        ? (slot === active ? 'Remove' : `Move to P${active + 1}`)
+        : expensive ? 'Over budget' : '<span aria-hidden="true">+</span> Draft';
       return `<article class="shop-card price-tier ${chosen ? 'chosen' : expensive ? 'expensive' : ''}" data-price="${price}"
           ${chosen || expensive ? '' : `data-drag-card="${i}" draggable="${!phone.matches}"`}>
-        <div class="shop-portrait"><img src="${portrait}" alt="" draggable="false"></div>
+        <div class="shop-portrait"><img src="${portrait}" alt="" draggable="false">
+          ${chosen ? `<span class="assigned-phase">✓ Phase ${slot + 1}</span>` : ''}
+        </div>
         <div class="shop-content">
           <div class="shop-title"><h3 class="recruit">${title(i)}</h3>
-            <p class="shop-meta">${blind ? '' : source}</p><strong>$${price}</strong>
+            <p class="shop-meta">${source}</p><strong>$${price}</strong>
           </div>
           <button id="card-${id}" class="secondary-button" data-card="${i}" ${expensive ? 'disabled' : ''}>
             ${action}<span class="sr-only"> ${title(i)}</span>
@@ -186,8 +190,6 @@ async function start() {
     const unfilled = state.picks.filter(row => !row.length).length;
     byId('draft-rule').textContent = unfilled ? `${unfilled} unassigned ${unfilled === 1 ? 'phase scores' : 'phases score'} zero if left empty.` : 'Three phases, up to 15 points each.';
     byId('lock-team').disabled = remaining() === budget;
-    byId('names').textContent = blind ? 'Show names' : 'Hide names';
-    byId('names').setAttribute('aria-pressed', blind);
     renderCards();
     if (focus) byId(focus)?.focus({ preventScroll: true });
   }
@@ -215,17 +217,10 @@ async function start() {
     notify(slot < 0 ? `${title(i)} removed` : `${title(i)} → Phase ${slot + 1}`);
   }
 
-  function edit(i) {
-    dialog(title(i), `<p>Assigned to ${job(findSlot(i))} · $${cards[i].price}</p>` +
-      state.picks.map((_, slot) => slot === findSlot(i) ? '' :
-        `<p><button data-move="${i}" data-to="${slot}">Move to ${job(slot)}</button></p>`).join('') +
-      `<div class="actions"><button data-move="${i}" data-to="-1">Remove</button><button data-close>Keep here</button></div>`);
-  }
-
   function review() {
     dialog('Lock this lineup?', `<p>$${budget - remaining()} of $${budget} spent. ${remaining() ? 'You can leave money unspent.' : ''}</p>` +
       state.picks.map((row, i) => `<div class="placement"><strong>${i + 1}. ${job(i)}</strong>
-        ${row.map(index => `<button data-card="${index}">${thumbnail(index)}${title(index)}</button>`).join('') || '<span class="failed">Empty · 0 points</span>'}</div>`).join('') +
+        ${row.map(index => `<button data-review="${index}" aria-label="Edit ${title(index)} in phase ${i + 1}">${thumbnail(index)}${title(index)}</button>`).join('') || '<span class="failed">Empty · 0 points</span>'}</div>`).join('') +
       '<div class="actions"><button data-close>Keep drafting</button><button class="primary" id="confirm">Lock & reveal</button></div>');
   }
 
@@ -424,10 +419,9 @@ async function start() {
   });
 
   byId('sort').onchange = renderCards;
-  byId('names').onclick = () => { blind = !blind; render(); };
   byId('lock-team').onclick = review;
   byId('guide').onclick = () => dialog('How to play', `
-    <p>Choose an opening, select a phase, then tap a card to add a recruit. Tap the card again to move or remove that recruit.</p>
+    <p>Choose an opening, select a phase, then tap a card to add a recruit. Tap it again to remove it. To move a recruit, select another phase and tap their card.</p>
     <p>Split $${budget} across three phases. You can leave money unspent. Each recruit can serve once.</p>
     <p>More gold dots give a stat more weight. Recruit ratings stay hidden until you lock in.</p>
     <p>Your strongest match leads. The next recruit adds one eighth of their usual score, then one sixty-fourth. A phase clears at 12 and caps at 15. Score 8 for a partial success.</p>
@@ -449,10 +443,13 @@ async function start() {
       render();
     } else if ('card' in data) {
       const index = Number(data.card);
-      if (findSlot(index) < 0) place(index, active);
-      else edit(index);
-    } else if ('move' in data) {
+      place(index, findSlot(index) === active ? -1 : active);
+    } else if ('review' in data) {
       modal.close();
+      const row = byId('phases').querySelector(`[data-drag-card="${data.review}"]`).closest('li');
+      row.scrollIntoView({ block: 'center' });
+      row.querySelector('summary').focus({ preventScroll: true });
+    } else if ('move' in data) {
       place(Number(data.move), Number(data.to));
     } else if (button.id === 'confirm') {
       modal.close();

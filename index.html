@@ -65,13 +65,10 @@
       <section id="shop-section" aria-labelledby="shop-title">
         <header class="shop-heading">
           <h2 id="shop-title" tabindex="-1">Shared shop</h2>
-          <div id="filters">
-            <button class="secondary-button" id="names" aria-pressed="false">Hide names</button>
-            <select aria-label="Sort cards" id="sort">
-              <option value="low">Price ↑</option>
-              <option value="high">Price ↓</option>
-              <option value="alpha">Name A–Z</option>
-            </select>
+          <div id="sort" role="radiogroup" aria-label="Sort cards">
+            <label><input type="radio" name="order" value="low" aria-label="Price, low to high" checked>Price ↑</label>
+            <label><input type="radio" name="order" value="high" aria-label="Price, high to low">Price ↓</label>
+            <label><input type="radio" name="order" value="alpha" aria-label="Name A to Z">A–Z</label>
           </div>
           <p id="shop-instruction" aria-live="polite"></p>
           <p class="shop-drop-instruction">Drop here to remove</p>

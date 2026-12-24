@@ -91,8 +91,8 @@ Each shop contains eight $2–$3, six $4–$5 and four $6–$7 cards. No recruit
 
 ## Next playtest
 
-1. Open the shop in a fresh private browsing session on a phone for each participant. Locked results persist on refresh. Select **Hide names** before handing it over.
-2. Show the shop to current players and people who have never played OUTSCALE. Hide names briefly to check recognition. Then reveal the names and ask which card they want first, who they would team up with and why.
+1. Open the shop in a fresh private browsing session on a phone for each participant. Locked results persist on refresh.
+2. Show the shop to current players and people who have never played OUTSCALE. Ask which card they want first, who they would team up with and why.
 3. Before lock-in, ask “Where else would you use that recruit?” and “Who would you choose instead, and why?” Record their reasoning before offering any explanation. For the 54 recruits without portraits, test names and perceived abilities separately from visual recognition.
 4. After lock-in, check whether players recognize the [new sprites](art/harbor-sprites.png) during playback. Ask them to read the outcome from the comic panel, then open a portrait in the results and explain the points. Record recognition, unprompted picks and requests to play or share the challenge. Prioritize characters players want to draft before tuning ratings.
 
