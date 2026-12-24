@@ -1,5 +1,7 @@
 // Immutable challenge identity. Shop positions are the order in proposal 5, independent of display sort.
 export const challenge = 'harbor-3';
+export const rotation = 'tides-1';
+export const tidesRules = { ratings: 'ratings-v8.json', encounters: 'balance/tides-encounters.json', count: 6 };
 export const challenges = new Map([
   ['harbor-1', { ratings: 'ratings-v5.json', encounters: 'balance/encounters.json', count: 7 }],
   ['harbor-2', { ratings: 'ratings-v6.json', encounters: 'balance/encounters-v6.json', count: 6 }],
@@ -20,13 +22,16 @@ export function rankLabel(threePhase, total) {
 }
 
 export function createGame(roster, ratings, encounter, version = challenge) {
-  const rules = challenges.get(version);
-  if (roster.version !== 'proposal-5' || !rules || ratings.rosterVersion !== roster.version
+  const rotating = version === rotation;
+  const rules = rotating ? tidesRules : challenges.get(version);
+  if (roster.version !== (rotating ? 'proposal-6' : 'proposal-5') || !rules || ratings.rosterVersion !== roster.version
     || ratings.version !== 'outscale-' + rules.ratings.slice(0, -5)
     || ratings.stats.length !== rules.count || encounter.phases.length !== 4
     || encounter.phases.some(weights => weights.length !== rules.count)
     || roster.first.some(card => ratings.ratings[card.id]?.length !== rules.count)
-    || encounter.id !== 'kraken' || roster.first.length !== slots) throw Error('Unexpected challenge version');
+    || (!rotating && encounter.id !== 'kraken') || roster.first.length !== slots
+    || new Set(roster.first.map(card => card.id)).size !== slots
+    || roster.first.some(card => card.id === encounter.id)) throw Error('Unexpected challenge version');
   const cards = roster.first.map((card, index) => {
     const stats = ratings.ratings[card.id];
     const fits = encounter.phases.map(weights =>

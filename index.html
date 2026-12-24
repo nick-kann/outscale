@@ -1,101 +1,99 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <script>
-      if (new URLSearchParams(location.search).has('prototype')) {
-        location.replace('./prototypes/outscale/shop.html' + location.search + location.hash);
-      }
-    </script>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#20222b">
-    <meta name="description" content="Draft a team of Marvel and DC characters, beat a new three-phase boss encounter each day, and share your score.">
-    <title>Outscale — Daily Team Draft</title>
-    <link rel="icon" href="./assets/favicon.svg">
-    <link rel="stylesheet" href="./src/shared/styles.css?v=31">
-    <link rel="stylesheet" href="./src/shared/how-to-play.css?v=2">
-    <script type="module" src="./src/shared/card-feedback.js?v=3"></script>
-  </head>
-  <body class="draft-site">
-    <div id="atmosphere" aria-hidden="true"></div>
-    <a class="skip-link" href="#draft-game">Skip to game</a>
-    <header class="site-header">
-      <a class="wordmark" href="./" aria-label="Outscale home"><span class="wordmark-out">OUT</span><span class="wordmark-scale">SCALE</span></a>
-      <nav class="mode-nav" aria-label="Game modes">
-        <a class="mode-link" href="./" aria-current="page">Team Draft</a>
-        <a class="mode-link" href="./gauntlet">Gauntlet</a>
-      </nav>
-      <button type="button" class="secondary-button guide-trigger" data-guide-open aria-haspopup="dialog" hidden>How to play</button>
-    </header>
-    <div id="draft-start-error" role="alert" hidden>
-      Team Draft couldn’t load. <button type="button" class="secondary-button" onclick="location.reload()">Try again</button>
+<head>
+  <meta charset="utf-8">
+  <meta name="description" content="Draft a team of legends with $14. Face a new boss each day, choose your opening and clear three missions in OUTSCALE.">
+  <link rel="icon" href="./assets/favicon.svg">
+  <script>
+    const query = new URLSearchParams(location.search);
+    // Published Marvel/DC challenges use numeric versions. Keep their original team codes.
+    const legacy = query.has('day') && /^\d+$/.test(query.get('v'));
+    if (query.has('og') || legacy || ['doomsday', 'mega'].includes(query.get('map'))) {
+      location.replace('./og.html' + location.search + location.hash);
+    } else if (query.has('prototype')) {
+      query.delete('prototype');
+      history.replaceState(history.state, '', './' + (query.size ? '?' + query : '') + location.hash);
+    }
+  </script>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>OUTSCALE · Team Draft</title>
+  <link rel="stylesheet" href="./src/shared/styles.css">
+  <link rel="stylesheet" href="./prototypes/outscale/gallery.css">
+  <link rel="stylesheet" href="./prototypes/outscale/shop.css">
+  <script type="module" src="./src/shared/card-feedback.js"></script>
+</head>
+<body class="draft-site">
+  <div id="atmosphere" data-boss="kraken" aria-hidden="true"></div>
+  <a class="skip-link" href="#draft-game">Skip to game</a>
+  <header class="site-header">
+    <a class="wordmark" href="./" aria-label="OUTSCALE home"><span class="wordmark-out">OUT</span><span class="wordmark-scale">SCALE</span></a>
+    <nav class="mode-nav" aria-label="Game modes">
+      <a class="mode-link" href="./" aria-current="page">Team Draft</a>
+    </nav>
+    <button id="guide" class="secondary-button guide-trigger" aria-haspopup="dialog">How to play</button>
+  </header>
+  <main class="draft-page" id="draft-game" tabindex="-1">
+    <section class="draft-intro">
+      <div class="draft-intro-copy">
+        <p class="eyebrow">HARBOR CHALLENGE</p>
+        <h1>TEAM <span>DRAFT</span></h1>
+        <a id="jump-to-shop" class="jump-to-shop" href="#shop-title" hidden>Browse shop <span aria-hidden="true">↓</span></a>
+      </div>
+      <div id="draft-boss" class="has-portrait">
+        <span class="draft-boss-copy"><span>Boss encounter</span><strong></strong></span>
+        <img class="draft-boss-art" alt="">
+      </div>
+    </section>
+    <div id="status" role="status">Loading the shop…</div>
+    <div id="draft-budget" class="draft-budget" hidden>
+      <strong id="budget"></strong>
+      <div class="phase-tabs" id="tabs" role="group" aria-label="Phase to draft into"></div>
+      <div id="sticky-phase-weights" aria-live="polite"></div>
+      <button id="lock-team" class="primary-button" aria-label="Lock lineup" disabled>
+        <span class="lock-label">Lock lineup</span><span class="lock-label-short" aria-hidden="true">Lock</span>
+      </button>
     </div>
-    <script type="module" src="./src/team-draft/draft.js?v=21.1" onerror="document.getElementById('draft-loading')?.setAttribute('hidden', ''); document.getElementById('draft-start-error').hidden = false"></script>
-    <main class="draft-page is-loading" id="draft-game" tabindex="-1">
-      <section class="draft-intro">
-        <div class="draft-intro-copy">
-          <p id="draft-date" class="eyebrow"></p>
-          <h1>TEAM <span>DRAFT</span></h1>
-          <p id="draft-instructions"></p>
-          <a id="jump-to-shop" class="jump-to-shop" href="#shop-title" hidden>Browse shop <span aria-hidden="true">↓</span></a>
-        </div>
-        <div id="draft-boss"></div>
-        <a id="challenge-navigation" hidden></a>
-        <p id="challenge-status" role="status"></p>
+    <div id="draft" class="draft-workspace" hidden>
+      <section class="draft-briefing" aria-label="Phase assignments">
+        <div id="phases" class="mission-grid"></div>
+        <p id="draft-rule" class="draft-rule" aria-live="polite"></p>
       </section>
-      <div class="draft-loading" id="draft-loading">
-        <p id="draft-load-label">Loading Team Draft…</p>
-        <div id="draft-load-progress" class="draft-load-track" role="progressbar" aria-labelledby="draft-load-label"><span></span></div>
-      </div>
-      <div class="draft-budget" id="draft-budget">
-        <strong id="budget"></strong>
-        <div class="phase-tabs" id="phase-tabs" role="group" aria-label="Phase to draft into"></div>
-        <div id="sticky-phase-weights" aria-live="polite"></div>
-        <button id="lock-team" class="primary-button" aria-label="Lock lineup" disabled><span class="lock-label">Lock lineup</span><span class="lock-label-short" aria-hidden="true">Lock</span></button>
-      </div>
-      <section id="draft-playback" class="draft-playback" aria-labelledby="playback-title" hidden>
-        <header class="playback-header">
-          <h2 id="playback-title" tabindex="-1">Mission playback</h2>
-          <p id="playback-encounter"></p>
-        </header>
-        <div class="playback-layout">
-          <div class="playback-panel">
-            <canvas id="mission-screen" width="320" height="180" aria-hidden="true"></canvas>
-            <p id="playback-cue" role="status" aria-atomic="true"></p>
+      <section id="shop-section" aria-labelledby="shop-title">
+        <header class="shop-heading">
+          <h2 id="shop-title" tabindex="-1">Shared shop</h2>
+          <div id="filters">
+            <button class="secondary-button" id="names" aria-pressed="false">Hide names</button>
+            <select aria-label="Sort recruits" id="sort">
+              <option value="low">Price ↑</option>
+              <option value="high">Price ↓</option>
+              <option value="alpha">Name A–Z</option>
+            </select>
           </div>
-          <ol id="playback-phases" class="playback-phases" aria-label="Phase results"></ol>
-        </div>
-        <button id="skip-playback" class="secondary-button action-feedback">Skip to results</button>
+          <p id="shop-instruction" aria-live="polite"></p>
+          <p class="shop-drop-instruction">Drop here to remove</p>
+        </header>
+        <div id="cards" class="shop-grid printed"></div>
       </section>
-      <div id="draft-results" class="draft-results results-surface" hidden></div>
-      <div id="draft-feedback" class="sr-only" role="status"></div>
-      <div id="draft-workspace" class="draft-workspace">
-        <section class="draft-briefing" aria-label="Phase assignments">
-          <div class="mission-grid" id="missions"></div>
-          <p class="draft-rule" id="draft-rule" aria-live="polite"></p>
-          <aside id="draft-patch-notes" class="draft-patch-notes" data-version="17" data-patch="v17-boss-rules" aria-labelledby="draft-patch-title" hidden>
-            <header>
-              <h2 id="draft-patch-title">Team Draft v17 patch notes</h2>
-              <button type="button" id="dismiss-draft-patch" class="secondary-button" aria-label="Dismiss patch notes">Dismiss</button>
-            </header>
-            <ul>
-              <li>New rescue missions and opening choices.</li>
-              <li>Boss rules rotate. Check Phase 3 for today’s rule.</li>
-              <li>Green tags earn a finale bonus. Gold tags warn of a penalty.</li>
-            </ul>
-          </aside>
-        </section>
-        <section id="shop-section" aria-labelledby="shop-title">
-          <header class="shop-heading">
-            <h2 id="shop-title" tabindex="-1">Shared shop</h2>
-            <p id="shop-instruction" aria-live="polite"></p>
-            <p class="shop-drop-instruction">Drop here to remove</p>
-          </header>
-          <div class="shop-grid" id="shop"></div>
-        </section>
+    </div>
+    <section id="draft-playback" class="draft-playback" aria-labelledby="playback-title" hidden>
+      <header class="playback-header">
+        <h2 id="playback-title" tabindex="-1">Mission playback</h2>
+        <p id="playback-encounter"></p>
+      </header>
+      <div class="playback-layout">
+        <div class="playback-panel">
+          <canvas id="mission-screen" width="640" height="360" aria-hidden="true"></canvas>
+          <p id="playback-cue" role="status" aria-atomic="true"></p>
+        </div>
+        <ol id="playback-phases" class="playback-phases" aria-label="Phase results"></ol>
       </div>
-      <noscript>Enable JavaScript to play Team Draft.</noscript>
-    </main>
-    <footer class="site-footer"><span>New shop and missions at midnight Eastern.</span><span>Unofficial fan game. Characters © Marvel &amp; DC.</span></footer>
-  </body>
+      <button id="skip-playback" class="secondary-button action-feedback">Skip to results</button>
+      <button id="next" class="secondary-button">Next phase</button>
+    </section>
+    <section id="results" class="draft-results results-surface" hidden aria-label="Results"></section>
+    <div id="notice" role="status"></div>
+  </main>
+  <dialog id="modal" aria-labelledby="dialog-title"><div id="content"></div></dialog>
+  <script type="module" src="./prototypes/outscale/shop.js"></script>
+</body>
 </html>

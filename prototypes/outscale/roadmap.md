@@ -2,17 +2,15 @@
 
 ## Start here
 
-**Unlisted preview** — [Play the prototype](https://playoutscale.com/?prototype). Pages ships the playable shop, its assets and all three challenge versions. Keep prototype links out of default navigation. The flag provides no access control.
+**Live routes** — [OUTSCALE](https://playoutscale.com/) opens Tides. [Original Team Draft](https://playoutscale.com/?og) retains Marvel/DC saves and challenges. Numeric versioned challenges still open the original game. Old `?prototype` links and the nested shop page resolve to the commercial draft.
 
-**Current milestone — six-stat Kraken draft.** Run `npm run dev` from the root and open the [local shop](http://127.0.0.1:4173/prototypes/outscale/shop.html). The fixed `harbor-3` challenge uses the first 18 of the [72 recruits](balance/combat.md#ratings), [v7 ratings](ratings-v7.json) and a shared $14 budget. [Phone briefing](previews/phone.webp) · [Phone shop](previews/phone-shop.webp) · [Desktop](previews/desktop.webp) · [Mission playback](previews/playback.webp) · [Arrow](previews/arrow.webp) · [Finale](previews/finale.webp) · [Results](previews/results.webp) · [Expanded card](previews/card.webp).
+**Current milestone — Tides daily draft.** Run `npm run dev` and open the [local shop](http://127.0.0.1:4173/). Use the date arrows to play adjacent days. [All 72 portraits](previews/tides-roster.jpg) · [Boss banners](previews/tides-banners.png) · [Playback](previews/tides-playback.png) · [Balance audit](balance/tides.md).
 
-**Combat replaces Skill.** Read the [balance results](balance/combat.md). Keep [harbor-2](shop.html?v=harbor-2) on v6 and [harbor-1](shop.html?v=harbor-1) on v5. Each version owns its missions, links and saves.
+The `tides-1` calendar uses [proposal 6](roster-v6.md), [v8 ratings](ratings-v8.json) and a $14 budget. Anubis and Ra cost $6, Grim Reaper $7. Each [encounter](balance/tides-encounters.json) has two opening approaches, three possible middle missions and a fixed finale. Keep the ordered [504 shops](balance/tides-v1.json) frozen for saves and shared links. Change the challenge version for new calendars, prices, missions or ratings.
 
-**Current roster for rotation** — [Proposal 6](roster-v6.md) keeps all 18 playable recruits and replaces eight future cards. [V8 ratings](ratings-v8.json) are for offline use with [roster-v6.json](roster-v6.json) and the v7 encounters. All 485 regenerated shops passed the [balance checks](balance/proposal6.md). Keep all three playable versions on proposal 5.
+[Harbor 3](shop.html?v=harbor-3), [Harbor 2](shop.html?v=harbor-2) and [Harbor 1](shop.html?v=harbor-1) use proposal 5 and ratings v7, v6 and v5 respectively. See the [Combat comparison](balance/combat.md).
 
-**Working prices for the next playtest** — Use the [72-character price list](roster-v6.md#the-72-by-price). Apply the `anubis+ra` variant from the [premium experiment](balance/premium.md) to proposal 6. Anubis and Ra cost $6 and Grim Reaper stays at $7. The [trial file](prices-v7.json) contains all three discounts, so applying it in full would give the wrong split.
-
-**Next task if asked to continue** — Run the [hidden-rating comparisons](roster-v6.md#first-playtest) with players before expanding the portrait set. Check whether the cheaper specialists make sense as teammates. In parallel with playtesting, review the missions where Gingerbread Man, Mowgli and Tinker Bell rarely lead. Check how often players expect terrain or equipment to change scoring.
+**Next task if asked to continue** — Run the [hidden-rating comparisons](roster-v6.md#first-playtest) with players across a week of Tides. Check whether they can identify the new recruits and explain where Leonardo and Tesla can lead.
 
 **Playtest follow-up** — Run the [recognition and first-pick playtest](README.md#next-playtest) to check those predictions. Check whether players can explain Combat versus Power, discover stat help and recognize sprites on deck. Keep player feedback separate from solver results. Check whether players find the Reaper worth $7. Review which missions let a $2 specialist clear a phase alone on a $6 + $6 + $2 team.
 
@@ -33,7 +31,7 @@
 | Playable harbor-3 | Use [Power, Speed, Defense, Combat, Intelligence and Tactics](stats.md). Show two or three weighted stats per phase. Reveal ratings after lock-in. |
 | Chosen | Reserve Cthulhu exclusively for an eldritch boss encounter. Archangel Michael is a $7 recruit. |
 | Proposed | The [ten additional characters and sample prices](README.md#proposed-first-shop), Dracula at $5 and the Kraken as first boss. The prototype benchmark covers these sample prices. The existing sheets show Dracula at $6. |
-| Open | Commercial name and asset clearance, launch host, domain migration, which features to sell and what to charge. The unlisted preview uses the existing domain. |
+| Open | Commercial name and asset clearance, launch host, domain migration, which features to sell and what to charge. The commercial draft uses the existing domain. |
 
 ## 1. From portraits to an 18-card shop
 
@@ -53,6 +51,7 @@
 
 ### Portrait review
 
+- [x] Rework the [Kraken banner](previews/kraken-banner.png) as a maritime woodblock print. A blood moon frames the Kraken as one arm curls around a ship. Checked title clearance and the crop in Chrome at 320, 390 and 1512 CSS pixels.
 - [x] Inspect all 18 portraits at full size. Correct Robin’s bow grip and give Houdini two closed cuffs joined by a continuous chain.
 - [x] Break up the row of upward-looking faces. Blackbeard signals a broadside, Tesla tunes a sparking coil and Arthur draws the sword from the stone. Hercules lifts a slab overhead. Keep the original Row C study and use the [revised composition guide](art/README.md#what-makes-a-row-c-card) for future batches.
 - [x] Open the shop in price order and select **Hide names**. Checked all 18 printed portraits in Chrome at [390 px](previews/portraits-phone.png) and [1512 px](previews/portraits-desktop.png). Both rosters use the six new files.
@@ -72,9 +71,9 @@ The [playable page](shop.html) uses [its own scoring and solver](harbor.js) and 
 
 ## 3. Daily play and Gauntlet
 
-- [ ] Design Cthulhu’s eldritch encounter. Keep Cthulhu out of every shop. Michael remains eligible in all twelve benchmark scenarios.
-- [ ] Implement [daily rotation](README.md#daily-shop-rotation) once the first draft is fun. Keep 8/6/4 slots and boss exclusion fixed. Prefer 0–2 repeats, avoid three-day streaks and aim for full coverage each week. Preserve the New York rollover and deterministic replay.
-- [ ] Combine rotation with shop screening in the playable generator. The offline experiments isolate these two steps. Audit rotation against uniform draws using the [balance workflow](../../docs/balance/workflow.md). Measure exposure by tier, repeat frequency, coverage, forced picks and all-green optima on a full year and a holdout.
+- [x] Add Cthulhu, Hydra and Fenrir alongside the Kraken. Keep bosses outside the recruit pool and rotate all 12 encounter variants.
+- [x] Ship 72 portraits, sprites and six-stat profiles in the local prototype. Check the four bosses at 320, 390 and 1512 CSS pixels and round-trip their shared results.
+- [x] Combine rotation with screening over a full year and holdout. Verify weekly coverage, repeats and all-green optima across the [calendar](balance/tides.md).
 - [ ] Recheck Anubis and Hades across more mission types. Monitor Peter Pan and Tesla for high forced-pick rates. See [individual results](balance/recruits.md).
 - [ ] Adapt [Gauntlet](../../docs/gauntlet-v3.md#handoff) with six recruits across five fights, limited uses, visible boss rules and exact ratings on recruitment. Verify every opening pick has a sweep route.
 - [ ] Test return play and shared challenges with existing players and newcomers. Use those results to decide whether to invest in a larger roster.
@@ -82,14 +81,14 @@ The [playable page](shop.html) uses [its own scoring and solver](harbor.js) and 
 ## 4. Commercial release decisions
 
 - [ ] Review source versions, visual rights, credits and the working name. See [name and site notes](README.md#keep-the-projects-separate). Keep Marvel/DC assets, characters and promotional material out of this build.
-- [ ] Choose a commercial host and test a separate preview. The [Pages workflow](../../.github/workflows/pages.yml) currently ships the unlisted playable shop on the existing domain. Preserve the existing site's routes and saves. Any future move of `playoutscale.com` needs a plan for old links and browser storage.
+- [x] Serve Tides from the site root and keep original Team Draft under `?og`. Preserve the earlier routes and saves.
 - [ ] Test demand for optional purchases while keeping the shared daily competition free and fair. Ideas include a founder cosmetic pack, custom challenges, practice and archive access. No payment integration or pricing is settled.
 
 ## Verification and handoff
 
 For code changes run `npm run check` and `npm test` from the root. The current [package scripts](../../package.json) cover the main game. Exercise prototype pages separately using the [browser preview workflow](../../docs/ui.md#previewing). For scoring work, compare the optimized solver with exhaustive `scoreTeam` calls for both openings and record measured results under this directory. Version changes to shops, stats, prices, bosses, phases or scoring independently of published puzzles.
 
-For the three Kraken versions and proposal 6, run `node --test prototypes/outscale/harbor.test.mjs prototypes/outscale/proposal6.test.mjs` from the root. The [exhaustive comparison](balance/README.md#playable-kraken-check) covers both openings. Keep the ordered IDs in proposal 5 stable for saved teams. Version any future shop independently.
+For Tides and all three Kraken versions, run `node --test prototypes/outscale/*.test.mjs` from the root. The [exhaustive comparison](balance/README.md#playable-kraken-check) covers both openings. Keep the ordered IDs in proposal 5 stable for saved teams. Version any future shop independently.
 
 The Combat release has eight prototype tests. Checked phase tips by mouse, keyboard and simulated touch, the mobile bar at 320–700 CSS pixels, desktop layout up to 1512 pixels and all three versions’ results, saves and share links in Chrome.
 

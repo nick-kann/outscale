@@ -32,7 +32,7 @@ new ResizeObserver(() => {
 }).observe(draftBar);
 const params = new URLSearchParams(location.search);
 const target = challengeTarget(params);
-const home = new URL('../../', import.meta.url);
+const home = new URL('../../?og', import.meta.url);
 const doomsdayMap = params.get('map') === 'doomsday' || isDoomsdayDraft(target?.version);
 const pastChallenge = !doomsdayMap && target && target.day < dateKey() && Boolean(params.get('team'));
 const offerReplay = pastChallenge && params.get('replay') !== '1';

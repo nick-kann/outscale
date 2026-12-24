@@ -4,7 +4,7 @@
 
 **Start with the [prototype roadmap and agent handoff](prototypes/outscale/roadmap.md).** When the user asks to continue or find the next task without specifying a project, follow the prototype handoff. Read the [prototype README](prototypes/outscale/README.md), [current roster and playtest prices](prototypes/outscale/roster-v6.md) and [art direction](prototypes/outscale/art/README.md) before making changes.
 
-Write the commercial brand as **OUTSCALE**. Keep prototype files under `prototypes/outscale/`. Pages exposes the playable shop through `?prototype` only. Exclude the gallery, studies and balance tools from Pages.
+Write the commercial brand as **OUTSCALE**. The root `index.html` serves the commercial draft. Keep its implementation, assets and tests under `prototypes/outscale/`. The original Marvel/DC game opens with `?og`. Preserve old challenge URLs and exclude the gallery, studies and balance tools from Pages.
 
 ## Public Marvel and DC game
 
@@ -30,7 +30,7 @@ OUTSCALE is a static daily Marvel and DC drafting game on GitHub Pages. Team Dra
 
 | Location | What lives there |
 | --- | --- |
-| [Public HTML](index.html) | `index.html` serves Team Draft, `gauntlet.html` serves Gauntlet, and `draft.html` and `draft/index.html` redirect older links. |
+| [Original Team Draft](og.html) | `?og` serves Marvel/DC Team Draft, `gauntlet.html` serves Gauntlet, and `draft.html` and `draft/index.html` redirect older links. |
 | [src/team-draft](src/team-draft) | [team.js](src/team-draft/team.js) owns versioned scoring, shop screening, the solver, encounters, and challenge links. `draft.js` owns the UI and saves, and `draft-worker.js` generates missing daily shops. |
 | [src/gauntlet](src/gauntlet) | Gauntlet UI, passives, versioned rules, solver, and daily pack selection. Start with [gauntlet-v7.js](src/gauntlet/gauntlet-v7.js) for the public calendar and [gauntlet-v3.js](src/gauntlet/gauntlet-v3.js) for combat. |
 | [src/shared](src/shared) and [src/roster](src/roster) | Shared styles, portraits, result controls, New York date keys, and character data. |

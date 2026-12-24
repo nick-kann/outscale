@@ -1,6 +1,10 @@
-# Outscale
+# OUTSCALE
 
-[Play Team Draft](https://playoutscale.com/) · [Play Gauntlet](https://playoutscale.com/gauntlet)
+[Play OUTSCALE](https://playoutscale.com/) · [Original Team Draft](https://playoutscale.com/?og) · [Gauntlet](https://playoutscale.com/gauntlet)
+
+Draft from 72 figures drawn from myth, history and literature. Each day brings 18 recruits, a $14 budget and three missions against one boss. See the [commercial game guide](prototypes/outscale/README.md) and [balance results](prototypes/outscale/balance/tides.md).
+
+## Original Marvel and DC game
 
 Outscale is an unofficial daily Marvel and DC drafting game. Both modes reset at midnight Eastern.
 
@@ -25,7 +29,7 @@ Use Python 3 for the local server and Node.js 22 or later for the checks.
 npm run dev
 ```
 
-Open [Team Draft](http://localhost:4173/) or [Gauntlet](http://localhost:4173/gauntlet).
+Open [OUTSCALE](http://localhost:4173/), [original Team Draft](http://localhost:4173/?og) or [Gauntlet](http://localhost:4173/gauntlet).
 
 ```sh
 npm run check

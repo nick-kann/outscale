@@ -1,16 +1,16 @@
 # OUTSCALE prototype
 
-The [playable Kraken draft](shop.html) uses six stats and a $14 budget. See the [balance comparison](balance/combat.md) for the transition from Skill to Combat. Both [harbor-1](shop.html?v=harbor-1) and [harbor-2](shop.html?v=harbor-2) retain their original scoring.
+The [daily draft](../../index.html) offers 18 of [72 recruits](previews/tides-roster.jpg) for $14. Use the arrows beside the date to try another encounter. The first four dates are [Kraken](../../?v=tides-1&day=2026-12-23), [Fenrir](../../?v=tides-1&day=2026-12-24), [Hydra](../../?v=tides-1&day=2026-12-25) and [Cthulhu](../../?v=tides-1&day=2026-12-26).
 
 **Start with the [roadmap and agent handoff](roadmap.md)** for current progress, local preview instructions and the next task. This page holds the roster proposal, playtest plan, art comparisons and site decisions.
 
-Can a shop full of gods, monsters and folk heroes make someone stop scrolling and start picking a team? Test that before investing in a full roster, balance work or commissions.
+Can a shop full of gods, monsters and folk heroes make someone stop scrolling and start picking a team? Record recognition and first picks in the next playtest.
 
 **Approved art direction** — [Row C](outscale-palette.jpg), with character-specific colors and settings, paper grain and fine halftone dots. For playback, use crisp, limited-palette pixel art. Read the [visual standards](art/README.md#visual-standards) and [playback examples](art/README.md#harbor-references) before creating art. Use **OUTSCALE** in all caps for the brand and lowercase `outscale` in paths and technical identifiers.
 
 ## Proposed first shop
 
-The playable challenge uses [proposal 5](roster.json). The [next roster](roster-v6.md) keeps all 18 recruits and tests Anubis at $6 instead of the playable $7. The gallery preserves the original art comparisons, including Red Riding Hood, who is out of the draft pool. The [local Kraken draft](http://127.0.0.1:4173/prototypes/outscale/shop.html) includes the eight retained portraits and all ten additions below. Run `npm run dev` from the repository root. The shop opens in ascending price order. **The Kraken** is the boss. That leaves Dracula available to draft. The original Dracula encounter idea can return in a shop where he sits out.
+The original [fixed Kraken shop](shop.html?v=harbor-3) uses [proposal 5](roster.json). The daily rotation includes these 18 and all six groups below. Red Riding Hood remains in the original gallery studies.
 
 | New card | Sample cost | Draft appeal | Portrait idea |
 | --- | --- | --- | --- |
@@ -56,7 +56,7 @@ Aim for four $2–$3 cards, three $4–$5 cards and two $6–$7 cards per nine a
 
 The [next playtest](roster-v6.md#the-72-by-price) uses seven $6 recruits and nine $7 recruits. Apply two changes to the [baseline prices](roster-v6.json) for this test. Anubis and Ra cost $6 each. Grim Reaper stays at $7. The [price experiment](balance/premium.md) explains the choice.
 
-The candidate list records the source and intended job of each card. The first 18 form the playable shop. The six groups of nine are planning batches. Daily shops can mix candidates across batches.
+The candidate list records the source and intended job of each card. The first 18 form the original Kraken shop. The six groups of nine are planning batches. Daily shops can mix candidates across batches.
 
 | Group | Cheap | Mid | Top |
 | --- | --- | --- | --- |
@@ -73,17 +73,15 @@ The candidate list records the source and intended job of each card. The first 1
 
 The [stat guide](stats.md) defines **Power, Speed, Defense, Combat, Intelligence and Tactics**. Each phase shows two or three weighted stats. Players see the 1–7 ratings after locking in. For instance, Intelligence helps Holmes deduce where captives are held, Tactics helps Odysseus get past the guards and Combat helps Mulan fight through a blockade.
 
-Use [v8](ratings-v8.json) with [proposal 6](roster-v6.json) for offline tests. Keep the [v7 ratings](ratings-v7.json) and [original roster](roster.json) together for harbor-3. The [balance report](balance/combat.md) compares the rating passes and recommends $14 for this specific Kraken shop.
+Use [v8](ratings-v8.json) with [proposal 6](roster-v6.json) for Tides. Keep the [v7 ratings](ratings-v7.json) and [original roster](roster.json) together for harbor-3. The [balance report](balance/combat.md) compares the rating passes and recommends $14 for this specific Kraken shop.
 
 See the [Kraken example](stats.md#kraken-example) for both openings and the [proposal 5 comparisons](stats.md#roster-review) for the earlier cast.
 
 ## Daily shop rotation
 
-Keep **18 cards** per day. Exclude the active boss, then draw eight $2–$3, six $4–$5 and four $6–$7 recruits. Preserve at least one highest-scoring lineup that clears every phase and check for competitive alternatives.
+The [screened calendar](balance/tides-v1.json) starts on December 23, 2026 in New York and repeats after 504 days. Every four-day block includes all four bosses. Each twelve-day block uses all three middle missions for each boss. The opening choice belongs to the player. The two approaches lead to the same middle and finale that day.
 
-Prefer shops with **0–2 repeats from yesterday**. Avoid a third consecutive appearance and favor recruits missing from the last six shops. Aim to show every recruit within seven days and keep long-term appearances roughly equal within each tier. Relax these preferences when needed to preserve puzzle quality.
-
-Use the versioned New York calendar and prior scheduled shops so everyone gets the same draft regardless of play history. For a uniform independent draw with all 72 eligible, expected overlap is 8²/32 + 6²/24 + 4²/16 = 4.5 cards. Compare actual repeats, streaks, seven-day coverage and per-card appearances against that baseline. Track competitive lineup use separately.
+Each shop contains eight $2–$3, six $4–$5 and four $6–$7 cards. No recruit or boss repeats on adjacent days. Every rolling week offers all 72 recruits. The [balance report](balance/tides.md) covers scoring and competitive choices. The version, date and ordered shop determine the meaning of a shared team code.
 
 ## Next playtest
 
@@ -132,12 +130,10 @@ Open [the sheet layout](index.html) to compare the same nine characters across f
 
 ## Keep the projects separate
 
-**Current setup** — The Marvel/DC game remains the default at `playoutscale.com`. The [unlisted prototype](https://playoutscale.com/?prototype) opens the Kraken shop on the same domain. Anyone with the link can play. Keep it out of the main navigation. No domain move has been approved.
-
-**Launch recommendation** — Test the new game on a separate preview site. If the OUTSCALE name is cleared and the new game launches under it, consider giving it `playoutscale.com` and moving the original game to a separate noncommercial home. Before switching, plan how to route existing dated challenges and preserve browser saves. Keeping a local copy of the original is also an option.
+**Current setup** — [OUTSCALE](https://playoutscale.com/) opens the commercial daily draft. The [original Marvel/DC game](https://playoutscale.com/?og) and [Gauntlet](https://playoutscale.com/gauntlet) keep their saves on the same origin. The root handles existing numeric-version challenges, old prototype flags and the three fixed Kraken drafts.
 
 Keep prototype pages, code, data, tests and art in this directory. Use the original game as a reference. Bring over only reusable code and assets with documented rights. Give playable builds separate save keys, version IDs and challenge links. Leave published puzzles, routes and the original domain alone.
 
-The [Pages workflow](../../.github/workflows/pages.yml) includes the playable shop, its art and data for all three challenge versions. The gallery, studies and balance tools stay out of the Pages build. Files in a public repository remain visible there.
+The [Pages workflow](../../.github/workflows/pages.yml) includes the playable shop, its art and data for Tides and all three original Kraken versions. The gallery, studies and balance tools stay out of the Pages build. Files in a public repository remain visible there.
 
 **Name review** — The US search found [OUTSCALE registration 4348462](https://tsdr.uspto.gov/#caseNumber=79105169&caseSearchType=US_APPLICATION&caseType=DEFAULT&searchType=statusSearch). Commercial clearance is unresolved. Review [similar marks and unregistered uses](https://www.uspto.gov/trademarks/search/comprehensive-clearance-search-similar-trademarks) before committing to a name.

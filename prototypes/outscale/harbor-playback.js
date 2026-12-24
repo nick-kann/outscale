@@ -9,6 +9,18 @@ const effects = {
   wukong: 'impact', zeus: 'bolt', anubis: 'ray', houdini: 'mist', puss: 'signal',
   alice: 'impact', robin: 'arrow', mulan: 'slash', blackbeard: 'impact', tesla: 'bolt',
   arthur: 'slash', monster: 'impact', horseman: 'mist',
+  piper: 'signal', mermaid: 'mist', joan: 'slash', leonardo: 'signal', achilles: 'slash',
+  peter: 'slash', invisible: 'mist', poseidon: 'bolt', merlin: 'ray',
+  david: 'impact', zorro: 'slash', odysseus: 'arrow', earhart: 'signal', nemo: 'impact',
+  midas: 'ray', wolf: 'mist', thor: 'bolt', ra: 'ray',
+  gingerbread: 'mist', pigs: 'impact', helsing: 'ray', napoleon: 'signal', shere: 'slash',
+  bunyan: 'slash', cyclops: 'impact', reaper: 'slash', michael: 'ray',
+  nightingale: 'signal', sandman: 'mist', suntzu: 'signal', genghis: 'arrow', snowqueen: 'bolt',
+  pegasus: 'mist', cerberus: 'slash', odin: 'bolt', hades: 'mist',
+  tinker: 'signal', musashi: 'slash', billy: 'impact', leonidas: 'impact', cheshire: 'mist',
+  minotaur: 'impact', perseus: 'slash', loki: 'mist', buddha: 'ray',
+  mowgli: 'signal', hannibal: 'impact', hook: 'slash', lupin: 'mist', tin: 'slash',
+  witch: 'bolt', beowulf: 'impact', athena: 'signal', hermes: 'mist',
 };
 
 export function outcome(points) {
@@ -53,7 +65,16 @@ function objective(ctx, art, mission, t, success, bait) {
   ctx.beginPath();
   ctx.rect(0, 0, 320, 130);
   ctx.clip();
-  if (mission < 2) {
+  if (art.adversary) {
+    const finale = mission === 3;
+    const width = finale ? 174 : mission === 2 ? 144 : 116;
+    const height = Math.min(116, width * art.adversary.naturalHeight / art.adversary.naturalWidth);
+    const advance = 34 * breach - (finale ? 64 : 32) * success * settle;
+    const x = 320 - width + 28 - advance;
+    const y = 130 - height + bob + (finale ? 48 : 12) * settle * success;
+    blit(ctx, art.adversary, x, y, width, height);
+    surf(ctx, art, x + width / 2, 130, t, 1 + settle * success);
+  } else if (mission < 2) {
     const loss = (1 - success) * settle;
     const x = 245 - (mission ? 10 : 55) * success * settle;
     ctx.save();
@@ -203,22 +224,24 @@ function draw(ctx, art, sprites, phase, elapsed) {
   if (elapsed >= actionMs) stamp(ctx, phase);
 }
 
-export function playHarbor(root, phases, finish) {
+export function playHarbor(root, phases, finish, boss = 'kraken') {
   const ctx = root.querySelector('canvas').getContext('2d');
   if (!ctx) return finish();
   const list = root.querySelector('ol');
   const cue = root.querySelector('#playback-cue');
   const skip = root.querySelector('#skip-playback');
   const next = root.querySelector('#next');
-  const art = { coast: harborCoast() };
-  for (const name of scenery) {
+  const art = {};
+  const assets = boss === 'kraken' ? scenery : [boss, boss + '-coast', 'arrow', 'slash', 'impact', 'spray'];
+  for (const name of assets) {
     art[name] = new Image();
-    art[name].src = 'art/harbor/' + name + '.png';
+    art[name].src = new URL('art/harbor/' + name + '.png', import.meta.url);
   }
+  if (boss !== 'kraken') art.adversary = art[boss];
   const sprites = new Map();
   for (const { crew } of phases) for (const { id } of crew) {
     const sprite = new Image();
-    sprite.src = 'art/sprites/' + id + '.png';
+    sprite.src = new URL('art/sprites/' + id + '.png', import.meta.url);
     sprites.set(id, sprite);
   }
   let slot = 0, start, frame, stopped = false;
@@ -272,8 +295,9 @@ export function playHarbor(root, phases, finish) {
   cue.textContent = 'Preparing mission playback…';
   list.replaceChildren();
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-  Promise.all([...scenery.map(name => art[name]), ...sprites.values()].map(image => image.decode())).then(() => {
+  Promise.all([...assets.map(name => art[name]), ...sprites.values()].map(image => image.decode())).then(() => {
     if (stopped) return;
+    art.coast = harborCoast(art[boss + '-coast']);
     next.onclick = advance;
     frame = requestAnimationFrame(step);
   }).catch(() => { if (!stopped) stop(); });

@@ -1,4 +1,5 @@
-import { budget, challenge as current, challenges, createGame, fitRating, rankLabel } from './harbor.js';
+import { budget, rotation, tidesRules, challenges, createGame, fitRating, rankLabel } from './harbor.js';
+import { tidesDraft, newYorkDay } from './harbor-tides.js';
 import { playHarbor, outcome } from './harbor-playback.js';
 import { copyResultsButton, copyResults } from '../../src/shared/results-copy.js';
 import { statIcon } from '../../src/shared/stat-icons.js';
@@ -29,11 +30,11 @@ const statHelp = {
 
 const byId = id => document.getElementById(id);
 const modal = byId('modal');
-// Relative CSS URLs would resolve against the shared stylesheet.
-byId('atmosphere').style.setProperty('--portrait', `url("${document.querySelector('.draft-boss-art').src}")`);
 const params = new URLSearchParams(location.search);
-const challenge = params.get('v') ?? current;
-const key = 'outscale:prototype:' + challenge;
+const challenge = params.get('v') ?? rotation;
+const rotating = challenge === rotation;
+const day = rotating ? params.get('day') ?? newYorkDay() : null;
+const key = 'outscale:prototype:' + challenge + (rotating ? ':' + day : '');
 const empty = () => ({ route: 0, picks: [[], [], []] });
 const format = n => (n / 10).toFixed(1);
 
@@ -113,25 +114,55 @@ function notify(message) {
 }
 
 async function load(path) {
-  const response = await fetch(path);
+  const response = await fetch(new URL(path, import.meta.url));
   if (!response.ok) throw Error(path);
   return response.json();
 }
 
 async function start() {
-  const rules = challenges.get(challenge);
+  const rules = rotating ? tidesRules : challenges.get(challenge);
   if (!rules) {
     byId('status').hidden = false;
     byId('status').textContent = 'Unknown challenge version. Open the shop without the link to play the current draft.';
     return;
   }
-  const [roster, ratings, encounters] = await Promise.all(
-    ['roster.json', rules.ratings, rules.encounters].map(load));
-  const kraken = encounters.find(e => e.id === 'kraken');
-  const game = createGame(roster, ratings, kraken, challenge);
+  const [roster, ratings, encounters, calendar] = await Promise.all([
+    load(rotating ? 'roster-v6.json' : 'roster.json'), load(rules.ratings), load(rules.encounters),
+    rotating ? load('balance/tides-v1.json') : null,
+  ]);
+  const draft = rotating ? tidesDraft(day, calendar, roster, encounters) :
+    { roster, encounter: encounters.find(e => e.id === 'kraken') };
+  const { encounter } = draft;
+  const game = createGame(draft.roster, ratings, encounter, challenge);
+  const bossName = encounter.name ?? 'The Kraken';
+  const banner = document.querySelector('.draft-boss-art');
+  banner.src = new URL('art/generated/' + encounter.id + '.webp', import.meta.url);
+  byId('atmosphere').dataset.boss = encounter.id;
+  byId('atmosphere').style.setProperty('--portrait', 'url("' + banner.src + '")');
+  document.querySelector('.draft-boss-copy strong').textContent = bossName;
+  byId('playback-encounter').textContent = bossName;
+  document.title = 'OUTSCALE · ' + bossName;
+  if (rotating) {
+    const date = new Date(day + 'T12:00:00Z');
+    const label = date.toLocaleDateString('en-US', {
+      month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
+    });
+    const changeDay = (offset, name, symbol) => {
+      const link = document.createElement('a');
+      const target = new Date(date.getTime() + offset * 86400000).toISOString().slice(0, 10);
+      link.href = '?v=' + rotation + '&day=' + target;
+      link.setAttribute('aria-label', name);
+      link.textContent = symbol;
+      return link;
+    };
+    const calendarBar = document.querySelector('.draft-intro .eyebrow');
+    calendarBar.classList.add('draft-calendar');
+    calendarBar.replaceChildren(changeDay(-1, 'Previous draft', '‹'), label, changeDay(1, 'Next draft', '›'));
+  }
   setupStatHelp(ratings.stats);
   const { cards } = game;
-  const shared = params.get('v') === challenge && game.decode(params.get('team'));
+  for (const card of cards) card.portrait = new URL(card.portrait, import.meta.url).href;
+  const shared = params.get('v') === challenge && (!rotating || params.has('day')) && game.decode(params.get('team'));
   let state = empty(), locked = false, active = 0, blind = false;
   try {
     const save = JSON.parse(localStorage.getItem(key));
@@ -146,7 +177,7 @@ async function start() {
   }
   const remaining = () => budget - game.cost(state.picks);
   const phase = slot => slot === 0 ? state.route : slot + 1;
-  const job = slot => kraken.jobs[phase(slot)];
+  const job = slot => encounter.jobs[phase(slot)];
   const findSlot = i => state.picks.findIndex(row => row.includes(i));
   const thumbnail = i => `<img class="mini" src="${cards[i].portrait}" draggable="false" alt="">`;
   const title = i => blind ? `Card ${i + 1}` : cards[i].name;
@@ -162,7 +193,7 @@ async function start() {
   phone.addEventListener('change', placeBar);
 
   function weights(slot, route = phase(slot), compact = false) {
-    const stats = kraken.phases[route];
+    const stats = encounter.phases[route];
     const chips = stats.map((n, i) => ({ n, name: ratings.stats[i] })).filter(x => x.n)
       .sort((a, b) => b.n - a.n).map(({ n, name }) => {
         const dots = compact ? '<span></span>'.repeat(n) : '•'.repeat(n);
@@ -201,12 +232,12 @@ async function start() {
   }
 
   function openings() {
-    const descriptions = ['Get the last sailors ashore before the docks collapse.', 'Brace the hulls against the first strike.'];
+    const descriptions = encounter.briefs?.slice(0, 2) ?? ['Get the last sailors ashore before the docks collapse.', 'Brace the hulls against the first strike.'];
     return `<div class="draft-approaches" role="group" aria-label="Opening approach">${descriptions.map((text, i) =>
       `<div class="draft-approach">
         <label class="draft-approach-option">
           <input type="radio" id="route-${i}" name="opening" value="${i}" ${state.route === i ? 'checked' : ''}>
-          ${kraken.jobs[i]}
+          ${encounter.jobs[i]}
         </label>
         <p>${text}</p>${weights(0, i)}
       </div>`).join('')}</div>`;
@@ -233,8 +264,8 @@ async function start() {
     byId('results').hidden = true;
     byId('results').replaceChildren();
     byId('draft').hidden = bar.hidden = byId('jump-to-shop').hidden = false;
-    const jobs = ['Protect the harbor', job(1), job(2)];
-    const briefs = ['', 'Cut the fleet free without hitting the ships.', 'Draw the Kraken away from the harbor and hold it in open water.'];
+    const jobs = [encounter.opening ?? 'Protect the harbor', job(1), job(2)];
+    const briefs = encounter.briefs ? ['', ...encounter.briefs.slice(2)] : ['', 'Cut the fleet free without hitting the ships.', 'Draw the Kraken away from the harbor and hold it in open water.'];
     byId('phases').innerHTML = state.picks.map((row, i) =>
       `<article class="draft-mission ${active === i ? 'active' : ''}" data-drop="${i}">
         <span class="phase-label">Phase ${i + 1}</span><h2>${jobs[i]}</h2>
@@ -300,7 +331,7 @@ async function start() {
   }
 
   function calculation(card, mission, rank, points) {
-    const terms = kraken.phases[mission].map((weight, i) => ({
+    const terms = encounter.phases[mission].map((weight, i) => ({
       name: ratings.stats[i], weight, rating: card.stats[i], value: fitRating(card.stats[i]),
     })).filter(term => term.weight).sort((a, b) => b.weight - a.weight);
     const fit = card.fits[mission] / 40;
@@ -309,7 +340,7 @@ async function start() {
     const adjusted = terms.filter(t => t.rating !== t.value).map(t => `${t.name} ${t.rating} → ${t.value}`);
     return `<section class="result-card-phase">
       <p class="result-card-role">${rank ? 'Backup' : 'Lead'} pick</p>
-      <h3>${kraken.jobs[mission]}</h3>
+      <h3>${encounter.jobs[mission]}</h3>
       <p class="result-card-points"><strong>+${format(points)}</strong> points added</p>
       <table class="result-card-math">
         <thead><tr><th scope="col">Stat</th><th scope="col">Calculation</th><th scope="col">Subtotal</th></tr></thead>
@@ -353,8 +384,8 @@ async function start() {
     const mission = slot ? slot + 1 : lineup.route;
     const points = lineup.scores[slot];
     const { grade, text } = outcome(points);
-    const heading = label ? `<span class="compare-label">${label} <small>${kraken.jobs[mission]}</small></span>` :
-      `<h3>${kraken.jobs[mission]}</h3>`;
+    const heading = label ? `<span class="compare-label">${label} <small>${encounter.jobs[mission]}</small></span>` :
+      `<h3>${encounter.jobs[mission]}</h3>`;
     return `<div class="draft-phase-result">${heading}
         <span class="mission-outcome ${grade}">${text} <strong>${format(points)}/15</strong></span></div>
       <div class="compare-picks">${weights(slot, mission)}<div class="compare-pick-buttons">
@@ -413,16 +444,16 @@ async function start() {
     const { scores, parts } = game.score(state);
     playHarbor(playbackNode, parts.map((row, slot) => ({
       name: job(slot), mission: phase(slot), points: scores[slot], crew: row.map(p => cards[p.index]),
-    })), results);
+    })), results, encounter.id);
   }
 
   async function share() {
     const { scores, total } = game.score(state);
-    const url = new URL('../../', location.href);
-    url.search = '?prototype&v=' + challenge + '&team=' + game.encode(state);
+    const url = new URL('./', location.href);
+    url.search = '?v=' + challenge + (rotating ? '&day=' + day : '') + '&team=' + game.encode(state);
     const { best, threePhase } = game.solve();
     const top = rankLabel(threePhase, total);
-    const result = `OUTSCALE · The Kraken\n${scores.map(n => n >= 120 ? '🟩' : n >= 80 ? '🟨' : '🟥').join('')} ${format(total)}/${format(best)} challenge best · ${top} of three-phase lineups\n${url}`;
+    const result = `OUTSCALE · ${bossName}\n${scores.map(n => n >= 120 ? '🟩' : n >= 80 ? '🟨' : '🟥').join('')} ${format(total)}/${format(best)} challenge best · ${top} of three-phase lineups\n${url}`;
     if (!await copyResults(byId('share'), result)) {
       dialog('Copy your result', '<textarea readonly aria-label="Your result" rows="5"></textarea>');
       const field = modal.querySelector('textarea');
@@ -526,5 +557,5 @@ async function start() {
 start().catch(error => {
   console.error(error);
   byId('status').hidden = false;
-  byId('status').textContent = 'Unable to load this encounter. Reload from the local preview server.';
+  byId('status').innerHTML = 'Unable to load this encounter. <a href="./">Open today’s draft</a>';
 });

@@ -1,8 +1,8 @@
 # OUTSCALE • Proposal 6
 
-**Use these 72 recruits for the next rotation playtest.** The [full roster](roster-v6.json) includes a specific story or historical identity, a suggested price and a concrete job for every recruit. [Trial ratings](ratings-v8.json) and [simulation results](balance/proposal6.md) stay offline. The three playable Kraken drafts continue using [proposal 5](roster.json) and their original prices.
+**Tides rotates all 72 recruits.** The [full roster](roster-v6.json) includes a specific story or historical identity, a suggested price and a concrete job for every recruit. The daily game uses [v8 ratings](ratings-v8.json) and the [screened Tides calendar](balance/tides.md). The three playable Kraken drafts continue using [proposal 5](roster.json) and their original prices.
 
-**Working prices for the next playtest** — Use Anubis and Ra at $6 and keep Grim Reaper at $7. The list below reflects those two discounts. The [baseline roster](roster-v6.json) lists all three at $7. The [premium price trial](balance/premium.md) tested every combination.
+**Tides prices** — Use Anubis and Ra at $6 and keep Grim Reaper at $7. The list below reflects those two discounts. The [baseline roster](roster-v6.json) lists all three at $7. The [premium price trial](balance/premium.md) tested every combination.
 
 ## Eight changes
 

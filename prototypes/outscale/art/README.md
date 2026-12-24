@@ -4,6 +4,8 @@ See the [OUTSCALE prototype roadmap and agent handoff](../roadmap.md) for curren
 
 ## Visual standards
 
+Tides references include the [72 portraits in roster order](../previews/tides-roster.jpg), [four banner crops](../previews/tides-banners.png) and [playback scenes](../previews/tides-playback.png). For bosses, use a maritime woodblock print with a strong silhouette, quiet space on the left for the title and the creature’s eyes near the right third. Test the shallow crop on both phone and desktop.
+
 **Make the character, object and action recognizable at game size.** Give each subject a distinctive silhouette, a few deliberate colors and one or two details worth noticing. AI-assisted artwork is fine. Judge the finished piece beside the approved examples below.
 
 | Where | Reference | What to preserve |
@@ -79,6 +81,12 @@ These dimensions describe the current artwork. Use them as starting points for f
 
 ## Asset log
 
+The [Tides prompts](tides-prompts.json) record the 2026-12-23 UTC OpenAI built-in imagegen runs under the [OpenAI terms](https://openai.com/policies/terms-of-use/). Character sources and IDs follow the six rotation groups in [proposal 6](../roster-v6.json).
+
+- 54 full-bleed portraits use the project’s Tesla and Anubis prints for style. Each prompt combines the common prefix and the entry keyed by recruit ID. Center crop to 672 × 896 WebP at quality 91. Achilles uses a running pose to distinguish him from Leonidas.
+- Nine transparent six-figure sheets follow roster order. The two revision sheets replace nine sprites by ID. Separate the figures, trim, reduce to 14 colors and align at the foot of a 64 × 72 canvas. Remove stray specks on Peter’s sprite.
+- Cthulhu, Hydra and Fenrir use the revised Kraken banner as a reference. Export 1600 × 900 WebP at quality 92. Their three transparent figures share a sheet in that order. Export at 110 × 72 with 20 colors. The three backgrounds use separate text prompts and 320 × 180 PNGs with 32 colors.
+
 The [first comparison sheet](../outscale-cards.jpg) and its [prompt set](prompts.json) document the initial exploration. Row C of the later palette study is the approved portrait reference. Commercial rights review remains separate.
 
 | File | Character and source version | Artist or generator, date and source | License or terms | Edits and credit | Review status |
@@ -87,6 +95,7 @@ The [first comparison sheet](../outscale-cards.jpg) and its [prompt set](prompts
 | [generated](generated/) · brush, prism | Same nine subjects, using the original deco and ink portraits as references | OpenAI built-in imagegen, 2026-12-23 UTC, [hybrid prompts](hybrid-prompts.json) | [OpenAI terms](https://openai.com/policies/terms-of-use/) | 672 × 896 WebP, framed in CSS | Visual comparison only |
 | [generated](generated/) · palette, scene | Same nine subjects, each edited from the corresponding original deco portrait | OpenAI built-in imagegen, 2026-12-23 UTC, [palette prompts](palette-prompts.json) | [OpenAI terms](https://openai.com/policies/terms-of-use/) | 672 × 896 WebP, grain and dots applied in CSS | scene approved for style, palette retained for comparison |
 | [Ten shop portraits and Kraken banner](generated/) | Sources in [proposal 5](../roster.json) and the mythical Kraken | OpenAI built-in imagegen, 2026-12-23 UTC, [prompts and original style references](harbor-prompts.json) | [OpenAI terms](https://openai.com/policies/terms-of-use/) | Center cropped to 672 × 896 WebP for cards and 1600 × 900 for the banner | Local playtest |
+| [Revised Kraken banner](generated/kraken.webp) | Mythical Kraken | OpenAI built-in imagegen, 2026-12-23 UTC, [two passes and OUTSCALE references](harbor-prompts.json) | [OpenAI terms](https://openai.com/policies/terms-of-use/) | Center cropped to 1600 × 900 WebP, quality 92 | [Shop crop](../previews/kraken-banner.png) checked at 320, 390 and 1512 CSS pixels |
 | Six action portraits | Blackbeard, Tesla, Arthur, Hercules, Robin Hood and Houdini from [proposal 5](../roster.json) | OpenAI built-in imagegen, 2026-12-23 UTC, [prompts and original OUTSCALE references](action-prompts.json) | [OpenAI terms](https://openai.com/policies/terms-of-use/) | Center cropped and exported at 672 × 896 WebP, quality 92 | Reviewed with names hidden on phone and desktop. Player recognition pending. |
 | [Harbor sprites](harbor/) | Kraken, tentacle, rescue boat, chain, arrow and effects | OpenAI built-in imagegen, 2026-12-23 UTC, [three original prompts](harbor-playback-prompts.json) | [OpenAI terms](https://openai.com/policies/terms-of-use/) | Cropped, reduced resolution and limited palettes without dithering. Only the chain uses the generated coast study. | Local playtest |
 | [18 transparent sprites](sprites/) | First 18 from proposal 5 | OpenAI built-in imagegen, 2026-12-23 UTC, [three text-only briefs](harbor-sprite-prompts.json) | [OpenAI terms](https://openai.com/policies/terms-of-use/) | Cut into separate sprites, trimmed, resized, reduced to 14 colors and aligned at the feet on 64 × 72 canvases | Local playtest, replaces the oversized-face experiment |

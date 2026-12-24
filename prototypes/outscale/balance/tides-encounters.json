@@ -1,0 +1,158 @@
+[
+  {
+    "id": "kraken",
+    "name": "The Kraken",
+    "opening": "Protect the harbor",
+    "openings": [
+      {
+        "name": "Route the last evacuation boats",
+        "brief": "Get the last sailors ashore before the docks collapse.",
+        "weights": [0,3,0,0,3,0]
+      },
+      {
+        "name": "Fortify the fleet",
+        "brief": "Brace the hulls against the first strike.",
+        "weights": [2,0,3,0,1,0]
+      }
+    ],
+    "middles": [
+      {
+        "name": "Sever the tentacles",
+        "brief": "Cut the fleet free without hitting the ships.",
+        "weights": [2,2,0,2,0,0]
+      },
+      {
+        "name": "Relight the beacon",
+        "brief": "Hoist the fallen lens back into place and repair the circuit.",
+        "weights": [3,0,0,0,3,0]
+      },
+      {
+        "name": "Spring the net",
+        "brief": "Predict where the arms will surface and drop the weighted net.",
+        "weights": [1,0,0,2,0,3]
+      }
+    ],
+    "finale": {
+      "name": "Bait and hold the Kraken",
+      "brief": "Draw it away from the harbor and hold it in open water.",
+      "weights": [1,0,2,0,0,3]
+    }
+  },
+  {
+    "id": "cthulhu",
+    "name": "Cthulhu",
+    "opening": "Escape the dream",
+    "openings": [
+      {
+        "name": "Trace the distress signal",
+        "brief": "Race through the fog and spot the false echoes masking the real ship.",
+        "weights": [0,3,0,0,2,1]
+      },
+      {
+        "name": "Read the false stars",
+        "brief": "Predict where the sunken city will surface.",
+        "weights": [0,1,0,0,2,3]
+      }
+    ],
+    "middles": [
+      {
+        "name": "Lift the wreck",
+        "brief": "Pry open a buckled hull and pull the sleeping sailors clear.",
+        "weights": [3,2,0,0,1,0]
+      },
+      {
+        "name": "Silence the choir",
+        "brief": "Slip past the sentries and break the cult’s chant.",
+        "weights": [0,2,0,2,0,2]
+      },
+      {
+        "name": "Turn the seal",
+        "brief": "Hold off the tide while you align the shifting glyphs.",
+        "weights": [0,0,3,0,3,0]
+      }
+    ],
+    "finale": {
+      "name": "Sink R’lyeh",
+      "brief": "Force the gate shut against the tide before Cthulhu wakes.",
+      "weights": [3,0,2,0,1,0]
+    }
+  },
+  {
+    "id": "hydra",
+    "name": "The Hydra",
+    "opening": "Cross the marsh",
+    "openings": [
+      {
+        "name": "Outflank the heads",
+        "brief": "Draw the outer heads away and dash across the shallows.",
+        "weights": [0,3,0,1,0,2]
+      },
+      {
+        "name": "Shield the scouts",
+        "brief": "Race ahead of the venom and cover the survey party.",
+        "weights": [0,2,3,0,0,1]
+      }
+    ],
+    "middles": [
+      {
+        "name": "Find the immortal head",
+        "brief": "Test each neck in combat and watch which wounds heal.",
+        "weights": [0,0,0,2,3,1]
+      },
+      {
+        "name": "Rescue the torchbearer",
+        "brief": "Tear through the reeds and carry the flame above the water.",
+        "weights": [2,3,1,0,0,0]
+      },
+      {
+        "name": "Blind the brood",
+        "brief": "Time a volley of burning arrows as the heads turn.",
+        "weights": [0,0,0,3,0,3]
+      }
+    ],
+    "finale": {
+      "name": "Sever and cauterize",
+      "brief": "Strike through the last neck and seal it with fire.",
+      "weights": [3,0,0,3,0,0]
+    }
+  },
+  {
+    "id": "fenrir",
+    "name": "Fenrir",
+    "opening": "Hunt the wolf",
+    "openings": [
+      {
+        "name": "Study the pack",
+        "brief": "Probe the pack in a skirmish to find a way through.",
+        "weights": [0,0,1,2,3,0]
+      },
+      {
+        "name": "Pursue the wolf",
+        "brief": "Break through the ice and chase Fenrir across the fjord.",
+        "weights": [2,3,0,0,0,1]
+      }
+    ],
+    "middles": [
+      {
+        "name": "Set the snare",
+        "brief": "Calculate the length of his leap and hide the binding ribbon where he’ll land.",
+        "weights": [0,0,0,0,3,3]
+      },
+      {
+        "name": "Hold the pass",
+        "brief": "Defend the narrow trail against the pursuing pack.",
+        "weights": [0,0,3,3,0,0]
+      },
+      {
+        "name": "Cut off the retreat",
+        "brief": "Race ahead of Fenrir and bring down the ridge to block his escape.",
+        "weights": [3,1,0,0,0,2]
+      }
+    ],
+    "finale": {
+      "name": "Anchor the chain",
+      "brief": "Brace against the wolf’s charge and drive the stake into stone.",
+      "weights": [3,0,3,0,0,0]
+    }
+  }
+]

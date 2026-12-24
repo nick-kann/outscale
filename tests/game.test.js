@@ -150,7 +150,7 @@ test('roster entries have distinct IDs and complete playable metadata', () => {
 });
 
 test('static entry files resolve under a GitHub Pages project path', () => {
-  const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const index = readFileSync(new URL('../og.html', import.meta.url), 'utf8');
   const localRefs = [...index.matchAll(/(?:href|src)="(\.\/[^\"]+)"/g)].map(match => match[1]);
   const draftModule = 'src/team-draft/draft.js';
   assert.ok(localRefs.some(ref => ref.startsWith(`./${draftModule}?v=`)));

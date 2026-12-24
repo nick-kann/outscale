@@ -1,10 +1,12 @@
 # OUTSCALE rating experiments
 
-**[Premium price experiment](premium.md)** · Use the `anubis+ra` variant for the [next playtest](../roster-v6.md#the-72-by-price). Anubis and Ra cost $6 and Grim Reaper stays at $7. The experiment covers all eight variants and checks $6 + $6 + $2 teams separately.
+**[Tides daily rotation](tides.md)** · The 504-day playable cycle uses proposal 6, v8 ratings, $6 Anubis and Ra, $7 Grim Reaper and 24 missions across four bosses. Each shop passed the full screen.
 
-**[Next roster and price experiments](proposal6.md)** · [Proposal 6](../roster-v6.json) uses [v8](../ratings-v8.json) and the v7 jobs offline. See the [cast by price](../roster-v6.md).
+**[Premium price experiment](premium.md)** · The `anubis+ra` variant supplies the [Tides prices](../roster-v6.md#the-72-by-price). The experiment covers all eight variants and checks $6 + $6 + $2 teams separately.
 
-**[Current Combat version](combat.md)** · Use [v7](../ratings-v7.json) with [the v7 encounters](encounters-v7.json) and $14 for harbor-3.
+**[Roster and price experiments](proposal6.md)** · The original [proposal 6](../roster-v6.json) study used [v8](../ratings-v8.json) and the v7 jobs offline. See the [cast by price](../roster-v6.md).
+
+**[Kraken Combat version](combat.md)** · Use [v7](../ratings-v7.json) with [the v7 encounters](encounters-v7.json) and $14 for harbor-3.
 
 **[Six-stat comparison](six.md)** · The [v6 roster](six-roster.md) and [adapted jobs](encounters-v6.json) passed all checks across 605 regenerated dates. Keep the original fixtures for v5 and earlier.
 
@@ -18,7 +20,7 @@ The original shop uses [v5](../ratings-v5.json). All 72 recruits reached a winni
 
 The [original balance workflow](../../../docs/balance/workflow.md) compares rating changes on identical shops before regenerating shops. The [v17 audit](../../../docs/balance/history.md#version-17-rotating-encounters) also checks whether every pick has a substitute.
 
-The prototype has no playable daily calendar yet. [Twelve benchmark encounters](encounters.json) supply 48 weighted jobs. The first four jobs reproduce the Kraken example. The other scenarios exercise the seven stats across different combinations. Each has two opening choices, a middle and a finale. Proposal 5 reserves Cthulhu exclusively for boss encounters. In [proposal 4](roster-v4.json), Cthulhu sat out its own shop but could be drafted on other days. The tests omit special boss bonuses and penalties to isolate base ratings.
+The historical prototype benchmark predates the daily calendar. [Twelve benchmark encounters](encounters.json) supply 48 weighted jobs. The first four jobs reproduce the Kraken example. The other scenarios exercise the seven stats across different combinations. Each has two opening choices, a middle and a finale. Proposal 5 reserves Cthulhu exclusively for boss encounters. In [proposal 4](roster-v4.json), Cthulhu sat out its own shop but could be drafted on other days. The tests omit special boss bonuses and penalties to isolate base ratings.
 
 - **Scoring.** Use the public 1–7 fit curve (1, 2, 3, 4, 4.5, 4.75, 5). Multiply by the six weight dots, sum and divide by two. Count the strongest recruit in full and each successive backup at one eighth the preceding rate. Round each contribution to tenths, cap phases at 15 and allow underspending. The [solver](solver.py) uses integer arithmetic and discards branches only when they cannot change the measured results.
 - **Matched shops.** The [calendar audit](calendar_audit.py) keeps shops, budgets, encounters and both approaches fixed across rating sets. It samples eight cheap, six mid and four top recruits, rotates budgets from $12 through $14, prefers overlooked cards, caps yesterday’s repeats at two and skips third consecutive appearances. These raw samples include bad puzzles.

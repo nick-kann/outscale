@@ -4,15 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Outscale</title>
-    <link rel="canonical" href="../">
+    <link rel="canonical" href="../?og">
     <script>
       const home = new URL(location.pathname.endsWith('/draft') ? './' : '../', location.href);
-      home.search = location.search;
+      home.search = location.search || '?og';
       home.hash = location.hash;
       location.replace(home.href);
     </script>
   </head>
   <body>
-    <p>Team Draft has moved to the homepage. <a href="../">Open Outscale</a>.</p>
+    <p>Team Draft has moved to the homepage. <a href="../?og">Open Outscale</a>.</p>
   </body>
 </html>

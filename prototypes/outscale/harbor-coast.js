@@ -1,5 +1,5 @@
 // Draw at the scene's native resolution once. All edges land on the pixel grid.
-export function harborCoast() {
+export function harborCoast(backdrop) {
   const canvas = document.createElement('canvas');
   canvas.width = 320;
   canvas.height = 180;
@@ -15,6 +15,29 @@ export function harborCoast() {
     return Math.floor(seed / 4294967296 * n);
   }
 
+  if (backdrop) ctx.drawImage(backdrop, 0, 0);
+  else drawHarbor(rect, random, ink, gold, light);
+
+  // Pier planks follow the actor baseline at y=134.
+  for (const x of [5, 54, 110]) {
+    rect(ink, x, 138, 16, 42);
+    rect('#5c3648', x + 9, 146, 5, 34);
+    for (let i = 0; i < 3; i++) rect('#bc7456', x - 1, 151 + i * 3, 18, 2);
+  }
+  rect(ink, 0, 125, 135, 21);
+  for (let i = 0; i < 9; i++) {
+    const x = i * 15;
+    rect(i % 2 ? '#99504e' : '#b56350', x, 126, 14, 8);
+    rect('#f59c64', x, 133, 14);
+    rect('#5c3648', x + 1, 135, 13, 7);
+    rect(ink, x + 9, 128, 2, 1);
+    rect('#da8056', x + 1, 130, 4 + random(8));
+    rect('#99504e', x + 2, 137, 5 + random(6));
+  }
+  return canvas;
+}
+
+function drawHarbor(rect, random, ink, gold, light) {
   const bands = ['#111338','#171946','#211f56','#302962','#463371','#66417d','#92507e','#c96479','#f38a74'];
   bands.forEach((color, i) => rect(color, 0, i * 11, 320, 11));
   for (let i = 0; i < 78; i++) rect(i % 3 ? '#938bbe' : light, random(320), random(65), 1);
@@ -90,22 +113,4 @@ export function harborCoast() {
     if (i % 6 === 0) rect('#68bcc4', x + w - 2, y - 1, 4);
   }
   for (let i = 0; i < 47; i++) rect(i % 3 ? gold : '#df7785', 38 + random(35), 103 + random(23), 3 + random(10));
-
-  // Pier planks follow the actor baseline at y=134.
-  for (const x of [5, 54, 110]) {
-    rect(ink, x, 138, 16, 42);
-    rect('#5c3648', x + 9, 146, 5, 34);
-    for (let i = 0; i < 3; i++) rect('#bc7456', x - 1, 151 + i * 3, 18, 2);
-  }
-  rect(ink, 0, 125, 135, 21);
-  for (let i = 0; i < 9; i++) {
-    const x = i * 15;
-    rect(i % 2 ? '#99504e' : '#b56350', x, 126, 14, 8);
-    rect('#f59c64', x, 133, 14);
-    rect('#5c3648', x + 1, 135, 13, 7);
-    rect(ink, x + 9, 128, 2, 1);
-    rect('#da8056', x + 1, 130, 4 + random(8));
-    rect('#99504e', x + 2, 137, 5 + random(6));
-  }
-  return canvas;
 }

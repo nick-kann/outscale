@@ -2,7 +2,10 @@
 .draft-site { --aura:#57bfae; --gold:var(--accent); --aqua:#8be2ce; }
 #atmosphere { --crop:85% 45% }
 #draft-boss.has-portrait { background:linear-gradient(115deg,#142329,#113c3f) }
-#draft-boss .draft-boss-art { width:78%; object-position:68% 46% }
+#draft-boss .draft-boss-art { width:69%; object-position:60% 39% }
+.draft-calendar { display:flex; align-items:center; gap:4px; width:fit-content; text-transform:uppercase }
+.draft-calendar a { display:grid; place-items:center; width:32px; height:32px; font:700 25px/1 var(--body); color:var(--gold); text-decoration:none; border:1px solid var(--draft-panel-edge); border-radius:5px }
+.draft-calendar a:hover, .draft-calendar a:focus-visible { background:var(--panel-recess); border-color:currentColor }
 #status { margin-top:12px; color:var(--aqua); font-weight:800 }
 .phase-stat-hints li { padding:0 }
 .stat-info {

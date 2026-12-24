@@ -12,7 +12,8 @@ const roster = read(model.rosterVersion === 'proposal-6' ? '../roster-v6.json' :
   model.rosterVersion ? '../roster.json' : 'roster-v4.json');
 assert.equal(roster.version, model.rosterVersion ?? 'proposal-4');
 const priceTrial = process.argv[3];
-if (priceTrial) {
+const tides = priceTrial === 'tides-1';
+if (priceTrial && !tides) {
   assert.equal(priceTrial, 'proposal-7');
   const { baseRoster, ratings, prices } = read('../prices-v7.json');
   assert.equal(baseRoster, roster.version);
@@ -37,7 +38,7 @@ const cases = [
 ];
 if (version === 'v8') cases.push(['hydra', 14, [...roster.rotation5, ...roster.rotation6]]);
 
-if (priceTrial) {
+if (priceTrial && !tides) {
   const mixed = [...roster.first];
   mixed[5] = roster.rotation2.find(c => c.id === 'ra');
   mixed[6] = roster.rotation3.find(c => c.id === 'reaper');
@@ -88,6 +89,7 @@ function exhaustive(draft) {
   const required = delta => common.slice(best - delta, best + 1).reduce((a, b) => a & b);
   return {
     calls: 2 * counts.reduce(sum, 0),
+    histogram: Array.from(counts),
     expected: {
       best, scores, ties: counts[best], near: counts.slice(best - 10).reduce(sum, 0), green: greens.has(best),
       og_gap: best - Math.min(...strict), optimal_mask: union[best],
@@ -97,7 +99,52 @@ function exhaustive(draft) {
   };
 }
 
-for (const [boss, budget, shop] of cases) {
+async function verifyTides() {
+  const { budget, createGame, rotation, tidesRules } = await import('../harbor.js');
+  const { tidesDraft } = await import('../harbor-tides.js');
+  const calendar = read('tides-v1.json');
+  const bosses = read('../' + tidesRules.encounters);
+  const { cycle } = JSON.parse(readFileSync(process.argv[4]));
+  assert.equal(priceTrial, rotation);
+  assert.equal(calendar.length, 504);
+  assert.equal(Object.keys(cycle.benchmarks).length, calendar.length);
+  const variants = new Set();
+  const seen = new Set();
+  let calls = 0;
+  for (const [index, [day, reference]] of Object.entries(cycle.benchmarks).entries()) {
+    const { roster: shop, encounter } = tidesDraft(day, calendar, roster, bosses);
+    const game = createGame(shop, model, encounter, rotation);
+    const solved = game.solve();
+    const winner = game.score(solved.winner);
+    assert.deepEqual(game.cards.map(card => card.id), calendar[index].ids);
+    assert.ok(reference.green && solved.green && winner.scores.every(score => score >= 120), day);
+    assert.equal(winner.total, reference.best, day);
+    assert.equal(solved.best, reference.best, day);
+    assert.deepEqual(solved.openings, reference.scores, day);
+    assert.equal(solved.histogram[solved.best], reference.ties, day);
+    assert.equal(solved.histogram.slice(solved.best - 10).reduce((a, b) => a + b), reference.near, day);
+    // Exercise both openings for every assignment on the first shop of each variant.
+    const variant = encounter.id + '-' + calendar[index].middle;
+    if (variants.has(variant)) continue;
+    variants.add(variant);
+    for (const card of game.cards) seen.add(card.id);
+    const [a, b, middle, finale] = encounter.phases.map(weights => ({ weights }));
+    const result = exhaustive({
+      version: '17', budget, missions: [a, middle, finale], approaches: [a, b], shop: game.cards,
+    });
+    assert.deepEqual(solved.histogram, result.histogram, day);
+    for (const [key, value] of Object.entries(result.expected)) {
+      assert.deepEqual(reference[key], value, day + ' ' + key);
+    }
+    calls += result.calls;
+    console.log(day, variant, result.calls, 'scoreTeam calls matched');
+  }
+  assert.equal(variants.size, 12);
+  assert.equal(seen.size, 72);
+  console.log(calendar.length, 'optima checked,', calls, 'exhaustive calls across', seen.size, 'recruits');
+}
+
+function verifyCase([boss, budget, shop]) {
   const { phases } = encounters.find(e => e.id === boss);
   const [first, second, middle, last] = phases.map(weights => ({ weights }));
   const { expected, calls } = exhaustive({
@@ -111,3 +158,6 @@ for (const [boss, budget, shop] of cases) {
   for (const key of Object.keys(expected)) assert.deepEqual(actual[key], expected[key], boss + ' ' + budget + ' ' + key);
   console.log(boss, budget, calls, 'scoreTeam calls matched', expected);
 }
+
+if (tides) await verifyTides();
+else cases.forEach(verifyCase);

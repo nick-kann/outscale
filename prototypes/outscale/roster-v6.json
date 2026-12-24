@@ -153,7 +153,7 @@
       "price": 2,
       "source": "Hamelin legend",
       "role": "Lure a swarm out of the city",
-      "portrait": null
+      "portrait": "art/generated/scene-piper.webp"
     },
     {
       "id": "mermaid",
@@ -161,7 +161,7 @@
       "price": 2,
       "source": "Andersen’s The Little Mermaid",
       "role": "Dive beneath a wreck to rescue a drowning sailor",
-      "portrait": null
+      "portrait": "art/generated/scene-mermaid.webp"
     },
     {
       "id": "joan",
@@ -169,7 +169,7 @@
       "price": 3,
       "source": "Historical commander",
       "role": "Rally retreating defenders around a banner",
-      "portrait": null
+      "portrait": "art/generated/scene-joan.webp"
     },
     {
       "id": "leonardo",
@@ -177,7 +177,7 @@
       "price": 3,
       "source": "Historical engineer",
       "role": "Design a pulley system to raise a collapsed gate",
-      "portrait": null
+      "portrait": "art/generated/scene-leonardo.webp"
     },
     {
       "id": "achilles",
@@ -185,7 +185,7 @@
       "price": 5,
       "source": "Trojan War legend",
       "role": "Face an enemy champion in single combat",
-      "portrait": null
+      "portrait": "art/generated/scene-achilles.webp"
     },
     {
       "id": "peter",
@@ -193,7 +193,7 @@
       "price": 4,
       "source": "Barrie",
       "role": "Teach stranded allies to fly out of danger",
-      "portrait": null
+      "portrait": "art/generated/scene-peter.webp"
     },
     {
       "id": "invisible",
@@ -201,7 +201,7 @@
       "price": 4,
       "source": "Wells",
       "role": "Scout enemy positions unseen",
-      "portrait": null
+      "portrait": "art/generated/scene-invisible.webp"
     },
     {
       "id": "poseidon",
@@ -209,7 +209,7 @@
       "price": 7,
       "source": "Greek myth",
       "role": "Calm a tidal surge threatening the fleet",
-      "portrait": null
+      "portrait": "art/generated/scene-poseidon.webp"
     },
     {
       "id": "merlin",
@@ -217,7 +217,7 @@
       "price": 6,
       "source": "Arthurian legend",
       "role": "Foresee an ambush and redirect the convoy",
-      "portrait": null
+      "portrait": "art/generated/scene-merlin.webp"
     }
   ],
   "rotation2": [
@@ -227,7 +227,7 @@
       "price": 2,
       "source": "David and Goliath, 1 Samuel 17",
       "role": "Hit an exposed weak point with a sling before the giant closes in",
-      "portrait": null
+      "portrait": "art/generated/scene-david.webp"
     },
     {
       "id": "zorro",
@@ -235,7 +235,7 @@
       "price": 3,
       "source": "McCulley",
       "role": "Disarm a guard with a whip before the alarm sounds",
-      "portrait": null
+      "portrait": "art/generated/scene-zorro.webp"
     },
     {
       "id": "odysseus",
@@ -243,7 +243,7 @@
       "price": 3,
       "source": "Greek epic",
       "role": "Smuggle a strike team past a fortified gate",
-      "portrait": null
+      "portrait": "art/generated/scene-odysseus.webp"
     },
     {
       "id": "earhart",
@@ -251,7 +251,7 @@
       "price": 3,
       "source": "Historical aviator",
       "role": "Search open water for a missing ship by plane",
-      "portrait": null
+      "portrait": "art/generated/scene-earhart.webp"
     },
     {
       "id": "nemo",
@@ -259,7 +259,7 @@
       "price": 5,
       "source": "Verne",
       "role": "Use the Nautilus to intercept a submerged threat",
-      "portrait": null
+      "portrait": "art/generated/scene-nemo.webp"
     },
     {
       "id": "midas",
@@ -267,7 +267,7 @@
       "price": 4,
       "source": "Greek myth",
       "role": "Turn a moving mechanism to solid gold by touch",
-      "portrait": null
+      "portrait": "art/generated/scene-midas.webp"
     },
     {
       "id": "wolf",
@@ -275,7 +275,7 @@
       "price": 4,
       "source": "The Three Little Pigs",
       "role": "Blow away flimsy barricades",
-      "portrait": null
+      "portrait": "art/generated/scene-wolf.webp"
     },
     {
       "id": "thor",
@@ -283,7 +283,7 @@
       "price": 7,
       "source": "Norse mythology",
       "role": "Smash a giant’s armor with Mjölnir",
-      "portrait": null
+      "portrait": "art/generated/scene-thor.webp"
     },
     {
       "id": "ra",
@@ -291,7 +291,7 @@
       "price": 7,
       "source": "Egyptian mythology",
       "role": "Drive back darkness with sunlight",
-      "portrait": null
+      "portrait": "art/generated/scene-ra.webp"
     }
   ],
   "rotation3": [
@@ -301,7 +301,7 @@
       "price": 2,
       "source": "Folk tale",
       "role": "Outrun pursuers while carrying a warning to the next village",
-      "portrait": null
+      "portrait": "art/generated/scene-gingerbread.webp"
     },
     {
       "id": "pigs",
@@ -309,7 +309,7 @@
       "price": 2,
       "source": "The brick-house builder in The Three Little Pigs",
       "role": "Build a brick shelter that can withstand a blast",
-      "portrait": null
+      "portrait": "art/generated/scene-pigs.webp"
     },
     {
       "id": "helsing",
@@ -317,7 +317,7 @@
       "price": 3,
       "source": "Bram Stoker’s Dracula",
       "role": "Identify signs of a vampire attack and lead the hunt for its lair",
-      "portrait": null
+      "portrait": "art/generated/scene-helsing.webp"
     },
     {
       "id": "napoleon",
@@ -325,7 +325,7 @@
       "price": 3,
       "source": "Historical commander",
       "role": "Position artillery to cover a retreat",
-      "portrait": null
+      "portrait": "art/generated/scene-napoleon.webp"
     },
     {
       "id": "shere",
@@ -333,7 +333,7 @@
       "price": 4,
       "source": "Rudyard Kipling’s The Jungle Book",
       "role": "Stalk a sentry under cover and pounce before the alarm sounds",
-      "portrait": null
+      "portrait": "art/generated/scene-shere.webp"
     },
     {
       "id": "bunyan",
@@ -341,7 +341,7 @@
       "price": 4,
       "source": "North American lumberjack folklore",
       "role": "Fell a tree with an axe and haul it across a ravine for a bridge",
-      "portrait": null
+      "portrait": "art/generated/scene-bunyan.webp"
     },
     {
       "id": "cyclops",
@@ -349,7 +349,7 @@
       "price": 5,
       "source": "Homer’s Odyssey",
       "role": "Hurl boulders at ships beyond the shoreline",
-      "portrait": null
+      "portrait": "art/generated/scene-cyclops.webp"
     },
     {
       "id": "reaper",
@@ -357,7 +357,7 @@
       "price": 7,
       "source": "Death personified as the scythe-bearing Grim Reaper",
       "role": "Sever the bond between a spirit and its host",
-      "portrait": null
+      "portrait": "art/generated/scene-reaper.webp"
     },
     {
       "id": "michael",
@@ -365,7 +365,7 @@
       "price": 7,
       "source": "Revelation 12, Michael and the dragon",
       "role": "Shield an evacuation route while driving back a dragon",
-      "portrait": null
+      "portrait": "art/generated/scene-michael.webp"
     }
   ],
   "rotation4": [
@@ -375,7 +375,7 @@
       "price": 2,
       "source": "Historical nurse",
       "role": "Organize a field hospital during a mass evacuation",
-      "portrait": null
+      "portrait": "art/generated/scene-nightingale.webp"
     },
     {
       "id": "sandman",
@@ -383,7 +383,7 @@
       "price": 2,
       "source": "Ole Lukøje in Hans Christian Andersen’s tale",
       "role": "Put sentries to sleep so a rescue party can pass quietly",
-      "portrait": null
+      "portrait": "art/generated/scene-sandman.webp"
     },
     {
       "id": "suntzu",
@@ -391,7 +391,7 @@
       "price": 3,
       "source": "The Art of War",
       "role": "Lure a larger army into splitting its forces",
-      "portrait": null
+      "portrait": "art/generated/scene-suntzu.webp"
     },
     {
       "id": "genghis",
@@ -399,7 +399,7 @@
       "price": 3,
       "source": "Historical commander",
       "role": "Coordinate mounted columns to encircle a moving army",
-      "portrait": null
+      "portrait": "art/generated/scene-genghis.webp"
     },
     {
       "id": "snowqueen",
@@ -407,7 +407,7 @@
       "price": 5,
       "source": "Andersen’s The Snow Queen",
       "role": "Freeze a flooded crossing into an ice bridge for evacuees",
-      "portrait": null
+      "portrait": "art/generated/scene-snowqueen.webp"
     },
     {
       "id": "pegasus",
@@ -415,7 +415,7 @@
       "price": 4,
       "source": "Greek mythology",
       "role": "Fly a stranded rider off a cliff",
-      "portrait": null
+      "portrait": "art/generated/scene-pegasus.webp"
     },
     {
       "id": "cerberus",
@@ -423,7 +423,7 @@
       "price": 5,
       "source": "Greek mythology",
       "role": "Guard several approaches to an underworld gate at once",
-      "portrait": null
+      "portrait": "art/generated/scene-cerberus.webp"
     },
     {
       "id": "odin",
@@ -431,7 +431,7 @@
       "price": 7,
       "source": "Norse mythology",
       "role": "Send ravens across distant lands to reveal an enemy plan",
-      "portrait": null
+      "portrait": "art/generated/scene-odin.webp"
     },
     {
       "id": "hades",
@@ -439,7 +439,7 @@
       "price": 7,
       "source": "Greek mythology",
       "role": "Command the dead to block an escape through the underworld",
-      "portrait": null
+      "portrait": "art/generated/scene-hades.webp"
     }
   ],
   "rotation5": [
@@ -449,7 +449,7 @@
       "price": 2,
       "source": "J. M. Barrie’s Peter and Wendy",
       "role": "Fly through a barred opening to warn a trapped crew",
-      "portrait": null
+      "portrait": "art/generated/scene-tinker.webp"
     },
     {
       "id": "musashi",
@@ -457,7 +457,7 @@
       "price": 3,
       "source": "Historical swordsman",
       "role": "Counter a rival swordsman in single combat",
-      "portrait": null
+      "portrait": "art/generated/scene-musashi.webp"
     },
     {
       "id": "billy",
@@ -465,7 +465,7 @@
       "price": 3,
       "source": "American frontier legend",
       "role": "Draw first to interrupt an ambush",
-      "portrait": null
+      "portrait": "art/generated/scene-billy.webp"
     },
     {
       "id": "leonidas",
@@ -473,7 +473,7 @@
       "price": 3,
       "source": "Leonidas I of Sparta at Thermopylae",
       "role": "Fight at the front of a shield wall to hold a narrow pass",
-      "portrait": null
+      "portrait": "art/generated/scene-leonidas.webp"
     },
     {
       "id": "cheshire",
@@ -481,7 +481,7 @@
       "price": 4,
       "source": "Carroll",
       "role": "Distract sentries with a grin that appears out of thin air",
-      "portrait": null
+      "portrait": "art/generated/scene-cheshire.webp"
     },
     {
       "id": "minotaur",
@@ -489,7 +489,7 @@
       "price": 5,
       "source": "The Minotaur of the Cretan labyrinth in the story of Theseus",
       "role": "Charge through a shield wall in a narrow corridor",
-      "portrait": null
+      "portrait": "art/generated/scene-minotaur.webp"
     },
     {
       "id": "perseus",
@@ -497,7 +497,7 @@
       "price": 5,
       "source": "Greek myth of Perseus and Medusa",
       "role": "Fly over a barricade and approach a deadly gaze using a reflective shield",
-      "portrait": null
+      "portrait": "art/generated/scene-perseus.webp"
     },
     {
       "id": "loki",
@@ -505,7 +505,7 @@
       "price": 6,
       "source": "Norse mythology",
       "role": "Change shape to impersonate an enemy messenger",
-      "portrait": null
+      "portrait": "art/generated/scene-loki.webp"
     },
     {
       "id": "buddha",
@@ -513,7 +513,7 @@
       "price": 7,
       "source": "Journey to the West",
       "role": "Contain an otherwise unstoppable opponent beneath a mountain",
-      "portrait": null
+      "portrait": "art/generated/scene-buddha.webp"
     }
   ],
   "rotation6": [
@@ -523,7 +523,7 @@
       "price": 2,
       "source": "Kipling’s The Jungle Book",
       "role": "Recruit jungle animals to guide lost travelers to safety",
-      "portrait": null
+      "portrait": "art/generated/scene-mowgli.webp"
     },
     {
       "id": "hannibal",
@@ -531,7 +531,7 @@
       "price": 3,
       "source": "Historical Carthaginian commander",
       "role": "Lead war elephants through a mountain pass to flank a fortified position",
-      "portrait": null
+      "portrait": "art/generated/scene-hannibal.webp"
     },
     {
       "id": "hook",
@@ -539,7 +539,7 @@
       "price": 3,
       "source": "Barrie",
       "role": "Lead a boarding party in a fight on deck",
-      "portrait": null
+      "portrait": "art/generated/scene-hook.webp"
     },
     {
       "id": "lupin",
@@ -547,7 +547,7 @@
       "price": 3,
       "source": "Leblanc",
       "role": "Steal a guarded object disguised as a guest",
-      "portrait": null
+      "portrait": "art/generated/scene-lupin.webp"
     },
     {
       "id": "tin",
@@ -555,7 +555,7 @@
       "price": 4,
       "source": "Baum’s The Wonderful Wizard of Oz",
       "role": "Chop a path through fallen trees without tiring",
-      "portrait": null
+      "portrait": "art/generated/scene-tin.webp"
     },
     {
       "id": "witch",
@@ -563,7 +563,7 @@
       "price": 5,
       "source": "Baum’s The Wonderful Wizard of Oz",
       "role": "Use the Golden Cap to summon Winged Monkeys for a raid",
-      "portrait": null
+      "portrait": "art/generated/scene-witch.webp"
     },
     {
       "id": "beowulf",
@@ -571,7 +571,7 @@
       "price": 5,
       "source": "Old English epic",
       "role": "Grapple a monster that weapons cannot pierce",
-      "portrait": null
+      "portrait": "art/generated/scene-beowulf.webp"
     },
     {
       "id": "athena",
@@ -579,7 +579,7 @@
       "price": 6,
       "source": "Greek mythology",
       "role": "Plan a city’s defense and repel attackers with the aegis",
-      "portrait": null
+      "portrait": "art/generated/scene-athena.webp"
     },
     {
       "id": "hermes",
@@ -587,7 +587,7 @@
       "price": 6,
       "source": "Greek mythology, Homeric Hymn to Hermes",
       "role": "Race a warning across enemy lines or steal a guarded key",
-      "portrait": null
+      "portrait": "art/generated/scene-hermes.webp"
     }
   ]
 }

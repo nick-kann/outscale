@@ -1078,7 +1078,7 @@ export function draftShareText(draft, result, picks, approach, pageUrl) {
   const url = new URL(pageUrl);
   const payload = btoa(encodeLineup(draft, picks) + (approach ?? 0))
     .replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
-  url.search = new URLSearchParams({ day: draft.day, v: draft.version, team: `.${payload}` }).toString();
+  url.search = '?og&' + new URLSearchParams({ day: draft.day, v: draft.version, team: `.${payload}` });
   const best = draft.benchmark?.best;
   const score = `${result.total}/${best ?? 45}${best == null ? '' : draft.event ? ' challenge best' : ' daily best'}`;
   const top = lineupRankLabel(draft, result.total);

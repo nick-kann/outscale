@@ -193,6 +193,7 @@ test('shared results show phase squares and the daily best, and the link replays
     const text = draftShareText(draft, original, picks, approach, 'https://example.github.io/outscale/');
     const link = new URL(text.split('\n').at(-1));
     assert.equal(link.pathname, '/outscale/');
+    assert.ok(link.searchParams.has('og'));
     assert.equal(link.searchParams.has('approach'), false);
     assert.match(link.searchParams.get('team'), /^\.[A-Za-z0-9_-]+$/);
     const challenge = readChallenge(link.searchParams, draft);

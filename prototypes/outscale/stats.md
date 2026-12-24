@@ -1,6 +1,6 @@
 # OUTSCALE stat system
 
-[Proposal 6](roster-v6.md) uses the same six stats and jobs with [trial ratings v8](ratings-v8.json). The examples below document the playable draft and proposal 5.
+[Proposal 6](roster-v6.md) uses [ratings v8](ratings-v8.json) and [24 Tides missions](balance/tides-encounters.json). The examples below document the original Kraken draft and proposal 5.
 
 **Combat replaces Skill in `harbor-3`.** [Version 7 results and all 72 ratings](balance/combat.md) · [Six-stat legacy](balance/six.md) · [Seven-stat legacy](ratings.md)
 
