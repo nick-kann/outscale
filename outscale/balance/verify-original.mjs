@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { scoreTeam } from '../../src/team-draft/team.js';
+import { tideCalendars } from '../harbor.js';
 
 const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url)));
 const version = process.argv[2] ?? 'v5';
@@ -12,7 +13,7 @@ const roster = read(model.rosterVersion === 'proposal-6' ? '../roster-v6.json' :
   model.rosterVersion ? '../roster.json' : 'roster-v4.json');
 assert.equal(roster.version, model.rosterVersion ?? 'proposal-4');
 const priceTrial = process.argv[3];
-const tides = priceTrial === 'tides-1';
+const tides = tideCalendars.has(priceTrial);
 if (priceTrial && !tides) {
   assert.equal(priceTrial, 'proposal-7');
   const { baseRoster, ratings, prices } = read('../prices-v7.json');
@@ -54,6 +55,7 @@ function exhaustive(draft) {
   const strict = [0, 0];
   const union = new Uint32Array(451);
   const common = new Uint32Array(451).fill((1 << shop.length) - 1);
+  const greenCommon = common.slice();
   let best = 0;
   function visit(start, money, mask) {
     for (let i = start; i < shop.length; i++) {
@@ -66,7 +68,10 @@ function exhaustive(draft) {
         for (const opening of [0, 1]) {
           const result = scoreTeam(draft, picks, opening);
           const total = Math.round(result.total * 10);
-          if (result.scores.every(score => score >= 12)) greens.add(total);
+          if (result.scores.every(score => score >= 12)) {
+            greens.add(total);
+            greenCommon[total] &= used;
+          }
           scores[opening] = Math.max(scores[opening], total);
           totals.push(total);
         }
@@ -95,17 +100,17 @@ function exhaustive(draft) {
       og_gap: best - Math.min(...strict), optimal_mask: union[best],
       any_mask: union.slice(best - 10).reduce((a, b) => a | b),
       all_mask: required(10), all_mask_13: required(13),
+      green_all_mask_13: greenCommon.slice(best - 13).reduce((a, b) => a & b),
     },
   };
 }
 
 async function verifyTides() {
-  const { budget, createGame, rotation, tidesRules } = await import('../harbor.js');
+  const { budget, createGame, tidesRules } = await import('../harbor.js');
   const { tidesDraft } = await import('../harbor-tides.js');
-  const calendar = read('tides-v1.json');
+  const calendar = read('../' + tideCalendars.get(priceTrial));
   const bosses = read('../' + tidesRules.encounters);
   const { cycle } = JSON.parse(readFileSync(process.argv[4]));
-  assert.equal(priceTrial, rotation);
   assert.equal(calendar.length, 504);
   assert.equal(Object.keys(cycle.benchmarks).length, calendar.length);
   const variants = new Set();
@@ -113,11 +118,15 @@ async function verifyTides() {
   let calls = 0;
   for (const [index, [day, reference]] of Object.entries(cycle.benchmarks).entries()) {
     const { roster: shop, encounter } = tidesDraft(day, calendar, roster, bosses);
-    const game = createGame(shop, model, encounter, rotation);
+    const game = createGame(shop, model, encounter, priceTrial);
     const solved = game.solve();
     const winner = game.score(solved.winner);
     assert.deepEqual(game.cards.map(card => card.id), calendar[index].ids);
     assert.ok(reference.green && solved.green && winner.scores.every(score => score >= 120), day);
+    if (priceTrial === 'tides-2') {
+      assert.equal(reference.green_all_mask_13, 0, day);
+      assert.ok(reference.near <= 10, day);
+    }
     assert.equal(winner.total, reference.best, day);
     assert.equal(solved.best, reference.best, day);
     assert.deepEqual(solved.openings, reference.scores, day);

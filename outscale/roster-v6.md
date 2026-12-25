@@ -63,7 +63,7 @@ At $14, spending $2 leaves room for a $7 and a $5. Spending $3 makes the player 
 | Tactics | The Pied Piper draws pursuers away. Puss in Boots bluffs a stronger opponent. | Neither can hold a breach after the diversion. Sun Tzu and Napoleon cost $3 for broader planning. |
 | Other ways past a guard | The Sandman puts sentries to sleep. Mowgli calls on animal allies. | Ask what they can do if the alarm has already sounded. |
 
-## First playtest
+## First playtest on Tides 1
 
 The [February 19 shop](https://playoutscale.com/?v=tides-1&day=2027-02-19) offers Anubis and Ra at $6 alongside Grim Reaper at $7. Ask when the Reaper is worth the extra dollar and which teammate that dollar would cost.
 
@@ -72,4 +72,4 @@ The [February 19 shop](https://playoutscale.com/?v=tides-1&day=2027-02-19) offer
 3. Show [Leonidas alongside Joan and Perseus alongside Achilles](https://playoutscale.com/?v=tides-1&day=2027-01-16). Ask where each pick would hurt most to lose later.
 4. Check recognition of [Paul Bunyan, Shere Khan and Van Helsing](https://playoutscale.com/?v=tides-1&day=2027-07-27) by name. If someone only knows an adaptation, record what abilities they expect. Keep these responses separate from solver results.
 
-The main open issue is how often a specialist can take charge of a mission. In the [Tides calendar](balance/tides.md), Leonardo da Vinci and Tesla appeared on teams within one point of best in only 5 of 128 and 6 of 127 offers respectively. Ask players where they expect each to lead before revealing ratings.
+The main open issue is how often a specialist can take charge of a mission. In the [Tides 1 calendar](balance/tides.md#tides-1), Leonardo da Vinci and Tesla appeared on teams within one point of best in only 5 of 128 and 6 of 127 offers respectively. Ask players where they expect each to lead before revealing ratings.

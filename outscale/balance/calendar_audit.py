@@ -189,10 +189,11 @@ def rotation_summary(boards, roster):
     }
 
 
-def misses(result):
+def misses(result, *, green_replacements=False, near_limit=10):
+    required = result["green_all_mask_13" if green_replacements else "all_mask_13"]
     return tuple(name for name, failed in zip(SCREENS, (
         not result["green"], result["best"] < 380, result["og_gap"] > 15,
-        result["ties"] > 3, result["near"] > 10, bool(result["all_mask_13"]),
+        result["ties"] > 3, result["near"] > near_limit, bool(required),
     )) if failed)
 
 
@@ -205,8 +206,8 @@ def evaluate(board, roster, encounters, ratings):
     )
 
 
-def summarize(results):
-    failures = [misses(result) for result in results]
+def summarize(results, *, green_replacements=False):
+    failures = [misses(result, green_replacements=green_replacements) for result in results]
     miss_counts = Counter(name for failure in failures for name in failure)
     failure_patterns = Counter("+".join(failure) for failure in failures if failure)
     return {

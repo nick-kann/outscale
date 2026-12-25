@@ -1,6 +1,6 @@
 # OUTSCALE
 
-The [daily draft](https://playoutscale.com/) offers 18 of [72 recruits](previews/tides-roster.jpg) for $14. The first four dates are [Kraken](https://playoutscale.com/?v=tides-1&day=2026-12-23), [Fenrir](https://playoutscale.com/?v=tides-1&day=2026-12-24), [Hydra](https://playoutscale.com/?v=tides-1&day=2026-12-25) and [Cthulhu](https://playoutscale.com/?v=tides-1&day=2026-12-26).
+The [daily draft](https://playoutscale.com/) offers 18 of [72 recruits](previews/tides-roster.jpg) for $14. The first four dates are [Kraken](https://playoutscale.com/?v=tides-2&day=2026-12-23), [Fenrir](https://playoutscale.com/?v=tides-2&day=2026-12-24), [Hydra](https://playoutscale.com/?v=tides-2&day=2026-12-25) and [Cthulhu](https://playoutscale.com/?v=tides-2&day=2026-12-26).
 
 **Start with the [roadmap and agent handoff](roadmap.md)** for current progress, local preview instructions and the next task. This page holds the roster proposal, playtest plan, art comparisons and site decisions.
 
@@ -85,9 +85,11 @@ See the [Kraken example](stats.md#kraken-example) for both openings and the [pro
 
 ## Daily shop rotation
 
-The [screened calendar](balance/tides-v1.json) starts on December 23, 2026 in New York and repeats after 504 days. Every four-day block includes all four bosses. Each twelve-day block uses all three middle missions for each boss. The opening choice belongs to the player. The two approaches lead to the same middle and finale that day.
+The [Tides 2 calendar](balance/tides-v2.json) starts on December 23, 2026 in New York and repeats after 504 days. Every four-day block includes all four bosses. Each twelve-day block uses all three middle missions for each boss. The opening choice belongs to the player. The two approaches lead to the same middle and finale that day.
 
-Each shop contains eight $2–$3, six $4–$5 and four $6–$7 cards. No recruit or boss repeats on adjacent days. Every rolling week offers all 72 recruits. The [balance report](balance/tides.md) covers scoring and competitive choices. The version, date and ordered shop determine the meaning of a shared team code.
+Each shop contains eight $2–$3, six $4–$5 and four $6–$7 cards. No recruit or boss repeats on adjacent days. Every rolling week offers all 72 recruits. For any recruit, at least one team without them clears all three phases and scores within 1.3 points of the best. At most ten assignments finish within one point. See the [balance results](balance/tides.md).
+
+The version, date and ordered shop determine the meaning of a shared team code. The homepage defaults to `tides-2`. Use [Tides 1](../index.html?v=tides-1) to open the original shop and saves.
 
 ## Next playtest
 

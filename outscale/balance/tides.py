@@ -21,7 +21,7 @@ from solver import CLEAR_SCORE
 
 EPOCH = date(2026, 12, 23)
 DAYS = 504
-CALENDAR = HERE / "tides-v1.json"
+CALENDARS = {"tides-1": HERE / "tides-v1.json", "tides-2": HERE / "tides-v2.json"}
 
 
 def load():
@@ -67,7 +67,7 @@ def schedule(jobs):
     return order
 
 
-def generate(roster, ratings, jobs, pools):
+def generate(roster, ratings, jobs, pools, *, green_replacements=True, near_limit=10):
     order = schedule(jobs)
     rng = Random("tides-1:shops")
     history = {key: [] for key in roster}
@@ -108,7 +108,8 @@ def generate(roster, ratings, jobs, pools):
                 break
             attempts += 1
             board = Board(str(EPOCH + timedelta(days=day)), order[day], 14, cards)
-            if not misses(evaluate(board, roster, jobs, ratings)):
+            result = evaluate(board, roster, jobs, ratings)
+            if not misses(result, green_replacements=green_replacements, near_limit=near_limit):
                 boards.append(board)
                 for key in cards:
                     history[key].append(day)
@@ -146,7 +147,7 @@ def replacements(year, target, results, roster, pools):
                 yield day, old, new, replace(board, cards=board.cards[:i] + (new,) + board.cards[i + 1:])
 
 
-def cover_winners(boards, roster, ratings, jobs, pools):
+def cover_winners(boards, roster, ratings, jobs, pools, *, green_replacements=True, near_limit=10):
     """Give missing recruits a route to the top without displacing another recruit's last win."""
     year = boards[:365]
     results = [evaluate(b, roster, jobs, ratings) for b in year]
@@ -162,7 +163,9 @@ def cover_winners(boards, roster, ratings, jobs, pools):
             result = evaluate(trial, roster, jobs, ratings)
             before = winners(year[day], results[day])
             after = winners(trial, result)
-            if misses(result) or target not in after or any(counts[k] == 1 for k in before - after):
+            if misses(result, green_replacements=green_replacements, near_limit=near_limit):
+                continue
+            if target not in after or any(counts[k] == 1 for k in before - after):
                 continue
             print(f"{trial.day}: {old} → {new} for {target}")
             year[day], results[day] = trial, result
@@ -172,17 +175,21 @@ def cover_winners(boards, roster, ratings, jobs, pools):
     boards[:365] = year
 
 
-def report(boards, roster, ratings, jobs):
+def report(boards, roster, ratings, jobs, *, green_replacements=True):
     results = [evaluate(board, roster, jobs, ratings) for board in boards]
     rotation = rotation_summary(boards, roster)
     del rotation["cards"]
     cards = card_summary(boards, results, roster)
     summary = {
-        "start": boards[0].day, "end": boards[-1].day, "rotation": rotation, **summarize(results),
+        "start": boards[0].day, "end": boards[-1].day, "rotation": rotation,
+        **summarize(results, green_replacements=green_replacements),
         "never_optimal": [key for key, card in cards.items() if not card["optimal"]],
         "never_near": [key for key, card in cards.items() if not card["near"]],
-        "bosses": {boss: summarize([r for b, r in zip(boards, results) if b.encounter[0] == boss])
-                   for boss in sorted({key for key, _ in jobs})},
+        "bosses": {
+            boss: summarize([r for b, r in zip(boards, results) if b.encounter[0] == boss],
+                            green_replacements=green_replacements)
+            for boss in sorted({key for key, _ in jobs})
+        },
         "cards": cards,
     }
     if len(boards) == DAYS:
@@ -192,18 +199,20 @@ def report(boards, roster, ratings, jobs):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--generate", type=Path, help="Write a new calendar here instead of reading tides-v1.json")
+    parser.add_argument("--version", choices=CALENDARS, default="tides-2")
+    parser.add_argument("--generate", type=Path, help="Write a new calendar here instead of reading the selected version")
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
     roster, ratings, jobs = load()
     pools = {name: [key for key, card in roster.items() if tier(card["price"]) == name]
              for name in TIER_SIZES}
+    green = args.version == "tides-2"
     if args.generate:
-        boards = generate(roster, ratings, jobs, pools)
-        cover_winners(boards, roster, ratings, jobs, pools)
+        boards = generate(roster, ratings, jobs, pools, green_replacements=green)
+        cover_winners(boards, roster, ratings, jobs, pools, green_replacements=green)
     else:
         boards = [Board(str(EPOCH + timedelta(days=i)), (row["boss"], row["middle"]), 14, tuple(row["ids"]))
-                  for i, row in enumerate(read_json(CALENDAR))]
+                  for i, row in enumerate(read_json(CALENDARS[args.version]))]
     if Counter(board.encounter for board in boards) != {key: DAYS // len(jobs) for key in jobs}:
         raise ValueError("Unbalanced encounter rotation")
     for i, board in enumerate(boards):
@@ -213,7 +222,7 @@ def main():
             raise ValueError(f"Consecutive appearances on {board.day}")
         if len(set.union(*(set(boards[i - j].cards) for j in range(7)))) != len(roster):
             raise ValueError(f"Incomplete coverage in week ending {board.day}")
-    full = report(boards, roster, ratings, jobs)
+    full = report(boards, roster, ratings, jobs, green_replacements=green)
     if full["pass_all"] != DAYS:
         raise ValueError(full["misses"])
     if full["never_optimal"]:
@@ -242,8 +251,8 @@ def main():
         )) for b in boards]
         data = {"cycle": full, "profiles": profile_summary(roster, ratings)}
         for name, sample in (("selected", boards), ("uniform", uniform)):
-            data[name] = {"year": report(sample[:365], roster, ratings, jobs),
-                          "holdout": report(sample[365:], roster, ratings, jobs)}
+            data[name] = {"year": report(sample[:365], roster, ratings, jobs, green_replacements=green),
+                          "holdout": report(sample[365:], roster, ratings, jobs, green_replacements=green)}
         args.report.write_text(json.dumps(data, indent=2) + "\n")
 
 

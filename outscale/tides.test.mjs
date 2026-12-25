@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { createGame, rotation, tidesRules } from './harbor.js';
+import { createGame, rotation, tideCalendars, tidesRules } from './harbor.js';
 import { newYorkDay, tidesDraft } from './harbor-tides.js';
 
 const read = path => readFileSync(new URL(path, import.meta.url));
@@ -9,8 +9,32 @@ const json = path => JSON.parse(read(path));
 const roster = json('roster-v6.json');
 const bosses = json(tidesRules.encounters);
 const ratings = json(tidesRules.ratings);
-const calendar = json('balance/tides-v1.json');
+const calendar = json(tideCalendars.get(rotation));
 const draft = day => tidesDraft(day, calendar, roster, bosses);
+
+test('Fenrir preserves the original challenge and allows every winning pick to be replaced in Tides 2', () => {
+  assert.equal(rotation, 'tides-2');
+  const day = '2026-12-24';
+  const old = tidesDraft(day, json(tideCalendars.get('tides-1')), roster, bosses);
+  const legacy = createGame(old.roster, ratings, old.encounter, 'tides-1');
+  const saved = legacy.decode('1n-k-l');
+  assert.deepEqual(saved.picks.flat().map(i => legacy.cards[i].id), ['shere', 'beowulf', 'minotaur']);
+  assert.equal(legacy.score(saved).total, 387);
+
+  const current = draft(day);
+  const game = createGame(current.roster, ratings, current.encounter, rotation);
+  const { winner, best, histogram } = game.solve();
+  assert.equal(game.encode(winner), '1n-i-j');
+  assert.equal(best, 380);
+  assert.ok(histogram.slice(best - 10).reduce((a, b) => a + b) <= 10);
+  const alternatives = ['1m-i-j', '1n-m-j', '1n-m-i'].map(code => game.decode(code));
+  for (const i of winner.picks.flat()) {
+    assert.ok(alternatives.some(team => {
+      const { scores, total } = game.score(team);
+      return !team.picks.flat().includes(i) && scores.every(s => s >= 120) && total >= best - 13;
+    }));
+  }
+});
 
 test('Tides rolls over at New York midnight and repeats across the calendar boundary', () => {
   assert.equal(newYorkDay(new Date('2027-07-04T03:59Z')), '2027-07-03');

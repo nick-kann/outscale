@@ -6,7 +6,7 @@
 
 **Current milestone — Tides daily draft.** Run `npm run dev` and open the [local shop](http://127.0.0.1:4173/). Team Draft and Gauntlet show the date as a label. Keep dated challenge links playable. [All 72 portraits](previews/tides-roster.jpg) · [Boss banners](previews/tides-banners.png) · [Playback](previews/tides-playback.png) · [Balance audit](balance/tides.md).
 
-The `tides-1` calendar uses [proposal 6](roster-v6.md), [v8 ratings](ratings-v8.json) and a $14 budget. Anubis and Ra cost $6, Grim Reaper $7. Each [encounter](balance/tides-encounters.json) has two opening approaches, three possible middle missions and a fixed finale. Keep the ordered [504 shops](balance/tides-v1.json) frozen for saves and shared links. Change the challenge version for new calendars, prices, missions or ratings.
+The default `tides-2` calendar uses [proposal 6](roster-v6.md), [v8 ratings](ratings-v8.json) and a $14 budget. Anubis and Ra cost $6, Grim Reaper $7. Each [encounter](balance/tides-encounters.json) has two opening approaches, three possible middle missions and a fixed finale. Keep both [Tides 2](balance/tides-v2.json) and [Tides 1](balance/tides-v1.json) frozen for saves and shared links. Change the challenge version for new calendars, prices, missions or ratings.
 
 [Harbor 3](../index.html?v=harbor-3), [Harbor 2](../index.html?v=harbor-2) and [Harbor 1](../index.html?v=harbor-1) use proposal 5 and ratings v7, v6 and v5 respectively. See the [Combat comparison](balance/combat.md).
 
@@ -32,12 +32,23 @@ The `tides-1` calendar uses [proposal 6](roster-v6.md), [v8 ratings](ratings-v8.
 
 **Tides playtest** — Run the [hidden-rating comparisons](roster-v6.md#first-playtest) with players across a week of Tides. Check whether they can identify the new recruits and explain where Leonardo and Tesla can lead.
 
-**Playtest follow-up** — Run the [recognition and first-pick playtest](README.md#next-playtest) to check those predictions. Check whether players can explain Combat versus Power, read stat weights and recognize sprites on deck. Keep player feedback separate from solver results. Check whether players find the Reaper worth $7. Check whether players spot the Sandman’s solo clear on Set the snare. Watch for players repeatedly choosing pursuit against Fenrir or outflanking against Hydra. These openings lead on 102 and 97 of their 126 dates respectively.
+**Team Draft difficulty** — Tides 2 requires a team within 1.3 points of the best that clears every phase without each given recruit. Keep the limit of ten assignments within one point. All 504 shops passed. The [shop trial](balance/shop-trial.md) found that a simple picking strategy cleared more often but hit the best score less often. Ask players which picks they reconsider before locking in. Equipment is on hold.
+
+**Playtest follow-up** — Run the [recognition and first-pick playtest](README.md#next-playtest) to check those predictions. Check whether players can explain Combat versus Power, read stat weights and recognize sprites on deck. Keep player feedback separate from solver results. Check whether players find the Reaper worth $7. Check whether players spot the Sandman’s solo clear on Set the snare. Watch for players repeatedly choosing pursuit against Fenrir or outflanking against Hydra. These openings lead on 102 and 94 of their 126 dates respectively.
 
 1. Read [the repository guide](../AGENTS.md), [the proposed shop](README.md#proposed-first-shop), [the stat guide](stats.md) and [the visual standards and examples](art/README.md#visual-standards).
 2. Run `git status --short` from the repository root. Keep unrelated edits intact. All commercial game implementation, assets, tests and notes belong under `outscale/`.
 3. To compare the original style studies, open the [palette study](http://127.0.0.1:4173/outscale/index.html?study=palette). Scroll to **Row C**. The [saved sheet](outscale-palette.jpg) and [detail view](outscale-palette-detail.jpg) work without the server. The default gallery opens the first experiment.
 4. Check the user's latest request against the decisions below. Update this section and check off completed milestones as work lands.
+
+## Devlog and backlog
+
+- [ ] **Gauntlet opening** — Consider a booster pack at the start of a run. Test whether it makes the first recruitment choice more interesting.
+- [ ] **Shop items** — Add optional items to Team Draft in a future version. Keep them out of Tides 2. Start with the [equipment trial](balance/shop-trial.md#optional-equipment).
+- [ ] **More characters** — Expand the [roster](README.md#roster-growth) with recruits who give players new ways to solve familiar missions.
+- [ ] **Live Battle** — Build the mode using the existing Live Battle plan.
+- [ ] **Battle animation** — Show a clear, partial success or failure through the action itself. Test with the result banner hidden. For example, the chain could hold, slip or snap.
+- [ ] **Fenrir artwork** — Rework the image to look less AI-generated and match the [woodblock style of the other bosses](art/README.md#visual-standards). Check the crop on phones and desktop.
 
 ## Decisions to carry forward
 

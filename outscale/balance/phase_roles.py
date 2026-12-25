@@ -15,11 +15,11 @@ from solver import CLEAR_SCORE, FIT_UNITS, NEAR, PHASE_CAP, _phase_groups
 TARGETS = {"david", "tinker", "piper"}
 
 
-def near_assignments(board, result, roster, encounters, ratings):
+def near_assignments(board, result, roster, encounters, ratings, *, window=NEAR):
     ids = board.cards
     prices = [roster[key]["price"] for key in ids]
     budget = board.budget
-    cutoff = result["best"] - NEAR
+    cutoff = result["best"] - window
     # Near-best always covers all three phases on a screened board.
     assert cutoff > 2 * PHASE_CAP
     group_budget = budget - sum(sorted(prices)[:2])

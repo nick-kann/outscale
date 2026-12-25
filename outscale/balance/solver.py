@@ -97,6 +97,7 @@ def _solve(prices, ratings, phases, budget, group_budget):
     histogram = [0] * (3 * PHASE_CAP + 1)
     unions = [0] * len(histogram)
     intersections = [full_mask] * len(histogram)
+    green_intersections = [full_mask] * len(histogram)
     affordable = [False] * len(histogram)
     premium = [False] * len(histogram)
     solo = [False] * len(histogram)
@@ -156,6 +157,8 @@ def _solve(prices, ratings, phases, budget, group_budget):
                                          or (mask_b & cheap_mask).bit_count() >= 2
                                          or (mask_c & cheap_mask).bit_count() >= 2)
                 all_green = min(opening_score, middle_score, finale_score) >= CLEAR_SCORE
+                if all_green:
+                    green_intersections[total] &= mask
                 if total > best or (total == best and all_green and not green):
                     best = total
                     green = all_green
@@ -166,9 +169,10 @@ def _solve(prices, ratings, phases, budget, group_budget):
     near_start = max(0, best - NEAR)
     substitute_start = max(0, best - SUBSTITUTE)
     any_mask = 0
-    all_mask = all_mask_13 = full_mask if histogram[best] else 0
+    all_mask = all_mask_13 = green_all_mask_13 = full_mask if histogram[best] else 0
     for score in range(substitute_start, best + 1):
         all_mask_13 &= intersections[score]
+        green_all_mask_13 &= green_intersections[score]
         if score >= near_start:
             any_mask |= unions[score]
             all_mask &= intersections[score]
@@ -182,6 +186,7 @@ def _solve(prices, ratings, phases, budget, group_budget):
         "any_mask": any_mask,
         "all_mask": all_mask,
         "all_mask_13": all_mask_13,
+        "green_all_mask_13": green_all_mask_13,
         "optimal_mask": unions[best],
         "scores": (primary_best, alternate_best),
         "og_scores": (primary_win, alternate_win),
@@ -218,6 +223,7 @@ def _exhaustive(prices, ratings, phases, budget):
     """Visit every legal nonempty assignment and score both approaches directly."""
     groups = ([], [], [])
     records = defaultdict(list)
+    clear_records = defaultdict(list)
     maxima = [0, 0]
     strict_maxima = [0, 0]
     best = 0
@@ -248,6 +254,8 @@ def _exhaustive(prices, ratings, phases, budget):
                     green |= clears
                 if total >= best - 13:
                     records[total].append(tuple(tuple(group) for group in groups))
+                    if clears:
+                        clear_records[total].append(records[total][-1])
                 walk(card + 1, remaining - price)
                 group.pop()
 
@@ -264,6 +272,7 @@ def _exhaustive(prices, ratings, phases, budget):
 
     near_sets = draft_sets(nearest)
     substitute_sets = draft_sets(substitutes)
+    clear_sets = draft_sets(lineup for score in range(best - 13, best + 1) for lineup in clear_records[score])
     forced = bitmask(set.intersection(*substitute_sets)) if substitute_sets else 0
     return {
         "best": best,
@@ -274,6 +283,7 @@ def _exhaustive(prices, ratings, phases, budget):
         "any_mask": bitmask(set.union(set(), *near_sets)),
         "all_mask": bitmask(set.intersection(*near_sets)) if near_sets else 0,
         "all_mask_13": forced,
+        "green_all_mask_13": bitmask(set(range(len(prices))).intersection(*clear_sets)) if count else 0,
         "optimal_mask": bitmask(set.union(set(), *draft_sets(optimal))),
         "scores": tuple(maxima),
         "og_scores": tuple(strict_maxima),

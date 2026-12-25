@@ -1,6 +1,6 @@
 import { accent, flyCard, takeCard } from './card-motion.js';
 import { cardTap } from './sounds.js';
-import { budget, rotation, tidesRules, challenges, createGame, fitRating, rankLabel } from './harbor.js';
+import { budget, rotation, tideCalendars, tidesRules, challenges, createGame, fitRating, rankLabel } from './harbor.js';
 import { tidesDraft, newYorkDay, dayLabel } from './harbor-tides.js';
 import { playHarbor, outcome } from './harbor-playback.js';
 import { resultButtons, shareResults } from './results-share.js';
@@ -10,7 +10,7 @@ const byId = id => document.getElementById(id);
 const modal = byId('modal');
 const params = new URLSearchParams(location.search);
 const challenge = params.get('v') ?? rotation;
-const rotating = challenge === rotation;
+const rotating = tideCalendars.has(challenge);
 const day = rotating ? params.get('day') ?? newYorkDay() : null;
 const key = 'outscale:prototype:' + challenge + (rotating ? ':' + day : '');
 const empty = () => ({ route: 0, picks: [[], [], []] });
@@ -46,7 +46,7 @@ async function start() {
   }
   const [roster, ratings, encounters, calendar] = await Promise.all([
     load(rotating ? 'roster-v6.json' : 'roster.json'), load(rules.ratings), load(rules.encounters),
-    rotating ? load('balance/tides-v1.json') : null,
+    rotating ? load(tideCalendars.get(challenge)) : null,
   ]);
   const draft = rotating ? tidesDraft(day, calendar, roster, encounters) :
     { roster, encounter: encounters.find(e => e.id === 'kraken') };

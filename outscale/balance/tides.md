@@ -1,4 +1,25 @@
-# OUTSCALE Tides 1 balance
+# OUTSCALE Tides balance
+
+## Tides 2
+
+The [default calendar](tides-v2.json) changes which shops qualify. For each recruit, at least one lineup without them must clear all three phases and finish within 1.3 points of the maximum. A replacement can change the opening, the other recruits and their assignments. At most ten assignments may finish within one point, including those that miss a phase. An assignment counts once at its better opening. The $14 budget, encounter order, 72 recruits, prices, ratings and scoring are unchanged. The original [Tides 1 calendar](tides-v1.json) remains available through `?v=tides-1` with separate saves.
+
+All 504 shops passed. Every day has an all-green optimum. The median maximum remains 39.9/45, with a range of 38.0–42.3. Every rolling week covers all 72 recruits, no consecutive days repeat a recruit and all 72 appear in a first-year all-green optimum. The generator used the same random seeds as Tides 1, tried 112,662 candidates and replaced the Pied Piper with the Little Mermaid on July 21, 2027 for first-year winner coverage.
+
+The [shop trial](shop-trial.md) compares the calendars. Tides 1 had 130 dates where clearing all phases required a particular recruit. Tides 2 has none. At the tighter one-point threshold, 252 dates still require a particular recruit for an all-green result. No equipment is included.
+
+### Verify Tides 2
+
+The audit checks the replacement rule on all 504 dates. The playable solver matched every maximum, opening maximum, tie count and near-best count. On the first shop of each of the 12 variants, 2,934,144 exhaustive calls to `scoreTeam` matched the score histograms and the replacement check. Run from the repository root.
+
+```sh
+python3 -B outscale/balance/tides.py --report /tmp/tides-2-audit.json
+node outscale/balance/verify-original.mjs v8 tides-2 /tmp/tides-2-audit.json
+python3 -B outscale/balance/tides.py --generate /tmp/tides-2-rebuilt.json
+cmp outscale/balance/tides-v2.json /tmp/tides-2-rebuilt.json
+```
+
+## Tides 1
 
 **Every one of the 504 shops has a highest-scoring team that clears all three phases.** The first cycle runs from December 23, 2026 through May 9, 2028 in New York. All 72 recruits appear in at least one all-green optimum in the first 365 shops. This includes backups. The results measure solver opportunities.
 
@@ -60,8 +81,8 @@ Teams spending $6 + $6 + $2 came within one point on 16 dates. Five shops allowe
 Run from the repository root with Python 3.13 and Node 24. The first command checks the playable file directly and writes detailed results to a temporary file. The verifier runs the actual dated draft, scores its winning assignment and compares every date’s best, opening maxima, tie count and near-best count to the offline solver. For the first shop of each variant it also compares the entire playable score distribution against exhaustive public `scoreTeam` calls. All 3,138,804 calls across both openings, 12 fixtures and 72 recruits agreed. The last two commands regenerate the calendar separately and compare the files.
 
 ```sh
-python3 -B outscale/balance/tides.py --report /tmp/tides-audit.json
+python3 -B outscale/balance/tides.py --version tides-1 --report /tmp/tides-audit.json
 node outscale/balance/verify-original.mjs v8 tides-1 /tmp/tides-audit.json
-python3 -B outscale/balance/tides.py --generate /tmp/tides-rebuilt.json
+python3 -B outscale/balance/tides.py --version tides-1 --generate /tmp/tides-rebuilt.json
 cmp outscale/balance/tides-v1.json /tmp/tides-rebuilt.json
 ```
