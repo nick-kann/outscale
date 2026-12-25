@@ -12,7 +12,7 @@ Can a shop full of gods, monsters and folk heroes make someone stop scrolling an
 
 [Play OUTSCALE Gauntlet](https://playoutscale.com/outscale/gauntlet/) · [Local preview](http://127.0.0.1:4173/outscale/gauntlet/) · [Legends 1 rules and calendar](balance/gauntlet.md)
 
-Scout all five bosses before opening a pack. Recruit twice before the first fight and once before each later fight. Compare the six base ratings and ability on each of the three cards before choosing one. Choose two fighters to meet at least two of the boss’s three targets. Each fighter has two uses, so plan ahead for Fenrir or Cthulhu.
+Scout all five bosses before opening a pack. Recruit twice before the first fight and once before each later fight. Compare the three abilities and use **Flip** to read each recruit’s story. On desktop, turn over several cards at once and choose **Front** to return to a portrait. On a phone, a larger card opens over the pack. Tap **Flip back** to return. Confirm a recruit to reveal all six ratings. Choose two fighters to meet at least two of the boss’s three targets. Each fighter has two uses, so plan ahead for Fenrir or Cthulhu.
 
 ## Proposed first shop
 
@@ -48,6 +48,23 @@ Favor recognizable characters with multiple familiar abilities, clear weaknesses
 **Price changes the test.** A $2 specialist can do one thing exceptionally well if the saved dollar changes the team. A $3 recruit should offer an elite specialty or an extra option. Expect several plausible uses from mid-price recruits and a genuine dilemma about when to spend a premium card.
 
 Use [proposal 6 and its full list by price](roster-v6.md) for the next playtest. The [original review](roster-review.md) and [balance report](balance/proposal6.md) explain the choices.
+
+### Writing Gauntlet card backs
+
+For each new recruit in the [roster](roster-v6.json), add an entry under the same ID in [stories.json](gauntlet/stories.json). The roster supplies the name. The card back uses two plain-text fields.
+
+- **title** is a short identity, such as *Legendary outlaw of Sherwood Forest*. The game sets it in italics. Leave the author, country of origin and source credits in the roster.
+- **story** gives someone meeting the character for the first time a scene to remember. Aim for 30–40 words in at least two sentences. Include a familiar deed, object or talent when it belongs in the story. Let players infer the rest. Leave out ratings, ability bonuses, tactical advice and lists of strengths or weaknesses.
+
+Use the same version of the character as the portrait and roster. Draw on the original tale, distinguish legend from documented history, and write fresh prose. See the [portrait and sprite guide](art/README.md#making-a-new-portrait) for the visual handoff.
+
+**Robin Hood**
+
+*Legendary outlaw of Sherwood Forest*
+
+> Deep in Sherwood Forest lived an outlaw whose arrows rarely missed their mark. With his Merry Men at his side, Robin Hood robbed wealthy travelers and shared their riches with the poor.
+
+Run `node --test outscale/gauntlet.test.mjs` to check coverage. In [local Gauntlet](http://127.0.0.1:4173/outscale/gauntlet/?day=2027-02-17), turn all three cards over together on desktop. At 320 and 390 pixels, check the larger story card, close it and confirm that focus returns to the same Flip button. Check that the last sentence is reachable, the row stays put and flipping preserves selection. Try keyboard navigation and reduced motion too.
 
 ### Reviewing all 72 recruits
 

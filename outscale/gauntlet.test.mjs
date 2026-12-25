@@ -9,6 +9,17 @@ const cards = catalog(read('roster-v6.json'),read('ratings-v8.json'));
 const calendar = read('gauntlet/legends-1.json');
 const day = i => daily(new Date(Date.UTC(2026,11,23+i)).toISOString().slice(0,10),calendar,cards);
 
+test('Every recruit has a distinct identity and a short story on the back', () => {
+  const stories = read('gauntlet/stories.json');
+  assert.deepEqual(Object.keys(stories).sort(), [...cards.keys()].sort());
+  assert.equal(new Set(Object.values(stories).map(s => s.story)).size, cards.size);
+  for (const [id, {title, story}] of Object.entries(stories)) {
+    assert.ok(title.trim() && title !== cards.get(id).source, id);
+    assert.ok(story.split(/(?<=[.!?])\s+/).length >= 2, id);
+    assert.doesNotMatch(story, /[<>]|\d+\s*\/\s*7/, id);
+  }
+});
+
 test('Every Gauntlet boss has a banner and keeps its collectible portrait when available', () => {
   const seen = new Set();
   for (const {bosses} of calendar) {

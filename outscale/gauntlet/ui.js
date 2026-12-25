@@ -1,4 +1,4 @@
-import { openPack } from './open-pack.js';
+import { openPack, revealRecruit } from './open-pack.js';
 import { cardTap, sound } from '../sounds.js';
 import { accent, flyCard, takeCard } from '../card-motion.js';
 import { statIcon } from '../../src/shared/stat-icons.js';
@@ -36,7 +36,7 @@ setupHowToPlay(() => [
   },
   {
     title: 'Pick one card per pack',
-    caption: 'Open two packs before the first fight, then one before each later fight. Compare each card’s six base ratings and ability before recruiting.',
+    caption: 'Open two packs before the first fight, then one before each later fight. Flip cards to read their stories. Recruit one to reveal its ratings.',
     scene: 'recruitment', actors: ['pegasus','mulan'], dialogue: 'Let’s open the packs!',
   },
   {
@@ -51,7 +51,7 @@ setupHowToPlay(() => [
   },
 ], id => new URL('../art/sprites/' + id + '.png',import.meta.url).href);
 
-const [roster, ratings, calendar] = await Promise.all(['../roster-v6.json','../ratings-v8.json', version+'.json'].map(load));
+const [roster, ratings, calendar, stories] = await Promise.all(['../roster-v6.json','../ratings-v8.json', version+'.json','stories.json'].map(load));
 const day = daily(date,calendar,catalog(roster,ratings));
 const sharedRun = valid && params.has('v') ? readGauntletRun(params.get('run'), day, replay) : null;
 const fighterDialog = $('#fighter-detail');
@@ -183,10 +183,102 @@ const origins = {
   hermes:'Greek myth', tin:'The Wizard of Oz', witch:'The Wizard of Oz',
 };
 
+// Keep the front in the grid so turning a card never moves its neighbors.
+function storyCard(card, front) {
+  const {title, story} = stories[card.id];
+  const name = escapeHTML(card.name);
+  return `<div class="story-card">
+    <div class="story-turn">
+      ${front}
+      <div class="story-back" tabindex="0" role="group" aria-label="${name} story" inert>
+        <strong>${name}</strong><em>${escapeHTML(title)}</em>
+        <p>${escapeHTML(story)}</p>
+      </div>
+    </div>
+    <button type="button" class="story-flip" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-4l2 3m0-6v6h-6M20 13a8 8 0 0 1-14 4l-2-3m0 6v-6h6"/></svg>
+      <span>Flip</span><span class="sr-only"> ${name}</span>
+    </button>
+  </div>`;
+}
+
+function flipStory(event) {
+  const button = event.target.closest('.story-flip');
+  if (!button) return;
+  const turn = button.previousElementSibling;
+  const [front,back] = turn.children;
+  if (back.inert && matchMedia('(max-width:700px), (max-height:500px)').matches) {
+    return showStory(front,back,button);
+  }
+  const reading = back.inert;
+  front.inert = reading;
+  back.inert = !reading;
+  turn.classList.toggle('reading',reading);
+  button.setAttribute('aria-expanded', String(reading));
+  button.querySelector('span').textContent = reading ? 'Front' : 'Flip';
+  if (reading) back.scrollTop = 0;
+  const updateCue = () => button.parentElement.classList.toggle('more-story',
+    !back.inert && back.scrollHeight - back.clientHeight - back.scrollTop > 2);
+  back.onscroll = updateCue;
+  updateCue();
+}
+
+// The phone reader borrows the two faces without moving the original grid slot.
+function showStory(front,back,button) {
+  const portrait = front.querySelector('img');
+  const origin = portrait.getBoundingClientRect();
+  const dialog = document.createElement('dialog');
+  dialog.className = 'story-reader';
+  dialog.setAttribute('aria-label',back.getAttribute('aria-label'));
+  const turn = document.createElement('div');
+  turn.className = 'story-turn reading';
+  const art = portrait.cloneNode();
+  const story = back.cloneNode(true);
+  story.inert = false;
+  story.prepend(art.cloneNode());
+  turn.append(art,story);
+  const close = document.createElement('button');
+  close.className = 'primary-button';
+  close.textContent = 'Flip back';
+  close.autofocus = true;
+  dialog.append(turn,close);
+  document.body.append(dialog);
+  button.setAttribute('aria-expanded','true');
+  dialog.showModal();
+
+  let animation;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && turn.animate) {
+    const box = turn.getBoundingClientRect();
+    const x = origin.left + origin.width/2 - box.left - box.width/2;
+    const y = origin.top + origin.height/2 - box.top - box.height/2;
+    const scale = Math.min(origin.width/box.width,origin.height/box.height);
+    animation = turn.animate([
+      {transform:`translate(${x}px,${y}px) scale(${scale}) rotateY(0deg)`},
+      {transform:'translate(0,0) scale(1) rotateY(-180deg)'},
+    ], {duration:420,easing:'cubic-bezier(.4,.12,.25,1)',fill:'both'});
+  }
+  function finish() {
+    button.setAttribute('aria-expanded','false');
+    dialog.close();
+    dialog.remove();
+  }
+  dialog.oncancel = dialog.onclick = event => {
+    if (event.target !== dialog && event.target !== close) return;
+    event.preventDefault();
+    if (!animation) return finish();
+    if (animation.playbackRate < 0) return;
+    dialog.classList.add('closing');
+    animation.onfinish = finish;
+    animation.reverse();
+  };
+}
+game.addEventListener('click',flipStory);
+fighterDialog.addEventListener('click',flipStory);
+
 function collectible(card, fightsLeft) {
   const source = fightsLeft === undefined ? card.source : origins[card.id] ?? card.source;
-  return resultCharacterCard({...card, publisher:source, image:card.portrait}, stats,
-    {showAbility:true, fightsLeft});
+  return storyCard(card, resultCharacterCard({...card, publisher:source, image:card.portrait}, stats,
+    {showAbility:true, fightsLeft}));
 }
 
 function lineup(roster,fights) {
@@ -212,17 +304,12 @@ function duoPreview() {
     ${lastUse}`;
 }
 
-function packStats(card) {
-  return `<span class="pack-stats">${stats.map((name,i) =>
-    `<span>${statIcon(name)}<span class="sr-only">${name} </span>${card.stats[i]}</span>`).join('')}</span>`;
-}
-
 function card(c,i,picking) {
   const left=remaining(c,state.fights);
-  return `<button class="shop-card price-tier" data-card="${i}" data-price="${c.price}" aria-pressed="${selected.includes(i)}" ${!left?'disabled':''}>
+  return storyCard(c, `<button class="shop-card price-tier" data-card="${i}" data-price="${c.price}" aria-pressed="${selected.includes(i)}" ${!left?'disabled':''}>
     <span class="shop-portrait"><img src="${c.portrait}" alt=""></span>
-    <span class="shop-content"><b>${c.name}</b>${picking?packStats(c):cardStats(c)}<span class="card-ability"><strong>${c.ability}</strong>${c.text}</span>
-    ${picking?'':`<em>${left?left+' fight'+(left===1?'':'s')+' left':'Exhausted'}</em>`}</span></button>`;
+    <span class="shop-content"><b>${c.name}</b>${picking?'':cardStats(c)}<span class="card-ability"><strong>${c.ability}</strong>${c.text}</span>
+    ${picking?'':`<em>${left?left+' fight'+(left===1?'':'s')+' left':'Exhausted'}</em>`}</span></button>`);
 }
 function pack(n) {
   return `<div class="stage"><button type="button" id="open" class="booster" aria-label="Open pack ${n} of ${packCount}"></button></div>`;
@@ -368,7 +455,7 @@ function render() {
   if (bench) {
     showPortraitFallbacks(bench);
     roster.forEach((card,i) => {
-      if (!remaining(card,fights)) bench.children[i].classList.add('exhausted');
+      if (!remaining(card,fights)) bench.children[i].querySelector('article').classList.add('exhausted');
     });
   }
 }
@@ -422,7 +509,7 @@ game.onclick=async event=>{
     opened=true;
     render();
     $('.tabletop > h2').focus({preventScroll:true});
-    openPack(btn, origin, game.querySelectorAll('.recruit-cards .shop-card'));
+    openPack(btn, origin, game.querySelectorAll('.recruit-cards .story-card'));
   } else if(card!==undefined) {
     const i=Number(card);
     selected=selected.includes(i)?selected.filter(x=>x!==i):picking?[i]:[...selected.slice(-1),i];
@@ -434,13 +521,16 @@ game.onclick=async event=>{
     if(!picking) $('.duo-preview').innerHTML=duoPreview();
     if(picking) $('#commit').textContent=recruitLabel(day.packs[state.roster.length]);
   } else if(btn.id==='commit') {
-    const card = picking && takeCard($('.recruit-cards [aria-pressed=true] img'));
+    const origin = picking && $('.recruit-cards [aria-pressed=true] img').getBoundingClientRect();
     if (!commit(picking ? selected[0] : selected)) return;
     if (!picking) return movie();
-    const landing = flyCard(card, $('.bench article:last-child .result-card-art img'), {
-      name:state.roster.at(-1).name, count:state.roster.length+'/'+packCount,
+    const recruit = $('.bench .story-card:last-child article');
+    revealRecruit(origin, recruit, portrait => {
+      const landing = flyCard(takeCard(portrait), recruit.querySelector('.result-card-art img'), {
+        name:state.roster.at(-1).name, count:state.roster.length+'/'+packCount,
+      });
+      cardTap(landing);
     });
-    cardTap(landing);
   } else if(btn.classList.contains('results-copy')) {
     const url=new URL(location.pathname,location.origin);
     url.search=new URLSearchParams({day:date,v:version,run:encodeGauntletRun(actions)});

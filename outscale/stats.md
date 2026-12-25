@@ -3,7 +3,7 @@
 [Tides Team Draft](balance/tides.md) and [Legends Gauntlet](balance/gauntlet.md) use the same [72 recruits](roster-v6.md) and [six ratings per recruit](ratings-v8.json), each from 1 to 7.
 
 - **Team Draft** shows two or three weighted stats per [mission](balance/tides-encounters.json). The dots show how much each stat counts. Lock in the team to reveal recruit ratings.
-- **Gauntlet** shows all six base ratings as soon as a pack opens. Each boss tests three stats. A pair wins by meeting at least two targets after abilities and the boss rule apply.
+- **Gauntlet** shows all six base ratings once you confirm a recruit. Each boss tests three stats. A pair wins by meeting at least two targets after abilities and the boss rule apply.
 
 Both modes use the [shared stat icons](../src/shared/stat-icons.js). The sword represents Combat. Older `harbor-1` and `harbor-2` challenges use the same sword for Skill and keep their original ratings. The cross represents Support in `harbor-1`.
 

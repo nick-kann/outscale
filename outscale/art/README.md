@@ -36,6 +36,8 @@ For Gauntlet boss art, use the middle row of the [texture comparison](../preview
 
 ## Making a new portrait
 
+For each new recruit, follow the [Gauntlet card back guide](../README.md#writing-gauntlet-card-backs). Use the same character ID and source version for the story, portrait and playback sprite.
+
 1. Choose the source story and the character's strongest identifying cue. Inspect one or two approved **unframed** portraits above. Supply them as style references only. A screenshot of the sheet already contains the print effect and UI.
 2. Fill in the brief below. Generate one portrait at a time. Review the first new card beside the current shop before producing a set.
 3. Export the selected full-bleed image as `generated/scene-<id>.webp`, 672 × 896 pixels. Keep the raw artwork free of typography, price tags, borders and halftone. Record the prompt, source, reference filenames, tool, date and edits in the asset log. For revisions, keep the study original and export the new version under a distinct name such as `action-<id>.webp`. Update the portrait path in both active rosters.
