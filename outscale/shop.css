@@ -1,12 +1,12 @@
 /* The daily draft stylesheet owns the layout, cards, briefing and sticky controls. */
 .draft-site { --aura:#57bfae; --gold:var(--accent); --aqua:#8be2ce; }
 #atmosphere { --crop:85% 45% }
-#atmosphere[data-boss="fenrir"] { --crop:74% 36% }
+#atmosphere[data-boss="fenrir"] { --crop:54% 18% }
 #draft-boss.has-portrait { background:linear-gradient(115deg,#171c2c,#58241e) }
 body:has(#atmosphere[data-boss="cthulhu"]) #draft-boss { background:linear-gradient(115deg,#20102f,#571962) }
 body:has(#atmosphere[data-boss="hydra"]) #draft-boss { background:linear-gradient(115deg,#17281c,#554211) }
 body:has(#atmosphere[data-boss="fenrir"]) #draft-boss { background:linear-gradient(115deg,#101a39,#144a76) }
-#draft-boss .draft-boss-art[src*="fenrir"] { object-position:65% 36% }
+#draft-boss .draft-boss-art[src*="fenrir"] { object-position:48% 18% }
 #draft-boss .draft-boss-art[src*="hydra"] { object-position:64% 26% }
 #draft-boss .draft-boss-art[src*="cthulhu"] { width:59%; object-position:50% 0% }
 #draft-boss .draft-boss-art { width:69%; object-position:60% 39% }

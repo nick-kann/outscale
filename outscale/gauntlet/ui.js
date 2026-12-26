@@ -110,8 +110,8 @@ function activeFight() {
   return state.fights.length - (recap ? 1 : 0);
 }
 
-const crop = { kraken:'72% 44%', hydra:'64% 26%', fenrir:'65% 36%', cthulhu:'50% 0%' };
-const bannerCrop = { ...crop, dracula:'87% 40%', snowqueen:'83% 40%' };
+const crop = { kraken:'72% 44%', hydra:'64% 26%', fenrir:'59% 18%', cthulhu:'50% 0%' };
+const bannerCrop = { ...crop, fenrir:'52% 18%', dracula:'87% 40%', snowqueen:'83% 40%' };
 const position = b => crop[b.id] ?? '50% 23%';
 
 function bossArt(src, focus) {
@@ -169,7 +169,7 @@ function setAtmosphere() {
   const backdrop = $('#atmosphere');
   backdrop.dataset.boss = boss.id;
   document.body.style.setProperty('--aura',boss.color);
-  backdrop.style.setProperty('--crop',boss.id==='fenrir' ? '74% 36%' : position(boss));
+  backdrop.style.setProperty('--crop',position(boss));
   backdrop.style.setProperty('--portrait','url("' + boss.portrait + '")');
   backdrop.style.setProperty('--landscape','url("' + boss.banner + '")');
 }
@@ -238,8 +238,8 @@ function showStory(front,back,button,keyboard) {
   story.prepend(art.cloneNode());
   turn.append(art,story);
   const close = document.createElement('button');
-  close.className = 'primary-button';
-  close.textContent = 'Flip back';
+  close.className = 'story-hint';
+  close.textContent = 'Tap anywhere to flip back';
   dialog.autofocus = !keyboard;
   close.autofocus = keyboard;
   dialog.append(turn,close);

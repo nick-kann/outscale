@@ -52,7 +52,7 @@ The default `tides-2` calendar uses [proposal 6](roster-v6.md), [v8 ratings](rat
 - [ ] **More characters** — Expand the [roster](README.md#roster-growth) with recruits who give players new ways to solve familiar missions.
 - [ ] **Live Battle** — Build the mode using the existing Live Battle plan.
 - [ ] **Battle animation** — Show a clear, partial success or failure through the action itself. Test with the result banner hidden. For example, the chain could hold, slip or snap.
-- [ ] **Fenrir artwork** — Rework the image to look less AI-generated and match the [woodblock style of the other bosses](art/README.md#visual-standards). Check the crop on phones and desktop.
+- [x] **Fenrir artwork** — Fenrir swallows the sun over a fractured fjord. Checked the Team Draft banner, Gauntlet lineup, scouting banner and opponent portrait at 320, 390 and 1440 CSS pixels.
 
 ## Decisions to carry forward
 

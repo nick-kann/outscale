@@ -308,18 +308,22 @@ body:has(.story-reader[open]) { overflow:hidden }
 .story-reader[open] {
   position:fixed; inset:0; margin:0; border:0; box-shadow:none;
   width:100%; height:100%; max-width:none; max-height:none;
-  display:grid; place-content:center; justify-items:center; gap:16px;
+  display:grid; place-content:center; justify-items:center; gap:4px;
   background:transparent; overflow:hidden; perspective:1100px;
 }
 .story-reader::backdrop { background:#090913d9 }
 .story-reader .story-turn { width:min(330px,88vw) }
+.story-reader .story-hint {
+  min-height:44px; padding:0 12px; border:0; background:transparent;
+  color:#efc781; font:italic 16px/1.4 Georgia,serif; cursor:pointer;
+}
 @media (prefers-reduced-motion:no-preference) {
   .story-reader::backdrop { transition:opacity 160ms ease-out }
-  .story-reader .primary-button { transition:opacity 140ms 210ms ease-out }
+  .story-reader .story-hint { transition:opacity 140ms 210ms ease-out }
   .story-reader.closing::backdrop { opacity:0; transition-delay:220ms }
-  .story-reader.closing .primary-button { opacity:0; transition-delay:0s }
+  .story-reader.closing .story-hint { opacity:0; transition-delay:0s }
   @starting-style {
-    .story-reader::backdrop, .story-reader .primary-button { opacity:0 }
+    .story-reader::backdrop, .story-reader .story-hint { opacity:0 }
   }
 }
 .story-reader .story-turn > img {
