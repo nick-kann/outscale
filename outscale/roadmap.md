@@ -4,7 +4,7 @@
 
 **Live routes** — [OUTSCALE](https://playoutscale.com/) opens Tides. [Gauntlet](https://playoutscale.com/outscale/gauntlet/) opens Legends. [Original Team Draft](https://playoutscale.com/?og) retains Marvel/DC saves and challenges. Numeric versioned challenges still open the original game. Old `?prototype` links and the [legacy shop redirect](../prototypes/outscale/shop.html) resolve to the commercial draft.
 
-**Current milestone — Tides daily draft.** Run `npm run dev` and open the [local shop](http://127.0.0.1:4173/). Team Draft and Gauntlet show the date as a label. Keep dated challenge links playable. [All 72 portraits](previews/tides-roster.jpg) · [Boss banners](previews/tides-banners.png) · [Playback](previews/tides-playback.png) · [Balance audit](balance/tides.md).
+**Current milestone — Tides daily draft.** Run `npm run dev` and open the [local shop](http://127.0.0.1:4173/). Team Draft and Gauntlet share the striped loading bar and show the date as a label. Keep dated challenge links playable. [All 72 portraits](previews/tides-roster.jpg) · [Boss banners](previews/tides-banners.png) · [Playback](previews/tides-playback.png) · [Balance audit](balance/tides.md).
 
 The default `tides-2` calendar uses [proposal 6](roster-v6.md), [v8 ratings](ratings-v8.json) and a $14 budget. Anubis and Ra cost $6, Grim Reaper $7. Each [encounter](balance/tides-encounters.json) has two opening approaches, three possible middle missions and a fixed finale. Keep both [Tides 2](balance/tides-v2.json) and [Tides 1](balance/tides-v1.json) frozen for saves and shared links. Change the challenge version for new calendars, prices, missions or ratings.
 
@@ -52,7 +52,6 @@ The default `tides-2` calendar uses [proposal 6](roster-v6.md), [v8 ratings](rat
 - [ ] **More characters** — Expand the [roster](README.md#roster-growth) with recruits who give players new ways to solve familiar missions.
 - [ ] **Live Battle** — Build the mode using the existing Live Battle plan.
 - [ ] **Battle animation** — Show a clear, partial success or failure through the action itself. Test with the result banner hidden. For example, the chain could hold, slip or snap.
-- [x] **Fenrir artwork** — Fenrir swallows the sun over a fractured fjord. Checked the Team Draft banner, Gauntlet lineup, scouting banner and opponent portrait at 320, 390 and 1440 CSS pixels.
 
 ## Decisions to carry forward
 

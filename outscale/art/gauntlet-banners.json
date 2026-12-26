@@ -16,5 +16,11 @@
     "medusa": "Shattered temple in lightning",
     "dracula": "Cliff castle against white moon with bats",
     "snowqueen": "Ice palace with snow crystals blown by the queen"
+  },
+  "fenrirPortrait": {
+    "date": "2026-12-26 UTC",
+    "reference": "generated/fenrir.webp",
+    "export": "generated/banner-fenrir-portrait.webp, 600 × 900 WebP quality 88",
+    "prompt": "Reframe the supplied OUTSCALE Fenrir woodblock print for a vertical 2:3 portrait. Preserve this exact illustration of the colossal blue-black wolf swallowing the orange sun, seen in left profile from the right, same long snout and black nose, same one fiery golden eye, ivory fangs and sweeping navy, blue and warm cream fur strokes. Change only the framing and extend the scenery vertically. Keep the ENTIRE nose, eye, open jaws and round sun visible together within the upper 60% of the portrait. Place the nose at 20% across and 14% down, eye at 73% across and 17% down, round sun centered at 40% across and 36% down, lower jaw at 58% down. Leave space above the snout and to its left. Keep the brilliant round orange sun held directly between the jaws. Below the jaw extend the broken snowy fjord, distant tiny Norse stave hall and a dark sea with fine lines of orange reflection towards the bottom. Dark quiet foreground in lower third. Match the reference's flat ink colors, contrast, expressive sharp carved lines and slight paper grain. Full bleed art only. No text, no frame, no logos, no UI, no added characters, no extra suns, no gradients or 3D rendering."
   }
 }

@@ -96,6 +96,14 @@
 @media (max-width:620px) {
   .five-boss .gauntlet-start-bosses > li { min-height:clamp(140px,41vw,210px) }
   .five-boss .gauntlet-start-bosses > li:nth-child(n+4) { min-height:clamp(116px,33vw,155px) }
+  /* On the wider phone card, leave the dark sky behind the label and stats. */
+  .gauntlet-start-bosses [data-opponent="fenrir"] { background:#011325 }
+  .gauntlet-start-bosses [data-opponent="fenrir"] img {
+    left:auto; width:78%; mask-image:linear-gradient(to right,transparent,black 20%);
+  }
+  .five-boss .gauntlet-start-bosses [data-opponent="fenrir"]::after {
+    background:linear-gradient(0deg,#121217,transparent 39%),linear-gradient(65deg,#121217 6%,transparent 56%);
+  }
 }
 @media (max-width:380px) {
   .five-boss .villain small { font-size:8px; letter-spacing:0 }

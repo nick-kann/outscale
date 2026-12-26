@@ -48,7 +48,12 @@
         <img class="draft-boss-art" alt="">
       </div>
     </section>
-    <div id="status" role="status">Loading the shop…</div>
+    <div id="status" role="status">
+      <div class="draft-loading">
+        <p id="draft-load-label">Loading Team Draft…</p>
+        <div class="draft-load-track" role="progressbar" aria-labelledby="draft-load-label"><span></span></div>
+      </div>
+    </div>
     <div id="draft-budget" class="draft-budget" hidden>
       <strong id="budget"></strong>
       <div class="phase-tabs" id="tabs" role="group" aria-label="Phase to draft into"></div>

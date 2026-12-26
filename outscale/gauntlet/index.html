@@ -14,7 +14,7 @@
   <script type="module">
     const game = document.querySelector('#game');
     function offerRetry(message) {
-      if (game.childElementCount) return;
+      if (!game.querySelector('.draft-loading')) return;
       const retry = document.createElement('button');
       retry.className = 'secondary-button';
       retry.textContent = 'Retry loading Gauntlet';
@@ -49,7 +49,12 @@
     </div>
     <p id="warning" role="alert"></p>
     <p id="gauntlet-share-status" role="status" hidden></p>
-    <div id="game" class="five-boss printed" tabindex="-1">Loading today’s Gauntlet…</div>
+    <div id="game" class="five-boss printed" tabindex="-1">
+      <div class="draft-loading">
+        <p id="gauntlet-load-label">Loading Gauntlet…</p>
+        <div class="draft-load-track" role="progressbar" aria-labelledby="gauntlet-load-label"><span></span></div>
+      </div>
+    </div>
   </main>
   <dialog id="fighter-detail" class="five-boss printed">
     <form method="dialog"><button class="dialog-close" aria-label="Close fighter card" autofocus>×</button></form>

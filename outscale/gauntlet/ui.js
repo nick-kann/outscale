@@ -424,8 +424,10 @@ function render() {
     game.innerHTML=`<section class="gauntlet-start" aria-labelledby="gauntlet-start-title">
       <h2 id="gauntlet-start-title">Today’s bosses</h2>
       <ol class="gauntlet-start-bosses" role="list">${day.bosses.map((boss,i)=>`
-        <li style="--glow:${boss.color}">
-          ${bossArt(boss.portrait, position(boss))}
+        <li data-opponent="${boss.id}" style="--glow:${boss.color}">
+          ${boss.id === 'fenrir'
+            ? bossArt(new URL('../art/generated/banner-fenrir-portrait.webp', import.meta.url), '50% 18%')
+            : bossArt(boss.portrait, position(boss))}
           <div class="gauntlet-start-boss-label">
             <small>${i+1===rounds ? 'Finale' : 'Fight '+(i+1)}</small>
             <strong>${escapeHTML(boss.name)}</strong>
