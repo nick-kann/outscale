@@ -1,7 +1,11 @@
 import { dayOffset } from '../harbor-tides.js';
-import { rankLabel } from '../harbor.js';
+import { rankLabel } from '../harbor.js?v=relics-5';
 
-export const version = 'legends-1';
+export const version = 'legends-2';
+export const editions = new Map([
+  ['legends-1', { roster: 'roster-v6.json', ratings: 'ratings-v8.json' }],
+  [version, { roster: 'roster-v8.json', ratings: 'ratings-v9.json' }],
+]);
 export const stats = ['Power', 'Speed', 'Defense', 'Combat', 'Intelligence', 'Tactics'];
 const [P,S,D,C,I,T] = stats.map((_,i) => i);
 export const tiers = [
@@ -36,20 +40,21 @@ const abilities = {
   Momentum: ['+1 to all stats if deployed last fight.', stats.map((_,i) => i), h => h.returning ? 1 : 0],
 };
 const assignments = {
-  'Heavy Hitter': 'hercules zeus blackbeard monster poseidon wolf bunyan cyclops minotaur thor',
-  'Burst Speed': 'santa horseman peter earhart gingerbread pegasus tinker hermes',
-  Armor: 'medusa pigs leonidas tin cerberus buddha anubis',
-  Strategist: 'piper odysseus napoleon suntzu genghis hannibal loki',
-  Duelist: 'robin mulan achilles david zorro shere musashi billy perseus hook beowulf',
-  Eureka: 'holmes houdini tesla leonardo nemo helsing nightingale',
-  Leadership: 'arthur joan michael athena odin',
-  'Quick Start': 'alice puss mermaid invisible mowgli lupin cheshire',
-  Preparation: 'sandman merlin snowqueen hades witch',
-  Momentum: 'dracula wukong midas ra reaper',
+  'Heavy Hitter': 'hercules zeus blackbeard monster poseidon wolf bunyan cyclops minotaur thor bigfoot jekyll ares',
+  'Burst Speed': 'santa horseman peter earhart gingerbread pegasus tinker hermes toothfairy frost',
+  Armor: 'medusa pigs leonidas tin cerberus buddha anubis mummy',
+  Strategist: 'piper odysseus napoleon suntzu genghis hannibal loki alexander',
+  Duelist: 'robin mulan achilles david zorro shere musashi billy perseus hook beowulf ahab gilgamesh apollo',
+  Eureka: 'holmes houdini tesla leonardo nemo helsing nightingale einstein',
+  Leadership: 'arthur joan michael athena odin spartacus heimdall',
+  'Quick Start': 'alice puss mermaid invisible mowgli lupin cheshire aladdin genie',
+  Preparation: 'sandman merlin snowqueen hades witch baba',
+  Momentum: 'dracula wukong midas ra reaper tortoise werewolf',
 };
 export const bands = [[2,4],[3,5],[3,5],[4,6],[4,7],[6,7]];
 export function catalog({version: rosterVersion, ...groups}, ratings) {
-  if (rosterVersion !== 'proposal-6' || ratings.version !== 'outscale-ratings-v8' ||
+  const expected = { 'proposal-6': 'outscale-ratings-v8', 'proposal-8': 'outscale-ratings-v9' }[rosterVersion];
+  if (!expected || ratings.rosterVersion !== rosterVersion || ratings.version !== expected ||
       ratings.stats.join() !== stats.join()) throw Error('Incompatible Gauntlet roster');
   const cards = Object.values(groups).flat().map(card => {
     const ability = Object.keys(assignments).find(key => assignments[key].split(' ').includes(card.id));

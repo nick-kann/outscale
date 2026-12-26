@@ -82,7 +82,7 @@ export function openPack(wrapper, origin, cards) {
 }
 
 // Lift a copy of the committed card so the reveal always matches the bench.
-export function revealRecruit(origin, recruit, land) {
+export function revealRecruit(origin, recruit, land, preview) {
   const stage = document.createElement('dialog');
   stage.className = 'recruit-reveal';
   stage.setAttribute('aria-label', recruit.getAttribute('aria-label') + ' ratings');
@@ -90,6 +90,10 @@ export function revealRecruit(origin, recruit, land) {
   card.querySelector('.result-card-meta').remove();
   card.querySelector('.result-card-ability').remove();
   const portrait = card.querySelector('img');
+  // The bench uses the original. Keep the pack image underneath until it paints.
+  if (preview && preview !== portrait.src) {
+    portrait.style.background = `50% 25% / cover url("${preview}")`;
+  }
   const next = document.createElement('button');
   next.type = 'button';
   next.className = 'primary-button';

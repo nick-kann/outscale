@@ -2,7 +2,7 @@
 
 [Play the three-relic draft](https://playoutscale.com/?v=relics-4&day=2026-12-23). Each New York date has one shared shop with 18 recruits, three relics and a $14 budget. Equip at most one recruit. Icarus’s Wings (+2 Speed), Nemean Lion’s Hide (+2 Defense) and Ariadne’s Thread now work in every phase and stay equipped when their bearer moves. Gungnir still needs a solo fighter. The Golden Fleece still needs a backup. Ratings remain hidden until lock-in.
 
-Relics 4 is the default Team Draft with layout B on desktop and phones. Saves and challenge links include the relic and wearer when equipped. Earlier Tides drafts retain their own calendars, saves and challenge links.
+Relics 4 uses layout B on desktop and phones. Saves and challenge links include the relic and wearer when equipped. Earlier Tides drafts retain their own calendars, saves and challenge links.
 
 ## Which Thread?
 

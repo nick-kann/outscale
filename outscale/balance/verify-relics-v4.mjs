@@ -10,12 +10,13 @@ import { enumerate } from '../relics/solve.js';
 
 const read = path => JSON.parse(readFileSync(isAbsolute(path) ? path : new URL(path, import.meta.url)));
 // Optional arguments let the same oracle test either Thread variant on an older calendar.
-const calendar = read(process.argv[2] ?? 'relics-v4.json');
+const expanded = process.argv[2] === '--v5';
+const calendar = read(expanded ? 'relics-v5.json' : process.argv[2] ?? 'relics-v4.json');
 const catalog = process.argv[3] ? unlockedRelics(Number(process.argv[3])) : relicsV4;
 const thread = catalog.find(relic => relic.id === 'thread');
 const bosses = read('tides-encounters.json');
-const roster = read('../roster-v6.json');
-const ratings = read('../ratings-v8.json');
+const roster = read(expanded ? '../roster-v8.json' : '../roster-v6.json');
+const ratings = read(expanded ? '../ratings-v9.json' : '../ratings-v8.json');
 const offers = catalog.map(({ price }, item) => ({ item, price }));
 const key = (masks, item, wearer) => [masks.join('/'), item, wearer].join(':');
 const minimum = 365;

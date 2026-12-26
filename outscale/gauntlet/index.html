@@ -6,6 +6,11 @@
   <meta name="theme-color" content="#20222b">
   <title>OUTSCALE — Daily Gauntlet</title>
   <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="modulepreload" href="./ui.js?v=legends-2.1">
+  <link rel="modulepreload" href="./rules.js?v=3">
+  <link rel="preload" href="./stories.json?v=90" as="fetch" crossorigin>
   <link rel="stylesheet" href="../../src/shared/styles.css?v=31">
   <link rel="stylesheet" href="../../src/shared/how-to-play.css?v=2">
   <link rel="stylesheet" href="../../src/gauntlet/gauntlet.css?v=21">
@@ -22,7 +27,7 @@
       game.replaceChildren(message + ' ', retry);
     }
     const timeout = setTimeout(() => offerRetry('Gauntlet is taking longer than expected.'), 8000);
-    import('./ui.js').catch(error => {
+    import('./ui.js?v=legends-2.1').catch(error => {
       console.error(error);
       offerRetry('Gauntlet could not start. ' + error.message);
     }).finally(() => clearTimeout(timeout));

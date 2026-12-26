@@ -1,6 +1,6 @@
 # OUTSCALE stat system
 
-[Tides Team Draft](balance/tides.md) and [Legends Gauntlet](balance/gauntlet.md) use the same [72 recruits](roster-v6.md) and [six ratings per recruit](ratings-v8.json), each from 1 to 7.
+[Relics 5](balance/relics-v5.md) and [Legends 2](balance/gauntlet-distribution.md) use the same [90 recruits](roster-v8.json) and [six ratings per recruit](ratings-v9.json), each from 1 to 7.
 
 - **Team Draft** shows two or three weighted stats per [mission](balance/tides-encounters.json). The dots show how much each stat counts. Lock in the team to reveal recruit ratings.
 - **Gauntlet** shows all six base ratings once you confirm a recruit. Each boss tests three stats. A pair wins by meeting at least two targets after abilities and the boss rule apply.

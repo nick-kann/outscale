@@ -1,6 +1,6 @@
 # OUTSCALE
 
-The [daily draft](https://playoutscale.com/) offers 18 of [72 recruits](previews/tides-roster.jpg) and three relics for a shared $14. Everyone gets the same shop each New York day.
+The [local daily draft](http://127.0.0.1:4173/) offers 18 of [90 recruits](balance/expansion-comparison.md) and three relics for a shared $14. Everyone gets the same shop each New York day.
 
 **Start with the [roadmap and agent handoff](roadmap.md)** for current progress, local preview instructions and the next task. This page holds the roster proposal, playtest plan, art comparisons and site decisions.
 
@@ -8,17 +8,19 @@ Can a shop full of gods, monsters and folk heroes make someone stop scrolling an
 
 **Approved art direction** — [Row C](outscale-palette.jpg), with character-specific colors and settings, paper grain and fine halftone dots. For playback, use crisp, limited-palette pixel art. Read the [visual standards](art/README.md#visual-standards) and [playback examples](art/README.md#harbor-references) before creating art. Use **OUTSCALE** in all caps for the brand and lowercase `outscale` in paths and technical identifiers.
 
-## Team Draft · Relics 4
+## Team Draft · Relics 5
 
-Open [today’s shop](https://playoutscale.com/) or [a shop with Ariadne’s Thread](https://playoutscale.com/?v=relics-4&day=2026-12-29). Each day offers three of 12 relics. Draft a recruit, then select a relic to equip them. You can spend the shared $14 budget on up to one relic and return it for a full refund before locking in.
+Open [today’s local shop](http://127.0.0.1:4173/) or [a Relics 4 shop with Ariadne’s Thread](https://playoutscale.com/?v=relics-4&day=2026-12-29). Each day offers three of 12 relics. Draft a recruit, then select a relic to equip them. You can spend the shared $14 budget on up to one relic and return it for a full refund before locking in.
 
-The [504-day calendar and balance report](balance/relics-v4.md) cover both Thread variants and the choice of $1 for +1 Tactics.
+The [504-day audit](balance/relics-v5.md) covers all three offers per shop. [Relics 4](balance/relics-v4.md) established the $1 price for +1 Tactics.
 
 The browser saves your opening, active phase, lineup, equipped relic and wearer as you play. Reopening the same day and version in that browser restores your draft or locked result. Clearing site data removes these saves.
 
 After locking in, use **Copy results** or **Share results** on supported devices. The message includes your phase colors, score, rank and a challenge link. Friends play the same shop with their own save. They see your lineup and relic after locking in.
 
 ## Gauntlet
+
+Legends 2 uses the [revised offers](balance/gauntlet-distribution.md) with 90 recruits. Each appears 4–9 times per cycle.
 
 [Play OUTSCALE Gauntlet](https://playoutscale.com/outscale/gauntlet/) · [Local preview](http://127.0.0.1:4173/outscale/gauntlet/) · [Legends 1 rules and calendar](balance/gauntlet.md)
 
@@ -57,11 +59,11 @@ Favor recognizable characters with multiple familiar abilities, clear weaknesses
 
 **Price changes the test.** A $2 specialist can do one thing exceptionally well if the saved dollar changes the team. A $3 recruit should offer an elite specialty or an extra option. Expect several plausible uses from mid-price recruits and a genuine dilemma about when to spend a premium card.
 
-Use [proposal 6 and its full list by price](roster-v6.md) for the next playtest. The [original review](roster-review.md) and [balance report](balance/proposal6.md) explain the choices.
+Use [proposal 8](roster-v8.json) and the [full list by price](balance/expansion-comparison.md) for the next playtest. The [original review](roster-review.md) and [balance report](balance/proposal6.md) explain the choices.
 
 ### Writing Gauntlet card backs
 
-For each new recruit in the [roster](roster-v6.json), add an entry under the same ID in [stories.json](gauntlet/stories.json). The roster supplies the name. The card back uses two plain-text fields.
+For each new recruit in the [roster](roster-v8.json), add an entry under the same ID in [stories.json](gauntlet/stories.json). The roster supplies the name. The card back uses two plain-text fields.
 
 - **title** is a short identity, such as *Legendary outlaw of Sherwood Forest*. The game sets it in italics. Leave the author, country of origin and source credits in the roster.
 - **story** gives someone meeting the character for the first time a scene to remember. Aim for 30–40 words in at least two sentences. Include a familiar deed, object or talent when it belongs in the story. Let players infer the rest. Leave out ratings, ability bonuses, tactical advice and lists of strengths or weaknesses.
@@ -76,7 +78,7 @@ Use the same version of the character as the portrait and roster. Draw on the or
 
 Run `node --test outscale/gauntlet.test.mjs` to check coverage. In [local Gauntlet](http://127.0.0.1:4173/outscale/gauntlet/?day=2027-02-17), turn all three cards over together on desktop. At 320 and 390 pixels, check the larger story card, close it and confirm that focus returns to the same Flip button. Check that the last sentence is reachable, the row stays put and flipping preserves selection. Try keyboard navigation and reduced motion too.
 
-### Reviewing all 72 recruits
+### Reviewing the roster
 
 1. Start with the name and available art. Before reading the intended role or ratings, list the abilities a casual player might expect. Flag anything that depends on obscure lore, such as the protection from Arthur’s scabbard. Label predictions separately from observed feedback.
 2. Look for two plausible jobs competing for that recruit. Name a similarly priced rival and explain what would make the player switch. For a specialist, explain what the saved budget buys. Check the [mission examples](stats.md#roster-review) and [Combat results](balance/combat.md#ratings) afterward.
@@ -85,11 +87,11 @@ Run `node --test outscale/gauntlet.test.mjs` to check coverage. In [local Gauntl
 
 ### Price mix and rotation groups
 
-Aim for four $2–$3 cards, three $4–$5 cards and two $6–$7 cards per nine additions after the first shop. Proposal 6 keeps the 72-character pool at 32 cheap, 24 mid and 16 top-tier recruits.
+Aim for four $2–$3 cards, three $4–$5 cards and two $6–$7 cards per nine additions after the first shop. Proposal 8 has 39 cheap, 30 mid and 21 top-tier recruits.
 
-The [live roster](roster-v6.md#the-72-by-price) includes seven $6 recruits and nine $7 recruits. Tides applies two discounts to the [baseline prices](roster-v6.json). Anubis and Ra cost $6 each. Grim Reaper stays at $7. The [price experiment](balance/premium.md) explains the choice.
+The expanded roster includes ten $6 recruits and eleven $7 recruits. Tides applies two discounts to the [baseline prices](roster-v6.json). Anubis and Ra cost $6 each. Grim Reaper stays at $7. The [price experiment](balance/premium.md) explains the choice.
 
-The candidate list records the source and intended job of each card. The first 18 form the original Kraken shop. The daily shops mix recruits from all seven groups.
+The candidate list records the source and intended job of each card. The first 18 form the original Kraken shop. The daily shops mix recruits from all nine groups.
 
 | Group | Cheap | Mid | Top |
 | --- | --- | --- | --- |
@@ -99,6 +101,8 @@ The candidate list records the source and intended job of each card. The first 1
 | 46–54 | Florence Nightingale, The Sandman, Sun Tzu, Genghis Khan | The Snow Queen, Pegasus, Cerberus | Odin, Hades |
 | 55–63 | Tinker Bell, Miyamoto Musashi, Billy the Kid, Leonidas | Cheshire Cat, Minotaur (Asterion), Perseus | Loki, Buddha |
 | 64–72 | Mowgli, Hannibal Barca, Captain Hook, Arsène Lupin | Tin Woodman, Wicked Witch of the West, Beowulf | Athena, Hermes |
+| 73–81 | Albert Einstein, The Tortoise, Aladdin, Alexander the Great, Captain Ahab, Spartacus, The Tooth Fairy | Bigfoot, Dr. Jekyll & Mr. Hyde | — |
+| 82–90 | — | Gilgamesh, Jack Frost, The Mummy, Werewolf | Apollo, Baba Yaga, Heimdall, Ares, The Genie |
 
 **Cthulhu is an exclusive boss.** Archangel Michael takes the $7 recruit slot and can face Cthulhu. His role is to protect an evacuation route while driving back a dragon.
 
@@ -106,13 +110,13 @@ The candidate list records the source and intended job of each card. The first 1
 
 The [stat guide](stats.md) defines **Power, Speed, Defense, Combat, Intelligence and Tactics** for both modes. In Team Draft, each phase shows two or three weighted stats. On phones, the bottom bar shows each stat’s weight in gold dots below its icon. Players see the 1–7 ratings after locking in. Select a recruit in the results to see their ratings, stat calculation and points added. Closing the card returns you to the same spot in the results. For instance, Intelligence helps Holmes deduce where captives are held, Tactics helps Odysseus get past the guards and Combat helps Mulan fight through a blockade.
 
-Use [v8](ratings-v8.json) with [proposal 6](roster-v6.json) for Relics 4 and Tides. Keep the [v7 ratings](ratings-v7.json) and [original roster](roster.json) together for harbor-3. The [balance report](balance/combat.md) compares the rating passes and recommends $14 for this specific Kraken shop.
+Use [v9](ratings-v9.json) with [proposal 8](roster-v8.json) for Relics 5 and Legends 2. Use [v8](ratings-v8.json) with [proposal 6](roster-v6.json) for Legends 1, Relics 4 and Tides. Keep the [v7 ratings](ratings-v7.json) and [original roster](roster.json) together for harbor-3. The [balance report](balance/combat.md) compares the rating passes and recommends $14 for this specific Kraken shop.
 
 See the [Kraken example](stats.md#kraken-example) for both openings and the [proposal 5 comparisons](stats.md#roster-review) for the earlier cast.
 
 ## Daily shop rotation
 
-The [Relics 4 calendar](balance/relics-v4.json) repeats every 504 days starting December 23, 2026. Adjacent days never repeat a boss, recruit or relic. Every rolling week offers all 72 recruits. Every shop has a competitive lineup that skips the relics.
+The [Relics 5 calendar](balance/relics-v5.json) repeats every 504 days starting December 23, 2026. Adjacent days never repeat a boss, recruit or relic. Every rolling week offers all 90 recruits. Every shop has a competitive lineup that skips the relics.
 
 ### Earlier Tides drafts
 
@@ -173,6 +177,6 @@ Open [the sheet layout](index.html) to compare the same nine characters across f
 
 The [homepage](../index.html) loads the commercial game from this directory. Use the original game as a reference. Bring over only reusable code and assets with documented rights. Give playable builds separate save keys, version IDs and challenge links. Leave published puzzles, routes and the original domain alone.
 
-The [Pages workflow](../.github/workflows/pages.yml) publishes Relics 4, Tides, Legends Gauntlet and all three original Kraken drafts with their art and game data. The gallery, studies and balance tools stay out of the Pages build. Files in a public repository remain visible there.
+The [Pages workflow](../.github/workflows/pages.yml) packages Relics 5, Relics 4, Tides, both Legends Gauntlet versions and all three original Kraken drafts with their art and game data. The gallery, studies and balance tools stay out of the Pages build. Files in a public repository remain visible there.
 
 **Name review** — The US search found [OUTSCALE registration 4348462](https://tsdr.uspto.gov/#caseNumber=79105169&caseSearchType=US_APPLICATION&caseType=DEFAULT&searchType=statusSearch). Commercial clearance is unresolved. Review [similar marks and unregistered uses](https://www.uspto.gov/trademarks/search/comprehensive-clearance-search-similar-trademarks) before committing to a name.

@@ -1,15 +1,17 @@
 // Reproducible offline calendar search. The separate audit replays every
 // accepted date with the playtest solver and checks the screen independently.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { coverReturningRecruits } from './relic-coverage.mjs';
 import { orderOffers } from './relic-order.mjs';
 import { tidesDraft } from '../harbor-tides.js';
 import { createTrial, relicsV2, relicsV4, unlockedRelics } from '../relics/rules.js';
 
 if (!process.argv[2]) throw Error('Pass an output path for the new calendar');
-const triple = process.argv[3] === '--v4';
+const expanded = process.argv[3] === '--v5';
+const triple = expanded || process.argv[3] === '--v4';
 const catalog = !triple ? relicsV2 : process.argv[4] ? unlockedRelics(Number(process.argv[4])) : relicsV4;
 const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url)));
-const roster = read('../roster-v6.json'), ratings = read('../ratings-v8.json');
+const roster = read(expanded ? '../roster-v8.json' : '../roster-v6.json'), ratings = read(expanded ? '../ratings-v9.json' : '../ratings-v8.json');
 const bosses = read('tides-encounters.json'), calendar = read('tides-v2.json');
 const pool = Object.values(roster).filter(Array.isArray).flat().map(c => c.id);
 const tiers = [8, 6, 4];
@@ -195,8 +197,18 @@ function draw(day) {
   const mandatory = new Set();
   const priorities = pool.map((_, i) => {
     const seen = history[i], last = seen.at(-1) ?? -1, next = calendar.length + (seen[0] ?? 0);
+    // A recruit appearing on day zero cannot play the final day.
+    if (expanded && day === calendar.length - 2 && next === calendar.length && next - last > 7) mandatory.add(i);
+    // A day-six debut must play on the last day, leaving the day
+    // before it unavailable for a return that would otherwise be due.
+    if (expanded && day === limit - 3 && next === limit + 6 && day - last >= 6) mandatory.add(i);
     if (day - last >= 7 || (day === calendar.length - 1 && next - last > 7)) mandatory.add(i);
     if ((last === day - 1 && seen.length) || next === day + 1 || (day === calendar.length - 2 && next === calendar.length + 6)) return -Infinity;
+    if (expanded && day >= limit - 14) {
+      // Fit each return into the seven days before its next appearance.
+      const gap = next - day > 7 ? 14 : 7;
+      return (next - last > gap && next - day <= gap ? .45 : 0) + (day - last) * .04;
+    }
     return (next - last > 7 && next - day <= 7 ? 0.5 : 0) + (day - last) * .04 - seen.length * .09;
   });
   const available = catalog.map((_, i) => i).filter(i => !result.at(-1)?.items.includes(i)
@@ -212,6 +224,13 @@ function draw(day) {
     const score = priorities.map((v, i) => v + random() + (mandatory.has(i) ? 2 : 0));
     const ids = pools.flatMap((group, t) => [...group].sort((a,b) => score[b] - score[a]).slice(0, tiers[t]));
     if ([...mandatory].some(i => !ids.includes(i)) || ids.some(i => !Number.isFinite(score[i]))) break;
+    // Keep enough slots tomorrow for every recruit due to return.
+    if (expanded && pools.some((group, t) => group.filter(i =>
+      day - (history[i].at(-1) ?? -1) >= 6 && !ids.includes(i)).length > tiers[t])) continue;
+    if (expanded && day >= limit - 7 && pools.some((group, t) => {
+      const remaining = group.filter(i => limit + history[i][0] - (ids.includes(i) ? day : history[i].at(-1)) > 7);
+      return remaining.length > (limit - day - 1) * tiers[t];
+    })) continue;
     const idx = triple ? variants[Math.floor(random() ** 2.2 * variants.length)] : 0;
     const mission = triple ? missions[idx] : calendar[day];
     const profilesToday = profiles(mission);
@@ -222,7 +241,7 @@ function draw(day) {
         + ids.filter((id, i) => !wins[id] && (choice.winners & (1 << i))).length * 2;
       if (value > high) { high = value; chosen = { ...choice, ids, mission, idx }; }
     }
-    if (chosen && attempt >= (triple ? 410 : 350)) break;
+    if (chosen && attempt >= (expanded ? 70 : triple ? 410 : 350)) break;
   }
   return chosen;
 }
@@ -237,7 +256,19 @@ function update(row, day, delta) {
   if (row.equippedWin) equippedWins += delta;
 }
 const limit = calendar.length;
+// The first shop has no predecessor. Discard it as a warm-up so its
+// unconstrained picks don't force a whole tier on the last day.
+let warmed = false;
 while (result.length < limit) {
+  if (expanded && !warmed && result.length === limit - 14) {
+    const keep = result.slice(1);
+    while (result.length) update(result.pop(), result.length, -1);
+    for (const row of keep) {
+      update(row, result.length, 1);
+      result.push(row);
+    }
+    warmed = true;
+  }
   const day = result.length;
   const row = draw(day);
   if (row) {
@@ -246,7 +277,7 @@ while (result.length < limit) {
     if (result.length % (triple ? 12 : 24) === 0) console.error(result.length, tries, equippedWins, counts.join(','), wins.filter(Boolean).length);
   } else {
     if (!day || tries > 4000000) throw Error('Search stalled at ' + day);
-    for (let i = 0; i < Math.min(day, triple ? 1 : 2); i++) update(result.pop(), result.length, -1);
+    for (let i = 0; i < Math.min(day, expanded && day >= limit - 6 ? 3 : triple ? 1 : 2); i++) update(result.pop(), result.length, -1);
   }
 }
 // One same-tier change per shop can restore rare winning recruits and
@@ -287,7 +318,7 @@ function refine(polish = false) {
         const demand = candidate.items.reduce((v, i) =>
           v + pressure(counts[i] - Number(row.items.includes(i)), target), 0);
         const usage = candidate.ids.reduce((v, i) =>
-          v + pressure(appearances[i] - Number(row.ids.includes(i)), limit / 4), 0);
+          v + pressure(appearances[i] - Number(row.ids.includes(i)), limit * 18 / pool.length), 0);
         const reward = [...candidate.winningItems].reduce((v, i) =>
           v + Math.max(-6, 12 - best[i]), 0);
         const goal = Math.abs(equipped - Number(row.equippedWin) + Number(candidate.equippedWin) - limit / 2);
@@ -311,9 +342,9 @@ function refine(polish = false) {
       let prior = 1, next = 1;
       while (!byDay(day, -prior).ids.includes(old)) prior++;
       while (!byDay(day, next).ids.includes(old)) next++;
-      if (prior + next > 7 || appearances[old] <= 122) continue;
+      if (prior + next > 7 || appearances[old] <= (expanded ? 96 : 122)) continue;
       for (const id of pools.find(p => p.includes(old))) {
-        if (neighbors.has(id) || appearances[id] >= 130) continue;
+        if (neighbors.has(id) || appearances[id] >= (expanded ? 107 : 130)) continue;
         const ids = row.ids.slice();
         ids[pos] = id;
         consider(ids);
@@ -405,6 +436,7 @@ if (triple) {
   refine(true);
   refine(true);
   coverRareWinners();
+  if (expanded) coverReturningRecruits(result, read('relics-v4.json'), pool, pools, catalog, profiles, inspect);
 }
 const entries = result.map(({ ids, items, mission }) => ({
   boss: mission.boss, middle: mission.middle, ids: ids.map(i => pool[i]), relics: items.map(i => catalog[i].id),

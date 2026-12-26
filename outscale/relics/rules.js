@@ -1,4 +1,4 @@
-import { budget, createGame, fitRating } from '../harbor.js';
+import { budget, createGame, fitRating, versionV5 } from '../harbor.js?v=relics-5';
 
 // This local ruleset uses frozen Tides 2 shops. No extra recruits or separate currency.
 export const version = 'relics-1';
@@ -55,7 +55,8 @@ export function dailyOffers(entry, catalog = relicsV2) {
 }
 
 export function createTrial({ roster, encounter }, ratings, catalog = relics) {
-  const game = createGame(roster, ratings, encounter, 'tides-2');
+  const baseVersion = roster.version === 'proposal-8' ? versionV5 : 'tides-2';
+  const game = createGame(roster, ratings, encounter, baseVersion);
   const upgrades = catalog.map(item => game.cards.map(card => {
     const stats = card.stats.map((value, i) =>
       Math.max(1, Math.min(7, value + (item.id === 'stone' && value === Math.min(...card.stats) ? 2 : item.changes[ratings.stats[i]] ?? 0))));
@@ -98,7 +99,7 @@ export function createTrial({ roster, encounter }, ratings, catalog = relics) {
     }
     const card = upgrades[item][wearer];
     const adjusted = { ...ratings, ratings: { ...ratings.ratings, [card.id]: card.stats } };
-    return createGame(roster, adjusted, encounter, 'tides-2').score(state);
+    return createGame(roster, adjusted, encounter, baseVersion).score(state);
   }
   return { ...game, eligible, validPurchase, score, upgrades, encounter, catalog };
 }

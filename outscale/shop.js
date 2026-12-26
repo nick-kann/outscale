@@ -1,8 +1,9 @@
-import { accent, flyCard, takeCard } from './card-motion.js';
+import { accent, flyCard, takeCard } from './card-motion.js?v=2';
+import { loadShopFaces, portraitSources } from './images.js';
 import { cardTap } from './sounds.js';
-import { budget, rotation, tideCalendars, tidesRules, challenges, createGame, fitRating, rankLabel } from './harbor.js?v=relics-4';
+import { budget, rotation, versionV5, tideCalendars, tidesRules, expansionRules, challenges, createGame, fitRating, rankLabel } from './harbor.js?v=relics-5';
 import { tidesDraft, newYorkDay, dayLabel } from './harbor-tides.js';
-import { playHarbor, outcome } from './harbor-playback.js';
+import { playHarbor, outcome } from './harbor-playback.js?v=91';
 import { resultButtons, shareResults } from './results-share.js';
 import { statIcon as icon } from '../src/shared/stat-icons.js';
 
@@ -11,7 +12,8 @@ const modal = byId('modal');
 const params = new URLSearchParams(location.search);
 const challenge = params.get('v') ?? rotation;
 const practice = ['relics-1', 'relics-2', 'relics-3'].includes(challenge);
-const withRelics = practice || challenge === 'relics-4';
+const expanded = challenge === versionV5;
+const withRelics = expanded || practice || challenge === 'relics-4';
 const rotating = withRelics || tideCalendars.has(challenge);
 const day = rotating ? params.get('day') ?? (challenge === 'relics-1' ? '2027-01-12' : newYorkDay()) : null;
 const key = 'outscale:prototype:' + challenge + (rotating ? ':' + day : '');
@@ -26,7 +28,11 @@ const shopSources = {
   helsing: 'Stoker', reaper: 'Folklore', michael: 'Revelation 12', tinker: 'Barrie', billy: 'Wild West',
   leonidas: 'Spartan king', minotaur: 'Greek myth', perseus: 'Greek myth', hermes: 'Greek myth',
   hannibal: 'Carthage', tin: 'Baum', witch: 'Baum', dorothy: 'Baum', houdini: 'Escape artist',
-  bigfoot: 'Folklore', cleopatra: 'Egyptian queen', mummy: 'Original legend',
+  bigfoot: 'Folklore', cleopatra: 'Egyptian queen', mummy: 'Conan Doyle',
+  einstein: 'Physicist', tortoise: 'Aesop', aladdin: 'Arabian Nights', alexander: 'Macedon',
+  ahab: 'Moby-Dick', spartacus: 'Gladiator', toothfairy: 'Folklore', jekyll: 'Stevenson',
+  gilgamesh: 'King of Uruk', frost: 'Folklore', werewolf: 'Ovid', apollo: 'Greek myth',
+  baba: 'Slavic folklore', heimdall: 'Norse myth', genie: 'Arabian Nights',
 };
 
 const frame = (title, body) => `<div class="line"><h2 id="dialog-title">${title}</h2>
@@ -51,20 +57,21 @@ async function load(path) {
 }
 
 async function start() {
-  const rules = rotating ? tidesRules : challenges.get(challenge);
+  const rules = expanded ? expansionRules : rotating ? tidesRules : challenges.get(challenge);
   if (!rules) {
     byId('status').hidden = false;
     byId('status').textContent = 'Unknown challenge version. Open the shop without the link to play the current draft.';
     return;
   }
-  const calendarPath = challenge === 'relics-4' ? 'balance/relics-v4.json' :
+  const calendarPath = expanded ? 'balance/relics-v5.json' :
+    challenge === 'relics-4' ? 'balance/relics-v4.json' :
     challenge === 'relics-3' ? 'balance/relics-v3.json' :
     challenge === 'relics-2' ? 'balance/relics-v2.json' :
     tideCalendars.get(practice ? 'tides-2' : challenge);
   const [roster, ratings, encounters, calendar, trial] = await Promise.all([
-    load(rotating ? 'roster-v6.json' : 'roster.json'), load(rules.ratings), load(rules.encounters),
+    load(expanded ? 'roster-v8.json' : rotating ? 'roster-v6.json' : 'roster.json'), load(rules.ratings), load(rules.encounters),
     rotating ? load(calendarPath) : null,
-    withRelics ? import('./relics/trial.js') : null,
+    withRelics ? import('./relics/trial.js?v=6') : null,
   ]);
   const draft = rotating ? tidesDraft(day, calendar, roster, encounters) :
     { roster, encounter: encounters.find(e => e.id === 'kraken') };
@@ -107,7 +114,13 @@ async function start() {
   const phase = slot => slot === 0 ? state.route : slot + 1;
   const job = slot => encounter.jobs[phase(slot)];
   const findSlot = i => state.picks.findIndex(row => row.includes(i));
-  const thumbnail = i => `<img class="mini" src="${cards[i].portrait}" draggable="false" alt="">`;
+  function thumbnail(i) {
+    // Reuse the exact face already downloaded for the grid, including for the return flight.
+    const face = byId('card-' + cards[i].id)?.closest('.shop-card').querySelector('img');
+    const src = face?.currentSrc || cards[i].portrait;
+    const sources = face?.currentSrc ? '' : portraitSources(src, '48px');
+    return `<img class="mini" ${sources} src="${src}" draggable="false" alt="">`;
+  }
   const title = i => cards[i].name;
 
   const bar = byId('draft-budget');
@@ -131,34 +144,66 @@ async function start() {
     return `<ul class="${compact ? '' : 'phase-stat-hints'}" aria-label="Phase ${slot + 1} stat weights">${chips}</ul>`;
   }
 
+  // Build each face once. Picking and changing phases only update its controls.
+  const grid = byId('cards');
+  let tiles, sortedBy;
   function renderCards() {
-    const order = cards.map(card => card.index);
+    if (!tiles) {
+      grid.innerHTML = cards.map(({ id, price, source }, i) => `
+        <article class="shop-card price-tier" data-price="${price}">
+          <div class="shop-portrait">
+            <img data-face="${i}" loading="lazy" decoding="async" sizes="auto, (max-width: 700px) 33vw, 220px"
+              alt="" draggable="false">
+            <span class="assigned-phase" hidden></span>
+          </div>
+          <div class="shop-content">
+            <div class="shop-title"><h3 class="recruit">${title(i)}</h3>
+              <p class="shop-meta">${shopSources[id] ?? source}</p><strong>$${price}</strong>
+            </div>
+            <button id="card-${id}" class="secondary-button" data-card="${i}"></button>
+          </div>
+        </article>`).join('');
+      tiles = Array.from(grid.children);
+      loadShopFaces(tiles, cards);
+    }
     const sort = byId('sort').querySelector(':checked').value;
-    if (sort === 'alpha') order.sort((a, b) => cards[a].name.localeCompare(cards[b].name));
-    else order.sort((a, b) => (cards[a].price - cards[b].price) * (sort === 'low' ? 1 : -1));
-    byId('cards').innerHTML = order.map(i => {
-      const { id, price, source, portrait } = cards[i];
+    if (sort !== sortedBy) {
+      const order = cards.map(card => card.index);
+      if (sort === 'alpha') order.sort((a, b) => cards[a].name.localeCompare(cards[b].name));
+      else order.sort((a, b) => (cards[a].price - cards[b].price) * (sort === 'low' ? 1 : -1));
+      grid.replaceChildren(...order.map(i => tiles[i]));
+      sortedBy = sort;
+    }
+    const balance = remaining();
+    tiles.forEach((tile, i) => {
       const slot = findSlot(i);
       const chosen = slot >= 0;
-      const expensive = !chosen && price > remaining();
+      const expensive = !chosen && cards[i].price > balance;
       const action = chosen
         ? (slot === active ? 'Remove' : `Move to P${active + 1}`)
-        : expensive ? 'Over budget' : '<span aria-hidden="true">+</span> Draft';
-      return `<article class="shop-card price-tier ${chosen ? 'chosen' : expensive ? 'expensive' : ''}" data-price="${price}"
-          ${chosen || expensive ? '' : `data-drag-card="${i}" draggable="${!phone.matches}"`}>
-        <div class="shop-portrait"><img src="${portrait}" alt="" draggable="false">
-          ${chosen ? `<span class="assigned-phase">✓ Phase ${slot + 1}</span>` : ''}
-        </div>
-        <div class="shop-content">
-          <div class="shop-title"><h3 class="recruit">${title(i)}</h3>
-            <p class="shop-meta">${shopSources[id] ?? source}</p><strong>$${price}</strong>
-          </div>
-          <button id="card-${id}" class="secondary-button" data-card="${i}" ${expensive ? 'disabled' : ''}>
-            ${action}<span class="sr-only"> ${title(i)}</span>
-          </button>
-        </div>
-      </article>`;
-    }).join('');
+        : expensive ? 'Over budget' : 'Draft';
+      const button = tile.querySelector('button');
+      const badge = tile.querySelector('.assigned-phase');
+      const label = chosen ? '✓ Phase ' + (slot + 1) : '';
+      if (badge.textContent !== label) {
+        badge.hidden = !chosen;
+        badge.textContent = label;
+      }
+      if (button.dataset.action === action) return;
+      button.dataset.action = action;
+      button.disabled = expensive;
+      const plus = action === 'Draft' ? '<span aria-hidden="true">+</span> ' : '';
+      button.innerHTML = plus + action + `<span class="sr-only"> ${title(i)}</span>`;
+      tile.classList.toggle('chosen', chosen);
+      tile.classList.toggle('expensive', expensive);
+      if (chosen || expensive) {
+        delete tile.dataset.dragCard;
+        tile.removeAttribute('draggable');
+      } else {
+        tile.dataset.dragCard = i;
+        tile.draggable = !phone.matches;
+      }
+    });
   }
 
   function openings() {
@@ -242,12 +287,15 @@ async function start() {
     if (slot >= 0) active = slot;
     save();
     render();
-    const target = slot < 0 ? portrait() : assigned();
-    const box = target.getBoundingClientRect();
-    const sticky = bar.getBoundingClientRect();
-    const inView = box.height && box.top >= 0 && box.bottom <= innerHeight &&
-      (box.bottom <= sticky.top || box.top >= sticky.bottom);
-    const landing = flyCard(card, inView ? target : slot >= 0 ? byId('tab-' + slot) : null);
+    let landing = 0;
+    if (card) {
+      const target = slot < 0 ? portrait() : assigned();
+      const box = target.getBoundingClientRect();
+      const sticky = bar.getBoundingClientRect();
+      const inView = box.height && box.top >= 0 && box.bottom <= innerHeight &&
+        (box.bottom <= sticky.top || box.top >= sticky.bottom);
+      landing = flyCard(card, inView ? target : slot >= 0 ? byId('tab-' + slot) : null);
+    }
     if (newPick) cardTap(landing);
     accent(byId('balance'));
     notify(slot < 0 ? `${title(i)} removed` : `${title(i)} → Phase ${slot + 1}`);
@@ -471,6 +519,7 @@ async function start() {
       return;
     }
     if ('slot' in data) {
+      if (active === Number(data.slot)) return;
       active = Number(data.slot);
       save();
       render();

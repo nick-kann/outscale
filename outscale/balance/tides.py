@@ -67,7 +67,7 @@ def schedule(jobs):
     return order
 
 
-def generate(roster, ratings, jobs, pools, *, green_replacements=True, near_limit=10):
+def generate(roster, ratings, jobs, pools, *, green_replacements=True, near_limit=10, close_cycle=True):
     order = schedule(jobs)
     rng = Random("tides-1:shops")
     history = {key: [] for key in roster}
@@ -83,8 +83,9 @@ def generate(roster, ratings, jobs, pools, *, green_replacements=True, near_limi
         mandatory = set()
         for key, seen in history.items():
             previous = seen[-1] if seen else -1
-            following = DAYS + seen[0] if seen else DAYS
-            if day - previous >= 7 or (day == DAYS - 1 and following - previous > 7):
+            # An offline trial can repair the wrap after screening the two ends independently.
+            following = DAYS + (seen[0] if seen else 0) if close_cycle else DAYS + 7
+            if day - previous >= 7 or (close_cycle and day == DAYS - 1 and following - previous > 7):
                 mandatory.add(key)
             if (seen and previous == day - 1) or following == day + 1:
                 continue

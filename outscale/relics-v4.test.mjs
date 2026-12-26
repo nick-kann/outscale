@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { rotation } from './harbor.js';
 import { relicGame } from './relics/trial.js';
 import { tidesDraft } from './harbor-tides.js';
 import { createTrial, dailyOffers, relicsV2, relicsV4, unlockedRelics, versionV4 } from './relics/rules.js';
@@ -94,65 +93,68 @@ test('Relics 2 preserves its published price, bonuses and phase restrictions', (
   }
 });
 
-test('Relics 4 rotates 18 recruits and three relics across a 504-day calendar', () => {
-  assert.equal(versionV4, 'relics-4');
-  const calendar = read('balance/relics-v4.json');
-  assert.equal(calendar.length, 504);
-  assert.equal(new Set(calendar.map(row => row.boss + '/' + row.middle)).size, 12);
-  const positionCounts = new Map(relicsV4.map(({ id }) => [id, [0, 0, 0]]));
-  const pool = Object.values(roster).filter(Array.isArray).flat().map(card => card.id).sort();
-  for (const [offset, row] of calendar.entries()) {
-    const day = dayAt(offset);
-    const earlier = calendar[(offset + calendar.length - 1) % calendar.length];
-    assert.notEqual(row.boss, earlier.boss, day);
-    assert.ok(row.relics.every(id => !earlier.relics.includes(id)), day);
-    assert.ok(row.ids.every(id => !earlier.ids.includes(id)), day);
-    assert.equal(new Set(row.ids).size, 18, day);
-    assert.equal(row.relics.length, 3, day);
-    assert.equal(new Set(row.relics).size, 3, day);
-    row.relics.forEach((id, position) => positionCounts.get(id)[position]++);
+for (const [version, file, rosterData, ratingData] of [
+  [versionV4, 'balance/relics-v4.json', roster, ratings],
+  ['relics-5', 'balance/relics-v5.json', read('roster-v8.json'), read('ratings-v9.json')],
+]) {
+  test(version + ' rotates 18 recruits and three relics across a 504-day calendar', () => {
+    const calendar = read(file);
+    assert.equal(calendar.length, 504);
+    assert.equal(new Set(calendar.map(row => row.boss + '/' + row.middle)).size, 12);
+    const positionCounts = new Map(relicsV4.map(({ id }) => [id, [0, 0, 0]]));
+    const pool = Object.values(rosterData).filter(Array.isArray).flat().map(card => card.id).sort();
+    for (const [offset, row] of calendar.entries()) {
+      const day = dayAt(offset);
+      const earlier = calendar[(offset + calendar.length - 1) % calendar.length];
+      assert.notEqual(row.boss, earlier.boss, day);
+      assert.ok(row.relics.every(id => !earlier.relics.includes(id)), day);
+      assert.ok(row.ids.every(id => !earlier.ids.includes(id)), day);
+      assert.equal(new Set(row.ids).size, 18, day);
+      assert.equal(row.relics.length, 3, day);
+      assert.equal(new Set(row.relics).size, 3, day);
+      row.relics.forEach((id, position) => positionCounts.get(id)[position]++);
 
-    const draft = tidesDraft(day, calendar, roster, bosses);
-    const tiers = [0, 0, 0];
-    for (const card of draft.roster.first) tiers[Math.floor(card.price / 2) - 1]++;
-    assert.deepEqual(tiers, [8, 6, 4], day);
-    const week = Array.from({ length: 7 }, (_, step) => calendar[(offset + step) % calendar.length].ids);
-    assert.deepEqual([...new Set(week.flat())].sort(), pool, day);
-  }
-  for (const [id, counts] of positionCounts) {
-    assert.ok(Math.min(...counts) > 0 && Math.max(...counts) - Math.min(...counts) <= 1, id);
-  }
-  assert.deepEqual(tidesDraft(dayAt(calendar.length), calendar, roster, bosses),
-    tidesDraft(dayAt(0), calendar, roster, bosses));
-});
+      const draft = tidesDraft(day, calendar, rosterData, bosses);
+      const tiers = [0, 0, 0];
+      for (const card of draft.roster.first) tiers[Math.floor(card.price / 2) - 1]++;
+      assert.deepEqual(tiers, [8, 6, 4], day);
+      const week = Array.from({ length: 7 }, (_, step) => calendar[(offset + step) % calendar.length].ids);
+      assert.deepEqual([...new Set(week.flat())].sort(), pool, day);
+    }
+    for (const [id, counts] of positionCounts) {
+      assert.ok(Math.min(...counts) > 0 && Math.max(...counts) - Math.min(...counts) <= 1, id);
+    }
+    assert.deepEqual(tidesDraft(dayAt(calendar.length), calendar, rosterData, bosses),
+      tidesDraft(dayAt(0), calendar, rosterData, bosses));
+  });
 
-test('The default draft restores purchases and shares the same score for every daily offer', () => {
-  assert.equal(rotation, versionV4);
-  const days = read('balance/relics-v4.json');
-  for (const offset of days.keys()) {
-    const day = dayAt(offset);
-    const game = relicGame(tidesDraft(day, days, roster, bosses), ratings, rotation, days, day);
-    const team = { route: offset % 2, picks: [[0, 1], [2], [3]] };
-    assert.deepEqual(game.decode(game.encode(team)), team);
-    for (const { item } of game.offers) {
-      const wearer = game.catalog[item].id === 'spear' ? 2 : 1;
-      const state = { ...team, purchase: { item, wearer } };
-      const saved = JSON.parse(JSON.stringify(state));
-      assert.ok(game.valid(saved), day);
-      const shared = game.decode(game.encode(saved));
-      assert.deepEqual(shared, state);
-      assert.deepEqual(game.score(shared), game.score(state));
-      if (['spear', 'fleece'].includes(game.catalog[item].id)) {
-        assert.equal(game.valid({ ...team, purchase: { item, wearer: wearer === 2 ? 1 : 2 } }), false);
+  test(version + ' restores purchases and shares the same score for every daily offer', () => {
+    const days = read(file);
+    for (const offset of days.keys()) {
+      const day = dayAt(offset);
+      const game = relicGame(tidesDraft(day, days, rosterData, bosses), ratingData, version, days, day);
+      const team = { route: offset % 2, picks: [[0, 1], [2], [3]] };
+      assert.deepEqual(game.decode(game.encode(team)), team);
+      for (const { item } of game.offers) {
+        const wearer = game.catalog[item].id === 'spear' ? 2 : 1;
+        const state = { ...team, purchase: { item, wearer } };
+        const saved = JSON.parse(JSON.stringify(state));
+        assert.ok(game.valid(saved), day);
+        const shared = game.decode(game.encode(saved));
+        assert.deepEqual(shared, state);
+        assert.deepEqual(game.score(shared), game.score(state));
+        if (['spear', 'fleece'].includes(game.catalog[item].id)) {
+          assert.equal(game.valid({ ...team, purchase: { item, wearer: wearer === 2 ? 1 : 2 } }), false);
+        }
       }
     }
-  }
-});
+  });
+}
 
 test('Relics 4 rejects malformed, unavailable, unassigned and unaffordable purchases', () => {
   const days = read('balance/relics-v4.json');
   const day = '2026-12-29';
-  const game = relicGame(tidesDraft(day, days, roster, bosses), ratings, rotation, days, day);
+  const game = relicGame(tidesDraft(day, days, roster, bosses), ratings, versionV4, days, day);
   assert.equal(game.decode('0a-b-c~ea').purchase.item, 4);
   assert.equal(game.decode('0q-r-').picks[0][0], 16);
   for (const code of [null, '0a-b-c~', '0a-b-c~ea~ea', '0a-b-c~ea!', '0a-b-c~aa',

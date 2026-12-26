@@ -1,14 +1,17 @@
-import { budget } from '../harbor.js';
+import { budget, versionV5 } from '../harbor.js?v=relics-5';
 import { dayOffset } from '../harbor-tides.js';
-import { createTrial, relics, versionV2, relicsV2, versionV4, relicsV4, dailyOffers, displayPairs } from './rules.js';
-import { enumerate, selectOffers, solve } from './solve.js';
+import { createTrial, relics, versionV2, relicsV2, versionV4, relicsV4, dailyOffers, displayPairs } from './rules.js?v=5';
+import { enumerate, selectOffers, solve } from './solve.js?v=2';
+import { portraitSources } from '../images.js';
 import { statIcon } from '../../src/shared/stat-icons.js';
 
+const dailyRelics = challenge => challenge === versionV4 || challenge === versionV5;
 const points = n => (n / 10).toFixed(1);
 // Adapt the relic rules to the same draft, playback and results as Tides.
 export function relicGame(draft, ratings, challenge, calendar, day) {
-  const triple = challenge === 'relics-3' || challenge === versionV4;
-  const catalog = challenge === versionV4 ? relicsV4 : triple || challenge === versionV2 ? relicsV2 : relics;
+  const triple = challenge === 'relics-3' || dailyRelics(challenge);
+  const catalog = dailyRelics(challenge) ? relicsV4 : triple || challenge === versionV2 ? relicsV2 : relics;
+  if ((challenge === versionV5) !== (draft.roster.version === 'proposal-8')) throw Error('Incompatible relic roster');
   const game = createTrial(draft, ratings, catalog);
   const offset = ((dayOffset(day) % calendar.length) + calendar.length) % calendar.length;
   const offers = triple ? dailyOffers(calendar[offset], catalog) :
@@ -110,7 +113,7 @@ function relicActions(game, state, item, cost) {
       const equipped = selected && state.purchase.wearer === i;
       const phase = state.picks.findIndex(row => row.includes(i)) + 1;
       return `<button data-equip="${i}" ${equipped ? 'disabled' : ''}>
-        <img class="mini" src="${game.cards[i].portrait}" alt="">
+        <img class="mini" ${portraitSources(game.cards[i].portrait, '32px')} src="${game.cards[i].portrait}" alt="">
         <span>${game.cards[i].name}<small>Phase ${phase}</small></span>
         <b>${equipped ? '✓ Equipped' : selected ? 'Move here' : swap ? 'Swap' : 'Equip'}</b>
       </button>`;
@@ -119,23 +122,15 @@ function relicActions(game, state, item, cost) {
 }
 
 export function mountRelics(game, state, day, challenge, dialog, onChange) {
-  const css = document.createElement('link');
-  css.rel = 'stylesheet';
-  css.href = new URL('trial.css', import.meta.url);
-  document.head.append(css);
   const shelf = document.createElement('div');
   shelf.id = 'relics';
   document.getElementById('cards').before(shelf);
-  const triple = challenge === 'relics-3' || challenge === versionV4;
+  const triple = challenge === 'relics-3' || dailyRelics(challenge);
   if (triple) {
-    const layouts = document.createElement('link');
-    layouts.rel = 'stylesheet';
-    layouts.href = new URL('layouts.css', import.meta.url);
-    document.head.append(layouts);
-    if (challenge === versionV4) document.body.dataset.layout = 'b';
+    if (dailyRelics(challenge)) document.body.dataset.layout = 'b';
     else positionShelf(shelf);
   }
-  if (challenge !== versionV4) {
+  if (!dailyRelics(challenge)) {
     const choose = document.querySelector('.draft-intro .eyebrow');
     const link = (step, label) => {
       const date = new Date(day + 'T12:00:00Z');

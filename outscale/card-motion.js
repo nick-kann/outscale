@@ -6,7 +6,7 @@ export function takeCard(image, anchor = image) {
   if (reduced.matches || !image?.animate) return;
   const box = anchor.getBoundingClientRect();
   if (!visible(box)) return;
-  return {box, src:image.src};
+  return {box, src:image.currentSrc || image.src};
 }
 
 export function accent(node, delay = 0) {

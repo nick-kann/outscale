@@ -1,5 +1,7 @@
 # OUTSCALE • Proposal 6
 
+For Relics 5 and Legends 2, see the [90 recruits by price](balance/expansion-comparison.md) and [current playtest results](balance/relics-v5.md).
+
 **Tides rotates all 72 recruits.** The [full roster](roster-v6.json) includes a specific story or historical identity, a suggested price and a concrete job for every recruit. The daily game uses [v8 ratings](ratings-v8.json) and the [screened Tides calendar](balance/tides.md). The three playable Kraken drafts continue using [proposal 5](roster.json) and their original prices.
 
 **Tides prices** — Use Anubis and Ra at $6 and keep Grim Reaper at $7. The list below reflects those two discounts. The [baseline roster](roster-v6.json) lists all three at $7. The [premium price trial](balance/premium.md) tested every combination.

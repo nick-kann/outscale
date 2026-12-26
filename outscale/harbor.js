@@ -1,11 +1,13 @@
 // The ordered shop in each version determines save and share codes, independent of display sort.
 export const challenge = 'harbor-3';
-export const rotation = 'relics-4';
+export const versionV5 = 'relics-5';
+export const rotation = versionV5;
 export const tideCalendars = new Map([
   ['tides-1', 'balance/tides-v1.json'],
   ['tides-2', 'balance/tides-v2.json'],
 ]);
 export const tidesRules = { ratings: 'ratings-v8.json', encounters: 'balance/tides-encounters.json', count: 6 };
+export const expansionRules = { ...tidesRules, ratings: 'ratings-v9.json' };
 export const challenges = new Map([
   ['harbor-1', { ratings: 'ratings-v5.json', encounters: 'balance/encounters.json', count: 7 }],
   ['harbor-2', { ratings: 'ratings-v6.json', encounters: 'balance/encounters-v6.json', count: 6 }],
@@ -26,9 +28,10 @@ export function rankLabel(threePhase, total) {
 }
 
 export function createGame(roster, ratings, encounter, version = challenge) {
-  const rotating = tideCalendars.has(version);
-  const rules = rotating ? tidesRules : challenges.get(version);
-  if (roster.version !== (rotating ? 'proposal-6' : 'proposal-5') || !rules || ratings.rosterVersion !== roster.version
+  const expanded = version === versionV5;
+  const rotating = expanded || tideCalendars.has(version);
+  const rules = expanded ? expansionRules : rotating ? tidesRules : challenges.get(version);
+  if (roster.version !== (expanded ? 'proposal-8' : rotating ? 'proposal-6' : 'proposal-5') || !rules || ratings.rosterVersion !== roster.version
     || ratings.version !== 'outscale-' + rules.ratings.slice(0, -5)
     || ratings.stats.length !== rules.count || encounter.phases.length !== 4
     || encounter.phases.some(weights => weights.length !== rules.count)

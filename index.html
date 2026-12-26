@@ -17,10 +17,16 @@
   </script>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>OUTSCALE · Team Draft</title>
-  <link rel="stylesheet" href="./src/shared/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="./src/shared/styles.css?v=31">
   <link rel="stylesheet" href="./outscale/gallery.css">
   <link rel="stylesheet" href="./outscale/shop.css">
-  <script type="module" src="./src/shared/card-feedback.js"></script>
+  <link rel="stylesheet" href="./outscale/relics/trial.css">
+  <link rel="stylesheet" href="./outscale/relics/layouts.css">
+  <link rel="modulepreload" href="./outscale/harbor.js?v=relics-5">
+  <link rel="modulepreload" href="./outscale/relics/trial.js?v=6">
+  <script type="module" src="./src/shared/card-feedback.js?v=3"></script>
 </head>
 <body class="draft-site">
   <div id="atmosphere" data-boss="kraken" aria-hidden="true"><div class="scenery"></div></div>
@@ -45,7 +51,7 @@
       </div>
       <div id="draft-boss" class="has-portrait">
         <span class="draft-boss-copy"><span>Boss encounter</span><strong></strong></span>
-        <img class="draft-boss-art" alt="">
+        <img class="draft-boss-art" fetchpriority="high" alt="">
       </div>
     </section>
     <div id="status" role="status">
@@ -104,6 +110,6 @@
     <div id="pick-content"></div>
   </dialog>
   <dialog id="modal" aria-labelledby="dialog-title"><div id="content"></div></dialog>
-  <script type="module" src="./outscale/shop.js?v=relics-4"></script>
+  <script type="module" src="./outscale/shop.js?v=relics-5.1"></script>
 </body>
 </html>

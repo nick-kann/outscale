@@ -108,16 +108,37 @@ function exhaustive(draft) {
 async function verifyTides() {
   const { budget, createGame, tidesRules } = await import('../harbor.js');
   const { tidesDraft } = await import('../harbor-tides.js');
-  const calendar = read('../' + tideCalendars.get(priceTrial));
+  const published = read('../' + tideCalendars.get(priceTrial));
   const bosses = read('../' + tidesRules.encounters);
-  const { cycle } = JSON.parse(readFileSync(process.argv[4]));
+  const { cycle, expansion: profiles, calendar = published } = JSON.parse(readFileSync(process.argv[4]));
+  const pool = new Map(Object.values(roster).filter(Array.isArray).flat().map(card => [card.id, card]));
+  if (profiles) {
+    // Offline expansion data has no portraits or playable version. Use the original
+    // encounter for each day and supply the experimental shop to the solver only.
+    assert.equal(profiles.base, priceTrial);
+    assert.deepEqual(profiles.stats, model.stats);
+    assert.equal(profiles.recruits.length, 18);
+    for (const card of profiles.recruits) {
+      assert.ok(!pool.has(card.id));
+      pool.set(card.id, card);
+      ratings[card.id] = card.ratings;
+    }
+  }
   assert.equal(calendar.length, 504);
   assert.equal(Object.keys(cycle.benchmarks).length, calendar.length);
   const variants = new Set();
   const seen = new Set();
   let calls = 0;
   for (const [index, [day, reference]] of Object.entries(cycle.benchmarks).entries()) {
-    const { roster: shop, encounter } = tidesDraft(day, calendar, roster, bosses);
+    const { roster: shop, encounter } = tidesDraft(day, published, roster, bosses);
+    if (profiles) {
+      assert.equal(calendar[index].boss, published[index].boss);
+      assert.equal(calendar[index].middle, published[index].middle);
+      shop.first = calendar[index].ids.map(id => {
+        const card = pool.get(id);
+        return id === 'ra' || id === 'anubis' ? { ...card, price: 6 } : card;
+      });
+    }
     const game = createGame(shop, model, encounter, priceTrial);
     const solved = game.solve();
     const winner = game.score(solved.winner);
@@ -134,7 +155,7 @@ async function verifyTides() {
     assert.equal(solved.histogram.slice(solved.best - 10).reduce((a, b) => a + b), reference.near, day);
     // Exercise both openings for every assignment on the first shop of each variant.
     const variant = encounter.id + '-' + calendar[index].middle;
-    if (variants.has(variant)) continue;
+    if (variants.has(variant) && game.cards.every(card => seen.has(card.id))) continue;
     variants.add(variant);
     for (const card of game.cards) seen.add(card.id);
     const [a, b, middle, finale] = encounter.phases.map(weights => ({ weights }));
@@ -149,7 +170,7 @@ async function verifyTides() {
     console.log(day, variant, result.calls, 'scoreTeam calls matched');
   }
   assert.equal(variants.size, 12);
-  assert.equal(seen.size, 72);
+  assert.equal(seen.size, pool.size);
   console.log(calendar.length, 'optima checked,', calls, 'exhaustive calls across', seen.size, 'recruits');
 }
 

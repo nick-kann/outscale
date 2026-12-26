@@ -1,0 +1,349 @@
+{
+  "date": "2026-12-26 UTC",
+  "tool": "OpenAI built-in imagegen (model not reported)",
+  "terms": "https://openai.com/policies/terms-of-use/",
+  "references": "Existing OUTSCALE illustrations in generated/ supplied for style only. Each revision uses the preceding generated study. Apollo has two revisions. Story sources are text references only.",
+  "processing": "Selected single images, resized with ImageMagick to fill 672 × 896, center crop if needed, stripped metadata, WebP quality 92. No hand painting. The shop supplies the print layers.",
+  "review": {
+    "lineup": [
+      "houdini",
+      "einstein",
+      "tesla",
+      "leonidas",
+      "wolf",
+      "werewolf",
+      "achilles",
+      "hercules",
+      "zeus",
+      "ares",
+      "genie",
+      "anubis"
+    ],
+    "viewportWidths": [
+      320,
+      390,
+      1512
+    ],
+    "portraitWidths": [
+      83,
+      107,
+      153
+    ],
+    "notes": "Previewed in the local Team Draft grid with names and controls removed. Player recognition and commercial clearance pending.",
+    "secondLineup": [
+      "pigs",
+      "tortoise",
+      "einstein",
+      "tinker",
+      "toothfairy",
+      "aladdin",
+      "blackbeard",
+      "ahab",
+      "hook",
+      "leonidas",
+      "spartacus",
+      "alexander"
+    ],
+    "secondBatchOnly": [
+      "tortoise",
+      "aladdin",
+      "alexander",
+      "ahab",
+      "spartacus",
+      "toothfairy"
+    ],
+    "thirdLineup": [
+      "bunyan",
+      "bigfoot",
+      "monster",
+      "jekyll",
+      "gilgamesh",
+      "hercules",
+      "snowqueen",
+      "frost",
+      "mummy",
+      "witch",
+      "baba",
+      "odin",
+      "heimdall",
+      "apollo",
+      "robin",
+      "athena",
+      "genie",
+      "ares"
+    ],
+    "fullLineup": [
+      "einstein",
+      "tortoise",
+      "aladdin",
+      "alexander",
+      "ahab",
+      "spartacus",
+      "toothfairy",
+      "bigfoot",
+      "jekyll",
+      "gilgamesh",
+      "frost",
+      "mummy",
+      "werewolf",
+      "apollo",
+      "baba",
+      "heimdall",
+      "ares",
+      "genie"
+    ]
+  },
+  "portraits": [
+    {
+      "id": "ares",
+      "source": "Ares entering battle on the Trojan plain, Greek myth, Iliad Book V.",
+      "references": [
+        "scene-anubis.webp",
+        "action-hercules.webp"
+      ],
+      "prompt": "Draw one original full bleed vertical 3:4 Art Deco print of Ares, the ancient Greek god of war at Troy. Use the two supplied unframed illustrations ONLY for their printmaking style, graphic power and degree of detail. New composition. Ares lunges forward from behind a dented round bronze shield, just as a forest of spears splinters behind him. Very tight bust shot from below: his shoulder drives right, his helmeted head turns three quarters toward the viewer's RIGHT, chin tucked, eyes glaring just down at the opponent. Make the magnificent archaic Corinthian helmet the hero of the composition. Vast vivid blood-red horsehair crest arches up and sweeps all the way across the upper left sky like a crashing wave. Strong sculpted bronze brow with a few long gouges, flared cheek pieces, long distinctive nose guard, two furious narrow ivory eyes burning inside deep black sockets, tightly gritted teeth above a short thick curled black beard. A slash of red cloak over bronze armor. Just the top arc of his massive foreshortened shield with a simple Greek key rim cuts across the lower right quarter, hiding arms and hands. Behind him jagged broken spear shafts at conflicting angles against pale seafoam smoke. Fierce and mythic. Vintage interwar screenprint. Broad interlocking shapes, sweeping curves, crisp chiseled planes of solid black shadow, very slight paper tooth. Restrict to vermilion red, burnished orange bronze, pale butter ivory, near black, and a cool light verdigris sky. Sharp flat cuts of light at the helmet edge and eyes. Clear silhouette and face legible at tiny size. No typography or symbols, no border, no price, no visible dot screens or hatching. Avoid 3D, digital rendering, gradients, photographic effects, complex textures, modern fantasy game costumes, horns, caped superheroes or modern adaptations.",
+      "storySource": "Homer, Iliad V",
+      "sourceUrl": "https://www.theoi.com/Text/HomerIliad5.html",
+      "output": "generated/scene-ares.webp"
+    },
+    {
+      "id": "genie",
+      "source": "The spirit of the lamp in Aladdin and the Wonderful Lamp, Hanna Diyab and Antoine Galland.",
+      "references": [
+        "scene-anubis.webp",
+        "scene-medusa.webp"
+      ],
+      "prompt": "One original full-bleed 3:4 vertical illustration for a vintage Art Deco print. The genie of the lamp in the old tale of Aladdin, an enormous, awe-inspiring fire spirit just released from his lamp, waiting for an order. Supplied art is ONLY a guide to graphic style, not subject or composition. Spectacular upward view. A brilliant burnished brass oil lamp in strong side silhouette dominates the bottom quarter, balanced on a deep black stone ledge. Readable long tapered spout at left tipped upward, pointed lid and single looping handle at right. From the very tip of the spout a narrow ribbon of pale mint smoke spirals up then widens in a spectacular S into the vast, broad-shouldered form of a stern, regal, ageless jinni with arms folded across his chest, hands tucked under opposite biceps. Give him a striking, long angular face, arched obsidian brows, aquiline nose, high cheekbones, narrowed blazing white eyes fixed DOWN on the lamp. Grand forked black beard spiraling into the smoke. A magnificent wrapped white turban with a single amber jewel. Strong, composed, uncanny presence. Broad gold armbands on dark jade arms. Wild mantle of flame-shaped curls extending beyond the frame. Let the spirit's face occupy a large part of the top half. Tiny dark domes of a distant sleeping city against a sumptuous mulberry purple night. Principal flat inks: luminous mint green, dark bottle green, black, deep mulberry, brilliant yellow-gold. Make the lamp catch the eye from across the room. Broad, elegant graphic shapes, sweeping curves of smoke, crisp chiseled shadow planes, delicate paper tooth. Use large fields of solid color, very little fine detail except face and lamp. No blue skin, no bald head or ponytail, no comedic cartoon, no likeness to film versions. No snakes, jackals or Egyptian motifs. No writing, border, frame, symbols, logos, UI, dot patterns, 3D, digital effects, glow or gradients.",
+      "storySource": "Aladdin and the Wonderful Lamp, retold by Katharine Pyle in Mother’s Nursery Tales",
+      "sourceUrl": "https://www.gutenberg.org/files/49001/49001-h/49001-h.htm",
+      "output": "generated/scene-genie.webp"
+    },
+    {
+      "id": "werewolf",
+      "source": "King Lycaon, interpreted as a European werewolf at the moment of transformation.",
+      "references": [
+        "exec-f6762486-a936-4752-b9d1-71f5fdf79ebf.png"
+      ],
+      "prompt": "Revise our original Art Deco werewolf print. Keep the beautiful composition, exact 3:4 format, inks, graphic treatment, white moon, cloud, tiny forest, yellow eye, torn orange shirt and howling pose. Two very specific anatomical corrections. 1. Make him unmistakably a WOLF. Add clearly silhouetted, upright, angular triangular black wolf ears, tall and pointed with periwinkle inner triangles reaching up into the navy sky well above the top of his head. Elongate his muzzle towards the upper LEFT a little, with a distinctive black wolf nose. 2. Give his raised hand a full set of FIVE separate digits. We should see four long curved clawed fingers, each with an ivory nail, IN ADDITION TO the one opposed thumb with its nail. Keep the entire hand in frame. Show the forearm coming up naturally from the bottom. Keep everything else as close to this graphic print as possible. No lettering or border.",
+      "study": {
+        "references": [
+          "scene-dracula.webp",
+          "action-hercules.webp"
+        ],
+        "prompt": "One original 3:4 full-bleed vertical illustration of a WEREWOLF in European folklore, at the instant a man's transformation is complete and he howls at the full moon. A vigorous vintage Art Deco night print. Two supplied illustrations are for their style and graphic detail only. Compose an unforgettable rising diagonal from lower right to upper left. Seen from the side slightly below the chest, a huge muscular man-wolf rears up, arches his back and throws his lupine muzzle up to the LEFT in a howl, open jaws silhouetted cleanly against a massive bone white full moon. Ragged pointed ears pinned back to the right, bright sulphur yellow eye, wrinkled nose, gleaming long ivory fangs, muscular human chest and powerful arms covered with blue-black fur. One unmistakably HUMAN shaped, furry hand with four long curved claws and opposable thumb curls toward his chest at lower left. One torn rusty orange linen shirt hangs in rags across his near shoulder at right, ripping apart as he grows out of it. Keep his head, shoulder and hand large, connected naturally and readable in silhouette. Far below only a few treetops of a dark pine forest. A single long wisp of cloud crosses the moon. Use bold, flat inks of deep midnight indigo, black, icy periwinkle and bone white, sparse burnt orange tatters, tiny yellow eye. Dark looming shape of the beast edged in ice blue moonlight. Big interlocking solid shadows, dramatic sweeping curves, fur in broad sharp graphic tufts, crisp angular planes, slight paper tooth, intense expressive detail only around the muzzle and eye. Avoid a literal dog, collar, costume, vampires, bats, castle, blood, close hatching, tiny fur strands, glossy lighting, gradients, 3D, cartoons, any text, borders, badges, UI, or visible dot screens.",
+        "decision": "Revised the feline silhouette and four-digit hand."
+      },
+      "storySource": "Ovid, Metamorphoses I, Lycaon. The torn shirt and claws show him midway through his transformation. The moon is a visual motif.",
+      "sourceUrl": "https://moderntranslationproject.com/ovid/metamorphoses/riley/book-1/",
+      "output": "generated/scene-werewolf.webp"
+    },
+    {
+      "id": "einstein",
+      "source": "Albert Einstein, historical physicist. An imagined moment visualizing the gravitational deflection of starlight.",
+      "references": [
+        "action-tesla.webp",
+        "scene-holmes.webp"
+      ],
+      "prompt": "Create a single ORIGINAL full-bleed 3:4 vertical vintage Art Deco illustrated print of older Albert Einstein, the historical scientist. Use the two supplied illustrations for graphic style and level of detail only. A quiet delighted moment of discovery. A tight, very expressive head and shoulders portrait: his shoulders angle away toward the left while his head turns toward the viewer, tilting a little to his left. His twinkling eyes glance up toward a little star at the upper RIGHT. A knowing, slightly asymmetrical smile beneath his unmistakable great bushy white moustache. Characterful heavy lids, strong round-tipped nose, deep smile lines, raised unruly eyebrows, high wrinkled forehead, spectacular white hair flying out sideways in large wild tufts, furthest tips clipped at the edges. His open ivory shirt collar a little askew over a simple dark teal crew neck sweater. No hands. Behind his head a conceptual night sky as if chalked onto a deep petrol teal blackboard: a single slender bright curved arc of starlight deflected around the large partial disk of a flat coral orange sun in the upper left, ending in a brilliant four-point star at upper right. Just a few pinpricks in the darkness. Keep that motif subordinate. Radiant ivory hair against rich blue green, warm apricot skin with angular burnt sienna and black shadow shapes. Strong rich interlocking blocks of flat ink, a few elegant sharp curves, dramatic chiseled light and shadow planes and slight paper tooth as in the references. Spend the detail on the lively human expression. Make him instantly recognizable at thumbnail size. No formulas, no numbers, no text whatsoever, no hat, glasses, props, badges, frames, halftone dots, UI, gradients, airbrush, photorealism, caricature distortion, 3D or tiny hair strands. An imagined likeness from scratch, do not copy a specific photograph.",
+      "storySource": "Royal Astronomical Society, observations during the 1919 eclipse",
+      "sourceUrl": "https://www.ras.ac.uk/news-and-press/news/world-celebrates-centenary-confirmation-relativity",
+      "output": "generated/scene-einstein.webp"
+    },
+    {
+      "id": "tortoise",
+      "source": "The Tortoise and the Hare, Aesop’s fable.",
+      "references": [
+        "scene-pigs.webp",
+        "scene-wukong.webp"
+      ],
+      "prompt": "One original vertical 3:4 full-bleed illustration. Supplied OUTSCALE portraits are references for illustration style only. Invent a new composition. Vintage Art Deco screenprint with sweeping curves, big interlocking shadow shapes, sharp angular planes, flat spot inks and subtle paper tooth. Strong silhouette and expressive face instantly clear on a tiny playing card. No text, lettering, frames, borders, logos, UI, halftone dots, gradients, fine hatching, gloss or 3D. The Tortoise from Aesop's race, the instant he breaks a vermilion finish ribbon. Ground level heroic view of a real land tortoise, close and monumental, trudging toward us and to the right. High domed dark forest green shell as massive as a fortress fills left half of frame, its beautiful armor plates picked out in broad angular bands of ochre and black. Strong thick scaly legs, one big clawed foot planted ahead on the trail. Olive green head held high on a thick extended, wrinkled neck, near the upper right third. A weathered, wise, doggedly determined expression, a single sharp amber eye looking ahead under a heavy brow, curved beak, faint wry smile. A vivid red strip of broken finish tape flutters down across the bottom of the shell below his chin and trails off the left edge. A much smaller silhouette of the long-eared hare racing to catch up on a distant hill, upper left against a bright apricot sky, one sweeping ivory cloud. Simplify into 5 main inks. Keep the land tortoise natural and imposing. No clothes, human hands, teeth, turtle flippers, other animals except the one distant hare, checkered flags or sporting equipment.",
+      "storySource": "Aesop, The Hare and the Tortoise, Library of Congress",
+      "sourceUrl": "https://read.gov/aesop/025.html",
+      "output": "generated/scene-tortoise.webp"
+    },
+    {
+      "id": "aladdin",
+      "source": "Aladdin, the tailor’s son in the tale told by Hanna Diyab to Antoine Galland. Discovering the lamp underground.",
+      "references": [
+        "action-houdini.webp",
+        "scene-mulan.webp"
+      ],
+      "prompt": "One original vertical 3:4 full-bleed illustration. Supplied OUTSCALE portraits are references for illustration style only. Invent a new composition. Vintage Art Deco screenprint with sweeping curves, big interlocking shadow shapes, sharp angular planes, flat spot inks and subtle paper tooth. Strong silhouette and expressive face instantly clear on a tiny playing card. No text, lettering, frames, borders, logos, UI, halftone dots, gradients, fine hatching, gloss or 3D. Aladdin, the poor tailor's son from the old Arabian Nights folktale, discovers an old brass oil lamp on a stone shelf below ground. The moment he realizes it is worth far more than the jewels. A tight waist-up composition, his face leans in from the upper LEFT, turned three quarters toward the right and his sharp dark eyes glance down at the lamp with a conspiratorial sideways smile. Make him clever and curious. Young man, light brown skin, high cheekbones, long nose, one quizzical arched brow, thick black waves of hair escaping from a simple wrapped saffron cloth turban, plain long sleeved deep cobalt tunic fastened at the throat. Single visible hand reaching from bottom left with relaxed thumb and forefinger touching the little point of the lid. Handsome antique lamp large and unobstructed on a ledge in lower third, vivid yellow brass, tapering long spout to RIGHT and looped handle on left. A single tiny ivory flame casting golden light up onto his face. Background a deep lapis blue cavern with arching black boughs bearing a few large faceted ruby red jewels like fruit. Lapis blue, black, warm copper skin, yellow gold and a few bright ruby accents. Make a clear silhouette around the lamp spout. No genie, no smoke, no feathers, no fez or vest, no animal companion, no carpet. Original interpretation of the old tale, entirely independent of any film, musical or cartoon.",
+      "storySource": "Aladdin and the Wonderful Lamp, retold by Katharine Pyle in Mother’s Nursery Tales",
+      "sourceUrl": "https://www.gutenberg.org/files/49001/49001-h/49001-h.htm",
+      "output": "generated/scene-aladdin.webp"
+    },
+    {
+      "id": "alexander",
+      "source": "Alexander of Macedon leading his companions on Bucephalus, inspired by ancient portraits of the king and Plutarch’s Life of Alexander.",
+      "references": [
+        "scene-napoleon.webp",
+        "scene-leonidas.webp"
+      ],
+      "prompt": "One original vertical 3:4 full-bleed illustration. Supplied OUTSCALE portraits are references for illustration style only. Invent a new composition. Vintage Art Deco screenprint with sweeping curves, big interlocking shadow shapes, sharp angular planes, flat spot inks and subtle paper tooth. Strong silhouette and expressive face instantly clear on a tiny playing card. No text, lettering, frames, borders, logos, UI, halftone dots, gradients, fine hatching, gloss or 3D. Alexander the Great spots an opening and wheels his great black horse Bucephalus into the gap, cloak whipping out behind him. Bold double silhouette of the mounted young Macedonian king and his magnificent horse looking LEFT together, eyes blazing. Side view slightly from below, galloping toward the left edge. Tight crop from the rider's waist up, the big black horse's bridled head and arched neck thrust across the lower left, one sharp ivory eye, ears pricked, beautifully simplified flying mane, gold cheek disc and thin leather reins clearly attached to the bit running back to the rider's gripping fist at bottom right. The king leans forward over the horse, striking large clean-shaven profile in the upper center. An intense searching gaze under a leonine mass of honey-gold curls swept back from the middle of his forehead as in antique Macedonian sculpture, narrow white cloth diadem tied behind his head. Flowing royal Tyrian purple cloak with round golden sunburst brooch and sculpted ivory linen cuirass with gold trim. No helmet, no crown. Negative space between two faces. Distant silhouettes of long parallel Macedonian pikes sloping left under a luminous pale lemon sky over distant lavender hills. Broad purple shapes, solid ink black, warm honey gold, bright ivory, pale lemon. Concentrate detail on Alexander’s bold face, curls and horse's eye. No buildings, flags, contemporary tack, stirrups, fantasy accessories or modern depictions.",
+      "storySource": "Plutarch, Life of Alexander 6",
+      "sourceUrl": "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Plutarch/Lives/Alexander%2A/3.html",
+      "output": "generated/scene-alexander.webp"
+    },
+    {
+      "id": "ahab",
+      "source": "Captain Ahab pursuing the white whale, Herman Melville’s Moby-Dick.",
+      "references": [
+        "action-blackbeard.webp",
+        "scene-holmes.webp"
+      ],
+      "prompt": "One original vertical 3:4 full-bleed illustration. Supplied OUTSCALE portraits are references for illustration style only. Invent a new composition. Vintage Art Deco screenprint with sweeping curves, big interlocking shadow shapes, sharp angular planes, flat spot inks and subtle paper tooth. Strong silhouette and expressive face instantly clear on a tiny playing card. No text, lettering, frames, borders, logos, UI, halftone dots, gradients, fine hatching, gloss or 3D. Herman Melville’s Captain Ahab stands braced in the bow of a wooden whaleboat, sighting the White Whale. Nineteenth-century New England whaling captain, no pirate imagery. Portrait of obsession. A powerful, intimately cropped waist-up view from bow height. Ahab in the right half of frame, twisting towards us. A cold pale eye stares furiously past the viewer to the LEFT under the black visor of a low peaked dark seaman’s cap. Weathered gaunt face, long hooked nose, narrow pale lightning scar descending from temple to cheek, wild steel grey beard swept to the right by the gale. Black wool greatcoat, high turned-up collar, flash of a rusty orange neckerchief. One large gnarled bare fist at bottom center grips the shaft of a tall authentic whaling harpoon. Straight dark wooden shaft angling up the left edge through the hand to a long iron shank and wickedly barbed triangular steel point clearly visible against a bright sky, not across the face. Behind him, HUGE unmistakable white whale tail flukes rise from a curling dark wave in the top left against a deep storm blue break in the clouds. Fierce windblown sea spray in a few big sweeping cuts. Pure black shadow, storm blue, cold teal, bone white, sparse rust orange. Make the obsessive bright eye, the harpoon silhouette and the white flukes readable even at a glance. No tricorn hat, eye patch, skulls, hook hand, wheel, gold trim or movie likeness.",
+      "storySource": "Herman Melville, Moby-Dick, chapters 36 and 133",
+      "sourceUrl": "https://www.gutenberg.org/files/2701/2701-h/2701-h.htm",
+      "output": "generated/scene-ahab.webp"
+    },
+    {
+      "id": "spartacus",
+      "source": "Spartacus, the Thracian gladiator who led the uprising against Rome. A symbolic depiction of breaking free.",
+      "references": [
+        "exec-bba9e6e1-8254-470b-9f77-ea16c398a556.png"
+      ],
+      "prompt": "Make an extremely faithful correction of this exact 3:4 screenprint of Spartacus. Keep the same graphic design, pose, palette, face, raised arm, iron cuff and broken links, background rebels, shoulder armor, lower hand and weapon grip unchanged. Two small fixes. First redraw the clenched raised fist at top left to show FOUR clear knuckles and the thumb correctly folded over the curled fingers. Leave a little air above his fist. Second, remove the entire grey smoking volcano in lower left, fill that area with the solid red sky instead, so that the entire silver blade of his short sword, especially the sharp point, is a single clear silhouette against the red sky. Keep the small black silhouettes of his fellow rebels beneath it, with some red space between the sword and their farm tools. Straight continuous steel blade, bright against the flat red. No words or frame.",
+      "study": {
+        "references": [
+          "action-hercules.webp",
+          "scene-leonidas.webp"
+        ],
+        "prompt": "One original vertical 3:4 full-bleed illustration. Supplied OUTSCALE portraits are references for illustration style only. Invent a new composition. Vintage Art Deco screenprint with sweeping curves, big interlocking shadow shapes, sharp angular planes, flat spot inks and subtle paper tooth. Strong silhouette and expressive face instantly clear on a tiny playing card. No text, lettering, frames, borders, logos, UI, halftone dots, gradients, fine hatching, gloss or 3D. Spartacus, the historical Thracian gladiator leading the revolt of enslaved people against the Roman Republic. Heroic action with the force and simplicity of a 1930s labor poster. A shout of defiance, waist-up and close from below, head turned three quarters towards the upper RIGHT, open mouth and furious eyes. Rugged broad face, short black curls, strong brow, crooked nose and dark close beard. Bare head silhouetted against a flat scarlet sky. Powerful copper-skinned torso, a single ancient steel-grey segmented gladiator shoulder guard at image right fastened by a dark leather strap across chest. He raises the fist on the viewer's LEFT above his shoulder, still wearing a thick iron shackle with three dangling heavy chain links, last link visibly snapped open against the scarlet sky. His OTHER hand firmly grips a Roman gladius at his waist, its bright short broad blade sweeps diagonally up the lower foreground, clearly away from his face. Show a simple straight brass guard and round pommel, grip naturally aligned with blade. Broken chain and sword must be separate. Two clear anatomically convincing arms. In the distance a few black silhouettes of rebels carrying farm tools in the foothills of Vesuvius. Bold brick scarlet backdrop, sunlit copper skin, charcoal black, blue steel and pale ivory. Spend the most detail on his expression and silhouette of the broken chain. No cape, helmet, crown, lion, Colosseum, fantasy armor, text, flags, modern symbols, celebrity or movie likeness.",
+        "decision": "Corrected the raised fist and removed the mountain behind the sword to separate its point from the background."
+      },
+      "storySource": "Plutarch, Life of Crassus 9, via Livius",
+      "sourceUrl": "https://www.livius.org/sources/content/plutarch/plutarchs-crassus/plutarch-on-spartacus/",
+      "output": "generated/scene-spartacus.webp"
+    },
+    {
+      "id": "toothfairy",
+      "source": "The Tooth Fairy of the bedtime tradition, exchanging a coin for a baby tooth.",
+      "references": [
+        "scene-alice.webp",
+        "scene-medusa.webp"
+      ],
+      "prompt": "One original vertical 3:4 full-bleed illustration. Supplied OUTSCALE portraits are references for illustration style only. Invent a new composition. Vintage Art Deco screenprint with sweeping curves, big interlocking shadow shapes, sharp angular planes, flat spot inks and subtle paper tooth. Strong silhouette and expressive face instantly clear on a tiny playing card. No text, lettering, frames, borders, logos, UI, halftone dots, gradients, fine hatching, gloss or 3D. The Tooth Fairy of bedtime folklore, a tiny adult fairy hovering silently at the edge of a pillow just after collecting a tooth. A hush of midnight magic. Close waist-up, her face angled down in a three quarter view on the right, warm deep brown skin and expressive sculpted cheekbones, long pointed ear with one golden drop earring. A knowing dimpled smile, soft dark eyes beneath one lifted eyebrow, looking down at her treasure with delight. Silver white hair blown back in dramatic, buoyant swept waves, tiny three point gold tiara. Elegant high-collared raspberry pink dress. Two magnificent luminous pale pink luna MOTH wings sweep from behind her shoulder up and out of the frame on the RIGHT, broad curved markings in plum and blush. In her single visible upturned hand at lower left, a bright white oversized baby TOOTH hovers just above the palm, magically suspended with one sharp four-point glint. Make the molar almost as big as her face, with two rounded distinct downward roots, familiar clean white molar shape, clearly silhouetted against deep dark plum. A large gold coin lying flat on the curved lavender pillow at the bottom. Midnight purple window, sliver crescent moon and a few stars behind her. Inks: rich dark plum and near black, rose, brown, moonlight white with delicate lilac shadows, accents of yellow gold. Magical and stylish, strong contrast. No wand, no key or keyhole, no snake motif, no other people, no grinning cartoon teeth, no dental tools, no letters or symbols on the money, no modern fairy adaptations.",
+      "storySource": "Original scene based on the bedtime tradition. Background from Smithsonian Magazine, The Tooth Fairy Is a Very Recent, Very American Creation.",
+      "sourceUrl": "https://www.smithsonianmag.com/smart-news/origins-tooth-fairy-180949746/",
+      "output": "generated/scene-toothfairy.webp"
+    },
+    {
+      "id": "bigfoot",
+      "source": "Bigfoot of Bluff Creek folklore, an imagined encounter in the California woods.",
+      "references": [
+        "scene-bunyan.webp",
+        "scene-monster.webp"
+      ],
+      "prompt": "One original vertical 3:4 full-bleed illustration. Supplied OUTSCALE portraits are references for illustration style only. Invent a new composition. Vintage Art Deco screenprint with sweeping curves, big interlocking shadow shapes, sharp angular planes, flat spot inks and subtle paper tooth. Strong silhouette and expressive face instantly clear on a tiny playing card. No text, lettering, frames, borders, logos, UI, halftone dots, gradients, fine hatching, gloss or 3D. Bigfoot has just heard us. A massive, elusive Sasquatch at a creek in the California redwoods. Daring ground-level three-quarter rear view of this one enormous shaggy cryptid in full stride toward the RIGHT, glancing back over its left shoulder toward us with a wary, startlingly intelligent expression. Fill nearly the entire frame. Slightly peaked head sunk between mighty sloping shoulders, furrowed heavy brow, small glinting amber eyes, broad flat nose, deeply shadowed leathery face ringed by reddish fur. Long pendulous arms swing naturally, fingers hanging loose near its knees. Most important, the huge bare sole of one lifted trailing foot is foreshortened towards the viewer at bottom left, FIVE distinct toes with the big toe in line, while its far foot steps onto a mossy rock. A huge mysterious shape against pale golden mist. A few imposing near-black redwood trunks, light green ferns framing lower corners, angular sliver of water. Rich burnt redwood brown, russet highlights, deep charcoal shadows, moss green, warm straw light. Large sculpted sweeps of fur, no tiny hair strokes. No clothes, boots, horns, muzzle, teeth, claws, bear ears, white fur, humans, mountains, sun disk or footprint graphic. An original illustration from folklore, no replication of any photo or film.",
+      "storySource": "Original scene from Bluff Creek folklore. Historical context for the reported tracks and hoax from Smithsonian Magazine.",
+      "sourceUrl": "https://www.smithsonianmag.com/history/why-so-many-people-still-believe-in-bigfoot-180970045/",
+      "output": "generated/scene-bigfoot.webp"
+    },
+    {
+      "id": "jekyll",
+      "source": "Dr. Jekyll turning into Mr. Hyde, Robert Louis Stevenson’s Strange Case of Dr Jekyll and Mr Hyde.",
+      "references": [
+        "exec-36e0645c-063d-4ff8-81c4-653556b43ef0.png"
+      ],
+      "prompt": "Precisely edit this OUTSCALE portrait of Dr Jekyll and Mr Hyde. Keep the exact face, expression, collar, palette, backdrop, twisting smoke and full bleed 3:4 composition. Only correct the flask and gripping hand in lower left. Lift the round flask slightly, leaving a small strip of black coat visible beneath the entire round glass bottom. Draw the hand with FOUR individually visible bent fingers across the FRONT of the neck of the bottle, including a short pinky at the bottom, plus one opposed thumb visible BEHIND the glass neck to its right. Natural grip with wrist continuous from the existing white shirt cuff. Maintain large clear interlocking black shadows and warm ivory planes like the original. Keep the vivid lime potion. No labels, dots, text or frames.",
+      "study": {
+        "references": [
+          "action-houdini.webp",
+          "scene-dracula.webp"
+        ],
+        "prompt": "One original vertical 3:4 full-bleed illustration. Supplied OUTSCALE portraits are references for illustration style only. Invent a new composition. Vintage Art Deco screenprint with sweeping curves, big interlocking shadow shapes, sharp angular planes, flat spot inks and subtle paper tooth. Strong silhouette and expressive face instantly clear on a tiny playing card. No text, lettering, frames, borders, logos, UI, halftone dots, gradients, fine hatching, gloss or 3D. A single Victorian physician in the middle of transforming into his cruel alter ego, from Stevenson's 1886 novella. Bold double identity within ONE face, ONE body. Dramatic tight chest-up portrait, slightly hunched toward us, looking straight out with one frightened eye and one leering eye. One continuous face about two thirds the frame width. Left half the distinguished ageing English Dr Jekyll, pale ivory cheek, neatly combed black side part with silver temple, high arching brow and a look of dawning horror. On the right a jagged bolt of green light across the nose changes the same connected features into the savage Mr Hyde: deeply green, craggy furrowed brow, small vicious yellow eye, black tousled hair, an ugly half grin revealing clenched human teeth. Share nose bridge, chin and mouth, an irregular transition through deep black shadows, no seam. Black frock coat with bottle green lapels and an immaculate high white Victorian collar and black cravat. In the foreground lower left one hand holds up a single clearly silhouetted small ROUND glass flask by the neck, half full of luminous acid lime potion. A curl of lime vapor reaches up into the shadows on Hyde's side. Black laboratory shelves with a few graphic bottle silhouettes against rich bottle green. Pale ivory, black, emerald, acid lime. No monster bolts, fangs, stitches, facial hair, split panels, extra faces or film likeness.",
+        "decision": "Separated the little finger and moved the flask off the bottom edge."
+      },
+      "storySource": "Robert Louis Stevenson, Strange Case of Dr Jekyll and Mr Hyde, Henry Jekyll’s Full Statement of the Case.",
+      "sourceUrl": "https://www.gutenberg.org/files/42/42-h/42-h.htm",
+      "output": "generated/scene-jekyll.webp"
+    },
+    {
+      "id": "gilgamesh",
+      "source": "Gilgamesh, king of Uruk, in the Cedar Forest with his axe, from the Epic of Gilgamesh.",
+      "references": [
+        "scene-anubis.webp",
+        "action-hercules.webp"
+      ],
+      "prompt": "One original vertical 3:4 full-bleed illustration. Supplied OUTSCALE portraits are references for illustration style only. Invent a new composition. Vintage Art Deco screenprint with sweeping curves, big interlocking shadow shapes, sharp angular planes, flat spot inks and subtle paper tooth. Strong silhouette and expressive face instantly clear on a tiny playing card. No text, lettering, frames, borders, logos, UI, halftone dots, gradients, fine hatching, gloss or 3D. Gilgamesh, ancient Mesopotamian hero king of Uruk, stops to listen to the guardian of the Cedar Forest. A monumental sideways composition inspired by ancient Mesopotamian relief sculpture. Tight muscular waist-up view from below. The king fills the left and center, turned in noble profile to viewer's RIGHT, dark almond eye narrowed, aquiline nose, warm copper skin. A gold headband with a central eight-point star above thick, swept black curls. The defining feature is his luxuriant ink-black SQUARE beard, cut in three beautifully sculpted horizontal tiers of tight spiral curls with gold accents, down to his chest. His powerful bare shoulder in front, lapis blue robe fringed in ivory and gold slung across the other. One thick gold cuff, one hand tightly gripping the straight long wooden handle of a huge bronze crescent axe balanced over his shoulder. The handle passes behind his head, with the big beautiful broad curved axe blade in silhouette to the upper LEFT, clear of the face. Fingers wrapped naturally around the haft. Background a few towering dark cobalt cedar trees with distinctive broad horizontal branches against luminous ivory sky, tiny flock scattering in distance. Rich lapis ultramarine, copper skin, black shadows, ochre gold and parchment. Royal, powerful and alert. Avoid European crowns, Greek imagery, horns, Egyptian elements, body armor, runes, text or fantasy costumes.",
+      "storySource": "The Epic of Gilgamesh, standard version, Tablet V.",
+      "sourceUrl": "https://content.cosmos.art/media/pages/library/the-epic-of-gilgamesh/8cc34b563d-1598904500/gilgamesh.pdf#page=100",
+      "output": "generated/scene-gilgamesh.webp"
+    },
+    {
+      "id": "frost",
+      "source": "Jack Frost, the winter sprite who paints the windows at night in English-language folklore.",
+      "references": [
+        "scene-snowqueen.webp",
+        "action-tesla.webp"
+      ],
+      "prompt": "One original vertical 3:4 full-bleed illustration. Supplied OUTSCALE portraits are references for illustration style only. Invent a new composition. Vintage Art Deco screenprint with sweeping curves, big interlocking shadow shapes, sharp angular planes, flat spot inks and subtle paper tooth. Strong silhouette and expressive face instantly clear on a tiny playing card. No text, lettering, frames, borders, logos, UI, halftone dots, gradients, fine hatching, gloss or 3D. The folklore winter trickster Jack Frost painting the outside of a window at midnight with the tip of a single sharp icicle. Seen through the glass from inside. An impish adult sprite in a buttoned petrol blue 19th-century winter coat, long vivid cranberry-red knitted scarf whipping sideways in the wind. Wild flowing windblown white hair with a dramatic widow's peak, sharp turned-up nose, long pointed ears, pale icy blue face, expressive raised white eyebrow, small swept white moustache, bright sly grin. He swoops into frame diagonally from the upper RIGHT, bends low and fixes his eyes on a big six-branched white ice crystal flowering on the pane at lower LEFT. Large close face. A single hand at right grips a pointed sliver of blue ice like a pen between thumb and index finger. Its very tip touches the crystal. A few broad fernlike white frost fronds radiate from that point across the dark blue glass. Snowy tilted rooftops and midnight sky far behind, no window frame needed. Limited inks, intense petrol blue and cold cyan, pure frost white, deep midnight, and the strong sweeping red scarf. Aim for joyful mischief. Keep the beautiful frost shape legible at 80 pixels. No modern clothes, hood, staff, crown, beard, castle or movie likeness. An original folklore design.",
+      "storySource": "Original winter scene inspired by Gabriel Setoun’s Jack Frost. The icicle is a visual interpretation.",
+      "sourceUrl": "https://www.gutenberg.org/cache/epub/10131/pg10131-images.html",
+      "output": "generated/scene-frost.webp"
+    },
+    {
+      "id": "mummy",
+      "source": "The reanimated Egyptian mummy from Arthur Conan Doyle’s Lot No. 249 stalking an Oxford college stairwell.",
+      "references": [
+        "scene-dracula.webp",
+        "scene-anubis.webp"
+      ],
+      "prompt": "One original vertical 3:4 full-bleed illustration. Supplied OUTSCALE portraits are references for illustration style only. Invent a new composition. Vintage Art Deco screenprint with sweeping curves, big interlocking shadow shapes, sharp angular planes, flat spot inks and subtle paper tooth. Strong silhouette and expressive face instantly clear on a tiny playing card. No text, lettering, frames, borders, logos, UI, halftone dots, gradients, fine hatching, gloss or 3D. The Mummy, the night stalker from Arthur Conan Doyle's 1892 story Lot No. 249. An ancient tall linen-wrapped shape shambling up a dark narrow stone stairwell in Victorian Oxford, its gaunt head cocked at an unnerving angle as it lurches around a corner, turned three quarters to the LEFT. Powerful foreshortening. The head and bent shoulders fill the top two thirds. An intensely dark sunken face shrouded in broad, overlapping strips of ancient parchment linen. Slits between the bandages reveal two riveting tiny turquoise eyes in deep black sockets, the outline of a collapsed nose and a narrow glimpse of clenched teeth. Make it STRIKINGLY a wrapped mummy at tiny scale. A long wiry arm in the lower half reaches menacingly toward the viewer, elbow at right, wrapped forearm all the way across to a spread, long-fingered dark desiccated hand with four curled fingers and one opposed thumb at lower left. Other arm out of frame. A couple of loose broad strips of cloth uncoiling behind him in sweeping arcs to the right. Behind his silhouette a single tall stone Gothic pointed window filled with luminous turquoise moonlight and the silhouettes of Oxford spires. Few bold shapes. Use almost black, burnt umber, ochre, parchment cream and cold turquoise. Hard cuts of raking light. Spooky, elegant and very graphic. No blood or gore, no jewelry, no royal headdress, no animal features, pyramids, inscriptions, snakes, numbers or lettering. No likeness to cinema monsters.",
+      "storySource": "Arthur Conan Doyle, Lot No. 249.",
+      "sourceUrl": "https://americanliterature.com/author/sir-arthur-conan-doyle/short-story/lot-no-249",
+      "output": "generated/scene-mummy.webp"
+    },
+    {
+      "id": "apollo",
+      "source": "Apollo, the Greek archer, taking aim at Python at Delphi.",
+      "references": [
+        "exec-2922e6a8-7660-4dfd-800c-f9c81995adef.png"
+      ],
+      "prompt": "Keep this original vintage Apollo archery illustration the same with ONE important mechanical fix. Correct the curved gold bowstring which is crossing the eye. REPLACE it with a perfectly rigid, ruler straight, hair thin line. Run it at a shallower angle so it goes across the cheek well BELOW the eye, FROM the fingertips at the nock where it starts now directly TO a point farther DOWN the bow, at the height of the top of his eyebrow. It should form one straight diagonal line like the edge of a ruler. No curve in the string. Leave the eye completely unobstructed. Keep the lower string, his posture, arrow, bow, colors, and everything else exactly as is. No letters, markings or border.",
+      "study": {
+        "references": [
+          "action-robin.webp",
+          "scene-hermes.webp"
+        ],
+        "prompt": "One original vertical 3:4 full-bleed illustration. Supplied OUTSCALE portraits are references for illustration style only. Invent a new composition. Vintage Art Deco screenprint with sweeping curves, big interlocking shadow shapes, sharp angular planes, flat spot inks and subtle paper tooth. Strong silhouette and expressive face instantly clear on a tiny playing card. No text, lettering, frames, borders, logos, UI, halftone dots, gradients, fine hatching, gloss or 3D. Apollo, Greek god of archery, taking aim at Python from above the rocks of Delphi. Emphasize a spectacular DOWNWARD DIAGONAL held at full draw, upper left to lower RIGHT. Dramatic three quarter waist-up view from slightly above. Athletic young adult classical Greek god with a strong distinct profile, clean shaven, long streaming honey-gold hair bound by a very prominent dark GREEN LAUREL WREATH of large leaves. Facing RIGHT, his eyes follow the arrow down intently. White chiton gathered with gold brooch, quiver with white-feathered arrows visible behind his shoulder. His left arm extends down to viewer's RIGHT, fist wrapped solidly around the grip of a graceful vivid golden bow. His right hand draws the taut string to his cheek on the LEFT, fingers on string just behind ivory arrow feathers. A SINGLE STRAIGHT arrow, nocked against string at his cheek, shaft aligned through the bow just above his gripping hand, arrowhead visible beyond that hand near bottom right. Two taut straight string segments meet at the nock and extend to the bow limbs. The curved limbs may continue outside crop. Anatomy and archery technique are essential. Make the bright bow and arrow stand out against dark warm red and burnt orange fields. A brilliant circular ivory sun behind flying hair and a dark silhouette of a coil of the enormous serpent far below at the bottom. Vivid flat warm orange, gold, ivory, cherry black and laurel green. A glorious classical Mediterranean mural distilled into bold screenprint shapes, like the supplied portraits. No helmet, hood, wings, gloves, beard, text or modern accessories.",
+        "decision": "Realigned the upper bowstring to meet the drawing hand at the nock."
+      },
+      "intermediate": {
+        "references": [
+          "exec-433b7174-288b-4c0d-8684-0f4f72a4d620.png"
+        ],
+        "prompt": "Edit only the bowstring in this original 3:4 Apollo print. Keep the composition, character, hands, laurel, sun, snake, golden bow, arrow with white feathers and all colors exactly the same. Correct the geometry of the taut string. ERASE the short diagonal gold line which currently extends from the bridge of his nose into the top right background. Instead draw one fine taut straight golden string, outlined in very thin dark ink, beginning at the ARROW NOCK between his DRAWING FINGERTIPS at approximately x=32%, y=30% of the canvas. It crosses IN FRONT OF his cheek and hair (never behind the face), cleanly below the eye, and reaches all the way to the upper limb of the bow at x=90%, y=4%. His nose does not touch or interrupt it. Lower string from that same pinched spot between his fingers to the lower bow limb stays exactly as it is. Only two string segments in total, making a V whose vertex is the archer's fingertips. Do not change the arrow or the illustration in any other way. No writing or extra markings.",
+        "decision": "Corrected a bowed upper string across the eye."
+      },
+      "storySource": "Apollo and Python at Delphi, Apollonius Rhodius, Argonautica, collected in Theoi’s Python entry.",
+      "sourceUrl": "https://www.theoi.com/Ther/DrakainaPython.html",
+      "output": "generated/scene-apollo.webp"
+    },
+    {
+      "id": "baba",
+      "source": "Baba Yaga riding in her mortar, from the Russian folktale Vasilisa the Fair.",
+      "references": [
+        "scene-witch.webp",
+        "action-blackbeard.webp"
+      ],
+      "prompt": "One original vertical 3:4 full-bleed illustration. Supplied OUTSCALE portraits are references for illustration style only. Invent a new composition. Vintage Art Deco screenprint with sweeping curves, big interlocking shadow shapes, sharp angular planes, flat spot inks and subtle paper tooth. Strong silhouette and expressive face instantly clear on a tiny playing card. No text, lettering, frames, borders, logos, UI, halftone dots, gradients, fine hatching, gloss or 3D. Baba Yaga from Russian folklore, hurtling across a birch forest in her giant flying wooden mortar. Dynamic swooping composition, zoom out enough to see her RIDING INSIDE the upright mortar. Camera just below the rim. She leans far forward to viewer's LEFT, mischievous and gleefully terrifying, cackling crooked mouth with one iron tooth, large ancient hooked nose nearly touching her chin, deeply creased warm ruddy face with fierce bright eyes and bushy silver brows. A vivid red peasant kerchief knotted over her head and wild ribbons of grey-white hair blown far behind her, flowing dark aubergine dress and wide sleeves, red embroidery at cuff. One gnarled hand near the left edge grips a single massive wooden pestle with a thicker rounded end raised in front of her like an oar, her other hand clutches the mortar rim. A tall tapering hollow wooden mortar with two dark iron hoops encircling it, warm honey wood with vertical carved facets, fills much of bottom half, clearly airborne, tilted with speed. In the distance behind, a tiny crooked log hut walking on TWO long bird legs stands on a ridge in silhouette against an apricot dusk. Few dark birches whip past below. Large elegant windblown shapes. Rich oxide red, jet aubergine, warm honey orange, silver white and ink black. Eyes, nose and the pestle sharply defined. Make it instantly understandable at thumbnail size. No pointed witch hat, cauldron, eyepatch, broomstick, pumpkins, wolves or western witch costume.",
+      "storySource": "Vasilisa the Beauty, The Russian Fairy Book.",
+      "sourceUrl": "https://en.wikisource.org/wiki/The_Russian_Fairy_Book/Vasilisa_the_Beauty",
+      "output": "generated/scene-baba.webp"
+    },
+    {
+      "id": "heimdall",
+      "source": "Heimdall, watchman at Bifröst, sounding Gjallarhorn at Ragnarök in Norse mythology.",
+      "references": [
+        "scene-odin.webp",
+        "scene-hermes.webp"
+      ],
+      "prompt": "One original vertical 3:4 full-bleed illustration. Supplied OUTSCALE portraits are references for illustration style only. Invent a new composition. Vintage Art Deco screenprint with sweeping curves, big interlocking shadow shapes, sharp angular planes, flat spot inks and subtle paper tooth. Strong silhouette and expressive face instantly clear on a tiny playing card. No text, lettering, frames, borders, logos, UI, halftone dots, gradients, fine hatching, gloss or 3D. The watchman Heimdall of Norse myth sounding the great Gjallarhorn at the onset of Ragnarök. Spectacular low angle waist-up shot from the side. At LEFT a mature powerful Norse warrior with bare head, a single long white braid, windblown snowy hair and strong forked white beard. Keen luminous ice blue eye alert and scanning the horizon. The lips press firmly to the tiny end of a monumental bright golden war horn. Make its soaring silhouette the focus: a single huge continuous upward-curving natural ox horn flaring gradually from his pursed lips toward a vast gold-rimmed open dark oval bell pointing UP toward the upper RIGHT. Rich warm yellow gold and black cuts, a single bold interlaced knot band around the bell. One large gauntleted hand supporting the horn underneath, fingers clearly curling around the narrower shaft just beyond the mouthpiece, arm connected at elbow and shoulder. Deep cobalt cloak with aurora green lining, silver chain mail grouped as a few arcs, gold circular clasp. Behind, a spectral mint-green aurora rippling across black and navy sky, below it the luminous curved rainbow bridge Bifröst soaring above black jagged mountains far below. Pure white, vivid ultramarine blue, brilliant gold, midnight and arctic green. Make it epic with a readable large side profile and distinct glowing horn against dark sky. No helmet, headdress, horns on head, eye patch, ravens, spear, sword, runes, sun disk, trumpet valves, characters from modern adaptations or actor likeness.",
+      "storySource": "Snorri Sturluson, Prose Edda, Gylfaginning 27 and 51.",
+      "sourceUrl": "https://en.wikisource.org/wiki/The_Prose_Edda_%281916_translation_by_Arthur_Gilchrist_Brodeur%29/Gylfaginning",
+      "output": "generated/scene-heimdall.webp"
+    }
+  ]
+}

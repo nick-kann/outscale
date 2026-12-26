@@ -11,10 +11,11 @@ const day = i => daily(new Date(Date.UTC(2026,11,23+i)).toISOString().slice(0,10
 
 test('Every recruit has a distinct identity and a short story on the back', () => {
   const stories = read('gauntlet/stories.json');
-  assert.deepEqual(Object.keys(stories).sort(), [...cards.keys()].sort());
-  assert.equal(new Set(Object.values(stories).map(s => s.story)).size, cards.size);
+  const all = catalog(read('roster-v8.json'), read('ratings-v9.json'));
+  assert.deepEqual(Object.keys(stories).sort(), [...all.keys()].sort());
+  assert.equal(new Set(Object.values(stories).map(s => s.story)).size, all.size);
   for (const [id, {title, story}] of Object.entries(stories)) {
-    assert.ok(title.trim() && title !== cards.get(id).source, id);
+    assert.ok(title.trim() && title !== all.get(id).source, id);
     assert.ok(story.split(/(?<=[.!?])\s+/).length >= 2, id);
     assert.doesNotMatch(story, /[<>]|\d+\s*\/\s*7/, id);
   }

@@ -1,6 +1,8 @@
 # OUTSCALE rating experiments
 
-**[Relics 4 daily draft](relics-v4.md)** · The default 504-day calendar adds three offers per day from 12 relics. Players may equip one recruit from the shared $14 budget.
+**[Relics 5 and Legends 2](relics-v5.md)** · The [90-recruit trial](expansion.md) supplied prices and ratings for the new three-relic calendar and [revised Gauntlet packs](gauntlet-distribution.md).
+
+**[Relics 4 daily draft](relics-v4.md)** · The earlier 504-day calendar adds three offers per day from 12 relics. Players may equip one recruit from the shared $14 budget.
 
 **[Tides daily rotation](tides.md)** · The 504-day playable cycle uses proposal 6, v8 ratings, $6 Anubis and Ra, $7 Grim Reaper and 24 missions across four bosses. Each shop passed the full screen.
 

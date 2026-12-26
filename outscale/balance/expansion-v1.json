@@ -1,0 +1,25 @@
+{
+  "version": "expansion-1",
+  "base": "tides-2",
+  "stats": ["Power", "Speed", "Defense", "Combat", "Intelligence", "Tactics"],
+  "recruits": [
+    {"id":"einstein", "name":"Albert Einstein", "price":2, "ratings":[1,1,1,1,7,2]},
+    {"id":"tortoise", "name":"The Tortoise", "price":2, "ratings":[1,1,7,1,1,2]},
+    {"id":"aladdin", "name":"Aladdin", "price":3, "ratings":[2,4,2,3,3,6]},
+    {"id":"alexander", "name":"Alexander the Great", "price":3, "ratings":[3,3,3,5,3,6]},
+    {"id":"ahab", "name":"Captain Ahab", "price":3, "ratings":[3,2,3,6,3,3]},
+    {"id":"spartacus", "name":"Spartacus", "price":3, "ratings":[3,3,3,6,2,5]},
+    {"id":"toothfairy", "name":"The Tooth Fairy", "price":3, "ratings":[1,5,1,1,3,4]},
+    {"id":"bigfoot", "name":"Bigfoot", "price":4, "ratings":[5,4,4,3,2,3]},
+    {"id":"jekyll", "name":"Dr. Jekyll & Mr. Hyde", "price":4, "ratings":[4,3,3,3,6,2]},
+    {"id":"gilgamesh", "name":"Gilgamesh", "price":5, "ratings":[5,3,6,6,2,3]},
+    {"id":"frost", "name":"Jack Frost", "price":5, "ratings":[4,6,3,3,3,4]},
+    {"id":"mummy", "name":"The Mummy", "price":5, "ratings":[4,1,6,3,4,4]},
+    {"id":"werewolf", "name":"Werewolf", "price":5, "ratings":[5,5,5,4,1,3]},
+    {"id":"apollo", "name":"Apollo", "price":6, "ratings":[5,5,3,7,5,4]},
+    {"id":"baba", "name":"Baba Yaga", "price":6, "ratings":[4,4,4,3,6,6]},
+    {"id":"heimdall", "name":"Heimdall", "price":6, "ratings":[5,5,6,5,4,6]},
+    {"id":"ares", "name":"Ares", "price":7, "ratings":[7,5,6,7,2,4]},
+    {"id":"genie", "name":"The Genie", "price":7, "ratings":[7,6,6,2,4,3]}
+  ]
+}

@@ -1,4 +1,4 @@
-import { budget } from '../harbor.js';
+import { budget } from '../harbor.js?v=relics-5';
 
 // The frozen shops all have a best of at least 38 and a strict win for each
 // opening within 1.5. Empty phases cap at 30. Keep the entire relevant tail.

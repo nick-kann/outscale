@@ -7,10 +7,11 @@ import { createTrial, dailyOffers, relicsV4, unlockedRelics } from '../relics/ru
 import { enumerate, solve } from '../relics/solve.js';
 
 const read = path => JSON.parse(readFileSync(isAbsolute(path) ? path : new URL(path, import.meta.url)));
-const calendar = read(process.argv[2] ?? 'relics-v4.json');
+const expanded = process.argv[2] === '--v5';
+const calendar = read(expanded ? 'relics-v5.json' : process.argv[2] ?? 'relics-v4.json');
 const catalog = process.argv[3] ? unlockedRelics(Number(process.argv[3])) : relicsV4;
-const roster = read('../roster-v6.json');
-const ratings = read('../ratings-v8.json');
+const roster = read(expanded ? '../roster-v8.json' : '../roster-v6.json');
+const ratings = read(expanded ? '../ratings-v9.json' : '../ratings-v8.json');
 const bosses = read('tides-encounters.json');
 const firstYearWinners = new Set();
 const stats = catalog.map(({ id, price }) => ({

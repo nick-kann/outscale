@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-26 UTC",
+  "tool": "OpenAI built-in imagegen",
+  "sources": "../roster-v6.json",
+  "background": "transparent",
+  "references": "All references are OUTSCALE artwork. Paths for the earlier sprites refer to revision f5f43ee. The King Arthur study was the rightmost raised-sword design selected in review.",
+  "arthur": {
+    "reference": "King Arthur raised-sword study, exec-8c0a9b93-3bc0-4c76-83a1-f9f4c8cbdae3.png (660 × 990 reference)",
+    "prompt": "Precise edit of our King Arthur study, image 1. Preserve this exact pose, outline, anatomy, boots, blue and silver armor and gold trim, billowing cobalt cape, raised Excalibur at this exact angle, framing and transparent background. Only improve recognizability of the head for a tiny 64 x 72 pixel game sprite. Make his GOLDEN CROWN very clear and iconic against open space with THREE tall solid broad yellow prongs, wide deep notches between, a dark outline. Crown should be twice as tall and 50% wider than the current small crown. Remove the tiny diamond cutouts on it. Make Arthur's FACE and full golden beard 30% larger but keep adult proportions. Light his face, strong dark eye and brow, bold golden beard. Entire body visible with air around it. No text, no ground or background. Single figure only, same flat limited palette and strong thick outlines, no soft shading."
+  },
+  "sharedPrompt": "Style-transfer for OUTSCALE. Image 1 is the old sprite to redesign. Image 2 is our character portrait for identity, colors and signature features only. Image 3 shows the exact target coarse pixel style, anatomy, proportions and pixel size of our new king sprite. Draw ONE isolated original full-body right-facing character sprite in crisp 16-bit adventure game pixel art on genuinely transparent background. Same slender natural six-head-tall adult proportions as image 3. Tiny face but brightly lit profile and an eye. Work as though on an extremely low-resolution grid of only 64 x 72 pixels blown up with nearest neighbor, each single chunky square pixel visible. Strong clean stepped dark outline ONE logical pixel thick. Flat dark shadow shapes, decisive highlights, about 10-12 colors total. Group pixels in solid blocks. No texture, antialias, gradients, glow, stage, shadows on ground, particles, effects or text. No base or frame. Both boots visibly grounded on same baseline. Center figure including all equipment, fully inside the square canvas with narrow transparent margins.",
+  "styleReference": "King Arthur raised-sword study reduced to the 64 × 72 grid, enlarged 8× with nearest neighbor.",
+  "revisions": {
+    "hannibal": {
+      "references": [
+        "sprites/hannibal.png",
+        "generated/scene-hannibal.webp"
+      ],
+      "prompt": "Historical Hannibal Barca of Carthage calling a charge. Gaze and body face to the right. Upright, strong advancing stride, purposeful commanding gesture. One powerful bare arm with bronze bracer thrust straight forward horizontally to the right pointing with his index finger. Other hand at his waist on the hilt of a sheathed sword. His bronze open-faced helmet has a long red horsehair crest swept horizontally backwards left. Show his sunlit olive face, dark short black beard, nose and eye under the brow. Bronze cuirass over ivory tunic and dark red leather pteruges. Long deep crimson cloak billowing out behind to the left. Bare knees and leather greaves. No shield, no spear, no animals."
+    },
+    "thor": {
+      "references": [
+        "sprites/thor.png",
+        "generated/scene-thor.webp"
+      ],
+      "prompt": "Thor from ancient Norse myth, as depicted in our portrait, bareheaded, very muscular broad shoulders, windblown fiery orange red hair and huge vivid copper braided beard, visible warm face. Dark charcoal mail tunic, wide leather belt with gold buckle, bare biceps and leather wrist bands, short deep red cloak streaming behind to the LEFT, dark brown pants and leather boots. Energetic powerful braced stance with legs apart, chest forward. Right-facing head in profile, one arm hoists a big SHORT-handled hammer high up to the RIGHT above his front shoulder, hammer head level with or just above his hair well out to the right with clear air gap from head. Chunky rectangular pale silver iron hammer with dark steel beveled end. Other hand clenched fist down at hip. No helmet, no wings, no armor disks, no lightning, no axe."
+    },
+    "helsing": {
+      "references": [
+        "sprites/helsing.png",
+        "generated/scene-helsing.webp"
+      ],
+      "prompt": "Professor Abraham Van Helsing from Bram Stoker's 1897 story. Tall slender dignified upright Victorian man facing right, stern upturned sunlit face with windswept sandy blond hair and distinctive thick blond moustache and sideburns like portrait. Bare head, no hat. One arm extends out and up to the right in a warding gesture holding a prominent bright luminous gold upright Latin cross in his fist clearly separate from head against open air. Make the simple solid gold cross large, bold 3px-wide bars, clearly readable at tiny size. Other hand at waist. Striding firmly. Long flowing deep burgundy-purple Victorian frock coat with split tails sweeping left, plum waistcoat, ivory cravat and cuffs, black trousers and shoes. No sword, no cane, no flowers, no bat or setting."
+    },
+    "sandman": {
+      "references": [
+        "sprites/sandman.png",
+        "generated/scene-sandman.webp"
+      ],
+      "prompt": "Hans Christian Andersen's Ole Lukøje, The Sandman. Slender elderly dream bringer tiptoeing to the right, gentle visible warm face, little pointed white beard, long floppy violet sleeping cap with a gold tassel. He holds ONE distinctive OPEN UMBRELLA overhead tilted back slightly to the left, wide scalloped canopy of deep indigo with bold bright gold star on a panel, gold trim, solid golden rod running down behind his head to hand by shoulder. Show the entire umbrella, unmistakable, fully clear of face. His other arm reaches forward delicately sprinkling sleep from pinched fingertips, no particle trail. Billowing midnight-blue knee length dressing gown with gold sash, cobalt highlights and one large crescent moon, purple leggings, curled slippers. Whimsical and light, no wizard staff, no extra prop."
+    }
+  }
+}

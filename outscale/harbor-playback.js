@@ -6,7 +6,7 @@ const actionMs = 2160;
 const holdMs = 1200;
 const ink = '#151220', paper = '#ffefd2';
 const clamp = n => Math.max(0, Math.min(1, n));
-const effects = {
+export const effects = {
   holmes: 'signal', medusa: 'ray', santa: 'signal', dracula: 'mist', hercules: 'impact',
   wukong: 'impact', zeus: 'bolt', anubis: 'ray', houdini: 'mist', puss: 'signal',
   alice: 'impact', robin: 'arrow', mulan: 'slash', blackbeard: 'impact', tesla: 'bolt',
@@ -23,6 +23,10 @@ const effects = {
   minotaur: 'impact', perseus: 'slash', loki: 'mist', buddha: 'ray',
   mowgli: 'signal', hannibal: 'impact', hook: 'slash', lupin: 'mist', tin: 'slash',
   witch: 'bolt', beowulf: 'impact', athena: 'signal', hermes: 'mist',
+  einstein: 'signal', tortoise: 'impact', aladdin: 'signal', alexander: 'impact', ahab: 'arrow',
+  spartacus: 'slash', toothfairy: 'ray', bigfoot: 'impact', jekyll: 'mist', gilgamesh: 'slash',
+  frost: 'bolt', mummy: 'mist', werewolf: 'slash', apollo: 'arrow', baba: 'mist',
+  heimdall: 'signal', ares: 'impact', genie: 'ray',
 };
 
 export function outcome(points) {
@@ -359,19 +363,25 @@ export function playDuel(canvas, boss, result, finish) {
   };
   const sprites = new Map(crew.map(c => [c.id,image('sprites/'+c.id)]));
   const art = {};
-  for (const name of scenery) art[name] = image('harbor/'+name);
+  // Duels only use the finale. The boat and arm belong to earlier draft phases.
+  for (const name of sharedArt) art[name] = image('harbor/'+name);
+  if (boss.id === 'kraken') art.kraken = image('harbor/kraken');
   if (boss.id === 'fenrir') art.chain = image('harbor/chain');
   if (effects[boss.id]) art.rival = image('sprites/'+boss.id);
   else if (boss.id !== 'kraken') {
     art.adversary = image('harbor/'+boss.id);
     art.backdrop = image('harbor/'+boss.id+'-coast');
   }
-  let frame, start, stopped = false;
+  let frame, start, stopped = false, stamped = false;
   function step(now) {
     start ??= now;
     const elapsed = now-start;
     if (elapsed >= actionMs+holdMs) return finish();
-    draw(ctx,art,sprites,phase,elapsed);
+    // The verdict stays still for the hold. Keep the same clock and skip handling.
+    if (!stamped) {
+      draw(ctx,art,sprites,phase,elapsed);
+      stamped = elapsed >= actionMs;
+    }
     frame = requestAnimationFrame(step);
   }
   ctx.clearRect(0,0,canvas.width,canvas.height);

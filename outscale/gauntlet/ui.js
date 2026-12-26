@@ -1,14 +1,15 @@
-import { openPack, revealRecruit } from './open-pack.js';
+import { openPack, revealRecruit } from './open-pack.js?v=2';
 import { cardTap, sound } from '../sounds.js';
-import { accent, flyCard, takeCard } from '../card-motion.js';
+import { accent, flyCard, takeCard } from '../card-motion.js?v=2';
+import { portraitSources, bossWidth, scoutWidth, variant } from '../images.js';
 import { statIcon } from '../../src/shared/stat-icons.js';
 import { resultButtons, shareResults } from '../results-share.js';
 import { encodeGauntletRun, readGauntletRun } from '../../src/gauntlet/gauntlet-share.js';
 import { setupHowToPlay } from '../../src/shared/how-to-play.js?v=3';
 import { escapeHTML, resultCharacterCard, showPortraitFallbacks } from '../../src/shared/result-character-card.js?v=8';
 import { newYorkDay as dateKey, dayLabel } from '../harbor-tides.js';
-import { catalog, daily, version, stats, remaining, fight, solve, picking, replay, gauntletRankLabel } from './rules.js';
-import { playDuel } from '../harbor-playback.js';
+import { catalog, daily, editions, version as currentVersion, stats, remaining, fight, solve, picking, replay, gauntletRankLabel } from './rules.js?v=3';
+import { playDuel } from '../harbor-playback.js?v=91';
 
 const $ = selector => document.querySelector(selector);
 const game = $('#game');
@@ -18,7 +19,9 @@ const requested = params.get('day');
 const valid = /^\d{4}-\d{2}-\d{2}$/.test(requested) && Number.isFinite(Date.parse(requested))
   && new Date(requested).toISOString().startsWith(requested);
 const date = valid ? requested : dateKey();
-if (params.has('v') && params.get('v') !== version) throw Error('Unknown Gauntlet version');
+const version = params.get('v') ?? currentVersion;
+const edition = editions.get(version);
+if (!edition) throw Error('Unknown Gauntlet version');
 // Old preview links can still resume their separate saves.
 const dailyKey = 'outscale:gauntlet:' + version + ':' + date;
 let key = dailyKey;
@@ -51,7 +54,9 @@ setupHowToPlay(() => [
   },
 ], id => new URL('../art/sprites/' + id + '.png',import.meta.url).href);
 
-const [roster, ratings, calendar, stories] = await Promise.all(['../roster-v6.json','../ratings-v8.json', version+'.json','stories.json'].map(load));
+const [roster, ratings, calendar, stories] = await Promise.all([
+  '../' + edition.roster, '../' + edition.ratings, version + '.json', 'stories.json?v=90',
+].map(load));
 const day = daily(date,calendar,catalog(roster,ratings));
 const sharedRun = valid && params.has('v') ? readGauntletRun(params.get('run'), day, replay) : null;
 const fighterDialog = $('#fighter-detail');
@@ -64,7 +69,7 @@ function needsPick() {
   return picking(state);
 }
 let solved;
-let actions=[], started=false, opened=false, selected=[], scout, recap=false, stored=null;
+let actions=[], started=false, selected=[], scout, recap=false, stored=null;
 let state=replay(day,actions);
 const warning=()=>$('#warning').textContent='Progress cannot be saved in this browser.';
 function restore() {
@@ -81,7 +86,6 @@ function restore() {
   reset();
 }
 function reset() {
-  opened=false;
   selected=state.roster.length===2 && !state.fights.length?[0,1]:[];
   recap=Array.isArray(actions.at(-1)) && state.fights.length<rounds;
   scout=Math.min(rounds-1,activeFight());
@@ -114,8 +118,30 @@ const crop = { kraken:'72% 44%', hydra:'64% 26%', fenrir:'59% 18%', cthulhu:'50%
 const bannerCrop = { ...crop, fenrir:'52% 18%', dracula:'87% 40%', snowqueen:'83% 40%' };
 const position = b => crop[b.id] ?? '50% 23%';
 
-function bossArt(src, focus) {
-  return `<img src="${src}" alt="" style="object-position:${focus}"><span class="boss-grain" aria-hidden="true"></span>`;
+function bossArt(src, focus, sources = '', priority = 'auto') {
+  return `<img ${sources} fetchpriority="${priority}" src="${src}" alt="" style="object-position:${focus}"><span class="boss-grain" aria-hidden="true"></span>`;
+}
+
+// Size for the taller of the lobby and scouting slots. This keeps the same
+// image warm when starting a run. The current boss doubles as full-bleed scenery.
+function scoutSources(boss) {
+  const src = boss.portrait;
+  if (boss === day.bosses[activeFight()]) return '';
+  if (src !== boss.banner) {
+    return `sizes="(max-width: 850px) max(140px, 38vw), 330px"
+      srcset="${variant(src, scoutWidth)} ${scoutWidth}w, ${src} 672w"`;
+  }
+  const wide = boss.id === 'fenrir';
+  const sizes = wide ? '(max-width: 850px) 540px, 915px'
+    : '(max-width: 480px) 288px, (max-width: 850px) 330px, 545px';
+  return `sizes="${sizes}" srcset="${variant(src, bossWidth)} ${bossWidth}w, ${src} ${wide ? 2172 : 1672}w"`;
+}
+
+function openingArt(boss, i) {
+  if (boss.id === 'fenrir') {
+    return bossArt(new URL('../art/generated/banner-fenrir-portrait.webp', import.meta.url), '50% 18%');
+  }
+  return bossArt(boss.portrait, position(boss), scoutSources(boss), i === 0 ? 'high' : 'auto');
 }
 
 function bossStatIcons(boss) {
@@ -128,7 +154,7 @@ function banners() {
     const f=state.fights[i];
     const outcome = f ? (f.win ? ' data-outcome="win"' : ' data-outcome="loss"') : '';
     return `<button type="button" data-boss="${i}"${outcome} aria-current="${i===activeFight()}" aria-pressed="${i===scout}" style="--glow:${boss.color}">
-      ${bossArt(boss.banner, bannerCrop[boss.id] ?? '74% 40%')}
+      ${bossArt(boss.banner, bannerCrop[boss.id] ?? '74% 40%', boss.banner === boss.portrait ? scoutSources(boss) : '')}
       <small>${f?`<span aria-hidden="true">${f.win?'✓':'✕'}</span> ${f.win?'Win':'Loss'} · ${f.score}/15`:'0'+(i+1)+' / '+(i===activeFight()?'Now':i===rounds-1?'Finale':'Next')}</small>
       <span class="boss-banner-label"><b>${escapeHTML(boss.name)}</b>${bossStatIcons(boss)}</span></button>`;
   }).join('')}</div>`;
@@ -151,7 +177,7 @@ function opponent() {
     const label=i===current ? (recap?'Fight result':'Current boss') : i<current ? 'Past fight' : 'Scouting';
     return `<section class="opponent" style="--glow:${b.color}" aria-hidden="${i!==scout}">
       <div class="villain">
-        ${bossArt(b.portrait, position(b))}
+        ${bossArt(b.portrait, position(b), scoutSources(b), i === scout ? 'high' : 'low')}
         <small>${label} · 0${i+1}</small>
         <h2>${b.name}</h2>
       </div>
@@ -180,6 +206,8 @@ const origins = {
   pigs:'The Three Little Pigs', shere:'The Jungle Book', mowgli:'The Jungle Book',
   reaper:'Folklore', michael:'Revelation 12', tinker:'Peter and Wendy', david:'1 Samuel 17',
   leonidas:'Ancient Sparta', hannibal:'Carthage', minotaur:'Greek myth', perseus:'Greek myth',
+  tortoise:'Aesop', aladdin:'Arabian Nights', genie:'Arabian Nights', jekyll:'Stevenson', mummy:'Conan Doyle',
+  werewolf:'Ovid', einstein:'Physicist', alexander:'Macedon', ahab:'Moby-Dick', toothfairy:'Folklore',
   hermes:'Greek myth', tin:'The Wizard of Oz', witch:'The Wizard of Oz',
 };
 
@@ -233,9 +261,14 @@ function showStory(front,back,button,keyboard) {
   const turn = document.createElement('div');
   turn.className = 'story-turn reading';
   const art = portrait.cloneNode();
+  // Keep the decoded face available while the larger reader image loads.
+  if (art.srcset) {
+    art.sizes = 'min(330px, 88vw)';
+    if (portrait.currentSrc) art.style.background = `center / cover url("${portrait.currentSrc}")`;
+  }
   const story = back.cloneNode(true);
   story.inert = false;
-  story.prepend(art.cloneNode());
+  story.prepend(portrait.cloneNode());
   turn.append(art,story);
   const close = document.createElement('button');
   close.className = 'story-hint';
@@ -307,7 +340,7 @@ function duoPreview() {
 function card(c,i,picking) {
   const left=remaining(c,state.fights);
   return storyCard(c, `<button class="shop-card price-tier" data-card="${i}" data-price="${c.price}" aria-pressed="${selected.includes(i)}" ${!left?'disabled':''}>
-    <span class="shop-portrait"><img src="${c.portrait}" alt=""></span>
+    <span class="shop-portrait"><img ${portraitSources(c.portrait, 'min(calc(33.34vw - 12px), 228px)')} src="${c.portrait}" alt=""></span>
     <span class="shop-content"><b>${c.name}</b>${picking?'':cardStats(c)}<span class="card-ability"><strong>${c.ability}</strong>${c.text}</span>
     ${picking?'':`<em>${left?left+' fight'+(left===1?'':'s')+' left':'Exhausted'}</em>`}</span></button>`);
 }
@@ -425,9 +458,7 @@ function render() {
       <h2 id="gauntlet-start-title">Today’s bosses</h2>
       <ol class="gauntlet-start-bosses" role="list">${day.bosses.map((boss,i)=>`
         <li data-opponent="${boss.id}" style="--glow:${boss.color}">
-          ${boss.id === 'fenrir'
-            ? bossArt(new URL('../art/generated/banner-fenrir-portrait.webp', import.meta.url), '50% 18%')
-            : bossArt(boss.portrait, position(boss))}
+          ${openingArt(boss, i)}
           <div class="gauntlet-start-boss-label">
             <small>${i+1===rounds ? 'Finale' : 'Fight '+(i+1)}</small>
             <strong>${escapeHTML(boss.name)}</strong>
@@ -447,10 +478,10 @@ function render() {
   const title=roster.length?'Choose your next recruit':'Choose your first recruit';
   const packHint=`Pack ${roster.length+1} of ${packCount} · Select to open`;
   const content=done?results():recap?report(fights.at(-1),fights.length-1)+`<button class="primary-button" id="next">${picking?'Next pack':'Next fight'}</button>`
-    :picking&&!opened?`<div class="sealed-pack"><h2>${title}</h2>
+    :picking?`<div class="sealed-pack"><h2>${title}</h2>
       <p>${packHint}</p>${pack(roster.length+1)}</div>
       <div class="pack-preview" inert>${arena(true)}</div>`
-    :arena(picking);
+    :arena(false);
   setAtmosphere();
   game.innerHTML=banners()+`<div class="gauntlet-arena">${opponent()}<section class="tabletop">${content}</section></div>`+lineup(roster,fights);
   const bench = game.querySelector('.bench');
@@ -508,8 +539,9 @@ game.onclick=async event=>{
   } else if(btn.id==='open') {
     const origin = btn.getBoundingClientRect();
     ripPack();
-    opened=true;
-    render();
+    // Reuse the loaded cards and keep the arena and bench in place.
+    const preview = $('.pack-preview');
+    preview.parentElement.replaceChildren(...preview.children);
     $('.tabletop > h2').focus({preventScroll:true});
     openPack(btn, origin, game.querySelectorAll('.recruit-cards .story-card'));
   } else if(card!==undefined) {
@@ -523,7 +555,9 @@ game.onclick=async event=>{
     if(!picking) $('.duo-preview').innerHTML=duoPreview();
     if(picking) $('#commit').textContent=recruitLabel(day.packs[state.roster.length]);
   } else if(btn.id==='commit') {
-    const origin = picking && $('.recruit-cards [aria-pressed=true] img').getBoundingClientRect();
+    const face = picking && $('.recruit-cards [aria-pressed=true] img');
+    const origin = face && face.getBoundingClientRect();
+    const preview = face && face.currentSrc;
     if (!commit(picking ? selected[0] : selected)) return;
     if (!picking) return movie();
     const recruit = $('.bench .story-card:last-child article');
@@ -532,7 +566,7 @@ game.onclick=async event=>{
         name:state.roster.at(-1).name, count:state.roster.length+'/'+packCount,
       });
       cardTap(landing);
-    });
+    }, preview);
   } else if(btn.classList.contains('results-copy')) {
     const url=new URL(location.pathname,location.origin);
     url.search=new URLSearchParams({day:date,v:version,run:encodeGauntletRun(actions)});

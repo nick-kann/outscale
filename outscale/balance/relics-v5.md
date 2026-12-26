@@ -1,0 +1,45 @@
+# OUTSCALE · Relics 5 and Legends 2
+
+[Play a shop with seven newcomers](http://127.0.0.1:4173/?v=relics-5&day=2027-01-04) · [Open the Tortoise’s pack](http://127.0.0.1:4173/outscale/gauntlet/?v=legends-2&day=2026-12-24) · [Compare all 90 profiles](expansion-comparison.md)
+
+Both modes use [proposal 8](../roster-v8.json) and [ratings v9](../ratings-v9.json). The 18 newcomers retain the [third trial’s prices and stats](expansion-v3.json). Anubis and Ra still cost $6 in play. The earlier [proposal 7](../prices-v7.json) was a price experiment. Relics 4 and Legends 1 retain the original 72 recruits, ratings v8, daily calendars and versioned saves.
+
+## Team Draft
+
+The [earlier trial](expansion.md) screened teams without relics. The [new 504-day calendar](relics-v5.json) uses the [Relics 4 rules](relics-v4.md) including $1 for +1 Tactics. Each $14 shop has eight inexpensive, six midrange and four premium recruits. Each day offers three relics and permits one purchase.
+
+- All 504 distinct shops have a maximum that clears all three phases. The maximum ranges from 38.0 to 42.5 out of 45, with a median of 40.2. Every day has a strictly better use of each opening within 1.5 points of the best.
+- Each relic opens a different competitive team that the other two offers and the unequipped shop cannot supply. A competitive team clears every phase and finishes within one point of the optimum. The median count rises from three unequipped teams to seven with the offers included. Every day still has a competitive unequipped team.
+- Equipment raises the best score on 141 days and ties it on 37. Unequipped lineups alone win on 326 days. All 12 relics appear on an optimal team at least once. The calendar has 159 distinct trios.
+- Every rolling week includes all 90 recruits, including weeks spanning the end of the calendar. Recruits appear 94–106 times each. No recruit, boss or relic repeats on adjacent dates. Kraken appears 156 times, Hydra 132, Fenrir 129 and Cthulhu 87.
+- Each recruit features on at least one first-year all-green maximum. The [generator](generate-relics.mjs) discards the initial unconstrained shop before closing the cycle. For Poseidon, Merlin, the Sandman and Mowgli, the [coverage pass](relic-coverage.mjs) adapted earlier winning shops and moved displaced appearances to nearby dates. The same checks apply to every edited shop.
+- The independent scorer matched all 89,555 retained assignments across 50,207,286 calls to the original Team Draft scorer. The sample takes one shop per encounter variant, including both openings, all affordable assignments and all 12 relics.
+
+### Playtest watchlist
+
+These are counts of dates, including ties and backup roles. They describe available choices, not player behavior.
+
+| Recruit | Offered | Competitive | Optimal | Needed by every competitive team |
+| --- | ---: | ---: | ---: | ---: |
+| Albert Einstein | 103 | 48 | 5 | 0 |
+| The Tortoise | 103 | 37 | 1 | 0 |
+| Gilgamesh | 100 | 88 | 58 | 3 |
+| Apollo | 96 | 58 | 31 | 0 |
+
+Gilgamesh often reaches the maximum, though players have competitive alternatives on 97 of his 100 dates. The Tortoise has the narrowest winning role among the additions. Check whether players see the value of saving money with the two $2 specialists.
+
+## Gauntlet
+
+[Legends 2](../gauntlet/legends-2.json) uses the [revised offer distribution](gauntlet-distribution.md) and the tested passives, including Heavy Hitter for Jekyll and Hyde. The 28 dates alternate Fenrir and Cthulhu. All 90 recruits can fight on a five-win route. Each appears 4–9 times without consecutive offers. Every day has three viable opening picks, at least four winning opening pairs and random sweep odds below 0.05%. The last pack still draws from ten eligible recruits.
+
+## Reproduce the checks
+
+Run from the repository root. To regenerate the calendar separately, use the final two commands.
+
+```sh
+node --test outscale/expansion.test.mjs outscale/gauntlet.test.mjs outscale/relics-v4.test.mjs
+node outscale/balance/audit-relics-v4.mjs --v5
+node outscale/balance/verify-relics-v4.mjs --v5
+node outscale/balance/generate-relics.mjs /tmp/relics-v5.json --v5
+cmp /tmp/relics-v5.json outscale/balance/relics-v5.json
+```
