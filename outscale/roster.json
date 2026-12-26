@@ -349,7 +349,7 @@
       "price": 5,
       "source": "Homer’s Odyssey",
       "role": "Hurl boulders at ships beyond the shoreline",
-      "portrait": null
+      "portrait": "art/generated/action-cyclops.webp"
     },
     {
       "id": "reaper",
