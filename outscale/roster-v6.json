@@ -243,7 +243,7 @@
       "price": 3,
       "source": "Greek epic",
       "role": "Smuggle a strike team past a fortified gate",
-      "portrait": "art/generated/scene-odysseus.webp"
+      "portrait": "art/generated/action-odysseus.webp"
     },
     {
       "id": "earhart",
@@ -423,7 +423,7 @@
       "price": 5,
       "source": "Greek mythology",
       "role": "Guard several approaches to an underworld gate at once",
-      "portrait": "art/generated/scene-cerberus.webp"
+      "portrait": "art/generated/action-cerberus.webp"
     },
     {
       "id": "odin",
@@ -449,7 +449,7 @@
       "price": 2,
       "source": "J. M. Barrie’s Peter and Wendy",
       "role": "Fly through a barred opening to warn a trapped crew",
-      "portrait": "art/generated/scene-tinker.webp"
+      "portrait": "art/generated/action-tinker.webp"
     },
     {
       "id": "musashi",
@@ -489,7 +489,7 @@
       "price": 5,
       "source": "The Minotaur of the Cretan labyrinth in the story of Theseus",
       "role": "Charge through a shield wall in a narrow corridor",
-      "portrait": "art/generated/scene-minotaur.webp"
+      "portrait": "art/generated/action-minotaur.webp"
     },
     {
       "id": "perseus",
@@ -571,7 +571,7 @@
       "price": 5,
       "source": "Old English epic",
       "role": "Grapple a monster that weapons cannot pierce",
-      "portrait": "art/generated/scene-beowulf.webp"
+      "portrait": "art/generated/action-beowulf.webp"
     },
     {
       "id": "athena",

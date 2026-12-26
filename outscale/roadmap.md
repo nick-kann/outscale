@@ -86,6 +86,7 @@ The default `tides-2` calendar uses [proposal 6](roster-v6.md), [v8 ratings](rat
 
 ### Portrait review
 
+- [x] Revised Cerberus, Minotaur, Odysseus, Beowulf and Tinker Bell for recognition at card size. Compared the [five revisions](art/action-prompts.json) with their originals at 83, 107 and 153 CSS pixels. Checked the three-column shops for May 10, 11, 13 and 16, 2028 in Chrome. Blackbeard keeps his original action portrait.
 - [x] Revised [Cyclops](art/generated/action-cyclops.webp) for Team Draft and Gauntlet. Turquoise singles out his eye against the blue stone and sienna skin. Checked the [Hydra shop](http://127.0.0.1:4173/?v=tides-2&day=2028-05-12) at 320, 390 and 1512 CSS pixels.
 - [x] Rework the [Kraken banner](previews/kraken-banner.png) as a maritime woodblock print. A blood moon frames the Kraken as one arm curls around a ship. Checked title clearance and the crop in Chrome at 320, 390 and 1512 CSS pixels.
 - [x] Inspect all 18 portraits at full size. Correct Robin’s bow grip and give Houdini two closed cuffs joined by a continuous chain.

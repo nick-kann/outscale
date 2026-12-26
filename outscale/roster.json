@@ -243,7 +243,7 @@
       "price": 3,
       "source": "Greek epic",
       "role": "Smuggle a strike team past a fortified gate",
-      "portrait": null
+      "portrait": "art/generated/action-odysseus.webp"
     },
     {
       "id": "earhart",
@@ -423,7 +423,7 @@
       "price": 5,
       "source": "Greek mythology",
       "role": "Guard several approaches to an underworld gate at once",
-      "portrait": null
+      "portrait": "art/generated/action-cerberus.webp"
     },
     {
       "id": "odin",
@@ -489,7 +489,7 @@
       "price": 5,
       "source": "Greek mythology",
       "role": "Charge through a shield wall in a narrow corridor",
-      "portrait": null
+      "portrait": "art/generated/action-minotaur.webp"
     },
     {
       "id": "mummy",
@@ -571,7 +571,7 @@
       "price": 5,
       "source": "Old English epic",
       "role": "Grapple a monster that weapons cannot pierce",
-      "portrait": null
+      "portrait": "art/generated/action-beowulf.webp"
     },
     {
       "id": "athena",
