@@ -12,7 +12,7 @@ Can a shop full of gods, monsters and folk heroes make someone stop scrolling an
 
 [Play OUTSCALE Gauntlet](https://playoutscale.com/outscale/gauntlet/) · [Local preview](http://127.0.0.1:4173/outscale/gauntlet/) · [Legends 1 rules and calendar](balance/gauntlet.md)
 
-Scout all five bosses before opening a pack. Recruit twice before the first fight and once before each later fight. Compare the three abilities and use **Flip** to read each recruit’s story. On desktop, turn over several cards at once and choose **Front** to return to a portrait. On a phone, a larger card opens over the pack. Tap **Flip back** to return. Confirm a recruit to reveal all six ratings. Choose two fighters to meet at least two of the boss’s three targets. Each fighter has two uses, so plan ahead for Fenrir or Cthulhu.
+Scout all five bosses before opening a pack. Recruit twice before the first fight and once before each later fight. Compare the three abilities and use **Flip** to read each recruit’s story. On desktop, turn over several cards at once and choose **Front** to return to a portrait. On a phone, a larger card opens over the pack. Tap anywhere to flip back. Confirm a recruit to reveal all six ratings. Choose two fighters to meet at least two of the boss’s three targets. Each fighter has two uses, so plan ahead for Fenrir or Cthulhu.
 
 ## Proposed first shop
 

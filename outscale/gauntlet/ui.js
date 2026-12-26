@@ -208,7 +208,7 @@ function flipStory(event) {
   const turn = button.previousElementSibling;
   const [front,back] = turn.children;
   if (back.inert && matchMedia('(max-width:700px), (max-height:500px)').matches) {
-    return showStory(front,back,button);
+    return showStory(front,back,button,event.detail === 0);
   }
   const reading = back.inert;
   front.inert = reading;
@@ -224,7 +224,7 @@ function flipStory(event) {
 }
 
 // The phone reader borrows the two faces without moving the original grid slot.
-function showStory(front,back,button) {
+function showStory(front,back,button,keyboard) {
   const portrait = front.querySelector('img');
   const origin = portrait.getBoundingClientRect();
   const dialog = document.createElement('dialog');
@@ -240,7 +240,8 @@ function showStory(front,back,button) {
   const close = document.createElement('button');
   close.className = 'primary-button';
   close.textContent = 'Flip back';
-  close.autofocus = true;
+  dialog.autofocus = !keyboard;
+  close.autofocus = keyboard;
   dialog.append(turn,close);
   document.body.append(dialog);
   button.setAttribute('aria-expanded','true');
@@ -263,7 +264,6 @@ function showStory(front,back,button) {
     dialog.remove();
   }
   dialog.oncancel = dialog.onclick = event => {
-    if (event.target !== dialog && event.target !== close) return;
     event.preventDefault();
     if (!animation) return finish();
     if (animation.playbackRate < 0) return;
