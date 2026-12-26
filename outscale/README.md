@@ -1,6 +1,6 @@
 # OUTSCALE
 
-The [daily draft](https://playoutscale.com/) offers 18 of [72 recruits](previews/tides-roster.jpg) for $14. The first four dates are [Kraken](https://playoutscale.com/?v=tides-2&day=2026-12-23), [Fenrir](https://playoutscale.com/?v=tides-2&day=2026-12-24), [Hydra](https://playoutscale.com/?v=tides-2&day=2026-12-25) and [Cthulhu](https://playoutscale.com/?v=tides-2&day=2026-12-26).
+The [daily draft](https://playoutscale.com/) offers 18 of [72 recruits](previews/tides-roster.jpg) and three relics for a shared $14. Everyone gets the same shop each New York day.
 
 **Start with the [roadmap and agent handoff](roadmap.md)** for current progress, local preview instructions and the next task. This page holds the roster proposal, playtest plan, art comparisons and site decisions.
 
@@ -8,11 +8,15 @@ Can a shop full of gods, monsters and folk heroes make someone stop scrolling an
 
 **Approved art direction** — [Row C](outscale-palette.jpg), with character-specific colors and settings, paper grain and fine halftone dots. For playback, use crisp, limited-palette pixel art. Read the [visual standards](art/README.md#visual-standards) and [playback examples](art/README.md#harbor-references) before creating art. Use **OUTSCALE** in all caps for the brand and lowercase `outscale` in paths and technical identifiers.
 
-## Relics 4 local playtest
+## Team Draft · Relics 4
 
-Run `npm run dev` and open [today’s Relics shop](http://127.0.0.1:4173/outscale/relics/) or [a shop with Ariadne’s Thread](http://127.0.0.1:4173/?v=relics-4&day=2026-12-29). Each day offers three of 12 relics. Draft a recruit, then select a relic to equip them. You can spend the shared $14 budget on up to one relic and return it for a full refund before locking in.
+Open [today’s shop](https://playoutscale.com/) or [a shop with Ariadne’s Thread](https://playoutscale.com/?v=relics-4&day=2026-12-29). Each day offers three of 12 relics. Draft a recruit, then select a relic to equip them. You can spend the shared $14 budget on up to one relic and return it for a full refund before locking in.
 
-The [504-day calendar and balance report](balance/relics-v4.md) cover both Thread variants and the choice of $1 for +1 Tactics. Practice runs have no persistent saves or sharing. GitHub Pages continues to serve Tides 2 and excludes the Relics playtest.
+The [504-day calendar and balance report](balance/relics-v4.md) cover both Thread variants and the choice of $1 for +1 Tactics.
+
+The browser saves your opening, active phase, lineup, equipped relic and wearer as you play. Reopening the same day and version in that browser restores your draft or locked result. Clearing site data removes these saves.
+
+After locking in, use **Copy results** or **Share results** on supported devices. The message includes your phase colors, score, rank and a challenge link. Friends play the same shop with their own save. They see your lineup and relic after locking in.
 
 ## Gauntlet
 
@@ -102,17 +106,21 @@ The candidate list records the source and intended job of each card. The first 1
 
 The [stat guide](stats.md) defines **Power, Speed, Defense, Combat, Intelligence and Tactics** for both modes. In Team Draft, each phase shows two or three weighted stats. On phones, the bottom bar shows each stat’s weight in gold dots below its icon. Players see the 1–7 ratings after locking in. Select a recruit in the results to see their ratings, stat calculation and points added. Closing the card returns you to the same spot in the results. For instance, Intelligence helps Holmes deduce where captives are held, Tactics helps Odysseus get past the guards and Combat helps Mulan fight through a blockade.
 
-Use [v8](ratings-v8.json) with [proposal 6](roster-v6.json) for Tides. Keep the [v7 ratings](ratings-v7.json) and [original roster](roster.json) together for harbor-3. The [balance report](balance/combat.md) compares the rating passes and recommends $14 for this specific Kraken shop.
+Use [v8](ratings-v8.json) with [proposal 6](roster-v6.json) for Relics 4 and Tides. Keep the [v7 ratings](ratings-v7.json) and [original roster](roster.json) together for harbor-3. The [balance report](balance/combat.md) compares the rating passes and recommends $14 for this specific Kraken shop.
 
 See the [Kraken example](stats.md#kraken-example) for both openings and the [proposal 5 comparisons](stats.md#roster-review) for the earlier cast.
 
 ## Daily shop rotation
 
+The [Relics 4 calendar](balance/relics-v4.json) repeats every 504 days starting December 23, 2026. Adjacent days never repeat a boss, recruit or relic. Every rolling week offers all 72 recruits. Every shop has a competitive lineup that skips the relics.
+
+### Earlier Tides drafts
+
 The [Tides 2 calendar](balance/tides-v2.json) starts on December 23, 2026 in New York and repeats after 504 days. Every four-day block includes all four bosses. Each twelve-day block uses all three middle missions for each boss. The opening choice belongs to the player. The two approaches lead to the same middle and finale that day.
 
 Each shop contains eight $2–$3, six $4–$5 and four $6–$7 cards. No recruit or boss repeats on adjacent days. Every rolling week offers all 72 recruits. For any recruit, at least one team without them clears all three phases and scores within 1.3 points of the best. At most ten assignments finish within one point. See the [balance results](balance/tides.md).
 
-The version, date and ordered shop determine the meaning of a shared team code. The homepage defaults to `tides-2`. Use [Tides 1](../index.html?v=tides-1) to open the original shop and saves.
+The version, date and ordered shop determine the meaning of a shared team code. Use [Tides 2](https://playoutscale.com/?v=tides-2) or [Tides 1](https://playoutscale.com/?v=tides-1) to open those shops and saves.
 
 ## Next playtest
 
@@ -165,6 +173,6 @@ Open [the sheet layout](index.html) to compare the same nine characters across f
 
 The [homepage](../index.html) loads the commercial game from this directory. Use the original game as a reference. Bring over only reusable code and assets with documented rights. Give playable builds separate save keys, version IDs and challenge links. Leave published puzzles, routes and the original domain alone.
 
-The [Pages workflow](../.github/workflows/pages.yml) publishes Tides, Legends Gauntlet and all three original Kraken drafts with their art and game data. The gallery, studies and balance tools stay out of the Pages build. Files in a public repository remain visible there.
+The [Pages workflow](../.github/workflows/pages.yml) publishes Relics 4, Tides, Legends Gauntlet and all three original Kraken drafts with their art and game data. The gallery, studies and balance tools stay out of the Pages build. Files in a public repository remain visible there.
 
 **Name review** — The US search found [OUTSCALE registration 4348462](https://tsdr.uspto.gov/#caseNumber=79105169&caseSearchType=US_APPLICATION&caseType=DEFAULT&searchType=statusSearch). Commercial clearance is unresolved. Review [similar marks and unregistered uses](https://www.uspto.gov/trademarks/search/comprehensive-clearance-search-similar-trademarks) before committing to a name.

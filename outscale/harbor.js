@@ -1,6 +1,6 @@
 // The ordered shop in each version determines save and share codes, independent of display sort.
 export const challenge = 'harbor-3';
-export const rotation = 'tides-2';
+export const rotation = 'relics-4';
 export const tideCalendars = new Map([
   ['tides-1', 'balance/tides-v1.json'],
   ['tides-2', 'balance/tides-v2.json'],

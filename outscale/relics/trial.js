@@ -5,8 +5,8 @@ import { enumerate, selectOffers, solve } from './solve.js';
 import { statIcon } from '../../src/shared/stat-icons.js';
 
 const points = n => (n / 10).toFixed(1);
-// Adapt the practice rules to the same draft, playback and results as Tides.
-export function practiceGame(draft, ratings, challenge, calendar, day) {
+// Adapt the relic rules to the same draft, playback and results as Tides.
+export function relicGame(draft, ratings, challenge, calendar, day) {
   const triple = challenge === 'relics-3' || challenge === versionV4;
   const catalog = challenge === versionV4 ? relicsV4 : triple || challenge === versionV2 ? relicsV2 : relics;
   const game = createTrial(draft, ratings, catalog);
@@ -14,10 +14,27 @@ export function practiceGame(draft, ratings, challenge, calendar, day) {
   const offers = triple ? dailyOffers(calendar[offset], catalog) :
     challenge === versionV2 ? dailyOffers({ relics: displayPairs(calendar)[offset] }) : selectOffers(enumerate(game));
   const price = state => offers.find(o => o.item === state.purchase?.item)?.price ?? 0;
-  const eligible = (item, picks, wearer) => {
-    const slot = picks.findIndex(row => row.includes(wearer));
-    return slot >= 0 && catalog[item].allows(slot, picks[slot].length);
-  };
+  const valid = state => game.valid(state) &&
+    (state.purchase == null || game.validPurchase(state, offers, state.purchase));
+
+  // The optional suffix indexes the frozen relic catalog and the day's ordered shop.
+  function encode(state) {
+    if (!valid(state)) throw Error('Invalid lineup');
+    const code = game.encode(state);
+    if (!state.purchase) return code;
+    const { item, wearer } = state.purchase;
+    return code + '~' + String.fromCharCode(97 + item, 97 + wearer);
+  }
+  function decode(code) {
+    if (typeof code !== 'string') return null;
+    const parts = code.split('~');
+    if (parts.length === 1) return game.decode(code);
+    if (parts.length !== 2 || !/^[a-l][a-r]$/.test(parts[1])) return null;
+    const state = game.decode(parts[0]);
+    if (!state) return null;
+    state.purchase = { item: parts[1].charCodeAt(0) - 97, wearer: parts[1].charCodeAt(1) - 97 };
+    return valid(state) ? state : null;
+  }
   function score(state) {
     const result = game.score(state, offers, state.purchase);
     if (!state.purchase) return result;
@@ -48,7 +65,7 @@ export function practiceGame(draft, ratings, challenge, calendar, day) {
     benchmark = { best, threePhase, winner: { picks, route: Number(b > a), purchase } };
     return benchmark;
   }
-  return { ...game, offers, price, eligible, score, solve: bestLineup };
+  return { ...game, offers, price, valid, encode, decode, score, solve: bestLineup };
 }
 
 const art = new URL('art.svg', import.meta.url);
@@ -101,7 +118,7 @@ function relicActions(game, state, item, cost) {
     ${selected ? `<button class="relic-refund" data-equip="">Remove relic · +$${cost}</button>` : ''}`;
 }
 
-export function mountRelics(game, state, day, challenge, dialog, render) {
+export function mountRelics(game, state, day, challenge, dialog, onChange) {
   const css = document.createElement('link');
   css.rel = 'stylesheet';
   css.href = new URL('trial.css', import.meta.url);
@@ -115,16 +132,19 @@ export function mountRelics(game, state, day, challenge, dialog, render) {
     layouts.rel = 'stylesheet';
     layouts.href = new URL('layouts.css', import.meta.url);
     document.head.append(layouts);
-    positionShelf(shelf);
+    if (challenge === versionV4) document.body.dataset.layout = 'b';
+    else positionShelf(shelf);
   }
-  const choose = document.querySelector('.draft-intro .eyebrow');
-  const link = (step, label) => {
-    const date = new Date(day + 'T12:00:00Z');
-    date.setUTCDate(date.getUTCDate() + step);
-    return `<a aria-label="${label} day" href="?v=${challenge}&day=${date.toISOString().slice(0, 10)}${triple ? location.hash : ''}">${step < 0 ? '‹' : '›'}</a>`;
-  };
-  choose.classList.add('trial-date');
-  choose.innerHTML = link(-1, 'Previous') + choose.textContent + link(1, 'Next');
+  if (challenge !== versionV4) {
+    const choose = document.querySelector('.draft-intro .eyebrow');
+    const link = (step, label) => {
+      const date = new Date(day + 'T12:00:00Z');
+      date.setUTCDate(date.getUTCDate() + step);
+      return `<a aria-label="${label} day" href="?v=${challenge}&day=${date.toISOString().slice(0, 10)}${triple ? location.hash : ''}">${step < 0 ? '‹' : '›'}</a>`;
+    };
+    choose.classList.add('trial-date');
+    choose.innerHTML = link(-1, 'Previous') + choose.textContent + link(1, 'Next');
+  }
   const modal = document.getElementById('modal');
   modal.addEventListener('click', event => {
     if (event.target !== modal || !modal.querySelector('.relic-art')) return;
@@ -136,7 +156,7 @@ export function mountRelics(game, state, day, challenge, dialog, render) {
     if (!button) return;
     const item = Number(button.dataset.relic);
     const relic = game.catalog[item], cost = game.offers.find(o => o.item === item).price;
-    if (shelf.matches(':popover-open')) shelf.hidePopover();
+    if (shelf.hasAttribute('popover') && shelf.matches(':popover-open')) shelf.hidePopover();
     dialog(`<span class="relic-art ${relic.id}">${illustration(relic.id)}</span>
       <span class="relic-name">${relic.name}</span> <span class="relic-price">$${cost}</span>`,
       `<p class="relic-lore">${relic.lore}</p>
@@ -149,7 +169,7 @@ export function mountRelics(game, state, day, challenge, dialog, render) {
       target.onclick = () => {
         state.purchase = target.dataset.equip === '' ? null : { item, wearer: Number(target.dataset.equip) };
         modal.close();
-        render();
+        onChange();
       };
     });
   };
@@ -174,7 +194,7 @@ export function mountRelics(game, state, day, challenge, dialog, render) {
         ${illustration(r.id)}
         <span>${r.name} · $${price}<small>${selected ? '✓ ' + game.cards[state.purchase.wearer].name : r.effect}</small></span></button>`;
     }).join('');
-    if (triple) {
+    if (challenge === 'relics-3') {
       const trigger = document.getElementById('open-relics');
       trigger.querySelector('b').textContent = state.purchase ? '✓' : '3';
       trigger.title = summary() || 'Choose one of three relics';

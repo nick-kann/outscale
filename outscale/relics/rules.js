@@ -64,15 +64,23 @@ export function createTrial({ roster, encounter }, ratings, catalog = relics) {
     return { ...card, stats, fits };
   }));
 
+  function eligible(item, picks, wearer) {
+    const slot = picks.findIndex(row => row.includes(wearer));
+    return slot >= 0 && catalog[item].allows(slot, picks[slot].length);
+  }
+
+  function validPurchase(state, offers, { item, wearer }) {
+    const offer = offers.find(o => o.item === item);
+    return !!offer && eligible(item, state.picks, wearer) && game.cost(state.picks) + offer.price <= budget;
+  }
+
   // Use the actual Tides scorer for the reveal, including sorting again after a change of lead.
   function score(state, offers, purchase) {
     if (!game.valid(state)) throw Error('Invalid lineup');
-    if (!purchase) return game.score(state);
+    if (purchase == null) return game.score(state);
+    if (!validPurchase(state, offers, purchase)) throw Error('Invalid purchase');
     const { item, wearer } = purchase;
     const slot = state.picks.findIndex(row => row.includes(wearer));
-    const offer = offers.find(o => o.item === item);
-    if (!offer || slot < 0 || !catalog[item].allows(slot, state.picks[slot].length)
-      || game.cost(state.picks) + offer.price > budget) throw Error('Invalid purchase');
     if (catalog[item].id === 'fleece') {
       const result = game.score(state);
       const phase = slot ? slot + 1 : state.route;
@@ -92,7 +100,7 @@ export function createTrial({ roster, encounter }, ratings, catalog = relics) {
     const adjusted = { ...ratings, ratings: { ...ratings.ratings, [card.id]: card.stats } };
     return createGame(roster, adjusted, encounter, 'tides-2').score(state);
   }
-  return { ...game, score, upgrades, encounter, catalog };
+  return { ...game, eligible, validPurchase, score, upgrades, encounter, catalog };
 }
 
 // Each ID occurs an even number of times. Follow the randomly scheduled

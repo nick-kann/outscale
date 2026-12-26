@@ -1,8 +1,8 @@
 # OUTSCALE Relics 4
 
-[Play the three-relic draft locally](http://127.0.0.1:4173/?v=relics-4&day=2026-12-23). Each New York date has one shared shop with 18 recruits, three relics and a $14 budget. Equip at most one recruit. Icarus’s Wings (+2 Speed), Nemean Lion’s Hide (+2 Defense) and Ariadne’s Thread now work in every phase and stay equipped when their bearer moves. Gungnir still needs a solo fighter. The Golden Fleece still needs a backup. Ratings remain hidden until lock-in.
+[Play the three-relic draft](https://playoutscale.com/?v=relics-4&day=2026-12-23). Each New York date has one shared shop with 18 recruits, three relics and a $14 budget. Equip at most one recruit. Icarus’s Wings (+2 Speed), Nemean Lion’s Hide (+2 Defense) and Ariadne’s Thread now work in every phase and stay equipped when their bearer moves. Gungnir still needs a solo fighter. The Golden Fleece still needs a backup. Ratings remain hidden until lock-in.
 
-The public Tides rotation, earlier Relics versions, saves and challenge links are unchanged. Relics 4 is a local playtest with layout B on desktop and phones.
+Relics 4 is the default Team Draft with layout B on desktop and phones. Saves and challenge links include the relic and wearer when equipped. Earlier Tides drafts retain their own calendars, saves and challenge links.
 
 ## Which Thread?
 
@@ -38,7 +38,7 @@ Sol also audited two separately generated 504-day rotations. Both passed all dai
 
 The $2 calendar gives equipment more wins overall. Poseidon never reaches its first-year maximum. The selected $1 rotation lets the Thread compete in all three phases and keeps every recruit represented. The Thread appears 47 times in each display position.
 
-[Try a Thread shop](http://127.0.0.1:4173/?v=relics-4&day=2026-12-29) · [Frozen calendar](relics-v4.json) · [Rules](../relics/rules.js)
+[Try a Thread shop](https://playoutscale.com/?v=relics-4&day=2026-12-29) · [Frozen calendar](relics-v4.json) · [Rules](../relics/rules.js)
 
 - Sol verified all 504 unique shops. Each has three different offers, three exclusive competitive rosters, an all-green optimum and a competitive unequipped team. There are 159 distinct trios. All 72 recruits appear in a first-year all-green optimum.
 - Against the same shops without equipment, the median number of competitive rosters rises from 3 to 7. The median best score rises from 40.1 to 40.3 out of 45. Best scores range from 38.0 to 42.5.
@@ -63,7 +63,7 @@ Wins include ties at an all-green optimum. Required means every such optimum use
 | Pandora’s Box | 138 | 38 | 28 |
 | Philosopher’s Stone | 99 | 48 | 42 |
 
-**Astra’s judgment** — Ready for local playtesting. Watch whether players skip equipment, buy the Stone on sight or can predict which phase benefits most from the Thread. Offer frequency, boss distribution and strength still vary. The next calendar pass should test a more even encounter schedule, more chances for the weaker items to win and a higher share of equipped optima.
+**Astra’s assessment before launch** — Ready for local playtesting. Watch whether players skip equipment, buy the Stone on sight or can predict which phase benefits most from the Thread. Offer frequency, boss distribution and strength still vary. The next calendar pass should test a more even encounter schedule, more chances for the weaker items to win and a higher share of equipped optima.
 
 ## Reproduction
 

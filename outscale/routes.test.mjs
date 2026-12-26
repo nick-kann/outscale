@@ -16,7 +16,7 @@ function route(page, href) {
 
 test('Commercial drafts stay at the root and old prototype links retain the lineup', () => {
   const root = 'https://example.org/outscale/';
-  for (const suffix of ['', '?v=tides-2&day=2026-12-24&team=1n-i-j', '?v=tides-1&day=2026-12-23&team=0a-b-c', '?v=harbor-3&team=0a-b-c']) {
+  for (const suffix of ['', '?v=relics-4&day=2026-12-29&team=0a-b-c~ea', '?v=tides-2&day=2026-12-24&team=1n-i-j', '?v=tides-1&day=2026-12-23&team=0a-b-c', '?v=harbor-3&team=0a-b-c']) {
     assert.equal(route('index.html', root + suffix), root + suffix);
   }
   const old = '?prototype&v=harbor-2&team=1a-b-c#draft-game';

@@ -36,7 +36,9 @@ jobs:
           # Keep the gallery, studies and balance tools out of the public site.
           cd outscale
           dest=../_site/outscale
-          mkdir -p "$dest/balance" "$dest/art/generated"
+          mkdir -p "$dest/balance" "$dest/art/generated" "$dest/relics"
+          cp relics/{art.svg,layouts.css,trial.css,trial.js,rules.js,solve.js} "$dest/relics/"
+          cp balance/relics-v4.json "$dest/balance/"
           cp -R gauntlet sounds sounds.js "$dest/"
           cp shop.css gallery.css card-motion.js results-share.js shop.js harbor*.js roster{,-v6}.json ratings-v{5,6,7,8}.json "$dest/"
           cp balance/encounters{,-v6,-v7}.json balance/tides-{encounters,v1,v2}.json "$dest/balance/"

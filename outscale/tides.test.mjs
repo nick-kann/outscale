@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { createGame, rotation, tideCalendars, tidesRules } from './harbor.js';
+import { createGame, tideCalendars, tidesRules } from './harbor.js';
 import { newYorkDay, tidesDraft } from './harbor-tides.js';
 
 const read = path => readFileSync(new URL(path, import.meta.url));
@@ -9,11 +9,11 @@ const json = path => JSON.parse(read(path));
 const roster = json('roster-v6.json');
 const bosses = json(tidesRules.encounters);
 const ratings = json(tidesRules.ratings);
-const calendar = json(tideCalendars.get(rotation));
+const tidesVersion = 'tides-2';
+const calendar = json(tideCalendars.get(tidesVersion));
 const draft = day => tidesDraft(day, calendar, roster, bosses);
 
 test('Fenrir preserves the original challenge and allows every winning pick to be replaced in Tides 2', () => {
-  assert.equal(rotation, 'tides-2');
   const day = '2026-12-24';
   const old = tidesDraft(day, json(tideCalendars.get('tides-1')), roster, bosses);
   const legacy = createGame(old.roster, ratings, old.encounter, 'tides-1');
@@ -22,7 +22,7 @@ test('Fenrir preserves the original challenge and allows every winning pick to b
   assert.equal(legacy.score(saved).total, 387);
 
   const current = draft(day);
-  const game = createGame(current.roster, ratings, current.encounter, rotation);
+  const game = createGame(current.roster, ratings, current.encounter, tidesVersion);
   const { winner, best, histogram } = game.solve();
   assert.equal(game.encode(winner), '1n-i-j');
   assert.equal(best, 380);
@@ -54,7 +54,7 @@ test('All 72 Tides recruits appear in legal shops with art and six stats', () =>
     const { roster, encounter } = draft(day);
     assert.equal(encounter.id, row.boss);
     variants.add(row.boss + row.middle);
-    const game = createGame(roster, ratings, encounter, rotation);
+    const game = createGame(roster, ratings, encounter, tidesVersion);
     assert.deepEqual(game.cards.map(c => c.id), row.ids);
     const counts = [0, 0, 0];
     for (const card of game.cards) {

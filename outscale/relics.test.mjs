@@ -57,11 +57,11 @@ test('Screened practice shops retain a competitive unequipped route and all-gree
 });
 
 test('Team Draft practice ranks all filled lineups and reveals the equipped winning card', async () => {
-  const { practiceGame } = await import('./relics/trial.js');
+  const { relicGame } = await import('./relics/trial.js');
   const day = '2026-12-24';
   const days = read('balance/relics-v2.json');
   const board = tidesDraft(day, days, roster, bosses);
-  const game = practiceGame(board, ratings, 'relics-2', days, day);
+  const game = relicGame(board, ratings, 'relics-2', days, day);
   const { winner, best, threePhase } = game.solve();
   const revealed = game.score(winner);
   assert.equal(best, 397);
@@ -75,14 +75,14 @@ test('Team Draft practice ranks all filled lineups and reveals the equipped winn
   assert.ok(threePhase.slice(best + 1).every(n => n === 0));
 });
 
-test('Relics 4 practice keeps an unlocked purchase when its recruit changes phase', async () => {
-  const { practiceGame } = await import('./relics/trial.js');
+test('Relics 4 keeps an unlocked purchase when its recruit changes phase', async () => {
+  const { relicGame } = await import('./relics/trial.js');
   const days = read('balance/relics-v4.json');
   for (const id of ['thread', 'wings', 'pelt']) {
     const index = days.findIndex(entry => entry.relics.includes(id));
     const day = new Date(Date.UTC(2026, 11, 23 + index)).toISOString().slice(0, 10);
     const board = tidesDraft(day, days, roster, bosses);
-    const game = practiceGame(board, ratings, 'relics-4', days, day);
+    const game = relicGame(board, ratings, 'relics-4', days, day);
     assert.deepEqual(game.offers.map(o => game.catalog[o.item].id), days[index].relics);
     const item = game.catalog.findIndex(r => r.id === id);
     const purchase = { item, wearer: 0 };

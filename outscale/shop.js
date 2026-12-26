@@ -1,6 +1,6 @@
 import { accent, flyCard, takeCard } from './card-motion.js';
 import { cardTap } from './sounds.js';
-import { budget, rotation, tideCalendars, tidesRules, challenges, createGame, fitRating, rankLabel } from './harbor.js';
+import { budget, rotation, tideCalendars, tidesRules, challenges, createGame, fitRating, rankLabel } from './harbor.js?v=relics-4';
 import { tidesDraft, newYorkDay, dayLabel } from './harbor-tides.js';
 import { playHarbor, outcome } from './harbor-playback.js';
 import { resultButtons, shareResults } from './results-share.js';
@@ -10,8 +10,9 @@ const byId = id => document.getElementById(id);
 const modal = byId('modal');
 const params = new URLSearchParams(location.search);
 const challenge = params.get('v') ?? rotation;
-const practice = ['relics-1', 'relics-2', 'relics-3', 'relics-4'].includes(challenge);
-const rotating = practice || tideCalendars.has(challenge);
+const practice = ['relics-1', 'relics-2', 'relics-3'].includes(challenge);
+const withRelics = practice || challenge === 'relics-4';
+const rotating = withRelics || tideCalendars.has(challenge);
 const day = rotating ? params.get('day') ?? (challenge === 'relics-1' ? '2027-01-12' : newYorkDay()) : null;
 const key = 'outscale:prototype:' + challenge + (rotating ? ':' + day : '');
 const empty = () => ({ route: 0, picks: [[], [], []] });
@@ -63,12 +64,12 @@ async function start() {
   const [roster, ratings, encounters, calendar, trial] = await Promise.all([
     load(rotating ? 'roster-v6.json' : 'roster.json'), load(rules.ratings), load(rules.encounters),
     rotating ? load(calendarPath) : null,
-    practice ? import('./relics/trial.js') : null,
+    withRelics ? import('./relics/trial.js') : null,
   ]);
   const draft = rotating ? tidesDraft(day, calendar, roster, encounters) :
     { roster, encounter: encounters.find(e => e.id === 'kraken') };
   const { encounter } = draft;
-  const game = trial ? trial.practiceGame(draft, ratings, challenge, calendar, day) :
+  const game = trial ? trial.relicGame(draft, ratings, challenge, calendar, day) :
     createGame(draft.roster, ratings, encounter, challenge);
   const bossName = encounter.name ?? 'The Kraken';
   const banner = document.querySelector('.draft-boss-art');
@@ -89,16 +90,20 @@ async function start() {
     const save = !practice && JSON.parse(localStorage.getItem(key));
     if (game.valid(save?.state)) {
       state = save.state;
-      locked = Boolean(save.locked && game.cost(state.picks));
+      locked = save.locked === true && game.cost(state.picks) > 0;
+      if ([0, 1, 2].includes(save.active)) active = save.active;
     }
   } catch { /* Storage may be unavailable. */ }
   function save() {
     if (practice) return;
-    try { localStorage.setItem(key, JSON.stringify({ state, locked })); }
+    try { localStorage.setItem(key, JSON.stringify({ state, locked, active })); }
     catch { notify('Local saves unavailable. Keep this tab open.'); }
   }
-  const shelf = trial?.mountRelics(game, state, day, challenge, dialog, render);
-  const remaining = () => budget - game.cost(state.picks) - (practice ? game.price(state) : 0);
+  const shelf = trial?.mountRelics(game, state, day, challenge, dialog, () => {
+    save();
+    render();
+  });
+  const remaining = () => budget - game.cost(state.picks) - (withRelics ? game.price(state) : 0);
   const phase = slot => slot === 0 ? state.route : slot + 1;
   const job = slot => encounter.jobs[phase(slot)];
   const findSlot = i => state.picks.findIndex(row => row.includes(i));
@@ -218,7 +223,10 @@ async function start() {
   function place(i, slot) {
     const picks = state.picks.map(row => row.filter(index => i !== index));
     if (slot >= 0) picks[slot].push(i);
-    if (!game.valid({ ...state, picks })) return notify(`You need $${cards[i].price - remaining()} more.`);
+    // A change of crew can invalidate a solo or backup relic. Refund it before checking the budget.
+    const purchase = withRelics && state.purchase && !game.eligible(state.purchase.item, picks, state.purchase.wearer)
+      ? null : state.purchase;
+    if (!game.valid({ ...state, picks, purchase })) return notify(`You need $${cards[i].price - remaining()} more.`);
     const previous = findSlot(i);
     const newPick = slot >= 0 && previous < 0;
     const assigned = () => document.querySelector(`.assignment-name[data-drag-card="${i}"] .mini`);
@@ -229,7 +237,7 @@ async function start() {
     if (!card && slot < 0 && phone.matches && previous >= 0) {
       card = takeCard(portrait(), byId('tab-' + previous));
     }
-    if (practice && state.purchase && !game.eligible(state.purchase.item, picks, state.purchase.wearer)) state.purchase = null;
+    if (withRelics) state.purchase = purchase;
     state.picks = picks;
     if (slot >= 0) active = slot;
     save();
@@ -249,7 +257,7 @@ async function start() {
     dialog('Lock this lineup?', `<p>$${budget - remaining()} of $${budget} spent. ${remaining() ? 'You can leave money unspent.' : ''}</p>` +
       state.picks.map((row, i) => `<div class="placement"><strong>${i + 1}. ${job(i)}</strong>
         ${row.map(index => `<button data-review="${index}" aria-label="Edit ${title(index)} in phase ${i + 1}">${thumbnail(index)}${title(index)}</button>`).join('') || '<span class="failed">Empty · 0 points</span>'}</div>`).join('') +
-      (practice && state.purchase ? `<p>${shelf.summary()}</p>` : '') +
+      (withRelics && state.purchase ? `<p>${shelf.summary()}</p>` : '') +
       '<div class="actions"><button data-close>Keep drafting</button><button class="primary" id="confirm">Lock & reveal</button></div>');
   }
 
@@ -355,7 +363,7 @@ async function start() {
           `<div class="compare-row">${phasePicks(optimal, i, 'P' + (i + 1))}</div>`).join('')}</div></details>
       <details class="draft-score-rules"><summary>How scoring works</summary>
         <p>Tap a portrait to see the calculation. Each phase clears at 12 and caps at 15. The encounter ceiling is 45. Your score is shown against the best possible lineup for this shop.</p>
-        <p>For each stat, multiply the adjusted rating by its weight and divide by two. The lead earns that total. Backups earn one eighth, then one sixty-fourth, and so on. Each contribution rounds to the nearest tenth.</p>
+        <p>For each stat, multiply the adjusted rating by its weight and divide by two. The lead earns that total. Backups earn one eighth, then one sixty-fourth, and so on. ${withRelics ? 'Golden Fleece doubles the first backup’s share to one quarter. ' : ''}Each contribution rounds to the nearest tenth.</p>
         <p>Rating curve · ${[1,2,3,4,5,6,7].map(n => `${n} → ${fitRating(n)}`).join(' · ')}</p>
         <p>Rank counts lineups that fill all three phases. Each counts once at its better opening, including ties.</p>
       </details>`;
@@ -447,7 +455,7 @@ async function start() {
   byId('guide').onclick = () => dialog('How to play', `
     <p>Choose an opening, select a phase, then tap a card to add a recruit. Tap it again to remove it. To move a recruit, select another phase and tap their card.</p>
     <p>Split $${budget} across three phases. You can leave money unspent. Each recruit can serve once.</p>
-    ${practice ? '<p>Choose a relic in the shop to see its effect and equip a drafted recruit. Buy at most one with your shared budget. Moving or removing a recruit refunds any relic that no longer applies. Ratings stay between 1 and 7.</p>' : ''}
+    ${withRelics ? '<p>Choose a relic in the shop to see its effect and equip a drafted recruit. Buy at most one with your shared budget. Moving or removing a recruit refunds any relic that no longer applies. Ratings stay between 1 and 7.</p>' : ''}
     <p>More gold dots give a stat more weight. Recruit ratings stay hidden until you lock in.</p>
     <p>Your strongest match leads. The next recruit adds one eighth of their usual score, then one sixty-fourth. A phase clears at 12 and caps at 15. Score 8 for a partial success.</p>
     <p>Try to clear all three phases and get as close to 45 as possible.</p>

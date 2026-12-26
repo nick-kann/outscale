@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { rotation } from './harbor.js';
+import { relicGame } from './relics/trial.js';
 import { tidesDraft } from './harbor-tides.js';
 import { createTrial, dailyOffers, relicsV2, relicsV4, unlockedRelics, versionV4 } from './relics/rules.js';
 
@@ -122,4 +124,44 @@ test('Relics 4 rotates 18 recruits and three relics across a 504-day calendar', 
   }
   assert.deepEqual(tidesDraft(dayAt(calendar.length), calendar, roster, bosses),
     tidesDraft(dayAt(0), calendar, roster, bosses));
+});
+
+test('The default draft restores purchases and shares the same score for every daily offer', () => {
+  assert.equal(rotation, versionV4);
+  const days = read('balance/relics-v4.json');
+  for (const offset of days.keys()) {
+    const day = dayAt(offset);
+    const game = relicGame(tidesDraft(day, days, roster, bosses), ratings, rotation, days, day);
+    const team = { route: offset % 2, picks: [[0, 1], [2], [3]] };
+    assert.deepEqual(game.decode(game.encode(team)), team);
+    for (const { item } of game.offers) {
+      const wearer = game.catalog[item].id === 'spear' ? 2 : 1;
+      const state = { ...team, purchase: { item, wearer } };
+      const saved = JSON.parse(JSON.stringify(state));
+      assert.ok(game.valid(saved), day);
+      const shared = game.decode(game.encode(saved));
+      assert.deepEqual(shared, state);
+      assert.deepEqual(game.score(shared), game.score(state));
+      if (['spear', 'fleece'].includes(game.catalog[item].id)) {
+        assert.equal(game.valid({ ...team, purchase: { item, wearer: wearer === 2 ? 1 : 2 } }), false);
+      }
+    }
+  }
+});
+
+test('Relics 4 rejects malformed, unavailable, unassigned and unaffordable purchases', () => {
+  const days = read('balance/relics-v4.json');
+  const day = '2026-12-29';
+  const game = relicGame(tidesDraft(day, days, roster, bosses), ratings, rotation, days, day);
+  assert.equal(game.decode('0a-b-c~ea').purchase.item, 4);
+  assert.equal(game.decode('0q-r-').picks[0][0], 16);
+  for (const code of [null, '0a-b-c~', '0a-b-c~ea~ea', '0a-b-c~ea!', '0a-b-c~aa',
+    '0a-b-c~ed', '0a-b-c~za', '0a-a-c~ea', '0q-r-~eq', '0--~ea']) {
+    assert.equal(game.decode(code), null, code);
+  }
+  for (const purchase of [false, {}, { item: 12, wearer: 0 }, { item: 4, wearer: 3 }]) {
+    const state = { route: 0, picks: [[0], [], []], purchase };
+    assert.equal(game.valid(state), false);
+    assert.throws(() => game.encode(state), /Invalid lineup/);
+  }
 });
