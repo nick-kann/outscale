@@ -41,7 +41,10 @@ body:has(#atmosphere[data-boss="fenrir"]) #draft-boss { background:linear-gradie
 @media (forced-colors:active) {
   #sort label:has(:checked) { text-decoration:underline }
 }
-#cards .shop-meta { font-size:13px; overflow-wrap:anywhere }
+#cards .shop-meta {
+  font-size:13px; overflow-wrap:anywhere; overflow:hidden;
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
+}
 #cards .shop-card.chosen { outline:2px solid var(--accent); outline-offset:2px; cursor:pointer }
 #cards .assigned-phase {
   position:absolute; z-index:2; inset:auto auto 5px 4px; padding:3px 6px;

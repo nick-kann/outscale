@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OUTSCALE · Compare relic layouts</title>
+<style>
+  :root { color-scheme:dark; font:14px system-ui; background:#101116; color:#f3e9d2 }
+  * { box-sizing:border-box }
+  body { margin:0; height:100dvh; display:flex; flex-direction:column }
+  header,nav { display:flex; align-items:center; justify-content:center; gap:7px }
+  header { padding:10px 8px; flex-wrap:wrap; border-bottom:1px solid #62564a; background:#1e2029 }
+  button { background:#14151b; color:inherit; border:1px solid #575462; min-height:38px; font:700 13px system-ui; border-radius:5px; padding:5px 10px; cursor:pointer }
+  button[aria-pressed=true] { background:#e2bf83; color:#15161c; border-color:#f4d798 }
+  button:hover { border-color:#e2bf83 }
+  button b { color:#e2bf83; padding-right:4px }
+  button[aria-pressed=true] b { color:inherit }
+  iframe { display:block; margin:auto; border:0; width:100%; flex:1; min-height:0 }
+  iframe.phone { max-width:390px; box-shadow:0 0 0 1px #575462 }
+  #size { margin-left:12px }
+  h1 { font-size:13px; letter-spacing:.08em; margin:0 10px 0 0; text-transform:uppercase }
+  @media(max-width:970px) { nav span, h1 { display:none } nav button { width:40px } nav button b { padding:0 } }
+  @media(max-width:540px) { #size { display:none } nav { gap:5px } nav button { width:44px; min-height:44px } }
+</style>
+<header>
+  <h1>Relic layouts</h1><nav aria-label="Choose layout"></nav>
+  <button id="size" aria-pressed="false">Phone view</button>
+</header>
+<iframe title="Playable three-relic draft"></iframe>
+<script>
+  const view = document.querySelector('iframe');
+  const labels = ['Medallions','Right rail','Briefing','Popover','Budget bar','Names'];
+  const layout = () => /^#[a-f]$/.test(location.hash) ? location.hash.slice(1) : 'b';
+  labels.forEach((label, i) => {
+    const id = 'abcdef'[i];
+    const button = document.createElement('button');
+    button.innerHTML = '<b>' + id.toUpperCase() + '</b><span>' + label + '</span>';
+    button.title = label;
+    button.dataset.id = id;
+    button.onclick = () => {
+      if (layout() === id) show();
+      else location.hash = id;
+    };
+    document.querySelector('nav').append(button);
+  });
+  function align() {
+    const doc = view.contentDocument;
+    if (doc?.querySelector('#draft:not([hidden])')) {
+      const phone = view.clientWidth <= 700;
+      const top = doc.querySelector(phone ? '#shop-section' : '#draft');
+      const bar = phone ? 0 : doc.getElementById('draft-budget').offsetHeight + 14;
+      view.contentWindow.scrollTo(0, top.getBoundingClientRect().top + view.contentWindow.scrollY - bar - 6);
+    }
+  }
+  function show() {
+    const id = layout();
+    document.querySelectorAll('[data-id]').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
+    const url = new URL(view.contentWindow.location.href);
+    url.hash = id;
+    if (url.href !== view.contentWindow.location.href) view.contentWindow.location.replace(url.href);
+    setTimeout(align, 60);
+  }
+  new ResizeObserver(align).observe(view);
+  view.onload = () => {
+    const doc = view.contentDocument;
+    if (!doc?.querySelector('#draft')) return;
+    if (doc.querySelector('#relics')) show();
+    else {
+      const observer = new MutationObserver(() => {
+        if (doc.querySelector('#relics')) {
+          observer.disconnect();
+          show();
+        }
+      });
+      observer.observe(doc.querySelector('#shop-section'), { childList:true, subtree:true });
+    }
+  };
+  view.src = '../../?v=relics-3&day=2026-12-23#' + layout();
+  window.addEventListener('hashchange', show);
+  document.querySelector('#size').onclick = event => {
+    event.target.setAttribute('aria-pressed', view.classList.toggle('phone'));
+    setTimeout(align, 80);
+  };
+</script>
+</html>

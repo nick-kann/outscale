@@ -8,6 +8,12 @@ Can a shop full of gods, monsters and folk heroes make someone stop scrolling an
 
 **Approved art direction** — [Row C](outscale-palette.jpg), with character-specific colors and settings, paper grain and fine halftone dots. For playback, use crisp, limited-palette pixel art. Read the [visual standards](art/README.md#visual-standards) and [playback examples](art/README.md#harbor-references) before creating art. Use **OUTSCALE** in all caps for the brand and lowercase `outscale` in paths and technical identifiers.
 
+## Relics 4 local playtest
+
+Run `npm run dev` and open [today’s Relics shop](http://127.0.0.1:4173/outscale/relics/) or [a shop with Ariadne’s Thread](http://127.0.0.1:4173/?v=relics-4&day=2026-12-29). Each day offers three of 12 relics. Draft a recruit, then select a relic to equip them. You can spend the shared $14 budget on up to one relic and return it for a full refund before locking in.
+
+The [504-day calendar and balance report](balance/relics-v4.md) cover both Thread variants and the choice of $1 for +1 Tactics. Practice runs have no persistent saves or sharing. GitHub Pages continues to serve Tides 2 and excludes the Relics playtest.
+
 ## Gauntlet
 
 [Play OUTSCALE Gauntlet](https://playoutscale.com/outscale/gauntlet/) · [Local preview](http://127.0.0.1:4173/outscale/gauntlet/) · [Legends 1 rules and calendar](balance/gauntlet.md)

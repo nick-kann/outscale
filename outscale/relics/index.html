@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>OUTSCALE · Team Draft</title>
+<script>
+  const params = new URLSearchParams(location.search);
+  if (!params.has('v')) params.set('v', 'relics-4');
+  location.replace('../../?' + params + location.hash);
+</script>
+<a href="../../?v=relics-4">Open the relic draft</a>
+</html>

@@ -1,0 +1,125 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { tidesDraft } from './harbor-tides.js';
+import { createTrial, dailyOffers, relicsV2, relicsV4, unlockedRelics, versionV4 } from './relics/rules.js';
+
+const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url)));
+const roster = read('roster-v6.json');
+const ratings = read('ratings-v8.json');
+const bosses = read('balance/tides-encounters.json');
+const tides = read('balance/tides-v2.json');
+const dayAt = offset => new Date(Date.UTC(2026, 11, 23 + offset)).toISOString().slice(0, 10);
+
+function fixture(stat, catalog) {
+  const draft = tidesDraft(dayAt(0), tides, roster, bosses);
+  const weights = ratings.stats.map(name => name === stat ? 6 : 0);
+  const lookup = { ...ratings.ratings };
+  draft.roster.first = draft.roster.first.map((card, index) => {
+    const values = [2, 3, 4, 1, 7];
+    if (index < values.length) lookup[card.id] = ratings.stats.map(() => values[index]);
+    return { ...card, price: index === 16 ? 6 : index === 17 ? 7 : card.price };
+  });
+  draft.encounter.phases = [weights, weights, weights, weights];
+  return createTrial(draft, { ...ratings, ratings: lookup }, catalog);
+}
+
+test('Unlocked relics apply in every phase with immutable ratings and a 15-point cap', () => {
+  for (const [relic, stat] of [['wings', 'Speed'], ['pelt', 'Defense'], ['thread', 'Tactics']]) {
+    for (const catalog of [relicsV4, unlockedRelics(1), unlockedRelics(2)]) {
+      const game = fixture(stat, catalog);
+      const available = dailyOffers({ relics: [relic] }, catalog);
+      const { item, price } = available[0];
+      for (const route of [0, 1]) {
+        for (const phase of [0, 1, 2]) {
+          const picks = [[], [], []];
+          picks[phase] = [0];
+          const state = { route, picks };
+          assert.equal(game.score(state).scores[phase], 60);
+          const expected = relic === 'thread' && price === 1 ? 90 : 120;
+          assert.equal(game.score(state, available, { item, wearer: 0 }).scores[phase], expected);
+        }
+      }
+      const capped = game.score({ route: 0, picks: [[4], [], []] }, available, { item, wearer: 4 });
+      assert.equal(capped.total, 150);
+      assert.ok(game.cards[0].stats.every(rating => rating === 2));
+      assert.ok(game.upgrades[item][4].stats.every(rating => rating === 7));
+    }
+  }
+});
+
+test('Relics 4 charges the selected Thread price against the shared budget', () => {
+  const state = { route: 0, picks: [[16], [17], []] };
+  const cheap = unlockedRelics(1);
+  const expensive = unlockedRelics(2);
+  const cheapGame = fixture('Tactics', cheap);
+  const expensiveGame = fixture('Tactics', expensive);
+  const [first] = dailyOffers({ relics: ['thread'] }, cheap);
+  const [second] = dailyOffers({ relics: ['thread'] }, expensive);
+  assert.equal(cheapGame.cost(state.picks), 13);
+  assert.equal(first.price, 1);
+  assert.equal(second.price, 2);
+  assert.doesNotThrow(() => cheapGame.score(state, [first], { item: first.item, wearer: 16 }));
+  assert.throws(() => expensiveGame.score(state, [second], { item: second.item, wearer: 16 }), /purchase/);
+  assert.throws(() => cheapGame.score(state, [], { item: first.item, wearer: 16 }), /purchase/);
+  assert.throws(() => cheapGame.score(state, [first], { item: first.item, wearer: 0 }), /purchase/);
+});
+
+test('Gungnir and Golden Fleece retain their solo and backup conditions', () => {
+  const game = fixture('Combat', relicsV4);
+  const offers = dailyOffers({ relics: ['spear', 'fleece'] }, relicsV4);
+  const [spear, fleece] = offers.map(({ item }) => ({ item, wearer: 0 }));
+  const solo = { route: 0, picks: [[0], [], []] };
+  const group = { route: 1, picks: [[0, 1, 2], [], []] };
+  assert.equal(game.score(solo, offers, spear).total, 120);
+  assert.throws(() => game.score(solo, offers, fleece), /purchase/);
+  assert.throws(() => game.score(group, offers, spear), /purchase/);
+  assert.deepEqual(game.score(group, offers, fleece).parts[0], [
+    { index: 2, points: 120 }, { index: 1, points: 23 }, { index: 0, points: 1 },
+  ]);
+});
+
+test('Relics 2 preserves its published price, bonuses and phase restrictions', () => {
+  const state = { route: 1, picks: [[0], [1], [2]] };
+  for (const [id, slot, stat] of [['wings', 0, 'Speed'], ['pelt', 2, 'Defense'], ['thread', 1, 'Tactics']]) {
+    const game = fixture(stat, relicsV2);
+    const offers = dailyOffers({ relics: [id] }, relicsV2);
+    const [{ item, price }] = offers;
+    assert.equal(price, id === 'thread' ? 1 : 2);
+    assert.throws(() => game.score(state, offers, { item, wearer: (slot + 1) % 3 }), /purchase/);
+    const statIndex = ratings.stats.indexOf(stat);
+    assert.equal(game.upgrades[item][slot].stats[statIndex], game.cards[slot].stats[statIndex] + 2);
+  }
+});
+
+test('Relics 4 rotates 18 recruits and three relics across a 504-day calendar', () => {
+  assert.equal(versionV4, 'relics-4');
+  const calendar = read('balance/relics-v4.json');
+  assert.equal(calendar.length, 504);
+  assert.equal(new Set(calendar.map(row => row.boss + '/' + row.middle)).size, 12);
+  const positionCounts = new Map(relicsV4.map(({ id }) => [id, [0, 0, 0]]));
+  const pool = Object.values(roster).filter(Array.isArray).flat().map(card => card.id).sort();
+  for (const [offset, row] of calendar.entries()) {
+    const day = dayAt(offset);
+    const earlier = calendar[(offset + calendar.length - 1) % calendar.length];
+    assert.notEqual(row.boss, earlier.boss, day);
+    assert.ok(row.relics.every(id => !earlier.relics.includes(id)), day);
+    assert.ok(row.ids.every(id => !earlier.ids.includes(id)), day);
+    assert.equal(new Set(row.ids).size, 18, day);
+    assert.equal(row.relics.length, 3, day);
+    assert.equal(new Set(row.relics).size, 3, day);
+    row.relics.forEach((id, position) => positionCounts.get(id)[position]++);
+
+    const draft = tidesDraft(day, calendar, roster, bosses);
+    const tiers = [0, 0, 0];
+    for (const card of draft.roster.first) tiers[Math.floor(card.price / 2) - 1]++;
+    assert.deepEqual(tiers, [8, 6, 4], day);
+    const week = Array.from({ length: 7 }, (_, step) => calendar[(offset + step) % calendar.length].ids);
+    assert.deepEqual([...new Set(week.flat())].sort(), pool, day);
+  }
+  for (const [id, counts] of positionCounts) {
+    assert.ok(Math.min(...counts) > 0 && Math.max(...counts) - Math.min(...counts) <= 1, id);
+  }
+  assert.deepEqual(tidesDraft(dayAt(calendar.length), calendar, roster, bosses),
+    tidesDraft(dayAt(0), calendar, roster, bosses));
+});

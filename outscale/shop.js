@@ -10,11 +10,23 @@ const byId = id => document.getElementById(id);
 const modal = byId('modal');
 const params = new URLSearchParams(location.search);
 const challenge = params.get('v') ?? rotation;
-const rotating = tideCalendars.has(challenge);
-const day = rotating ? params.get('day') ?? newYorkDay() : null;
+const practice = ['relics-1', 'relics-2', 'relics-3', 'relics-4'].includes(challenge);
+const rotating = practice || tideCalendars.has(challenge);
+const day = rotating ? params.get('day') ?? (challenge === 'relics-1' ? '2027-01-12' : newYorkDay()) : null;
 const key = 'outscale:prototype:' + challenge + (rotating ? ':' + day : '');
 const empty = () => ({ route: 0, picks: [[], [], []] });
 const format = n => (n / 10).toFixed(1);
+
+// Keep the full source on the revealed card. Use short labels in the shop
+// so one long attribution cannot stretch every card in its row.
+const shopSources = {
+  pigs: 'Three Little Pigs', wolf: 'Three Little Pigs', snowqueen: 'Andersen', mermaid: 'Andersen',
+  sandman: 'Andersen', david: '1 Samuel 17', shere: 'Kipling', mowgli: 'Kipling', bunyan: 'Folk hero',
+  helsing: 'Stoker', reaper: 'Folklore', michael: 'Revelation 12', tinker: 'Barrie', billy: 'Wild West',
+  leonidas: 'Spartan king', minotaur: 'Greek myth', perseus: 'Greek myth', hermes: 'Greek myth',
+  hannibal: 'Carthage', tin: 'Baum', witch: 'Baum', dorothy: 'Baum', houdini: 'Escape artist',
+  bigfoot: 'Folklore', cleopatra: 'Egyptian queen', mummy: 'Original legend',
+};
 
 const frame = (title, body) => `<div class="line"><h2 id="dialog-title">${title}</h2>
   <button class="close" data-close aria-label="Close">×</button></div>${body}`;
@@ -44,14 +56,20 @@ async function start() {
     byId('status').textContent = 'Unknown challenge version. Open the shop without the link to play the current draft.';
     return;
   }
-  const [roster, ratings, encounters, calendar] = await Promise.all([
+  const calendarPath = challenge === 'relics-4' ? 'balance/relics-v4.json' :
+    challenge === 'relics-3' ? 'balance/relics-v3.json' :
+    challenge === 'relics-2' ? 'balance/relics-v2.json' :
+    tideCalendars.get(practice ? 'tides-2' : challenge);
+  const [roster, ratings, encounters, calendar, trial] = await Promise.all([
     load(rotating ? 'roster-v6.json' : 'roster.json'), load(rules.ratings), load(rules.encounters),
-    rotating ? load(tideCalendars.get(challenge)) : null,
+    rotating ? load(calendarPath) : null,
+    practice ? import('./relics/trial.js') : null,
   ]);
   const draft = rotating ? tidesDraft(day, calendar, roster, encounters) :
     { roster, encounter: encounters.find(e => e.id === 'kraken') };
   const { encounter } = draft;
-  const game = createGame(draft.roster, ratings, encounter, challenge);
+  const game = trial ? trial.practiceGame(draft, ratings, challenge, calendar, day) :
+    createGame(draft.roster, ratings, encounter, challenge);
   const bossName = encounter.name ?? 'The Kraken';
   const banner = document.querySelector('.draft-boss-art');
   banner.src = new URL('art/generated/' + encounter.id + '.webp', import.meta.url);
@@ -65,20 +83,22 @@ async function start() {
   }
   const { cards } = game;
   for (const card of cards) card.portrait = new URL(card.portrait, import.meta.url).href;
-  const shared = params.get('v') === challenge && (!rotating || params.has('day')) && game.decode(params.get('team'));
+  const shared = !practice && params.get('v') === challenge && (!rotating || params.has('day')) && game.decode(params.get('team'));
   let state = empty(), locked = false, active = 0;
   try {
-    const save = JSON.parse(localStorage.getItem(key));
+    const save = !practice && JSON.parse(localStorage.getItem(key));
     if (game.valid(save?.state)) {
       state = save.state;
       locked = Boolean(save.locked && game.cost(state.picks));
     }
   } catch { /* Storage may be unavailable. */ }
   function save() {
+    if (practice) return;
     try { localStorage.setItem(key, JSON.stringify({ state, locked })); }
     catch { notify('Local saves unavailable. Keep this tab open.'); }
   }
-  const remaining = () => budget - game.cost(state.picks);
+  const shelf = trial?.mountRelics(game, state, day, challenge, dialog, render);
+  const remaining = () => budget - game.cost(state.picks) - (practice ? game.price(state) : 0);
   const phase = slot => slot === 0 ? state.route : slot + 1;
   const job = slot => encounter.jobs[phase(slot)];
   const findSlot = i => state.picks.findIndex(row => row.includes(i));
@@ -126,7 +146,7 @@ async function start() {
         </div>
         <div class="shop-content">
           <div class="shop-title"><h3 class="recruit">${title(i)}</h3>
-            <p class="shop-meta">${source}</p><strong>$${price}</strong>
+            <p class="shop-meta">${shopSources[id] ?? source}</p><strong>$${price}</strong>
           </div>
           <button id="card-${id}" class="secondary-button" data-card="${i}" ${expensive ? 'disabled' : ''}>
             ${action}<span class="sr-only"> ${title(i)}</span>
@@ -190,6 +210,7 @@ async function start() {
     const unfilled = state.picks.filter(row => !row.length).length;
     byId('draft-rule').textContent = unfilled ? `${unfilled} unassigned ${unfilled === 1 ? 'phase scores' : 'phases score'} zero if left empty.` : 'Three phases, up to 15 points each.';
     byId('lock-team').disabled = remaining() === budget;
+    shelf?.refresh();
     renderCards();
     if (focus) byId(focus)?.focus({ preventScroll: true });
   }
@@ -208,6 +229,7 @@ async function start() {
     if (!card && slot < 0 && phone.matches && previous >= 0) {
       card = takeCard(portrait(), byId('tab-' + previous));
     }
+    if (practice && state.purchase && !game.eligible(state.purchase.item, picks, state.purchase.wearer)) state.purchase = null;
     state.picks = picks;
     if (slot >= 0) active = slot;
     save();
@@ -227,6 +249,7 @@ async function start() {
     dialog('Lock this lineup?', `<p>$${budget - remaining()} of $${budget} spent. ${remaining() ? 'You can leave money unspent.' : ''}</p>` +
       state.picks.map((row, i) => `<div class="placement"><strong>${i + 1}. ${job(i)}</strong>
         ${row.map(index => `<button data-review="${index}" aria-label="Edit ${title(index)} in phase ${i + 1}">${thumbnail(index)}${title(index)}</button>`).join('') || '<span class="failed">Empty · 0 points</span>'}</div>`).join('') +
+      (practice && state.purchase ? `<p>${shelf.summary()}</p>` : '') +
       '<div class="actions"><button data-close>Keep drafting</button><button class="primary" id="confirm">Lock & reveal</button></div>');
   }
 
@@ -245,12 +268,11 @@ async function start() {
     </article>`;
   }
 
-  function calculation(card, mission, rank, points) {
+  function calculation(card, mission, rank, points, divisor = 8 ** rank) {
     const terms = encounter.phases[mission].map((weight, i) => ({
       name: ratings.stats[i], weight, rating: card.stats[i], value: fitRating(card.stats[i]),
     })).filter(term => term.weight).sort((a, b) => b.weight - a.weight);
     const fit = card.fits[mission] / 40;
-    const divisor = 8 ** rank;
     const capped = Math.round(fit * 10 / divisor) - points;
     const adjusted = terms.filter(t => t.rating !== t.value).map(t => `${t.name} ${t.rating} → ${t.value}`);
     return `<section class="result-card-phase">
@@ -275,16 +297,15 @@ async function start() {
   };
 
   function showPick(button) {
-    const { card, mission, rank, points } = displayedPicks[button.dataset.pick];
-    byId('pick-content').innerHTML = collectible(card, calculation(card, mission, rank, points));
+    const { card, mission, rank, points, divisor } = displayedPicks[button.dataset.pick];
+    byId('pick-content').innerHTML = collectible(card, calculation(card, mission, rank, points, divisor));
     pickDetail.setAttribute('aria-label', card.name);
     pickDetail.showModal();
     pickDetail.scrollTop = 0;
   }
 
-  function pickButton({ index, points }, rank, mission) {
-    const card = cards[index];
-    const id = displayedPicks.push({ card, points, rank, mission }) - 1;
+  function pickButton({ index, points, card = cards[index], divisor }, rank, mission) {
+    const id = displayedPicks.push({ card, points, rank, mission, divisor }) - 1;
     return `<button class="pick result-pick" data-pick="${id}" aria-haspopup="dialog" aria-controls="pick-detail">
       ${thumbnail(index)}${card.name} <b class="pick-points">+${format(points)}</b></button>`;
   }
@@ -299,7 +320,8 @@ async function start() {
         <span class="mission-outcome ${grade}">${text} <strong>${format(points)}/15</strong></span></div>
       <div class="compare-picks">${weights(slot, mission)}<div class="compare-pick-buttons">
         ${lineup.parts[slot].map((pick, rank) => pickButton(pick, rank, mission)).join('') ||
-          '<span class="compare-pick">Unassigned</span>'}</div></div>`;
+          '<span class="compare-pick">Unassigned</span>'}</div></div>
+      ${lineup.relic?.slot === slot ? `<p class="relic-impact">${lineup.relic.text}</p>` : ''}`;
   }
 
   function results() {
@@ -314,7 +336,7 @@ async function start() {
     const top = rankLabel(threePhase, own.total);
     const total = (label, score, style = '') => `<p class="draft-total ${style}"><span>${label}</span>${format(score)} <small>/ ${format(best)}</small></p>`;
     resultsNode.innerHTML = `<header class="draft-result-header">
-      <h2 id="draft-result-title" tabindex="-1">Encounter results</h2>${resultButtons('share')}</header>
+      <h2 id="draft-result-title" tabindex="-1">Encounter results</h2>${practice ? '<button class="secondary-button" id="reset-practice">New practice run</button>' : resultButtons('share')}</header>
       <div class="draft-score-summary results-score-strip">
         <div class="draft-scores">${total(rival ? 'You' : 'Your score', own.total)}
           ${rival ? total('Them', rival.total, 'rival-total') : ''}</div>
@@ -337,6 +359,7 @@ async function start() {
         <p>Rating curve · ${[1,2,3,4,5,6,7].map(n => `${n} → ${fitRating(n)}`).join(' · ')}</p>
         <p>Rank counts lineups that fill all three phases. Each counts once at its better opening, including ties.</p>
       </details>`;
+    if (practice) byId('reset-practice').onclick = () => location.reload();
     byId('draft-result-title').focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
@@ -424,6 +447,7 @@ async function start() {
   byId('guide').onclick = () => dialog('How to play', `
     <p>Choose an opening, select a phase, then tap a card to add a recruit. Tap it again to remove it. To move a recruit, select another phase and tap their card.</p>
     <p>Split $${budget} across three phases. You can leave money unspent. Each recruit can serve once.</p>
+    ${practice ? '<p>Choose a relic in the shop to see its effect and equip a drafted recruit. Buy at most one with your shared budget. Moving or removing a recruit refunds any relic that no longer applies. Ratings stay between 1 and 7.</p>' : ''}
     <p>More gold dots give a stat more weight. Recruit ratings stay hidden until you lock in.</p>
     <p>Your strongest match leads. The next recruit adds one eighth of their usual score, then one sixty-fourth. A phase clears at 12 and caps at 15. Score 8 for a partial success.</p>
     <p>Try to clear all three phases and get as close to 45 as possible.</p>

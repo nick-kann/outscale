@@ -1,0 +1,118 @@
+/* Three-relic practice study. Keep the draft's original grid and controls. */
+body[data-layout] #relics {
+  margin:0; padding:0; gap:8px; border:0; background:none; align-items:center;
+}
+body[data-layout] #relics:not([popover]), body[data-layout] #relics:popover-open { display:flex }
+body[data-layout] #relics[popover]:not(:popover-open) { display:none }
+body[data-layout] #relics .token {
+  position:relative; display:flex; justify-content:center; align-items:center; flex:none;
+  width:48px; height:46px; padding:0; gap:9px; border-radius:6px;
+  background:linear-gradient(140deg,color-mix(in srgb,var(--tint) 14%,#1c1d26),#19191e);
+  border:1px solid color-mix(in srgb,var(--tint) 64%,#1d1f28);
+  box-shadow:2px 3px #0009,inset 0 0 0 2px #171719;
+  color:var(--paper); font:800 14px/1.15 var(--body); text-align:left;
+}
+body[data-layout] #relics .token:is(:hover,:focus-visible,[aria-pressed=true]) {
+  border-color:var(--tint); background:color-mix(in srgb,var(--tint) 22%,#191919);
+  box-shadow:0 0 0 1px var(--tint),2px 3px #0009;
+}
+body[data-layout] #relics .token svg { display:block; width:32px; height:30px; filter:drop-shadow(1px 2px #0007) }
+body[data-layout=b] #relics .token svg { width:38px; height:34px; margin-bottom:6px }
+.token b { color:var(--accent); font:900 14px/1 var(--body) }
+body[data-layout] #relics .token[aria-pressed=true] b { background:var(--green); color:var(--ink); padding:3px 4px; border-radius:4px }
+body[data-layout] #relics small { font-size:12px; color:var(--muted) }
+body:is([data-layout=a],[data-layout=b],[data-layout=e]) .r-text { display:none }
+body:is([data-layout=a],[data-layout=b],[data-layout=e]) #relics b {
+  position:absolute; bottom:-5px; right:-4px; background:#171719; color:var(--accent); border:1px solid #796545;
+  padding:2px 4px; font-size:12px; border-radius:5px;
+}
+/* A — three medallions tucked into the shop heading. */
+[data-layout=a] .shop-heading { grid-template-columns:auto 1fr auto; gap:0 16px }
+body[data-layout=a] #relics { gap:13px }
+body[data-layout=a] #relics .token { width:45px; height:45px; border-radius:50%; box-shadow:inset 0 0 0 3px #16171c,2px 2px #000a }
+body[data-layout=a] #relics svg { width:23px; height:23px }
+/* B — the outer rail stays put as the shop scrolls. */
+@media(min-width:701px) {
+  [data-layout=b] #shop-section { display:grid; grid-template-columns:minmax(0,1fr) 54px; column-gap:14px; align-items:start }
+  [data-layout=b] .shop-heading { grid-column:1/-1 }
+  body[data-layout=b] #relics { grid-area:2/2; position:sticky; top:88px; flex-direction:column; gap:14px; padding-top:1px }
+  body[data-layout=b] #relics .token { height:54px }
+  [data-layout=b] #cards { grid-area:2/1 }
+}
+/* C — small inventory in the briefing column. D — a single button with a popover. */
+body:is([data-layout=c],[data-layout=d]) #relics { flex-direction:column; gap:5px; margin-bottom:12px }
+body:is([data-layout=c],[data-layout=d]) #relics .token {
+  width:100%; height:auto; min-height:48px; justify-content:start; padding:7px 10px; gap:10px;
+}
+body:is([data-layout=c],[data-layout=d]) #relics b { margin-left:auto }
+#open-relics:not([hidden]) {
+  grid-column:2; grid-row:1; justify-self:end; padding:0 12px;
+  display:flex; gap:8px; align-items:center; min-height:44px; border-color:var(--accent-border); color:var(--accent);
+}
+#open-relics b { border-radius:50%; padding:3px 6px; background:var(--accent); color:var(--ink); font:900 13px/1 var(--body) }
+[data-layout=d] .shop-heading { grid-template-columns:auto 1fr auto; column-gap:12px }
+[data-layout=d] #shop-title { grid-row:1; grid-column:1 }
+[data-layout=d] #sort { grid-row:1; grid-column:3 }
+body[data-layout=d] #relics:popover-open {
+  position:fixed; inset:0; margin:auto; width:min(340px,92vw); padding:14px;
+  background:var(--ink); border:1px solid var(--accent-border); border-radius:10px; box-shadow:6px 6px #0008;
+}
+#relics:popover-open::backdrop { background:#08090e91 }
+/* E — the three sockets travel with the existing budget bar. */
+body[data-layout=e] #relics { gap:10px }
+body[data-layout=e] #relics .token { width:44px; height:42px }
+body[data-layout=e] #relics svg { width:23px; height:23px }
+@media(min-width:701px) and (max-width:1020px) {
+  [data-layout=e] .budget-detail { display:none }
+  [data-layout=e] .draft-budget { gap:6px; padding-inline:6px }
+  [data-layout=e] .phase-tabs button { padding-inline:4px }
+}
+/* F — lightweight named links, with no card frames. */
+body[data-layout=f] #relics { margin:-4px 0 10px; gap:0; flex-wrap:wrap }
+body[data-layout=f] #relics .token {
+  height:40px; width:auto; padding:0 14px; background:none; border:0; box-shadow:none; gap:7px;
+}
+body[data-layout=f] #relics .token:first-child { padding-left:0 }
+body[data-layout=f] #relics .token + .token { border-left:1px solid var(--divider); border-radius:0 }
+body[data-layout=f] #relics .token:hover { color:var(--accent) }
+body[data-layout=f] #relics .token svg { width:21px }
+body[data-layout=f] #relics small { display:none }
+@media(max-width:1000px) {
+  [data-layout=a] .shop-heading,[data-layout=d] .shop-heading { grid-template-columns:1fr auto; gap:6px }
+  [data-layout=a] #sort,[data-layout=d] #sort { grid-row:2; grid-column:1/-1; justify-self:start }
+  [data-layout=a] #shop-instruction,[data-layout=d] #shop-instruction { grid-row:3 }
+  body[data-layout=a] #relics { gap:9px; margin-right:4px }
+  body[data-layout=a] #relics .token { width:41px; height:41px }
+}
+@media(max-width:700px) {
+  html:has(body[data-layout=b]) {
+    scrollbar-width:thin; scrollbar-color:#d6b47c70 transparent;
+  }
+  body[data-layout=b] #relics {
+    position:sticky; top:0; z-index:6; container-type:scroll-state;
+    justify-content:end; gap:13px; padding:2px 6px 15px 0;
+  }
+  body[data-layout=b] #relics::before {
+    content:'RELICS'; font:22px var(--display); margin-right:auto;
+    color:var(--accent); text-shadow:1px 2px 3px var(--ink);
+  }
+  /* Let the scenery show through. Shade the cards only as they pass underneath. */
+  @container scroll-state(stuck: top) {
+    body[data-layout=b] #relics::after {
+      content:''; position:absolute; inset:0 -18px -5px; z-index:-1; pointer-events:none;
+      background:linear-gradient(#101419ed, #101419dd 65%, transparent);
+      backdrop-filter:blur(5px); mask-image:linear-gradient(black 65%, transparent);
+    }
+  }
+  body[data-layout=c] #relics .token { min-height:44px; padding:6px 10px }
+  body[data-layout=c] #relics small { margin-top:1px }
+  [data-layout=e] #draft-budget { flex-wrap:wrap }
+  body[data-layout=e] #relics { order:-1; width:100%; justify-content:center; gap:14px; padding-bottom:3px }
+  body[data-layout=e] #relics .token { height:40px }
+  body[data-layout=f] #relics { flex-wrap:nowrap; align-items:stretch }
+  body[data-layout=f] #relics .token {
+    flex:1; flex-wrap:wrap; align-content:start; height:auto; min-height:48px; font-size:12px;
+    gap:3px 6px; padding:0 3px; text-align:center;
+  }
+  body[data-layout=f] #relics .r-text { order:2; width:100% }
+}

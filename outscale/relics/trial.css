@@ -1,0 +1,101 @@
+#relics { display:flex; gap:8px; margin-bottom:12px }
+#relics:empty { display:none }
+#relics button {
+  display:flex; flex:1; min-width:0; gap:9px; align-items:center; justify-content:start;
+  text-align:left; padding:8px 10px; font:800 15px/1.2 var(--body); color:var(--accent);
+}
+#relics svg { width:28px; flex:none }
+#relics button[aria-pressed=true] { background:var(--accent-surface); border-color:var(--accent) }
+#relics small { display:block; font:500 13px/1.25 var(--body); margin-top:3px; color:var(--paper) }
+.trial-date a { text-decoration:none; color:inherit; font-size:20px; padding:0 8px }
+.trial-date a:first-child { padding-left:0 }
+.relic-impact { font:700 14px/1.4 var(--body); color:var(--accent); margin:8px 0 0 }
+@media(max-width:800px) {
+  #relics button { padding:7px; font-size:13px }
+  #relics small { font-size:12px }
+  #relics svg { display:none }
+}
+
+/* The shelf and the illustrated card use the same spot colors. */
+#relics button:is(.wings,.spear,.belt), .relic-art:is(.wings,.spear,.belt) { --tint:#91dacf }
+#relics button:is(.thread,.box,.pelt), .relic-art:is(.thread,.box,.pelt) { --tint:#ff9785 }
+#relics button:is(.well,.stone,.helm), .relic-art:is(.well,.stone,.helm) { --tint:#c4acf8 }
+#modal:has(.relic-art) {
+  width:min(426px,calc(100% - 28px)); max-height:calc(100dvh - 32px);
+  border:3px solid #0c0e14; border-radius:12px; box-shadow:0 0 0 2px #ad9163,6px 8px #000b;
+  background:radial-gradient(#ffffff09 1px,transparent 1px) 0 0/5px 5px, #1d1e27;
+}
+#modal:has(.relic-art)::backdrop { background:#080a12c4 }
+#content:has(.relic-art) {
+  --banner:clamp(122px,37vw,158px);
+  position:relative; padding:0 clamp(14px,5vw,20px) 18px; text-align:center;
+}
+#content .line:has(.relic-art) { justify-content:center; padding-top:calc(var(--banner) - 28px) }
+#relics button, .relic-art { --tint:#e7bf7a }
+.relic-art {
+  position:absolute; inset:0 0 auto; height:var(--banner); display:grid; justify-items:center;
+  clip-path:polygon(0 0,100% 0,100% 88%,0 100%);
+  background:
+    radial-gradient(ellipse at center,#fff0b6 3%,transparent 50%,#080916a8 100%),
+    repeating-conic-gradient(from 10deg,var(--tint) 0deg 5deg,transparent 5deg 11deg,
+      var(--tint) 11deg 12deg,transparent 12deg 15deg,var(--tint) 15deg 23deg,transparent 23deg 31deg),
+    color-mix(in srgb,var(--tint) 43%,#121626);
+}
+.relic-art::before,.relic-art::after { content:''; position:absolute; inset:0; pointer-events:none }
+.relic-art::before {
+  background:radial-gradient(#090b1d87 1px, transparent 1.4px) 0 0/4px 4px;
+  mask-image:radial-gradient(ellipse,transparent 25%,#000 90%);
+}
+.relic-art::after { background:url(../art/paper.svg); opacity:.36; mix-blend-mode:overlay }
+.relic-illustration {
+  color:var(--tint); fill:currentColor; stroke:#12111c; stroke-width:4.5; stroke-linejoin:round;
+}
+.relic-art svg {
+  position:absolute; top:5%; height:71%; overflow:visible;
+  filter:drop-shadow(2px 4px #100f18) drop-shadow(0 0 1px #fff0c2);
+}
+.relic-name {
+  position:relative; display:block; transform:rotate(-2deg); font-size:clamp(28px,8.8vw,39px);
+  color:#fff3d6; -webkit-text-stroke:5px #101119; paint-order:stroke fill;
+  text-shadow:2px 4px #0d0e14; letter-spacing:.02em; text-wrap:balance;
+}
+.relic-price {
+  position:absolute; left:0; top:14px; padding:4px 12px 5px; color:#19151a;
+  font-size:27px; background:#f5cf84; border:3px solid #16151a; border-left:0;
+}
+#content .line:has(.relic-art) .close {
+  position:absolute; right:9px; top:9px; width:44px; height:44px; border:2px solid #12111a;
+  border-radius:50%; color:var(--paper); background:#191922; box-shadow:1px 2px #0008;
+}
+#content .line:has(.relic-art) .close:hover { color:var(--accent); border-color:currentColor }
+#content p.relic-lore { text-wrap:balance; line-height:1.35; margin:12px auto 16px; max-width:35ch }
+.relic-bonuses {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:5px 20px;
+  background:linear-gradient(105deg,#10111600,#101116 18% 82%,#10111600);
+  border-block:1px solid #ebc38455; padding:10px 0; margin-bottom:16px; font:400 clamp(18px,5vw,22px)/1.1 var(--display);
+}
+.relic-bonuses span { display:flex; gap:5px; align-items:center; color:var(--accent) }
+.relic-bonuses span:first-child,.relic-bonuses span:has(svg) { color:var(--green) }
+.relic-bonuses span.penalty { color:var(--red) }
+.relic-bonuses svg { width:1em; height:1em }
+#content button.relic-draft {
+  width:100%; min-height:46px; font:400 22px/1 var(--display); letter-spacing:.04em;
+  color:var(--ink); border:2px solid #100f16; border-radius:5px; box-shadow:var(--control-shadow);
+  background:repeating-linear-gradient(130deg,#0001 0 2px,transparent 2px 9px), #e8bf7e;
+}
+#content button.relic-draft:hover { background-color:#ffda98 }
+.relic-targets { display:grid; gap:7px }
+#content .relic-targets button {
+  display:flex; align-items:center; gap:10px; padding:5px 10px 5px 5px; text-align:left;
+  border-radius:6px; box-shadow:2px 2px #0008;
+}
+.relic-targets .mini { width:42px; height:45px; object-position:top }
+.relic-targets small { display:block; color:var(--muted); font:600 12px var(--body) }
+.relic-targets b { margin-left:auto; color:var(--accent); font:400 19px var(--display); white-space:nowrap }
+#content .relic-targets button:disabled { border-color:var(--green) }
+.relic-targets button:disabled b { color:var(--green) }
+#content .relic-refund { margin-top:10px; width:100%; min-height:44px }
+@media (prefers-reduced-motion:no-preference) {
+  #modal[open] .relic-art svg { animation:relic-arrive .36s cubic-bezier(.22,1.5,.44,1) }
+  @keyframes relic-arrive { from { transform:translateY(8px) scale(.66) rotate(-12deg); opacity:0 } }
+}
