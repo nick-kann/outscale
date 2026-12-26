@@ -14,7 +14,7 @@ For Gauntlet boss art, use the middle row of the [texture comparison](../preview
 | --- | --- | --- |
 | Shop and results | [Phone shop](../previews/phone-shop.webp) · [Expanded card](../previews/card.webp) | Expressive Row C screenprints. Carry the same portrait from the shop through the result button and expanded card. |
 | Playback cast | [Recruit sheet](harbor-sprites.png) | Small bitmap figures with natural proportions, strong profiles and recognizable equipment. |
-| Playback scene | [Robin Hood’s shot](../previews/arrow.webp) · [Kraken finale](../previews/finale.webp) | Crisp pixel edges, clear action and enough quiet space around the subjects to read them in motion. |
+| Playback scene | [Robin Hood’s shot](../previews/arrow.webp) · [Finale outcomes](../previews/battle-outcomes.png) | Crisp pixel edges, clear action and enough quiet space around the subjects to read them in motion. |
 
 ### What to avoid
 
@@ -71,11 +71,11 @@ These dimensions describe the current artwork. Use them as starting points for f
 - **Projectiles** need a readable shape and flight path. The [52 × 10 arrow](harbor/arrow.png) has red fletching, a wooden shaft and a silver head. It turns along its arc. Check that it reads differently from Medusa’s attack and a sword slash before impact.
 - **Bosses** need a recognizable silhouette at first sight. The [110 × 72 Kraken](harbor/kraken.png) has an off-center mantle, one visible amber eye and curling arms lined with suckers. The earlier symmetrical head with two forward-facing eyes looked human.
 - **Backgrounds** use a [native 320 × 180 grid](../harbor-coast.js) with smoothing disabled. Build the scene from crisp color bands, stepped silhouettes and selective reflections. Keep the area behind the action clear.
-- **Phase changes** should be visible without reading the caption. Phase 2 targets a single arm at the pier. In Phase 3 a flare draws the full Kraken to the surface. The number of chains that catch it shows how well the crew did. Stamp the outcome and score inside the scene.
+- **Phase changes** should be visible without reading the caption. Phase 2 targets a single arm at the pier. In Phase 3 a flare draws the full Kraken to the surface. The Kraken sends a wave at the pier before following the flare. Show the distance gained by moving it toward the horizon. Only Fenrir uses chains. Attach them to his moving collar and shoulder and keep the stakes planted. Stamp the outcome and score inside the scene.
 
 ![Phase 2. Robin Hood fires a feathered arrow at a curling tentacle.](../previews/arrow.webp)
 
-![Phase 3. Two chains catch the full Kraken in open water.](../previews/finale.webp)
+![Phase 3. Clear, partial success and failure for the Kraken, Fenrir, Hydra and Cthulhu.](../previews/battle-outcomes.png)
 
 ### Review before expanding a set
 

@@ -1,4 +1,6 @@
 import { harborCoast } from './harbor-coast.js';
+import { progress, ease, arc, battleMotion, burst, bindings, gate, cauterize, guard, counterattack } from './harbor-battle.js';
+
 // Match Team Draft's action and outcome hold. The harbor uses its own cast and objectives.
 const actionMs = 2160;
 const holdMs = 1200;
@@ -30,7 +32,7 @@ export function outcome(points) {
 }
 
 const sharedArt = ['arrow', 'slash', 'impact', 'spray', 'outcomes'];
-const scenery = ['chain', 'boat', 'arm', 'kraken', ...sharedArt];
+const scenery = ['boat', 'arm', 'kraken', ...sharedArt];
 
 function blit(ctx, img, x, y, width, height, opacity = 1) {
   if (opacity <= 0) return;
@@ -50,77 +52,98 @@ function surf(ctx, art, x, y, t, strength) {
   }
 }
 
-function objective(ctx, art, mission, t, success, bait) {
+function lureKraken(ctx, art, t, assigned, breach, bob, { advance, sink }) {
+  // The flare burns offshore. Once the surge breaks, show the distance
+  // gained by moving the Kraken toward the horizon and shrinking its wake.
+  const scale = 1 - .49 * sink;
+  const x = Math.round(140 - advance * .45 + 58 * sink);
+  const waterline = Math.round(130 - 22 * sink);
+  const y = Math.round(waterline - 123 * scale + 130 * (1 - breach) + bob);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  blit(ctx, art.kraken, 0, 0, 177, 117);
+  ctx.fillStyle = '#ff9021';
+  ctx.fillRect(96, 45, 7, 3);
+  ctx.fillRect(100, 42, 5, 4);
+  ctx.fillStyle = '#fff195';
+  ctx.fillRect(100, 44, 3, 2);
+  ctx.restore();
+  surf(ctx, art, x + 53 * scale, waterline, t, 2 * scale);
+  surf(ctx, art, x + 128 * scale, waterline, t + .21, 1.5 * scale);
+  if (!assigned) return;
+  if (t >= .93) {
+    const flicker = Math.round(2 * Math.sin(t * 23));
+    blit(ctx, art.impact, 286, 98 + flicker, 20, 18 - flicker);
+    ctx.fillStyle = '#ffb837';
+    ctx.fillRect(290 + flicker, 117, 12, 1);
+    ctx.fillRect(292 - flicker, 120, 7, 1);
+    return;
+  }
+  for (let i = 9; i >= 0; i--) {
+    const u = clamp(t / .8 - i * .017);
+    const size = 19 - i * 1.6;
+    blit(ctx, art.impact, 116 + 180 * u - size / 2, 94 + 14 * u - 325 * u * (1 - u), size, size, 1 - i / 10);
+  }
+}
+
+function objective(ctx, art, phase, t, grade, motion) {
+  const { mission, crew } = phase;
+  const { strike, advance, sink } = motion;
+  const finale = mission === 3;
   const bob = 2 * Math.sin(t * 5);
-  const settle = clamp((t - 1.14) / .84);
-  const breach = 1 - (1 - clamp((t - .36) / .62)) ** 3;
+  const breach = ease(progress(t, .22, .63));
+  const assigned = crew.length > 0;
+  const won = grade === 'clear', lost = grade === 'failed';
   ctx.save();
   ctx.beginPath();
   ctx.rect(0, 0, 320, 130);
   ctx.clip();
   if (art.adversary) {
-    const finale = mission === 3;
-    const width = finale ? 174 : mission === 2 ? 144 : 116;
-    const height = Math.min(116, width * art.adversary.naturalHeight / art.adversary.naturalWidth);
-    const advance = 34 * breach - (finale ? 64 : 32) * success * settle;
-    const x = 320 - width + 28 - advance;
-    const y = 130 - height + bob + (finale ? 48 : 12) * settle * success;
+    const width = finale ? 174 : mission === 2 ? 144 : 128;
+    const height = Math.round(width * art.adversary.naturalHeight / art.adversary.naturalWidth);
+    const wolf = art.boss === 'fenrir';
+    const x = 314 - width + 46 * (1 - breach) - advance * (finale ? .7 : 1);
+    const y = 130 - height + (wolf ? -14 * arc(breach) - 10 * arc(progress(t, 1.24, .36))
+      : bob + 64 * (1 - breach) + (finale ? 78 : 34) * sink);
     blit(ctx, art.adversary, x, y, width, height);
-    surf(ctx, art, x + width / 2, 130, t, 1 + settle * success);
+    if (wolf) {
+      burst(ctx, x + 42, 127, progress(t, .72, .4), '#a3eaff');
+      burst(ctx, x + 42, 127, progress(t, 1.51, .46), '#a3eaff');
+    } else {
+      surf(ctx, art, x + width / 2, 130, t, .7 + sink);
+    }
+    if (assigned && finale) {
+      if (wolf) bindings(ctx, art.chain, t, grade, Math.round(x), Math.round(y));
+      if (art.boss === 'cthulhu') gate(ctx, t, grade);
+      if (art.boss === 'hydra') cauterize(ctx, x, y, t, grade);
+    }
   } else if (mission < 2) {
-    const loss = (1 - success) * settle;
-    const x = 245 - (mission ? 10 : 55) * success * settle;
+    const settle = ease(progress(t, 1.23, .75));
+    const loss = (won ? 0 : lost ? 1 : .27) * settle;
+    const x = 245 - (mission ? 10 : 55) * (settle - loss);
     ctx.save();
-    ctx.translate(x, 126 + bob + 56 * loss);
-    ctx.rotate(.035 * Math.sin(t * 5) + .55 * loss);
+    ctx.translate(Math.round(x), Math.round(126 + bob + 84 * loss));
+    ctx.rotate(.035 * Math.sin(t * 5) + .98 * loss);
     blit(ctx, art.boat, -53, -78, 106, 80);
     ctx.restore();
     surf(ctx, art, x, 130, t, .22 + loss);
-    if (mission && success) {
-      for (let i = 0; i < 17; i++) {
-        const angle = Math.PI * (1 + i / 16);
-        const a = clamp((t - .95) * 4 - i / 8) * success;
-        blit(ctx, art.impact, x + Math.cos(angle) * 58 - 5, 119 + Math.sin(angle) * 81, 10, 8, a);
-      }
-    }
+    surf(ctx, art, 340 - 77 * settle, 130, t, 3.4 * arc(settle));
+    if (mission && assigned) guard(ctx, x + 55, 89, t, grade);
   } else if (mission === 2) {
-    const x = 150 - 35 * (1 - success) * settle;
-    const depth = 54 * (1 - breach) + 99 * settle * success;
+    const x = 149 - advance;
+    const depth = 84 * (1 - breach) + 108 * sink;
     blit(ctx, art.arm, x, 31 + bob + depth, 139, 105);
     surf(ctx, art, x + 94, 130, t, 1.4);
   } else {
-    const x = 141 + (bait ? 1 : -18) - (1 - success) * settle * 38;
-    const y = 7 + 130 * (1 - breach) + bob + 9 * settle * success;
-    blit(ctx, art.kraken, x, y, 177, 117);
-    // A tiny amber eye glints as the boss breaks the surface.
-    ctx.fillStyle = '#ff9021';
-    ctx.fillRect(Math.round(x) + 96, Math.round(y) + 45, 7, 3);
-    ctx.fillRect(Math.round(x) + 100, Math.round(y) + 42, 5, 4);
-    ctx.fillStyle = '#fff195';
-    ctx.fillRect(Math.round(x) + 100, Math.round(y) + 44, 3, 2);
-    surf(ctx, art, x + 53, 130, t, 2 - settle);
-    surf(ctx, art, x + 128, 130, t + .21, 1.5 - settle);
-    if (bait && t < .8) {
-      for (let i = 9; i >= 0; i--) {
-        const u = clamp(t / .8 - i * .017);
-        const size = 19 - i * 1.6;
-        blit(ctx, art.impact, 116 + 112 * u - size / 2, 94 + 16 * u - 325 * u * (1 - u), size, size, 1 - i / 10);
-      }
-    }
-    // Lay two lengths of the pier's iron chain across the lower arms.
-    for (let side = 0; side < success * 2; side++) {
-      const caught = clamp((t - 1.23 - side * .27) / .37);
-      ctx.save();
-      ctx.translate(x + 91, y + 85);
-      ctx.rotate(side ? .31 : -.31);
-      if (side) ctx.scale(-1, 1);
-      for (let i = 0; i < Math.floor(19 * caught); i++) {
-        ctx.drawImage(art.chain, i * 8 - 76, 0, 9, 6);
-      }
-      ctx.restore();
-    }
+    lureKraken(ctx, art, t, assigned, breach, bob, motion);
   }
   ctx.restore();
+  if (art.adversary || mission >= 2) {
+    if (assigned && !finale) guard(ctx, 137 - motion.push, 88, t, grade);
+    counterattack(ctx, art.boss, t, grade, finale, art.spray);
+    if (strike) blit(ctx, art.impact, 180, finale ? 34 : 55, 55, 43, strike);
+  }
 }
 
 function effect(ctx, art, kind, x, target, y, u) {
@@ -134,9 +157,8 @@ function effect(ctx, art, kind, x, target, y, u) {
     // Rotate the shaft to the tangent of the arrow's ballistic path.
     ctx.translate(end, height - 45 * flight * (1 - flight));
     ctx.rotate(Math.atan2(y - 98 + 45 * (2 * flight - 1), target - x));
-    blit(ctx, art.arrow, -24, -5, 56, 10, (1 - u) * 6);
+    blit(ctx, art.arrow, -49, -5, 52, 10, (1 - u) * 6);
     ctx.restore();
-    if (u > .75) blit(ctx, art.impact, target + 9, y - 16, 34, 28, Math.sin((u - .75) * Math.PI * 4));
     return;
   }
   if (kind === 'slash') {
@@ -190,41 +212,55 @@ function stamp(ctx, phase, sheet) {
   ctx.restore();
 }
 
+// Pivot at the feet so a wind-up, lunge and landing keep contact with the deck.
+function fighter(ctx, sprite, x, size, attack, push, fall, leap) {
+  ctx.save();
+  ctx.translate(Math.round(x + 12 * attack - push), Math.round(134 - 5 * attack - 15 * leap));
+  ctx.rotate(.12 * attack - .2 * leap - .74 * fall);
+  ctx.shadowColor = paper;
+  ctx.shadowOffsetX = 2;
+  blit(ctx, sprite, -size / 2, -size * 9 / 8, size, size * 9 / 8);
+  ctx.restore();
+}
+
 function draw(ctx, art, sprites, phase, elapsed) {
   const { mission, crew, points } = phase;
   const t = Math.min(actionMs, elapsed) / 1000;
-
-  const success = phase.verdict ? Number(phase.verdict.win) : points >= 120 ? 1 : points >= 80 ? .5 : 0;
+  const { grade } = phase.verdict ?? outcome(points);
+  const motion = battleMotion(t, grade, crew.length > 0);
+  const won = grade === 'clear';
   ctx.setTransform(2, 0, 0, 2, 0, 0);
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(art.coast, 0, 0, 320, 180);
   if (art.rival) {
-    // A second stretch of dock for the opposing fighter.
     ctx.save();
-    ctx.translate(320,0);
-    ctx.scale(-1,1);
-    ctx.drawImage(art.coast,0,125,135,55,0,125,135,55);
-    const recoil = clamp((t - 1.12) / .42);
-    const x = 42 + 26 * Math.sin(Math.PI * clamp((t - .3) / .9)) - 27 * success * recoil;
-    blit(ctx,art.rival,x,44,80,90);
+    ctx.translate(320, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(art.coast, 0, 125, 135, 55, 0, 125, 135, 55);
+    const hit = won ? ease(progress(t, 1.02, .52)) : 0;
+    fighter(ctx, art.rival, 91, 72, arc(progress(t, .48, .94)), 24 * hit, hit * .8, arc(hit));
+    effect(ctx, art, effects[phase.rival], 107, won ? 155 : 212, 83, (t - .5) / (won ? .7 : 1.34));
     ctx.restore();
-    effect(ctx,art,effects[phase.rival],210,103,87,(t-.12)/1.2);
-  } else objective(ctx, art, mission, t, success, crew.length > 0);
+    burst(ctx, won ? 216 : 103, 85, progress(t, won ? 1.02 : 1.52, .5), won ? '#ffb837' : '#ff6742');
+  } else objective(ctx, art, phase, t, grade, motion);
 
-  // Static bitmap cast. The lead stands closest to the objective.
+  const boat = art.boss === 'kraken' && mission < 2;
+  const target = art.rival ? 216 : boat ? 237 : 205;
+  const height = boat ? 40 : art.rival || mission !== 3 ? 81 : 57;
   for (let i = crew.length - 1; i >= 0; i--) {
-    const size = i ? 48 : 64;
-    const x = 104 - i * Math.min(51, 86 / Math.max(1, crew.length - 1));
-    const sprite = sprites.get(crew[i].id);
-    if (sprite.naturalWidth) {
-      ctx.save();
-      ctx.shadowColor = paper;
-      ctx.shadowOffsetX = 2;
-      ctx.drawImage(sprite, Math.round(x - size / 2), 134 - size * 9 / 8, size, size * 9 / 8);
-      ctx.restore();
-    }
-    effect(ctx, art, effects[crew[i].id], x + 18, art.rival ? 223 : mission < 2 ? 217 : 194,
-      mission === 3 ? 61 : 81, (t - .29 - i * .12) / 1.15);
+    const size = i && !phase.verdict ? 48 : 64;
+    const x = 106 - i * Math.min(64, 82 / Math.max(1, crew.length - 1));
+    const delay = i * .06;
+    const windup = arc(progress(t, .08 + delay, .3));
+    const attack = arc(progress(t, .38 + delay, .74)) - .5 * windup;
+    const push = boat ? 0 : motion.push * x / (crew.length > 1 ? 210 : 106);
+    const fall = boat ? 0 : motion.fall * Math.min(1, x / 78);
+    const leap = boat || won ? 0 : arc(motion.recoil) * (grade === 'partial' ? .45 : 1);
+    fighter(ctx, sprites.get(crew[i].id), x, size, attack, push, fall, leap);
+    effect(ctx, art, boat ? 'signal' : effects[crew[i].id], x + 18, target, height + i * 6, (t - .36 - delay) / .84);
+  }
+  if (!boat && !won && crew.length && !art.rival) {
+    burst(ctx, 104, 85, progress(t, 1.52, .48), '#ff6742');
   }
   if (elapsed >= actionMs) stamp(ctx, phase, art.outcomes);
 }
@@ -236,8 +272,9 @@ export function playHarbor(root, phases, finish, boss = 'kraken') {
   const cue = root.querySelector('#playback-cue');
   const skip = root.querySelector('#skip-playback');
   const next = root.querySelector('#next');
-  const art = {};
+  const art = { boss };
   const assets = boss === 'kraken' ? scenery : [boss, boss + '-coast', ...sharedArt];
+  if (boss === 'fenrir') assets.push('chain');
   for (const name of assets) {
     art[name] = new Image();
     art[name].src = new URL('art/harbor/' + name + '.png', import.meta.url);
@@ -323,6 +360,7 @@ export function playDuel(canvas, boss, result, finish) {
   const sprites = new Map(crew.map(c => [c.id,image('sprites/'+c.id)]));
   const art = {};
   for (const name of scenery) art[name] = image('harbor/'+name);
+  if (boss.id === 'fenrir') art.chain = image('harbor/chain');
   if (effects[boss.id]) art.rival = image('sprites/'+boss.id);
   else if (boss.id !== 'kraken') {
     art.adversary = image('harbor/'+boss.id);
@@ -339,6 +377,7 @@ export function playDuel(canvas, boss, result, finish) {
   ctx.clearRect(0,0,canvas.width,canvas.height);
   Promise.all([...sprites.values(),...Object.values(art)].map(img => img.decode())).then(() => {
     if (stopped) return;
+    art.boss = boss.id;
     art.coast = harborCoast(art.backdrop);
     frame = requestAnimationFrame(step);
   }).catch(() => { if (!stopped) finish(); });
