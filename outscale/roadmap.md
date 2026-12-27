@@ -4,7 +4,7 @@
 
 **[Devlog and backlog](#devlog-and-backlog) is the source of truth for what’s next.** Choose from its unchecked items. The rest of this roadmap provides context, playtest notes and milestone history.
 
-**Live routes** — [OUTSCALE](https://playoutscale.com/) opens Relics 4. [Gauntlet](https://playoutscale.com/outscale/gauntlet/) opens Legends. [Original Team Draft](https://playoutscale.com/?og) retains Marvel/DC saves and challenges. Numeric versioned challenges still open the original game. Old `?prototype` links and the [legacy shop redirect](../prototypes/outscale/shop.html) resolve to the commercial draft.
+**Live routes** — [OUTSCALE](https://playoutscale.com/) opens Relics 5. [Gauntlet](https://playoutscale.com/outscale/gauntlet/) opens Legends 2. [Original Team Draft](https://playoutscale.com/?og) retains Marvel/DC saves and challenges. Numeric versioned challenges still open the original game. Old `?prototype` links and the [legacy shop redirect](../prototypes/outscale/shop.html) resolve to the commercial draft.
 
 **Local milestone — 90 recruits in both modes.** Run `npm run dev` and open the [local shop](http://127.0.0.1:4173/). Team Draft and Gauntlet share the striped loading bar and show the date as a label. Keep dated challenge links playable. [Original 72 portraits](previews/tides-roster.jpg) · [18 additions](previews/expansion-cast.png) · [Boss banners](previews/tides-banners.png) · [Playback](previews/tides-playback.png) · [Integration checks](balance/relics-v5.md).
 
@@ -76,6 +76,10 @@ The default [`relics-5` calendar](balance/relics-v5.json) uses [proposal 8](rost
 - [ ] **Live Battle** — Build the mode using the existing Live Battle plan.
 - [ ] **Player check** — Show one unstamped panel at a time and ask players what happened. To see the motion, lock a lineup in a fresh [December 23 Kraken draft](http://127.0.0.1:4173/?day=2026-12-23&v=tides-2) and watch the wave before the score appears. Compare the [December 24 Fenrir draft](http://127.0.0.1:4173/?day=2026-12-24&v=tides-2) for the chains. The [timing tests](harbor-battle.test.mjs), syntax checks and full suite passed. Checked unstamped frames for all four bosses and playback controls in Chrome at phone and desktop widths.
 
+- [x] **Cloudflare Pages migration** — The [GitHub Actions workflow](../.github/workflows/pages.yml) tests and publishes `_site` to the `outscale` Pages project on pushes to `main`, Monday refreshes and manual runs on `main`. It precomputes 120 days of puzzles. The workflow uses the repository variable `CLOUDFLARE_ACCOUNT_ID` and secret `CLOUDFLARE_API_TOKEN` with Cloudflare Pages Edit access.
+  - Keep `https://playoutscale.com` and the existing save keys. Cloudflare redirects HTTP and `www` to that address with the full path and query string. The previous GitHub Pages deployment still redirects old `nick-kann.github.io/outscale/` links.
+  - [First deployment](https://github.com/nick-kann/outscale/actions/runs/52038102489) — All 134 tests passed. Verified Team Draft and Gauntlet save restoration on the preview, both shared challenges, `?og` and a numeric draft link. All 25 checks of routes, files and exclusions passed on the preview and live domain. Keep the root [404 page](404.html) so missing files return 404 instead of the homepage.
+
 ## Decisions to carry forward
 
 | Status | Decision |
@@ -88,7 +92,8 @@ The default [`relics-5` calendar](balance/relics-v5.json) uses [proposal 8](rost
 | Chosen | Both modes use the [six stats](stats.md) and [shared icons](../src/shared/stat-icons.js). Team Draft shows static weight dots and reveals ratings at lock-in. Gauntlet reveals ratings after recruitment. |
 | Chosen | Reserve Cthulhu exclusively for an eldritch boss encounter. Archangel Michael is a $7 recruit. |
 | Proposed | The [ten additional characters and sample prices](README.md#proposed-first-shop), Dracula at $5 and the Kraken as first boss. The prototype benchmark covers these sample prices. The existing sheets show Dracula at $6. |
-| Open | Commercial name and asset clearance, launch host, domain migration, which features to sell and what to charge. The commercial draft uses the existing domain. |
+| Chosen | Host on Cloudflare Pages at `playoutscale.com` and deploy through GitHub Actions. |
+| Open | Commercial name and asset clearance, which features to sell and what to charge. |
 
 ## 1. From portraits to an 18-card shop
 
