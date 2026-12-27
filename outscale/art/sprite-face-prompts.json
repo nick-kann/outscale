@@ -1,0 +1,149 @@
+{
+  "date": "2026-12-26 to 2026-12-27 UTC",
+  "tool": "OpenAI built-in imagegen (model not reported)",
+  "terms": "https://openai.com/policies/terms-of-use/",
+  "roster": "../roster-v8.json",
+  "references": "OUTSCALE artwork at 5239929. First, the previous sprite at the listed file path enlarged 4× with nearest neighbor. Second, the listed portrait reduced to 246 × 328. Third, the four style references enlarged 4× with nearest neighbor.",
+  "styleReference": [
+    "sprites/arthur.png",
+    "sprites/thor.png",
+    "sprites/helsing.png",
+    "sprites/sandman.png"
+  ],
+  "processing": "ImageMagick. Threshold alpha at 57%, trim and resize the whole figure to the recorded size using a triangle filter with the listed blur. Threshold alpha at 43%, center at the foot of a transparent 64 × 72 canvas and remap to the listed sRGB colors and transparency without dithering. Strip metadata.",
+  "prefix": "Redesign a single static OUTSCALE sprite on a genuinely transparent background. Image 1 is the old sprite. Revise the pose and especially the face. Image 2 is our character's portrait, use its identity, distinctive features and colors. Image 3 shows four OTHER revised sprites, reference for visual style, anatomy, and pixel scale only. Draw ONLY the specified figure, entire body, facing RIGHT. Match the third image's low-resolution 16-bit adventure game pixel art with solid, chunky square pixels and crisp stepped edges, as if a 64 x 72 pixel bitmap enlarged with nearest neighbor. One logical pixel thick dark outline, limited palette of 10 to 12 flat colors, decisive bold shapes, one hard-edged shadow. IMPORTANT: light the visible cheek, nose and brow, leave face in full light with a clear expressive eye. No face lost in shadow. Natural realistic body proportions as in image 3 (six heads high), no chibi. Feet on a common baseline unless airborne. Include ALL equipment and extremities, centered with small transparent margins. No anti-aliasing, gradient, texture, glow, particles, background, floor, ground shadow, lettering or UI. ",
+  "sprites": [
+    {
+      "id": "alice",
+      "file": "sprites/alice.png",
+      "sourceImage": "exec-a46adb17-a1dc-4e9b-9cd6-9d94c3059b5d.png",
+      "portrait": "generated/scene-alice.webp",
+      "prompt": "Alice in Lewis Carroll's original story. Curious young girl in a lavender Victorian knee-length dress with puff sleeves, white lace collar, white pinafore tied with a bow in back, white stockings, black Mary Janes. Wavy chestnut bob with a dark ribbon, rosy lit freckled face, bright eye looking upward at a single bold old-fashioned golden key with a large round bow and visible teeth, held up by her fingers in clear space on the RIGHT. Other hand lifts the hem of dress a little as she steps forward. No other props.",
+      "size": [35, 59],
+      "filterBlur": 0.25,
+      "palette": "1c1123 4f211b 913d1c ce6028 ffab71 ffd7a3 fff5de 502c54 90539a cf92d0 e1caf1 f2ac12 534555",
+      "compareWith": "nightingale"
+    },
+    {
+      "id": "david",
+      "file": "sprites/david.png",
+      "sourceImage": "exec-fdce41a4-11ba-47ab-8865-1ab281d3e7cb.png",
+      "portrait": "generated/scene-david.webp",
+      "prompt": "The biblical shepherd David winding his sling, as in the portrait. Athletic, youthful with short dark chestnut curls, a simple narrow golden headband with NO loose ends, determined sunlit profile. Saffron and ivory single-shoulder knee length tunic, brown belt with a stone pouch, leather sandals. Braced wide stance, one hand stretches ahead to RIGHT, other fist raised back on LEFT gripping the two cords of a traditional shepherd’s sling mid-whirl. Two tawny cords visibly connect the raised hand to one small loaded leather cradle sweeping overhead, against open space, separate from his hair. No forked slingshot, no other weapons. Important change from the card: omit the ribbons from the headband. Keep the entire area in front of his face and his chin completely empty and transparent. No ribbons, loose ends, ties, scarf, or other items near the face. Use the exact same grid of chunky square pixels on the face as on the tunic. Just a one pixel dot for an eye and a flat cheek, no fine lines or tiny features.",
+      "size": [50, 64],
+      "filterBlur": 0.36,
+      "palette": "1e101d 522019 792d19 a4502a d87540 f7ad69 ffe0a4 ffba18 e8941b fff3ce b68668 8d4c26 47313b",
+      "compareWith": "peter"
+    },
+    {
+      "id": "mowgli",
+      "file": "sprites/mowgli.png",
+      "sourceImage": "exec-2dee3343-0387-4e38-8477-6b571a4b12fb.png",
+      "portrait": "generated/scene-mowgli.webp",
+      "prompt": "Mowgli of Kipling's Jungle Book in the supplied book illustration, one sprite with his small grey wolf companion from the old sprite. Young Indian boy scout in a modest golden ochre one-shoulder forest tunic covering torso to knees, knotted belt, bare feet. Windswept black hair, expressive bright warm brown face, alert eyes. Low poised crouching stance looking right with one hand near ground like his portrait. Grey wolf cub at his right side facing right with cream muzzle, distinct black nose, triangular ears, four feet. Keep the heads well separated. Compact silhouette. No tree, no foliage, no other figures.",
+      "size": [59, 50],
+      "filterBlur": 0.36,
+      "palette": "17111a 272131 63311f 974423 cf6b29 eb9146 ffbe72 ffc32b af6317 fff0c5 42414d 777788 b1b0a1",
+      "compareWith": "aladdin"
+    },
+    {
+      "id": "musashi",
+      "file": "sprites/musashi.png",
+      "sourceImage": "exec-d25837b7-15bb-4b02-b3a7-8a480649310a.png",
+      "portrait": "generated/scene-musashi.webp",
+      "prompt": "Historical Miyamoto Musashi. Tall lean Japanese swordsman with a dark windblown high topknot, visible stern sunlit profile with sharp brow and short pointed beard matching his portrait. Ink navy kimono with pale lapel, indigo pleated hakama and cream waist sash tied behind, straw sandals. Deep, stable wide fighting stance, both hands holding a drawn bright silver katana low in front, blade curving up diagonally toward upper RIGHT in clear space away from face. One shorter sword sheathed at his belt. One blade drawn only. No background.",
+      "size": [56, 68],
+      "filterBlur": 0.25,
+      "palette": "100f1b 232232 132948 2a4572 4e6f90 97b4ce d7e3ed fff2d6 84412d d87341 ffac75 ffd399 eeb74c",
+      "compareWith": "zorro"
+    },
+    {
+      "id": "hercules",
+      "file": "sprites/hercules.png",
+      "sourceImage": "exec-99d34ed2-a780-4e6e-a27c-aa357469bdc0.png",
+      "portrait": "generated/action-hercules.webp",
+      "prompt": "Heracles of Greek myth. Exceptionally muscular broad-shouldered adult Greek hero, short black curls and thick full black beard, warm copper sunlit face with fierce expression. The vivid tawny-orange Nemean lion pelt worn as hood, open fangs framing his face and mane spilling over back, no dark shadow over face. Ivory draped short tunic with blue diagonal sash, leather belt, strapped sandals. One fist planted on hip, other grips his massive knotted wooden club angled forward to right, broad end up. Legs spread, weight firmly planted. No boulder, no other animal.",
+      "size": [59, 71],
+      "filterBlur": 0.25,
+      "palette": "18121c 3f2323 64321c 9c4c2e f28a52 ffbd7c b73717 ff900c ffd349 ffe1ad 14395d 18679b fff4dc",
+      "compareWith": "beowulf"
+    },
+    {
+      "id": "hermes",
+      "file": "sprites/hermes.png",
+      "sourceImage": "exec-990caef2-3c74-43ff-b080-a181c9292f24.png",
+      "portrait": "generated/scene-hermes.webp",
+      "prompt": "Hermes of ancient Greece caught in a weightless flying sprint toward the RIGHT. Bright warm skin, clean shaven smiling determined profile, dark curls and small blue and gold traveling cap with a clearly visible white wing. Distinctive large white wings on his golden sandals. White short tunic with deep cobalt shadows flying behind him. Bent front knee high, other leg stretched out behind, feet separated. His near hand carries a small upright golden winged caduceus staff clear of his face to right, other arm swept back. Keep wings compact. No clouds, no floor.",
+      "size": [62, 57],
+      "filterBlur": 0.36,
+      "palette": "100d1e 192452 274686 537db7 a4c9e4 fff7e4 9e5625 e7971b ffc735 ffe188 af5531 f59f58 ffce8a",
+      "compareWith": "perseus"
+    },
+    {
+      "id": "midas",
+      "file": "sprites/midas.png",
+      "sourceImage": "exec-20f153ed-0b67-44df-9ea4-29c57758d658.png",
+      "portrait": "generated/scene-midas.webp",
+      "prompt": "King Midas in Greek myth. A stately middle-aged king crowned in tall bright gold with a large ruby, lit expressive worried face, sweeping dark plum hair and prominent golden beard in warm amber shadow. Regal floor-length purple and wine robes with gold trim as in the portrait. He stares in horror at his open raised shining metallic GOLD HAND, fingers splayed against transparent space at eye level to the RIGHT, well clear of his face. His other hand touches his chest. Make the gold hand emphatic with yellow and ivory glints. Sandaled feet visible. No weapon, no scepter, no sparkles.",
+      "size": [43, 70],
+      "filterBlur": 0.25,
+      "palette": "170f19 380e2a 5e1645 8c2760 c74982 903a13 d66b21 ffb615 ffdf5a fff0b7 a44131 ffad7b ee2432",
+      "compareWith": "hades"
+    },
+    {
+      "id": "achilles",
+      "file": "sprites/achilles.png",
+      "sourceImage": "exec-f49b7cdd-c67b-4186-9265-e67ac17ccf22.png",
+      "portrait": "generated/scene-achilles.webp",
+      "prompt": "Achilles from the Trojan War sprinting forward to the RIGHT in an athletic low spear lunge. Bare head, unmistakable flowing bright blond hair, clean-shaven determined young man's sunlit profile with strong jaw. Polished bronze muscle cuirass, white short skirt with gold leather strips, bronze greaves and strapped sandals. A striking long teal and turquoise cape sweeps behind towards the LEFT. Hand holds one long diagonal spear, shaft from behind his legs toward upper RIGHT, solid silver leaf tip clearly separated from his face. Rear arm flung back, legs spread in a sprinter's long stride. No shield or helmet.",
+      "size": [64, 57],
+      "filterBlur": 0.36,
+      "palette": "101020 4f2419 9b4319 de7d15 ffc127 ffe184 fff0d0 b9673b f6a669 063643 00646a 00a5a4 5de6d8",
+      "compareWith": "arthur"
+    },
+    {
+      "id": "gingerbread",
+      "file": "sprites/gingerbread.png",
+      "sourceImage": "exec-08c72b8c-adc6-4746-8237-cd0f6236ded3.png",
+      "portrait": "generated/scene-gingerbread.webp",
+      "prompt": "The fleeing Gingerbread Man of the old folk tale. The cookie himself, not human. A single golden brown flat baked biscuit in a runaway leaping pose, short rounded cookie limbs pumping and separated like the portrait, round head turned three-quarter RIGHT to clearly see both eyes. Whole baked brown face lit warmly, prominent WHITE ICING smiling open mouth with joyful expression, two dark eyes with white icing highlights and raised white icing eyebrows, one small forehead curl. Exactly two contrasting bright red candy buttons down chest. Bold wavy cream icing trims at cuffs, waist and ankles. No clothes, no shoes, no crumbs, no other objects.",
+      "size": [42, 49],
+      "filterBlur": 0.25,
+      "palette": "271018 5b2013 8b3016 b74918 dc6922 f58a34 fca858 ffd680 fff1cf 860414 e2191a ff5642 fffff0",
+      "compareWith": "pigs"
+    },
+    {
+      "id": "wukong",
+      "file": "sprites/wukong.png",
+      "sourceImage": "exec-99a98506-38d6-4a6c-a1bf-ad14bb5cea72.png",
+      "portrait": "generated/scene-wukong.webp",
+      "prompt": "Sun Wukong, classical Monkey King from Journey to the West. Clever grinning MONKEY profile with very visible apricot muzzle, round ear, white cheek whiskers, flame-orange fur, narrow golden circlet and two long curved red plumes. Red scarf flowing behind to left, golden and red battle tunic, tiger-stripe waist wrap, dark boots. Show one clearly readable curling monkey tail behind him. Agile bent-knee forward fighting pose. Both hands hold his single slender golden iron staff angled from bottom left up toward the RIGHT at the side of his body. Clear face. No clouds.",
+      "size": [56, 71],
+      "filterBlur": 0.25,
+      "palette": "210e18 532020 913015 d85918 ff8a2b ffae57 ffdb8c fff3ce faae18 7a1119 d61f19 41333c a55f16",
+      "compareWith": "mulan"
+    },
+    {
+      "id": "buddha",
+      "file": "sprites/buddha.png",
+      "sourceImage": "exec-2e036b6b-eb9b-4b74-b55e-b99b04ea8932.png",
+      "portrait": "generated/scene-buddha.webp",
+      "prompt": "Respectful depiction of Buddha as in Journey to the West. Seated in serene full lotus position turned three quarters to RIGHT. Very clear tranquil warm golden face with closed eyes, gently smiling lips, elongated earlobes and dark indigo tightly curled hair with rounded topknot. Saffron and vermilion robes in sweeping broad folds, warm golden skin on hands and arms. One open palm raised vertically in reassurance with space between hand and face, other hand rests on lap. Crossed legs form a wide stable base as in old sprite. No shoes, floor, pedestal, flowers or halo.",
+      "size": [44, 55],
+      "filterBlur": 0.25,
+      "palette": "180f25 25234b 694b89 492034 b1511b dd861f ffc345 ffdf76 fff2bc 921929 bb2631 ff7410 ff991d",
+      "compareWith": "suntzu"
+    },
+    {
+      "id": "houdini",
+      "file": "sprites/houdini.png",
+      "sourceImage": "exec-f6982481-147b-4f0a-a8f2-994f2872686a.png",
+      "portrait": "generated/action-houdini.webp",
+      "prompt": "A static pixel portrait of historical escape artist Harry Houdini matching the supplied OUTSCALE artwork. Fit adult, dark wavy swept-back hair, very visible light warm face with stern defiant expression. White collared shirt with sleeves rolled to elbows under a fitted black waistcoat, black trousers, black shoes. Stand three-quarter to RIGHT in a braced stance. Lift both bent forearms with clenched fists up before him at chest height, wrists separated horizontally and plainly bound by two thick bright brass cuffs visibly joined with ONE short sagging U of heavy gold chain. Keep fists clear of his face. No floating links, no tank, no scenery.",
+      "size": [34, 68],
+      "filterBlur": 0.25,
+      "palette": "140f1d 232032 383448 706875 bac4c9 fff3d9 7b4126 cd8057 ffb47b ffda9f b36517 ffc432 ffe88e",
+      "compareWith": "tesla"
+    }
+  ]
+}
