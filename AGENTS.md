@@ -2,7 +2,7 @@
 
 ## Current priority — commercial OUTSCALE
 
-**Start with the [OUTSCALE roadmap and agent handoff](outscale/roadmap.md).** When the user asks to continue or find the next task without specifying a project, follow the OUTSCALE handoff. Read the [OUTSCALE README](outscale/README.md), [current roster and playtest prices](outscale/roster-v6.md) and [art direction](outscale/art/README.md) before making changes.
+**Start with the [OUTSCALE roadmap and agent handoff](outscale/roadmap.md).** When the user asks to continue or find the next task without specifying a project, use the [Devlog and backlog](outscale/roadmap.md#devlog-and-backlog) as the sole source of priorities. Read the [OUTSCALE README](outscale/README.md), [current roster and playtest prices](outscale/roster-v6.md) and [art direction](outscale/art/README.md) before making changes.
 
 Write the commercial brand as **OUTSCALE**. The root `index.html` serves the commercial draft. Keep its implementation, assets and tests under `outscale/`. The original Marvel/DC game opens with `?og`. Keep only the legacy [shop redirect](prototypes/outscale/shop.html) at its original path. Preserve old challenge URLs and exclude the gallery, studies and balance tools from Pages.
 
