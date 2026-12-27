@@ -22,7 +22,7 @@ The original [Team Draft](https://playoutscale.com/?og) and [Gauntlet](https://p
 
 Team Draft's lineup solver evaluates legal lineups for both opening approaches. It screens the daily shop so at least one highest-scoring lineup clears all three phases, and gives players a benchmark for their own score. Gauntlet's solver checks that each opening pick has a path to winning all five fights.
 
-Challenge links and browser saves keep their original date and rules version. GitHub Pages serves 120 days of precomputed puzzles, and the browser can generate a puzzle from its date and version when the published file is missing.
+Challenge links and browser saves keep their original date and rules version. The site serves 120 days of precomputed puzzles, and the browser can generate a puzzle from its date and version when the published file is missing.
 
 ## Run locally
 
@@ -49,7 +49,7 @@ npm test
 | Original Gauntlet combat, daily selection, and UI | [gauntlet-v3.js](src/gauntlet/gauntlet-v3.js) · [gauntlet-v7.js](src/gauntlet/gauntlet-v7.js) · [gauntlet-ui.js](src/gauntlet/gauntlet-ui.js) |
 | Shared UI and character data | [src/shared](src/shared) · [src/roster](src/roster) |
 | Motion Comic playback and sprite sources | [draft-playback.js](src/playback/draft-playback.js) · [art/sprites](art/sprites) · [UI notes](docs/ui.md) |
-| Daily generation and deployment | [Precompute script](scripts/precompute-drafts.mjs) · [GitHub Pages workflow](.github/workflows/pages.yml) |
+| Daily generation and deployment | [Precompute script](scripts/precompute-drafts.mjs) · [Cloudflare Pages workflow](.github/workflows/pages.yml) |
 | Development priorities and balance | [Contributor and agent guide](AGENTS.md) · [Roadmap](docs/roadmap.md) · [Balance workflow](docs/balance/workflow.md) · [Balance history](docs/balance/history.md) |
 | Original Power Matchup game | [Archive and local play instructions](docs/archive/power-matchup.md) |
 

@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Deploy to Cloudflare Pages
 
 on:
   push:
@@ -9,18 +9,19 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  test:
+  publish:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -29,7 +30,7 @@ jobs:
       - name: Prepare static site
         run: |
           mkdir _site
-          cp index.html og.html draft.html gauntlet.html .nojekyll _site/
+          cp index.html og.html draft.html gauntlet.html outscale/404.html _site/
           cp -R assets draft src _site/
           mkdir -p _site/prototypes/outscale
           cp prototypes/outscale/shop.html _site/prototypes/outscale/
@@ -50,17 +51,10 @@ jobs:
           }" "$dest"
       - name: Precompute daily puzzles
         run: node scripts/precompute-drafts.mjs _site
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          path: _site
-  deploy:
-    needs: test
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Deploy
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Install Wrangler
+        run: npm install --prefix "$RUNNER_TEMP/cloudflare" --no-save wrangler@4.177.0
+      - name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: '"$RUNNER_TEMP/cloudflare/node_modules/.bin/wrangler" pages deploy _site --project-name=outscale --branch=main'
