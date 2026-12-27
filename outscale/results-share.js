@@ -13,14 +13,19 @@ export function resultButtons(copyId) {
   </div>`;
 }
 
-export async function shareResults(button, text) {
-  if (!button.classList.contains('results-share')) return copyResults(button, text);
+export async function shareResults(button, text, onSuccess) {
+  if (!button.classList.contains('results-share')) {
+    const copied = await copyResults(button, text);
+    if (copied) onSuccess?.('result_copied');
+    return copied;
+  }
   try {
     // The existing result text already includes the challenge URL.
     await navigator.share({ text });
-    return true;
   } catch (error) {
     // Only offer the manual copy fallback when sharing actually failed.
     return error?.name === 'AbortError';
   }
+  onSuccess?.('result_shared');
+  return true;
 }

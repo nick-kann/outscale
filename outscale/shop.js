@@ -4,7 +4,7 @@ import { cardTap } from './sounds.js';
 import { budget, rotation, versionV5, tideCalendars, tidesRules, expansionRules, challenges, createGame, fitRating, rankLabel } from './harbor.js?v=relics-5';
 import { tidesDraft, newYorkDay, dayLabel } from './harbor-tides.js';
 import { playHarbor, outcome } from './harbor-playback.js?v=91';
-import { resultButtons, shareResults } from './results-share.js';
+import { resultButtons, shareResults } from './results-share.js?v=2';
 import { statIcon as icon } from '../src/shared/stat-icons.js';
 
 const byId = id => document.getElementById(id);
@@ -101,6 +101,15 @@ async function start() {
       if ([0, 1, 2].includes(save.active)) active = save.active;
     }
   } catch { /* Storage may be unavailable. */ }
+  let metrics;
+  let hasPicked = state.picks.some(row => row.length);
+  if (!practice) import('./analytics.js').then(({ setupAnalytics }) => {
+    metrics = setupAnalytics({
+      mode: 'draft', version: challenge, day, boss: encounter.id, shared: !!shared,
+      progress: locked ? 'finished' : hasPicked ? 'resumed' : 'new',
+    });
+    if (locked) metrics?.track('results_viewed', { comparison: !!shared });
+  }).catch(() => {});
   function save() {
     if (practice) return;
     try { localStorage.setItem(key, JSON.stringify({ state, locked, active })); }
@@ -286,6 +295,10 @@ async function start() {
     state.picks = picks;
     if (slot >= 0) active = slot;
     save();
+    if (newPick && !hasPicked) {
+      hasPicked = true;
+      metrics?.track('first_pick', { recruit: cards[i].id });
+    }
     render();
     let landing = 0;
     if (card) {
@@ -383,6 +396,7 @@ async function start() {
   function results() {
     playbackNode.hidden = true;
     resultsNode.hidden = false;
+    metrics?.track('results_viewed', { comparison: !!shared });
     displayedPicks = [];
     const scored = team => ({ ...game.score(team), route: team.route });
     const own = scored(state);
@@ -439,10 +453,11 @@ async function start() {
     const { scores, total } = game.score(state);
     const url = new URL('./', location.href);
     url.search = '?v=' + challenge + (rotating ? '&day=' + day : '') + '&team=' + game.encode(state);
+    const onShared = metrics?.invite(url);
     const { best, threePhase } = game.solve();
     const top = rankLabel(threePhase, total);
     const result = `OUTSCALE · ${bossName}\n${scores.map(n => n >= 120 ? '🟩' : n >= 80 ? '🟨' : '🟥').join('')} ${format(total)}/${format(best)} challenge best · ${top} of three-phase lineups\n${url}`;
-    if (!await shareResults(button, result)) {
+    if (!await shareResults(button, result, onShared)) {
       dialog('Copy your result', '<textarea readonly aria-label="Your result" rows="5"></textarea>');
       const field = modal.querySelector('textarea');
       field.value = result;
@@ -537,6 +552,13 @@ async function start() {
       modal.close();
       locked = true;
       save();
+      if (metrics) {
+        const { scores, total } = game.score(state);
+        metrics.track('game_completed', {
+          score: total / 10, phases_cleared: scores.filter(n => n >= 120).length,
+          budget_left: remaining(), opening: state.route, relic: state.purchase?.item ?? null,
+        });
+      }
       showLocked(true);
     }
   });

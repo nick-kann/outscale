@@ -41,6 +41,7 @@ jobs:
           cp relics/{art.svg,layouts.css,trial.css,trial.js,rules.js,solve.js} "$dest/relics/"
           cp balance/relics-v{4,5}.json "$dest/balance/"
           cp -R gauntlet sounds sounds.js "$dest/"
+          cp analytics.js analytics.css "$dest/"
           cp shop.css gallery.css card-motion.js images.js results-share.js shop.js harbor*.js roster{,-v6,-v8}.json ratings-v{5,6,7,8,9}.json "$dest/"
           cp balance/encounters{,-v6,-v7}.json balance/tides-{encounters,v1,v2}.json "$dest/balance/"
           cp -R art/harbor art/sprites art/sizes art/paper.svg "$dest/art/"

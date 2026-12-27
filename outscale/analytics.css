@@ -1,0 +1,23 @@
+.stats-choice, .stats-choice div, .stats-details div {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.stats-choice {
+  flex-wrap:wrap; gap:4px 16px; padding:7px 12px; text-align:center;
+  background:var(--panel-recess); border-bottom:1px solid var(--draft-line);
+  font:700 14px/1.35 var(--body);
+}
+.stats-choice button, .stats-details button, .stats-info {
+  min-height:38px; padding:5px 13px; border:1px solid var(--line);
+  border-radius:5px; background:var(--panel); font:800 14px var(--body);
+}
+button.stats-info { color:var(--accent); background:transparent; border-color:transparent; text-decoration:underline; text-underline-offset:3px }
+.stats-choice button:hover, .stats-details button:hover, .stats-info:hover { background:var(--accent-surface) }
+.stats-footer { text-align:center; padding:8px 0 calc(18px + env(safe-area-inset-bottom)) }
+dialog.stats-details { width:min(480px,94vw); padding:20px; border-radius:9px; font:600 15px/1.45 var(--body) }
+.stats-details h2 { margin:0; font:400 30px/1.1 var(--display); letter-spacing:1px }
+.stats-details [role=status], .stats-details a { color:var(--accent); font-weight:800 }
+.stats-details div { flex-wrap:wrap; justify-content:flex-end }
+@media(max-width:540px) {
+  .stats-choice span { max-width:35ch }
+  .stats-choice button, .stats-details button { min-height:44px; padding-inline:10px }
+}

@@ -3,7 +3,7 @@ import { cardTap, sound } from '../sounds.js';
 import { accent, flyCard, takeCard } from '../card-motion.js?v=2';
 import { portraitSources, bossWidth, scoutWidth, variant } from '../images.js';
 import { statIcon } from '../../src/shared/stat-icons.js';
-import { resultButtons, shareResults } from '../results-share.js';
+import { resultButtons, shareResults } from '../results-share.js?v=2';
 import { encodeGauntletRun, readGauntletRun } from '../../src/gauntlet/gauntlet-share.js';
 import { setupHowToPlay } from '../../src/shared/how-to-play.js?v=3';
 import { escapeHTML, resultCharacterCard, showPortraitFallbacks } from '../../src/shared/result-character-card.js?v=8';
@@ -71,6 +71,7 @@ function needsPick() {
 let solved;
 let actions=[], started=false, selected=[], scout, recap=false, stored=null;
 let state=replay(day,actions);
+let metrics;
 const warning=()=>$('#warning').textContent='Progress cannot be saved in this browser.';
 function restore() {
   try {
@@ -105,6 +106,12 @@ function commit(action) {
   if (!saveProgress(next)) return false;
   actions=next;
   state=result;
+  if (actions.length === 1) metrics?.track('first_pick', { recruit: state.roster[0].id });
+  if (Array.isArray(action)) {
+    const fight = state.fights.length;
+    metrics?.track('fight_completed', { fight, opponent: day.bosses[fight-1].id, won: state.fights.at(-1).win });
+    if (fight === rounds) metrics?.track('game_completed', { score: state.total, wins: state.wins });
+  }
   reset();
   game.focus({preventScroll:true});
   if (Array.isArray(action)) window.scrollTo(0,0);
@@ -475,6 +482,7 @@ function render() {
   const {roster,fights}=state;
   const picking=needsPick();
   const done=fights.length===rounds;
+  if (done) metrics?.track('results_viewed', { comparison: !!sharedRun });
   const title=roster.length?'Choose your next recruit':'Choose your first recruit';
   const packHint=`Pack ${roster.length+1} of ${packCount} · Select to open`;
   const content=done?results():recap?report(fights.at(-1),fights.length-1)+`<button class="primary-button" id="next">${picking?'Next pack':'Next fight'}</button>`
@@ -570,11 +578,20 @@ game.onclick=async event=>{
   } else if(btn.classList.contains('results-copy')) {
     const url=new URL(location.pathname,location.origin);
     url.search=new URLSearchParams({day:date,v:version,run:encodeGauntletRun(actions)});
+    const onShared = metrics?.invite(url);
     const rank = gauntletRankLabel(solved, state);
     const text=`OUTSCALE Gauntlet · ${date}\n${state.fights.map(f=>f.win?'🟩':'🟥').join('')} ${state.wins}/${rounds} wins · ${state.total}/${rounds*15} · ${rank} of possible runs\n${url}`;
-    if (!await shareResults(btn, text)) window.prompt('Copy result',text);
+    if (!await shareResults(btn, text, onShared)) window.prompt('Copy result',text);
   }
 };
 restore();
+if (key === dailyKey) import('../analytics.js').then(({ setupAnalytics }) => {
+  const done = state.fights.length === rounds;
+  metrics = setupAnalytics({
+    mode: 'gauntlet', version, day: date, boss: day.bosses.at(-1).id, shared: !!sharedRun,
+    progress: done ? 'finished' : actions.length ? 'resumed' : 'new',
+  });
+  if (done) metrics?.track('results_viewed', { comparison: !!sharedRun });
+}).catch(() => {});
 window.addEventListener('storage',e=>{if(e.key===key) restore();});
 setInterval(()=>{if(!valid&&date!==dateKey()) location.reload();},30000);
