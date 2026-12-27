@@ -80,6 +80,12 @@ The default [`relics-5` calendar](balance/relics-v5.json) uses [proposal 8](rost
   - Keep `https://playoutscale.com` and the existing save keys. Cloudflare redirects HTTP and `www` to that address with the full path and query string. The previous GitHub Pages deployment still redirects old `nick-kann.github.io/outscale/` links.
   - [First deployment](https://github.com/nick-kann/outscale/actions/runs/52038102489) — All 134 tests passed. Verified Team Draft and Gauntlet save restoration on the preview, both shared challenges, `?og` and a numeric draft link. All 25 checks of routes, files and exclusions passed on the preview and live domain. Keep the root [404 page](404.html) so missing files return 404 instead of the homepage.
 
+- [x] **PostHog player analytics** — Commercial Team Draft and Gauntlet share an optional [analytics preference](analytics.js). Use **Privacy settings** below the game to change it. Only `https://playoutscale.com` sends events. Exclude the original games, practice shops, full URLs and encoded teams and runs. Keep autocapture and replay off, discard client IPs and use New York time.
+  - **OUTSCALE · Players and retention** in PostHog US counts consenting browsers. A first pick starts a round. Locking a draft or completing fight five finishes it. Compare day 1 and day 7 returns by mode and version after each day ends. Clearing storage or changing devices breaks continuity.
+  - The [growth experiment](growth.md#two-weeks-to-decide-what-to-build) uses random invitation IDs to match copies and native shares to new finishers. Both browsers must opt in. Allow seven days for the invited player to finish and another seven for a return. The synthetic `integration_check` event is excluded.
+  - Run [analytics tests](analytics.test.mjs) and open the [local draft](http://127.0.0.1:4173/?analytics-preview) or [local Gauntlet](http://127.0.0.1:4173/outscale/gauntlet/?analytics-preview) to exercise the controls without sending data. Check decline, withdrawal, save restoration and sharing with tracking blocked.
+  - [Deployment](https://github.com/nick-kann/outscale/actions/runs/52040823727) — All 139 tests passed. Verified the live prompt on desktop and mobile in both modes, its absence on `?og` and delivery of one synthetic event to PostHog.
+
 ## Decisions to carry forward
 
 | Status | Decision |
