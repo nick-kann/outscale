@@ -3,7 +3,8 @@ import { cardTap, sound } from '../sounds.js';
 import { accent, flyCard, takeCard } from '../card-motion.js?v=2';
 import { portraitSources, bossWidth, scoutWidth, variant } from '../images.js';
 import { statIcon } from '../../src/shared/stat-icons.js';
-import { resultButtons, resultTitle, shareResults } from '../results-share.js?v=4';
+import { runResults } from './results.js';
+import { resultTitle, shareResults } from '../results-share.js?v=4';
 import { encodeGauntletRun, readGauntletRun } from '../../src/gauntlet/gauntlet-share.js';
 import { setupHowToPlay } from '../../src/shared/how-to-play.js?v=3';
 import { escapeHTML, resultCharacterCard, showPortraitFallbacks } from '../../src/shared/result-character-card.js?v=8';
@@ -340,7 +341,7 @@ function duoPreview() {
   const boss = day.bosses[state.fights.length];
   const result = fight(boss, duo, state.fights);
   return `<b>${boss.name} · ${result.cleared}/3 met · ${result.score}/15 points</b>
-    ${statTiles(boss,result.values)}${fightEffects(boss,result,true)}
+    ${statTiles(boss,result.values)}${fightEffects(boss,result,'preview')}
     ${lastUse}`;
 }
 
@@ -373,15 +374,15 @@ function fightOutcome(fight) {
   return `<span class="results-outcome ${fight.win?'won':'lost'}">${fight.win?'Victory':'Defeat'} <strong>${fight.score}/15</strong></span>`;
 }
 
-function reportDuo(fight, label) {
-  return `<ul class="report-duo" aria-label="${label}">${fight.duo.map(card => {
+function reportDuo(fight) {
+  return `<ul class="report-duo" aria-label="Fighters">${fight.duo.map(card => {
     const image = card.portrait;
     return `<li><button type="button" class="result-pick" data-report-fighter="${escapeHTML(card.id)}" aria-haspopup="dialog" aria-controls="fighter-detail">${image
       ? `<img src="${escapeHTML(image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}${escapeHTML(card.name)}</button></li>`;
   }).join('')}</ul>`;
 }
 
-function fightEffects(boss, result, compact = false) {
+function fightEffects(boss, result, view = 'recap') {
   const {penalty, effects} = result;
   const status = penalty ? '−2 ' + stats[boss.hit] : 'Avoided';
   let reason;
@@ -390,26 +391,22 @@ function fightEffects(boss, result, compact = false) {
   else reason = stats[boss.trigger] + ' target ' + (penalty ? 'missed' : 'met');
   return `<div class="fight-effects">
     <div class="boss-effect ${penalty ? 'triggered' : 'avoided'}">
-      ${compact ? '' : `<img src="${boss.portrait}" style="object-position:${position(boss)}" alt="">`}
-      <div><b>${boss.title}</b>${compact ? '' : `<span>${reason}</span>`}</div>
+      ${view !== 'recap' ? '' : `<img src="${boss.portrait}" style="object-position:${position(boss)}" alt="">`}
+      <div><b>${boss.title}</b>${view === 'preview' ? '' : `<span>${reason}</span>`}</div>
       <strong>${penalty ? statIcon(stats[boss.hit]) : statIcon('Defense')}${status}</strong>
     </div>
     ${effects.length ? `<div class="fighter-bonuses">${effects.map(effect => `<span>${escapeHTML(effect)}</span>`).join('')}</div>` : ''}
   </div>`;
 }
 
-function report(f,i,sharedFight) {
+function report(f,i) {
   const b=day.bosses[i];
   return `<article class="report results-panel" style="--glow:${b.color}">
     <header><h3>${b.name}</h3>${fightOutcome(f)}</header>
     ${statTiles(b,f.values)}
-    ${reportDuo(f, sharedFight ? 'Your fighters' : 'Fighters')}
+    ${reportDuo(f)}
     <strong>${f.cleared+' of 3 challenges cleared'}</strong>
-    ${fightEffects(b,f)}
-    ${sharedFight ? `<div class="shared-fight">
-      <div><strong>Shared fight</strong>${fightOutcome(sharedFight)}</div>
-      ${reportDuo(sharedFight, 'Shared fighters')}
-    </div>` : ''}</article>`;
+    ${fightEffects(b,f)}</article>`;
 }
 
 function showFighterCard(button) {
@@ -421,37 +418,6 @@ function showFighterCard(button) {
   fighterDialog.scrollTop = 0;
 }
 
-function results() {
-  solved ??= solve(day);
-  const { best } = solved;
-  const rank = gauntletRankLabel(solved, state);
-  return `<section class="gauntlet-results results-surface" aria-labelledby="gauntlet-result-title">
-    <header><h2 id="gauntlet-result-title">${state.wins===rounds?'Clean sweep!':'Gauntlet complete'}</h2>
-    ${resultButtons('copy')}</header>
-    <div class="draft-score-summary results-score-strip">
-      <p class="draft-total"><span>Bosses cleared</span>${state.wins} <small>/ ${rounds}</small></p>
-      <div class="draft-score-context">
-        <p><strong>${state.total}/${rounds*15} points</strong> · Daily best ${best.wins}/${rounds} wins, ${best.total}/${rounds*15} points</p>
-        <p class="gauntlet-rank draft-rank"><strong>${rank}</strong> of possible runs</p>
-        <p class="gauntlet-rank-rule">Ranked by wins, then points.</p>
-      </div>
-    </div>
-    ${sharedRun ? `<section class="gauntlet-comparison results-panel" aria-labelledby="gauntlet-comparison-title">
-      <h3 id="gauntlet-comparison-title">Compare runs</h3>
-      <div class="gauntlet-comparison-grid">
-        ${[[state, 'Your run'], [sharedRun, 'Shared run']].map(([run, label]) => `<div>
-          <h4>${label}</h4>
-          <p><strong>${run.wins}/${rounds} wins · ${run.total}/${rounds*15} points</strong></p>
-          <p>Recruit order</p>
-          <ol>${run.roster.map(card => `<li>${escapeHTML(card.name)}</li>`).join('')}</ol>
-        </div>`).join('')}
-      </div>
-    </section>` : ''}
-    ${state.fights.map((fight, i) => report(fight, i, sharedRun?.fights[i])).join('')}
-    <details class="gauntlet-best"><summary>Reveal a best run · spoilers</summary>
-    <p>Recruit in order · ${best.roster.map(c=>c.name).join(' → ')}</p>${best.fights.map((fight, i) => report(fight, i)).join('')}</details>
-    </section>`;
-}
 function render() {
   if (fighterDialog.open) fighterDialog.close();
   const status = $('#gauntlet-share-status');
@@ -482,15 +448,21 @@ function render() {
   const {roster,fights}=state;
   const picking=needsPick();
   const done=fights.length===rounds;
-  if (done) metrics?.track('results_viewed', { comparison: !!sharedRun });
+  setAtmosphere();
+  if (done) {
+    metrics?.track('results_viewed', { comparison: !!sharedRun });
+    solved ??= solve(day);
+    game.innerHTML = runResults(day, date, state, sharedRun, solved, (boss, result) =>
+      statTiles(boss, result.values) + fightEffects(boss, result, 'results'));
+    return;
+  }
   const title=roster.length?'Choose your next recruit':'Choose your first recruit';
   const packHint=`Pack ${roster.length+1} of ${packCount} · Select to open`;
-  const content=done?results():recap?report(fights.at(-1),fights.length-1)+`<button class="primary-button" id="next">${picking?'Next pack':'Next fight'}</button>`
+  const content=recap?report(fights.at(-1),fights.length-1)+`<button class="primary-button" id="next">${picking?'Next pack':'Next fight'}</button>`
     :picking?`<div class="sealed-pack"><h2>${title}</h2>
       <p>${packHint}</p>${pack(roster.length+1)}</div>
       <div class="pack-preview" inert>${arena(true)}</div>`
     :arena(false);
-  setAtmosphere();
   game.innerHTML=banners()+`<div class="gauntlet-arena">${opponent()}<section class="tabletop">${content}</section></div>`+lineup(roster,fights);
   const bench = game.querySelector('.bench');
   if (bench) {
@@ -526,8 +498,12 @@ game.onclick=async event=>{
     game.focus({preventScroll:true});
   } else if (btn.hasAttribute('data-report-fighter')) {
     showFighterCard(btn);
+  } else if (btn.classList.contains('fight-toggle')) {
+    const details = document.getElementById(btn.getAttribute('aria-controls'));
+    details.hidden = !details.hidden;
+    btn.setAttribute('aria-expanded', String(!details.hidden));
   } else if (boss!==undefined) {
-    if (scout === Number(boss) && activeFight() < rounds) return;
+    if (scout === Number(boss)) return;
     scout=Number(boss);
     game.querySelectorAll('[data-boss]').forEach((tab,i)=>tab.setAttribute('aria-pressed',i===scout));
     game.querySelectorAll('.opponent').forEach((panel,i)=>panel.setAttribute('aria-hidden',i!==scout));
@@ -539,7 +515,6 @@ game.onclick=async event=>{
       });
     });
     accent(game.querySelector('.opponent[aria-hidden=false] .villain img'));
-    if (state.fights.length===rounds) game.querySelectorAll('.report')[scout].scrollIntoView({block:'center'});
   } else if(btn.id==='next') {
     recap=false; scout=state.fights.length; render();
     $('.gauntlet-arena').classList.add('advancing');

@@ -1,9 +1,9 @@
-/* The encounter artwork replaces the shop heading once the scores are visible. */
+/* Team Draft and Gauntlet share the results banner, card stacks and controls. */
 body:has(#results:not([hidden])) {
   background:radial-gradient(#c7c1d409 1px,transparent 1px) 0 0/5px 5px,#17181f;
 }
-#draft-game:has(#results:not([hidden])) { width:min(100%,880px); margin:auto; padding:0 0 14px }
-#draft-game:has(#results:not([hidden])) .draft-intro { display:none }
+main:has(#results:not([hidden])) { width:min(100%,880px); margin:auto; padding:0 0 14px }
+main:has(#results:not([hidden])) :is(.draft-intro,.g-heading) { display:none }
 body:has(#results:not([hidden])) #atmosphere { opacity:.12 }
 #results {
   --side:clamp(15px,5vw,34px);
@@ -130,7 +130,7 @@ body:has(#results:not([hidden])) #atmosphere { opacity:.12 }
 .tally-actions .results-sharing { width:100%; justify-content:center }
 .tally-actions .results-copy { border-radius:6px; box-shadow:var(--bevel),var(--control-shadow) }
 .tally-actions .results-copy:not([data-copied]) { background:var(--brass) }
-#share { width:100%; font-size:21px }
+.tally-actions .results-copy:not(.results-share) { width:100%; font-size:21px }
 .tally-actions .results-share { flex:none; width:46px }
 #results details { margin:0 var(--side); padding:0; border:0; background:none }
 #results details + details { border-top:1px solid #f2dabe26 }
@@ -165,7 +165,7 @@ body:has(#results:not([hidden])) #atmosphere { opacity:.12 }
   .tally-list .phase-stat-hints svg { display:none }
 }
 @media(min-width:701px) {
-  #draft-game:has(#results:not([hidden])) { padding-top:24px }
+  main:has(#results:not([hidden])) { padding-top:24px }
   .tally-banner { border-radius:7px 7px 0 0; padding-block:26px }
   .tally-banner img { top:-13%; height:190%; left:69% }
   #draft-result-title { font-size:62px }
@@ -187,7 +187,7 @@ body:has(#results:not([hidden])) #atmosphere { opacity:.12 }
   .match-side .tally-info { padding-top:10px }
   .match-side .tally-name,.match-side:has(.tally-face + .tally-face) .tally-name { font-size:14px }
   .phase-total,.match-side .phase-total { font-size:36px }
-  #share { width:260px }
+  .tally-actions .results-copy:not(.results-share) { width:260px }
 }
 @media(min-width:820px) {
   .tally-match:not(.split) { grid-template-columns:minmax(0,1fr) 32% minmax(0,1fr) }

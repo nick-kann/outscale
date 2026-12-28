@@ -22,6 +22,15 @@ body {
   background:linear-gradient(var(--night),transparent var(--fade),
     transparent calc(100% - var(--fade)),var(--night));
 }
+/* Mobile Safari can clip the artwork at the viewport during a pull.
+   Finish the fade on screen and keep the sprite travel distance unchanged. */
+@media(max-width:770px), (pointer:coarse) {
+  .backdrop::after {
+    --fade:calc(var(--bleed) + clamp(56px,10svh,84px));
+    background:linear-gradient(var(--night) var(--bleed),transparent var(--fade),
+      transparent calc(100% - var(--fade)),var(--night) calc(100% - var(--bleed)));
+  }
+}
 .floaters {
   position:absolute; inset:0; overflow:hidden;
   container-type:size;

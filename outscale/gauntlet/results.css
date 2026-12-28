@@ -1,0 +1,110 @@
+#gauntlet-result-title { margin:6px 0; font-size:clamp(37px,11vw,56px); line-height:1 }
+.run-results .tally-score small,.run-results .versus-score span { font:inherit; font-size:.62em; letter-spacing:.5px; color:var(--paper) }
+.run-results .versus-score small { color:inherit }
+.run-results .versus-score { align-items:center }
+.run-results .versus-score strong { display:block; font:900 13px var(--body); letter-spacing:0 }
+.run-results .tally-stage.clear { color:var(--green) }
+.run-results .tally-stage.failed { color:var(--red) }
+.run-results .phase-total { display:block }
+.run-results .phase-total small { font:inherit; font-size:.6em; letter-spacing:0; color:#dfd2bf }
+.run-results .tally-face img { object-position:50% 22% }
+
+.fight-row {
+  --face:clamp(50px,14vw,68px);
+  display:grid; grid-template-columns:var(--face) 1fr 32%; align-items:center;
+  gap:clamp(8px,3vw,22px); position:relative; padding-block:12px;
+}
+.fight-row h2 { margin:3px 0; font-size:clamp(21px,6vw,30px) }
+.fight-row .tally-info { position:relative; z-index:1 }
+.fight-row .tally-name { min-height:24px; font-size:13px }
+.fight-toggle {
+  background:none; border:0; padding:0; color:inherit; font:inherit;
+  letter-spacing:inherit; text-align:inherit;
+}
+.fight-row .fight-toggle {
+  isolation:isolate; position:relative; align-self:stretch; margin-block:-12px;
+  display:flex; flex-direction:column; align-items:flex-end; justify-content:end;
+  padding:0 9px 10px 0; text-shadow:0 2px 3px #080912,0 0 7px #080912;
+}
+.fight-art {
+  position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover;
+  object-position:86% 34%; pointer-events:none;
+}
+/* Let the artwork trail behind the names without widening the score button. */
+.fight-row .fight-art,.fight-row .fight-toggle::before {
+  left:auto; width:170%; pointer-events:none;
+  mask-image:linear-gradient(90deg,transparent,#0002 18%,#0009 44%,#000e 62%,black 78%);
+}
+.fight-art[src$="fenrir.webp"] { object-position:54% 20% }
+.fight-art[src$="cthulhu.webp"] { object-position:54% 0 }
+.fight-art[src$="dracula.webp"],.fight-art[src$="snowqueen.webp"] { object-position:85% 40% }
+.fight-row .fight-toggle::before {
+  content:""; position:absolute; inset:0 0 0 auto; z-index:-1;
+  background:linear-gradient(transparent 12%,#17181f40 42%,#17181f99 70%,#17181fe8);
+}
+.target-count { margin-top:3px; font:900 11px var(--body); color:var(--paper) }
+.target-count::after,.match-mission .fight-toggle::after {
+  content:""; display:inline-block; width:6px; height:6px; border:solid var(--accent);
+  border-width:0 2px 2px 0; transform:rotate(45deg); margin:0 3px 3px 8px;
+}
+.fight-toggle[aria-expanded=true] .target-count::after,.match-mission .fight-toggle[aria-expanded=true]::after {
+  transform:rotate(225deg); margin-bottom:0;
+}
+.run-results .match-mission { position:relative; isolation:isolate; overflow:hidden }
+.run-results .match-mission .fight-art {
+  object-position:68% 35%; opacity:.6;
+  mask-image:linear-gradient(90deg,transparent,#000a 22%,black 43% 57%,#000a 78%,transparent);
+}
+.run-results .match-mission h2 { margin:0; text-shadow:1px 2px 2px #080912,0 0 9px #080912 }
+.match-mission .fight-toggle { text-shadow:inherit; width:100%; padding:10px 0; min-height:44px }
+.match-mission .fight-toggle:focus-visible { outline-offset:-2px }
+.run-results .tally-match { padding-block:10px 14px }
+.run-results .match-side .tally-info { padding:0 }
+.run-results .match-side .tally-stage { white-space:nowrap }
+@media(hover:hover) {
+  .fight-toggle:hover .target-count,.match-mission .fight-toggle:hover { color:var(--accent) }
+}
+
+/* Use the same totals and effects shown during play, without another panel. */
+.fight-details { padding:4px 0 16px }
+.fight-details:has(section) { display:grid; gap:15px }
+.fight-details .stat-tiles span { border:0; background:none; padding:3px 0; font-size:12px }
+.fight-details .stat-tiles b { font-size:17px }
+.fight-details .stat-tiles svg { width:17px; height:17px }
+.fight-details .boss-effect { padding:5px 0; background:none; border:0 }
+.fight-details .boss-effect strong { padding:0; background:none; border:0; font-size:13px }
+.fight-details .boss-effect span { font-size:13px }
+.fight-details .fighter-bonuses span { padding:0; background:none; font-size:12px }
+.fight-details .fighter-bonuses { gap:4px 14px }
+.run-results h3 { color:var(--accent); margin:0 0 6px; font-size:14px }
+.run-results details p { font-size:14px; margin:0 0 12px; color:var(--muted) }
+.recruit-order { display:flex; gap:18px; margin:5px 0 16px }
+.recruit-order > div { flex:1; min-width:0 }
+.recruit-order ol { margin:0; padding:0; list-style:none; counter-reset:pick }
+.recruit-order li { display:flex; align-items:center; gap:7px; counter-increment:pick }
+.recruit-order li::before { content:counter(pick,decimal-leading-zero); color:var(--accent); font:17px var(--display) }
+.recruit-order .tally-name { text-align:left; min-height:32px; font-size:13px }
+.best-run summary b { font-size:12px; color:var(--accent) }
+.best-run .tally-list { margin:0 }
+@media(max-width:380px) {
+  .fight-row .fight-toggle { padding-right:4px }
+  .fight-row .tally-name { font-size:12px }
+  .target-count { font-size:10px }
+}
+@media(min-width:701px) {
+  .fight-row { grid-template-columns:var(--face) 1fr 48% }
+  .fight-row .tally-name { font-size:15px }
+  .fight-row .fight-toggle { padding:0 14px 0 0; justify-content:center }
+  .fight-row .fight-toggle::before { display:none }
+  .fight-row .fight-art {
+    right:54px; width:113%;
+    mask-image:linear-gradient(90deg,transparent,#0003 20%,#000b 46%,black 67% 76%,#0009 89%,transparent);
+  }
+  .target-count { font-size:13px }
+  .run-results .match-side .tally-info { padding-top:10px }
+  .fight-details:has(section) { grid-template-columns:1fr 1fr; gap:34px }
+  .recruit-order ol { display:grid; grid-template-columns:1fr 1fr; gap:5px 18px }
+}
+@media(min-width:820px) {
+  .run-results .match-mission .fight-toggle { min-height:108px }
+}
