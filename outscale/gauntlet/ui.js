@@ -578,14 +578,13 @@ game.onclick=async event=>{
   } else if(btn.classList.contains('results-copy')) {
     const url=new URL(location.pathname,location.origin);
     url.search=new URLSearchParams({day:date,v:version,run:encodeGauntletRun(actions)});
-    const onShared = metrics?.invite(url);
     const rank = gauntletRankLabel(solved, state);
     const text=`OUTSCALE Gauntlet · ${date}\n${state.fights.map(f=>f.win?'🟩':'🟥').join('')} ${state.wins}/${rounds} wins · ${state.total}/${rounds*15} · ${rank} of possible runs\n${url}`;
-    if (!await shareResults(btn, text, onShared)) window.prompt('Copy result',text);
+    if (!await shareResults(btn, text, metrics?.track)) window.prompt('Copy result',text);
   }
 };
 restore();
-if (key === dailyKey) import('../analytics.js').then(({ setupAnalytics }) => {
+if (key === dailyKey) import('../analytics.js?v=2').then(({ setupAnalytics }) => {
   const done = state.fights.length === rounds;
   metrics = setupAnalytics({
     mode: 'gauntlet', version, day: date, boss: day.bosses.at(-1).id, shared: !!sharedRun,

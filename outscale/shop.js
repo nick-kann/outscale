@@ -103,7 +103,7 @@ async function start() {
   } catch { /* Storage may be unavailable. */ }
   let metrics;
   let hasPicked = state.picks.some(row => row.length);
-  if (!practice) import('./analytics.js').then(({ setupAnalytics }) => {
+  if (!practice) import('./analytics.js?v=2').then(({ setupAnalytics }) => {
     metrics = setupAnalytics({
       mode: 'draft', version: challenge, day, boss: encounter.id, shared: !!shared,
       progress: locked ? 'finished' : hasPicked ? 'resumed' : 'new',
@@ -453,11 +453,10 @@ async function start() {
     const { scores, total } = game.score(state);
     const url = new URL('./', location.href);
     url.search = '?v=' + challenge + (rotating ? '&day=' + day : '') + '&team=' + game.encode(state);
-    const onShared = metrics?.invite(url);
     const { best, threePhase } = game.solve();
     const top = rankLabel(threePhase, total);
     const result = `OUTSCALE · ${bossName}\n${scores.map(n => n >= 120 ? '🟩' : n >= 80 ? '🟨' : '🟥').join('')} ${format(total)}/${format(best)} challenge best · ${top} of three-phase lineups\n${url}`;
-    if (!await shareResults(button, result, onShared)) {
+    if (!await shareResults(button, result, metrics?.track)) {
       dialog('Copy your result', '<textarea readonly aria-label="Your result" rows="5"></textarea>');
       const field = modal.querySelector('textarea');
       field.value = result;

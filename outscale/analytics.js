@@ -4,7 +4,6 @@ import { newYorkDay } from './harbor-tides.js';
 const token = 'phc_pYSreQZkZtp3VTHrisC2XhYe58wyyHPt4AVTN5rfsxW3';
 const endpoint = 'https://us.i.posthog.com/i/v0/e/';
 const preference = 'outscale:analytics:v1';
-const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const fields = {
   game_opened: ['progress'],
   challenge_opened: [],
@@ -12,141 +11,110 @@ const fields = {
   fight_completed: ['fight', 'opponent', 'won'],
   game_completed: ['score', 'wins', 'phases_cleared', 'budget_left', 'opening', 'relic'],
   results_viewed: ['comparison'],
-  result_copied: ['invitation_id'],
-  result_shared: ['invitation_id'],
+  result_copied: [],
+  result_shared: [],
 };
 
 export function createMetrics({ mode, version, day, boss, shared, progress }, env = window) {
-  const key = [mode, version, day].join('/');
   const params = new URLSearchParams(env.location.search);
-  const incoming = shared && params.get('invite');
   const live = env.location.origin === 'https://playoutscale.com';
   const preview = ['localhost', '127.0.0.1'].includes(env.location.hostname) && params.has('analytics-preview');
   if ((!live && !preview) || params.has('og') || ['mega','doomsday'].includes(params.get('map'))) return;
 
-  function read() {
+  // Keep prior refusals. Retire the old ID and play history without touching saves.
+  function status() {
     try {
-      const value = JSON.parse(env.localStorage.getItem(preference));
-      if (value === false) return false;
-      if (uuid.test(value?.id) && Array.isArray(value.games)) return value;
-    } catch { /* A blocked store always leaves tracking off. */ }
-    return null;
+      const value = env.localStorage.getItem(preference);
+      if (value !== null && value !== 'false') {
+        if (!JSON.parse(value)?.id) return 'unavailable';
+        env.localStorage.removeItem(preference);
+      }
+      if (env.navigator.globalPrivacyControl || env.navigator.doNotTrack === '1') return 'blocked';
+      return value === 'false' ? 'off' : 'on';
+    } catch { return 'unavailable'; }
   }
 
-  // Read consent again for every action, including after another tab opts out.
+  function setEnabled(enabled) {
+    try {
+      if (enabled) env.localStorage.removeItem(preference);
+      else env.localStorage.setItem(preference, 'false');
+      return true;
+    } catch { return false; }
+  }
+
+  // Deduplicate renders within this page only. Never store analytics IDs or events.
+  const seen = new Set();
   function track(event, details = {}) {
     try {
-      const player = read();
-      if (!player || !Object.hasOwn(fields, event)) return;
-      let game = player.games.find(entry => entry.key === key);
-      if (!game) {
-        game = { key, seen: [], first_game: !player.games.length && progress === 'new' };
-        player.games = [...player.games.slice(-59), game];
-      }
-      if (uuid.test(incoming) && !game.invite && !game.seen.includes('first_pick') && progress === 'new') {
-        game.invite = incoming;
-      }
-      const exporting = event === 'result_copied' || event === 'result_shared';
+      if (!live || !Object.hasOwn(fields, event) || status() !== 'on') return;
       const marker = event === 'fight_completed' ? event + details.fight : event;
-      if (!exporting && game.seen.includes(marker)) return;
-      if (!exporting) game.seen.push(marker);
-      env.localStorage.setItem(preference, JSON.stringify(player));
+      if (seen.has(marker)) return;
+      if (event !== 'result_copied' && event !== 'result_shared') seen.add(marker);
       const properties = {
         mode, version, puzzle_day: day, boss, play_day: newYorkDay(),
-        first_game: game.first_game, shared_challenge: !!shared || !!game.invite,
+        shared_challenge: !!shared, $cookieless_mode: true,
         $process_person_profile: false, $geoip_disable: true,
+        // PostHog uses these with the request IP for its daily hash, then strips the UA and IP.
+        $host: env.location.hostname, $raw_user_agent: env.navigator.userAgent,
       };
-      if (game.invite) properties.referred_by = game.invite;
       for (const field of fields[event]) properties[field] = details[field];
-      if (!live) return;
-      // Discard failures. Gameplay and sharing never wait for the network.
       env.fetch(endpoint, {
         method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error',
         keepalive: true, headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ api_key: token, distinct_id: player.id, event, properties }),
+        body: JSON.stringify({
+          api_key: token, distinct_id: '$posthog_cookieless', event, properties,
+          timestamp: new Date().toISOString(),
+        }),
       }).catch(() => {});
-    } catch { /* Analytics is optional, including when storage fills up. */ }
+    } catch { /* Analytics must never block gameplay or sharing. */ }
   }
 
   function open() {
     track('game_opened', { progress });
     if (shared) track('challenge_opened');
   }
-
-  function choose(allow) {
-    try {
-      const value = allow ? read() || { id: env.crypto.randomUUID(), games: [] } : false;
-      env.localStorage.setItem(preference, JSON.stringify(value));
-      if (allow) open();
-      return true;
-    } catch { return false; }
-  }
-
-  function invite(url) {
-    try {
-      const player = read();
-      if (!player) return;
-      const id = env.crypto.randomUUID();
-      url.searchParams.set('invite', id);
-      return method => {
-        if (read()?.id === player.id) track(method, { invitation_id: id });
-      };
-    } catch { /* Preserve the original link if analytics is unavailable. */ }
-  }
-  return { read, choose, open, track, invite };
+  return { status, setEnabled, open, track };
 }
 
 export function setupAnalytics(config) {
   const metrics = createMetrics(config);
   if (!metrics) return;
-  const prompt = document.createElement('aside');
-  prompt.className = 'stats-choice';
-  prompt.setAttribute('aria-label', 'Optional gameplay analytics');
-  const buttons = '<button type="button" data-choice="no">No thanks</button><button type="button" data-choice="yes">Allow</button>';
-  prompt.innerHTML = '<span>Share gameplay stats with PostHog to improve OUTSCALE?</span><div><button type="button" class="stats-info">Details</button>' + buttons + '</div>';
   const footer = document.createElement('footer');
   footer.className = 'stats-footer';
-  footer.innerHTML = '<button type="button" class="stats-info">Privacy settings</button>';
+  footer.innerHTML = '<button type="button" class="stats-info" aria-haspopup="dialog">Privacy</button>';
   const dialog = document.createElement('dialog');
   dialog.className = 'stats-details';
   dialog.setAttribute('aria-labelledby', 'stats-title');
   dialog.innerHTML = `
     <h2 id="stats-title">Gameplay analytics</h2>
     <p role="status"></p>
-    <p>If you allow analytics, we store a random ID in this browser to see how often players return. We send PostHog in the US your game mode, puzzle date, version, boss, first recruit, progress, scores, relic and sharing actions.</p>
-    <p>Shared links can include a random invitation code so we can count completed challenges. We don’t send full links, lineups, contacts or recordings. PostHog discards IP addresses.</p>
-    <p>Turning analytics off removes the ID and stops future tracking in both games. Previous events stay in PostHog. Your saves and ability to share stay the same.</p>
+    <p>We use PostHog in the US to improve OUTSCALE. We count games, first picks, fights, scores and shares. We don’t send full links, lineups or recordings.</p>
+    <p>PostHog uses your IP address and browser information to estimate daily players, then discards those details. The ID changes daily. We use no analytics cookies or permanent player ID.</p>
+    <p>Turning this off stops future gameplay analytics for both games in this browser. We remember your choice separately from your game saves.</p>
     <p><a href="https://posthog.com/privacy" target="_blank" rel="noreferrer">PostHog privacy policy</a></p>
-    <div><button type="button" class="stats-info">Close</button>${buttons}</div>`;
+    <div><button type="button" class="stats-info">Close</button><button type="button" class="stats-toggle"></button></div>`;
+  const message = dialog.querySelector('[role=status]');
+  const toggle = dialog.querySelector('.stats-toggle');
   function update() {
-    const choice = metrics.read();
-    prompt.hidden = choice !== null;
-    dialog.querySelector('[role=status]').textContent = 'Analytics is ' + (choice ? 'on' : 'off') + ' in this browser.';
-    dialog.querySelector('[data-choice=no]').textContent = choice ? 'Turn off' : 'No thanks';
-    dialog.querySelector('[data-choice=yes]').hidden = !!choice;
+    const state = metrics.status();
+    message.textContent = {
+      on: 'Cookieless analytics is on.',
+      off: 'Gameplay analytics is off.',
+      blocked: 'Your browser privacy settings have turned gameplay analytics off.',
+      unavailable: 'Gameplay analytics is off because the preference could not be read.',
+    }[state];
+    toggle.hidden = state === 'blocked' || state === 'unavailable';
+    toggle.textContent = state === 'on' ? 'Turn off analytics' : 'Turn on analytics';
   }
-  function handle(e) {
-    const button = e.target.closest('button');
-    if (!button) return;
-    if (!button.dataset.choice) {
-      if (dialog.open) dialog.close();
-      else { update(); dialog.showModal(); }
-      return;
-    }
-    if (!metrics.choose(button.dataset.choice === 'yes')) {
-      if (!dialog.open) dialog.showModal();
-      dialog.querySelector('[role=status]').textContent = 'Could not save this choice. Check browser storage settings.';
-      return;
-    }
-    if (dialog.open) dialog.close();
-    update();
-  }
-  for (const element of [prompt, footer, dialog]) element.onclick = handle;
-  update();
-  document.querySelector('.site-header').after(prompt);
+  footer.querySelector('button').onclick = () => { update(); dialog.showModal(); };
+  dialog.querySelector('.stats-info').onclick = () => dialog.close();
+  toggle.onclick = () => {
+    if (metrics.setEnabled(metrics.status() === 'off')) update();
+    else message.textContent = 'Could not save this choice. Check browser storage settings.';
+  };
   document.body.append(footer, dialog);
   window.addEventListener('storage', e => {
-    if (!e.key || e.key === preference) update();
+    if (dialog.open && (!e.key || e.key === preference)) update();
   });
   metrics.open();
   return metrics;
