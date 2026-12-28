@@ -1,0 +1,196 @@
+/* The encounter artwork replaces the shop heading once the scores are visible. */
+body:has(#results:not([hidden])) {
+  background:radial-gradient(#c7c1d409 1px,transparent 1px) 0 0/5px 5px,#17181f;
+}
+#draft-game:has(#results:not([hidden])) { width:min(100%,880px); margin:auto; padding:0 0 14px }
+#draft-game:has(#results:not([hidden])) .draft-intro { display:none }
+body:has(#results:not([hidden])) #atmosphere { opacity:.12 }
+#results {
+  --side:clamp(15px,5vw,34px);
+  margin:0; padding:0; background:none; border:none; box-shadow:none;
+}
+.tally-banner {
+  isolation:isolate; overflow:hidden; position:relative; background:#17151f;
+  padding:21px var(--side) 22px; text-shadow:1px 2px 2px #15151c;
+}
+.tally-banner img {
+  position:absolute; height:137%; width:auto; max-width:none; top:-2%; left:74%;
+  transform:translateX(-50%); z-index:-2; mask-image:linear-gradient(90deg,transparent,black 30%);
+}
+.tally-banner img[src$="fenrir.webp"] { left:63%; height:110%; top:0 }
+.tally-banner img[src$="hydra.webp"] { left:67% }
+.tally-banner::before {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:linear-gradient(90deg,#181721 2%,#18161ff2 21%,#191420a8 41%,transparent 66%),
+    linear-gradient(0deg,#15121db3,transparent 38%);
+}
+.tally-banner::after {
+  content:""; position:absolute; inset:auto 0 0; height:2px;
+  background:linear-gradient(90deg,#e6bd77,#e6bd7770);
+}
+.tally-kicker,.tally-stage {
+  font:900 11px/1.2 var(--body); text-transform:uppercase; letter-spacing:1.35px; color:var(--accent);
+}
+.tally-kicker::before {
+  content:""; display:inline-block; width:16px; height:10px; margin-right:8px; transform:skewX(-20deg);
+  background:linear-gradient(90deg,currentColor 45%,transparent 45% 56%,currentColor 56% 78%,transparent 78% 90%,currentColor 90%);
+}
+#draft-result-title { margin:6px 0 9px; font:400 clamp(40px,12vw,47px)/.99 var(--display); letter-spacing:.6px }
+.tally-score { font:400 39px/1 var(--display); color:#efc07c; letter-spacing:1px }
+.tally-score small { font-size:23px; color:#e8dcca }
+.versus-score { display:flex; align-items:end; gap:10px; font:400 34px/1 var(--display); letter-spacing:.8px; color:var(--accent) }
+.versus-score small { display:block; font:900 10px/1.5 var(--body); text-transform:uppercase; letter-spacing:1.4px }
+.versus-score div:last-child { color:var(--paper) }
+.versus-score em { font:400 18px/1.7 var(--display); color:#c6baba }
+.tally-rank { font:900 15px/1.2 var(--body); color:#ffe8be; display:flex; align-items:center; gap:6px; margin-top:5px }
+.tally-rank svg { color:var(--accent); width:17px; height:17px }
+.versus-score + .tally-rank { font-size:12px; margin-top:8px }
+
+/* Portraits and names open the same breakdown. Keep the top of each backup visible. */
+.tally-list { padding:0; margin:0 var(--side); list-style:none }
+.tally-list > li + li { border-top:1px solid #f2dabe36 }
+.tally-faces { flex:none; width:var(--face); display:grid; justify-items:center; align-self:center }
+.tally-face {
+  width:100%; aspect-ratio:3/4; position:relative; background:none; padding:0; overflow:visible;
+  border:0; border-radius:5px; box-shadow:2px 3px 0 #060712; transform:rotate(-4deg);
+}
+.tally-face img { display:block; width:100%; height:100%; object-fit:cover; border-radius:5px; border:2px solid var(--card-frame) }
+.tally-row:nth-child(even) .tally-face:only-child,.match-side:last-child .tally-face:only-child { transform:rotate(4deg) }
+.tally-face:not(:only-child) { width:80%; transform:translateX(-8%) rotate(-8deg) }
+.tally-face:nth-child(even) { transform:translateX(11%) rotate(6deg) }
+.tally-face + .tally-face { margin-top:calc(-.49 * var(--face)) }
+.tally-face .pick-relic { position:absolute; inset:auto -5px -4px auto; margin:0 }
+.tally-face:not(:last-child) .pick-relic { inset:2px auto auto -6px }
+.tally-face:focus-visible { z-index:1 }
+.tally-info { min-width:0 }
+.tally-name {
+  display:flex; align-items:center; width:fit-content; max-width:100%; gap:4px; min-height:26px;
+  padding:0; background:none; border:0; font:800 14px/1.25 var(--body); text-align:inherit;
+}
+.tally-name span { overflow-wrap:anywhere; text-wrap:balance }
+.tally-name b { color:var(--accent); font-size:.9em; white-space:nowrap }
+.tally-name > :last-child::after {
+  content:""; display:inline-block; width:5px; height:5px; border:solid var(--accent); border-width:2px 2px 0 0;
+  transform:rotate(45deg); margin:0 2px 1px 4px;
+}
+@media(hover:hover) {
+  .tally-name:hover { color:var(--accent) }
+  .tally-face:hover img { border-color:var(--accent); filter:brightness(1.15) }
+}
+.tally-list .unassigned { font-size:13px; color:var(--muted) }
+.tally-stage { letter-spacing:.5px; font-size:10px }
+.tally-stage.clear { color:var(--green) }
+.tally-stage.failed { color:var(--red) }
+.tally-stage span { color:#c9bca9; letter-spacing:1px }
+.tally-list h2 { font:400 clamp(19px,6.1vw,27px)/1.08 var(--display); letter-spacing:.3px; margin:4px 0 }
+.phase-total { font:400 26px/1 var(--display); color:var(--accent); white-space:nowrap }
+.phase-total small { font-size:.6em; color:#bfafa0 }
+.tally-list .phase-stat-hints { margin:0; gap:5px 10px }
+.tally-list .phase-stat-hints li { font-size:11px; line-height:14px; color:#cec8bf; background:none; padding:0; gap:3px }
+.tally-list .phase-stat-hints svg { width:13px; height:13px }
+.tally-list .phase-stat-hints .stat-weight { font-size:10px; letter-spacing:0; color:#e5b977 }
+
+.tally-row {
+  --face:clamp(53px,17.7vw,69px);
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-content:center;
+  gap:8px 0; min-height:119px; padding:16px 0;
+}
+.tally-row .tally-faces { grid-row:1/3; margin-right:clamp(11px,4vw,16px) }
+.tally-row .tally-info { grid-column:2; align-self:end }
+.tally-row .phase-total { padding:16px 0 0 5px }
+.tally-row .phase-stat-hints { grid-column:2/4 }
+
+/* One shared mission heading unless players chose different openings. */
+.tally-match {
+  --face:53px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px 20px;
+  align-items:center; padding:14px 0 17px; position:relative;
+}
+.match-mission { text-align:center }
+.tally-match:not(.split) .match-mission { grid-column:1/-1 }
+.match-mission h2 { margin:0 0 5px; font-size:23px }
+.match-mission h2 span { color:var(--accent); font-size:16px; border-right:1px solid #d9b369a3; padding-right:8px; margin-right:8px }
+.match-mission .phase-stat-hints { justify-content:center }
+.match-side { display:flex; align-items:center; gap:11px; position:relative; align-self:stretch }
+.match-side:last-child { flex-direction:row-reverse; text-align:right }
+.match-side:last-child::before {
+  content:""; position:absolute; left:-10px; top:6px; bottom:6px; width:1px;
+  background:linear-gradient(transparent,#c0b19885 28% 72%,transparent);
+}
+.match-side:last-child .tally-name { margin-left:auto }
+.match-side .tally-info { align-self:flex-start; padding-top:3px }
+.match-side .tally-stage,.match-side .phase-total { color:var(--paper) }
+.winner .tally-stage,.winner .phase-total { color:var(--accent) }
+.match-side .phase-total { font-size:27px; margin:2px 0 }
+.match-side .tally-name { font-size:13px; min-height:24px }
+.match-side:has(.tally-face + .tally-face) .tally-name { font-size:11.5px; gap:3px }
+.match-side:has(.tally-face + .tally-face) { gap:8px }
+.split .match-mission h2 { font-size:19px }
+
+.tally-actions { display:flex; align-items:center; justify-content:center; margin:4px var(--side) 9px }
+.tally-actions .results-sharing { width:100%; justify-content:center }
+.tally-actions .results-copy { border-radius:6px; box-shadow:var(--bevel),var(--control-shadow) }
+.tally-actions .results-copy:not([data-copied]) { background:var(--brass) }
+#share { width:100%; font-size:21px }
+.tally-actions .results-share { flex:none; width:46px }
+#results details { margin:0 var(--side); padding:0; border:0; background:none }
+#results details + details { border-top:1px solid #f2dabe26 }
+#results summary {
+  list-style:none; display:flex; width:100%; align-items:center; gap:10px; font:800 14px/1.3 var(--body);
+  color:#e5d9c5; min-height:45px;
+}
+#results summary::-webkit-details-marker { display:none }
+#results summary small { font:800 10px/1 var(--body); color:#bcb2a6; letter-spacing:.9px; text-transform:uppercase }
+#results summary::after {
+  content:""; width:7px; height:7px; transform:rotate(45deg); border:solid var(--accent);
+  border-width:0 2px 2px 0; margin:-4px 5px 0 auto;
+}
+#results details[open] summary::after { transform:rotate(225deg); margin-top:4px }
+.draft-best > h2 { font-size:24px; margin:12px 0; color:var(--accent) }
+.draft-best .tally-list { margin:0 }
+
+@media(max-width:380px) {
+  #results { --side:15px }
+  .tally-stage { font-size:9px; letter-spacing:.25px }
+  .phase-total { font-size:22px }
+  .tally-list .phase-stat-hints { gap:4px 6px }
+  .tally-list .phase-stat-hints li { font-size:10px; gap:2px }
+  .tally-match { --face:44px; column-gap:14px }
+  .match-side { gap:7px }
+  .match-side:last-child::before { left:-7px }
+  .match-side .tally-name { font-size:12px }
+  .match-side:has(.tally-face + .tally-face) .tally-name { font-size:10.5px }
+  .versus-score { font-size:31px }
+}
+@media(max-width:344px) {
+  .tally-list .phase-stat-hints svg { display:none }
+}
+@media(min-width:701px) {
+  #draft-game:has(#results:not([hidden])) { padding-top:24px }
+  .tally-banner { border-radius:7px 7px 0 0; padding-block:26px }
+  .tally-banner img { top:-13%; height:190%; left:69% }
+  #draft-result-title { font-size:62px }
+  .tally-kicker { font-size:13px }
+  .versus-score { font-size:42px; gap:16px }
+  .versus-score + .tally-rank { font-size:15px }
+  .tally-row {
+    --face:74px; min-height:135px; padding-block:19px; align-items:center;
+    grid-template-columns:auto minmax(0,1fr) minmax(220px,36%) 90px;
+  }
+  .tally-row .tally-faces { grid-row:1; margin-right:24px }
+  .tally-row .tally-info { align-self:center }
+  .tally-row .phase-total { grid-column:4; grid-row:1; text-align:right; padding:0; height:auto; align-self:center }
+  .tally-row .phase-stat-hints { grid-column:3; grid-row:1 }
+  .tally-list .phase-stat-hints li { font-size:12px }
+  .tally-stage { font-size:11px }
+  .tally-match { --face:76px; padding-block:19px }
+  .match-side,.match-side:has(.tally-face + .tally-face) { gap:16px }
+  .match-side .tally-info { padding-top:10px }
+  .match-side .tally-name,.match-side:has(.tally-face + .tally-face) .tally-name { font-size:14px }
+  .phase-total,.match-side .phase-total { font-size:36px }
+  #share { width:260px }
+}
+@media(min-width:820px) {
+  .tally-match:not(.split) { grid-template-columns:minmax(0,1fr) 32% minmax(0,1fr) }
+  .tally-match:not(.split) .match-mission { grid-column:2; grid-row:1 }
+  .tally-match:not(.split) .match-side::before { display:none }
+}

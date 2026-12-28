@@ -1,10 +1,14 @@
 import { dayOffset } from './harbor-tides.js';
 import { copyResults, copyResultsButton } from '../src/shared/results-copy.js';
 
-export function resultTitle(day, label) {
-  if (!day) return `OUTSCALE · ${label}`;
+export function challengeLabel(day) {
+  if (!day) return '';
   const number = dayOffset(day) + 1;
-  return `OUTSCALE ${number > 0 ? '#' + number : day} · ${label}`;
+  return number > 0 ? '#' + number : day;
+}
+
+export function resultTitle(day, label) {
+  return `OUTSCALE${day ? ' ' + challengeLabel(day) : ''} · ${label}`;
 }
 
 export function resultButtons(copyId) {

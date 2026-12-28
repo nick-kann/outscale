@@ -85,8 +85,6 @@ body:has(#atmosphere[data-boss="fenrir"]) #draft-boss { background:linear-gradie
   #cards .shop-title strong { grid-column:1 / -1; justify-self:start }
 }
 
-#results .result-pick img { border:0 }
-#results .compare-row .draft-phase-result { grid-column:1 / -1 }
 .line, .actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
 #draft-playback #next { margin-left:6px }
 @media (max-width:400px) {
@@ -118,7 +116,6 @@ textarea { width:100%; margin-top:12px }
   #sticky-phase-weights svg { width:clamp(20px,6vw,25px); height:auto; aspect-ratio:1 }
   #sticky-phase-weights .stat-weight { gap:2px }
   #sticky-phase-weights .stat-weight span { width:5px; height:5px }
-  #results .result-pick { min-height:44px }
 }
 
 /* One foil frame holds the face, ratings and contribution. */

@@ -3,7 +3,7 @@ import { cardTap, sound } from '../sounds.js';
 import { accent, flyCard, takeCard } from '../card-motion.js?v=2';
 import { portraitSources, bossWidth, scoutWidth, variant } from '../images.js';
 import { statIcon } from '../../src/shared/stat-icons.js';
-import { resultButtons, resultTitle, shareResults } from '../results-share.js?v=3';
+import { resultButtons, resultTitle, shareResults } from '../results-share.js?v=4';
 import { encodeGauntletRun, readGauntletRun } from '../../src/gauntlet/gauntlet-share.js';
 import { setupHowToPlay } from '../../src/shared/how-to-play.js?v=3';
 import { escapeHTML, resultCharacterCard, showPortraitFallbacks } from '../../src/shared/result-character-card.js?v=8';

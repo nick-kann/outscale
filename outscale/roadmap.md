@@ -49,6 +49,10 @@ The default [`relics-5` calendar](balance/relics-v5.json) uses [proposal 8](rost
 
 - [ ] **Refresh character sprites** — Review the [90 playback sprites](art/sprites/) on the homepage and in battle. Start with faces that disappear into solid black at small sizes. Restore readable features with highlights and shadow contrast while preserving each character’s skin tone, expression and silhouette. [Rebuild the homepage sheet](art/README.md#visual-standards), compare against their card portraits and check the revisions at actual phone and playback sizes.
 
+- [x] **Homepage overscroll** — The [background](brand/home.css) extends above and below the screen and fades to navy. The page keeps native scrolling. Verified page height and motion controls in Chrome with simulated pulls. Check both ends on an iPhone after deployment.
+
+- [x] **Team Draft results** — The [results screen](brand/draft-results.css) shows the boss, score and rank above three mission rows. Tap a portrait, relic badge or name to see the stat breakdown. Shared challenges show both teams and each opening's weights when players took different routes. Checked all four bosses, stacked picks, empty phases, wins, ties, losses and the best lineup.
+
 - [x] **Daily result sharing** — [Team Draft](shop.js) and [Gauntlet](gauntlet/ui.js) use the same [daily number](results-share.js) starting with #1 on December 23, 2026. Copied and shared results put the percentile on its own line with the challenge link below.
 
 - [x] **Mobile portrait framing** — Both banners now show more of each character. The [mobile layout](brand/home.css) clips the diagonal dividers without enlarging the portraits. Taller mobile exports bring all six images to 173 KB. Checked 19 screen and density combinations and the WebP fallback. Desktop framing stays the same.

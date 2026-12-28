@@ -9,17 +9,31 @@
 #relics small { display:block; font:500 13px/1.25 var(--body); margin-top:3px; color:var(--paper) }
 .trial-date a { text-decoration:none; color:inherit; font-size:20px; padding:0 8px }
 .trial-date a:first-child { padding-left:0 }
-.relic-impact { font:700 14px/1.4 var(--body); color:var(--accent); margin:8px 0 0 }
 @media(max-width:800px) {
   #relics button { padding:7px; font-size:13px }
   #relics small { font-size:12px }
   #relics svg { display:none }
 }
 
-/* The shelf and the illustrated card use the same spot colors. */
-#relics button:is(.wings,.spear,.belt), .relic-art:is(.wings,.spear,.belt) { --tint:#91dacf }
-#relics button:is(.thread,.box,.pelt), .relic-art:is(.thread,.box,.pelt) { --tint:#ff9785 }
-#relics button:is(.well,.stone,.helm), .relic-art:is(.well,.stone,.helm) { --tint:#c4acf8 }
+/* Use the same spot colors in the shop, results and character details. */
+.pick-relic {
+  flex:none; display:grid; place-items:center; width:25px; height:25px; margin-left:-10px;
+  position:relative; top:2px; border:1px solid var(--tint); border-radius:50%;
+  background:color-mix(in srgb,var(--tint) 17%,#10111b); box-shadow:0 0 0 2px var(--ink);
+}
+.pick-relic svg { width:20px; height:19px }
+#pick-detail:has(.result-relic) .result-card-art { max-height:max(155px, 100dvh - 492px) }
+.result-relic {
+  display:flex; align-items:center; gap:7px; padding:7px 9px; background:#191923;
+  border-top:1px solid var(--card-frame); color:var(--paper); font:700 12px/1.3 var(--body);
+}
+.result-relic svg { flex:none; width:34px; height:32px }
+.result-relic strong { display:block; font:900 14px/1.3 var(--body); color:var(--tint) }
+.result-relic .relic-delta { flex:none; margin-left:auto; text-align:right; font-size:11px }
+.result-relic .relic-delta strong { font-size:17px; color:var(--accent) }
+:is(#relics button,.relic-art,.pick-relic,.result-relic):is(.wings,.spear,.belt) { --tint:#91dacf }
+:is(#relics button,.relic-art,.pick-relic,.result-relic):is(.thread,.box,.pelt) { --tint:#ff9785 }
+:is(#relics button,.relic-art,.pick-relic,.result-relic):is(.well,.stone,.helm) { --tint:#c4acf8 }
 #modal:has(.relic-art) {
   width:min(426px,calc(100% - 28px)); max-height:calc(100dvh - 32px);
   border:3px solid #0c0e14; border-radius:12px; box-shadow:0 0 0 2px #ad9163,6px 8px #000b;
@@ -31,7 +45,7 @@
   position:relative; padding:0 clamp(14px,5vw,20px) 18px; text-align:center;
 }
 #content .line:has(.relic-art) { justify-content:center; padding-top:calc(var(--banner) - 28px) }
-#relics button, .relic-art { --tint:#e7bf7a }
+#relics button, .relic-art, .pick-relic, .result-relic { --tint:#e7bf7a }
 .relic-art {
   position:absolute; inset:0 0 auto; height:var(--banner); display:grid; justify-items:center;
   clip-path:polygon(0 0,100% 0,100% 88%,0 100%);

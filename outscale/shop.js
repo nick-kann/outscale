@@ -4,7 +4,7 @@ import { cardTap } from './sounds.js';
 import { budget, rotation, versionV5, tideCalendars, tidesRules, expansionRules, challenges, createGame, fitRating, rankLabel } from './harbor.js?v=relics-5';
 import { tidesDraft, newYorkDay, dayLabel } from './harbor-tides.js';
 import { playHarbor, outcome } from './harbor-playback.js?v=91';
-import { resultButtons, resultTitle, shareResults } from './results-share.js?v=3';
+import { challengeLabel, resultButtons, resultTitle, shareResults } from './results-share.js?v=4';
 import { statIcon as icon } from '../src/shared/stat-icons.js';
 
 const byId = id => document.getElementById(id);
@@ -71,7 +71,7 @@ async function start() {
   const [roster, ratings, encounters, calendar, trial] = await Promise.all([
     load(expanded ? 'roster-v8.json' : rotating ? 'roster-v6.json' : 'roster.json'), load(rules.ratings), load(rules.encounters),
     rotating ? load(calendarPath) : null,
-    withRelics ? import('./relics/trial.js?v=6') : null,
+    withRelics ? import('./relics/trial.js?v=7') : null,
   ]);
   const draft = rotating ? tidesDraft(day, calendar, roster, encounters) :
     { roster, encounter: encounters.find(e => e.id === 'kraken') };
@@ -325,11 +325,16 @@ async function start() {
   const playbackNode = byId('draft-playback');
   let displayedPicks = [];
 
-  function collectible(card, detail) {
+  function collectible(card, detail, relic) {
     return `<article class="result-card-collectible price-tier printed" data-price="${card.price}" aria-label="${card.name}">
       <div class="shop-portrait result-card-art"><img src="${card.portrait}" alt=""></div>
       <header class="result-card-identity"><div><p>${card.source}</p><h2>${card.name}</h2></div>
         <strong class="result-card-price">$${card.price}</strong></header>
+      ${relic ? `<div class="result-relic ${relic.id}">
+        ${trial.illustration(relic.id)}
+        <span><strong>${relic.name}</strong>${relic.effect}</span>
+        <span class="relic-delta"><strong>${relic.delta}</strong>phase pts</span>
+      </div>` : ''}
       <dl class="result-card-ratings" aria-label="Character ratings">${ratings.stats.map((name, i) =>
         `<div><dt>${icon(name)}${name}</dt><dd>${card.stats[i]}</dd></div>`).join('')}</dl>
       ${detail}
@@ -365,31 +370,80 @@ async function start() {
   };
 
   function showPick(button) {
-    const { card, mission, rank, points, divisor } = displayedPicks[button.dataset.pick];
-    byId('pick-content').innerHTML = collectible(card, calculation(card, mission, rank, points, divisor));
+    const { card, mission, rank, points, divisor, relic } = displayedPicks[button.dataset.pick];
+    byId('pick-content').innerHTML = collectible(card, calculation(card, mission, rank, points, divisor), relic);
     pickDetail.setAttribute('aria-label', card.name);
     pickDetail.showModal();
     pickDetail.scrollTop = 0;
   }
 
-  function pickButton({ index, points, card = cards[index], divisor }, rank, mission) {
-    const id = displayedPicks.push({ card, points, rank, mission, divisor }) - 1;
-    return `<button class="pick result-pick" data-pick="${id}" aria-haspopup="dialog" aria-controls="pick-detail">
-      ${thumbnail(index)}${card.name} <b class="pick-points">+${format(points)}</b></button>`;
+  function resultCrew(lineup, slot, mission) {
+    const group = lineup.parts[slot];
+    const faces = [], names = [];
+    for (const [rank, pick] of group.entries()) {
+      const { index, points, card = cards[index], relic } = pick;
+      const id = displayedPicks.push({ ...pick, card, rank, mission }) - 1;
+      const controls = `data-pick="${id}" aria-haspopup="dialog" aria-controls="pick-detail" title="View stats for ${card.name}"`;
+      const badge = relic ? `<span class="pick-relic ${relic.id}" title="${relic.name} · ${relic.effect} · ${relic.delta} phase points">
+        ${trial.illustration(relic.id)}</span>` : '';
+      faces.push(`<button class="tally-face price-tier" data-price="${card.price}" ${controls}
+        aria-label="View stats for ${card.name}${relic ? ' with ' + relic.name : ''}">${thumbnail(index)}${badge}</button>`);
+      names.push(`<button class="tally-name" ${controls}><span>${card.name}</span>${group.length > 1 ? `<b>+${format(points)}</b>` : ''}</button>`);
+    }
+    return {
+      faces: faces.length ? `<div class="tally-faces">${faces.join('')}</div>` : '',
+      names: names.join('') || '<span class="unassigned">Unassigned</span>',
+    };
   }
 
-  function phasePicks(lineup, slot, label) {
+  function soloPhase(lineup, slot) {
     const mission = slot ? slot + 1 : lineup.route;
+    const { faces, names } = resultCrew(lineup, slot, mission);
     const points = lineup.scores[slot];
     const { grade, text } = outcome(points);
-    const heading = label ? `<span class="compare-label">${label} <small>${encounter.jobs[mission]}</small></span>` :
-      `<h3>${encounter.jobs[mission]}</h3>`;
-    return `<div class="draft-phase-result">${heading}
-        <span class="mission-outcome ${grade}">${text} <strong>${format(points)}/15</strong></span></div>
-      <div class="compare-picks">${weights(slot, mission)}<div class="compare-pick-buttons">
-        ${lineup.parts[slot].map((pick, rank) => pickButton(pick, rank, mission)).join('') ||
-          '<span class="compare-pick">Unassigned</span>'}</div></div>
-      ${lineup.relic?.slot === slot ? `<p class="relic-impact">${lineup.relic.text}</p>` : ''}`;
+    return `<li class="tally-row">${faces}
+      <div class="tally-info">
+        <div class="tally-stage ${grade}"><span>Phase ${slot + 1}</span> · ${text}</div>
+        <h2>${encounter.jobs[mission]}</h2>${names}
+      </div>
+      <div class="phase-total">${format(points)}<small>/15</small></div>
+      ${weights(slot, mission)}</li>`;
+  }
+
+  function comparisonPhase(own, rival, slot) {
+    const split = !slot && own.route !== rival.route;
+    const heading = mission => `<div class="match-mission">
+      <h2><span>0${slot + 1}</span>${encounter.jobs[mission]}</h2>${weights(slot, mission)}</div>`;
+    function side(team, other, label) {
+      const mission = slot ? slot + 1 : team.route;
+      const { faces, names } = resultCrew(team, slot, mission);
+      const points = team.scores[slot];
+      return `<div class="match-side${points > other.scores[slot] ? ' winner' : ''}">
+        ${faces}<div class="tally-info"><div class="tally-stage">${label}</div>
+        <div class="phase-total">${format(points)}<small>/15</small></div>${names}</div></div>`;
+    }
+    // Players can take different openings. Keep each mission's weights above its team.
+    return `<li class="tally-match${split ? ' split' : ''}">
+      ${split ? heading(own.route) + heading(rival.route) : heading(slot ? slot + 1 : own.route)}
+      ${side(own, rival, 'You')}${side(rival, own, 'Them')}</li>`;
+  }
+
+  function scoreBanner(own, rival, best, top) {
+    const margin = rival && own.total - rival.total;
+    const verdict = !margin ? 'Tie' : `You ${margin > 0 ? 'won' : 'lost'} by ${format(Math.abs(margin))}`;
+    const score = rival ? `<div class="versus-score">
+      <div><small>You</small>${format(own.total)}</div> <em>vs</em>
+      <div><small>Them</small>${format(rival.total)}</div></div>` :
+      `<div class="tally-score">${format(own.total)} <small>/ ${format(best)}</small></div>`;
+    return `<header class="tally-banner">
+      <img src="${banner.src}" alt="">
+      <div class="tally-kicker">Team Draft &nbsp; ${challengeLabel(day)}</div>
+      <h1 id="draft-result-title" tabindex="-1">${bossName}</h1>${score}
+      <div class="tally-rank">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v5c0 5-2 8-6 8s-6-3-6-8V3zm0 2H2c0 4 1 6 5 7m11-7h4c0 4-1 6-5 7m-5 4v5m-4 0h8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        ${rival ? verdict + ' · ' : ''}${top}
+      </div>
+    </header>`;
   }
 
   function results() {
@@ -403,27 +457,15 @@ async function start() {
     const { winner, threePhase, best } = game.solve();
     const optimal = scored(winner);
     const top = rankLabel(threePhase, own.total);
-    const total = (label, score, style = '') => `<p class="draft-total ${style}"><span>${label}</span>${format(score)} <small>/ ${format(best)}</small></p>`;
-    resultsNode.innerHTML = `<header class="draft-result-header">
-      <h2 id="draft-result-title" tabindex="-1">Encounter results</h2>${practice ? '<button class="secondary-button" id="reset-practice">New practice run</button>' : resultButtons('share')}</header>
-      <div class="draft-score-summary results-score-strip">
-        <div class="draft-scores">${total(rival ? 'You' : 'Your score', own.total)}
-          ${rival ? total('Them', rival.total, 'rival-total') : ''}</div>
-        <div class="draft-score-context">
-          <p class="draft-score-caption">Challenge best ${own.total === best ? 'matched' : `<strong>${format(best)}</strong>`}</p>
-          <p class="draft-rank"><strong>${top}</strong> of possible three-phase lineups.</p>
-        </div>
-      </div>
-      <ol class="draft-breakdown">${own.parts.map((_, i) => `<li class="results-panel">
-        ${rival ? `<h3>Phase ${i + 1}</h3><div class="draft-compare">
-          <div class="compare-row">${phasePicks(own, i, 'You')}</div>
-          <div class="compare-row">${phasePicks(rival, i, 'Them')}</div></div>` : phasePicks(own, i)}
-      </li>`).join('')}</ol>
-      <details class="draft-best"><summary>Show the challenge best lineup (spoiler)</summary>
-        <div class="draft-compare">${optimal.parts.map((_, i) =>
-          `<div class="compare-row">${phasePicks(optimal, i, 'P' + (i + 1))}</div>`).join('')}</div></details>
+    resultsNode.innerHTML = `${scoreBanner(own, rival, best, top)}
+      <ol class="tally-list">${own.parts.map((_, slot) =>
+        rival ? comparisonPhase(own, rival, slot) : soloPhase(own, slot)).join('')}</ol>
+      <div class="tally-actions">${practice ? '<button class="secondary-button" id="reset-practice">New practice run</button>' : resultButtons('share')}</div>
+      <details class="draft-best"><summary>Challenge best lineup <small>Spoiler</small></summary>
+        <h2>Challenge best · ${format(best)}</h2>
+        <ol class="tally-list">${optimal.parts.map((_, slot) => soloPhase(optimal, slot)).join('')}</ol></details>
       <details class="draft-score-rules"><summary>How scoring works</summary>
-        <p>Tap a portrait to see the calculation. Each phase clears at 12 and caps at 15. The encounter ceiling is 45. Your score is shown against the best possible lineup for this shop.</p>
+        <p>Tap a portrait or name to see the calculation. Each phase clears at 12 and caps at 15. The encounter ceiling is 45. The best possible lineup for this shop scores ${format(best)}.</p>
         <p>For each stat, multiply the adjusted rating by its weight and divide by two. The lead earns that total. Backups earn one eighth, then one sixty-fourth, and so on. ${withRelics ? 'Golden Fleece doubles the first backup’s share to one quarter. ' : ''}Each contribution rounds to the nearest tenth.</p>
         <p>Rating curve · ${[1,2,3,4,5,6,7].map(n => `${n} → ${fitRating(n)}`).join(' · ')}</p>
         <p>Rank counts lineups that fill all three phases. Each counts once at its better opening, including ties.</p>

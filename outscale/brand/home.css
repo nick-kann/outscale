@@ -1,20 +1,32 @@
+:root { --night:#0c1120; background:var(--night) }
 body {
   min-height:100svh; margin:0; color:var(--paper);
-  position:relative; isolation:isolate;
-  background:radial-gradient(ellipse at 0 22%,#16404b,transparent 62%),
-    radial-gradient(ellipse at 100% 67%,#472039,transparent 63%),#0c1120;
+  position:relative; isolation:isolate; background:transparent;
 }
-body::after {
-  content:""; position:absolute; inset:0; z-index:-2; pointer-events:none;
+/* Keep native scrolling. The extra artwork fades into the canvas beyond
+   the viewport without adding space to the scrollable page. */
+.backdrop {
+  --bleed:min(16svh,130px);
+  position:fixed; inset:calc(-1 * var(--bleed)) 0; z-index:-1; pointer-events:none;
+  background:radial-gradient(ellipse at 0 22%,#16404b,transparent 62%),
+    radial-gradient(ellipse at 100% 67%,#472039,transparent 63%),var(--night);
+}
+.backdrop::before, .backdrop::after { content:""; position:absolute; inset:0 }
+.backdrop::before {
   background:radial-gradient(#06101f82 1px,transparent 1.4px) 0 0/5px 5px,
     url("../art/paper.svg");
   mix-blend-mode:overlay; opacity:.43;
 }
+.backdrop::after {
+  --fade:calc(var(--bleed) + 48px);
+  background:linear-gradient(var(--night),transparent var(--fade),
+    transparent calc(100% - var(--fade)),var(--night));
+}
 .floaters {
-  position:absolute; inset:0; overflow:hidden; z-index:-1; pointer-events:none;
+  position:absolute; inset:0; overflow:hidden;
   container-type:size;
-  mask-image:radial-gradient(ellipse 26% 18% at 50% 17%,#0002 12%,black),
-    radial-gradient(ellipse 30% 11% at 50% 84%,#0004,black);
+  mask-image:radial-gradient(ellipse 26% 18% at 50% calc(var(--bleed) + 17svh),#0002 12%,black),
+    radial-gradient(ellipse 30% 11% at 50% calc(var(--bleed) + 84svh),#0004,black);
   mask-composite:intersect;
 }
 /* The shared reduced-motion rule removes animations. Keep the staggered
@@ -123,7 +135,7 @@ footer { margin-top:24px; color:#dfdbd3; font:700 15px var(--body) }
     opacity:calc(var(--opacity) + .23);
   }
   .floaters {
-    mask-image:radial-gradient(ellipse min(38vw,230px) min(14vw,80px) at 50% min(25vw,145px),#0003 35%,black);
+    mask-image:radial-gradient(ellipse min(38vw,230px) min(14vw,80px) at 50% calc(var(--bleed) + min(25vw,145px)),#0003 35%,black);
   }
   .motion-toggle { width:34px; height:34px; right:5px; bottom:6px }
   /* Put spare height around the wordmark without compressing the cards. */

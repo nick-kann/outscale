@@ -66,9 +66,9 @@ test('Team Draft practice ranks all filled lineups and reveals the equipped winn
   const revealed = game.score(winner);
   assert.equal(best, 397);
   assert.equal(revealed.total, best);
-  assert.ok(revealed.relic.text.includes('Philosopher’s Stone'));
   const { wearer, item } = winner.purchase;
   const part = revealed.parts.flat().find(p => p.index === wearer);
+  assert.equal(part.relic.name, 'Philosopher’s Stone');
   assert.deepEqual(part.card.stats, game.upgrades[item][wearer].stats);
   assert.ok(threePhase[best] > 0);
   assert.ok(threePhase.slice(0, 365).some(Boolean));
@@ -92,7 +92,24 @@ test('Relics 4 keeps an unlocked purchase when its recruit changes phase', async
       const state = { route: 0, picks, purchase };
       assert.equal(game.price(state), id === 'thread' ? 1 : 2);
       assert.ok(game.eligible(item, picks, 0));
-      assert.equal(game.score(state).relic.slot, slot);
+      assert.equal(game.score(state).parts[slot][0].relic.id, id);
     }
   }
+});
+
+test('Results attach the actual relic effect only to its wearer', async () => {
+  const { relicGame } = await import('./relics/trial.js');
+  const day = '2026-12-28';
+  const days = read('balance/relics-v5.json');
+  const board = tidesDraft(day, days, read('roster-v8.json'), bosses);
+  const game = relicGame(board, read('ratings-v9.json'), 'relics-5', days, day);
+  const lineup = { route: 1, picks: [[2], [7], [14]] };
+  const equipped = game.score({ ...lineup, purchase: { item: 0, wearer: 7 } });
+  const wearers = equipped.parts.flat().filter(p => p.relic);
+  assert.deepEqual(wearers.map(p => p.card.id), ['musashi']);
+  assert.deepEqual(wearers[0].relic, {
+    id: 'wings', name: 'Icarus’s Wings', effect: 'Speed 3 → 5', delta: '+1.5',
+  });
+  assert.equal(equipped.total, 392);
+  assert.ok(game.score(lineup).parts.flat().every(p => !p.relic));
 });

@@ -53,8 +53,14 @@ export function relicGame(draft, ratings, challenge, calendar, day) {
       group[1].divisor = 4;
       changes.push(game.cards[group[1].index].name + ' earns ¼ as backup');
     }
-    group.find(p => p.index === wearer).card = { ...after, portrait: before.portrait };
-    result.relic = { slot, text: `${relic.name} on ${before.name} · ${changes.join(', ') || 'No rating change'} · ${delta > 0 ? '+' : ''}${points(delta)} points` };
+    // A relic can change the lead, so attach it by recruit, not by rank.
+    const equipped = group.find(p => p.index === wearer);
+    equipped.card = { ...after, portrait: before.portrait };
+    equipped.relic = {
+      id: relic.id, name: relic.name,
+      effect: changes.join(', ') || 'No rating change',
+      delta: (delta > 0 ? '+' : '') + points(delta),
+    };
     return result;
   }
   let benchmark;
@@ -72,7 +78,7 @@ export function relicGame(draft, ratings, challenge, calendar, day) {
 }
 
 const art = new URL('art.svg', import.meta.url);
-const illustration = id => `<svg class="relic-illustration" viewBox="0 0 128 112" aria-hidden="true">
+export const illustration = id => `<svg class="relic-illustration" viewBox="0 0 128 112" aria-hidden="true">
   <use href="${art}#${id}"/></svg>`;
 // Older calendars still restrict three relics to a single phase.
 function phaseOnly(relic) {
