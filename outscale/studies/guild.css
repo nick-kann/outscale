@@ -1,0 +1,106 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@800&display=swap');
+
+/* Guild • copper trim, dark felt and cream letterpress type. */
+:root, body.draft-site {
+  --ink:#171b1a; --black:#0d100f; --paper:#f6ebd7; --muted:#c2c2b7;
+  --panel:#252b29; --panel-recess:#1c201e; --divider:#505550;
+  --draft-panel-edge:#50544c; --draft-line:#404843;
+  --accent:#eeb083; --accent-border:#a57050; --accent-surface:#433329;
+  --action:#e7a472; --action-hover:#f6c496; --aqua:#9ad3b9;
+  --slab:'Roboto Slab',Rockwell,Georgia,serif;
+  --control-shadow:0 2px 0 #0c100f;
+  --panel-shadow:0 3px 0 #0d100faa,0 6px 14px #0002;
+  --copper:linear-gradient(172deg,#f2bc8a,#e09a69);
+  --edge:inset 0 1px #fff4cb80,inset 0 -2px #87492f55;
+}
+body.draft-site {
+  background:linear-gradient(125deg,#26352f77,transparent 52%) fixed,var(--ink);
+}
+#atmosphere { opacity:.54; filter:saturate(.45) sepia(.16) }
+.draft-site .site-header {
+  background:linear-gradient(115deg,#2b302c,#1b2120 64%);
+  border-bottom:1px solid #826045; box-shadow:0 3px #10141188;
+}
+.site-header .wordmark svg { display:block; width:100%; height:auto; filter:drop-shadow(0 2px #100f0d) }
+.draft-site .mode-link, .draft-site .primary-button, .draft-mission h2,
+#shop-title, .shop-title h3, #budget, #draft-boss strong, .draft-site h1,
+.five-boss :is(h2,.shop-content b,.bosses b,.gauntlet-start-boss-label strong) {
+  font-family:var(--slab); font-weight:800; letter-spacing:-.025em; line-height:1.12;
+}
+.draft-site .mode-link, .game-tools .secondary-button { border-width:1px; border-radius:6px }
+.draft-site .mode-link { font-size:17px }
+.draft-site .primary-button, .draft-site #lock-team { font-size:18px; border-radius:6px }
+.draft-site .primary-button:enabled, .mode-link[aria-current=page], #sort::before,
+#tabs button[aria-pressed=true]:not(.can-drop,.drop-target) {
+  color:#2c1d17; background:var(--copper); border-color:#e3a173;
+  box-shadow:var(--edge),var(--control-shadow);
+}
+.draft-site .primary-button:enabled:hover { background:var(--action-hover) }
+.draft-site :is(.draft-intro,.g-heading) .eyebrow { color:var(--aqua); letter-spacing:.13em }
+.draft-site :is(.draft-intro,.g-heading) h1 {
+  font-size:clamp(32px,5.75vw,56px); text-transform:uppercase;
+  color:var(--paper); text-shadow:0 2px #87593b,0 4px #101311;
+}
+#draft-boss.has-portrait { border-radius:9px; box-shadow:var(--panel-shadow) }
+#draft-boss .draft-boss-copy > span { font:900 12px/1.4 var(--body); text-transform:uppercase }
+#draft-boss strong { font-size:clamp(23px,4vw,36px) }
+#draft-budget, .gauntlet-start {
+  background:radial-gradient(#f9ead609 1px,transparent 1.1px) 0 0/5px 5px,
+    linear-gradient(112deg,#313832,#222925 65%);
+  border-top:2px solid var(--accent-border); box-shadow:var(--panel-shadow);
+}
+#budget { font-size:24px; font-variant-numeric:tabular-nums }
+#tabs button, .draft-mission, .gauntlet-start { border-radius:7px }
+#sort { box-shadow:var(--control-shadow) }
+.draft-mission:not(.can-drop,.drop-target) { background:var(--panel) }
+.draft-mission.active:not(.can-drop,.drop-target) {
+  background:linear-gradient(136deg,#2a4138,#232b28 68%);
+  border-color:#587366; border-left-color:var(--aqua);
+}
+.draft-mission.active h2 { color:#bce3cb }
+.draft-mission h2 { font-size:20px }
+#shop-title { font-size:26px }
+
+/* Preserve each recruit's foil hue around the edge. */
+.shop-card.price-tier {
+  border-width:5px; border-radius:10px;
+  background:linear-gradient(var(--panel),var(--panel)) padding-box,
+    linear-gradient(130deg,#62432550,#241e1b99) border-box,var(--card-foil) border-box;
+}
+.shop-card .shop-portrait { border-radius:5px 5px 0 0; overflow:hidden }
+.shop-card .shop-content {
+  background:linear-gradient(155deg,color-mix(in srgb,var(--card-satin-top) 44%,#292c28),#1f2321);
+  box-shadow:inset 0 1px #fff3d71a; border-radius:0 0 5px 5px;
+}
+.shop-title h3 { font-size:17px }
+#cards .shop-title strong { color:#f8c596; border-color:#966c4c; background:#382c23; border-radius:6px }
+#cards .shop-card:not(.chosen,.expensive) .secondary-button {
+  background:#263f36; color:#c7ead6; border:1px solid #557c69; border-radius:4px;
+}
+#cards .shop-card:not(.chosen,.expensive) .secondary-button:enabled:hover { background:#375848 }
+
+.five-boss .gauntlet-start-bosses > li {
+  border-radius:7px; border-color:color-mix(in srgb,var(--glow) 34%,#655443);
+}
+.five-boss .gauntlet-start-bosses li::after {
+  background:linear-gradient(0deg,#161917,#161917dc 17%,transparent 64%);
+}
+.five-boss h2 { font-size:clamp(20px,2.5vw,29px) }
+.five-boss .gauntlet-start-boss-label strong { font-size:clamp(13px,1.75vw,25px) }
+.five-boss .bosses b { font-size:clamp(13px,1.45vw,18px); color:var(--paper) }
+.five-boss .shop-content b { font-size:clamp(14px,1.6vw,19px) }
+.five-boss :is(.opponent,.villain,.bosses button)::before { animation:none; opacity:.22 }
+.five-boss .bosses button[aria-pressed=true] { box-shadow:0 0 0 2px var(--badge-color) }
+@media(min-width:701px) {
+  #draft-budget { border-radius:7px }
+}
+@media(max-width:700px) {
+  .draft-site .mode-link { font-size:clamp(13px,3.9vw,17px) }
+  .draft-site :is(.draft-intro,.g-heading) h1 { font-size:clamp(31px,9vw,42px) }
+  .draft-site .draft-budget:not(.locked) #lock-team { font-size:14px; letter-spacing:-.02em }
+  #budget { font-size:17px }
+  #shop-title { font-size:clamp(16px,4.8vw,24px) }
+  .shop-grid .shop-title h3 { font-size:clamp(14px,3.8vw,17px) }
+  .five-boss .gauntlet-start-boss-label strong { font-size:clamp(12px,3.3vw,17px) }
+}
+body .booster,body .guide-packs span { background:var(--guild-pack) center / contain no-repeat; image-rendering:auto }

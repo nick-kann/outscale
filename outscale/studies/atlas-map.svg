@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 840" width="1200" height="840">
+<defs>
+ <pattern id="net" width="84" height="84" patternUnits="userSpaceOnUse"><path stroke="#267b87" opacity=".14" fill="none" d="M0 84V0H84M40 42h4m-2-2v4"/></pattern>
+ <pattern id="sea" width="202" height="130" patternUnits="userSpaceOnUse">
+ <path d="M12 35q8 1 12-4 5 6 13 4m-18 4 9 1M118 98q6 1 10-4 6 5 11 0 6 5 12 4m-20 4 12 1m-78 2h14M155 18l11 1" stroke="#258192" stroke-width="1.3" stroke-linecap="round" fill="none" opacity=".32"/></pattern>
+ <path id="land" d="M-65-52l19-31 21 6 5-13 20 2 2-7 14 14-5 4 23 11 14-4 10 24-8 9 6 16 32 25-5 16-18-7-3 4-14-8-7 4 17 27-9 17 6 16-11 1-3 11-19-8-9 4-10-13 7-9-17-6-19 3-1-6-12 1-2-12 7-2-13-14 6-7-12-8 2-19-21-4-10-12 14-14z"/>
+ <g id="rocks" stroke="#579288" stroke-linejoin="round"><path d="M-26 6l14-20L2 6m-10 0 16-30L24 6" fill="#fff7d1"/><path fill="#80b49a" d="M8-24 6-13l6 8-1 7 13 4zM-12-14l1 11 6 6 2-5z"/><path d="M-5 11h17m-36 0h7" /></g>
+ <g id="coast" stroke="#498f8d" stroke-linejoin="round">
+ <use xlink:href="#land" fill="none" stroke-width="28" opacity=".23"/>
+ <use xlink:href="#land" fill="none" stroke-width="26" stroke="#a2e1d3"/>
+ <use xlink:href="#land" fill="none" stroke-width="12" stroke="#fafadc"/>
+ <use xlink:href="#land" fill="#f5e6b2"/>
+ <use xlink:href="#land" transform="scale(.91)" stroke-dasharray="3 2" fill="#d8dfad"/>
+ <use xlink:href="#rocks" y="-29" x="-15"/><use xlink:href="#rocks" x="10" y="12"/>
+ </g>
+ <g id="birds" fill="none" stroke="#28647a" stroke-width="2"><path d="M0 0q10 0 13 7 3-9 11-11M22 13q7-1 9 4 2-6 8-8M40-5q5-1 7 2 2-5 6-6"/></g>
+</defs>
+<rect width="100%" height="100%" fill="url(#net)"/>
+<rect width="100%" height="100%" fill="url(#sea)"/>
+<g stroke="#367f89" opacity=".24"><path d="M0 0L1200 840M0 840L1200 0M0 420H1200M600 0V840M300 840L900 0M300 0L900 840"/></g>
+<g opacity=".73">
+<use xlink:href="#coast" x="90" y="281"/><use xlink:href="#coast" transform="translate(176 371) rotate(60) scale(.28)"/>
+<use xlink:href="#coast" transform="translate(1074 625) rotate(64) scale(1.35)"/>
+<use xlink:href="#coast" transform="translate(965 550) rotate(35) scale(.3)"/>
+<use xlink:href="#coast" transform="translate(744 126) rotate(118) scale(.63)"/>
+<use xlink:href="#birds" x="200" y="120"/><use xlink:href="#birds" x="1038" y="320"/><use xlink:href="#birds" x="441" y="670"/>
+<path fill="none" stroke="#ca6048" stroke-width="2" opacity=".66" stroke-dasharray="7 6" d="M93 396C95 520 284 423 252 646S612 700 567 411 782 412 875 295 937 190 1028 178"/>
+<path fill="none" stroke="#c65d40" stroke-width="4" d="M1028 167l17 21m-21-4 24-15M83 391l16-19m-17 4 23 14"/>
+</g></svg>

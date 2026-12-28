@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>OUTSCALE • Interface studies</title>
+  <link rel="stylesheet" href="gallery.css">
+  <script type="module" src="gallery.js"></script>
+</head>
+<body>
+  <header>
+    <a href="#" class="home" aria-label="All concepts">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M1 1h8v8H1zm10 0h8v8h-8zM1 11h8v8H1zm10 0h8v8h-8z"/></svg>
+      <span>OUTSCALE</span>
+    </a>
+    <nav id="themes" aria-label="Design direction" hidden></nav>
+    <div class="filters">
+      <div id="modes" role="group" aria-label="Game screen">
+        <button data-mode="brand">Logos</button>
+        <button data-mode="draft">Team Draft</button>
+        <button data-mode="shop">Shop</button>
+        <button data-mode="gauntlet">Gauntlet</button>
+        <button data-mode="pack">Open pack</button>
+      </div>
+      <div id="sizes" role="group" aria-label="Viewport">
+        <button data-size="wide" aria-label="Desktop" title="Desktop"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M12 18v3m-5 0h10"/></svg></button>
+        <button data-size="phone" aria-label="Phone" title="Phone"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 19h2"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div id="overview">
+      <div class="collections">
+        <a id="dark" href="#dark/brand">Dark variations</a>
+        <a id="all" href="#all/draft">First five designs</a>
+      </div>
+      <h1>OUTSCALE</h1>
+      <p>Choose a design to play the December 27 challenge. Switching previews resets your picks and leaves your saved games alone.</p>
+      <div id="grid"></div>
+    </div>
+    <div id="stage" hidden></div>
+  </main>
+</body>
+</html>

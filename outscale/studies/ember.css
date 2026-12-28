@@ -1,0 +1,98 @@
+@import url('https://fonts.googleapis.com/css2?family=Passion+One&display=swap');
+
+/* Burnished gold edges, plum shadows and the original halftone paper. */
+:root, body.draft-site {
+  --ink:#1c1921; --black:#110e15; --panel:#2c2730; --panel-recess:#211e26;
+  --accent:#dfb878; --accent-surface:#42332e; --accent-border:#94724e;
+  --paper:#f1e3ca; --muted:#c3b7ae; --divider:#60545d; --draft-line:#50454d;
+  --action:#dea764; --action-hover:#e8bf81; --aqua:#b7d4c4;
+  --display:'Passion One',Impact,'Arial Narrow',sans-serif;
+  --control-shadow:0 2px 0 #110f16; --panel-shadow:0 3px 0 #100d15a8;
+  --step:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px));
+}
+body.draft-site {
+  --draft-panel-edge:#594b52;
+  background:radial-gradient(#f0c68108 1px,transparent 1.2px) 0 0/6px 6px,
+    linear-gradient(115deg,#241d26,transparent 46%) fixed,var(--ink);
+}
+#atmosphere { opacity:.58; filter:saturate(.58) sepia(.16) }
+.draft-site .site-header {
+  background:linear-gradient(104deg,#30242e,#241f27 55%,#2b232c);
+  border-bottom:1px solid #715448; box-shadow:0 3px #15101988;
+}
+.site-header .wordmark { color:var(--paper) }
+.site-header .wordmark img:first-child { content:url('./ember-kraken.svg') }
+.wordmark svg { width:76% }
+.wordmark svg, main h1 svg { display:block; height:auto; filter:drop-shadow(0 2px #805840) }
+main :is(.draft-intro,.g-heading) h1 { margin-block:10px; color:var(--paper) }
+main h1 svg { width:min(100%,329px); filter:drop-shadow(0 3px #8a5b3f) drop-shadow(0 2px var(--black)) }
+.g-heading h1 svg { width:min(100%,282px) }
+.draft-site :is(.draft-intro,.g-heading) .eyebrow { color:var(--accent); letter-spacing:.12em }
+.draft-site .mode-link, .draft-site .primary-button, .shop-title h3,
+.draft-mission h2, #shop-title, .draft-boss-copy, .gauntlet-start-boss-label strong,
+.five-boss :is(h2,.bosses b,.shop-content b) { text-transform:uppercase; letter-spacing:.025em }
+.draft-site .mode-link { font-size:20px }
+.draft-site .primary-button:enabled, .mode-link[aria-current=page], #sort::before,
+#tabs button[aria-pressed=true] {
+  background:linear-gradient(#e7c489,#d5a667); color:#2c1c23; border-color:#e3b979;
+  box-shadow:inset 0 -2px #a8774b, var(--control-shadow);
+}
+.draft-site .primary-button:enabled { clip-path:var(--step); border:0 }
+.draft-site .mode-link, .game-tools .secondary-button { border-width:1px; border-radius:5px }
+#draft-budget, .gauntlet-start {
+  background:radial-gradient(#f6d59a0a 1px,transparent 1.2px) 0 0/5px 5px,
+    linear-gradient(115deg,#372b32,#26232b 60%);
+  border-top:2px solid var(--accent-border); box-shadow:var(--panel-shadow);
+}
+#budget { letter-spacing:.015em }
+.draft-mission:not(.drop-target) { background:var(--panel) }
+.draft-mission.active:not(.drop-target) { background:linear-gradient(145deg,#403136,#2b252f 69%) }
+.draft-mission h2 { font-size:25px }
+#shop-title { font-size:31px }
+#draft-boss { clip-path:var(--step); color:var(--accent); font-size:18px }
+#draft-boss strong { font-size:clamp(26px,5.5vw,38px) }
+.draft-boss-art, .gauntlet-start-bosses img, .bosses img, .villain img {
+  filter:saturate(.78) sepia(.11) brightness(.94);
+}
+.shop-card.price-tier {
+  border-width:5px;
+  background:linear-gradient(var(--panel),var(--panel)) padding-box,
+    linear-gradient(120deg,#30252c66,#291f28a3) border-box,var(--card-foil) border-box;
+}
+.shop-card .shop-portrait img { filter:saturate(.86) sepia(.08) }
+.shop-card .shop-content {
+  background:linear-gradient(155deg,color-mix(in srgb,var(--card-satin-top) 37%,#32292f),#221f26);
+}
+.shop-title h3 { font-size:21px; line-height:1.04 }
+#cards .shop-title strong {
+  background:#382a29; color:#eaca91; border-color:#8b6949; font:400 20px/1 var(--display);
+  padding:3px 7px; letter-spacing:.03em;
+}
+#cards .shop-card:not(.chosen,.expensive) .secondary-button {
+  background:#392c2d; color:#e5bf86; border:1px solid #846345; border-radius:4px;
+}
+#cards .shop-card:not(.chosen,.expensive) .secondary-button:enabled:hover { background:#514035; color:var(--paper) }
+.five-boss .gauntlet-start-bosses > li {
+  clip-path:var(--step); border-color:color-mix(in srgb,var(--glow) 38%,#54414a);
+}
+.five-boss .gauntlet-start-boss-label strong { font-size:clamp(15px,2.25vw,31px); letter-spacing:.01em }
+.five-boss .bosses b { color:var(--paper) }
+.five-boss .bosses button::before { animation:none; opacity:.35 }
+.five-boss .gauntlet-start-bosses li::after {
+  background:linear-gradient(0deg,#1e1821 2%,#201a22ea 18%,#201a2238 58%,transparent 80%);
+}
+@media(max-width:700px) {
+  .draft-site .mode-link { font-size:clamp(15px,4.2vw,18px) }
+  main h1 svg { width:min(72vw,244px) }
+  .g-heading h1 svg { width:min(62vw,217px) }
+  #shop-title { font-size:clamp(17px,5.6vw,26px); letter-spacing:0 }
+  .shop-grid .shop-title h3 { font-size:clamp(15px,4.1vw,20px) }
+  #cards .shop-title strong { font-size:15px; padding:2px 4px }
+  .five-boss .gauntlet-start-boss-label strong { font-size:clamp(13px,3.9vw,19px) }
+  .draft-site .draft-budget:not(.locked) #lock-team { font-size:17px }
+}
+body .booster,body .guide-packs span { filter:saturate(.67) sepia(.22) drop-shadow(2px 3px #15111f) }
+
+.site-header .wordmark { gap:4% }
+.site-header .wordmark img { width:76%; image-rendering:pixelated }
+.site-header .wordmark img:first-child { width:20% }

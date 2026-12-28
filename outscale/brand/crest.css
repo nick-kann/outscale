@@ -1,0 +1,95 @@
+/* Crest — warm ink, brushed brass and the existing character-specific foils. */
+:root {
+  --ink:#15161c;
+  --panel:#23242c;
+  --paper:#f7ecd6;
+  --muted:#c7c1b5;
+  --accent:#e4bd7a;
+  --accent-border:#a98b5c;
+  --accent-surface:#403326;
+  --control-shadow:2px 3px 0 #090a10;
+  --panel-shadow:2px 4px 0 #090a10;
+  --brass:linear-gradient(160deg,#f5d599 0%,#eac281 44%,#dcb06d 100%);
+  --bevel:inset 0 1px #fff5cb80,inset 0 -2px #8b562752;
+}
+.draft-site .site-header {
+  background:radial-gradient(#ffedbd09 1px,transparent 1.2px) 0 0/6px 6px,
+    linear-gradient(111deg,#2a2729,#1e1e26 37%,#191a21);
+  border-bottom:1px solid var(--accent-border);
+  box-shadow:0 3px #0c0c13;
+}
+@media(min-width:701px) {
+  .draft-site .site-header { padding-block:6px }
+  .site-header .mode-link[aria-current=page] {
+    background:var(--brass); border-color:#16151a;
+    box-shadow:var(--bevel),var(--control-shadow);
+  }
+  .site-header :is(.mode-link,.game-tools button) { border-radius:6px }
+}
+.draft-site h1 {
+  color:#fff0ce; text-shadow:1px 2px #814c2a,3px 4px #0a0b0f;
+  -webkit-text-stroke:2px #100f15; paint-order:stroke fill;
+}
+.draft-site h1 span { color:#efbc69 }
+:is(.draft-intro,.g-heading) .eyebrow:not(:empty)::before {
+  content:""; display:inline-block; width:18px; height:.85em; margin-right:9px;
+  transform:skew(-20deg); vertical-align:-.02em;
+  background:linear-gradient(90deg,var(--accent) 43%,transparent 43% 55%,var(--accent) 55% 77%,transparent 77% 89%,var(--accent) 89%);
+}
+#draft-boss.has-portrait, .five-boss .gauntlet-start-bosses > li {
+  border-radius:7px;
+  box-shadow:var(--panel-shadow);
+}
+#draft-boss.has-portrait::after, .five-boss .gauntlet-start-bosses > li::before {
+  content:""; position:absolute; inset:5px; pointer-events:none;
+  --tip:linear-gradient(#ffdda0cf,#ffdda0cf);
+  background:var(--tip) top left/16px 2px,var(--tip) top left/2px 16px,
+             var(--tip) top right/16px 2px,var(--tip) top right/2px 16px;
+  background-repeat:no-repeat;
+}
+.draft-site .draft-budget {
+  background:linear-gradient(108deg,#2c2b30,#202129 50%,#1a1b23);
+  box-shadow:0 4px 0 #0b0c11,0 8px 14px #08080e4a;
+}
+@media(min-width:701px) {
+  .draft-site .draft-budget { border-radius:7px }
+}
+.draft-site .phase-tabs button { border-radius:5px; font-weight:900 }
+.phase-tabs button[aria-pressed=true]:not(.drop-target,.can-drop), #sort::before {
+  background:var(--brass); border-color:#efcb8a; color:#1d1918;
+  box-shadow:var(--bevel);
+}
+#sort { box-shadow:var(--control-shadow) }
+.draft-site .draft-mission { border-radius:7px; background-color:#21222af7 }
+.draft-mission.active:not(.can-drop,.drop-target) {
+  border-color:#867456; border-left-color:var(--accent);
+  background:linear-gradient(143deg,#343030,#24242c 43%,#20212a);
+}
+.draft-mission.active h2 { color:#ffe1ab }
+.draft-approach, .draft-approach-option { border-radius:4px }
+.shop-card.price-tier { border-radius:8px }
+.shop-card .shop-portrait { border-radius:4px 4px 0 0; overflow:hidden }
+.shop-card .shop-content {
+  border-radius:0 0 4px 4px;
+  background:linear-gradient(156deg,color-mix(in srgb,var(--card-satin-top) 73%,var(--panel)),#1a1b22 88%);
+  box-shadow:inset 0 1px #fff3d71a;
+}
+.shop-card .shop-title strong { color:#fff0ce; background:#16171dc9 }
+.shop-card .shop-title h3, .five-boss .shop-content b { text-shadow:1px 2px #111117 }
+#cards .shop-card:not(.chosen) .secondary-button:not(:hover,:disabled) {
+  background:linear-gradient(160deg,#ffffff0b,transparent),var(--card-satin-base);
+  box-shadow:inset 0 1px #fff4dc1c;
+}
+.five-boss .bosses button { border-radius:6px }
+.five-boss .bosses button[aria-pressed=true] {
+  box-shadow:0 0 0 2px var(--badge-color),0 0 20px -7px var(--badge-color);
+}
+.five-boss :is(.opponent,.villain,.bosses button)::before { animation:none; opacity:.18 }
+.five-boss .gauntlet-start-boss-label strong { color:#fff0ce }
+.draft-site :is(#start-run,#lock-team):enabled {
+  border-radius:6px; box-shadow:var(--bevel),var(--control-shadow);
+}
+body .booster, body .guide-packs span {
+  background:url("pack.svg") center / contain no-repeat;
+  image-rendering:auto;
+}

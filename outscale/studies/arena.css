@@ -1,0 +1,197 @@
+/* Arena — high visibility broadcast graphics */
+:root,body.draft-site {
+  --ink:#0b0d0f; --black:#090a0b; --paper:#f8fafb; --muted:#b2b7be;
+  --panel:#1c2024; --panel-recess:#121518; --draft-line:#353a40;
+  --divider:#373d43; --draft-panel-edge:#353b41;
+  --accent:#c1ff21; --blue:var(--accent); --blue-light:#deff87; --blue-dark:#34461d;
+  --action:var(--accent); --accent-surface:#28321b; --accent-border:#819f34;
+  --body:"Helvetica Neue",Arial,sans-serif; --display:"Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  --panel-shadow:none; --control-shadow:none;
+  --stripes:repeating-linear-gradient(115deg,transparent 0 5px,currentColor 5px 11px);
+}
+body.draft-site {background:var(--ink);font-family:var(--body)}
+body #atmosphere {display:none}
+body.draft-site .site-header {background:#08090a;border-bottom:1px solid var(--divider)}
+body .site-header .wordmark {gap:3%;max-width:195px}
+.wordmark svg {width:76%;height:auto;display:block;color:white}
+.wordmark svg:first-child {width:21%;color:var(--accent)}
+body.draft-site :is(.primary-button,.secondary-button,.mode-link) {
+  background:var(--panel);box-shadow:none;border:0;border-radius:3px;color:var(--paper);
+  font:800 13px/1 var(--body);text-transform:uppercase;letter-spacing:.035em;
+}
+body.draft-site .site-header :is(.secondary-button,.mode-link) {background:none;color:var(--muted)}
+body.draft-site .site-header .mode-link[aria-current] {color:var(--accent);box-shadow:inset 0 -3px;border-radius:0}
+body.draft-site .primary-button:enabled,body #tabs button[aria-pressed=true],body #sort::before {
+  color:var(--ink);background:var(--accent);
+}
+body.draft-site .primary-button:enabled:hover {background:#ddff84}
+body main h1,body .draft-intro h1 {margin:0;width:min(32vw,405px);color:white}
+body main h1 svg {width:100%;height:auto;display:block}
+body main .eyebrow,body .phase-label,body .draft-boss-copy>span {
+  display:flex;align-items:center;gap:8px;font:800 11px/1.2 var(--body);
+  text-transform:uppercase;letter-spacing:.13em;color:var(--accent);margin-bottom:10px;
+}
+body main .eyebrow::before,body .phase-label::before {
+  content:'';width:35px;height:12px;background:var(--stripes);
+}
+body .draft-intro,body .g-heading {
+  position:relative;isolation:isolate;display:flex;align-items:center;
+  min-height:clamp(150px,14vw,215px);padding:24px 0;border:0;
+}
+body .draft-intro-copy {z-index:1}
+body #draft-boss.has-portrait,body .g-heading::before {
+  position:absolute;inset:0 calc(50% - 50vw);width:auto;max-width:none;
+  justify-self:stretch;display:flex;justify-content:end;align-items:end;
+  padding:0 max(28px,calc(50vw - 50%)) 18px;border:none;
+  background:linear-gradient(112deg,#191e22 39%,#30393b 39%,#30393b 40%,#191e22 40%,#191e22 41%,#c1ff21 41%,#c1ff21 43%,#22292d 43%)!important;
+}
+body #draft-boss.has-portrait .draft-boss-art {width:67%;mask-image:linear-gradient(110deg,transparent 16%,black 42%)}
+body .draft-boss-copy {padding:7px 15px;background:#080a0ced;border-left:5px solid var(--accent);transform:skewX(-10deg)}
+body .draft-boss-copy>span {font-size:9px;margin:0}
+body .draft-boss-copy strong {text-shadow:none;font:900 24px/1 var(--display);text-transform:uppercase}
+body #draft-budget {
+  background:#181b1e;box-shadow:0 8px 24px #0004;border:0;border-radius:0;
+  padding-block:10px;margin-top:0;margin-bottom:22px;
+}
+body #draft-budget strong {font:900 italic 23px/1 var(--body);letter-spacing:-.045em}
+#draft-budget .budget-left {font:700 14px var(--body);letter-spacing:0}
+body #draft-budget #lock-team {font:800 13px/1 var(--body);letter-spacing:.03em;border:1px solid var(--divider);border-radius:3px}
+body #tabs button {background:#292e33;box-shadow:none}
+#tabs button.drop-target {outline:2px solid white}
+#phases .draft-mission {
+  background:var(--panel-recess);box-shadow:none;border:0;border-top:3px solid var(--divider);
+}
+#phases .draft-mission.active {border-color:var(--accent);background:var(--panel)}
+#phases .draft-mission.drop-target {outline-color:var(--accent)}
+#phases h2,body #shop-title,#game h2,#game .gauntlet-start-boss-label strong,#game .bosses b {
+  font:900 italic 24px/1 var(--display);letter-spacing:-.035em;text-shadow:none;text-transform:uppercase;
+}
+body #shop-title {font-size:30px}
+#phases .draft-approach-option {box-shadow:none;border-radius:3px}
+#phases .phase-select {background:var(--panel-recess);border:1px solid var(--divider)}
+#phases .phase-select[aria-pressed=true] {color:var(--accent)}
+body #sort {box-shadow:none;border:0;border-radius:3px;background:var(--panel)}
+body #sort label {font:700 12px var(--body)}
+body[data-layout=b] #relics .token {background:var(--panel);border:1px solid var(--divider);border-radius:3px;box-shadow:none}
+body[data-layout=b] #relics .token:is(:hover,[aria-pressed=true]) {border-color:var(--accent);background:var(--accent-surface)}
+body[data-layout=b] #relics .token b {color:var(--accent);background:var(--ink);border:0;border-radius:0}
+body[data-layout=b] #relics::before {font:800 italic 14px var(--display);text-shadow:none}
+@media(min-width:701px) {
+  body #draft {grid-template-columns:minmax(0,1fr) clamp(240px,24vw,330px)}
+  #draft .draft-briefing {grid-area:1/2}
+  body[data-layout=b] #shop-section {grid-template-columns:minmax(0,1fr) auto;gap:15px}
+  body[data-layout=b] #relics {grid-area:1/2;position:static;flex-direction:row;align-self:center;margin-right:4px}
+  body[data-layout=b] #relics .token {height:46px}
+  body[data-layout=b] #cards {grid-area:2/1/3/-1}
+  body[data-layout=b] .shop-heading {grid-area:1/1;margin:0}
+  #tabs button {padding-inline:clamp(7px,1.8vw,32px);transform:skewX(-9deg)}
+}
+@media(min-width:701px) and (max-width:1050px) {
+  body[data-layout=b] #shop-section {display:block}
+  body[data-layout=b] #relics {margin:10px 0}
+}
+body #cards .shop-card,body #game .cards .shop-card {
+  border:0;background:var(--panel);border-radius:4px;overflow:hidden;box-shadow:none;
+}
+body .printed .shop-card .shop-portrait {border:0}
+body .printed .shop-card .shop-portrait::before,body .printed .shop-card .shop-portrait::after {content:none}
+#cards .shop-portrait {aspect-ratio:1/1.1}
+#cards .shop-content,#game .cards .shop-content {background:var(--panel);position:static}
+#cards .shop-title h3,#game .cards .shop-content>b {
+  font:900 18px/1.05 var(--display);letter-spacing:-.02em;text-transform:uppercase;
+}
+#cards .shop-title {grid-template-columns:1fr}
+#cards .shop-title strong {
+  position:absolute;inset:8px auto auto 0;z-index:1;transform:none;
+  padding:5px 14px 5px 8px;background:var(--accent);border:none;border-radius:0;
+  clip-path:polygon(0 0,100% 0,83% 100%,0 100%);font:900 italic 18px/1 var(--body);color:var(--ink);
+}
+#cards .shop-content button,#game .story-flip {background:#30363c;border:0;box-shadow:none;letter-spacing:0}
+#cards .shop-content button:enabled:hover,#cards .chosen .shop-content button {background:var(--accent);color:var(--ink)}
+#cards .shop-meta {color:var(--muted);font-weight:500}
+#cards .shop-card:has(button:enabled):hover,#game .cards .shop-card:is(:hover,[aria-pressed=true]) {outline:2px solid var(--accent)}
+
+/* Scouting and pack selection */
+body .g-heading::before {
+  content:"";z-index:-1;color:#c1ff21;
+  background:linear-gradient(110deg,#15191b 40%,transparent 85%),
+    repeating-linear-gradient(110deg,#202428 0 30px,#c1ff21 30px 43px,#202428 43px 53px,#c1ff21 53px 60px)!important;
+}
+body .g-heading:has(~ #game .bosses) {min-height:90px;padding:14px 0}
+body .g-heading:has(~ #game .bosses) h1 {max-width:235px}
+body #game .gauntlet-start {padding:0;background:none;border:0;box-shadow:none;margin:32px 0 0}
+#game .gauntlet-start h2 {display:flex;align-items:center;gap:16px}
+#game .gauntlet-start h2::after {content:"";flex:1;height:1px;background:var(--draft-line)}
+#game .gauntlet-start-bosses {gap:5px;margin-top:18px;counter-reset:opponent}
+#game .gauntlet-start-bosses li {
+  border:0;counter-increment:opponent;min-height:clamp(230px,30vw,395px);
+}
+#game .gauntlet-start-bosses li::before {
+  content:counter(opponent,decimal-leading-zero);position:absolute;top:0;left:0;
+  padding:5px 18px 5px 8px;font:900 italic 24px/1 var(--body);letter-spacing:-.06em;
+  background:var(--accent);color:var(--ink);clip-path:polygon(0 0,100% 0,78% 100%,0 100%);
+}
+#game .gauntlet-start-bosses li::after {background:linear-gradient(transparent 40%,#080a0bd9 81%,#181b1e)}
+#game .gauntlet-start-boss-label {width:100%;padding:14px}
+#game .gauntlet-start-boss-label strong {font-size:clamp(17px,1.8vw,27px)}
+#game .gauntlet-start-boss-label small {color:var(--accent)}
+#game .boss-stat-icons {gap:8px;margin-top:8px}
+#game .boss-stat-icons>span:not(.sr-only) {background:none;box-shadow:none;padding:0}
+#game .primary-button {padding:16px 28px}
+#start-run::after {content:" ⟶";margin-left:14px}
+#game .bosses button {border-radius:2px;border:0;--badge-color:var(--accent)}
+#game .bosses button[aria-pressed=true] {box-shadow:0 0 0 2px var(--accent)}
+#game .bosses b {font-size:clamp(14px,1.6vw,21px)}
+#game .bosses button::before,#game .opponent::before,#game .villain::before {display:none}
+#game .opponent,#game .villain {background-color:var(--panel);border:0;border-radius:3px;box-shadow:none}
+#game .villain small,#game .bosses small {background:var(--ink);color:var(--accent);border-radius:0}
+#game .signature b,#game .target,#game .shop-content strong {color:var(--accent)}
+#game .stage {background:radial-gradient(ellipse closest-side,#baff221f,transparent)}
+body .booster,body .guide-packs span {background:url(arena-pack.svg) center/contain no-repeat;image-rendering:auto}
+@media(min-width:851px) {
+  body #game .gauntlet-arena:has(.opponents) {grid-template-columns:minmax(0,1fr) minmax(275px,31%)}
+  #game .opponents {grid-area:1/2}
+}
+@media(max-width:850px) {
+  #game .gauntlet-start-boss-label {padding:7px}
+  #game .gauntlet-start-boss-label strong {font-size:15px}
+  #game h2,#game .villain h2 {font-size:19px}
+  #game .bosses b {font-size:12px}
+  #game .cards .shop-content>b {font-size:14px}
+  #game .boss-stat-icons {gap:3px}
+}
+@media(max-width:700px) {
+  body.draft-site .site-header .mode-link {font-size:11px;color:var(--accent);padding-inline:4px}
+  body .draft-intro,body .g-heading {min-height:125px;padding:16px 0}
+  body main h1,body .draft-intro h1 {width:48vw}
+  body main .eyebrow {font-size:9px;letter-spacing:.055em}
+  body #draft-boss.has-portrait {padding:0 12px 10px 0;background:#171b1d!important}
+  body #draft-boss.has-portrait .draft-boss-art {width:65%;mask-image:linear-gradient(95deg,transparent,black 50%)}
+  body .draft-boss-copy {padding:5px 8px;border-width:3px}
+  body .draft-boss-copy strong {font-size:16px}
+  body .draft-boss-copy>span {font-size:8px}
+  body #draft-budget {margin:0;box-shadow:0 -3px 20px #0007}
+  body #tabs button {font-size:11px;letter-spacing:0}
+  body #draft-budget #lock-team {font-size:11px;letter-spacing:0}
+  body #draft-budget strong {font-size:18px}
+  body #draft {margin-top:12px}
+  body #shop-title {font-size:20px}
+  body #sort label {font-size:11px}
+  #cards .shop-title h3 {font-size:14px}
+  #cards .shop-title strong {font-size:14px;padding:4px 9px 4px 4px;top:4px}
+  #cards .shop-content button {font-size:11px}
+  #cards {gap:7px}
+  #game .gauntlet-start-bosses li {min-height:clamp(155px,45vw,230px)}
+  #game .gauntlet-start-bosses li::before {font-size:15px}
+  #game .gauntlet-start-bosses li::after {background:linear-gradient(transparent 28%,#080a0bea 78%,#181b1e)}
+  #game .gauntlet-start-boss-label strong {font-size:clamp(12px,3.7vw,16px)}
+}
+@media(max-width:370px) {
+  body #shop-title {font-size:17px}
+  body #sort label {font-size:10px}
+  #cards .shop-title h3 {font-size:12px}
+  #game .bosses b {font-size:10px}
+}
+#game .bosses button[aria-current=true] small {color:var(--ink);background:var(--accent)}
+#game .bosses button[data-outcome=win] small {color:var(--green)}
+#game .bosses button[data-outcome=loss] small {color:var(--red)}

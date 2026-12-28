@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 280">
+  <defs>
+    <linearGradient id="foil">
+      <stop stop-color="#997238"/><stop offset=".2" stop-color="#ffe4a0"/>
+      <stop offset=".51" stop-color="#c2914e"/><stop offset=".72" stop-color="#ffeaad"/><stop offset="1" stop-color="#ac7d3e"/>
+    </linearGradient>
+    <linearGradient id="jade" x2=".85" y2=".25">
+      <stop stop-color="#021b1a"/><stop offset=".4" stop-color="#216551"/><stop offset="1" stop-color="#06231d"/>
+    </linearGradient>
+    <pattern id="rib" width="4" height="8" patternUnits="userSpaceOnUse"><path stroke="#271a0a88" d="M1 0V8"/></pattern>
+    <g id="edge">
+      <path fill="url(#foil)" d="M0 0H160V14H0Z"/>
+      <path fill="url(#rib)" d="M0 0H160V14H0Z"/>
+      <path stroke="#e6bd75" fill="none" d="M6 140V21H154V140M10 140V42H20V32H30V25H130V32H140V42H150V140M15 45L80 92 145 45M15 55L80 100 145 55M15 65L80 109 145 65M24 37L80 87 136 37M35 30L80 83 125 30"/>
+      <path fill="url(#foil)" d="M80 30L91 51 80 72 69 51Z"/>
+    </g>
+  </defs>
+  <rect width="160" height="280" fill="url(#jade)"/>
+  <use href="#edge"/><use href="#edge" transform="rotate(180 80 140)"/>
+  <circle cx="80" cy="140" r="57" fill="#06221d" stroke="url(#foil)" stroke-width="4"/>
+  <circle cx="80" cy="140" r="51" fill="none" stroke="#ccad69"/>
+  <path fill="url(#foil)" fill-rule="evenodd" d="M80 95 104 140 80 185 56 140Z M80 102 60 140 80 178 100 140Z M80 108 85 134 96 140 85 146 80 172 75 146 64 140 75 134Z M36 123H61L57 131H41Z M42 135H54L50 143Z M124 123H99L103 131H119Z M118 135H106L110 143Z"/>
+</svg>

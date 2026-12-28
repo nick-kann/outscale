@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- Local export only. Capture ?team-draft and ?gauntlet at 1200 × 630, 1x. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>OUTSCALE share artwork</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&display=swap">
+<style>
+  body {
+    margin:0; width:1200px; height:630px; position:relative; overflow:hidden;
+    background:radial-gradient(#ffedbd0c 2px,transparent 2.4px) 0 0/10px 10px,
+      radial-gradient(ellipse at 50% 30%,#383034,#191a21 68%);
+  }
+  body::after { content:""; position:absolute; inset:16px; border:3px solid #f0bb68 }
+  .cast { position:absolute; width:322px; height:100%; background:#e9b667; clip-path:polygon(0 0,100% 0,64% 100%,0 100%) }
+  #right { right:0; transform:rotate(180deg) }
+  .cast img { width:130%; height:100%; margin-left:-25%; object-fit:cover; clip-path:polygon(0 0,94% 0,66% 100%,0 100%) }
+  #right img { transform:scaleY(-1); clip-path:polygon(0 0,66% 0,94% 100%,0 100%) }
+  #left[src*="poseidon"] { margin-left:0; object-position:left; clip-path:polygon(0 0,75% 0,47% 100%,0 100%) }
+  #right img[src*="ares"] { object-position:80% }
+  .word { position:absolute; width:610px; left:295px; top:156px }
+  h1 {
+    position:absolute; top:338px; width:100%; margin:0; text-align:center;
+    color:#fff0ce; text-transform:uppercase; font:400 80px/1.2 Bangers, Impact, sans-serif;
+    letter-spacing:2px; text-shadow:2px 4px #814c2a,5px 8px #0a0b0f;
+    -webkit-text-stroke:5px #100f15; paint-order:stroke fill;
+  }
+  h1 span { color:#efbc69 }
+</style>
+<div class="cast"><img id="left" alt=""></div>
+<div class="cast" id="right"><img alt=""></div>
+<img class="word" src="../brand/wordmark.svg" alt="OUTSCALE">
+<h1>Daily <span></span></h1>
+<script>
+  const gauntlet = location.search === '?gauntlet';
+  document.querySelector('h1 span').textContent = gauntlet ? 'Gauntlet' : 'Team Draft';
+  document.querySelector('#left').src = gauntlet ? 'generated/scene-poseidon.webp' : 'generated/scene-wukong.webp';
+  document.querySelector('#right img').src = gauntlet ? 'generated/scene-ares.webp' : 'generated/scene-athena.webp';
+</script>
+</html>

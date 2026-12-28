@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 280">
+  <defs>
+    <linearGradient id="night" x2="0" y2="1"><stop stop-color="#131925"/><stop offset=".68" stop-color="#383b64"/><stop offset="1" stop-color="#19243b"/></linearGradient>
+    <pattern id="foil" width="6" height="14" patternUnits="userSpaceOnUse"><path fill="#ac9c84" d="M0 0h6v14H0z"/><path fill="#f4d99d" d="M1 0h3v14H1z"/></pattern>
+    <path id="star" fill="#fff5d9" d="M0-7Q0 0 5 0Q0 0 0 7Q0 0-5 0Q0 0 0-7"/>
+    <path id="wave" d="M-10 173Q29 143 83 164T173 150" stroke="#b8c7ef" fill="none" stroke-width="4"/>
+  </defs>
+  <path fill="url(#night)" d="M0 0h160v280H0z"/>
+  <path fill="url(#foil)" d="M0 0h160v14H0zM0 266h160v14H0z"/>
+  <rect x="7" y="20" width="146" height="240" rx="6" fill="none" stroke="#ead099"/>
+  <text x="80" y="54" font-family="Georgia,serif" font-size="21" text-anchor="middle" fill="#fff2d4">OUTSCALE</text>
+  <path d="M90 74A39 39 0 0 0 118 134Q101 149 80 140Q56 125 40 137A42 42 0 0 1 90 74" fill="#ead099"/>
+  <use href="#star" transform="translate(107 94) scale(2)"/>
+  <use href="#star" x="35" y="76"/><use href="#star" x="128" y="68"/><use href="#star" x="137" y="123"/>
+  <use href="#wave"/><use href="#wave" y="13"/><use href="#wave" y="26"/>
+  <use href="#star" transform="translate(80 226) scale(2)"/>
+</svg>

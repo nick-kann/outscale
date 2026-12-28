@@ -1,0 +1,199 @@
+/* Tide Atlas */
+:root,body.draft-site {
+  --navy:#103e57; --reef:#006575; --seal:#bf3825; --ivory:#fff9e7;
+  --ink:var(--ivory); --black:#fcf5d8; --panel:#fff9e6; --panel-recess:#e5f3e8;
+  --paper:var(--navy); --muted:#295669; --accent:var(--seal); --action:var(--seal);
+  --action-hover:#a52f1a; --blue:var(--reef); --blue-light:#006070; --blue-dark:#d0eee7;
+  --accent-border:#b37d3a; --accent-surface:#ffebcf; --divider:#72a7a7;
+  --draft-panel-edge:#77a1a1; --draft-line:#78afac; --green:#006544; --red:#b43222;
+  --aqua:var(--reef); --body:"Avenir Next","Trebuchet MS",sans-serif;
+  --display:Georgia,"Times New Roman",serif;
+  --control-shadow:0 2px 3px #11394c26; --panel-shadow:0 4px 0 #14505b22,0 7px 14px #164f6224;
+  --vellum:linear-gradient(120deg,#fffdf1,#fff3ce);
+}
+body.draft-site {background:#bbe8e1;color:var(--navy);font:500 16px/1.35 var(--body)}
+body #atmosphere,body #atmosphere[data-boss] {
+  background:url(atlas-map.svg) center top/1200px 840px repeat,
+    radial-gradient(ellipse at 48% 22%,#e6f8e8,#a3e3df 68%,#6dc2cf);
+}
+body #atmosphere .scenery,body #atmosphere[data-boss]::before {display:none}
+body #atmosphere[data-boss]::after {
+  background:url(../art/paper.svg);opacity:.19;mix-blend-mode:multiply;mask-image:none;
+}
+body.draft-site .site-header {
+  background:var(--ivory);border:0;border-bottom:2px solid var(--navy);
+  box-shadow:0 3px var(--ivory),0 4px var(--reef),0 7px 10px #12467122;
+}
+body .wordmark svg {display:block;width:100%;height:auto}
+body .site-header :is(.mode-link,.secondary-button) {
+  color:var(--navy);font:700 17px/1 var(--display);background:none;
+  box-shadow:none;border:0;letter-spacing:0;
+}
+body .site-header .mode-link[aria-current] {
+  color:var(--ivory);background:var(--seal);padding-inline:26px;
+  clip-path:polygon(0 9%,100% 9%,94% 50%,100% 91%,0 91%,6% 50%);
+}
+body .site-header .game-tools .secondary-button {color:var(--reef);font-size:15px}
+body .draft-intro,body .g-heading {border:0;padding:22px 0 6px;gap:16px;align-items:center}
+body .draft-intro {grid-template-columns:auto 1fr 46%}
+body .g-heading {display:flex;justify-content:center;padding-bottom:18px}
+.atlas-rose {width:clamp(85px,9vw,136px);filter:drop-shadow(0 2px 0 #fff9dc)}
+body main :is(.draft-intro,.g-heading) h1 {
+  color:var(--navy);font:900 clamp(33px,4.2vw,63px)/1 var(--display);text-transform:uppercase;
+  letter-spacing:-.055em;text-shadow:0 2px #fffce4,0 4px #619ea7;
+}
+body main h1 span {color:var(--reef)}
+body main .eyebrow {font:bold 12px/1.25 var(--body);color:#9b291e;letter-spacing:.18em}
+body #draft-boss.has-portrait {
+  width:100%;background:#0c4357!important;border:4px solid var(--ivory);
+  outline:1px solid var(--navy);box-shadow:var(--panel-shadow);border-radius:54px 12px 54px 12px;padding-left:30px;
+}
+body .draft-boss-copy {color:#ffcf77}
+body .draft-boss-copy strong {font:bold clamp(25px,3vw,39px)/1.1 var(--display);letter-spacing:0;color:var(--ivory);text-shadow:0 2px 4px #072738}
+body #draft-budget {
+  background:#104863;border:4px double #f6df9a;color:var(--ivory);border-radius:10px;
+  box-shadow:var(--panel-shadow);margin-bottom:22px;
+}
+body #budget {color:#ffe18a;font:bold clamp(18px,1.8vw,26px)/1 var(--display);letter-spacing:0}
+body #budget .budget-detail,body #sticky-phase-weights :is(svg,.stat-weight) {color:var(--ivory)}
+body #tabs button,body #draft-budget #lock-team,body #game .primary-button,body #phases .secondary-button {
+  border:1px solid #78a9ac;border-radius:24px;background:none;box-shadow:none;
+  font:700 15px/1.15 var(--body);letter-spacing:0;text-transform:none;
+}
+body #tabs button {color:#fffbea}
+body #tabs button[aria-pressed=true] {background:var(--ivory);color:var(--navy);border-color:var(--ivory)}
+body #tabs button:hover {border-color:#fff}
+body.draft-site #draft-budget #lock-team:disabled {background:#1d5971;color:#b2d6d5;border:1px solid #62969d}
+body.draft-site #draft-budget #lock-team:enabled,body #game .primary-button:enabled {
+  background:var(--seal);color:white;border:3px double #ffe5a8;box-shadow:0 3px #842916;padding:11px 24px;
+}
+body #lock-team:enabled:hover,body #game .primary-button:enabled:hover {filter:brightness(1.15)}
+body #phases .draft-mission,body #game .opponent,body #game .gauntlet-start {
+  border:1px solid #386978;border-radius:10px;background:var(--vellum);
+  box-shadow:var(--panel-shadow);
+}
+body #phases .draft-mission.active {outline:2px solid var(--seal);outline-offset:-5px;padding:17px}
+body #phases .phase-label {background:var(--reef);color:white;padding:6px 20px 6px 9px;clip-path:polygon(0 0,100% 0,90% 50%,100% 100%,0 100%)}
+body #phases .active .phase-label {background:var(--seal)}
+body #phases h2,body #shop-title,body #game h2 {font:bold 26px/1.07 var(--display);letter-spacing:-.035em}
+body #phases h2 {font-size:22px}
+body #shop-title {font-size:31px}
+body #phases .draft-approach {background:transparent;padding:0;border:none}
+body #phases .draft-approach-option {border-radius:24px;background:#fffef6}
+body #phases .draft-approach-option:has(:checked),body #phases .phase-select[aria-pressed=true] {
+  background:#c9eae1;color:var(--navy);border-color:var(--reef)
+}
+body #phases .phase-stat-hints li {background:#e5f3ed;border-radius:11px}
+body #sort {border-radius:30px;background:var(--ivory);box-shadow:var(--control-shadow)}
+body #sort label,body #sort::before {border-radius:24px;font-size:13px}
+body #sort::before {background:var(--reef)}
+body[data-layout] #relics .token {
+  background:#12455c;border:3px double #ffda81;border-radius:50%;box-shadow:0 2px 0 #8f632d,0 4px 6px #1b48564d;
+}
+body[data-layout] #relics .token:hover,body[data-layout] #relics .token[aria-pressed=true] {background:#8d2c21;outline:2px solid var(--seal)}
+body[data-layout] #relics .token b {background:var(--ivory);color:#a33422;border-radius:14px;text-shadow:none}
+body #cards .shop-card,body #game .cards .shop-card {
+  padding:5px;border:1px solid #346278;border-radius:11px;background:var(--ivory);box-shadow:var(--panel-shadow);
+}
+body .printed .shop-card .shop-portrait {
+  border-radius:50% 50% 4px 4px / 28% 28% 4px 4px;overflow:hidden;border:1px solid var(--navy);
+}
+body .printed .shop-card .shop-portrait::after {
+  content:"";position:absolute;inset:3px;border:1px solid #fff2b57a;border-radius:inherit;background:none;
+}
+body .printed .shop-card .shop-content {background:none;padding:9px 3px 3px;text-align:center;color:var(--navy)}
+body #cards .shop-title {grid-template-columns:1fr;gap:4px}
+body #cards .shop-title h3,body #game .cards .shop-content>b {
+  font:bold clamp(17px,1.25vw,22px)/1.08 var(--display);color:var(--navy);letter-spacing:-.03em;
+}
+body #cards .shop-title strong {
+  position:absolute;top:3px;right:3px;width:40px;height:40px;display:grid;place-items:center;
+  border-radius:50%;background:var(--seal);color:white;border:3px double #ffe9a6;
+  transform:rotate(7deg);padding:0;box-shadow:0 2px 1px #6a241d;font:bold 18px/1 var(--display);
+}
+body #cards .shop-meta {font:italic 14px/1.15 var(--display)}
+body #cards .shop-content .secondary-button,body #game .story-flip {
+  background:var(--reef);color:var(--ivory);border:0;border-radius:20px;box-shadow:none;
+  font:700 13px/1.2 var(--body);letter-spacing:.02em;
+}
+body #cards .shop-content .secondary-button:enabled:hover,body #cards .chosen .shop-content .secondary-button,body #game .story-flip:hover {background:var(--seal)}
+body #game .gauntlet-start {padding:clamp(12px,2vw,32px);outline:1px solid #bc9d58;outline-offset:-6px}
+body #game .gauntlet-start h2 {display:flex;align-items:center;gap:18px;text-align:center}
+#game .gauntlet-start h2::before,#game .gauntlet-start h2::after {content:"";flex:1;border-top:2px dashed #c37053}
+#game .gauntlet-start-bosses li {
+  border-radius:50% 50% 8px 8px / 25% 25% 8px 8px;border:3px solid var(--ivory);
+  box-shadow:0 0 0 1px var(--navy),var(--panel-shadow);
+}
+#game .gauntlet-start-bosses li::after {background:linear-gradient(transparent 37%,#052d45de 78%,#06293c)}
+#game .gauntlet-start-boss-label {width:100%;text-align:center}
+#game .gauntlet-start-boss-label strong {font:bold clamp(16px,1.6vw,26px)/1.1 var(--display);color:var(--ivory)}
+#game .gauntlet-start-boss-label small {color:#ffdb85}
+#game .gauntlet-start-boss-label .boss-stat-icons {justify-content:center;margin-top:8px}
+#game .boss-stat-icons>span:not(.sr-only) {border-radius:50%;padding:3px}
+#game .bosses button {border:3px solid var(--ivory);box-shadow:var(--panel-shadow)}
+#game .bosses button[aria-pressed=true] {outline:3px solid var(--seal);outline-offset:0}
+#game .bosses button small,#game .villain small {color:var(--navy);background:var(--ivory);box-shadow:none}
+#game .bosses button[aria-current=true] small {background:var(--seal);color:white}
+#game .bosses b {font-weight:bold;font-size:clamp(14px,1.3vw,20px);letter-spacing:0}
+#game .bosses button::before,#game .opponent::before,#game .villain::before {display:none}
+#game .villain h2 {color:var(--ivory);text-shadow:0 2px 5px #051b29}
+#game .challenge {--glow:var(--seal);color:var(--navy)}
+#game .challenge p {color:var(--navy)}
+#game .signature {border-color:var(--divider)}
+#game .signature b,#game .target {font-weight:700;letter-spacing:0}
+#game .challenge .stat-tiles span {background:#deeee5;color:var(--navy)}
+#game .lineup {border-top:2px dashed var(--reef)}
+#game .cards .shop-card[aria-pressed=true] {outline:3px solid var(--seal)}
+#game .cards .shop-content strong {color:var(--seal)}
+@media(min-width:1120px) {
+  body #draft {grid-template-columns:minmax(0,1fr) 300px}
+  body #draft #shop-section {grid-area:1/1}
+  body #draft .draft-briefing {grid-area:1/2}
+}
+@media(min-width:851px) {
+  #game .gauntlet-start-bosses {margin:34px 0 45px;gap:18px}
+  #game .gauntlet-start-bosses li {min-height:clamp(310px,37vh,425px)}
+  #game .gauntlet-start-bosses li:nth-child(even) {translate:0 16px}
+}
+@media(max-width:900px) {
+  body .site-header .mode-link,body .site-header .mode-link[aria-current] {padding-inline:12px;font-size:14px}
+  body #tabs button,body #sort label {font-size:12px}
+  body.draft-site #draft-budget #lock-team:enabled {padding-inline:5px}
+}
+@media(max-width:700px) {
+  body .site-header .mode-link {padding-inline:3px}
+  body .draft-intro {grid-template-columns:auto 1fr;gap:8px;padding-top:12px}
+  body #draft-boss {grid-column:1/-1}
+  body .atlas-rose {width:clamp(62px,18vw,100px)}
+  body main :is(.draft-intro,.g-heading) h1 {font-size:clamp(27px,9vw,46px)}
+  body main .eyebrow {font-size:10px}
+  body #draft-budget {margin-bottom:0;border:0;border-top:2px solid #f6df9a;border-radius:0}
+  body.draft-site #draft-budget:not(.locked) #lock-team {font-size:12px;letter-spacing:0}
+  body #draft-budget #budget {font-size:17px}
+  body #shop-title,body #game h2 {font-size:21px}
+  body #cards .shop-card,body #game .cards .shop-card {padding:3px}
+  body #cards .shop-title strong {width:30px;height:30px;font-size:14px;top:1px;right:1px}
+  body #cards .shop-title h3,body #game .cards .shop-content>b {font-size:clamp(13px,3.8vw,17px)}
+  body #cards .shop-meta {font-size:11px}
+  body #cards .shop-content .secondary-button {font-size:11px;letter-spacing:0}
+  body #game .gauntlet-start-boss-label strong {font-size:clamp(12px,3.55vw,17px)}
+  #game .bosses button {border-width:1px}
+  #game .bosses b {font-size:11px}
+  #game .villain h2 {font-size:clamp(15px,4.5vw,22px)}
+}
+
+body #phases .draft-approach-option input:checked {color:var(--reef)}
+body #cards .shop-content .secondary-button > [aria-hidden] {color:#ffe49c}
+body #game .card-stats span:not(.tested) {background:#d4efe7}
+body #game .story-back {background:#104863;border-color:#f4ca87}
+body #game .pack-back {background:#104863;color:#ffeaba;text-shadow:none}
+body .booster,body .guide-packs span {
+  background:var(--atlas-pack) center / contain no-repeat;image-rendering:auto;
+  filter:drop-shadow(0 6px 5px #094d6059)
+}
+body #modal:has(.relic-art) {background:var(--ivory);color:var(--navy);border-color:var(--navy)}
+body #game .villain::after {box-shadow:none}
+@media(max-width:700px) {
+  body[data-layout=b] #relics::before {color:var(--navy);text-shadow:none;font:bold 17px var(--display)}
+  body[data-layout=b] #relics::after {background:linear-gradient(#bce9de 70%,transparent)}
+}

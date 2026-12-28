@@ -1,0 +1,88 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&display=swap');
+
+/* Keep the rich inks in the illustrations. Reserve brass for costs and rewards. */
+:root, body.draft-site {
+  --ink:#111b22; --black:#091117; --panel:#1e2b33; --panel-recess:#15222b;
+  --accent:#92d4ca; --accent-border:#548c89; --accent-surface:#243f42;
+  --action:#9adbcb; --action-hover:#b1e3d7; --aqua:#a6d8cf; --gold:#eac682;
+  --paper:#f0ecdf; --muted:#b8c7c9; --divider:#43565f;
+  --draft-line:#354952; --draft-panel-edge:#40525c;
+  --display:'Barlow Condensed','Avenir Next Condensed','Arial Narrow',Impact,sans-serif;
+  --control-shadow:0 2px 0 #0a12199c; --panel-shadow:0 3px 6px #050e154d;
+}
+body.draft-site {
+  background:radial-gradient(#d7f9ed07 1px,transparent 1.2px) 0 0/5px 5px,
+    linear-gradient(125deg,#172b33,transparent 52%) fixed,var(--ink);
+}
+#atmosphere { opacity:.54; filter:saturate(.65) }
+.draft-site .site-header {
+  background:linear-gradient(112deg,#1c343c,#16252e 55%,#17232c);
+  border-bottom:1px solid #48636a;
+}
+.site-header .wordmark { color:var(--paper) }
+.wordmark svg { width:100%; height:auto; display:block }
+.draft-site .mode-link, .draft-site .primary-button, .draft-site #lock-team {
+  font-weight:700; font-size:20px; letter-spacing:.035em; border-width:1px; border-radius:6px;
+}
+.draft-site .mode-link[aria-current=page], .draft-site .primary-button:enabled,
+#sort::before, #tabs button[aria-pressed=true] {
+  color:var(--ink); background:linear-gradient(#a3ddd0,var(--accent));
+  border-color:var(--accent); box-shadow:var(--control-shadow);
+}
+.draft-site .secondary-button, #sort { border-radius:6px; box-shadow:var(--control-shadow) }
+.draft-site .secondary-button { border-width:1px }
+main :is(.draft-intro,.g-heading) h1 {
+  font-weight:800; font-size:clamp(42px,6vw,62px); text-transform:uppercase;
+  letter-spacing:.005em; text-shadow:0 2px var(--black); color:var(--paper);
+}
+.draft-intro h1 span { color:var(--accent) }
+.draft-site .eyebrow { color:var(--accent); letter-spacing:.14em }
+.draft-site :is(h2,h3,.bosses b,.target,.signature b,.shop-content b),
+#shop-title, #budget, #draft-boss strong, .five-boss .gauntlet-start-boss-label strong {
+  font-weight:700; letter-spacing:.01em;
+}
+#draft-boss, .gauntlet-start, .gauntlet-start-bosses li, .draft-mission, #draft-budget {
+  border-radius:8px; box-shadow:var(--panel-shadow);
+}
+#draft-boss strong { font-size:clamp(27px,5vw,40px); text-transform:uppercase }
+#budget, #cards .shop-title strong, .five-boss .shop-content strong { color:var(--gold) }
+#draft-budget, .gauntlet-start {
+  background:linear-gradient(110deg,#233941,#19262f 68%);
+  border-top:2px solid var(--accent-border);
+}
+.draft-mission:not(.drop-target) { background:var(--panel) }
+.draft-mission.active:not(.drop-target) { background:linear-gradient(142deg,#274249,#1d2e36 80%) }
+.draft-mission h2 { font-size:25px }
+#shop-title { font-size:32px }
+.shop-card.price-tier {
+  border-width:5px;
+  background:linear-gradient(var(--panel),var(--panel)) padding-box,
+    linear-gradient(140deg,#162f3745,#10252f88) border-box,var(--card-foil) border-box;
+}
+.shop-card .shop-content {
+  background:linear-gradient(155deg,color-mix(in srgb,var(--card-satin-top) 32%,#20313b),#16242e);
+}
+.shop-title h3 { font-size:21px; line-height:1.06 }
+#cards .shop-title strong { background:#302e28; border-color:#796443 }
+#cards .shop-card:not(.chosen,.expensive) .secondary-button {
+  background:var(--accent-surface); color:var(--accent); border:1px solid #507c7a;
+}
+#cards .shop-card:not(.chosen,.expensive) .secondary-button:hover { background:var(--accent); color:var(--ink) }
+.five-boss .gauntlet-start-boss-label strong { font-size:clamp(16px,2.35vw,32px) }
+.five-boss .gauntlet-start-bosses > li { border-color:color-mix(in srgb,var(--glow) 60%,var(--panel)) }
+.five-boss .gauntlet-start-bosses li::after {
+  background:linear-gradient(0deg,#101c24 2%,#101c24e8 17%,#101c2433 58%,transparent 80%);
+}
+.five-boss .bosses button::before { opacity:.3; animation:none }
+.five-boss .bosses b { color:var(--paper) }
+.five-boss .cards .shop-card[aria-pressed=true] { outline-color:var(--accent); box-shadow:0 0 20px #8ad6ce52 }
+.five-boss .cards .shop-card[aria-pressed=true]::after { background:var(--accent) }
+@media(max-width:700px) {
+  .draft-site .mode-link { font-size:clamp(15px,4.4vw,19px); letter-spacing:0 }
+  .game-tools .secondary-button { box-shadow:none; border:0 }
+  .draft-site .draft-budget:not(.locked) #lock-team { font-size:17px; letter-spacing:0 }
+  #shop-title { font-size:clamp(18px,5.8vw,28px) }
+  .shop-grid .shop-title h3 { font-size:clamp(16px,4.4vw,20px) }
+  .five-boss .gauntlet-start-boss-label strong { font-size:clamp(14px,4vw,20px) }
+}
+body .booster,body .guide-packs span { background:var(--tide-pack) center / contain no-repeat; image-rendering:auto }

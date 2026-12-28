@@ -1,0 +1,202 @@
+/* Arcade • wrapper enamels, high relief controls and eight-row display masters */
+:root, body.draft-site {
+  --ink:#110d21; --panel:#271d3d; --panel-recess:#191329; --paper:#fff5d4;
+  --muted:#d1bdd9; --accent:#ffdc63; --action:#ffb327; --accent-border:#cf853d;
+  --accent-surface:#5b2540; --draft-line:#643f64; --draft-panel-edge:#815475; --divider:#895b85;
+  --blue:#fa5888; --blue-light:#ffa3b1; --blue-dark:#811b46;
+  --display:"Arial Black",system-ui,sans-serif;
+  --body:system-ui,sans-serif; --mono:"SFMono-Regular",Menlo,monospace;
+  --edge:0 0 0 2px #100b20,0 5px #0e081c,inset 0 2px #ffffff14;
+  --berry:linear-gradient(#b91e58 50%,#971444 50%);
+  --metal:linear-gradient(#ffdf67 50%,#ffbf35 50%);
+  --trim:repeating-linear-gradient(90deg,#983314 0 2px,#dc670a 2px 5px,#ffac11 5px 10px,#ffdf60 10px 12px);
+}
+body.draft-site {
+  min-height:100vh; font-family:var(--body);
+  background:linear-gradient(#180f2e,#2c1740 42%,#772654 75%,#160e27) fixed;
+}
+#atmosphere {display:none}
+#arcade-sky {position:fixed; inset:0; width:100%;height:100%;z-index:-1;pointer-events:none;image-rendering:pixelated}
+.draft-site .site-header {
+  position:relative; background:repeating-linear-gradient(135deg,#ff739909 0 10px,transparent 10px 22px),
+    linear-gradient(#971441,#650d36);
+  border-bottom:2px solid #ffc347;box-shadow:0 6px #140920;margin-bottom:6px
+}
+.site-header::after {
+  content:""; position:absolute; inset:auto 0 -7px; height:4px;
+  background:var(--trim);border-bottom:1px solid #6f241e
+}
+.draft-site .site-header .mode-link,.draft-site .secondary-button, #sort, #game .story-flip {
+  border-radius:0; background:#2d2047; border:2px solid #84567f; color:var(--paper);box-shadow:var(--edge)
+}
+.draft-site .site-header .mode-link,.draft-site .primary-button,.draft-site #lock-team {
+  font:900 15px/1.1 var(--mono);letter-spacing:.025em;text-transform:uppercase
+}
+.draft-site .site-header .mode-link[aria-current],.draft-site .primary-button:enabled,
+#tabs button[aria-pressed=true],#sort::before {
+  background:var(--metal);color:#3c1428;border-color:#ffea90;
+  box-shadow:inset 0 -3px #e58114,0 0 0 2px var(--ink),0 5px var(--ink);border-radius:0
+}
+.draft-site .primary-button:enabled {border:2px solid #fff09c}
+.draft-site .primary-button:enabled:hover,#cards .secondary-button:enabled:hover,.site-header .mode-link:hover {filter:brightness(1.17)}
+.draft-site .site-header .mode-link[aria-current]::before,#start-run::before {
+  content:"";display:inline-block;background:currentColor;margin-right:10px;width:9px;height:15px;
+  clip-path:polygon(0 0,33% 0,33% 20%,66% 20%,66% 40%,100% 40%,100% 60%,66% 60%,66% 80%,33% 80%,33% 100%,0 100%)
+}
+.draft-intro,.draft-site main .g-heading {
+  position:relative; border:0; padding-block:18px 6px; isolation:isolate
+}
+.draft-site .eyebrow,.phase-label,.draft-boss-copy>span,#game small,.lineup>small {
+  font:700 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--accent)
+}
+.draft-intro h1,.g-heading h1,#shop-title,#gauntlet-start-title {
+  text-indent:-9999px;text-align:left;overflow:hidden;white-space:nowrap;
+  width:min(335px,100%);aspect-ratio:67/11;margin:8px 0 0;
+  background:url(arcade-draft.svg) left center/contain no-repeat;
+  height:auto;line-height:0;font-size:0
+}
+.g-heading h1 {width:min(280px,100%);aspect-ratio:56/11;background-image:url(arcade-gauntlet.svg)}
+#shop-title {width:min(219px,100%);aspect-ratio:73/11;background-image:url(arcade-shop.svg);margin:0}
+#gauntlet-start-title {width:min(270px,100%);aspect-ratio:90/11;background-image:url(arcade-bosses.svg);margin:0 auto 20px}
+.draft-intro::after,.g-heading::before,.g-heading::after {
+  content:"";position:absolute;bottom:0;right:46%;width:125px;height:125px;z-index:-1;
+  background:url(../art/sprites/wukong.png) center/contain no-repeat;image-rendering:pixelated;
+  filter:drop-shadow(3px 5px #160a24);pointer-events:none
+}
+.g-heading::before {right:105px;background-image:url(../art/sprites/poseidon.png)}
+.g-heading::after {right:0;background-image:url(../art/sprites/ares.png);transform:scaleX(-1)}
+#draft-boss.has-portrait {border:2px solid #dc8252;box-shadow:var(--edge);width:min(100%,515px)}
+.draft-boss-copy strong,.draft-mission h2,#game .villain h2,#game .gauntlet-start-boss-label strong,
+#game .bosses b,#game .tabletop h2,#game .target,#game .signature b {
+  font:900 20px/1.1 var(--body);letter-spacing:-.025em;text-transform:uppercase;text-shadow:0 3px var(--ink)
+}
+.draft-boss-copy strong,#game .villain h2 {font-size:clamp(20px,3vw,34px)}
+#draft-budget,.draft-mission,#game .opponent,.gauntlet-start {
+  border-radius:0;border:2px solid #84577e;box-shadow:var(--edge);
+  background:linear-gradient(120deg,#392449,#241a38 80%)
+}
+#draft-budget {background:#251833;border-color:#a65d78;margin-bottom:22px}
+#budget {font:800 23px/1 var(--mono);letter-spacing:-1px}
+#budget::before {
+  content:"";display:inline-block;vertical-align:-3px;width:20px;height:24px;margin-right:9px;
+  background:linear-gradient(90deg,#ff970d 20%,#fff59f 20% 35%,#ffce35 35% 65%,#e1730b 65% 80%,#ffd547 80%);
+  clip-path:polygon(25% 0,75% 0,75% 12%,90% 12%,90% 25%,100% 25%,100% 75%,90% 75%,90% 88%,75% 88%,75% 100%,25% 100%,25% 88%,10% 88%,10% 75%,0 75%,0 25%,10% 25%,10% 12%,25% 12%)
+}
+#tabs button {font-family:var(--mono);font-weight:700}
+#draft-budget #lock-team:disabled,#game .primary-button:disabled {background:#403351;color:#c3aec8;border:2px solid #685676;border-radius:0}
+.draft-mission.active,#game .opponent,.gauntlet-start {
+  border-color:#ffc04c;box-shadow:inset 0 0 0 2px #7f3448,inset 0 0 0 4px #1b1126,var(--edge)
+}
+.draft-mission.active {background:linear-gradient(#591a40,#2c1b37 140px)}
+.draft-mission.active .phase-label::before {content:"▶ ";color:#ffd43e}
+.draft-approach:has(input:checked) {border-color:#ff7896}
+.draft-approach-option input,.stat-weight span,.phase-stat-hints li {border-radius:0}
+#sort::before {box-shadow:inset 0 -3px #e68010}
+#sort label {font-family:var(--mono);font-weight:bold}
+#shop-instruction {margin-top:10px;color:#f3daeb}
+body[data-layout=b] #relics .token {
+  border-radius:0;background:linear-gradient(#532047,#241733);border:2px solid #d89760;box-shadow:var(--edge)
+}
+body[data-layout=b] #relics .token:is(:hover,[aria-pressed=true]) {background:#8c2146;border-color:#ffe17a}
+#cards .shop-card,#game .cards .shop-card {
+  border:3px solid var(--card-frame);border-radius:0;
+  box-shadow:0 0 0 2px #140b20,0 5px #10091b; background:var(--panel)
+}
+#cards .shop-content,#game .cards .shop-content {background:linear-gradient(135deg,#372441,#211732)}
+#cards .shop-title h3,#game .shop-content>b {font:850 17px/1.1 var(--body);letter-spacing:-.03em;color:#fff4d6}
+#cards .shop-title {display:block}
+#cards .shop-meta {margin-top:5px}
+#cards .shop-title strong {
+  position:absolute;left:-3px;top:6px;font:900 16px/1 var(--mono);background:var(--metal);color:#331024;
+  border:2px solid #301327;border-radius:0;box-shadow:0 2px #321221;padding:5px 7px
+}
+#cards .secondary-button:enabled,#game .story-flip {
+  background:var(--berry);color:var(--paper);border:2px solid #ed5681;box-shadow:inset 0 -2px #700e39,0 2px #180c23
+}
+#cards .chosen .secondary-button {background:#492746;color:var(--accent);border-color:var(--accent)}
+#game .cards .shop-card[aria-pressed=true],#cards .shop-card.chosen {border-color:#ffda57;outline:2px solid #ffe078}
+#game .gauntlet-start-bosses li,#game .bosses button {
+  border-radius:0;border:2px solid #ae738b;box-shadow:var(--edge)
+}
+#game .gauntlet-start-bosses li:last-child,#game .bosses button[aria-pressed=true] {
+  border-color:#ffd85e;box-shadow:var(--edge),0 0 18px #ff912440
+}
+#game .gauntlet-start-bosses li::after {background:linear-gradient(transparent 30%,#160b24dc 75%,#180e28)}
+#game .gauntlet-start-boss-label small,#game .bosses small,#game .villain small {
+  position:absolute;left:0;top:8px; padding:4px 7px;background:#920e42;color:#fff5d4;box-shadow:2px 3px #170b1e;
+  border-radius:0
+}
+#game .gauntlet-start-bosses li:last-child small,#game .bosses [aria-current=true] small,#game .villain small {
+  background:var(--metal);color:#320d22
+}
+#game .gauntlet-start-boss-label strong {font-size:clamp(15px,1.8vw,22px)}
+.gauntlet-start-controls {justify-content:center;flex-direction:column;text-align:center;margin-top:24px}
+#start-run {font-size:19px;min-height:54px;min-width:min(300px,100%);display:flex;align-items:center;justify-content:center}
+#game .villain {border-radius:0}
+#game .bosses b {font-size:clamp(13px,1.6vw,18px)}
+#game .tabletop h2 {font:800 clamp(16px,2vw,23px)/1.25 var(--mono);color:#ffde77}
+#game .target,#game .signature b {font-size:16px;color:var(--accent)}
+#game .card-ability strong {color:#ffd877}
+#game .stage {background:radial-gradient(ellipse closest-side,#d4376755,transparent)}
+@media(min-width:1000px){
+  main:has(.gauntlet-start) .g-heading {padding:34px 0 16px;display:flex;justify-content:center;text-align:center}
+  main:has(.gauntlet-start) .g-heading::before {right:calc(50% + 155px)}
+  main:has(.gauntlet-start) .g-heading::after {right:auto;left:calc(50% + 155px)}
+}
+@media(max-width:1080px){
+  .draft-intro::after {display:none}
+  .draft-site .site-header .mode-link {font-size:13px;padding-inline:10px}
+  #budget {font-size:19px}
+  #budget::before {display:none}
+}
+@media(max-width:850px){
+  #game .villain h2 {font-size:17px}
+  #game .target,#game .signature b {font-size:13px}
+  #game .bosses small,#game .villain small,#game .gauntlet-start-boss-label small {font-size:10px;padding:2px 4px}
+  #game .shop-content>b {font-size:14px}
+}
+@media(max-width:700px){
+  .draft-site .site-header .mode-link {font-size:12px;background:none;box-shadow:none;border:0;padding-inline:2px;color:var(--accent)}
+  .site-header .game-tools .secondary-button {border:0;background:none;box-shadow:none}
+  .draft-intro h1,.g-heading h1 {width:min(60vw,235px);margin:5px 0}
+  .draft-intro-copy,.g-heading {position:relative}
+  .draft-intro-copy::after,.g-heading::after {content:"";position:absolute;bottom:0;right:0;width:80px;height:80px;
+    image-rendering:pixelated;background:url(../art/sprites/wukong.png) center/contain no-repeat;pointer-events:none}
+  .g-heading::after {background-image:url(../art/sprites/ares.png)}
+  .g-heading::before {display:none}
+  #draft-boss.has-portrait {min-height:82px;width:100%}
+  #draft-budget {margin-bottom:0}
+  #draft-budget #budget,.draft-site .draft-budget:not(.locked) #lock-team {font-size:14px}
+  #tabs button {font:800 12px var(--body)}
+  #cards .shop-title h3 {font-size:14px}
+  #cards .shop-title strong {font-size:13px;padding:3px 4px}
+  #cards .shop-card,#game .cards .shop-card {border-width:2px}
+  #sort label {font:800 11px var(--body);padding-inline:3px}
+  body[data-layout=b] #relics::before {font:bold 15px var(--mono)}
+  .gauntlet-start-controls p {font-size:14px}
+  #game .gauntlet-start-boss-label strong {font-size:clamp(11px,3.2vw,16px)}
+  #game .bosses b {font-size:12px}
+  #start-run {font-size:16px}
+}
+.g-heading > div {width:min(280px,100%)}
+#game .gauntlet-start-boss-label small {text-shadow:none}
+@media(min-width:1081px) {
+  .draft-intro::after {right:auto;left:clamp(350px,30vw,425px)}
+}
+@media(max-width:380px) {
+  .draft-site .site-header .mode-link {font-size:11px}
+  #draft-budget #budget,.draft-site .draft-budget:not(.locked) #lock-team {font-size:12px}
+}
+@media(max-width:380px) {
+  #game .villain h2 {font-size:14px}
+  #game .villain small,#game .bosses small {font-size:9px;letter-spacing:0}
+  #game .bosses b {font-size:11px}
+  #game .shop-content>b {font-size:13px}
+}
+@media(min-width:701px) {
+  .g-heading::before,.g-heading::after {width:102px;height:102px}
+}
+
+.site-header .wordmark { gap:4% }
+.site-header .wordmark img { width:76%; image-rendering:pixelated }
+.site-header .wordmark img:first-child { width:20% }

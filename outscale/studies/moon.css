@@ -1,0 +1,160 @@
+/* Moonrise */
+:root {
+  --display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --body: "Nunito", system-ui, sans-serif;
+  --ink: #121623;
+  --panel: #222a40;
+  --panel-recess: #191f31;
+  --paper: #f3ecdc;
+  --muted: #bcc2d6;
+  --line: #79839e;
+  --divider: #45506c;
+  --accent: #ead099;
+  --accent-border: #97876e;
+  --accent-surface: #353950;
+  --action: #b8c7ef;
+  --action-hover: #cfdaf5;
+  --blue: #a3b4e5;
+  --blue-dark: #43537b;
+  --blue-light: #c1caf6;
+  --green: #a2d9bf;
+  --red: #eda696;
+  --panel-shadow: 0 6px 18px #090d1b47;
+  --control-shadow: 0 2px 6px #07091840;
+}
+body.draft-site {
+  --aura: #909cd5;
+  --draft-panel-edge: #475371;
+  --draft-line: #39445f;
+  background: radial-gradient(ellipse at 48% 0, #242b45, transparent 75%) fixed, var(--ink);
+}
+#atmosphere[data-boss]::before { opacity: .12 }
+#atmosphere[data-boss]::after { display: none }
+.draft-site .site-header {
+  background: #171c2c;
+  border-bottom: 1px solid var(--draft-line);
+}
+.site-header .wordmark svg { display: block; width: 100%; height: auto; color: var(--paper) }
+.draft-site .mode-link, .draft-site .game-tools .secondary-button {
+  font: 750 15px/1.15 var(--body);
+  text-transform: none;
+  letter-spacing: .01em;
+  border-radius: 8px;
+  box-shadow: none;
+}
+.draft-site .mode-link { border: 1px solid transparent; background: transparent; color: var(--muted) }
+.draft-site .mode-link[aria-current] {
+  color: var(--blue-light);
+  background: #2b354f;
+  border-color: #536386;
+}
+.draft-site :is(.draft-intro, .g-heading) h1 {
+  font-size: clamp(32px, 4.2vw, 54px);
+  font-weight: 700;
+  text-transform: uppercase;
+  text-shadow: 0 2px 10px #13172a80;
+  letter-spacing: -.035em;
+}
+.draft-site .eyebrow { color: var(--blue-light); letter-spacing: .16em }
+#draft-boss.has-portrait { border-radius: 12px; border-color: #666784 }
+.draft-boss-copy > strong, .five-boss .villain h2 {
+  font-size: clamp(22px, 3.1vw, 35px);
+  letter-spacing: -.015em;
+  font-weight: bold;
+  text-shadow: 0 2px 8px #090e1d;
+}
+#draft-budget, .gauntlet-start, .draft-mission:not(.drop-target), .results-surface {
+  background: linear-gradient(118deg, #252d46, #1b2236 85%);
+  border-radius: 12px;
+  border-top-width: 1px;
+  box-shadow: var(--panel-shadow);
+}
+.draft-mission.active:not(.drop-target) { background: linear-gradient(135deg, #303956, #212940) }
+#budget { font: 800 clamp(18px, 2.1vw, 25px)/1 var(--body); letter-spacing: -.03em }
+.phase-tabs button, .draft-approach, .draft-approach-option { border-radius: 7px }
+.phase-tabs button[aria-pressed=true]:not(.drop-target) {
+  background: #39466a;
+  color: #f1f2fc;
+  border-color: #92a4d2;
+}
+.draft-site .primary-button, .draft-site #lock-team, #content .primary {
+  border: 1px solid #d0daf6;
+  border-radius: 8px;
+  background: linear-gradient(#c6d2f4, #a8b9e1);
+  color: var(--ink);
+  font: 850 16px/1.2 var(--body);
+  letter-spacing: .01em;
+  text-transform: none;
+}
+.draft-site .secondary-button { border-width: 1px; border-radius: 7px }
+.draft-site .draft-mission h2, .five-boss .tabletop h2, .gauntlet-start h2, #shop-title {
+  font-size: clamp(21px, 2.3vw, 29px);
+  letter-spacing: -.02em;
+  font-weight: bold;
+}
+.draft-site .draft-mission h2 { font-size: 21px }
+#sort { box-shadow: none; border-radius: 9px }
+#sort::before { background: var(--blue-light); border-radius: 6px }
+#sort label { font-weight: 800 }
+
+/* Keep a fine rim of the original foil color on each tier. */
+.draft-site .shop-card.price-tier {
+  border-width: 3px;
+  border-radius: 10px;
+  background: linear-gradient(var(--panel), var(--panel)) padding-box,
+    linear-gradient(#252e484f, #141b308c) border-box, var(--card-foil) border-box;
+  box-shadow: var(--panel-shadow);
+}
+.shop-card .shop-portrait { border-radius: 7px 7px 0 0; overflow: hidden }
+.shop-card .shop-content {
+  border-radius: 0 0 7px 7px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--card-frame) 15%, var(--panel)), var(--panel-recess));
+}
+.shop-grid .shop-title h3, .five-boss .shop-content > b {
+  font: bold clamp(15px, 1.45vw, 18px)/1.09 var(--display);
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+.shop-title strong { color: var(--accent); background: var(--ink); border-color: var(--divider) }
+#cards .shop-content .secondary-button:enabled {
+  border-color: #566485;
+  background: #2f3955;
+  color: #e8ebfb;
+}
+#cards .shop-content .secondary-button:enabled:hover { background: #405074 }
+#cards .assigned-phase { box-shadow: none }
+.five-boss .gauntlet-start-bosses li {
+  border-radius: 9px;
+  border-width: 1px;
+  border-color: color-mix(in srgb, var(--glow) 35%, var(--divider));
+}
+.five-boss .gauntlet-start-boss-label strong, .five-boss .bosses button b {
+  font-size: clamp(14px, 1.64vw, 22px);
+  font-weight: bold;
+  letter-spacing: -.025em;
+  line-height: 1.05;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.five-boss .bosses button b { font-size: clamp(13px, 1.4vw, 18px) }
+.five-boss .bosses button[aria-pressed=true] {
+  box-shadow: 0 0 0 1px var(--badge-color), 0 0 16px -6px var(--badge-color);
+}
+.five-boss .bosses button::before { animation: none; opacity: .35 }
+.five-boss .challenge { background: var(--panel-recess) }
+.five-boss .signature b, .five-boss .target { font-size: 19px; letter-spacing: 0 }
+@media (max-width: 700px) {
+  .draft-site .mode-link { font-size: 13px; color: var(--blue-light); padding-inline: 3px }
+  .draft-site :is(.draft-intro, .g-heading) h1 { font-size: clamp(28px, 8vw, 38px) }
+  .draft-site .draft-budget:not(.locked) #lock-team { font-size: 13px; letter-spacing: 0 }
+  #draft-budget { border-radius: 0; box-shadow: 0 -4px 18px #10152377 }
+  .draft-budget:not(.locked) #budget { font-size: 16px }
+  .draft-site .shop-card.price-tier { border-width: 2px }
+  .five-boss .villain h2 { font-size: clamp(15px, 4.2vw, 22px); left: 6px; right: 4px; overflow-wrap: anywhere }
+}
+.five-boss .opponent { overflow:hidden; box-shadow:var(--panel-shadow) }
+.five-boss .opponent::before { display:none }
+body .booster, body .guide-packs span {
+  background:url(moon-pack.svg) center / contain no-repeat;
+  image-rendering:auto;
+}

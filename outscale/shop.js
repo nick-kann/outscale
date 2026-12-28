@@ -85,7 +85,6 @@ async function start() {
   byId('atmosphere').style.setProperty('--portrait', 'url("' + banner.src + '")');
   document.querySelector('.draft-boss-copy strong').textContent = bossName;
   byId('playback-encounter').textContent = bossName;
-  document.title = 'OUTSCALE · ' + bossName;
   if (rotating) {
     document.querySelector('.draft-intro .eyebrow').textContent = dayLabel(day);
   }

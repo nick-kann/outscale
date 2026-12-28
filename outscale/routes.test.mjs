@@ -34,3 +34,46 @@ test('Original game links resolve to the OG page and keep the root flag after re
     assert.equal(route('og.html', route('index.html', canonical)), canonical);
   }
 });
+
+test('Only the two commercial games are advertised for search and sharing', () => {
+  const root = 'https://playoutscale.com/';
+  const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const pages = [root, root + 'outscale/gauntlet/'];
+  assert.ok(read('robots.txt').includes('Sitemap: ' + root + 'sitemap.xml'));
+  assert.deepEqual([...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]), pages);
+  for (const url of pages) {
+    const html = read('..' + new URL(url).pathname + 'index.html');
+    assert.ok(html.includes('<link rel="canonical" href="' + url + '">'));
+    assert.ok(html.includes('<meta property="og:url" content="' + url + '">'));
+    assert.doesNotMatch(html, /noindex|wordmark-out|assets\/favicon/);
+    const image = html.match(/property="og:image" content="([^"]+)"/)[1];
+    const icon = html.match(/rel="icon"[^>]+href="([^"]+)"/)[1];
+    const touch = html.match(/rel="apple-touch-icon"[^>]+href="([^"]+)"/)[1];
+    const mark = html.match(/class="wordmark"[^>]*>\s*<img src="([^"]+)"/)[1];
+    const theme = html.match(/href="([^"]*brand\/crest\.css)"/)[1];
+    for (const [src, name] of [[mark, 'wordmark.svg'], [theme, 'crest.css'], [icon, 'kraken.png'], [touch, 'touch.png']]) {
+      assert.equal(new URL(src, url).href, root + 'outscale/brand/' + name);
+    }
+    assert.doesNotMatch(html, /studies\//);
+    for (const [src, width, height] of [[image, 1200, 630], [icon, 192, 192], [touch, 180, 180]]) {
+      const path = new URL(src, url);
+      assert.ok(path.href.startsWith(root + 'outscale/brand/'));
+      const png = readFileSync(new URL('..' + path.pathname, import.meta.url));
+      assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [width, height]);
+    }
+  }
+  for (const path of ['og.html', 'gauntlet.html', 'draft.html', 'draft/index.html']) {
+    assert.match(read('../' + path), /<meta name="robots" content="noindex">/);
+  }
+});
+
+test('Crest uses the Wildcard emblem on the header and Gauntlet wrapper', () => {
+  const brand = file => readFileSync(new URL('brand/' + file, import.meta.url), 'utf8');
+  const logo = brand('wordmark.svg');
+  const card = logo.match(/<g id="wildcard">[\s\S]+?(?=<g id="letters")/)[0];
+  assert.ok(brand('pack.svg').includes(card));
+  assert.match(brand('crest.css'), /url\("pack\.svg"\)/);
+  const ico = readFileSync(new URL('brand/favicon.ico', import.meta.url));
+  const sizes = Array.from({ length: ico.readUInt16LE(4) }, (_, i) => ico[6 + i * 16]);
+  assert.ok(sizes.includes(16) && sizes.includes(32));
+});

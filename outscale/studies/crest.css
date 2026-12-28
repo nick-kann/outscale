@@ -1,0 +1,7 @@
+@import url("../brand/crest.css");
+.site-header .wordmark svg { display:block; width:100%; height:auto; overflow:visible }
+.crest-type { font:400 86px/1 var(--display); letter-spacing:1px }
+body .booster, body .guide-packs span {
+  background:var(--crest-pack) center / contain no-repeat;
+  image-rendering:auto;
+}

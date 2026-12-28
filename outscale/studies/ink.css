@@ -1,0 +1,282 @@
+/* Sunday edition */
+:root, body.draft-site {
+  --ink:#171928; --black:var(--ink); --accent:#ffcf30; --action:#ec3c29;
+  --stock:#fff8e5; --news:#f7edcf; --spot:#c62921; --ocean:#08637c;
+  --dots:radial-gradient(#17192820 .85px,transparent 1px) 0 0/4px 4px;
+  --burst:repeating-conic-gradient(from -4deg at 36% 65%,#fff5ae78 0deg 6deg,transparent 6.5deg 13deg,#fff5ae66 13.5deg 14deg,transparent 14.5deg 18deg);
+  --key:3px solid var(--ink); --cast:3px 4px var(--ink);
+  --body:Nunito,'Avenir Next',Arial,sans-serif;
+  --display:Bangers,Impact,'Arial Narrow',sans-serif;
+  background:var(--news); color:var(--ink); font-synthesis:weight;
+}
+body.draft-site {
+  min-height:100vh;
+  background:radial-gradient(#69351813 .75px,transparent 1px) 0 0/5px 5px,var(--news);
+}
+#atmosphere { display:none }
+body.draft-site .site-header {
+  background:var(--stock); color:var(--ink); border-bottom:var(--key);
+}
+.site-header .wordmark { background:url('./ink-logo.svg') left center/contain no-repeat; height:50px }
+.site-header .wordmark img { visibility:hidden }
+.draft-site .site-header :is(.mode-link,.secondary-button) {
+  color:var(--ink); border-radius:0; background:var(--stock);
+  border:2px solid; box-shadow:2px 2px var(--ink);
+}
+.draft-site .site-header .mode-nav { gap:10px; transform:skew(-7deg) }
+.draft-site .site-header .mode-link[aria-current] { background:var(--action); color:white; border-color:var(--ink); text-shadow:1px 2px var(--ink) }
+.draft-site .site-header :is(.mode-link,.secondary-button):hover { background:var(--accent); color:var(--ink); text-shadow:none }
+body .game-summary,body .game-summary strong { color:#504d46 }
+.draft-intro,main .g-heading {
+  position:relative; isolation:isolate; margin:18px 0; padding:0;
+  background:var(--dots),var(--burst),var(--accent);
+  border:var(--key); box-shadow:var(--cast); overflow:hidden;
+}
+.draft-intro { grid-template-columns:44% 56%; gap:0 }
+.draft-intro-copy,.g-heading>div {
+  position:relative; z-index:1; padding:14px 6%; text-align:center;
+}
+main .g-heading { background-position:0 0,15vw 0; background-size:4px 4px,100% 100% }
+main .g-heading>div { padding:14px }
+main .g-heading::before,main .g-heading::after {
+  position:absolute; top:50%; transform:translateY(-50%) skew(-15deg);
+  content:'★ ★ ★'; color:var(--ink); font:900 clamp(16px,3vw,44px)/1 Arial;
+  border-block:5px double; padding:6px 1vw;
+}
+main .g-heading::before { left:8% }
+main .g-heading::after { right:8% }
+.draft-site main :is(.draft-intro,.g-heading) h1 {
+  font-size:clamp(38px,5vw,76px); letter-spacing:.035em; margin:3px 0;
+  color:var(--action); transform:rotate(-2deg); text-transform:uppercase;
+  -webkit-text-stroke:.075em var(--ink); paint-order:stroke fill;
+  text-shadow:-.015em .055em var(--ink),-.035em .075em var(--ink);
+}
+main .draft-intro h1 span { color:var(--stock) }
+.draft-site main :is(.draft-intro,.g-heading) .eyebrow {
+  display:inline-block; background:var(--ink); color:var(--stock); margin:0;
+  padding:4px 10px; transform:skew(-6deg); font:900 12px/1 var(--body);
+  letter-spacing:.12em; text-transform:uppercase;
+}
+.draft-intro #draft-boss.has-portrait {
+  width:100%; height:100%; justify-self:stretch; border:0;
+  clip-path:polygon(7% 0,100% 0,100% 100%,0 100%);
+  box-shadow:none; padding-left:14%; color:var(--accent);
+}
+#draft-boss::before {
+  content:''; position:absolute; inset:0; background:var(--ink);
+  clip-path:polygon(0 0,8% 0,1% 100%,0 100%);
+}
+#draft-boss strong { font-size:clamp(32px,4vw,57px); color:var(--stock); transform:rotate(-2deg) }
+.draft-intro::after {
+  content:'VS'; position:absolute; z-index:2; left:46%; top:52%;
+  transform:translate(-50%,-50%) rotate(-10deg);
+  color:white; font:400 clamp(36px,4vw,65px)/1 var(--display);
+  -webkit-text-stroke:5px var(--ink); paint-order:stroke fill; text-shadow:2px 4px var(--ink);
+}
+.draft-site #draft-budget {
+  background:var(--ink); border:var(--key); color:var(--stock);
+  box-shadow:none; padding-block:8px; margin-bottom:21px;
+}
+#budget .budget-detail { color:var(--stock) }
+#tabs button {
+  border:2px solid var(--stock); background:none; border-radius:0;
+  color:var(--stock); font-weight:900;
+}
+#tabs button:is([aria-pressed=true],:hover) { background:var(--accent); color:var(--ink); border-color:var(--accent) }
+.draft-site main .primary-button {
+  background:var(--action); color:white; text-shadow:1px 2px var(--ink);
+  border:var(--key); box-shadow:var(--cast); border-radius:0;
+}
+.draft-site #lock-team { border:2px solid white; box-shadow:none }
+.draft-site #lock-team:disabled { color:#ededdd; background:#424351; border-color:#90909a; text-shadow:none }
+#draft, .tabletop, .lineup {
+  --muted:#514b43; --panel:var(--stock); --panel-recess:#f2e7c9;
+  --draft-panel-edge:var(--ink); --divider:#8f8678; --draft-line:var(--ink);
+}
+#draft .draft-mission, #game .gauntlet-start, #game .opponent {
+  background:var(--stock); border:var(--key); box-shadow:var(--cast); border-radius:0;
+}
+#draft .draft-mission { padding:12px }
+#draft .draft-mission.active { background:linear-gradient(var(--accent) 0 7px,var(--stock) 7px); padding-top:17px }
+#draft .phase-label {
+  display:inline-block; padding:4px 8px; background:var(--ink); color:var(--stock); transform:skew(-6deg);
+}
+#draft .active .phase-label { background:var(--spot) }
+#draft .draft-approach { background:none; padding:0; border:0 }
+#draft .draft-approach-option {
+  background:var(--news); border:2px solid var(--ink); color:var(--ink);
+}
+#draft .draft-approach-option:has(:checked) { background:var(--accent) }
+#draft .draft-approach p { font-weight:650 }
+#draft .phase-stat-hints li { color:var(--ink); background:#e0ede5; border-radius:0 }
+#draft .phase-stat-hints :is(svg,.stat-weight) { color:var(--ocean) }
+#draft :is(.phase-select,.assignment-controls button,.assignment-controls summary) {
+  border:2px solid var(--ink); background:var(--stock); color:var(--ink); font-weight:900; border-radius:0;
+}
+#draft .phase-select { width:100%; margin-top:6px }
+#draft .phase-select:is([aria-pressed=true],:hover) { background:var(--ink); color:var(--accent) }
+#draft .phase-empty { margin:3px 0; font-size:13px }
+#draft .draft-mission.drop-target { outline:4px solid var(--ocean) }
+#shop-title { color:var(--ink); transform:rotate(-1deg); width:fit-content }
+#shop-instruction { font-weight:800; color:var(--ocean) }
+#draft #sort { border:2px solid var(--ink); border-radius:0; background:var(--stock); padding:3px }
+#sort::before { border-radius:0; background:var(--accent) }
+#draft #sort label:hover { background:var(--accent); color:var(--ink) }
+body[data-layout=b] #relics::before {
+  content:'RELICS'; font:400 19px/1 var(--display); letter-spacing:1px;
+  color:var(--ink); text-shadow:none;
+}
+body[data-layout=b] #relics .token {
+  border:2px solid var(--ink); border-radius:0; box-shadow:2px 2px var(--ink);
+  background:var(--dots),color-mix(in srgb,var(--tint) 44%,var(--stock));
+}
+body[data-layout=b] #relics .token:is(:hover,[aria-pressed=true]) { background:var(--accent); border-color:var(--ink) }
+body[data-layout=b] #relics .token b { background:var(--ink); color:white; border:0; border-radius:0 }
+#cards .shop-card,#game .cards .shop-card {
+  border:3px solid var(--ink); background:var(--stock); border-radius:0;
+  box-shadow:var(--cast); color:var(--ink);
+}
+#cards .shop-portrait,#game .cards .shop-portrait { border-bottom:2px solid var(--ink) }
+#cards .shop-content,#game .cards .shop-content { background:var(--stock); padding:7px }
+#cards .shop-title { grid-template-columns:1fr; gap:4px; margin-bottom:6px }
+#cards .shop-title strong {
+  position:absolute; z-index:2; top:4px; left:4px; border:2px solid var(--ink); border-radius:0;
+  font:400 21px/1 var(--display); transform:rotate(-5deg);
+  padding:4px 6px; background:var(--accent); color:var(--ink); box-shadow:1px 2px var(--ink);
+}
+#cards .shop-meta { font-weight:750; line-height:1.15 }
+#cards .shop-content button {
+  background:var(--ink); color:var(--stock); border:2px solid var(--ink); border-radius:0;
+  box-shadow:none; font-weight:900;
+}
+#cards .shop-content button:is(:hover,:focus-visible) { background:var(--accent); color:var(--ink) }
+#cards .shop-card.chosen, #game .cards .shop-card[aria-pressed=true] { outline:3px solid var(--spot); outline-offset:1px }
+#cards .chosen .shop-content button { background:var(--accent); color:var(--ink) }
+
+/* The five-panel strip */
+#game .gauntlet-start { padding:clamp(10px,2vw,24px) }
+#gauntlet-start-title {
+  display:flex; gap:16px; align-items:center; color:var(--ink);
+}
+#gauntlet-start-title::after {
+  content:''; flex:1; height:12px; transform:skew(-17deg);
+  background:repeating-linear-gradient(90deg,var(--ink) 0 4px,transparent 4px 7px);
+}
+#game .gauntlet-start-bosses > li,#game .bosses button {
+  border:var(--key); box-shadow:2px 3px var(--ink); border-radius:0;
+}
+#game .gauntlet-start-boss-label small {
+  position:absolute; top:3%; left:4%; transform:rotate(-4deg); padding:4px 8px;
+  background:var(--accent); border:2px solid var(--ink); text-shadow:none; color:var(--ink);
+}
+#game .gauntlet-start-boss-label strong {
+  color:var(--stock); transform:rotate(-3deg);
+  -webkit-text-stroke:.09em var(--ink); paint-order:stroke fill;
+}
+#game .boss-stat-icons { margin-top:8px }
+#game .boss-stat-icons > span:not(.sr-only) { background:var(--stock); color:var(--ink); border-radius:0 }
+#game .gauntlet-start-controls { padding-top:6px }
+#game .gauntlet-start-controls p { font-weight:800; color:var(--ink) }
+#start-run { padding:12px 30px; font-size:30px; transform:rotate(-1deg) }
+#game .bosses button[aria-pressed=true] { outline:3px solid var(--spot); outline-offset:1px }
+#game .opponent::before { display:none }
+#game .opponent { overflow:hidden }
+#game .opponent .villain { border-radius:0 }
+#game .challenge { color:var(--ink); --glow:var(--spot) }
+#game .challenge p { color:var(--ink); font-weight:700 }
+#game .challenge .signature { border-color:var(--ink) }
+#game .stat-tiles span:not(.target-met,.target-missed) {
+  background:var(--news); border:1px solid var(--ink); border-radius:0; color:var(--ink);
+}
+#game .challenge .stat-tiles svg { color:var(--ocean) }
+#game .stage {
+  background:var(--dots),repeating-conic-gradient(#ffe489 0deg 5deg,var(--accent) 5deg 12deg);
+  border:var(--key); box-shadow:var(--cast);
+}
+#game .tabletop p { font-weight:750 }
+#game .shop-content strong { color:var(--spot) }
+#game .shop-content em { color:var(--ocean); font-weight:900 }
+#game .card-stats span:not(.tested) { background:#e0ede5; color:var(--ink) }
+#game .lineup { border-top:var(--key) }
+#game .lineup :is(.result-card-collectible,.story-back) { --muted:#b9b2a2; --panel:#20222b }
+#game .tabletop:has(.gauntlet-results),#game .report,.draft-results,dialog,#draft-playback {
+  color:var(--paper); --muted:#b9b2a2; --panel:#20222b; --panel-recess:#1a1c23;
+}
+#game .tabletop .primary-button:disabled { background:#595956; color:white }
+#game .story-back { color:var(--paper) }
+@media(min-width:851px) {
+  main:has(.gauntlet-arena) .g-heading>div { padding-block:7px }
+  .draft-site main:has(.gauntlet-arena) .g-heading h1 { font-size:42px }
+  .gauntlet-arena .tabletop { padding-bottom:4px }
+}
+@media(min-width:701px) and (max-width:950px) {
+  .site-header .wordmark { max-width:158px }
+  .draft-site .site-header .mode-link { padding-inline:10px }
+  .draft-site #draft-budget { gap:5px; padding-inline:8px }
+  #tabs button { padding-inline:5px }
+}
+@media(max-width:700px) {
+  body.draft-site .site-header { min-height:53px }
+  .site-header .wordmark { height:40px }
+  .draft-site .site-header :is(.mode-link,.secondary-button) { background:none; border:0; box-shadow:none }
+  .draft-site .site-header .mode-link { color:var(--spot) }
+  .draft-intro,main .g-heading { margin:12px 0 }
+  .draft-intro { grid-template-columns:46% 54% }
+  .draft-intro-copy { padding:9px 5% 10px 1% }
+  .draft-site main .draft-intro h1 { font-size:clamp(28px,7.9vw,50px); letter-spacing:0 }
+  .draft-site main :is(.draft-intro,.g-heading) .eyebrow { font-size:9px; padding:3px 5px; letter-spacing:.04em }
+  .draft-intro #draft-boss.has-portrait { padding:8px 0 8px 11%; min-height:90px; align-items:end }
+  .draft-intro #draft-boss .draft-boss-art { width:90%; mask-image:linear-gradient(90deg,transparent,black 45%) }
+  #draft-boss .draft-boss-copy span { font-size:8px; color:var(--stock); text-shadow:1px 1px black }
+  #draft-boss .draft-boss-copy strong { font-size:clamp(22px,6vw,34px); -webkit-text-stroke:3px var(--ink); paint-order:stroke fill }
+  .draft-intro::after { left:48%; font-size:26px; -webkit-text-stroke-width:3px }
+  .draft-site #draft-budget { border-width:0; margin:0; padding-bottom:calc(8px + env(safe-area-inset-bottom)) }
+  #draft .draft-mission { padding:10px }
+  #draft .draft-mission.active { padding-top:14px }
+  #draft .draft-approaches { margin-block:7px; gap:4px }
+  #draft .draft-approach p { margin:4px 0 }
+  #draft .phase-stat-hints { gap:3px }
+  #draft .phase-stat-hints li { padding:2px 4px }
+  #draft .shop-heading { margin-bottom:7px }
+  #draft #shop-title { font-size:clamp(20px,5.8vw,30px); letter-spacing:0 }
+  #draft #sort label { padding-inline:3px }
+  body[data-layout=b] #relics { padding:5px 5px 7px 0; background:var(--news); margin-bottom:8px }
+  body[data-layout=b] #relics::after { display:none }
+  #cards .shop-card,#game .cards .shop-card { border-width:2px; box-shadow:2px 3px var(--ink) }
+  #cards .shop-title strong { font-size:16px; padding:2px 4px }
+  #cards .shop-content,#game .cards .shop-content { padding:4px }
+  #game .gauntlet-start-boss-label small { padding:2px 4px; font-size:9px }
+  #game .bosses button { border-width:2px; box-shadow:1px 2px var(--ink) }
+  #game .gauntlet-start-controls p { font-size:14px }
+  #start-run { font-size:25px }
+  main .g-heading::before { left:4% }
+  main .g-heading::after { right:4% }
+  main .g-heading>div { padding:6px }
+  .draft-site main .g-heading h1 { font-size:clamp(32px,8vw,43px) }
+}
+
+#jump-to-shop { color:var(--ink); font-weight:900 }
+#draft .draft-approach-option input { color:var(--ink) }
+#game .story-flip {
+  background:var(--ink); color:var(--stock); border:2px solid var(--ink); border-radius:0;
+}
+#game .story-flip:is(:hover,[aria-expanded=true]) { color:var(--ink); background:var(--accent) }
+#game .tabletop .duo-preview strong { color:var(--spot) }
+#cards button:hover > [aria-hidden] { color:var(--ink) }
+@media(max-width:380px) {
+  #game .gauntlet-start-boss-label strong { font-size:15px }
+  main .g-heading::before,main .g-heading::after { font-size:13px }
+  #draft .shop-heading { column-gap:4px }
+}
+
+/* The seal and the torn wrapper share the same printed cover. */
+body .booster,body .guide-packs span {
+  --crimp:repeating-linear-gradient(90deg,#14172a 0 2px,#ffca31 2px 4px,#ec3c29 4px 6px);
+  background:
+    var(--crimp) center top / 100% 6% no-repeat,
+    var(--crimp) center bottom / 100% 6% no-repeat,
+    url(ink-logo.svg) center 11% / 96% auto no-repeat,
+    linear-gradient(166deg,#ed3928 0 24%,#171928 24% 25%,transparent 25% 78%,#171928 78% 79%,#ffcc34 79% 92%,#ed3928 92%),
+    url(../art/sizes/384/scene-wukong.webp) center 55% / 100% auto no-repeat #171928;
+  border:2px solid #171928; image-rendering:auto;
+}

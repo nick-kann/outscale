@@ -1,6 +1,13 @@
 /* The navigation stays in place when the shop, results or Gauntlet is shown. */
 .draft-site { --shop-width:1380px }
 .draft-site .site-header { --draft-panel-edge:var(--divider) }
+.site-header .wordmark { width:min(241px,96%); min-width:0 }
+.site-header .wordmark img { display:block; width:100%; height:auto }
+.game-summary {
+  max-width:62ch; margin:0 auto; padding:0 18px 16px;
+  color:var(--muted); text-align:center; font:600 14px/1.5 var(--body);
+}
+.game-summary strong { color:var(--paper) }
 .game-tools { display:flex; justify-self:end; gap:6px }
 .game-tools .sound-toggle { display:grid; place-items:center; width:44px; padding:0 }
 .sound-toggle svg { width:21px; height:21px }
@@ -8,8 +15,8 @@
 .sound-toggle[aria-pressed="false"] .waves { display:none }
 @media (max-width:700px) {
   /* The page heading already names the current game. */
-  .draft-site .site-header { grid-template-columns:1fr auto auto; gap:6px; padding:5px 10px }
-  .draft-site .site-header .wordmark { font-size:clamp(27px,8vw,34px) }
+  .draft-site .site-header { grid-template-columns:minmax(0,1fr) auto auto; gap:6px; padding:5px 10px }
+  .site-header .wordmark { width:min(178px,100%) }
   .mode-link[aria-current="page"] { display:none }
   .draft-site .mode-link {
     background:none; border:0; box-shadow:none; padding:0 7px; gap:6px;
@@ -27,6 +34,10 @@
     content:"?"; font:900 15px/18px var(--body); width:18px; height:18px;
     border:2px solid currentColor; border-radius:50%;
   }
+}
+@media (max-width:359px) {
+  .draft-site .site-header { gap:2px; padding-inline:6px }
+  .draft-site .mode-link { padding-inline:3px; gap:3px }
 }
 @media (min-width:1120px) {
   .draft-site .site-header { padding-inline:max(30px, (100% - var(--shop-width)) / 2) }

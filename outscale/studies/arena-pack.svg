@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 280">
+  <defs>
+    <linearGradient id="metal">
+      <stop stop-color="#9fce13"/><stop offset=".07" stop-color="#e0ff88"/><stop offset=".14" stop-color="#baf819"/>
+      <stop offset=".7" stop-color="#c9ff39"/><stop offset=".91" stop-color="#a1d40e"/><stop offset="1" stop-color="#d3ff72"/>
+    </linearGradient>
+    <pattern id="seal" width="4" height="14" patternUnits="userSpaceOnUse"><path stroke="#141811" opacity=".6" d="M1 0v14"/></pattern>
+  </defs>
+  <path fill="url(#metal)" d="M0 0H160V36L152 40L160 44V280H0Z"/>
+  <path fill="url(#seal)" d="M0 0H160V14H0ZM0 266H160V280H0Z"/>
+  <path fill="#111416" d="M0 20H160L0 73ZM0 98L160 45V57L0 110ZM0 116L160 63V183L0 236ZM160 190V202L0 255V243ZM160 210V260H10Z"/>
+  <path transform="translate(26 110) scale(2)" fill="#c1ff21" d="M0 25 17 0H51L45 9H22L11 25ZM54 13 37 38H3L9 29H32L43 13ZM25 13H38L30 25H17Z"/>
+  <text x="9" y="39" font-family="Arial,sans-serif" font-weight="900" font-style="italic" font-size="15" fill="#fff">OUTSCALE</text>
+</svg>

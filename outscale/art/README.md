@@ -4,6 +4,10 @@ See the [OUTSCALE roadmap and agent handoff](../roadmap.md) for current work and
 
 ## Visual standards
 
+**Commercial identity** — Both games use [Crest](../brand/crest.css) and the [Wildcard logo](../brand/wordmark.svg). The SVG contains the Kraken on a complete tilted card and outlined Bangers lettering. Keep the bottom edge and both corner diamonds visible at small sizes. Run `node outscale/art/build-brand.mjs` with ImageMagick 7 to regenerate the [192 px favicon](../brand/kraken.png), 180 px touch icon, multi-size ICO and [foil wrapper](../brand/pack.svg) from the SVG. Keep the favicon URL stable.
+
+**Share artwork** — Capture the [Team Draft](http://127.0.0.1:4173/outscale/art/share.html?team-draft) and [Gauntlet](http://127.0.0.1:4173/outscale/art/share.html?gauntlet) layouts at 1200 × 630 and 1× density in Chrome after Bangers and the portraits load. Save the exports as `brand/team-draft.png` and `brand/gauntlet.png`. The layouts reuse the Sun Wukong, Athena, Poseidon and Ares shop portraits. Only the exports ship.
+
 Tides references include the [72 portraits in roster order](../previews/tides-roster.jpg), [four banner crops](../previews/tides-banners.png) and [playback scenes](../previews/tides-playback.png). For bosses, use a woodblock print unique to each setting with a strong silhouette, quiet space on the left for the title and the creature’s eyes near the right third. Test the shallow crop on both phone and desktop.
 
 For Gauntlet boss art, use the middle row of the [texture comparison](../previews/banner-texture-comparison.png). The [Gauntlet stylesheet](../gauntlet/style.css) overlays [paper grain](paper.svg) at 33% opacity on the opening lineup, scouting banners and boss portraits. Keep the halftone dots on recruit art only. Check [Dracula](../previews/gauntlet-dracula.jpg) and [Fenrir](../previews/gauntlet-fenrir.jpg) for framing.
@@ -83,7 +87,7 @@ For a new sprite, use the [shared prompt and examples](sprite-revisions.json). S
 These dimensions describe the current artwork. Use them as starting points for future encounters.
 
 - **Recruits** occupy 64 × 72 transparent canvases. Align their feet on the deck. Holmes’s lens, Medusa’s snakes and Robin’s bow should identify them even when the face is barely visible.
-- **Gauntlet packs** use the same [72 × 126 foil wrapper](harbor/pack.png) in [How to play](../previews/gauntlet-packs.png) and during recruitment. Keep the gold crimp above the wordmark so the [tear](../gauntlet/open-pack.js) clears the lettering.
+- **Gauntlet packs** use the same [Crest foil wrapper](../brand/pack.svg) in How to play and during recruitment. Keep the gold crimp above the wordmark so the [tear](../gauntlet/open-pack.js) clears the lettering.
 - **Projectiles** need a readable shape and flight path. The [52 × 10 arrow](harbor/arrow.png) has red fletching, a wooden shaft and a silver head. It turns along its arc. Check that it reads differently from Medusa’s attack and a sword slash before impact.
 - **Bosses** need a recognizable silhouette at first sight. The [110 × 72 Kraken](harbor/kraken.png) has an off-center mantle, one visible amber eye and curling arms lined with suckers. The earlier symmetrical head with two forward-facing eyes looked human.
 - **Backgrounds** use a [native 320 × 180 grid](../harbor-coast.js) with smoothing disabled. Build the scene from crisp color bands, stepped silhouettes and selective reflections. Keep the area behind the action clear.
