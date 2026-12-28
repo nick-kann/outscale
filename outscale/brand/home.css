@@ -39,7 +39,7 @@ body {
   mask-composite:intersect;
 }
 /* The shared reduced-motion rule removes animations. Keep the staggered
-   starting positions here and let the motion control start them paused. */
+   starting positions by pausing the sprites in place instead. */
 .floaters span {
   position:absolute; top:100%; width:calc(clamp(72px,7vw,116px) * var(--scale));
   aspect-ratio:68/76; image-rendering:pixelated;
@@ -63,19 +63,6 @@ body {
   87.5% { transform:translate(-7%,4%) rotate(-2deg) }
 }
 .floaters.paused * { animation-play-state:paused !important }
-.motion-toggle {
-  position:absolute; bottom:12px; right:12px; width:40px; height:40px; padding:0;
-  background:#101523cc; border:1px solid #ffefcc4a; border-radius:50%; color:var(--paper);
-  cursor:pointer;
-}
-.motion-toggle::before {
-  content:""; display:block; width:5px; height:13px; margin:auto;
-  border-inline:3px solid;
-}
-.motion-toggle.play-motion::before {
-  width:0; height:0; border:7px solid transparent; border-left:11px solid;
-  transform:translateX(5px);
-}
 main { width:min(920px,max(63vw,700px)); margin:auto; padding:clamp(52px,7.5vw,13svh) 0 28px; text-align:center }
 .brand { width:clamp(290px,29vw,390px); height:auto; display:block; margin:auto; filter:drop-shadow(0 4px 8px #060c19) }
 h1,footer { text-shadow:0 1px 3px #060914,0 0 10px #060914 }
@@ -146,7 +133,6 @@ footer { margin-top:24px; color:#dfdbd3; font:700 15px var(--body) }
   .floaters {
     mask-image:radial-gradient(ellipse min(38vw,230px) min(14vw,80px) at 50% calc(var(--bleed) + min(25vw,145px)),#0003 35%,black);
   }
-  .motion-toggle { width:34px; height:34px; right:5px; bottom:6px }
   /* Put spare height around the wordmark without compressing the cards. */
   main {
     max-width:500px; width:92%; padding:0 0 12px; min-height:min(100svh,920px);
@@ -178,6 +164,6 @@ footer { margin-top:24px; color:#dfdbd3; font:700 15px var(--body) }
   .pantheon h2 { font-size:clamp(24px,7.2vw,30px) }
   .mystery { font-size:18px }
   .soon { font-size:11px; letter-spacing:1px }
-  footer { margin:3px 0 -12px; font-size:13px; padding-right:max(0px,350px - 100vw) }
+  footer { margin:3px 0 -12px; font-size:13px }
 }
 @media(prefers-reduced-motion:reduce) { .game { transition:none } }

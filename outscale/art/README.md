@@ -4,11 +4,11 @@ See the [OUTSCALE roadmap and agent handoff](../roadmap.md) for current work and
 
 ## Visual standards
 
-**Commercial identity** — Both games use [Crest](../brand/crest.css) and the [Wildcard logo](../brand/wordmark.svg). The SVG contains the Kraken on a complete tilted card and outlined Bangers lettering. Keep the bottom edge and both corner diamonds visible at small sizes. Run `node outscale/art/build-brand.mjs` with ImageMagick 7 to regenerate the [192 px favicon](../brand/kraken.png), 180 px touch icon, multi-size ICO and [foil wrapper](../brand/pack.svg) from the SVG. Keep the favicon URL stable.
+**Commercial identity** — Both games use [Crest](../brand/crest.css) and the [Wildcard logo](../brand/wordmark.svg). The SVG contains the Kraken on a complete tilted card and outlined Bangers lettering. Keep the bottom edge and both corner diamonds visible at small sizes. Run `node outscale/art/build-brand.mjs` with ImageMagick 7 to regenerate the [192 px favicon](../brand/kraken.png), 180 px touch icon, multi-size ICO and [alternate foil wrapper](../brand/pack.svg) from the SVG. Keep the favicon URL stable.
 
 **Homepage banners** — Run `node outscale/art/build-home.mjs` with ImageMagick 7 and AVIF support after replacing Sun Wukong, Athena, Zeus, Captain Hook, Cthulhu or Dracula. Ship the [exports](sizes/home/) with the updated sources. The [builder](build-home.mjs) crops the portraits for the stacked layout at 770 px and below. The Cthulhu crop serves both layouts. Check both sides of the breakpoint if you change the [banner framing](../brand/home.css). The WebP fallback uses the 384 px game portraits and a separate Cthulhu crop.
 
-**Homepage animation** — [The picker](../brand/float.js) shuffles the roster and reuses the 64 × 72 playback sprites. Each character follows the same upward path for 72 seconds, including the space beyond the edges. The [CSS](../brand/home.css) gives each sprite a separate bob and tilt. Keep the logo and dates legible while sprites pass behind them. Check pause, resume and reduced motion when tuning the effect.
+**Homepage animation** — [The picker](../brand/float.js) shuffles the roster and reuses the 64 × 72 playback sprites. Each character follows the same upward path for 72 seconds, including the space beyond the edges. The [CSS](../brand/home.css) gives each sprite a separate bob and tilt. Keep the logo and dates legible while sprites pass behind them. Check reduced motion and switching tabs when tuning the effect.
 
 After changing a [playback sprite](sprites/), run `node outscale/art/build-floaters.mjs` from the repository root with ImageMagick 7. The [builder](build-floaters.mjs) packs all 90 characters into the [homepage sheet](../brand/sprites.webp) in roster order. Two transparent pixels on each side keep neighboring tiles out of view as characters tilt. Ship the updated sheet with the changed PNGs.
 
@@ -95,7 +95,7 @@ For a new sprite, use the [shared prompt and examples](sprite-revisions.json). S
 These dimensions describe the current artwork. Use them as starting points for future encounters.
 
 - **Recruits** occupy 64 × 72 transparent canvases. Align their feet on the deck. Holmes’s lens, Medusa’s snakes and Robin’s bow should identify them even when the face is barely visible.
-- **Gauntlet packs** use the same [Crest foil wrapper](../brand/pack.svg) in How to play and during recruitment. Keep the gold crimp above the wordmark so the [tear](../gauntlet/open-pack.js) clears the lettering.
+- **Gauntlet packs** use the same [gold Kraken pixel art](harbor/pack.png) in How to play and during recruitment. Keep the gold crimp above the wordmark so the [tear](../gauntlet/open-pack.js) clears the lettering.
 - **Projectiles** need a readable shape and flight path. The [52 × 10 arrow](harbor/arrow.png) has red fletching, a wooden shaft and a silver head. It turns along its arc. Check that it reads differently from Medusa’s attack and a sword slash before impact.
 - **Bosses** need a recognizable silhouette at first sight. The [110 × 72 Kraken](harbor/kraken.png) has an off-center mantle, one visible amber eye and curling arms lined with suckers. The earlier symmetrical head with two forward-facing eyes looked human.
 - **Backgrounds** use a [native 320 × 180 grid](../harbor-coast.js) with smoothing disabled. Build the scene from crisp color bands, stepped silhouettes and selective reflections. Keep the area behind the action clear.

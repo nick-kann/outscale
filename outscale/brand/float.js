@@ -48,16 +48,10 @@ function start(field) {
   layout();
 
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const toggle = document.querySelector('.motion-toggle');
-  let paused = motion.matches;
   function sync() {
-    field.classList.toggle('paused', paused || document.hidden);
-    toggle.setAttribute('aria-label', paused ? 'Play background animation' : 'Pause background animation');
-    toggle.classList.toggle('play-motion', paused);
+    field.classList.toggle('paused', motion.matches || document.hidden);
   }
-  toggle.hidden = false;
-  toggle.addEventListener('click', () => { paused = !paused; sync(); });
-  motion.addEventListener('change', () => { paused = motion.matches; sync(); });
+  motion.addEventListener('change', sync);
   document.addEventListener('visibilitychange', sync);
   sync();
 }

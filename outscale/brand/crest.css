@@ -89,7 +89,3 @@
 .draft-site :is(#start-run,#lock-team):enabled {
   border-radius:6px; box-shadow:var(--bevel),var(--control-shadow);
 }
-body .booster, body .guide-packs span {
-  background:url("pack.svg") center / contain no-repeat;
-  image-rendering:auto;
-}

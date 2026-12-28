@@ -62,7 +62,7 @@ test('Only the picker and the two commercial games are advertised for search and
     const icon = html.match(/rel="icon"[^>]+href="([^"]+)"/)[1];
     const touch = html.match(/rel="apple-touch-icon"[^>]+href="([^"]+)"/)[1];
     const mark = html.match(/<img (?:class="brand" )?src="([^"]+)"/)[1];
-    const theme = html.match(/href="([^"]*brand\/crest\.css)"/)[1];
+    const theme = html.match(/href="([^"]*brand\/crest\.css)(?:\?v=\d+)?"/)[1];
     for (const [src, name] of [[mark, 'wordmark.svg'], [theme, 'crest.css'], [icon, 'kraken.png'], [touch, 'touch.png']]) {
       assert.equal(new URL(src, url).href, root + 'outscale/brand/' + name);
     }
@@ -79,13 +79,20 @@ test('Only the picker and the two commercial games are advertised for search and
   }
 });
 
-test('Crest uses the Wildcard emblem on the header and Gauntlet wrapper', () => {
+test('Crest uses the Wildcard emblem on the header and alternate wrapper', () => {
   const brand = file => readFileSync(new URL('brand/' + file, import.meta.url), 'utf8');
   const logo = brand('wordmark.svg');
   const card = logo.match(/<g id="wildcard">[\s\S]+?(?=<g id="letters")/)[0];
   assert.ok(brand('pack.svg').includes(card));
-  assert.match(brand('crest.css'), /url\("pack\.svg"\)/);
   const ico = readFileSync(new URL('brand/favicon.ico', import.meta.url));
   const sizes = Array.from({ length: ico.readUInt16LE(4) }, (_, i) => ico[6 + i * 16]);
   assert.ok(sizes.includes(16) && sizes.includes(32));
+});
+
+test('Gauntlet recruitment and its guide keep the pixel Kraken pack under Crest', () => {
+  const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+  assert.match(read('gauntlet/style.css'), /\.guide-packs span, \.booster\s*\{[^}]*url\("\.\.\/art\/harbor\/pack\.png"\)[^}]*image-rendering:pixelated/);
+  assert.doesNotMatch(read('brand/crest.css'), /\.booster|\.guide-packs/);
+  const pack = readFileSync(new URL('art/harbor/pack.png', import.meta.url));
+  assert.deepEqual([pack.readUInt32BE(16), pack.readUInt32BE(20)], [72, 126]);
 });
