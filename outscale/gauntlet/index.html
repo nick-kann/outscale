@@ -8,7 +8,7 @@
   <link rel="icon" href="../../assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="modulepreload" href="./ui.js?v=legends-2.3">
+  <link rel="modulepreload" href="./ui.js?v=legends-2.4">
   <link rel="modulepreload" href="./rules.js?v=3">
   <link rel="preload" href="./stories.json?v=90" as="fetch" crossorigin>
   <link rel="stylesheet" href="../../src/shared/styles.css?v=31">
@@ -28,7 +28,7 @@
       game.replaceChildren(message + ' ', retry);
     }
     const timeout = setTimeout(() => offerRetry('Gauntlet is taking longer than expected.'), 8000);
-    import('./ui.js?v=legends-2.3').catch(error => {
+    import('./ui.js?v=legends-2.4').catch(error => {
       console.error(error);
       offerRetry('Gauntlet could not start. ' + error.message);
     }).finally(() => clearTimeout(timeout));

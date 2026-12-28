@@ -45,6 +45,49 @@ test('Cookieless events use the PostHog sentinel and never persist gameplay or s
   }
 });
 
+test('Arrival sources are fixed categories on opens and first picks across both games', () => {
+  for (const [referrer, query, shared, expected] of [
+    ['https://old.reddit.com/r/private-topic', '', false, 'Reddit'],
+    ['https://www.google.co.uk/search?q=private-topic', '', false, 'Google'],
+    ['https://mail.google.com/', '', false, 'Email'],
+    ['https://notreddit.com/', '', false, 'Other website'],
+    ['https://google.com.private-topic.test/', '', false, 'Other website'],
+    ['https://playoutscale.com/?team=private-topic', '', false, 'Internal navigation'],
+    ['https://www.google.com/', '?utm_source=Reddit', true, 'Reddit'],
+    ['', '?utm_source=discord', false, 'Discord'],
+    ['', '?utm_source=private-topic', false, 'Other campaign'],
+    ['', '', true, 'Shared challenge'],
+    ['', '', false, 'Direct / unknown'],
+    ['malformed', '', false, 'Direct / unknown'],
+  ]) {
+    for (const game of [draft, gauntlet]) {
+      const { env, data, calls } = browser('https://playoutscale.com/' + query);
+      env.document = { referrer };
+      const metrics = createMetrics({ ...game, shared }, env);
+      metrics.open();
+      metrics.track('first_pick', { traffic_source: 'private-topic' });
+      metrics.track('game_completed');
+      assert.equal(calls[0].properties.traffic_source, expected);
+      assert.equal(calls.at(-2).properties.traffic_source, expected);
+      assert.equal(calls.at(-1).properties.traffic_source, undefined);
+      for (const call of calls) assert.doesNotMatch(call.body, /private-topic|utm_source|https:|notreddit/);
+      assert.equal(data.size, 0);
+    }
+  }
+});
+
+test('Opted-out browsers never read the referring page', () => {
+  const { env, calls, data } = browser();
+  data.set(preference, 'false');
+  let reads = 0;
+  env.document = { get referrer() { reads++; return 'https://reddit.com/'; } };
+  const metrics = createMetrics(draft, env);
+  metrics.open();
+  metrics.track('first_pick');
+  assert.equal(reads, 0);
+  assert.equal(calls.length, 0);
+});
+
 test('Former analytics IDs disappear, but saves and opt-outs persist across games and tabs', () => {
   const {env, data, calls} = browser();
   data.set(preference, JSON.stringify({id:'old-player', games:[{key:'old-history'}]}));

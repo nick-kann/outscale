@@ -15,6 +15,44 @@ const fields = {
   result_shared: [],
 };
 
+// Only fixed labels leave the page. Never forward a referring hostname,
+// path, search term, or the value supplied in a campaign link.
+const channels = [
+  ['Email', ['mail.google.com', 'outlook.live.com', 'mail.yahoo.com'], ['email', 'newsletter']],
+  ['Reddit', ['reddit.com', 'redd.it', 'redditmedia.com'], ['reddit']],
+  ['Google', ['google.com', 'google.co.uk', 'google.ca', 'google.com.au', 'google.de', 'google.fr', 'google.co.in', 'google.co.jp', 'google.com.br', 'google.es', 'google.it', 'google.nl', 'google.co.nz', 'google.com.sg'], ['google']],
+  ['Bing', ['bing.com'], ['bing']],
+  ['DuckDuckGo', ['duckduckgo.com'], ['duckduckgo', 'ddg']],
+  ['X / Twitter', ['x.com', 'twitter.com', 't.co'], ['x', 'twitter']],
+  ['Facebook', ['facebook.com', 'fb.me'], ['facebook', 'fb']],
+  ['Instagram', ['instagram.com'], ['instagram', 'ig']],
+  ['TikTok', ['tiktok.com'], ['tiktok']],
+  ['YouTube', ['youtube.com', 'youtu.be'], ['youtube', 'yt']],
+  ['Discord', ['discord.com', 'discord.gg'], ['discord']],
+  ['Bluesky', ['bsky.app'], ['bluesky', 'bsky']],
+  ['WhatsApp', ['whatsapp.com', 'wa.me'], ['whatsapp']],
+];
+
+function trafficSource(params, referrer, shared) {
+  const tag = params.get('utm_source')?.trim().toLowerCase();
+  const campaign = tag && channels.find(([, domains, tags]) => tags.includes(tag) || domains.includes(tag));
+  if (campaign) return campaign[0];
+  if (referrer) {
+    try {
+      const url = new URL(referrer);
+      if (url.protocol === 'http:' || url.protocol === 'https:') {
+        const host = url.hostname.replace(/\.$/, '');
+        const matches = domain => host === domain || host.endsWith('.' + domain);
+        if (matches('playoutscale.com')) return 'Internal navigation';
+        const source = channels.find(([, domains]) => domains.some(matches));
+        return source?.[0] ?? 'Other website';
+      }
+    } catch { /* A missing or unusable referrer is common in apps. */ }
+  }
+  if (tag) return 'Other campaign';
+  return shared ? 'Shared challenge' : 'Direct / unknown';
+}
+
 export function createMetrics({ mode, version, day, boss, shared, progress }, env = window) {
   const params = new URLSearchParams(env.location.search);
   const live = env.location.origin === 'https://playoutscale.com';
@@ -57,6 +95,9 @@ export function createMetrics({ mode, version, day, boss, shared, progress }, en
         // PostHog uses these with the request IP for its daily hash, then strips the UA and IP.
         $host: env.location.hostname, $raw_user_agent: env.navigator.userAgent,
       };
+      if (event === 'game_opened' || event === 'first_pick') {
+        properties.traffic_source = trafficSource(params, env.document?.referrer, shared);
+      }
       for (const field of fields[event]) properties[field] = details[field];
       env.fetch(endpoint, {
         method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error',
@@ -88,7 +129,7 @@ export function setupAnalytics(config) {
   dialog.innerHTML = `
     <h2 id="stats-title">Gameplay analytics</h2>
     <p role="status"></p>
-    <p>We use PostHog in the US to improve OUTSCALE. We count games, first picks, fights, scores and shares. We don’t send full links, lineups or recordings.</p>
+    <p>We use PostHog in the US to count games, first picks, fights, scores and shares. We also count how players arrive, using broad labels like Reddit or Google. We don’t send full links, search terms, lineups or recordings.</p>
     <p>PostHog uses your IP address and browser information to estimate daily players, then discards those details. The ID changes daily. We use no analytics cookies or permanent player ID.</p>
     <p>Turning this off stops future gameplay analytics for both games in this browser. We remember your choice separately from your game saves.</p>
     <p><a href="https://posthog.com/privacy" target="_blank" rel="noreferrer">PostHog privacy policy</a></p>
