@@ -4,7 +4,7 @@ import { cardTap } from './sounds.js';
 import { budget, rotation, versionV5, tideCalendars, tidesRules, expansionRules, challenges, createGame, fitRating, rankLabel } from './harbor.js?v=relics-5';
 import { tidesDraft, newYorkDay, dayLabel } from './harbor-tides.js';
 import { playHarbor, outcome } from './harbor-playback.js?v=91';
-import { resultButtons, shareResults } from './results-share.js?v=2';
+import { resultButtons, resultTitle, shareResults } from './results-share.js?v=3';
 import { statIcon as icon } from '../src/shared/stat-icons.js';
 
 const byId = id => document.getElementById(id);
@@ -450,11 +450,12 @@ async function start() {
 
   async function share(button) {
     const { scores, total } = game.score(state);
-    const url = new URL('./', location.href);
+    const url = new URL('./team-draft', location.href);
     url.search = '?v=' + challenge + (rotating ? '&day=' + day : '') + '&team=' + game.encode(state);
     const { best, threePhase } = game.solve();
     const top = rankLabel(threePhase, total);
-    const result = `OUTSCALE · ${bossName}\n${scores.map(n => n >= 120 ? '🟩' : n >= 80 ? '🟨' : '🟥').join('')} ${format(total)}/${format(best)} challenge best · ${top} of three-phase lineups\n${url}`;
+    const phases = scores.map(n => n >= 120 ? '🟩' : n >= 80 ? '🟨' : '🟥').join('');
+    const result = `${resultTitle(day, bossName)}\n${phases}  ${format(total)} / ${format(best)}\n\n🏆 ${top}\n${url}`;
     if (!await shareResults(button, result, metrics?.track)) {
       dialog('Copy your result', '<textarea readonly aria-label="Your result" rows="5"></textarea>');
       const field = modal.querySelector('textarea');
@@ -569,5 +570,5 @@ async function start() {
 start().catch(error => {
   console.error(error);
   byId('status').hidden = false;
-  byId('status').innerHTML = 'Unable to load this encounter. <a href="./">Open today’s draft</a>';
+  byId('status').innerHTML = 'Unable to load this encounter. <a href="./team-draft">Open today’s draft</a>';
 });

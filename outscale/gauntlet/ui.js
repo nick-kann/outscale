@@ -3,7 +3,7 @@ import { cardTap, sound } from '../sounds.js';
 import { accent, flyCard, takeCard } from '../card-motion.js?v=2';
 import { portraitSources, bossWidth, scoutWidth, variant } from '../images.js';
 import { statIcon } from '../../src/shared/stat-icons.js';
-import { resultButtons, shareResults } from '../results-share.js?v=2';
+import { resultButtons, resultTitle, shareResults } from '../results-share.js?v=3';
 import { encodeGauntletRun, readGauntletRun } from '../../src/gauntlet/gauntlet-share.js';
 import { setupHowToPlay } from '../../src/shared/how-to-play.js?v=3';
 import { escapeHTML, resultCharacterCard, showPortraitFallbacks } from '../../src/shared/result-character-card.js?v=8';
@@ -579,7 +579,8 @@ game.onclick=async event=>{
     const url=new URL(location.pathname,location.origin);
     url.search=new URLSearchParams({day:date,v:version,run:encodeGauntletRun(actions)});
     const rank = gauntletRankLabel(solved, state);
-    const text=`OUTSCALE Gauntlet · ${date}\n${state.fights.map(f=>f.win?'🟩':'🟥').join('')} ${state.wins}/${rounds} wins · ${state.total}/${rounds*15} · ${rank} of possible runs\n${url}`;
+    const fights = state.fights.map(f => f.win ? '🟩' : '🟥').join('');
+    const text = `${resultTitle(date, 'Gauntlet')}\n${fights}  ${state.wins}/${rounds} wins\n⚔️ ${state.total} / ${rounds * 15}\n\n🏆 ${rank}\n${url}`;
     if (!await shareResults(btn, text, metrics?.track)) window.prompt('Copy result',text);
   }
 };

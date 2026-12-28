@@ -7,6 +7,43 @@ import { variant, bossWidth, portraitWidths, scoutWidth, portraitSet } from './i
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const json = path => JSON.parse(read(path));
 
+test('Homepage banners stay under 200 KB of AVIF art with WebP fallbacks', () => {
+  const home = new URL('../index.html', import.meta.url);
+  const pictures = [...read(home).matchAll(/<picture>([\s\S]*?)<\/picture>/g)];
+  assert.equal(pictures.length, 6);
+  let desktop = 0, mobile = 0;
+  for (const [, picture] of pictures) {
+    const sources = [...picture.matchAll(/<source type="image\/avif"[^>]*srcset="([^"]+)"/g)];
+    const sizes = sources.map(([, path]) => {
+      const data = readFileSync(new URL(path, home));
+      assert.equal(data.toString('ascii', 4, 12), 'ftypavif', path);
+      return data.length;
+    });
+    assert.ok(sizes.length > 0);
+    mobile += sizes[0];
+    desktop += sizes.at(-1);
+    const fallback = picture.match(/<img [^>]*src="([^"]+\.webp)"/)[1];
+    const webp = readFileSync(new URL(fallback, home));
+    assert.equal(webp.toString('ascii', 8, 12), 'WEBP');
+    assert.ok(sizes.every(size => size < webp.length), fallback);
+  }
+  assert.ok(mobile < desktop && desktop < 200_000, JSON.stringify({ mobile, desktop }));
+});
+
+test('The homepage uses one lossless sheet with a tile for each recruit', () => {
+  const { version, ...groups } = json('roster-v8.json');
+  const sheet = readFileSync(new URL('brand/sprites.webp', import.meta.url));
+  assert.equal(sheet.toString('ascii', 8, 16), 'WEBPVP8L');
+  // VP8L stores each dimension minus one in a 14-bit field after the signature.
+  const dimensions = sheet.readUInt32LE(21);
+  const width = (dimensions & 0x3fff) + 1;
+  const height = ((dimensions >> 14) & 0x3fff) + 1;
+  assert.deepEqual([width / 68, height / 76], [10, 9]);
+  assert.equal(Object.values(groups).flat().length, 10 * 9);
+  assert.match(read('brand/home.css'), /url\("sprites\.webp"\)/);
+  assert.doesNotMatch(read('brand/float.js'), /roster-v8\.json|art\/sprites\//);
+});
+
 test('Responsive images cover all published recruits and bosses without replacing full art', () => {
   function check(src, width, ratio) {
     const url = variant(src, width);
@@ -43,13 +80,14 @@ test('The two games use a single URL for each shared script and stylesheet', () 
     keys.set(key, url.href);
     if (seen.has(key)) return;
     seen.add(key);
-    const source = read(url);
+    // The Pages build serves both HTML entries at the site root.
+    const source = read(key.endsWith('.html') ? new URL(key.split('/').pop(), import.meta.url) : url);
     const refs = key.endsWith('.html')
       ? /(?:href="|src="|import\(')(\.[^"']+\.(?:css|js)(?:\?[^"']+)?)["']/g
       : /(?:from |import\()'(\.[^']+\.js(?:\?[^']+)?)'/g;
     for (const [, path] of source.matchAll(refs)) visit(new URL(path, url));
   }
-  for (const file of ['../index.html', 'gauntlet/index.html']) visit(new URL(file, import.meta.url));
+  for (const file of ['../team-draft.html', '../gauntlet.html']) visit(new URL(file, import.meta.url));
   assert.ok([...keys.keys()].some(path => path.endsWith('/relics/solve.js')));
   assert.ok([...keys.keys()].some(path => path.endsWith('/gauntlet/ui.js')));
 });

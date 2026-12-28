@@ -156,9 +156,9 @@ test('static entry files resolve under a GitHub Pages project path', () => {
   assert.ok(localRefs.some(ref => ref.startsWith(`./${draftModule}?v=`)));
   assert.match(index, /<title>Outscale/);
   assert.doesNotMatch(index, /Power Matchup|app\.js/);
-  assert.ok(localRefs.includes('./gauntlet'));
+  assert.ok(localRefs.includes('./og-gauntlet'));
   for (const ref of localRefs) {
-    const file = ref === './gauntlet' ? './gauntlet.html' : ref;
+    const file = ref === './og-gauntlet' ? './og-gauntlet.html' : ref;
     assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), ref);
   }
   assert.ok(existsSync(new URL('../.nojekyll', import.meta.url)));
@@ -184,7 +184,7 @@ test('static entry files resolve under a GitHub Pages project path', () => {
   const draftWorker = 'src/team-draft/draft-worker.js';
   const gauntletModule = 'src/gauntlet/gauntlet-ui.js';
   for (const file of [draftModule, draftWorker, gauntletModule]) checkImports(new URL(file, root));
-  const gauntlet = readFileSync(new URL('../gauntlet.html', import.meta.url), 'utf8');
+  const gauntlet = readFileSync(new URL('../og-gauntlet.html', import.meta.url), 'utf8');
   const { imports } = JSON.parse(gauntlet.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]);
   // Workers don't inherit a document's import map. Both contexts must request
   // the same version of the rules and bypass the old unversioned encounters.

@@ -14,14 +14,14 @@ function route(page, href) {
   return destination;
 }
 
-test('Commercial drafts stay at the root and old prototype links retain the lineup', () => {
+test('The picker stays at the root and challenge links open Team Draft', () => {
   const root = 'https://example.org/outscale/';
   for (const suffix of ['', '?v=relics-5&day=2026-12-23&team=0a-b-c', '?v=relics-4&day=2026-12-29&team=0a-b-c~ea', '?v=tides-2&day=2026-12-24&team=1n-i-j', '?v=tides-1&day=2026-12-23&team=0a-b-c', '?v=harbor-3&team=0a-b-c']) {
-    assert.equal(route('index.html', root + suffix), root + suffix);
+    assert.equal(route('index.html', root + suffix), root + (suffix ? 'team-draft' : '') + suffix);
   }
   const old = '?prototype&v=harbor-2&team=1a-b-c#draft-game';
   const redirect = route('prototypes/outscale/shop.html', root + 'prototypes/outscale/shop.html' + old);
-  assert.equal(route('index.html', redirect), root + '?v=harbor-2&team=1a-b-c#draft-game');
+  assert.equal(route('index.html', redirect), root + 'team-draft?v=harbor-2&team=1a-b-c#draft-game');
 });
 
 test('Original game links resolve to the OG page and keep the root flag after refresh', () => {
@@ -35,21 +35,33 @@ test('Original game links resolve to the OG page and keep the root flag after re
   }
 });
 
-test('Only the two commercial games are advertised for search and sharing', () => {
+test('Only the picker and the two commercial games are advertised for search and sharing', () => {
   const root = 'https://playoutscale.com/';
   const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
-  const pages = [root, root + 'outscale/gauntlet/'];
+  const pages = [root, root + 'team-draft', root + 'gauntlet'];
   assert.ok(read('robots.txt').includes('Sitemap: ' + root + 'sitemap.xml'));
   assert.deepEqual([...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]), pages);
   for (const url of pages) {
-    const html = read('..' + new URL(url).pathname + 'index.html');
+    const html = read(url === root ? '../index.html' : url.slice(root.length) + '.html');
+    assert.match(html, /href="\.\/team-draft"/);
+    assert.match(html, /href="\.\/gauntlet"/);
+    if (url === root) {
+      const teaser = html.match(/<aside class="pantheon"[^>]*>([\s\S]*?)<\/aside>/)?.[1];
+      assert.match(teaser, />Pantheon<\/h2>/);
+      assert.match(teaser, /Coming soon/);
+      assert.equal(teaser.match(/\?/g)?.length, 3);
+      assert.doesNotMatch(teaser, /<(a |button|img)|tabindex=/i);
+      assert.doesNotMatch(html, /(?:href|src)="[^"]*pantheon/i);
+    } else {
+      assert.doesNotMatch(html, /pantheon/i);
+    }
     assert.ok(html.includes('<link rel="canonical" href="' + url + '">'));
     assert.ok(html.includes('<meta property="og:url" content="' + url + '">'));
     assert.doesNotMatch(html, /noindex|wordmark-out|assets\/favicon/);
     const image = html.match(/property="og:image" content="([^"]+)"/)[1];
     const icon = html.match(/rel="icon"[^>]+href="([^"]+)"/)[1];
     const touch = html.match(/rel="apple-touch-icon"[^>]+href="([^"]+)"/)[1];
-    const mark = html.match(/class="wordmark"[^>]*>\s*<img src="([^"]+)"/)[1];
+    const mark = html.match(/<img (?:class="brand" )?src="([^"]+)"/)[1];
     const theme = html.match(/href="([^"]*brand\/crest\.css)"/)[1];
     for (const [src, name] of [[mark, 'wordmark.svg'], [theme, 'crest.css'], [icon, 'kraken.png'], [touch, 'touch.png']]) {
       assert.equal(new URL(src, url).href, root + 'outscale/brand/' + name);
@@ -62,7 +74,7 @@ test('Only the two commercial games are advertised for search and sharing', () =
       assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [width, height]);
     }
   }
-  for (const path of ['og.html', 'gauntlet.html', 'draft.html', 'draft/index.html']) {
+  for (const path of ['og.html', 'og-gauntlet.html', 'draft.html', 'draft/index.html']) {
     assert.match(read('../' + path), /<meta name="robots" content="noindex">/);
   }
 });

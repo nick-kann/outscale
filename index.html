@@ -2,31 +2,33 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <script>
     const query = new URLSearchParams(location.search);
     // Published Marvel/DC challenges use numeric versions. Keep their original team codes.
     const legacy = query.has('day') && /^\d+$/.test(query.get('v'));
     if (query.has('og') || legacy || ['doomsday', 'mega'].includes(query.get('map'))) {
       location.replace('./og.html' + location.search + location.hash);
-    } else if (query.has('prototype')) {
+    } else if (['prototype', 'team', 'day', 'v'].some(key => query.has(key))) {
+      const prototype = query.has('prototype');
       query.delete('prototype');
-      history.replaceState(history.state, '', './' + (query.size ? '?' + query : '') + location.hash);
+      const search = prototype ? (query.size ? '?' + query : '') : location.search;
+      location.replace('./team-draft' + search + location.hash);
     }
   </script>
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#1e1e26">
-  <title>OUTSCALE – Daily Team Draft Card Game</title>
-  <meta name="description" content="Play OUTSCALE, a free daily card game. Draft heroes and monsters with $14, equip a relic and tackle three missions. Can you beat your friends?">
+  <title>OUTSCALE – Daily Card Games</title>
+  <meta name="description" content="Play two free daily card games. Build a team with $14 in Team Draft or face five bosses in Gauntlet. New challenges every day.">
   <link rel="canonical" href="https://playoutscale.com/">
   <link rel="icon" type="image/png" sizes="192x192" href="./outscale/brand/kraken.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./outscale/brand/touch.png">
   <meta property="og:site_name" content="OUTSCALE">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://playoutscale.com/">
-  <meta property="og:title" content="OUTSCALE – Daily Team Draft Card Game">
-  <meta property="og:description" content="Play OUTSCALE, a free daily card game. Draft heroes and monsters with $14, equip a relic and tackle three missions. Can you beat your friends?">
-  <meta property="og:image" content="https://playoutscale.com/outscale/brand/team-draft.png">
-  <meta property="og:image:alt" content="OUTSCALE Daily Team Draft with the Kraken card, Sun Wukong and Athena">
+  <meta property="og:title" content="OUTSCALE – Daily Card Games">
+  <meta property="og:description" content="Play two free daily card games. Build a team with $14 in Team Draft or face five bosses in Gauntlet. New challenges every day.">
+  <meta property="og:image" content="https://playoutscale.com/outscale/brand/home.png">
+  <meta property="og:image:alt" content="OUTSCALE Daily Card Games with Sun Wukong, Poseidon and the Kraken">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -36,101 +38,68 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="./src/shared/styles.css?v=31">
-  <link rel="stylesheet" href="./outscale/gallery.css?v=3">
-  <link rel="stylesheet" href="./outscale/shop.css">
-  <link rel="stylesheet" href="./outscale/analytics.css?v=2">
-  <link rel="stylesheet" href="./outscale/relics/trial.css">
-  <link rel="stylesheet" href="./outscale/relics/layouts.css">
   <link rel="stylesheet" href="./outscale/brand/crest.css">
-  <link rel="modulepreload" href="./outscale/harbor.js?v=relics-5">
-  <link rel="modulepreload" href="./outscale/relics/trial.js?v=6">
-  <script type="module" src="./src/shared/card-feedback.js?v=3"></script>
+  <link rel="stylesheet" href="./outscale/brand/home.css">
+  <link rel="preload" href="./outscale/brand/sprites.webp" as="image" fetchpriority="low">
+  <script type="module" src="./outscale/brand/float.js"></script>
 </head>
-<body class="draft-site">
-  <div id="atmosphere" data-boss="kraken" aria-hidden="true"><div class="scenery"></div></div>
-  <a class="skip-link" href="#draft-game">Skip to game</a>
-  <header class="site-header">
-    <a class="wordmark" href="./" aria-label="OUTSCALE home">
-      <img src="./outscale/brand/wordmark.svg" width="444" height="106" alt="OUTSCALE">
+<body>
+<div class="floaters paused" aria-hidden="true"></div>
+<main>
+  <img class="brand" src="./outscale/brand/wordmark.svg" width="444" height="106" alt="OUTSCALE">
+  <h1>Daily games</h1>
+  <nav aria-label="Choose your game">
+    <a class="game draft" href="./team-draft">
+      <div class="art">
+        <picture>
+          <source type="image/avif" media="(max-width:770px)" srcset="./outscale/art/sizes/home/wukong-wide.avif">
+          <source type="image/avif" srcset="./outscale/art/sizes/home/wukong.avif">
+          <img src="./outscale/art/sizes/384/scene-wukong.webp" alt="">
+        </picture>
+        <picture>
+          <source type="image/avif" media="(max-width:770px)" srcset="./outscale/art/sizes/home/athena-wide.avif">
+          <source type="image/avif" srcset="./outscale/art/sizes/home/athena.avif">
+          <img src="./outscale/art/sizes/384/scene-athena.webp" alt="">
+        </picture>
+        <picture>
+          <source type="image/avif" media="(max-width:770px)" srcset="./outscale/art/sizes/home/zeus-wide.avif">
+          <source type="image/avif" srcset="./outscale/art/sizes/home/zeus.avif">
+          <img class="zeus" src="./outscale/art/sizes/384/scene-zeus.webp" alt="">
+        </picture>
+      </div>
+      <section><h2>Team Draft</h2><p>Draft legends and equip a relic with $14. Face one boss across three missions.</p><span class="play">Play Team Draft <b aria-hidden="true">→</b></span></section>
     </a>
-    <nav class="mode-nav" aria-label="Game modes">
-      <a class="mode-link" href="./" aria-current="page">Team Draft</a>
-      <a class="mode-link" href="./outscale/gauntlet/">Gauntlet</a>
-    </nav>
-    <div class="game-tools">
-      <button type="button" class="secondary-button sound-toggle" aria-label="Sound effects"></button>
-      <button id="guide" class="secondary-button guide-trigger" aria-haspopup="dialog" aria-label="How to play"><span>How to play</span></button>
-    </div>
-  </header>
-  <main class="draft-page" id="draft-game" tabindex="-1">
-    <section class="draft-intro">
-      <div class="draft-intro-copy">
-        <p class="eyebrow">HARBOR CHALLENGE</p>
-        <h1>TEAM <span>DRAFT</span></h1>
-        <a id="jump-to-shop" class="jump-to-shop" href="#shop-title" hidden>Browse shop <span aria-hidden="true">↓</span></a>
+    <a class="game gauntlet" href="./gauntlet">
+      <div class="art">
+        <picture>
+          <source type="image/avif" media="(max-width:770px)" srcset="./outscale/art/sizes/home/hook-wide.avif">
+          <source type="image/avif" srcset="./outscale/art/sizes/home/hook.avif">
+          <img src="./outscale/art/sizes/384/scene-hook.webp" alt="">
+        </picture>
+        <picture>
+          <source type="image/avif" srcset="./outscale/art/sizes/home/cthulhu.avif">
+          <img class="cthulhu" src="./outscale/art/sizes/home/cthulhu.webp" alt="">
+        </picture>
+        <picture>
+          <source type="image/avif" media="(max-width:770px)" srcset="./outscale/art/sizes/home/dracula-wide.avif">
+          <source type="image/avif" srcset="./outscale/art/sizes/home/dracula.avif">
+          <img src="./outscale/art/sizes/384/scene-dracula.webp" alt="">
+        </picture>
       </div>
-      <div id="draft-boss" class="has-portrait">
-        <span class="draft-boss-copy"><span>Boss encounter</span><strong></strong></span>
-        <img class="draft-boss-art" fetchpriority="high" alt="">
-      </div>
-    </section>
-    <div id="status" role="status">
-      <div class="draft-loading">
-        <p id="draft-load-label">Loading Team Draft…</p>
-        <div class="draft-load-track" role="progressbar" aria-labelledby="draft-load-label"><span></span></div>
-      </div>
-    </div>
-    <div id="draft-budget" class="draft-budget" hidden>
-      <strong id="budget"></strong>
-      <div class="phase-tabs" id="tabs" role="group" aria-label="Phase to draft into"></div>
-      <div id="sticky-phase-weights" aria-live="polite"></div>
-      <button id="lock-team" class="primary-button" aria-label="Lock lineup" disabled>
-        <span class="lock-label">Lock lineup</span><span class="lock-label-short" aria-hidden="true">Lock</span>
-      </button>
-    </div>
-    <div id="draft" class="draft-workspace" hidden>
-      <section class="draft-briefing" aria-label="Phase assignments">
-        <div id="phases" class="mission-grid"></div>
-        <p id="draft-rule" class="draft-rule" aria-live="polite"></p>
-      </section>
-      <section id="shop-section" aria-labelledby="shop-title">
-        <header class="shop-heading">
-          <h2 id="shop-title" tabindex="-1">Shared shop</h2>
-          <div id="sort" role="radiogroup" aria-label="Sort cards">
-            <label><input type="radio" name="order" value="low" aria-label="Price, low to high" checked>Price ↑</label>
-            <label><input type="radio" name="order" value="high" aria-label="Price, high to low">Price ↓</label>
-            <label><input type="radio" name="order" value="alpha" aria-label="Name A to Z">A–Z</label>
-          </div>
-          <p id="shop-instruction" aria-live="polite"></p>
-          <p class="shop-drop-instruction">Drop here to remove</p>
-        </header>
-        <div id="cards" class="shop-grid printed"></div>
-      </section>
-    </div>
-    <section id="draft-playback" class="draft-playback" aria-labelledby="playback-title" hidden>
-      <header class="playback-header">
-        <h2 id="playback-title" tabindex="-1">Mission playback</h2>
-        <p id="playback-encounter"></p>
-      </header>
-      <div class="playback-layout">
-        <div class="playback-panel">
-          <canvas id="mission-screen" width="640" height="360" aria-hidden="true"></canvas>
-          <p id="playback-cue" role="status" aria-atomic="true"></p>
-        </div>
-        <ol id="playback-phases" class="playback-phases" aria-label="Phase results"></ol>
-      </div>
-      <button id="skip-playback" class="secondary-button action-feedback">Skip to results</button>
-      <button id="next" class="secondary-button">Next phase</button>
-    </section>
-    <section id="results" class="draft-results results-surface" hidden aria-label="Results"></section>
-    <div id="notice" role="status"></div>
-  </main>
-  <p class="game-summary"><strong>OUTSCALE Team Draft</strong> is a free daily card game. Spend up to $14 on heroes, monsters and a relic. Assign your recruits to three missions, then lock in to reveal their ratings. Compare scores with friends on the same daily challenge.</p>
-  <dialog id="pick-detail">
-    <form method="dialog"><button class="dialog-close" aria-label="Close recruit card" autofocus>×</button></form>
-    <div id="pick-content"></div>
-  </dialog>
-  <dialog id="modal" aria-labelledby="dialog-title"><div id="content"></div></dialog>
-  <script type="module" src="./outscale/shop.js?v=relics-5.4"></script>
+      <section><h2>Gauntlet</h2><p>Open six packs and recruit one legend from each. Pick your pairs to take down five bosses.</p><span class="play">Play Gauntlet <b aria-hidden="true">→</b></span></section>
+    </a>
+  </nav>
+  <aside class="pantheon" aria-labelledby="pantheon-title">
+    <span class="mystery" aria-hidden="true"><b>?</b><b>?</b><b>?</b></span>
+    <h2 id="pantheon-title">Pantheon</h2>
+    <span class="soon">Coming soon</span>
+  </aside>
+  <footer>New challenges daily at midnight Eastern</footer>
+</main>
+<button type="button" class="motion-toggle" hidden aria-label="Pause background animation"></button>
+<script type="module">
+  import { dayLabel, newYorkDay } from './outscale/harbor-tides.js';
+  document.querySelector('h1').append(' · ' + dayLabel(newYorkDay()));
+</script>
 </body>
 </html>

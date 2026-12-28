@@ -1,0 +1,85 @@
+/* Keep the faces at the top corners and anchor the surf to the bottom of the page. */
+.mural {
+  --kraken:url("../art/generated/kraken.webp");
+  container-type:size;
+  position:absolute; inset:0; z-index:-1; pointer-events:none; overflow:hidden;
+  background:url("breakers.svg") center top/100% auto no-repeat,
+    radial-gradient(circle at 87% 6.3vw,#a04430 18.7vw,transparent 18.8vw),
+    linear-gradient(130deg,#164753,#0a1b29 35%,#101627 64%,#501522);
+  opacity:.8;
+}
+.mural::before, .mural::after, .mural span {
+  content:""; position:absolute; background-size:100% 100%; mask-size:100% 100%;
+}
+.mural::before {
+  left:-5vw; top:-8vw; width:33vw; aspect-ratio:3/4;
+  background-image:url("../art/generated/scene-wukong.webp");
+  mask-image:url("wukong-silhouette.svg"),linear-gradient(black 61%,transparent 90%);
+  mask-composite:intersect;
+}
+.mural::after {
+  top:-7vw; right:-14vw; width:81vw; aspect-ratio:1672/941;
+  background-image:var(--kraken);
+  mask-image:url("kraken-silhouette.svg"),linear-gradient(black 60%,transparent 100%);
+  mask-composite:intersect;
+}
+.mural .poseidon {
+  left:-2.8vw; bottom:clamp(0vw,100% - 54vw,11vw); width:23vw; aspect-ratio:3/4;
+  background-image:url("../art/generated/scene-poseidon.webp");
+  transform:scaleX(-1);
+  mask-image:radial-gradient(ellipse 75% 64% at 76% 56%,black 74%,transparent),
+    linear-gradient(transparent,black 7% 80%,transparent);
+  mask-composite:intersect;
+}
+.mural .ship {
+  z-index:1; bottom:2vw; right:0; width:62vw; aspect-ratio:1672/941;
+  background-image:var(--kraken); transform:scaleX(-1);
+  mask-image:url("ship-silhouette.svg"),linear-gradient(transparent 3%,black 11% 81%,transparent);
+  mask-composite:intersect;
+}
+.mural .sea {
+  z-index:1; bottom:0; left:0; width:100%; aspect-ratio:1672/941;
+  background-image:var(--kraken); transform:scaleX(-1);
+  mask-image:linear-gradient(transparent 67%,black 85%);
+}
+.mural .sky {
+  inset:0; z-index:2;
+  background:radial-gradient(ellipse at 50% 36%,#0b1321 11%,transparent 54%),
+    radial-gradient(ellipse 32% 14% at 50% 83%,#04101fab,transparent),
+    linear-gradient(transparent 10%,#060b1a44 48%,#060b1a77 82%,#060b1a44);
+}
+/* Leave room for the upper pair on wide monitors, even with a short window. */
+@container (aspect-ratio > 1.94) {
+  .mural .ship { width:96cqh; bottom:1cqh }
+  .mural .poseidon { left:-3cqh; width:36cqh; bottom:0 }
+  .mural::before { width:60cqh; top:-15cqh; left:-9cqh }
+  .mural::after { width:151cqh; right:-26cqh; top:-13cqh }
+  .mural .sea { bottom:-9cqh }
+}
+@media(min-width:771px) and (orientation:portrait) {
+  .mural .poseidon { width:38vw; bottom:12vw }
+  .mural .ship { width:92vw; bottom:8vw }
+  .mural .sea { width:150%; left:-25% }
+}
+@media(max-width:770px) {
+  .mural {
+    --kraken:url("../art/sizes/864/kraken.webp");
+  }
+  .mural::before { background-image:url("../art/sizes/384/scene-wukong.webp") }
+  .mural .poseidon, .mural .ship { display:none }
+  .mural .sea {
+    width:min(280vw,144cqh); left:50%; translate:-50%;
+    mask-image:linear-gradient(transparent 43%,black 92%);
+  }
+  .mural .sky {
+    background:radial-gradient(ellipse 35% 17vw at 50% 21vw,#071623 19%,transparent),
+      linear-gradient(transparent 10vw,#07132561 43vw,#07132555 82%,#071325b8 91%,#07132511);
+  }
+  .mural .sky::before {
+    content:""; position:absolute; inset:26vw 0 auto; height:82vw;
+    background:url("breakers.svg") 50% top/192% auto no-repeat;
+    mask-image:linear-gradient(transparent,black 24%,transparent 90%);
+    opacity:.54;
+  }
+}
+.home .mural { opacity:1 }

@@ -30,7 +30,8 @@ jobs:
       - name: Prepare static site
         run: |
           mkdir _site
-          cp index.html og.html draft.html gauntlet.html outscale/404.html _site/
+          cp index.html og.html draft.html og-gauntlet.html outscale/404.html _site/
+          cp outscale/team-draft.html outscale/gauntlet.html outscale/_redirects _site/
           cp outscale/robots.txt outscale/sitemap.xml outscale/brand/favicon.ico _site/
           cp -R assets draft src _site/
           mkdir -p _site/prototypes/outscale

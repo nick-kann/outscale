@@ -20,7 +20,7 @@ Object.defineProperty(window, 'localStorage', { value: {
 }});
 
 async function preview() {
-  const base = new URL(draft ? '../../' : '../gauntlet/', url);
+  const base = new URL(draft ? '../../team-draft' : '../../gauntlet', url);
   const response = await fetch(base);
   if (!response.ok) throw Error('Could not load the game');
   const css = theme === 'current' ? '' :
@@ -46,7 +46,7 @@ async function preview() {
     if (!link) return;
     if (link.matches('.mode-link, .wordmark')) {
       event.preventDefault();
-      const mode = link.href.endsWith('/gauntlet/') ? 'gauntlet' : 'draft';
+      const mode = link.href.endsWith('/gauntlet') ? 'gauntlet' : 'draft';
       if (parent !== window) parent.postMessage({mode}, location.origin);
       else {
         url.searchParams.set('mode', mode);

@@ -6,8 +6,15 @@ from urllib.parse import urlsplit
 
 class PreviewHandler(SimpleHTTPRequestHandler):
     def translate_path(self, path):
-        if urlsplit(path).path == "/gauntlet":
-            path = "/gauntlet.html"
+        route = urlsplit(path).path
+        if route in ("/team-draft", "/gauntlet"):
+            path = "/outscale" + route + ".html"
+        elif route in ("/og", "/og-gauntlet"):
+            path = route + ".html"
+        elif route in ("/robots.txt", "/sitemap.xml"):
+            path = "/outscale" + route
+        elif route == "/favicon.ico":
+            path = "/outscale/brand/favicon.ico"
         return super().translate_path(path)
 
     def send_head(self):

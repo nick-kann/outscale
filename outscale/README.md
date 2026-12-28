@@ -1,6 +1,6 @@
 # OUTSCALE
 
-The [local daily draft](http://127.0.0.1:4173/) offers 18 of [90 recruits](balance/expansion-comparison.md) and three relics for a shared $14. Everyone gets the same shop each New York day.
+The [local daily draft](http://127.0.0.1:4173/team-draft) offers 18 of [90 recruits](balance/expansion-comparison.md) and three relics for a shared $14. Everyone gets the same shop each New York day.
 
 **Start with the [roadmap and agent handoff](roadmap.md)** for current progress, local preview instructions and the next task. This page holds the roster proposal, playtest plan, art comparisons and site decisions.
 
@@ -10,7 +10,7 @@ Can a shop full of gods, monsters and folk heroes make someone stop scrolling an
 
 ## Team Draft · Relics 5
 
-Open [today’s local shop](http://127.0.0.1:4173/) or [a Relics 4 shop with Ariadne’s Thread](https://playoutscale.com/?v=relics-4&day=2026-12-29). Each day offers three of 12 relics. Draft a recruit, then select a relic to equip them. You can spend the shared $14 budget on up to one relic and return it for a full refund before locking in.
+Open [today’s local shop](http://127.0.0.1:4173/team-draft) or [a Relics 4 shop with Ariadne’s Thread](https://playoutscale.com/?v=relics-4&day=2026-12-29). Each day offers three of 12 relics. Draft a recruit, then select a relic to equip them. You can spend the shared $14 budget on up to one relic and return it for a full refund before locking in.
 
 The [504-day audit](balance/relics-v5.md) covers all three offers per shop. [Relics 4](balance/relics-v4.md) established the $1 price for +1 Tactics.
 
@@ -22,7 +22,7 @@ After locking in, use **Copy results** or **Share results** on supported devices
 
 Legends 2 uses the [revised offers](balance/gauntlet-distribution.md) with 90 recruits. Each appears 4–9 times per cycle.
 
-[Play OUTSCALE Gauntlet](https://playoutscale.com/outscale/gauntlet/) · [Local preview](http://127.0.0.1:4173/outscale/gauntlet/) · [Legends 1 rules and calendar](balance/gauntlet.md)
+[Play OUTSCALE Gauntlet](https://playoutscale.com/gauntlet) · [Local preview](http://127.0.0.1:4173/gauntlet) · [Legends 1 rules and calendar](balance/gauntlet.md)
 
 Scout all five bosses before opening a pack. Recruit twice before the first fight and once before each later fight. Compare the three abilities and use **Flip** to read each recruit’s story. On desktop, turn over several cards at once and choose **Front** to return to a portrait. On a phone, a larger card opens over the pack. Tap anywhere to flip back. Confirm a recruit to reveal all six ratings. Choose two fighters to meet at least two of the boss’s three targets. Each fighter has two uses, so plan ahead for Fenrir or Cthulhu.
 
@@ -76,7 +76,7 @@ Use the same version of the character as the portrait and roster. Draw on the or
 
 > Deep in Sherwood Forest lived an outlaw whose arrows rarely missed their mark. With his Merry Men at his side, Robin Hood robbed wealthy travelers and shared their riches with the poor.
 
-Run `node --test outscale/gauntlet.test.mjs` to check coverage. In [local Gauntlet](http://127.0.0.1:4173/outscale/gauntlet/?day=2027-02-17), turn all three cards over together on desktop. At 320 and 390 pixels, check the larger story card, close it and confirm that focus returns to the same Flip button. Check that the last sentence is reachable, the row stays put and flipping preserves selection. Try keyboard navigation and reduced motion too.
+Run `node --test outscale/gauntlet.test.mjs` to check coverage. In [local Gauntlet](http://127.0.0.1:4173/gauntlet?day=2027-02-17), turn all three cards over together on desktop. At 320 and 390 pixels, check the larger story card, close it and confirm that focus returns to the same Flip button. Check that the last sentence is reachable, the row stays put and flipping preserves selection. Try keyboard navigation and reduced motion too.
 
 ### Reviewing the roster
 
@@ -173,9 +173,9 @@ Open [the sheet layout](index.html) to compare the same nine characters across f
 
 ## Keep the projects separate
 
-**Current setup** — [OUTSCALE](https://playoutscale.com/) opens the commercial daily draft. The [original Marvel/DC game](https://playoutscale.com/?og) and [Gauntlet](https://playoutscale.com/gauntlet) keep their saves on the same origin. The root handles existing numeric-version challenges, old prototype flags and the three fixed Kraken drafts.
+**Current setup** — [OUTSCALE](https://playoutscale.com/) opens the game picker. The [original Marvel/DC game](https://playoutscale.com/?og) and [Gauntlet](https://playoutscale.com/og-gauntlet) keep their saves on the same origin. The root handles existing numeric-version challenges, old prototype flags and the three fixed Kraken drafts.
 
-The [homepage](../index.html) loads the commercial game from this directory. Use the original game as a reference. Bring over only reusable code and assets with documented rights. Give playable builds separate save keys, version IDs and challenge links. Leave published puzzles, routes and the original domain alone.
+The [homepage](../index.html) links to [Team Draft](team-draft.html) and [Gauntlet](gauntlet.html). Use the original game as a reference. Bring over only reusable code and assets with documented rights. Give playable builds separate save keys, version IDs and challenge links. Leave published puzzles, routes and the original domain alone.
 
 The [Pages workflow](../.github/workflows/pages.yml) packages Relics 5, Relics 4, Tides, both Legends Gauntlet versions and all three original Kraken drafts with their art and game data. The gallery, studies and balance tools stay out of the Pages build. Files in a public repository remain visible there.
 

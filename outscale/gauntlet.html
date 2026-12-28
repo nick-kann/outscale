@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#1e1e26">
   <title>OUTSCALE Gauntlet – Daily Boss Rush Card Game</title>
   <meta name="description" content="Can you beat all five bosses? Open packs, recruit six legends and pick two fighters per battle. Each can fight twice in this free daily card game.">
-  <link rel="canonical" href="https://playoutscale.com/outscale/gauntlet/">
-  <link rel="icon" type="image/png" sizes="192x192" href="../brand/kraken.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="../brand/touch.png">
+  <link rel="canonical" href="https://playoutscale.com/gauntlet">
+  <link rel="icon" type="image/png" sizes="192x192" href="./outscale/brand/kraken.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./outscale/brand/touch.png">
   <meta property="og:site_name" content="OUTSCALE">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://playoutscale.com/outscale/gauntlet/">
+  <meta property="og:url" content="https://playoutscale.com/gauntlet">
   <meta property="og:title" content="OUTSCALE Gauntlet – Daily Boss Rush Card Game">
   <meta property="og:description" content="Can you beat all five bosses? Open packs, recruit six legends and pick two fighters per battle. Each can fight twice in this free daily card game.">
   <meta property="og:image" content="https://playoutscale.com/outscale/brand/gauntlet.png">
@@ -21,16 +21,16 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="modulepreload" href="./ui.js?v=legends-2.4">
-  <link rel="modulepreload" href="./rules.js?v=3">
-  <link rel="preload" href="./stories.json?v=90" as="fetch" crossorigin>
-  <link rel="stylesheet" href="../../src/shared/styles.css?v=31">
-  <link rel="stylesheet" href="../../src/shared/how-to-play.css?v=2">
-  <link rel="stylesheet" href="../../src/gauntlet/gauntlet.css?v=21">
-  <link rel="stylesheet" href="../gallery.css?v=3">
-  <link rel="stylesheet" href="./style.css">
-  <link rel="stylesheet" href="../analytics.css?v=2">
-  <link rel="stylesheet" href="../brand/crest.css">
+  <link rel="modulepreload" href="./outscale/gauntlet/ui.js?v=legends-2.5">
+  <link rel="modulepreload" href="./outscale/gauntlet/rules.js?v=3">
+  <link rel="preload" href="./outscale/gauntlet/stories.json?v=90" as="fetch" crossorigin>
+  <link rel="stylesheet" href="./src/shared/styles.css?v=31">
+  <link rel="stylesheet" href="./src/shared/how-to-play.css?v=2">
+  <link rel="stylesheet" href="./src/gauntlet/gauntlet.css?v=21">
+  <link rel="stylesheet" href="./outscale/gallery.css?v=3">
+  <link rel="stylesheet" href="./outscale/gauntlet/style.css">
+  <link rel="stylesheet" href="./outscale/analytics.css?v=2">
+  <link rel="stylesheet" href="./outscale/brand/crest.css">
   <script type="module">
     const game = document.querySelector('#game');
     function offerRetry(message) {
@@ -42,23 +42,23 @@
       game.replaceChildren(message + ' ', retry);
     }
     const timeout = setTimeout(() => offerRetry('Gauntlet is taking longer than expected.'), 8000);
-    import('./ui.js?v=legends-2.4').catch(error => {
+    import('./outscale/gauntlet/ui.js?v=legends-2.5').catch(error => {
       console.error(error);
       offerRetry('Gauntlet could not start. ' + error.message);
     }).finally(() => clearTimeout(timeout));
   </script>
-  <script type="module" src="../../src/shared/card-feedback.js?v=3"></script>
+  <script type="module" src="./src/shared/card-feedback.js?v=3"></script>
 </head>
 <body class="draft-site">
   <div id="atmosphere" aria-hidden="true"><div class="scenery"></div></div>
   <a class="skip-link" href="#game">Skip to game</a>
   <header class="site-header">
-    <a class="wordmark" href="../../" aria-label="OUTSCALE home">
-      <img src="../brand/wordmark.svg" width="444" height="106" alt="OUTSCALE">
+    <a class="wordmark" href="./" aria-label="OUTSCALE home">
+      <img src="./outscale/brand/wordmark.svg" width="444" height="106" alt="OUTSCALE">
     </a>
     <nav class="mode-nav" aria-label="Game modes">
-      <a class="mode-link" href="../../">Team Draft</a>
-      <a class="mode-link" href="./" aria-current="page">Gauntlet</a>
+      <a class="mode-link" href="./team-draft">Team Draft</a>
+      <a class="mode-link" href="./gauntlet" aria-current="page">Gauntlet</a>
     </nav>
     <div class="game-tools">
       <button type="button" class="secondary-button sound-toggle" aria-label="Sound effects"></button>
