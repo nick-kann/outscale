@@ -36,7 +36,7 @@ Gilgamesh often reaches the maximum, though players have competitive alternative
 
 Run `node outscale/balance/estimate-ranks.mjs` to rebuild both [score distributions](../estimates/). The generator uses a repeatable seed per mode and calendar position. Each row begins with the first observed score, followed by consecutive counts. Draft scores are in tenths. Gauntlet uses 76 times the number of wins plus points. Each row contains 10,000 simulated finishes. Repeated boards use the same row. The site only needs the stored counts.
 
-The assumed mix is 40% casual, 45% regular, 12% experienced and 3% expert. Draft strategies commit to one mission at a time and compare 2, 3, 5 or 8 candidates. They estimate unfamiliar recruits by price. Gauntlet strategies differ in how they recruit, preview fights and plan for the next boss. The mix is hypothetical.
+The assumed mix is 40% casual, 45% regular, 12% experienced and 3% expert. Draft strategies commit to one mission at a time and compare 2, 3, 5 or 8 candidates. They estimate unfamiliar recruits by price. In Gauntlet, casual runs pick randomly. Other strategies use visible abilities and a noisy estimate of each hidden rating. For unfamiliar cards they start from 4, the midpoint of the rating scale. Casual and regular runs try one or two duos per fight. Experienced and expert runs consider all available pairs and plan for the next boss. The mix is hypothetical.
 
 Count only simulated scores strictly above the result. Round to the nearest whole percent, with halves rounding up and a minimum of Top 1%. The solver confirms the best possible result, which earns PERFECT · #1 even if many runs tied it. A result that beats every simulation but falls short of the true optimum earns Top 1%.
 
@@ -45,12 +45,14 @@ Across 5,040,000 Team Draft and 280,000 Gauntlet finishes, the median new ranks 
 | Old label | Relics 5 | Legends 2 |
 | --- | --- | --- |
 | Top 0.1% | Top 1% | Top 1% |
-| Top 0.5% | Top 6% | Top 13% |
-| Top 1.0% | Top 10% | Top 21% |
-| Top 5% | Top 22% | Top 34% |
-| Top 10% | Top 33% | Top 52% |
+| Top 0.5% | Top 6% | Top 6% |
+| Top 1.0% | Top 10% | Top 10% |
+| Top 5% | Top 22% | Top 20% |
+| Top 10% | Top 33% | Top 31% |
 
-Only 10 of 28 Gauntlet boards produced a simulated finish labeled exactly Top 1.0% under the original ranking. Each actual comparison uses the full board distribution. On challenge #6, Team Draft scores of 38.5 and 40.4 both showed Top 0.1%. They now earn Est. Top 1% and PERFECT · #1 respectively.
+The adjusted Gauntlet model moved the median from Top 13% to Top 6% for results originally labeled Top 0.5%, and from Top 21% to Top 10% for the original Top 1%. The comparison holds for the same scores weighted by the previous sample as well as the new sample. The change affects the whole distribution. Some individual scores on boards 7 and 20 rank lower.
+
+Both modes produced every whole percentage across their rotations. A single board can skip percentages because many runs share a score. Only 10 of 28 Gauntlet boards produced a simulated finish labeled exactly Top 1.0% under the original ranking. Each actual comparison uses the full board distribution. On challenge #6, Team Draft scores of 38.5 and 40.4 both showed Top 0.1%. They now earn Est. Top 1% and PERFECT · #1 respectively.
 
 ## Reproduce the checks
 

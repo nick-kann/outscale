@@ -10,13 +10,19 @@ for (const [mode, days, size] of [['relics-5',504,451], ['legends-2',28,456]]) {
   test(mode + ' has reproducible daily simulations on the same cycle as the board', () => {
     const rows = JSON.parse(readFileSync(new URL('./estimates/' + mode + '.json', import.meta.url)));
     assert.equal(rows.length,days);
+    const ranks = new Set();
     for (let i=0;i<days;i++) {
       const counts = boardCounts(rows,date(i));
       assert.ok(counts.length <= size);
       assert.equal(counts.reduce((a,b) => a+b),10000);
+      // A board can skip percentages, but the rotation should include intermediate ranks.
+      for (let score=0; score<counts.length-1; score++) {
+        if (counts[score]) ranks.add(performanceRank(counts,counts,score));
+      }
       assert.deepEqual(boardCounts(rows,date(i-days)),counts);
       assert.deepEqual(boardCounts(rows,date(i+days)),counts);
     }
+    for (let rank=1;rank<=6;rank++) assert.ok(ranks.has(`Est. Top ${rank}%`));
     const counts = boardCounts(rows,date(0));
     assert.deepEqual(counts.concat(Array(size-counts.length).fill(0)),simulate(mode,0));
   });

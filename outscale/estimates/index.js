@@ -15,7 +15,8 @@ export function boardCounts(rows, day) {
 export async function estimates(version, day) {
   if (!Object.hasOwn(sizes, version)) return undefined;
   try {
-    const response = await fetch(new URL(version + '.json?v=2', import.meta.url));
+    const revision = version === 'legends-2' ? 3 : 2;
+    const response = await fetch(new URL(version + '.json?v=' + revision, import.meta.url));
     if (!response.ok) return null;
     const rows = await response.json();
     if (rows.length !== sizes[version]) return null;

@@ -15,10 +15,10 @@ const draftCalendar = read('balance/relics-v5'), runCalendar = read('gauntlet/le
 // Noise models how well a player can guess unrevealed stats. More deliberate
 // runs compare more candidates and plan for a later boss when choosing fighters.
 const styles = [
-  { share: 40, error: 3, choices: 2, familiarity: .25, spend: .55, preview: .55, reserve: 0 },
-  { share: 45, error: 2, choices: 3, familiarity: .4, spend: .85, preview: .75, reserve: 0 },
-  { share: 12, error: 1.5, choices: 5, familiarity: .7, spend: .98, preview: 1, reserve: .6 },
-  { share: 3, error: 1, choices: 8, familiarity: .9, spend: 1, preview: 1, reserve: 1.2 },
+  { share: 40, error: 3, choices: 2, familiarity: .25, spend: .55, preview: .55, duos: 2, reserve: 0 },
+  { share: 45, error: 2, choices: 3, familiarity: .4, spend: .85, preview: .75, duos: 2, reserve: 0 },
+  { share: 12, error: 1.5, choices: 5, familiarity: .7, spend: .98, preview: 1, duos: 3, reserve: .6 },
+  { share: 3, error: 1, choices: 8, familiarity: .9, spend: 1, preview: 1, duos: 3, reserve: 1.2 },
 ];
 const mix = styles.flatMap(style => Array(style.share).fill(style));
 const clamp = x => Math.min(7, Math.max(1, x));
@@ -107,7 +107,10 @@ function gauntletSimulator(date, random) {
         const pack = packs[roster.length];
         let best = -1, recruit;
         for (const card of pack) {
-          const stats = card.stats.map(v => guess(v,style,random));
+          // Unfamiliar recruits are judged on their visible ability. Until
+          // recruitment, assume a neutral rating of 4 with the usual noise.
+          const familiar = random() < style.familiarity;
+          const stats = card.stats.map(v => guess(familiar ? v : 4,style,random));
           const value = strength(card,boss,stats) + (next ? style.reserve * strength(card,next,stats) : 0);
           if (value > best) { best = value; recruit = card; }
         }
@@ -115,9 +118,16 @@ function gauntletSimulator(date, random) {
       }
       const available = roster.filter(c => remaining(c,fights) > 0);
       const preview = random() < style.preview;
-      let best = -Infinity, chosen;
+      const pairs = [];
       for (const a of available) for (const b of available) {
         if (a.id >= b.id) continue;
+        pairs.push([a,b]);
+      }
+      // A player may try just one duo or preview a shortlist without repeats.
+      const tries = preview ? Math.min(pairs.length,style.duos) : 1;
+      let best = -Infinity, chosen;
+      for (let n = 0; n < tries; n++) {
+        const [a,b] = pairs.splice(Math.floor(random() * pairs.length),1)[0];
         const result = fight(boss,[a,b],fights);
         // Current fight previews are exact. Save a strong last use for the next boss.
         const cost = c => next && remaining(c,fights) === 1 ? Math.max(0,strength(c,next,c.stats)-12) : 0;
