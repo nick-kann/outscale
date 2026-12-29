@@ -4,6 +4,8 @@ The [local daily draft](http://127.0.0.1:4173/team-draft) offers 18 of [90 recru
 
 **Start with the [roadmap and agent handoff](roadmap.md)** for current progress, local preview instructions and the next task. This page holds the roster proposal, playtest plan, art comparisons and site decisions.
 
+**Modes** — Team Draft and Gauntlet are public. [Pantheon](pantheon/README.md) has an [unlisted mobile practice preview](https://playoutscale.com/?pantheon=1) against a bot. Friend rooms are planned.
+
 Can a shop full of gods, monsters and folk heroes make someone stop scrolling and start picking a team? Record recognition and first picks in the next playtest.
 
 **Approved art direction** — [Row C](outscale-palette.jpg), with character-specific colors and settings, paper grain and fine halftone dots. For playback, use crisp, limited-palette pixel art. Read the [visual standards](art/README.md#visual-standards) and [playback examples](art/README.md#harbor-references) before creating art. Use **OUTSCALE** in all caps for the brand and lowercase `outscale` in paths and technical identifiers.

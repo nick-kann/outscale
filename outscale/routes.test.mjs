@@ -24,6 +24,23 @@ test('The picker stays at the root and challenge links open Team Draft', () => {
   assert.equal(route('index.html', redirect), root + 'team-draft?v=harbor-2&team=1a-b-c#draft-game');
 });
 
+test('Pantheon practice requires the explicit preview flag and keeps existing routes first', () => {
+  const root = 'https://playoutscale.com/';
+  const practice = root + 'outscale/pantheon/';
+  const flag = '?pantheon=1';
+  assert.equal(route('index.html', root + flag), practice + flag);
+  assert.equal(route('outscale/pantheon/index.html', practice + flag), practice + flag);
+  for (const off of ['', '?pantheon', '?pantheon=0', '?other=1']) {
+    assert.equal(route('index.html', root + off), root + off);
+    assert.equal(route('outscale/pantheon/index.html', practice + off), root);
+  }
+  for (const [query, target] of [['&og', 'og.html'], ['&day=2026-12-23&v=relics-5', 'team-draft']]) {
+    assert.equal(route('index.html', root + flag + query), root + target + flag + query);
+  }
+  const html = readFileSync(new URL('pantheon/index.html', import.meta.url), 'utf8');
+  assert.match(html, /<meta name="robots" content="noindex">/);
+});
+
 test('Original game links resolve to the OG page and keep the root flag after refresh', () => {
   const root = 'https://playoutscale.com/';
   for (const query of ['?og', '?map=doomsday', '?day=2027-02-01&v=10&team=a-b-c#draft-game']) {

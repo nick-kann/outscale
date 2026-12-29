@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script>
+    const practicePreview = new URLSearchParams(location.search).get('pantheon') === '1';
+    if (!practicePreview) location.replace('../../');
+  </script>
+  <meta name="theme-color" content="#10151e">
+  <title>Pantheon · OUTSCALE</title>
+  <link rel="icon" href="../brand/kraken.png">
+  <link rel="stylesheet" href="../brand/crest.css">
+  <link rel="stylesheet" href="practice.css">
+</head>
+<body>
+  <header>
+    <a href="../../" aria-label="OUTSCALE home"><img src="../brand/wordmark.svg" width="154" height="37" alt="OUTSCALE"></a>
+    <nav>
+      <button class="sound-toggle" aria-label="Sound effects"></button>
+      <button id="history" hidden>Battle log</button>
+      <button id="help">How to play</button>
+    </nav>
+  </header>
+  <main id="app"></main>
+  <dialog aria-labelledby="dialog-title">
+    <form method="dialog"><button aria-label="Close" class="close">×</button></form>
+    <div id="content"></div>
+  </dialog>
+  <script type="module">
+    if (practicePreview) import('./practice.js');
+  </script>
+</body>
+</html>

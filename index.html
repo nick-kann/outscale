@@ -14,6 +14,8 @@
       query.delete('prototype');
       const search = prototype ? (query.size ? '?' + query : '') : location.search;
       location.replace('./team-draft' + search + location.hash);
+    } else if (query.get('pantheon') === '1') {
+      location.replace('./outscale/pantheon/?pantheon=1');
     }
   </script>
   <meta name="theme-color" content="#0c1120">
