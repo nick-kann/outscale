@@ -1,0 +1,33 @@
+# Pantheon fighter animation
+
+Start with the fighter’s [playback sprite](sprites/) and the [sprite art standards](README.md#playback-sprites). **The approved motion references are Leonidas’s walk and victory.** Review Robin Hood, Leonidas and Mulan together before expanding to the rest of the roster.
+
+## Read the Leonidas example
+
+Open the [editable Aseprite file](animation/leonidas.aseprite) or inspect the sheet below. In the [animated comparison](animation/leonidas-comparison.gif), the left column is the [original sprite](sprites/leonidas.png), the middle shows the earlier prototype and the **right column, Linked cels, is approved**. The GIF slows the action for comparison. Use the file’s frame durations for playback.
+
+![Top row shows the source followed by eight walking poses. Bottom row shows nine frames of the spear salute.](animation/leonidas-frames.png)
+
+| Aseprite tag | Frames, counting from 1 | What to inspect |
+| --- | --- | --- |
+| Source | 1 | The visible pixels match the original 64 × 72 sprite. |
+| Walk | 2–9, 115 ms each | The weight changes feet. The head, collar and chest move together by at most one pixel vertically. |
+| Victory | 10–18 | The shoulder stays connected as the arm raises the spear. The head stays fixed throughout the salute. |
+
+For playback from the PNG, read each row left to right in 112 × 96 cells. Skip the first cell for the walk. Victory lasts 160, 125, 80, 85, 140, 590, 160, 105 and 370 ms per frame, in order.
+
+## Build from the sprite
+
+1. **Keep a reference.** Leave `sprites/<id>.png` unchanged. Put a locked copy on a hidden layer and align the neutral pose over it. Add transparent room for weapons without resizing the figure. Leonidas uses a 112 × 96 canvas with the original at (24, 24) and the soles on row 95, counting from zero.
+2. **Separate what moves.** A cel is one layer’s drawing at one frame. Linked cels share pixels but can have different positions. Link the head, neck and chest as one piece. Separate the legs, clothing, weapon arm, hand, weapon and shield. Fill in only the folds or joints revealed when parts move. Unlink a drawing before making a frame-specific edit.
+3. **Draw the walk at native resolution.** Key contact, compression, passing and rise, then switch legs. Copy the original planted boot at contact. Check thickness across each limb, perpendicular to its angle. Match the thigh, shin, ankle and boot separately. A uniform stroke made Leonidas’s legs bulky, and narrowing that stroke made them spindly.
+4. **Put the gesture in the right joint.** For victory, lift the spear with the arm, keep the hand wrapped around the shaft and let the cape follow. Moving the face up independently stretched the neck. Keep the original palette, hard transparency and single pixel grid. Avoid whole-sprite bouncing, stretching or rotation.
+
+When working in code, reuse the original pixel groups and draw the changing contours one row at a time. Export the layers as linked cels. Reopen the export and compare the neutral pose pixel for pixel with the source. Check the palette, foot contact and fixed features in every frame.
+
+## Review before handoff
+
+- Step through each pose with the previous frame faintly visible. Toggle the original on and off. Check the jaw against the collar, the grips, the leg silhouettes and the supporting foot through the loop seam. An unbroken outline can still hide a longer neck.
+- Check integer zoom with nearest-neighbor sampling, native size and actual phone size on the [seven-column board](../pantheon/board-design.md#arena-and-art-direction). Watch ten fighters together on light and dark ground. Stagger idle starts and vary the pauses. Keep reduced-motion poses readable as stills.
+- Check idle, walk, attack, hit, wounded idle, victory and defeat. Robin adjusts his bow casually and lowers it when wounded. Leonidas breathes evenly and braces behind his shield. Mulan keeps her blade ready even when hurt.
+- Keep editable layers, named clips and a review sheet together. For playback, export cached sprite frames with durations and a shared foot anchor. Redraw on frame changes and pause offscreen. Keep studies separate from the live battle interface.
