@@ -61,7 +61,9 @@ body:has(#results:not([hidden])) #atmosphere { opacity:.12 }
 .tally-face + .tally-face { margin-top:calc(-.49 * var(--face)) }
 .tally-face .pick-relic { position:absolute; inset:auto -5px -4px auto; margin:0 }
 .tally-face:not(:last-child) .pick-relic { inset:2px auto auto -6px }
-.tally-face:focus-visible { z-index:1 }
+.tally-face:focus-visible,.tally-face.is-pressed { z-index:1 }
+.tally-face.is-pressed { outline:3px solid var(--accent); outline-offset:4px }
+.touch-input :is(.tally-face,.tally-name):focus:not(.is-pressed) { outline:none; z-index:auto }
 .tally-info { min-width:0 }
 .tally-name {
   display:flex; align-items:center; width:fit-content; max-width:100%; gap:4px; min-height:26px;
