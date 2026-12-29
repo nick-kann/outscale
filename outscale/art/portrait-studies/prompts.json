@@ -1,0 +1,88 @@
+{
+  "dateUTC": "2026-12-29",
+  "generator": "OpenAI built-in image generation",
+  "terms": "https://openai.com/policies/terms-of-use/",
+  "source": "../../roster-v8.json",
+  "references": "Project portraits documented in ../README.md. Minotaur D+ combines studies D and B. Reference paths are relative to this file.",
+  "edits": "Selected individual renders resized to 672 × 896 WebP at quality 92. No print layers baked in.",
+  "status": "Art direction references only. Commercial clearance pending.",
+  "selected": [
+    "athena-a.webp",
+    "hook-d.webp",
+    "mulan-c.webp",
+    "zeus-e.webp",
+    "minotaur-d-plus.webp"
+  ],
+  "entries": [
+    {
+      "file": "athena-a.webp",
+      "character": "Athena",
+      "source": "Greek mythology",
+      "refs": [
+        "../generated/scene-wukong.webp",
+        "../generated/scene-athena.webp"
+      ],
+      "prompt": "Create a single all-new OUTSCALE collectible game illustration, full bleed PORTRAIT 3:4. First ref, Sun Wukong, is a style benchmark ONLY (no simian features, clouds, costume or props from him). Second ref gives the subject's identity and signature costume ONLY. Redraw the moment, composition and pose from scratch. Myth and classic literature, original character design. Preserve bold interlocking shapes of a vintage art deco screenprint, exquisite expressive draftsmanship, crisp hard-edged flat spot inks with a trace of paper tooth. No gradients, halftone dots, busy ornament, UI, letters, borders, numbers or watermark. Readable at 105 pixels wide. Give every curve a job. Leave a little bleed at top and bottom for cropping. Direction A — vivid close-up, the closest match to the FIRST print. Use joyous bright color blocking even for a serious character, limited near-black only at features. Echo the silhouette's curves with one broad graphic motif in back. Oversized face in 3/4 view, bold asymmetry and an unmistakable inner thought conveyed by the eyebrows and mouth. Athena, Greek goddess of strategy, dark braided hair, warm olive complexion, grey-green eyes, strong straight Greek nose, open gold helmet with a large white and forest-green crest. Capture the instant she spots the enemy's mistake. She dips her chin toward us, turning sharply, one brow arched over a piercing sideways glance to our right, just the slightest knowing half-smile tucked in one corner. A small bold ivory owl at lower right close to her cheek has pivoted to stare fiercely in exactly the same direction. Emerald cloak tugged to left, arc of a golden shield at bottom. Rich mint turquoise sky with two sweeping pale olive-leaf shapes playing off the helmet arc. Sunlit marigold and warm ochre against deep petrol green, peach, creamy white. Face clearly dominant, luminous eyes. No hands."
+    },
+    {
+      "file": "hook-d.webp",
+      "character": "Captain Hook",
+      "source": "Barrie",
+      "refs": [
+        "../generated/scene-wukong.webp",
+        "../generated/scene-hook.webp"
+      ],
+      "prompt": "Create a single all-new OUTSCALE collectible game illustration, full bleed PORTRAIT 3:4. First ref, Sun Wukong, is a style benchmark ONLY (no simian features, clouds, costume or props from him). Second ref gives the subject's identity and signature costume ONLY. Redraw the moment, composition and pose from scratch. Myth and classic literature, original character design. Preserve bold interlocking shapes of a vintage art deco screenprint, exquisite expressive draftsmanship, crisp hard-edged flat spot inks with a trace of paper tooth. No gradients, halftone dots, busy ornament, UI, letters, borders, numbers or watermark. Readable at 105 pixels wide. Give every curve a job. Leave a little bleed at top and bottom for cropping. Direction D — graphic chiaroscuro. A dramatic alternative. Tight evocative crop, fiercely reduced palette of THREE screenprinted inks and ivory paper, large fields of quiet solid color, heavy connected shadow shapes and slivers of light, a single electrifying bright accent. Inventive use of NEGATIVE SPACE, figure and ground interlock like a 1930s theatrical poster. Mature and arresting. No lineart except around an eye, no clutter or angular polygon tessellation. Keep the character unmistakable, sculpt facial features beautifully and leave a little mystery. Captain Hook from Barrie, tense straight-on giant cropped face, stare straight out at us, eyes narrowed, razor thin smile. The sweeping brim of an enormous black pirate hat cuts a theatrical diagonal shadow over half his face. A huge single silver-ivory hook from his RIGHT sleeve rises vertically on our LEFT and its curve frames one piercing icy turquoise eye in shadow. Graphic twirled long mustache, pointed nose, cascade of black curls, one slash of feather. Pitch black, intense crimson, tiny accent icy cyan, bone paper. Crimson negative space. No other background elements."
+    },
+    {
+      "file": "mulan-c.webp",
+      "character": "Mulan",
+      "source": "Ballad of Mulan",
+      "refs": [
+        "../generated/scene-wukong.webp",
+        "../generated/scene-mulan.webp"
+      ],
+      "prompt": "Create a single all-new OUTSCALE collectible game illustration, full bleed PORTRAIT 3:4. First ref, Sun Wukong, is a style benchmark ONLY (no simian features, clouds, costume or props from him). Second ref gives the subject's identity and signature costume ONLY. Redraw the moment, composition and pose from scratch. Myth and classic literature, original character design. Preserve bold interlocking shapes of a vintage art deco screenprint, exquisite expressive draftsmanship, crisp hard-edged flat spot inks with a trace of paper tooth. No gradients, halftone dots, busy ornament, UI, letters, borders, numbers or watermark. Readable at 105 pixels wide. Give every curve a job. Leave a little bleed at top and bottom for cropping. Direction C — kinetic action comics. A vertiginous camera with dramatic foreshortening, one big foreground shape plunging outside the bottom of frame, a single diagonal thrust into depth, flying fabric or debris trailing the other way, the face still big and legible with intense emotion. Blocky planes of light and great slabs of deep ink, high impact graphic shapes, negative space. Dynamic and immersive as if the viewer is just inches from the impact. Ballad of Mulan. Adult Chinese cavalry officer Mulan leading a full gallop directly past the viewer at a dramatic tilt. Intimate cropped double portrait of galloping chestnut horse's head low on right, great flaring nostril and black mane, and her armored upper body crouching very low on the left just over its neck, eyes locked ahead in a fierce yell, leaning into speed. A tight diagonal rein connects bridle to one clenched gloved fist. Blue Chinese lamellar helmet with ivory bands and scarlet plume, red scarf streaking back into upper left. Dust whips across saffron sky and a single cobalt mountain ridge. No weapon, no other riders."
+    },
+    {
+      "file": "zeus-e.webp",
+      "character": "Zeus",
+      "source": "Greek myth",
+      "refs": [
+        "../generated/scene-wukong.webp",
+        "../generated/scene-zeus.webp"
+      ],
+      "prompt": "Create a single all-new OUTSCALE collectible game illustration, full bleed PORTRAIT 3:4. First ref, Sun Wukong, is a style benchmark ONLY (no simian features, clouds, costume or props from him). Second ref gives the subject's identity and signature costume ONLY. Redraw the moment, composition and pose from scratch. Myth and classic literature, original character design. Preserve bold interlocking shapes of a vintage art deco screenprint, exquisite expressive draftsmanship, crisp hard-edged flat spot inks with a trace of paper tooth. No gradients, halftone dots, busy ornament, UI, letters, borders, numbers or watermark. Readable at 105 pixels wide. Give every curve a job. Leave a little bleed at top and bottom for cropping. Direction E — story illustration. Tell one very specific little story without words. Pull back to show the surrounding world interacting with the hero in a sophisticated mid-century storybook woodcut composition. Deep layers of scale, lyrical flowing tapered shapes, a little dry ink texture along edges, rich unexpected color harmonies and strong pockets of light. Organize as a few big masses. Relatable human acting, quiet detail where it matters; no busy scenery. The star character still occupies most of the picture. Greek god Zeus with white billowing beard, white robes, vivid blue laurel, weathered bronze skin. View from below, seated sideways on a throne of piled swirling storm clouds like a casual king, one knee up, one muscular forearm resting on raised knee, hand dangling down. A violent jag of electric yellow lightning drops from a single pointing fingertip to a tiny distant mountain peak beneath him like it's nothing. He is looking down at the lightning with a crooked, supremely bored expression. Bare feet. One small black eagle silhouette soaring past in distance for scale. Warm lilac and deep indigo storm clouds, salmon pink sky, golden yellow lightning, ivory. Grandiose scale compressed into a beautiful vertical design."
+    },
+    {
+      "file": "minotaur-b.webp",
+      "character": "Minotaur (Asterion)",
+      "source": "The Minotaur of the Cretan labyrinth in the story of Theseus",
+      "refs": [
+        "../generated/scene-wukong.webp",
+        "../generated/action-minotaur.webp"
+      ],
+      "prompt": "Create a single all-new OUTSCALE collectible game illustration, full bleed PORTRAIT 3:4. First ref, Sun Wukong, is a style benchmark ONLY (no simian features, clouds, costume or props from him). Second ref gives the subject's identity and signature costume ONLY. Redraw the moment, composition and pose from scratch. Myth and classic literature, original character design. Preserve bold interlocking shapes of a vintage art deco screenprint, exquisite expressive draftsmanship, crisp hard-edged flat spot inks with a trace of paper tooth. No gradients, halftone dots, busy ornament, UI, letters, borders, numbers or watermark. Readable at 105 pixels wide. Give every curve a job. Leave a little bleed at top and bottom for cropping. Direction B — push the CARTOON acting much further. Imagine a 1950s hand-inked theatrical animation cel frozen at the most telling beat, with wonderfully elastic stylized proportions, bold tapered dark brush contours, angular graphic exaggeration, lively eyes, asymmetrical mouth, springy line of action, very simple negative space, two-tone flat shadows and almost no texture. Handsome witty characterful art for grown-ups, avoid kawaii, no anime. Keep a strong game-card silhouette. Asterion, bull-headed Minotaur with two massive ivory horns and gold nose ring. Camera straight on tight medium bust. Huge red wrestler body with maniacally tense shoulders up by his ears and clenched fists low. Fierce comic rage about to boil over, huge jaw, massive white clenched square teeth, one eye twitching, ears pointing out, two massive graphic puffs of pale steam shooting from his flared black nostrils to both sides. His shaggy black hair sticks straight up between his horns. Bright chartreuse yellow backdrop, minimal dark orange broken labyrinth stripes, crimson, glossy black and cream."
+    },
+    {
+      "file": "minotaur-d.webp",
+      "character": "Minotaur (Asterion)",
+      "source": "The Minotaur of the Cretan labyrinth in the story of Theseus",
+      "refs": [
+        "../generated/scene-wukong.webp",
+        "../generated/action-minotaur.webp"
+      ],
+      "prompt": "Create a single all-new OUTSCALE collectible game illustration, full bleed PORTRAIT 3:4. First ref, Sun Wukong, is a style benchmark ONLY (no simian features, clouds, costume or props from him). Second ref gives the subject's identity and signature costume ONLY. Redraw the moment, composition and pose from scratch. Myth and classic literature, original character design. Preserve bold interlocking shapes of a vintage art deco screenprint, exquisite expressive draftsmanship, crisp hard-edged flat spot inks with a trace of paper tooth. No gradients, halftone dots, busy ornament, UI, letters, borders, numbers or watermark. Readable at 105 pixels wide. Give every curve a job. Leave a little bleed at top and bottom for cropping. Direction D — graphic chiaroscuro. A dramatic alternative. Tight evocative crop, fiercely reduced palette of THREE screenprinted inks and ivory paper, large fields of quiet solid color, heavy connected shadow shapes and slivers of light, a single electrifying bright accent. Inventive use of NEGATIVE SPACE, figure and ground interlock like a 1930s theatrical poster. Mature and arresting. No lineart except around an eye, no clutter or angular polygon tessellation. Keep the character unmistakable, sculpt facial features beautifully and leave a little mystery. Asterion, bull-headed Minotaur of Crete, seen from eye level in the absolute black of a labyrinth doorway facing directly at you. Black muscular silhouette from the chest up, two monumental white horns sweep out then up filling the top two corners like a crescent. A vertical slice of vermilion raking light falls across just one half of his bull face, catching the wet muzzle and heavy brass ring. Narrow burning yellow eyes. Head very low between threatening raised shoulders. Maze meanders in thick vermilion and black emerge from the shoulder shapes left and right. Carbon black, hot vermilion, tiny points gold yellow and bone ivory."
+    },
+    {
+      "file": "minotaur-d-plus.webp",
+      "character": "Minotaur (Asterion)",
+      "source": "Asterion, Minotaur of Crete, Greek mythology",
+      "refs": [
+        "minotaur-d.webp",
+        "minotaur-b.webp"
+      ],
+      "prompt": "Edit the FIRST OUTSCALE Minotaur card only, making a color variant. The first image is the master drawing. Preserve its exact crop, silhouette, lowered brow, tiny yellow narrowed eyes looking directly into the viewer, shape of the mane, cream crescent horns, CLOSED mouth, black muzzle, gold nose ring, broad shoulders, large red and black planes, round gold brooch and draped robe. Preserve its stillness and menace. The ONLY thing to borrow from image two is the bright sun-yellow and burnt orange graphic labyrinth background. Change the black void behind the first image's head between and outside the horns into a broad solid marigold yellow field with a few thick burnt orange angular maze paths winding in it. Use big simple shapes and quiet negative space around the mane. Keep horns bone ivory with a thin dark outside contour for legibility on yellow. Keep the bull mostly dark with the original vermilion red lit side of the face, add a small amount of fiery tangerine reflected light to the lit shoulder planes and edge of the mane for depth. Maintain all those beautiful black shadow masses. A crisp vintage art deco silkscreen collectible game portrait with flat spot inks, fine paper tooth, powerful at a tiny size. No steam, no fists, no teeth or grin, no cartoon anger, no busy detail, no gradients, no halftone, no text, no border, one full bleed 3:4 vertical card."
+    }
+  ]
+}

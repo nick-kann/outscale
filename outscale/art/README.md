@@ -24,7 +24,7 @@ For Gauntlet boss art, use the middle row of the [texture comparison](../preview
 
 | Where | Reference | What to preserve |
 | --- | --- | --- |
-| Shop and results | [Phone shop](../previews/phone-shop.webp) · [Expanded card](../previews/card.webp) | Expressive Row C screenprints. Carry the same portrait from the shop through the result button and expanded card. |
+| Shop and results | [Phone shop](../previews/phone-shop.webp) · [Expanded card](../previews/card.webp) | Use the [six primary references](#six-primary-references). Carry the same portrait from the shop through the result button and expanded card. |
 | Playback cast | [Recruit sheet](harbor-sprites.png) | Small bitmap figures with natural proportions, strong profiles and recognizable equipment. |
 | Playback scene | [Robin Hood’s shot](../previews/arrow.webp) · [Finale outcomes](../previews/battle-outcomes.png) | Crisp pixel edges, clear action and enough quiet space around the subjects to read them in motion. |
 
@@ -35,25 +35,65 @@ For Gauntlet boss art, use the middle row of the [texture comparison](../preview
 - **Geometric stand-ins.** Angular planes work well in the Art Deco portraits. The problem starts when a simple shape replaces the features that tell players what they’re looking at. A triangle could be a beam, blade or arrow. Give the arrow a shaft, feathered tail and metal point. Give a sea monster anatomy that makes sense even in silhouette.
 - **Blur as a shortcut.** If the scene feels busy, remove texture, simplify the palette or redraw the shapes on the target grid. Blurring or shrinking a detailed painting can leave muddy edges. Keep the lighthouse and pier as sharp as the characters, with quieter colors behind the action.
 
-**Portrait reference — Row C of the [Art Deco palette study](../outscale-palette.jpg).** Use the nine original Row C portraits on the palette sheet as the visual reference set. The finished look includes the [print treatment](../gallery.css). Inspect the [close-up](../outscale-palette-detail.jpg) for the dot size and grain. Earlier rows are experiments.
+## Character portraits
 
-## What makes a Row C card
+**Expressive Art Deco cartoon illustration.** A player should be able to say something about the recruit before reading a name, price or ability. “A god holds lightning” describes Zeus’s equipment. “He strikes a mountain without lifting his arm” describes the character.
 
-- **Choose a moment.** What is the recruit doing, and where are they looking? Keep a close-up when the expression tells the story, as in [Wukong’s backward grin](generated/scene-wukong.webp) or [Medusa’s stare](generated/scene-medusa.webp). Pull back when the hands, stance or environment explain the ability.
-- **Frame the action.** In a vertical 3:4 frame, follow [Tesla’s gaze](generated/action-tesla.webp) down to the spark and include his hand on the dial. Show [Blackbeard](generated/action-blackbeard.webp) from hat to boots so his wide stance, pointing arm and firing cannon tell one story. Let [Hercules’s raised arms](generated/action-hercules.webp) frame his face. Keep one clear silhouette and one dominant action.
-- **Compose for the shop.** Check the price-sorted [phone](../previews/portraits-phone.png) and [desktop](../previews/portraits-desktop.png) grids before choosing the next shot. Compare head size, camera height, body angle and eye direction. If several neighbors lift their chins toward the upper right, change the moment or viewpoint. A mirrored pose still repeats the same composition.
-- **Shape and detail.** Use the large interlocking shapes, sweeping curves, sharp shadow planes and deep blacks of an Art Deco screenprint. Put the finest detail around the face and signature object. [Anubis](generated/scene-anubis.webp) sets the standard for a powerful nonhuman character. The brow, emerald eye, cheek planes, fang and scarab collar keep the jackal from reading as a flat icon. Scale back background detail before removing those cues.
-- **Color.** Pick roughly four or five principal inks for this character. Specify the dominant color, shadow, light and accent. Keep the face readable against the background. [Dracula](generated/scene-dracula.webp) uses black, bone and crimson. [Medusa](generated/scene-medusa.webp) uses jade, sulfur yellow and amethyst. Avoid giving everyone the same gold, navy and red palette.
-- **Make the identifying feature stand out.** If one hue washes over the figure, prop and scenery, separate those shapes with different lightness or color. In the [original Cyclops](generated/scene-cyclops.webp), the yellow eye blends into the yellow skin and rock. In the [revision](generated/action-cyclops.webp), blue stone frames warm skin, and a single turquoise iris stands out against the ivory eye. Reserve a contrasting accent for the feature that tells the story. A restrained palette works when the shapes already read clearly.
-- **Setting.** Give each figure one bold motif drawn from their story. Use a few large shapes in the same inks. Try a black eclipse for Anubis, fractured lightning for Zeus or the wolf between birches for [Red Riding Hood](generated/scene-red.webp). Avoid generic rays behind every head.
+### Six primary references
+
+Use these unframed images to judge new work and revisions. The five studies illustrate the approved direction. The [active roster](../roster-v8.json) still determines which files the game displays. The letters identify options from the study. Choose framing independently for every recruit.
+
+| [Sun Wukong](generated/scene-wukong.webp) | [Athena A](portrait-studies/athena-a.webp) | [Captain Hook D](portrait-studies/hook-d.webp) |
+| --- | --- | --- |
+| ![Wukong looking back with a grin](generated/scene-wukong.webp) | ![Athena with a raised brow and a watchful owl](portrait-studies/athena-a.webp) | ![Hook sighting past his silver hook](portrait-studies/hook-d.webp) |
+| **Mischief.** He turns away but keeps his eyes on you. Clouds echo the curls of his headband. | **Foresight.** The raised brow and slight smile give away that she’s spotted the opening. The owl is just as alert. | **Vanity and menace.** The sweep of the hook leads into the one eye under the brim. The moustache repeats the curve. |
+
+| [Mulan C](portrait-studies/mulan-c.webp) | [Zeus E](portrait-studies/zeus-e.webp) | [Minotaur D+](portrait-studies/minotaur-d-plus.webp) |
+| --- | --- | --- |
+| ![Mulan leaning forward over a charging horse](portrait-studies/mulan-c.webp) | ![Zeus casually striking a distant peak](portrait-studies/zeus-e.webp) | ![Minotaur staring from a golden labyrinth](portrait-studies/minotaur-d-plus.webp) |
+| **Commitment.** Rider, rein and horse drive down the same diagonal. The scarf and plume show how fast they’re going. | **Effortless power.** Follow the loose wrist and one finger all the way to the tiny mountain. The distance is the joke. | **Contained fury.** He lowers his head between two sweeping horns and fixes you with a stare. The yellow maze separates the black mane from the background and distinguishes him from Hook. |
+
+### Before drawing
+
+Answer these seven questions in the brief. Check the recruit’s source story, role and card back before choosing a moment.
+
+1. **Who is this?** Which trait makes this version distinct from the nearest lookalike in the shop?
+2. **What are they feeling?** What will the brow, mouth, hands or stance do to show it? For a creature or hidden face, try the ears, weight distribution or angle of a weapon.
+3. **What just happened?** Choose a specific action, reaction or pause. Where is the recruit looking, and why?
+4. **Where is the viewer?** Choose the distance and angle that make the moment clear.
+5. **Which colors belong to them?** Name the dominant ink, shadow, light and accent. What sits directly behind the face or identifying feature?
+6. **What will a player remember?** Pick one relationship between the character and a prop, power or part of the setting that tells the story at a glance.
+7. **What changes beside neighbors?** Compare head size, camera height, direction of movement and color against the closest cards. Mirroring a familiar pose still repeats it.
+
+### Drawing the card
+
+- **Act through shape.** Push proportions, brows, lids, jaw, hair and body language as far as the character warrants. A slight change in one eyelid can carry as much feeling as a shout. Preserve individual features and believable anatomy. Avoid interchangeable beauty faces, glossy eyes and a habitual chin-up hero pose.
+- **Vary the framing.** Move close for a revealing expression. Exaggerate a reaction for comedy. Show a whole gesture for action, carve a silhouette with light for menace, or pull back when the setting explains a power. Combine approaches freely. There are no quotas. Borrow how a reference solves a problem and invent the recruit’s own pose.
+- **Give the eye a path.** Start with one clear silhouette and one focal point. Use a prop, a glance or a sweeping shape to connect it to the next detail. Spend detail on the face and signature object. A setting can be as simple as the eclipse in [Anubis](generated/scene-anubis.webp). Avoid a generic burst behind every head.
+- **Choose roughly four to six principal inks.** Use bold flat color, interlocking dark shapes, crisp angular shadow planes and sweeping curves. Separate adjacent shapes by hue or lightness. Save a strong accent for the telling detail. Compare the [original Cyclops](generated/scene-cyclops.webp) with the [revision](generated/action-cyclops.webp) to see how blue stone and an ivory eye isolate the turquoise iris. Check whether another recruit already owns the same palette.
+- **Keep the print consistent.** Use a full-bleed vertical 3:4 composition. Leave typography, UI, borders, paper grain overlays and halftone to the layout. Keep the raw illustration free of visible dot screens. The earlier [Row C palette sheet](../outscale-palette.jpg) and [detail](../outscale-palette-detail.jpg) document the print finish.
+
+### Reviewing existing portraits
+
+See [Astra’s review of all 90 active portraits](portrait-review.md) for examples of each decision, including the five cards with selected alternatives.
+
+Start at the smallest three-column shop size with the name hidden and the print treatment on. Say who it is, what draws your eye first and what the recruit seems to be doing or thinking. Check the full-size art for details, then return to the [phone](../previews/portraits-phone.png) and [desktop](../previews/portraits-desktop.png) grids to judge variety. Record the exact file reviewed, a visible reason and what to preserve or change.
+
+| Decision | Test | Next step |
+| --- | --- | --- |
+| **Keep** | Identity and personality or action read immediately. The composition holds up beside the cast. | Preserve this file. Name the detail that makes it work. |
+| **Refine** | The moment works. A specific issue with expression, contrast, crop or silhouette weakens it. | Keep the moment and framing. Describe the smallest effective edit and how to check it. |
+| **Reimagine** | Even with clearer color and a cleaner crop, the pose or premise would still feel interchangeable or obscure the story. | Propose a different moment and viewpoint grounded in the source. Preserve identifying cues. |
+
+Use judgment for each portrait. A quiet pose can earn Keep. A dramatic pose can still need a new idea. A verdict on an active file does not transfer to its replacement.
 
 ## Making a new portrait
 
 For each new recruit, follow the [Gauntlet card back guide](../README.md#writing-gauntlet-card-backs). Use the same character ID and source version for the story, portrait and playback sprite.
 
-1. Choose the source story and the character's strongest identifying cue. Inspect one or two approved **unframed** portraits above. Supply them as style references only. A screenshot of the sheet already contains the print effect and UI.
+1. Choose the source story and the character's strongest identifying cue. Inspect one or two **unframed** [primary references](#six-primary-references) and answer the [seven questions](#before-drawing). Use the primary images for style only. For a revision, also supply the current portrait for identity and specify which features to retain. A screenshot of the sheet already contains the print effect and UI.
 2. Fill in the brief below. Generate one portrait at a time. Review the first new card beside the current shop before producing a set.
-3. Export the selected full-bleed image as `generated/scene-<id>.webp`, 672 × 896 pixels. Keep the raw artwork free of typography, price tags, borders and halftone. Record the prompt, source, reference filenames, tool, date and edits in the asset log. For revisions, keep the study original and export the new version under a distinct name such as `action-<id>.webp`. Update the portrait path in both active rosters.
+3. Keep review-only studies outside the published asset paths. For a new recruit, export the approved full-bleed image as `generated/scene-<id>.webp`, 672 × 896 pixels. Keep the raw artwork free of typography, price tags, borders and halftone. Record the prompt, source, reference filenames, tool, date and edits in the asset log. For revisions, keep the study original and export the new version under a distinct name such as `action-<id>.webp`. When adopting a revision, check every active roster and follow the responsive artwork and homepage steps. Preserve historical links.
 4. Apply the existing `.printed` class to the gallery section containing the cards. [gallery.css](../gallery.css) places [paper grain](paper.svg) at 0.55 overlay opacity and two staggered dot screens 1.5 CSS pixels apart on a 3-pixel repeat with multiply blending. Apply this once, to the portrait alone. Reuse that rule when testing the mobile shop.
 5. At full size, trace each arm through the wrist to the grip. Follow each prop through its contact points, from the arrow on the bow to the chain joining both cuffs. Review the printed cards in the three-column phone and desktop layouts. Hide the name and check whether someone can recognize the character and guess a power. Check the eyes, hands, signature object, crop and any accidental text. Compare adjacent cards for repeated faces, colors or backgrounds. If a portrait feels weak, adjust the expression, pose, silhouette or lighting before adding ornament.
 6. Check the smallest printed phone card at normal zoom with the name covered. Which feature catches your eye first? If the dots swallow the identifying feature or it blends into the scene, enlarge it, simplify the shapes behind it or increase the contrast. Check again with the print treatment on.
@@ -66,9 +106,9 @@ The shop and packs use 240px and 384px copies, and Gauntlet also uses 480px port
 
 ### Reusable prompt for a new character
 
-> Draw one original full-bleed 3:4 portrait of [character and source]. Use the supplied Row C images for illustration style only. Capture [one story-specific moment]. Choose [close-up, waist-up or full figure] from [camera height and angle]. Show [distinctive features and expression], eyes on [target]. Describe [stance, hand placement and how the prop works]. Emphasize [silhouette and signature prop]. Give the figure commanding presence through [pose or lighting]. Use a vintage Art Deco screenprint with sweeping arcs, crisp angular planes, deep interlocking shadows, flat spot colors and slight paper tooth. Preserve expressive detail around [specific features or ornament]. Use [principal inks and where they go]. Frame the silhouette against [character-specific setting] in a few bold shapes. Separate [identifying feature] from [adjacent shape] with [specific contrast in lightness or hue]. Keep the face and that feature legible at thumbnail size. Avoid minimalist logos, generic beauty faces, photorealism, glossy gradients, heavy hatching, digital glow, lettering, borders, UI and visible dot screens. The layout supplies the print finish.
+> Draw one original full-bleed vertical 3:4 portrait of [recruit and source]. Use the supplied OUTSCALE prints for illustration style only. Convey [trait] at the instant [specific moment]. Show [emotion] through [distinctive features, posture and eye target]. Frame [gesture and signature object, including hand placement] from [distance and angle] so [one memorable visual relationship] reads at phone size. Set it apart from [nearby portrait] through [specific difference]. Use expressive cartoon proportions and a vintage Art Deco screenprint with sweeping arcs, sharp planes, flat spot colors and deep connected shadows. Place [dominant, shadow, light and accent inks] so [focal point] stands clear of [simple setting motif]. Keep detail around [face or signature cue]. Avoid generic beauty faces, glossy rendering, gradients, heavy hatching, lettering, borders, UI and dot screens. The layout supplies the print finish.
 
-For an existing character, the [original Row C prompts](palette-prompts.json) describe the edits to the earlier Deco files. Anubis used the separate `anubisRevision` prompt. For new characters, use the brief above so the earlier subject's geometry and pose do not carry over.
+For background on the earlier studies, the [original Row C prompts](palette-prompts.json) describe the edits to the earlier Deco files. Anubis used the separate `anubisRevision` prompt. For new portraits and revisions, use the brief above so the earlier subject's geometry and pose do not carry over.
 
 ## Source checks
 
@@ -116,13 +156,15 @@ These dimensions describe the current artwork. Use them as starting points for f
 
 ## Asset log
 
+**Portrait direction studies, 2026-12-29 UTC.** The [five selections and two Minotaur source studies](portrait-studies/prompts.json) used OpenAI built-in image generation under the [OpenAI terms](https://openai.com/policies/terms-of-use/). The references come from the OUTSCALE portraits logged below. Sun Wukong retains his original file. These studies stay outside Pages. Commercial clearance and player recognition remain open.
+
 The [Tides prompts](tides-prompts.json) record the 2026-12-23 UTC OpenAI built-in imagegen runs under the [OpenAI terms](https://openai.com/policies/terms-of-use/). Character sources and IDs follow the six rotation groups in [proposal 6](../roster-v6.json).
 
 - 54 full-bleed portraits use the project’s Tesla and Anubis prints for style. Each prompt combines the common prefix and the entry keyed by recruit ID. Center crop to 672 × 896 WebP at quality 91. Achilles uses a running pose to distinguish him from Leonidas.
 - Nine transparent six-figure sheets follow roster order. The two revision sheets replace nine sprites by ID. Separate the figures, trim, reduce to 14 colors and align at the foot of a 64 × 72 canvas. Remove stray specks on Peter’s sprite.
 - The first Cthulhu, Hydra and Fenrir studies used the earlier Kraken banner as a reference. Export 1600 × 900 WebP at quality 92. Their three transparent figures share a sheet in that order. Export at 110 × 72 with 20 colors. The three backgrounds use separate text prompts and 320 × 180 PNGs with 32 colors.
 
-The [first comparison sheet](../outscale-cards.jpg) and its [prompt set](prompts.json) document the initial exploration. Row C of the later palette study is the approved portrait reference. Commercial rights review remains separate.
+The [first comparison sheet](../outscale-cards.jpg) and its [prompt set](prompts.json) document the initial exploration. Row C of the later palette study established the print finish. Use the [six primary references](#six-primary-references) for new work. Commercial rights review remains separate.
 
 | File | Character and source version | Artist or generator, date and source | License or terms | Edits and credit | Review status |
 | --- | --- | --- | --- | --- | --- |
