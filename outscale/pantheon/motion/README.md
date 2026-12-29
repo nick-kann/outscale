@@ -1,23 +1,22 @@
-# Pantheon fighter motion study
+# Pantheon animation lab
 
-This standalone review covers Robin Hood, Leonidas and Mulan from the [fighter personalities backlog](../../roadmap.md#devlog-and-backlog). The [board proposal](../board-design.md) supplies the seven columns and five fighters per side. No beta code, game state or deployment workflow is involved.
+This [fighter personalities study](../../roadmap.md) covers 90 fighters in [six batches of 15](groups.mjs). Each fighter has idle, walk, attack, take hit, wounded idle, victory and defeat. The studio uses the original [64 × 72 sprites](../../art/sprites/) and the exact [approved Leonidas walk and salute](../../art/fighter-animation.md). The game and beta load none of these assets.
 
-For new work, use the [fighter animation guide](../../art/fighter-animation.md) and its approved Leonidas walk and victory. This studio and `build.mjs` still use the earlier poses shown in the middle of the comparison.
+## Review a fighter
 
-## Review
+Serve the [preview](preview/) as a static directory. From this directory run `python3 -m http.server 3000 --directory preview` and open [the lab](http://localhost:3000/). Playback needs no build tools.
 
-Serve the `preview` directory as a static site. From this directory, run `python3 -m http.server 3000 --directory preview` and visit [the studio](http://localhost:3000/).
+- Tap the fighter's name to search the roster or limit it to one batch. The arrows next to the name keep the current action when you switch fighters. The URL remembers the fighter and action, for example [Leonidas's salute](http://localhost:3000/#leonidas/victory).
+- In **Studio**, pause and step through a walk. Tap **Original** to inspect the source at the same scale and foot anchor. Tap again to return to the same key. Try integer zoom, mirroring, the plain backdrop, scrubbing or quarter speed. Left and right arrows step frames. Up and down switch fighters.
+- In **Battlefield**, tap a position to select its fighter. Choosing another name replaces that fighter or swaps two positions if the new fighter is already on the board. **Shuffle** changes the other nine. **Animate all** applies the selected state to all ten. Walks play in place.
+- At a 390 px viewport the [seven-column board](../board-design.md#arena-and-art-direction) gives each fighter a 50 px tile and about 44 × 50 px for the original sprite. The sample caps tiles at 52 px on wide screens. Weapons can extend outside their tile. The final board dimensions are still open.
+- Turn off looping to see how an action ends. Reduced motion starts on the selected clip's still. Play opts into motion.
 
-- **Studio** shows the fighter enlarged. Use plus and minus for integer pixel scales, the mirror button to check facing and the landscape button for a plain background. Try a single step, drag the frame slider or play at quarter speed. Left and right arrows step frames.
-- **Battlefield** shows ten fighters on paving stones. Tap a fighter to select its position. Choosing a name replaces the fighter there. The other nine idle with independent phases and rates. **Animate all** applies the selected action across the field. The three identities repeat to test density. This is a visual test and does not enforce deck rules.
-- The size readout gives CSS pixels for the tile and the original sprite box. A 390 px portrait viewport shows a 50 px tile and approximately 44 × 50 px per fighter. The proposal leaves the size open. Wide screens cap the sample at 52 px per tile. Weapon reach can extend outside a tile.
-- The studio repeats clips for review. Turn looping off to inspect a finish. With reduced motion enabled the preview starts paused, selecting each clip's representative pose. Press Play to opt in.
+Compare Robin lowering his bow, Leonidas bracing and Mulan keeping her blade ready. Check limb width at both foot contacts and the jaw against the collar throughout victory. [Review notes](REVIEW.md) record the changes and remaining device checks.
 
-Look for Robin's lowered bow, Leonidas's higher shield and Mulan's low guard. Compare the silhouettes at board size with labels hidden. Walking is an in-place cycle with alternating foot contacts. Movement between tiles, damage values, projectile flight to a target and game timing belong to future integration.
+## Use the assets
 
-## Animation assets
-
-Use [motion.json](preview/art/motion.json), the PNG named for each visible fighter in [art](preview/art/) and the optional [player module](preview/player.js). The sample below assumes the module and art paths are relative to the preview page and an existing canvas context `ctx`.
+Use [motion.json](preview/art/motion.json), the PNG named for each visible fighter in [art](preview/art/) and the optional [player module](preview/player.js). This example assumes the preview page's paths and a canvas context. The caller owns clearing, position and time.
 
 ```js
 import {sample, draw} from './player.js'
@@ -35,20 +34,26 @@ function paintAttack(ctx, elapsedMs, footX, footY, facingLeft) {
 }
 ```
 
-- Clips contain `[frame, durationMs]` pairs, a loop flag and a zero-based still index into the sequence. Only idle, walk and wounded loop by default. The sampler holds the final frame of a finished action and returns infinite remaining time. For a still, use `clip.sequence[clip.still][0]`.
-- Each atlas has eight columns of 112 × 96 transparent frames. Frame zero reproduces the original 64 × 72 PNG at (24, 24). The bottom center (56, 96) is the foot anchor. Draw relative to that point with smoothing disabled and snap to the pixel grid. Clear the previous frame before drawing.
-- Cache one decoded sheet per visible identity. The three sheets occupy about 5.9 MiB together as RGBA pixels. Scenes and controls are separate. The preview sleeps between changes, groups nearby background deadlines, skips unchanged canvases and stops scheduling when paused or hidden.
+- The keys are `idle`, `walk`, `attack`, `damage`, `wounded`, `victory` and `defeat`. Each sequence contains `[frame, durationMs]` pairs. Idle, walk and wounded loop by default. A finished action holds its last frame and returns infinite remaining time. Use `clip.sequence[clip.still][0]` for the representative frame.
+- Each PNG has eight columns of 112 × 96 cells. Frame zero reproduces the source at (24, 24). Snap to the pixel grid with smoothing disabled and draw relative to the bottom center (56, 96). A frame number addresses its own fighter's sheet. Rebuilds can renumber frames.
+- The 90 PNGs total 1.55 MB. The lab keeps references to the visible fighters' decoded sheets and uses one shared WebP for thumbnails. Ten sheets require at most 19.7 MiB of raw RGBA pixels, excluding browser caches and canvases. Playback sleeps between frame changes, skips unchanged canvases and stops scheduling while paused, hidden or choosing a fighter.
+- Tile movement, targets, hit confirmation and timing relative to other combatants belong to board integration. The prototype contains no battle rules.
 
-## Rebuild and verify
+## Edit and rebuild
 
-Use Node and ImageMagick 7 from this directory in the repository.
+Start with the [animation guide](../../art/fighter-animation.md). Each [editable Aseprite file](source/) has seven tagged clips, timed layers, linked repeats and a hidden reference. Save manual edits separately before rebuilding. The builder regenerates the selected Aseprite files and runtime sheets from code. It reads the approved Leonidas file directly from the art directory.
+
+Use Node, npm and ImageMagick 7 from this directory. The package and lockfile here are for offline authoring only.
 
 ```sh
-node build.mjs
-node scenery.mjs
-node --test motion.test.mjs
+npm ci
+npm run build
+npm test
+node review.mjs /tmp/pantheon-sheets 1 2 3 4 5 6
 ```
 
-[build.mjs](build.mjs) separates the existing [source sprites](../../art/sprites/) by hand-authored pixel masks. [details.mjs](details.mjs) defines each fighter’s walking legs and fills in the clothing and armor revealed by movement. The builder redraws occluded joints, bends knees, inks weapon paths, moves cloth and assembles the [timed poses](poses.mjs) offline. The source palette is used without dithering. [scenery.mjs](scenery.mjs) builds the static terrace and paving separately. Tests check timing, exact neutral pixels, transparency, palette, frame margins, ground contact, shin width at both walk contacts and gaps under moving layers. The generated files are included so playback needs no build tools.
+For a targeted rebuild use `node build.mjs wolf loki` or `node build.mjs 5`. Run `node review.mjs /tmp/pantheon-sheets wolf loki` for individual sheets with every key at 2×. Batch sheets follow [roster order](groups.mjs) and include overviews plus one sheet per state. Run `node scenery.mjs` only when changing the static terrace or paving.
 
-Check the three fighters on a physical phone before expanding the set. The reference measurements use a Chromium mobile viewport.
+1. Trace the prop, grip, legs, cloth and other moving parts on the original grid in [rigs.mjs](rigs.mjs). Set the pivot, inseam, gait and gestures for the fighter. [timing.mjs](timing.mjs) shares action patterns and varies holds, tempo, recoil and reach.
+2. [paint.mjs](paint.mjs) assembles the parts offline. It resamples the source leg contours row by row, keeps the upper body together, fills exposed joints and redraws moving details. The original trio also uses [trio.mjs](trio.mjs), [poses.mjs](poses.mjs) and [details.mjs](details.mjs). The approved walk and victory override the corresponding Leonidas states.
+3. [build.mjs](build.mjs) checks roster coverage, verifies the original pose, deduplicates drawings and exports the files. It reopens each indexed Aseprite file through a separate parser and checks every flattened frame and hold. [Tests](motion.test.mjs) also compare the rendered Leonidas walk and victory against the approved PNG.

@@ -1,0 +1,13 @@
+{
+  "name": "pantheon-motion-study",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test motion.test.mjs"
+  },
+  "devDependencies": {
+    "ase-parser": "0.0.19",
+    "pngjs": "7.0.0"
+  }
+}

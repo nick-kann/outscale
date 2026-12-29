@@ -1,30 +1,4 @@
 // Hand-inked rows, using each source sprite's palette indices.
-// Keep the far leg in shade. Knees and ankles have their own widths,
-// independent of the slope between joints.
-export const legs={
-  leonidas:{
-    hip:31,
-    thigh:['0669940','0699a940','06999a90','04999940','0499940','0299640','026940'],
-    greave:['0488840','068bb60','0268840','024860','024860','026840','01460','04640','02420'],
-    sandal:['011460','0669920','01426640','0199999a90','0000000000'],
-    shade:'0112246466646'
-  },
-  robin:{
-    hip:27,
-    thigh:['13335531','135555531','135535531','13553531','11355531','1335531','133331'],
-    greave:['133557731','135577751','13555331','1133311','133531','133551','135531','13531','13351'],
-    sandal:['1335531','13357531','13333557731','13313355551','1111 111111'],
-    shade:'01233565375bc'
-  },
-  mulan:{
-    hip:31,
-    thigh:['01122210','01222110','01222110','0122210','0112210','011210','011110'],
-    greave:['01223210','01233210','0122210','011210','012510','058850','011220','08850','05210'],
-    sandal:['012280','05228a80','0581822850','000113aaa0','0000 00000'],
-    shade:'0012452758586'
-  }
-}
-
 // Areas hidden by the neutral shield, head and spear. The original
 // pixels are composited on top wherever the source already has detail.
 export const spartan={
@@ -76,18 +50,7 @@ export const spartan={
     '300',
     '00'
   ]],
-  skirt:[26,47,[
-    '00290102640',
-    '06a90a600009',
-    'aaa01990940',
-    '0a94aa699910',
-    ' 120aa299a10',
-    '  19a0a9a10',
-    '  2aa0a9a0',
-    '   20a0a90',
-    '   001aa0',
-    '     0000'
-  ]]
+
 }
 
 // Under the archer's drawing elbow and the quiver opening.

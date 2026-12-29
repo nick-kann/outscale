@@ -29,6 +29,7 @@
           <button id="plus" data-icon="plus" title="Zoom in"></button>
         </div>
         <div class="tools">
+          <button id="original" aria-pressed="false" title="Compare with original sprite">Original</button>
           <button id="mirror" data-icon="flip" title="Mirror fighter" aria-pressed="false"></button>
           <button id="plain" data-icon="landscape" title="Plain background" aria-pressed="false"></button>
         </div>
@@ -36,7 +37,7 @@
       </div>
       <div class="field" hidden>
         <div id="board" aria-label="Five against five"></div>
-        <div class="caption"><span id="size"></span><button id="all" aria-pressed="false">Animate all</button></div>
+        <div class="caption"><span id="size"></span><button id="shuffle" title="Change the other nine fighters">Shuffle</button><button id="all" aria-pressed="false">Animate all</button></div>
       </div>
       <div class="trim"></div>
     </div>
@@ -53,11 +54,15 @@
     </div>
   </section>
   <section>
-    <h2>Fighter</h2>
-    <div class="cast">
-      <button id="robin"><canvas width="42" height="32"></canvas>Robin Hood</button>
-      <button id="leonidas"><canvas width="42" height="32"></canvas>Leonidas</button>
-      <button id="mulan"><canvas width="42" height="32"></canvas>Mulan</button>
+    <div class="label"><h2>Fighter</h2><span id="count"></span></div>
+    <div class="roster">
+      <button id="prevFighter" aria-label="Previous fighter" title="Previous fighter">‹</button>
+      <button id="openRoster" aria-haspopup="dialog">
+        <span class="sprite" id="portrait"></span>
+        <span id="current"></span>
+        <span class="browse">Roster <svg width="13" height="8" viewBox="0 0 13 8" fill="none"><path d="m1 1 5.5 5L12 1" stroke="currentColor" stroke-width="1.7"/></svg></span>
+      </button>
+      <button id="nextFighter" aria-label="Next fighter" title="Next fighter">›</button>
     </div>
   </section>
   <section>
@@ -74,5 +79,17 @@
   </section>
   <p id="error" role="alert"></p>
 </main>
+<dialog id="roster" aria-labelledby="rosterTitle">
+  <div class="dialogTop">
+    <h3 id="rosterTitle">Choose a fighter</h3>
+    <button id="closeRoster" aria-label="Close roster">×</button>
+  </div>
+  <div class="filters">
+    <input id="search" type="search" placeholder="Search roster" aria-label="Search fighters" autocomplete="off">
+    <select id="batch" aria-label="Filter by batch"><option value="0">All batches</option></select>
+  </div>
+  <div id="options"></div>
+  <p id="noMatch" hidden>No fighters found.</p>
+</dialog>
 </body>
 </html>

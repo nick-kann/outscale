@@ -1,31 +1,13 @@
 // One row per key, in milliseconds. Coordinates are offsets in source pixels.
-// x/y move the hips, nod/chin the head, wind the cape, tip the plume.
+// x/y move the hips, nod/chin cue collar patches, wind the cape, tip the plume.
 // grip/lift/angle move the weapon hand. guard/raise are shield offsets.
 // near/far = [boot travel, boot clearance, knee bend].
 const clip=(still,...keys)=>({still,keys})
 const rest={}
-function walk(tempo,stride,base) {
-  // Alternate contacts. Front leg crosses in front of the other at the passing pose.
-  const poses=[
-    [[1,0,0],[-1,0,0],0,0],
-    [[.5,0,1],[-.78,2,2],1,1],
-    [[0,0,1],[0,4,4],-1,1],
-    [[-.5,0,0],[.74,2,2],-1,0],
-    [[-1,0,0],[1,0,0],0,-1],
-    [[-.78,2,2],[.5,0,1],1,-1],
-    [[0,4,4],[0,0,1],-1,-1],
-    [[.74,2,2],[-.5,0,0],-1,0]
-  ]
-  const leg=([t,h,k],sign)=>[Math.round(sign*2+t*stride),h,k]
-  return clip(2,...poses.map(([a,b,y,s],i)=>[tempo,{
-    ...base,walk:true,y,near:leg(a,1),far:leg(b,-1),grip:s,lift:-s,
-    angle:base.angle+s*3,raise:s,wind:[-2,-1,0,-1,-3,-2,-1,-2][i],tip:-s*2
-  }]))
-}
-
 const low={y:3,chin:1,nod:2,grip:-2,lift:6,angle:-14,draw:2,wind:1,tip:2}
 const wall={y:4,chin:2,nod:1,guard:-5,raise:-8,angle:12,lift:-2}
 const ready={x:1,y:3,chin:1,nod:-1,grip:1,lift:2,angle:11,tip:1,wind:1}
+// Walks use timing.mjs or the approved Leonidas file, which also supplies his salute.
 export const clips={
   robin:{
     idle:clip(0,
@@ -33,7 +15,7 @@ export const clips={
       [270,{lift:-1,wind:-1}],[540,rest],[110,{blink:true}],[920,rest],
       [160,{grip:-1,draw:1,wind:-1}],[310,{grip:-2,lift:1,draw:2,wind:-2,tip:-1}],
       [180,{grip:-1,lift:1,draw:1,wind:-2}],[320,{wind:-1,tip:1}],[780,rest]),
-    walk:walk(100,10,{angle:-9,draw:1}),
+    walk:{still:2},
     attack:clip(4,
       [120,rest],[110,{x:-1,grip:1,draw:-1,wind:-1}],
       [260,{x:-2,grip:3,draw:-3,chin:1,wind:-2,tip:-1}],
@@ -61,7 +43,7 @@ export const clips={
       [270,{y:-1,lift:1,raise:-1}],[390,{raise:-1}],[590,rest],
       [120,{blink:true}],[470,rest],[220,{guard:1,raise:-1,angle:2}],
       [380,{guard:2,raise:-3,angle:3,wind:-1}],[240,{guard:1,raise:-2,angle:2}],[610,rest]),
-    walk:walk(115,10,{angle:9,guard:1}),
+    walk:{still:2},
     attack:clip(4,[140,rest],[130,{x:-1,y:1,grip:-2,angle:28,raise:-2}],
       [135,{x:-3,y:2,grip:-3,angle:69,raise:-4,guard:-2}],
       [75,{x:1,grip:6,angle:76,raise:-2,guard:2,lift:-2}],
@@ -75,11 +57,7 @@ export const clips={
       [580,{...wall,y:3,raise:-9,guard:-4,wind:-1,angle:10}],
       [280,{...wall,raise:-9,wind:-1}],[790,wall],[140,{...wall,blink:true}],
       [480,{...wall,nod:2,angle:14}]),
-    victory:clip(4,[180,rest],[140,{y:1,guard:-2,raise:-2,angle:5}],
-      [110,{lift:-5,angle:12,guard:1,wind:-1}],
-      [140,{y:-2,lift:-12,angle:8,guard:2,raise:-3,wind:-3}],
-      [670,{y:-1,lift:-11,angle:5,guard:2,raise:-2,nod:-1,wind:-1}],
-      [210,{lift:-4,angle:2}],[95,{lift:2,y:1,nod:1}],[650,{guard:-1,raise:-3}]),
+    victory:{still:5},
     defeat:clip(4,[150,rest],[200,wall],[170,{y:6,nod:2,angle:-12,lift:-3,raise:-4,near:[3,0,1]}],
       [160,{y:10,nod:3,chin:1,angle:-24,lift:-4,near:[6,0,2],wind:-3}],
       [1400,{y:12,nod:4,chin:3,angle:-34,lift:-4,raise:0,guard:1,near:[7,0,2],blink:true,wind:0}])
@@ -90,7 +68,7 @@ export const clips={
       [690,rest],[90,{blink:true}],[430,rest],
       [170,{chin:1,tip:1,wind:-1}],[310,{chin:1,grip:1,angle:4,wind:-2}],
       [230,{grip:1,angle:2,wind:-1,tip:-1}],[660,rest]),
-    walk:walk(82,11,{angle:5,chin:1}),
+    walk:{still:2},
     attack:clip(4,[105,rest],[100,{x:-2,y:1,lift:-3,grip:-2,angle:-27,tip:2}],
       [160,{x:-3,y:2,grip:2,lift:-9,angle:-42,tip:3,wind:2}],
       [70,{x:2,y:1,grip:4,lift:-6,angle:-13,wind:-3,tip:-2}],
