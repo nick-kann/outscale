@@ -3,13 +3,14 @@ import { cardTap, sound } from '../sounds.js';
 import { accent, flyCard, takeCard } from '../card-motion.js?v=2';
 import { portraitSources, bossWidth, scoutWidth, variant } from '../images.js';
 import { statIcon } from '../../src/shared/stat-icons.js';
-import { runResults } from './results.js';
+import { estimates } from '../estimates/index.js';
+import { runResults } from './results.js?v=2';
 import { resultTitle, shareResults } from '../results-share.js?v=4';
 import { encodeGauntletRun, readGauntletRun } from '../../src/gauntlet/gauntlet-share.js';
 import { setupHowToPlay } from '../../src/shared/how-to-play.js?v=3';
 import { escapeHTML, resultCharacterCard, showPortraitFallbacks } from '../../src/shared/result-character-card.js?v=8';
 import { newYorkDay as dateKey, dayLabel } from '../harbor-tides.js';
-import { catalog, daily, editions, version as currentVersion, stats, remaining, fight, solve, picking, replay, gauntletRankLabel } from './rules.js?v=3';
+import { catalog, daily, editions, version as currentVersion, stats, remaining, fight, solve, picking, replay, gauntletRankLabel } from './rules.js?v=4';
 import { playDuel } from '../harbor-playback.js?v=91';
 
 const $ = selector => document.querySelector(selector);
@@ -55,6 +56,7 @@ setupHowToPlay(() => [
   },
 ], id => new URL('../art/sprites/' + id + '.png',import.meta.url).href);
 
+const estimatePromise = estimates(version, date);
 const [roster, ratings, calendar, stories] = await Promise.all([
   '../' + edition.roster, '../' + edition.ratings, version + '.json', 'stories.json?v=90',
 ].map(load));
@@ -69,6 +71,7 @@ const packCount = day.packs.length;
 function needsPick() {
   return picking(state);
 }
+const counts = await estimatePromise;
 let solved;
 let actions=[], started=false, selected=[], scout, recap=false, stored=null;
 let state=replay(day,actions);
@@ -451,7 +454,7 @@ function render() {
   setAtmosphere();
   if (done) {
     metrics?.track('results_viewed', { comparison: !!sharedRun });
-    solved ??= solve(day);
+    solved ??= { ...solve(day), counts };
     game.innerHTML = runResults(day, date, state, sharedRun, solved, (boss, result) =>
       statTiles(boss, result.values) + fightEffects(boss, result, 'results'));
     return;
@@ -555,7 +558,7 @@ game.onclick=async event=>{
     url.search=new URLSearchParams({day:date,v:version,run:encodeGauntletRun(actions)});
     const rank = gauntletRankLabel(solved, state);
     const fights = state.fights.map(f => f.win ? '🟩' : '🟥').join('');
-    const text = `${resultTitle(date, 'Gauntlet')}\n${fights}  ${state.wins}/${rounds} wins\n⚔️ ${state.total} / ${rounds * 15}\n\n🏆 ${rank}\n${url}`;
+    const text = `${resultTitle(date, 'Gauntlet')}\n${fights}  ${state.wins}/${rounds} wins\n⚔️ ${state.total} / ${rounds * 15}\n\n${rank ? '🏆 ' + rank + '\n' : ''}${url}`;
     if (!await shareResults(btn, text, metrics?.track)) window.prompt('Copy result',text);
   }
 };

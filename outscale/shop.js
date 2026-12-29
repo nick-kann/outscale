@@ -1,7 +1,8 @@
 import { accent, flyCard, takeCard } from './card-motion.js?v=2';
 import { loadShopFaces, portraitSources } from './images.js';
 import { cardTap } from './sounds.js';
-import { budget, rotation, versionV5, tideCalendars, tidesRules, expansionRules, challenges, createGame, fitRating, rankLabel } from './harbor.js?v=relics-5';
+import { budget, rotation, versionV5, tideCalendars, tidesRules, expansionRules, challenges, createGame, fitRating } from './harbor.js?v=relics-5';
+import { estimates, performanceRank, distribution, explanation } from './estimates/index.js';
 import { tidesDraft, newYorkDay, dayLabel } from './harbor-tides.js';
 import { playHarbor, outcome } from './harbor-playback.js?v=91';
 import { challengeLabel, resultButtons, resultTitle, shareResults } from './results-share.js?v=4';
@@ -68,10 +69,11 @@ async function start() {
     challenge === 'relics-3' ? 'balance/relics-v3.json' :
     challenge === 'relics-2' ? 'balance/relics-v2.json' :
     tideCalendars.get(practice ? 'tides-2' : challenge);
-  const [roster, ratings, encounters, calendar, trial] = await Promise.all([
+  const [roster, ratings, encounters, calendar, trial, counts] = await Promise.all([
     load(expanded ? 'roster-v8.json' : rotating ? 'roster-v6.json' : 'roster.json'), load(rules.ratings), load(rules.encounters),
     rotating ? load(calendarPath) : null,
     withRelics ? import('./relics/trial.js?v=7') : null,
+    estimates(challenge, day),
   ]);
   const draft = rotating ? tidesDraft(day, calendar, roster, encounters) :
     { roster, encounter: encounters.find(e => e.id === 'kraken') };
@@ -443,7 +445,7 @@ async function start() {
       <h1 id="draft-result-title" tabindex="-1">${bossName}</h1>${score}
       <div class="tally-rank">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v5c0 5-2 8-6 8s-6-3-6-8V3zm0 2H2c0 4 1 6 5 7m11-7h4c0 4-1 6-5 7m-5 4v5m-4 0h8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        ${rival ? verdict + ' · ' : ''}${top}
+        ${rival ? verdict + ' · ' : ''}${top || 'Rank unavailable'}
       </div>
     </header>`;
   }
@@ -458,8 +460,9 @@ async function start() {
     const rival = shared && scored(shared);
     const { winner, threePhase, best } = game.solve();
     const optimal = scored(winner);
-    const top = rankLabel(threePhase, own.total);
+    const top = performanceRank(counts, threePhase, own.total);
     resultsNode.innerHTML = `${scoreBanner(own, rival, best, top)}
+      ${distribution(counts, own.total)}
       <ol class="tally-list">${own.parts.map((_, slot) =>
         rival ? comparisonPhase(own, rival, slot) : soloPhase(own, slot)).join('')}</ol>
       <div class="tally-actions">${practice ? '<button class="secondary-button" id="reset-practice">New practice run</button>' : resultButtons('share')}</div>
@@ -470,7 +473,7 @@ async function start() {
         <p>Tap a portrait or name to see the calculation. Each phase clears at 12 and caps at 15. The encounter ceiling is 45. The best possible lineup for this shop scores ${format(best)}.</p>
         <p>For each stat, multiply the adjusted rating by its weight and divide by two. The lead earns that total. Backups earn one eighth, then one sixty-fourth, and so on. ${withRelics ? 'Golden Fleece doubles the first backup’s share to one quarter. ' : ''}Each contribution rounds to the nearest tenth.</p>
         <p>Rating curve · ${[1,2,3,4,5,6,7].map(n => `${n} → ${fitRating(n)}`).join(' · ')}</p>
-        <p>Rank counts lineups that fill all three phases. Each counts once at its better opening, including ties.</p>
+        <p>${counts === undefined ? 'Rank counts lineups that fill all three phases. Each counts once at its better opening, including ties.' : explanation}</p>
       </details>`;
     if (practice) byId('reset-practice').onclick = () => location.reload();
     byId('draft-result-title').focus({ preventScroll: true });
@@ -497,9 +500,9 @@ async function start() {
     const url = new URL('./team-draft', location.href);
     url.search = '?v=' + challenge + (rotating ? '&day=' + day : '') + '&team=' + game.encode(state);
     const { best, threePhase } = game.solve();
-    const top = rankLabel(threePhase, total);
+    const top = performanceRank(counts, threePhase, total);
     const phases = scores.map(n => n >= 120 ? '🟩' : n >= 80 ? '🟨' : '🟥').join('');
-    const result = `${resultTitle(day, bossName)}\n${phases}  ${format(total)} / ${format(best)}\n\n🏆 ${top}\n${url}`;
+    const result = `${resultTitle(day, bossName)}\n${phases}  ${format(total)} / ${format(best)}\n\n${top ? '🏆 ' + top + '\n' : ''}${url}`;
     if (!await shareResults(button, result, metrics?.track)) {
       dialog('Copy your result', '<textarea readonly aria-label="Your result" rows="5"></textarea>');
       const field = modal.querySelector('textarea');

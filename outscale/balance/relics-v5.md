@@ -32,6 +32,24 @@ Gilgamesh often reaches the maximum, though players have competitive alternative
 
 [Legends 2](../gauntlet/legends-2.json) uses the [revised offer distribution](gauntlet-distribution.md) and the tested passives, including Heavy Hitter for Jekyll and Hyde. The 28 dates alternate Fenrir and Cthulhu. All 90 recruits can fight on a five-win route. Each appears 4–9 times without consecutive offers. Every day has three viable opening picks, at least four winning opening pairs and random sweep odds below 0.05%. The last pack still draws from ten eligible recruits.
 
+## Estimated ranks
+
+Run `node outscale/balance/estimate-ranks.mjs` to rebuild both [score distributions](../estimates/). The generator uses a repeatable seed per mode and calendar position. Each row begins with the first observed score, followed by consecutive counts. Draft scores are in tenths. Gauntlet uses 76 times the number of wins plus points. Each row contains 10,000 simulated finishes. Repeated boards use the same row. The site only needs the stored counts.
+
+The assumed mix is 20% casual, 50% regular, 25% experienced and 5% expert. Simulations perturb hidden ratings to approximate familiarity. Draft strategies compare 1, 4, 12 or 32 trios costing $11–$14 before considering spare money for a backup or relic. Gauntlet strategies differ in their use of fight previews and planning for the next boss. There is no human performance data behind these choices. In particular, even the simplest draft strategy tries both routes and all six trio assignments, so this is a demanding benchmark.
+
+For each simulated finish, compare the original displayed label against the new label for that same score on that board. Count ties in both distributions. Across 5,040,000 Team Draft and 280,000 Gauntlet finishes, the median new ranks by exact old label were as follows.
+
+| Old label | Relics 5 | Legends 2 |
+| --- | --- | --- |
+| Top 0.1% | Top 9% | Top 11% |
+| Top 0.5% | Top 34% | Top 35% |
+| Top 1.0% | Top 44% | Top 45% |
+| Top 5% | Top 68% | Top 65% |
+| Top 10% | Top 80% | Top 82% |
+
+Only 10 of 28 Gauntlet boards produced a simulated finish labeled exactly Top 1.0% under the original ranking. The table summarizes the mix of results. Each actual comparison uses the full board distribution. For example, on challenge #6, Team Draft scores of 38.5 and 40.4 both showed Top 0.1%. The estimates are Top 11% and Top 2% respectively.
+
 ## Reproduce the checks
 
 Run from the repository root. To regenerate the calendar separately, use the final two commands.

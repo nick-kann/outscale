@@ -21,8 +21,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="modulepreload" href="./outscale/gauntlet/ui.js?v=legends-2.7">
-  <link rel="modulepreload" href="./outscale/gauntlet/rules.js?v=3">
+  <link rel="modulepreload" href="./outscale/gauntlet/ui.js?v=legends-2.8">
+  <link rel="modulepreload" href="./outscale/gauntlet/rules.js?v=4">
   <link rel="preload" href="./outscale/gauntlet/stories.json?v=90" as="fetch" crossorigin>
   <link rel="stylesheet" href="./src/shared/styles.css?v=31">
   <link rel="stylesheet" href="./src/shared/how-to-play.css?v=2">
@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="./outscale/gauntlet/style.css">
   <link rel="stylesheet" href="./outscale/analytics.css?v=2">
   <link rel="stylesheet" href="./outscale/brand/crest.css?v=2">
-  <link rel="stylesheet" href="./outscale/brand/draft-results.css">
+  <link rel="stylesheet" href="./outscale/brand/draft-results.css?v=2">
   <link rel="stylesheet" href="./outscale/gauntlet/results.css">
   <script type="module">
     const game = document.querySelector('#game');
@@ -44,7 +44,7 @@
       game.replaceChildren(message + ' ', retry);
     }
     const timeout = setTimeout(() => offerRetry('Gauntlet is taking longer than expected.'), 8000);
-    import('./outscale/gauntlet/ui.js?v=legends-2.7').catch(error => {
+    import('./outscale/gauntlet/ui.js?v=legends-2.8').catch(error => {
       console.error(error);
       offerRetry('Gauntlet could not start. ' + error.message);
     }).finally(() => clearTimeout(timeout));
