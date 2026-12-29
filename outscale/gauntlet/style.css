@@ -16,7 +16,7 @@
 .bosses .boss-grain { z-index:-2 }
 /* Give the portrait 20px from the challenge panel without shrinking the text. */
 @media (min-width:851px) {
-  .five-boss .opponents { position:static }
+  .five-boss .opponents { position:sticky; top:12px }
   .five-boss .villain { height:clamp(215px,26vh + 20px,305px) }
   .opponent .challenge { padding-block:12px }
   .opponent .target { margin-bottom:7px }
@@ -52,6 +52,8 @@
 }
 @media (max-width:700px) {
   .five-boss .fighters .shop-portrait { aspect-ratio:1.2 }
+  .five-boss .fighters:is(.size-4,.size-5) .shop-portrait { aspect-ratio:2.15 }
+  .five-boss .fighters.size-4 .shop-content > b { min-height:1em }
   .five-boss .villain h2 { font-size:24px }
   .five-boss .stat-tiles > span { font-size:11px }
   .five-boss .fighters .card-stats > span { font-size:10px; padding-inline:2px }
@@ -107,6 +109,7 @@
 }
 @media (max-width:380px) {
   .five-boss .villain small { font-size:8px; letter-spacing:0 }
+  .five-boss .cards:not(.size-2,.size-4) .shop-content > b { font-size:clamp(15px,4.7vw,17px); letter-spacing:0 }
   .five-boss .opponent .stat-tiles > span { font-size:9px; padding-inline:0 }
   .five-boss .fighters .card-stats > span { font-size:9px; padding-inline:1px }
   .five-boss .villain h2 { font-size:20px }
@@ -133,8 +136,7 @@
 }
 .bench .result-card-team-identity { align-content:start; gap:3px }
 .bench .result-card-meta p { margin:0; font-size:10px; line-height:1.2; letter-spacing:.05em }
-.bench .exhausted { filter:grayscale(1) brightness(.78) }
-.bench .exhausted .result-card-stamina { color:#fff; border-color:#ddd }
+
 
 /* Keep the recap in place while a fighter is inspected. */
 #fighter-detail {
@@ -355,4 +357,55 @@ body:has(.story-reader[open]) { overflow:hidden }
   .story-reader .story-back img { display:none }
   .story-reader .story-back strong { margin-top:0 }
   .story-reader .story-back p::before { margin:6px auto }
+}
+
+/* Keep spent recruits inspectable without putting them between live choices. */
+.spent { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin:10px 0 }
+.spent button {
+  display:flex; gap:6px; align-items:center; background:#191922;
+  border:1px solid var(--draft-line); border-radius:6px; padding:4px 8px 4px 4px;
+  font:700 12px var(--body); color:var(--muted); min-height:44px;
+}
+.spent button:hover { border-color:var(--accent); color:var(--paper) }
+.spent img { width:30px; height:34px; object-fit:cover; border-radius:3px; filter:grayscale(1) }
+.five-boss :is(.opponents,.gauntlet-arena,.bosses) { scroll-margin-top:8px }
+.five-boss #next { scroll-margin-bottom:calc(16px + env(safe-area-inset-bottom)) }
+.five-boss .recruit-cards:is(.size-5,.size-6) .shop-portrait { aspect-ratio:1.55 }
+.five-boss .recruit-cards:is(.size-5,.size-6) .shop-content { padding:5px }
+.five-boss .recruit-cards:is(.size-5,.size-6) .story-card { margin-bottom:12px }
+.five-boss .cards.size-5 { grid-template-columns:repeat(6,minmax(0,1fr)) }
+.five-boss .cards.size-5 .story-card { grid-column:span 2 }
+.five-boss .cards.size-5 .story-card:nth-child(4) { grid-column:2 / span 2 }
+.five-boss .cards.size-4 { grid-template-columns:repeat(2,minmax(0,1fr)); max-width:460px }
+.five-boss .tabletop .controls:not(:has(.duo-preview)) {
+  padding:9px 0 max(9px,env(safe-area-inset-bottom));
+}
+.five-boss .controls #commit { max-width:100%; white-space:normal }
+
+@media(min-width:851px) {
+  .five-boss .tabletop:has(.sealed-pack) { align-self:start }
+}
+@media(max-width:850px) {
+  .five-boss .cards { margin-top:10px }
+  .five-boss .tabletop > p { margin-block:4px 8px }
+  .five-boss .story-flip { height:40px }
+  .five-boss .story-card { padding-bottom:44px }
+  .five-boss .controls { padding-block:8px }
+}
+
+/* On phones the full boss panel can scroll away before the second row. */
+.target-strip { display:none }
+@media(max-width:850px) {
+  .past-targets .target-strip {
+    display:block; position:sticky; top:0; z-index:3; height:0; pointer-events:none;
+  }
+  .target-strip div {
+    display:flex; justify-content:center; align-items:center; gap:9px;
+    background:#141621fa; color:var(--accent); font:800 13px/1.25 var(--body);
+    border-bottom:1px solid #efc07c88; padding:8px 4px; box-shadow:0 4px 10px #0006;
+  }
+  .target-strip span { display:flex; align-items:center; gap:3px }
+  .target-strip b { color:var(--paper); font:400 18px/1 var(--display); letter-spacing:.4px }
+  .target-strip svg { width:17px; height:17px }
+  .tabletop button { scroll-margin-top:42px }
 }

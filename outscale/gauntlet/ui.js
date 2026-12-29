@@ -1,16 +1,17 @@
-import { openPack, revealRecruit } from './open-pack.js?v=2';
+import { watchDaily } from '../brand/daily.js';
+import { openPack, revealRecruit } from './open-pack.js?v=3';
 import { cardTap, sound } from '../sounds.js';
 import { accent, flyCard, takeCard } from '../card-motion.js?v=2';
 import { portraitSources, bossWidth, scoutWidth, variant } from '../images.js';
 import { statIcon } from '../../src/shared/stat-icons.js';
 import { estimates } from '../estimates/index.js?v=2';
-import { runResults } from './results.js?v=4';
-import { resultTitle, resultRankLine, shareResults } from '../results-share.js?v=5';
-import { encodeGauntletRun, readGauntletRun } from '../../src/gauntlet/gauntlet-share.js';
+import { runResults } from './results.js?v=5';
+import { resultTitle, resultRankLine, shareResults } from '../results-share.js?v=6';
+import { encodeGauntletRun, readGauntletRun } from '../../src/gauntlet/gauntlet-share.js?v=2';
 import { setupHowToPlay } from '../../src/shared/how-to-play.js?v=3';
 import { escapeHTML, resultCharacterCard, showPortraitFallbacks } from '../../src/shared/result-character-card.js?v=8';
 import { newYorkDay as dateKey, dayLabel } from '../harbor-tides.js';
-import { catalog, daily, editions, version as currentVersion, stats, remaining, fight, solve, picking, replay, gauntletRankLabel } from './rules.js?v=5';
+import { catalog, daily, editions, version as currentVersion, stats, remaining, fight, solve, nextPack, availableFighters, trials, replay, gauntletRankLabel } from './rules.js?v=6';
 import { playDuel, prepareBattle } from '../harbor-playback.js?v=92';
 
 const $ = selector => document.querySelector(selector);
@@ -22,12 +23,21 @@ const valid = /^\d{4}-\d{2}-\d{2}$/.test(requested) && Number.isFinite(Date.pars
   && new Date(requested).toISOString().startsWith(requested);
 const date = valid ? requested : dateKey();
 const version = params.get('v') ?? currentVersion;
-const edition = editions.get(version);
+const trial = trials.get(version);
+const calendarVersion = trial ? 'legends-2' : version;
+const edition = editions.get(calendarVersion);
 if (!edition) throw Error('Unknown Gauntlet version');
 // Old preview links can still resume their separate saves.
 const dailyKey = 'outscale:gauntlet:' + version + ':' + date;
 let key = dailyKey;
-$('#day').textContent = dayLabel(date);
+$('#day').textContent = dayLabel(date) + (trial ? ' · ' + trial.name + ' playtest' : '');
+const recruitCount = trial ? trial.draws.reduce((sum,n) => sum + n) : 6;
+const instructions = trial
+  ? 'Pick two of ' + (trial.omit ? 'five' : 'six') + ' to start. ' +
+    (trial.draws[1] === 2 ? 'Take two more before fight two, then one per fight.' : 'Take one more before each later fight.')
+  : 'Open two packs before the first fight, then one before each later fight.';
+if (trial) $('.game-summary').textContent = instructions + ' Each fighter can fight twice.';
+
 async function load(file) {
   const response = await fetch(new URL(file,import.meta.url));
   if (!response.ok) throw Error('Could not load ' + file);
@@ -40,8 +50,8 @@ setupHowToPlay(() => [
     scene: 'showdown', actors: ['perseus','medusa'], dialogue: 'Who’s waiting at the end?',
   },
   {
-    title: 'Pick one card per pack',
-    caption: 'Open two packs before the first fight, then one before each later fight. Flip cards to read their stories. Recruit one to reveal its ratings.',
+    title: trial ? 'Pick your opening pair' : 'Pick one card per pack',
+    caption: instructions + ' Tap Story for the backstory. Recruiting reveals ratings.',
     scene: 'recruitment', actors: ['pegasus','mulan'], dialogue: 'Let’s open the packs!',
   },
   {
@@ -58,19 +68,18 @@ setupHowToPlay(() => [
 
 const estimatePromise = estimates(version, date);
 const [roster, ratings, calendar, stories] = await Promise.all([
-  '../' + edition.roster, '../' + edition.ratings, version + '.json', 'stories.json?v=90',
+  '../' + edition.roster, '../' + edition.ratings, calendarVersion + '.json', 'stories.json?v=90',
 ].map(load));
-const day = daily(date,calendar,catalog(roster,ratings));
-const sharedRun = valid && params.has('v') ? readGauntletRun(params.get('run'), day, replay) : null;
+const day = daily(date,calendar,catalog(roster,ratings),trial);
+watchDaily(date, 'Gauntlet', trial ? './gauntlet?v=' + version : './gauntlet');
+const sharedRun = valid && params.has('v') ? readGauntletRun(params.get('run'), day, replay, recruitCount) : null;
 const fighterDialog = $('#fighter-detail');
 fighterDialog.addEventListener('click', e => {
   if (e.target === fighterDialog) fighterDialog.close();
 });
 const rounds = day.bosses.length;
 const packCount = day.packs.length;
-function needsPick() {
-  return picking(state);
-}
+
 const counts = await estimatePromise;
 let solved;
 let actions=[], started=false, selected=[], scout, recap=false, stored=null;
@@ -91,8 +100,9 @@ function restore() {
   reset();
 }
 function reset() {
-  selected=state.roster.length===2 && !state.fights.length?[0,1]:[];
-  recap=Array.isArray(actions.at(-1)) && state.fights.length<rounds;
+  const ready = availableFighters(state);
+  selected = !nextPack(day,state) && ready.length === 2 ? ready : [];
+  recap=state.fights.length > 0 && state.fights.length<rounds && !!nextPack(day,state);
   scout=Math.min(rounds-1,activeFight());
   render();
 }
@@ -105,20 +115,31 @@ function saveProgress(next) {
   return true;
 }
 function commit(action) {
+  const battling = !nextPack(day, state);
   const next=[...actions,action];
   const result=replay(day,next);
   if (!saveProgress(next)) return false;
   actions=next;
   state=result;
   if (actions.length === 1) metrics?.track('first_pick', { recruit: state.roster[0].id });
-  if (Array.isArray(action)) {
+  if (battling) {
     const fight = state.fights.length;
     metrics?.track('fight_completed', { fight, opponent: day.bosses[fight-1].id, won: state.fights.at(-1).win });
     if (fight === rounds) metrics?.track('game_completed', { score: state.total, wins: state.wins });
   }
   reset();
   game.focus({preventScroll:true});
-  if (Array.isArray(action)) window.scrollTo(0,0);
+  if (battling) {
+    // Keep the report and Next pack together. Include the boss grid when it fits.
+    const next = $('#next');
+    if (next) {
+      const bottom = next.getBoundingClientRect().bottom;
+      const grid = $('.bosses');
+      const start = bottom - grid.getBoundingClientRect().top + 32 <= innerHeight ? grid : $('.gauntlet-arena');
+      start.scrollIntoView({block:'start', behavior:'instant'});
+      next.scrollIntoView({block:'nearest', behavior:'instant'});
+    } else window.scrollTo(0,0);
+  }
   return true;
 }
 function activeFight() {
@@ -236,7 +257,7 @@ function storyCard(card, front) {
     </div>
     <button type="button" class="story-flip" aria-expanded="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-4l2 3m0-6v6h-6M20 13a8 8 0 0 1-14 4l-2-3m0 6v-6h6"/></svg>
-      <span>Flip</span><span class="sr-only"> ${name}</span>
+      <span>Story</span><span class="sr-only"> ${name}</span>
     </button>
   </div>`;
 }
@@ -254,7 +275,7 @@ function flipStory(event) {
   back.inert = !reading;
   turn.classList.toggle('reading',reading);
   button.setAttribute('aria-expanded', String(reading));
-  button.querySelector('span').textContent = reading ? 'Front' : 'Flip';
+  button.querySelector('span').textContent = reading ? 'Front' : 'Story';
   if (reading) back.scrollTop = 0;
   const updateCue = () => button.parentElement.classList.toggle('more-story',
     !back.inert && back.scrollHeight - back.clientHeight - back.scrollTop > 2);
@@ -327,8 +348,13 @@ function collectible(card, fightsLeft) {
 
 function lineup(roster,fights) {
   if (!roster.length) return '';
-  return `<aside class="lineup"><small>Your team · ${roster.length}/${packCount}</small>
-    <div class="bench">${roster.map(c => collectible(c,remaining(c,fights))).join('')}</div></aside>`;
+  const active = roster.filter(c => remaining(c,fights));
+  const spent = roster.filter(c => !remaining(c,fights));
+  const chips = spent.map(c => `<button type="button" data-report-fighter="${c.id}" aria-haspopup="dialog">
+    <img src="${c.portrait}" alt="">${escapeHTML(c.name)}</button>`).join('');
+  return `<aside class="lineup"><small>Your team · ${roster.length}/${recruitCount}</small>
+    ${spent.length ? `<div class="spent"><small>Exhausted</small>${chips}</div>` : ''}
+    <div class="bench">${active.map(c => collectible(c,remaining(c,fights))).join('')}</div></aside>`;
 }
 
 function cardStats(c) {
@@ -358,20 +384,48 @@ function card(c,i,picking) {
 function pack(n) {
   return `<div class="stage"><button type="button" id="open" class="booster" aria-label="Open pack ${n} of ${packCount}"></button></div>`;
 }
-function recruitLabel(cards) {
-  return selected.length ? 'Recruit ' + cards[selected[0]].name : 'Select a card';
+function recruitLabel(pack) {
+  if (pack.take === 2) return ['Pick two cards', 'Pick one more', 'Recruit both'][selected.length];
+  return selected.length ? 'Recruit ' + pack.cards[selected[0]].name : 'Select a card';
 }
 
-function arena(picking) {
+function arena(pack) {
   const {roster,fights}=state;
-  const n=roster.length;
-  const cards=picking?day.packs[n]:roster;
-  const ready=selected.length===(picking?1:2);
-  return `<h2 tabindex="-1">${picking?'Pack '+(n+1)+' of '+packCount+' · Pick one':'Fight '+(fights.length+1)+' · '+day.bosses[fights.length].name}</h2>
-    <p>${picking?'Recruit one. Discard the other two.':'Select two fighters. Each can fight twice.'}</p>
-    <div class="cards ${picking ? 'recruit-cards' : 'fighters'} size-${cards.length}">${cards.map((c,i)=>card(c,i,picking)).join('')}</div>
-    <div class="controls">${!picking?'<div class="duo-preview" aria-live="polite">'+duoPreview()+'</div>':''}<button class="primary-button" id="commit" ${ready?'':'disabled'}>${picking?recruitLabel(cards):'Fight '+day.bosses[fights.length].name}</button></div>`;
+  const indices = pack ? pack.cards.map((_,i) => i) : availableFighters(state);
+  const ready = selected.length === (pack ? pack.take : 2);
+  const boss = day.bosses[fights.length];
+  const title = pack ? 'Pack '+(pack.index+1)+' of '+packCount+' · Pick '+(pack.take===2?'two':'one')
+    : 'Fight '+(fights.length+1)+' · '+boss.name;
+  const hint = pack ? 'Recruit to reveal ratings. Tap a boss to scout.'
+    : indices.length === 2 ? 'Only pair available · Check the preview below.' : 'Select two fighters. Each can fight twice.';
+  const cards = indices.map(i => card(pack ? pack.cards[i] : roster[i],i,!!pack)).join('');
+  return `<div class="target-strip" aria-hidden="true"></div><h2 tabindex="-1">${title}</h2><p>${hint}</p>
+    <div class="cards ${pack ? 'recruit-cards' : 'fighters'} size-${indices.length}">${cards}</div>
+    <div class="controls">${pack ? '' : '<div class="duo-preview" aria-live="polite">'+duoPreview()+'</div>'}
+      <button class="primary-button" id="commit" ${ready?'':'disabled'}>${pack ? recruitLabel(pack) : 'Fight '+boss.name}</button>
+    </div>`;
 }
+
+// Keep a fully visible panel still. After a long recap, restore the next
+// opponent and its targets above the pack without shifting the pack on open.
+function frameBoss() {
+  const panel = $('.opponents');
+  if (!panel) return;
+  const rect = panel.getBoundingClientRect();
+  if (rect.top < 0 || rect.bottom > innerHeight) panel.scrollIntoView({block:'start',behavior:'instant'});
+}
+
+function updateTargets() {
+  const strip = game.querySelector('.target-strip');
+  if (!strip) return;
+  const boss = day.bosses[scout];
+  const tiles = boss.tests.map(i => `<span>${statIcon(stats[i])}${boss.target}</span>`);
+  strip.innerHTML = `<div><b>${boss.name}</b>${tiles.join('')}</div>`;
+}
+
+const panelObserver = new IntersectionObserver(([entry]) => {
+  game.classList.toggle('past-targets', entry.boundingClientRect.bottom <= 0);
+}, {threshold:0});
 
 function fightOutcome(fight) {
   return `<span class="results-outcome ${fight.win?'won':'lost'}">${fight.win?'Victory':'Defeat'} <strong>${fight.score}/15</strong></span>`;
@@ -422,6 +476,8 @@ function showFighterCard(button) {
 }
 
 function render() {
+  panelObserver.disconnect();
+  game.classList.remove('past-targets');
   if (fighterDialog.open) fighterDialog.close();
   const status = $('#gauntlet-share-status');
   status.textContent = sharedRun
@@ -442,38 +498,38 @@ function render() {
           </div>
         </li>`).join('')}</ol>
       <div class="gauntlet-start-controls">
-        <p>Pick one card from each pack and send two fighters into each battle.</p>
+        <p>${trial ? instructions : 'Pick one card from each pack and send two fighters into each battle.'}</p>
         <button type="button" class="primary-button" id="start-run">Start Gauntlet</button>
       </div>
     </section>`;
     return;
   }
   const {roster,fights}=state;
-  const picking=needsPick();
+  const picking=nextPack(day,state);
   const done=fights.length===rounds;
   setAtmosphere();
   if (done) {
     metrics?.track('results_viewed', { comparison: !!sharedRun });
-    solved ??= { ...solve(day), counts };
+    // All playtest boards have a sweep. Search winning paths only and never
+    // present a percentile from another edition's simulations.
+    solved ??= { ...solve(day, !!trial), counts };
     game.innerHTML = runResults(day, date, state, sharedRun, solved, (boss, result) =>
       statTiles(boss, result.values) + fightEffects(boss, result, 'results'));
     return;
   }
-  const title=roster.length?'Choose your next recruit':'Choose your first recruit';
-  const packHint=`Pack ${roster.length+1} of ${packCount} · Select to open`;
+  const title = picking?.take === 2 ? (roster.length ? 'Choose two reinforcements' : 'Choose your opening pair')
+    : roster.length ? 'Choose your next recruit' : 'Choose your first recruit';
+  const packHint = picking && `Pack ${picking.index+1} of ${packCount} · Select to open`;
   const content=recap?report(fights.at(-1),fights.length-1)+`<button class="primary-button" id="next">${picking?'Next pack':'Next fight'}</button>`
     :picking?`<div class="sealed-pack"><h2>${title}</h2>
-      <p>${packHint}</p>${pack(roster.length+1)}</div>
-      <div class="pack-preview" inert>${arena(true)}</div>`
+      <p>${packHint}</p>${pack(picking.index+1)}</div>
+      <div class="pack-preview" inert>${arena(picking)}</div>`
     :arena(false);
   game.innerHTML=banners()+`<div class="gauntlet-arena">${opponent()}<section class="tabletop">${content}</section></div>`+lineup(roster,fights);
+  panelObserver.observe(game.querySelector('.opponents'));
+  updateTargets();
   const bench = game.querySelector('.bench');
-  if (bench) {
-    showPortraitFallbacks(bench);
-    roster.forEach((card,i) => {
-      if (!remaining(card,fights)) bench.children[i].querySelector('article').classList.add('exhausted');
-    });
-  }
+  if (bench) showPortraitFallbacks(bench);
 }
 
 let consecutiveSkips = 0;
@@ -504,11 +560,12 @@ game.onclick=async event=>{
   const btn=event.target.closest('button');
   if (!btn||btn.disabled) return;
   const {boss,card}=btn.dataset;
-  const picking=needsPick();
+  const picking=nextPack(day,state);
   if (btn.id==='start-run') {
     if (!saveProgress(actions)) return;
     started=true;
     render();
+    frameBoss();
     prepareFight();
     game.focus({preventScroll:true});
   } else if (btn.hasAttribute('data-report-fighter')) {
@@ -520,6 +577,7 @@ game.onclick=async event=>{
   } else if (boss!==undefined) {
     if (scout === Number(boss)) return;
     scout=Number(boss);
+    updateTargets();
     game.querySelectorAll('[data-boss]').forEach((tab,i)=>tab.setAttribute('aria-pressed',i===scout));
     game.querySelectorAll('.opponent').forEach((panel,i)=>panel.setAttribute('aria-hidden',i!==scout));
     game.querySelectorAll('.card-stats').forEach(row => {
@@ -533,6 +591,7 @@ game.onclick=async event=>{
   } else if(btn.id==='next') {
     recap=false; scout=state.fights.length; render();
     prepareFight();
+    frameBoss();
     $('.gauntlet-arena').classList.add('advancing');
     $(picking ? '#open' : '.tabletop > h2').focus({preventScroll:true});
   } else if(btn.id==='open') {
@@ -545,39 +604,52 @@ game.onclick=async event=>{
     openPack(btn, origin, game.querySelectorAll('.recruit-cards .story-card'));
   } else if(card!==undefined) {
     const i=Number(card);
-    selected=selected.includes(i)?selected.filter(x=>x!==i):picking?[i]:[...selected.slice(-1),i];
+    const take = picking ? picking.take : 2;
+    selected = selected.includes(i) ? selected.filter(x => x !== i) : [...selected, i].slice(-take);
     for(const item of game.querySelectorAll('[data-card]')) {
       item.setAttribute('aria-pressed',String(selected.includes(Number(item.dataset.card))));
     }
     if (selected.includes(i)) accent(btn);
-    $('#commit').disabled=selected.length!==(picking?1:2);
+    $('#commit').disabled = selected.length !== take;
     if(!picking) $('.duo-preview').innerHTML=duoPreview();
-    if(picking) $('#commit').textContent=recruitLabel(day.packs[state.roster.length]);
+    if(picking) $('#commit').textContent=recruitLabel(picking);
   } else if(btn.id==='commit') {
-    const face = picking && $('.recruit-cards [aria-pressed=true] img');
-    const origin = face && face.getBoundingClientRect();
-    const preview = face && face.currentSrc;
-    if (!commit(picking ? selected[0] : selected)) return;
-    if (!picking) return movie();
+    if (!picking) {
+      if (commit(selected)) movie();
+      return;
+    }
+    const picks = selected.map(index => {
+      const face = game.querySelector(`.recruit-cards [data-card="${index}"] img`);
+      return { origin:face.getBoundingClientRect(), preview:face.currentSrc, card:picking.cards[index] };
+    });
+    if (!commit(picking.take === 1 ? selected[0] : selected)) return;
     prepareFight();
-    const recruit = $('.bench .story-card:last-child article');
-    revealRecruit(origin, recruit, portrait => {
-      const landing = flyCard(takeCard(portrait), recruit.querySelector('.result-card-art img'), {
-        name:state.roster.at(-1).name, count:state.roster.length+'/'+packCount,
-      });
-      cardTap(landing);
-    }, preview);
+    const recruits = [...game.querySelectorAll('.bench article')].slice(-picks.length);
+    function reveal(i) {
+      const {origin,preview,card} = picks[i];
+      const recruit = recruits[i];
+      const another = i+1 < picks.length;
+      revealRecruit(origin, recruit, portrait => {
+        if (!recruit.isConnected) return;
+        const landing = flyCard(takeCard(portrait), recruit.querySelector('.result-card-art img'), {
+          name:card.name, count:(state.roster.length-picks.length+i+1)+'/'+recruitCount,
+        });
+        cardTap(landing);
+        return another ? () => reveal(i+1) : frameBoss;
+      }, preview, another ? 'Reveal next' : 'Continue');
+    }
+    reveal(0);
   } else if(btn.classList.contains('results-copy')) {
     const url=new URL(location.pathname,location.origin);
     url.search=new URLSearchParams({day:date,v:version,run:encodeGauntletRun(actions)});
-    const rank = gauntletRankLabel(solved, state);
+    const rank = trial ? '' : gauntletRankLabel(solved, state);
     const fights = state.fights.map(f => f.win ? '🟩' : '🟥').join('');
-    const text = `${resultTitle(date, 'Gauntlet')}\n${fights}  ${state.wins}/${rounds} wins\n⚔️ ${state.total} / ${rounds * 15}\n\n${resultRankLine(rank)}${url}`;
+    const text = `${resultTitle(date, trial ? 'Gauntlet · ' + trial.name + ' playtest' : 'Gauntlet')}\n${fights}  ${state.wins}/${rounds} wins\n⚔️ ${state.total} / ${rounds * 15}\n\n${resultRankLine(rank)}${url}`;
     if (!await shareResults(btn, text, metrics?.track)) window.prompt('Copy result',text);
   }
 };
 restore();
-if (key === dailyKey) import('../analytics.js?v=3').then(({ setupAnalytics }) => {
+if (!trial && key === dailyKey) import('../analytics.js?v=3').then(({ setupAnalytics }) => {
   const done = state.fights.length === rounds;
   metrics = setupAnalytics({
     mode: 'gauntlet', version, day: date, boss: day.bosses.at(-1).id, shared: !!sharedRun,
@@ -586,4 +658,3 @@ if (key === dailyKey) import('../analytics.js?v=3').then(({ setupAnalytics }) =>
   if (done) metrics?.track('results_viewed', { comparison: !!sharedRun });
 }).catch(() => {});
 window.addEventListener('storage',e=>{if(e.key===key) restore();});
-setInterval(()=>{if(!valid&&date!==dateKey()) location.reload();},30000);

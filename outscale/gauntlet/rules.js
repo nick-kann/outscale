@@ -6,6 +6,14 @@ export const editions = new Map([
   ['legends-1', { roster: 'roster-v6.json', ratings: 'ratings-v8.json' }],
   [version, { roster: 'roster-v8.json', ratings: 'ratings-v9.json' }],
 ]);
+// The experiments reuse the frozen Legends 2 boards and have their own save keys.
+export const trials = new Map([
+  ['booster-1', { name:'Booster', draws:[2,1,1,1,1] }],
+  ['reserve-1', { name:'Reserve', draws:[2,2,1,1,1] }],
+  // Frozen indices from balance/booster.mjs. Each remaining card can start a sweep.
+  ['reserve-2', { name:'Reserve Five', draws:[2,2,1,1,1],
+    omit:[3,1,4,0,2,4,0,0,0,4,2,5,0,3,0,1,2,3,0,0,2,0,2,1,0,0,3,1] }],
+]);
 export const stats = ['Power', 'Speed', 'Defense', 'Combat', 'Intelligence', 'Tactics'];
 const [P,S,D,C,I,T] = stats.map((_,i) => i);
 export const tiers = [
@@ -88,18 +96,35 @@ export function eligible(card, pack, bosses) {
   return bosses.slice(Math.max(0,pack-1)).some(b => b.tests.some(s => card.affected.includes(s)));
 }
 
-export function daily(date, calendar, cards) {
+export function daily(date, calendar, cards, trial) {
   const n = calendar.length;
-  const entry = calendar[(dayOffset(date) % n + n) % n];
+  const index = (dayOffset(date) % n + n) % n;
+  const entry = calendar[index];
   const bosses = opponentsFor(entry.bosses, cards);
   const packs = entry.packs.map(pack => pack.map(id => cards.get(id)));
   if (bosses.length !== 5 || packs.length !== 6 || new Set(packs.flat()).size !== 18 ||
       packs.some((pack,i) => pack.length !== 3 || pack.some(c => !c || !eligible(c,i,bosses)))) throw Error('Invalid Gauntlet');
+  if (trial) {
+    const opening = packs[0].concat(packs[1]).filter((_,i) => i !== trial.omit?.[index]);
+    return {bosses, packs:[opening, ...packs.slice(2)], trial};
+  }
   return {bosses,packs};
 }
 
 export const remaining = (card, fights) => 2 - fights.filter(f => f.duo.includes(card)).length;
-export const picking = ({roster,fights}) => fights.length < 5 && roster.length < fights.length + 2;
+// One action per pack, even when the player drafts two cards together.
+export function nextPack(day, {roster, fights}) {
+  const round = fights.length;
+  if (round >= day.bosses.length) return null;
+  const draws = day.trial?.draws;
+  const index = draws ? round : roster.length;
+  const target = draws ? draws.slice(0, round + 1).reduce((a,b) => a+b) : round + 2;
+  return roster.length < target ? { index, cards:day.packs[index], take:draws?.[index] ?? 1 } : null;
+}
+
+export function availableFighters({roster, fights}) {
+  return roster.flatMap((card,i) => remaining(card,fights) ? [i] : []);
+}
 
 export function fight(boss, duo, fights) {
   const last = fights.at(-1);
@@ -130,9 +155,12 @@ export function replay(day, actions) {
   let total = 0, wins = 0;
   for (const action of actions) {
     if (fights.length === 5) throw Error('Run complete');
-    if (picking({roster,fights})) {
-      if (![0,1,2].includes(action)) throw Error('Invalid pick');
-      roster.push(day.packs[roster.length][action]);
+    const pack = nextPack(day, {roster,fights});
+    if (pack) {
+      const picks = pack.take === 1 ? [action] : action;
+      if (!Array.isArray(picks) || picks.length !== pack.take || new Set(picks).size !== pack.take ||
+          !picks.every(i => Number.isInteger(i) && pack.cards[i])) throw Error('Invalid pick');
+      roster.push(...picks.map(i => pack.cards[i]));
     } else {
       if (!Array.isArray(action) || action.length !== 2 || action[0] === action[1] ||
           !action.every(i => Number.isInteger(i) && roster[i] && remaining(roster[i],fights))) throw Error('Invalid pair');
@@ -159,8 +187,14 @@ export function solve(day, screen = false) {
     const round = fights.length;
     if (round === 5) {
       if (wins === 5) {
-        openings.add(actions[0]);
-        pairs.add(3 * actions[0] + actions[1]);
+        if (day.trial) {
+          const [a,b] = actions[0];
+          openings.add(a).add(b);
+          pairs.add(6 * a + b);
+        } else {
+          openings.add(actions[0]);
+          pairs.add(3 * actions[0] + actions[1]);
+        }
         probability += weight;
         greedySweep ||= greedy;
         sweeps++;
@@ -170,12 +204,25 @@ export function solve(day, screen = false) {
       if (score > bestScore) { bestScore = score; bestActions = actions.slice(); }
       return;
     }
-    if (picking({roster,fights})) {
-      day.packs[roster.length].forEach((card,i) => {
-        roster.push(card); actions.push(i);
-        visit(wins,total,weight/3,greedy);
-        roster.pop(); actions.pop();
-      });
+    const pack = nextPack(day, {roster,fights});
+    if (pack) {
+      const {cards, take} = pack;
+      const choices = take === 1 ? cards.length : cards.length * (cards.length - 1) / 2;
+      for (let i=0; i<cards.length; i++) {
+        roster.push(cards[i]);
+        if (take === 1) {
+          actions.push(i);
+          visit(wins,total,weight/choices,greedy);
+          actions.pop();
+        } else {
+          for (let j=i+1; j<cards.length; j++) {
+            roster.push(cards[j]); actions.push([i,j]);
+            visit(wins,total,weight/choices,greedy);
+            roster.pop(); actions.pop();
+          }
+        }
+        roster.pop();
+      }
       return;
     }
     const left = roster.map(c => remaining(c,fights));

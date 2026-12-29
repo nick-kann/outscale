@@ -61,7 +61,8 @@ export function openPack(wrapper, origin, cards) {
     const x = origin.left + origin.width/2 - box.left - box.width/2;
     const y = origin.top + origin.height*.42 - box.top - box.height/2;
     const scale = Math.min(origin.width/box.width,origin.height/box.height)*.82;
-    const delay = ripTime + i*70;
+    const delay = ripTime + i*(cards.length > 3 ? 45 : 70);
+    const spread = i - (cards.length-1)/2;
     const back = document.createElement('span');
     back.className = 'pack-back';
     back.setAttribute('aria-hidden','true');
@@ -69,8 +70,8 @@ export function openPack(wrapper, origin, cards) {
     card.append(back);
     const deal = card.animate([
       {transform:`translate(${x}px,${y}px) scale(${scale})`,opacity:0},
-      {transform:`translate(${x*.91}px,${y*.9-origin.height*.42}px) rotate(${(i-1)*9}deg) scale(${scale})`,opacity:1,offset:.24},
-      {transform:`translate(${x*.19}px,-12%) rotate(${(i-1)*8}deg) scale(.85)`,offset:.48},
+      {transform:`translate(${x*.91}px,${y*.9-origin.height*.42}px) rotate(${spread*9}deg) scale(${scale})`,opacity:1,offset:.24},
+      {transform:`translate(${x*.19}px,-12%) rotate(${spread*8}deg) scale(.85)`,offset:.48},
       {transform:'translateY(-7%) perspective(850px) rotateY(90deg) scale(.93)',offset:.64},
       {transform:'translateY(-7%) perspective(850px) rotateY(-90deg) scale(.93)',offset:.64},
       {transform:'translateY(1%) perspective(850px) rotateY(0deg) scale(1.012)',offset:.91},
@@ -82,7 +83,7 @@ export function openPack(wrapper, origin, cards) {
 }
 
 // Lift a copy of the committed card so the reveal always matches the bench.
-export function revealRecruit(origin, recruit, land, preview) {
+export function revealRecruit(origin, recruit, land, preview, nextLabel = 'Continue') {
   const stage = document.createElement('dialog');
   stage.className = 'recruit-reveal';
   stage.setAttribute('aria-label', recruit.getAttribute('aria-label') + ' ratings');
@@ -97,7 +98,7 @@ export function revealRecruit(origin, recruit, land, preview) {
   const next = document.createElement('button');
   next.type = 'button';
   next.className = 'primary-button';
-  next.textContent = 'Continue';
+  next.textContent = nextLabel;
   stage.append(card,next);
   recruit.closest('#game').append(stage);
   stage.showModal();
@@ -107,9 +108,10 @@ export function revealRecruit(origin, recruit, land, preview) {
     event.preventDefault();
     hits.abort();
     // Snapshot the portrait before closing the dialog hides its geometry.
-    land(portrait);
+    const afterClose = land(portrait);
     stage.close();
     stage.remove();
+    afterClose?.();
   }
   stage.onclick = stage.oncancel = finish;
 

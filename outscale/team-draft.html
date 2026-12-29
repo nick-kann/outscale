@@ -23,12 +23,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="./src/shared/styles.css?v=31">
   <link rel="stylesheet" href="./outscale/gallery.css?v=3">
-  <link rel="stylesheet" href="./outscale/shop.css">
+  <link rel="stylesheet" href="./outscale/shop.css?v=2">
   <link rel="stylesheet" href="./outscale/analytics.css?v=2">
   <link rel="stylesheet" href="./outscale/relics/trial.css?v=2">
   <link rel="stylesheet" href="./outscale/relics/layouts.css?v=2">
   <link rel="stylesheet" href="./outscale/brand/crest.css?v=2">
-  <link rel="stylesheet" href="./outscale/brand/draft-results.css?v=4">
+  <link rel="stylesheet" href="./outscale/brand/draft-results.css?v=5">
   <link rel="modulepreload" href="./outscale/harbor.js?v=relics-5">
   <link rel="modulepreload" href="./outscale/relics/trial.js?v=7">
   <script type="module" src="./src/shared/card-feedback.js?v=4"></script>
@@ -68,6 +68,7 @@
       </div>
     </div>
     <div id="draft-budget" class="draft-budget" hidden>
+      <span id="active-mission" aria-live="polite"></span>
       <strong id="budget"></strong>
       <div class="phase-tabs" id="tabs" role="group" aria-label="Phase to draft into"></div>
       <div id="sticky-phase-weights" aria-live="polite"></div>
@@ -89,6 +90,7 @@
             <label><input type="radio" name="order" value="alpha" aria-label="Name A to Z">A–Z</label>
           </div>
           <p id="shop-instruction" aria-live="polite"></p>
+          <p id="draft-hint"></p>
           <p class="shop-drop-instruction">Drop here to remove</p>
         </header>
         <div id="cards" class="shop-grid printed"></div>
@@ -118,6 +120,6 @@
     <div id="pick-content"></div>
   </dialog>
   <dialog id="modal" aria-labelledby="dialog-title"><div id="content"></div></dialog>
-  <script type="module" src="./outscale/shop.js?v=relics-5.13"></script>
+  <script type="module" src="./outscale/shop.js?v=relics-5.14"></script>
 </body>
 </html>

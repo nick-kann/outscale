@@ -26,7 +26,9 @@ Legends 2 uses the [revised offers](balance/gauntlet-distribution.md) with 90 re
 
 [Play OUTSCALE Gauntlet](https://playoutscale.com/gauntlet) · [Local preview](http://127.0.0.1:4173/gauntlet) · [Legends 1 rules and calendar](balance/gauntlet.md)
 
-Scout all five bosses before opening a pack. Recruit twice before the first fight and once before each later fight. Compare the three abilities and use **Flip** to read each recruit’s story. On desktop, turn over several cards at once and choose **Front** to return to a portrait. On a phone, a larger card opens over the pack. Tap anywhere to flip back. Confirm a recruit to reveal all six ratings. Choose two fighters to meet at least two of the boss’s three targets. Each fighter has two uses, so plan ahead for Fenrir or Cthulhu.
+Scout all five bosses before opening a pack. Recruit twice before the first fight and once before each later fight. Compare the three abilities and use **Story** to read each recruit’s story. On desktop, turn over several cards at once and choose **Front** to return to a portrait. On a phone, a larger card opens over the pack. Tap anywhere to flip back. Confirm a recruit to reveal all six ratings. Choose two fighters to meet at least two of the boss’s three targets. Each fighter has two uses, so plan ahead for Fenrir or Cthulhu.
+
+[Opening playtests](balance/booster.md) · [Pick two of five and take a seventh recruit](http://127.0.0.1:4173/gauntlet?v=reserve-2) · [Pick two of six](http://127.0.0.1:4173/gauntlet?v=booster-1) · [Pick two of six and take a seventh recruit](http://127.0.0.1:4173/gauntlet?v=reserve-1). Each uses separate saves. When only two fighters remain, both are selected for review. Press Fight to commit.
 
 ## Proposed first shop
 
@@ -78,7 +80,7 @@ Use the same version of the character as the portrait and roster. Draw on the or
 
 > Deep in Sherwood Forest lived an outlaw whose arrows rarely missed their mark. With his Merry Men at his side, Robin Hood robbed wealthy travelers and shared their riches with the poor.
 
-Run `node --test outscale/gauntlet.test.mjs` to check coverage. In [local Gauntlet](http://127.0.0.1:4173/gauntlet?day=2027-02-17), turn all three cards over together on desktop. At 320 and 390 pixels, check the larger story card, close it and confirm that focus returns to the same Flip button. Check that the last sentence is reachable, the row stays put and flipping preserves selection. Try keyboard navigation and reduced motion too.
+Run `node --test outscale/gauntlet.test.mjs` to check coverage. In [local Gauntlet](http://127.0.0.1:4173/gauntlet?day=2027-02-17), turn all three cards over together on desktop. At 320 and 390 pixels, check the larger story card, close it and confirm that focus returns to the same Story button. Check that the last sentence is reachable, the row stays put and flipping preserves selection. Try keyboard navigation and reduced motion too.
 
 ### Reviewing the roster
 

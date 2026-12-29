@@ -5,7 +5,8 @@ import { budget, rotation, versionV5, tideCalendars, tidesRules, expansionRules,
 import { estimates, performanceRank, distribution, rankGuide } from './estimates/index.js?v=2';
 import { tidesDraft, newYorkDay, dayLabel } from './harbor-tides.js';
 import { playHarbor, outcome, prepareBattle } from './harbor-playback.js?v=92';
-import { challengeLabel, resultButtons, resultTitle, resultRankLine, shareResults } from './results-share.js?v=5';
+import { watchDaily } from './brand/daily.js';
+import { challengeLabel, resultButtons, resultTitle, resultRankLine, shareResults } from './results-share.js?v=6';
 import { statIcon as icon } from '../src/shared/stat-icons.js';
 
 const byId = id => document.getElementById(id);
@@ -94,8 +95,11 @@ async function start() {
   for (const card of cards) card.portrait = new URL(card.portrait, import.meta.url).href;
   const shared = !practice && params.get('v') === challenge && (!rotating || params.has('day')) && game.decode(params.get('team'));
   let state = empty(), locked = false, active = 0;
+  if (rotating && !practice) watchDaily(day, 'Team Draft', './team-draft');
+  let stored = null;
   try {
-    const save = !practice && JSON.parse(localStorage.getItem(key));
+    if (!practice) stored = localStorage.getItem(key);
+    const save = JSON.parse(stored);
     if (game.valid(save?.state)) {
       state = save.state;
       locked = save.locked === true && game.cost(state.picks) > 0;
@@ -111,13 +115,44 @@ async function start() {
     });
     if (locked) metrics?.track('results_viewed', { comparison: !!shared });
   }).catch(() => {});
+  // A challenge and the daily draft can be open in different tabs. Restore
+  // the latest snapshot before a stale tab can overwrite a newer lineup.
+  function syncDraft() {
+    if (practice) return true;
+    const current = localStorage.getItem(key);
+    if (stored === current) return true;
+    const latest = JSON.parse(current);
+    if (!game.valid(latest?.state)) return true;
+    stored = current;
+    // Relic controls retain a reference to state.
+    Object.assign(state, { purchase:null }, latest.state);
+    active = [0, 1, 2].includes(latest.active) ? latest.active : 0;
+    locked = latest.locked === true && game.cost(state.picks) > 0;
+    hasPicked ||= game.cost(state.picks) > 0;
+    modal.close();
+    if (locked) showLocked();
+    else render();
+    notify('Updated from another tab');
+    return false;
+  }
+  function refreshDraft() {
+    if (locked) return;
+    try { syncDraft(); } catch { /* Local storage may be unavailable. */ }
+  }
+  window.addEventListener('storage', event => { if (event.key === key) refreshDraft(); });
+  window.addEventListener('pageshow', refreshDraft);
   function save() {
-    if (practice) return;
-    try { localStorage.setItem(key, JSON.stringify({ state, locked, active })); }
-    catch { notify('Local saves unavailable. Keep this tab open.'); }
+    if (practice) return true;
+    try {
+      if (!syncDraft()) return false;
+      const next = JSON.stringify({ state, locked, active });
+      localStorage.setItem(key, next);
+      stored = next;
+    } catch { notify('Local saves unavailable. Keep this tab open.'); }
+    return true;
   }
   const shelf = trial?.mountRelics(game, state, day, challenge, dialog, () => {
-    save();
+    if (!save()) return;
     render();
   });
   const remaining = () => budget - game.cost(state.picks) - (withRelics ? game.price(state) : 0);
@@ -267,6 +302,15 @@ async function start() {
     byId('sticky-phase-weights').innerHTML = weights(active, phase(active), true);
     byId('budget').innerHTML = `<span id="balance">$${remaining()}</span><span class="budget-left"> left</span><span class="budget-detail">of $${budget} · ${state.picks.flat().length} drafted</span>`;
     byId('shop-instruction').textContent = 'Drafting for ' + job(active);
+    byId('active-mission').textContent = 'Phase ' + (active + 1) + ' · ' + job(active);
+    const fleece = withRelics && state.purchase && game.catalog[state.purchase.item].id === 'fleece'
+      && state.picks[active].includes(state.purchase.wearer);
+    const backup = 'Best match leads. First backup adds <strong>' + (fleece ? '¼' : '⅛') + '</strong> of its score.';
+    const nextEmpty = [1, 2].map(offset => (active + offset) % 3).find(slot => !state.picks[slot].length);
+    byId('draft-hint').innerHTML = state.picks[active].length && nextEmpty !== undefined
+      ? `<span>${backup}</span><button type="button" class="secondary-button" id="next-empty" data-slot="${nextEmpty}"
+          aria-label="Draft into empty phase ${nextEmpty + 1}">Go to P${nextEmpty + 1} →</button>`
+      : '<strong>Tap a card to draft.</strong> Ratings appear at lock-in. ' + backup;
     const unfilled = state.picks.filter(row => !row.length).length;
     byId('draft-rule').textContent = unfilled ? `${unfilled} unassigned ${unfilled === 1 ? 'phase scores' : 'phases score'} zero if left empty.` : 'Three phases, up to 15 points each.';
     byId('lock-team').disabled = remaining() === budget;
@@ -295,7 +339,7 @@ async function start() {
     if (withRelics) state.purchase = purchase;
     state.picks = picks;
     if (slot >= 0) active = slot;
-    save();
+    if (!save()) return;
     if (newPick && !hasPicked) {
       hasPicked = true;
       metrics?.track('first_pick', { recruit: cards[i].id });
@@ -324,6 +368,8 @@ async function start() {
     dialog('Lock this lineup?', `<p>$${budget - remaining()} of $${budget} spent. ${remaining() ? 'You can leave money unspent.' : ''}</p>` +
       state.picks.map((row, i) => `<div class="placement"><strong>${i + 1}. ${job(i)}</strong>
         ${row.map(index => `<button data-review="${index}" aria-label="Edit ${title(index)} in phase ${i + 1}">${thumbnail(index)}${title(index)}</button>`).join('') || '<span class="failed">Empty · 0 points</span>'}</div>`).join('') +
+      (state.picks.some(row => row.length > 1) ? '<p>Best match leads. The first backup adds ⅛ of its score' +
+        (state.purchase && game.catalog[state.purchase.item].id === 'fleece' ? ' (¼ in the Golden Fleece phase)' : '') + '.</p>' : '') +
       (withRelics && state.purchase ? `<p>${shelf.summary()}</p>` : '') +
       '<div class="actions"><button data-close>Keep drafting</button><button class="primary" id="confirm">Lock & reveal</button></div>');
   }
@@ -419,7 +465,7 @@ async function start() {
         <div class="tally-stage ${grade}"><span>Phase ${slot + 1}</span> · ${text}</div>
         <h2>${encounter.jobs[mission]}</h2>${names}
       </div>
-      <div class="phase-total">${format(points)}<small>/15</small></div>
+      <div class="phase-total">${format(points)}<small>/15</small>${grade === 'clear' ? '' : '<span class="clear-at">Clear at 12</span>'}</div>
       ${weights(slot, mission)}</li>`;
   }
 
@@ -447,7 +493,7 @@ async function start() {
     const score = rival ? `<div class="versus-score">
       <div><small>You</small>${format(own.total)}</div> <em>vs</em>
       <div><small>Them</small>${format(rival.total)}</div></div>` :
-      `<div class="tally-score">${format(own.total)} <small>/ ${format(best)}</small></div>`;
+      `<div class="tally-score">${format(own.total)} <small class="board-best">Board best · ${format(best)}</small></div>`;
     return `<header class="tally-banner">
       <img src="${banner.src}" alt="">
       <div class="tally-kicker">Team Draft &nbsp; ${challengeLabel(day)}</div>
@@ -590,7 +636,7 @@ async function start() {
     if (event.target.name !== 'opening') return;
     state.route = Number(event.target.value);
     active = 0;
-    save();
+    if (!save()) return;
     render();
   });
   byId('cards').addEventListener('click', event => {
@@ -620,8 +666,9 @@ async function start() {
     if ('slot' in data) {
       if (active === Number(data.slot)) return;
       active = Number(data.slot);
-      save();
+      if (!save()) return;
       render();
+      if (button.id === 'next-empty') byId('tab-' + active).focus({ preventScroll: true });
     } else if ('card' in data) {
       const index = Number(data.card);
       place(index, findSlot(index) === active ? -1 : active);
@@ -635,7 +682,7 @@ async function start() {
     } else if (button.id === 'confirm') {
       modal.close();
       locked = true;
-      save();
+      if (!save()) return;
       if (metrics) {
         const { scores, total } = game.score(state);
         metrics.track('game_completed', {
