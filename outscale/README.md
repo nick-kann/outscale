@@ -8,7 +8,7 @@ The [local daily draft](http://127.0.0.1:4173/team-draft) offers 18 of [90 recru
 
 Can a shop full of gods, monsters and folk heroes make someone stop scrolling and start picking a team? Record recognition and first picks in the next playtest.
 
-**Approved art direction** — [Row C](outscale-palette.jpg), with character-specific colors and settings, paper grain and fine halftone dots. For playback, use crisp, limited-palette pixel art. Read the [visual standards](art/README.md#visual-standards) and [playback examples](art/README.md#harbor-references) before creating art. Use **OUTSCALE** in all caps for the brand and lowercase `outscale` in paths and technical identifiers.
+**Approved art direction** — [Expressive Art Deco cartoon portraits](art/README.md#character-portraits). Use the [six primary references](art/README.md#six-primary-references) for character, framing and color. Keep the Row C paper grain and fine halftone dots in the layout. For playback, use crisp, limited-palette pixel art. Read the [visual standards](art/README.md#visual-standards) and [playback examples](art/README.md#harbor-references) before creating art. Use **OUTSCALE** in all caps for the brand and lowercase `outscale` in paths and technical identifiers.
 
 ## Team Draft · Relics 5
 
@@ -132,7 +132,7 @@ The version, date and ordered shop determine the meaning of a shared team code. 
 
 1. Open the shop in a fresh private browsing session on a phone for each participant. Locked results persist on refresh.
 2. Show the shop to current players and people who have never played OUTSCALE. Ask which card they want first, who they would team up with and why.
-3. Before lock-in, ask “Where else would you use that recruit?” and “Who would you choose instead, and why?” Record their reasoning before offering any explanation. For the 54 recruits without portraits, test names and perceived abilities separately from visual recognition.
+3. Before lock-in, ask “Where else would you use that recruit?” and “Who would you choose instead, and why?” Record their reasoning before offering any explanation. For a separate recognition check, cover the names and ask who the player sees and what the recruit might do. Compare their answers with the [portrait criteria](art/README.md#reviewing-existing-portraits).
 4. After lock-in, check whether players recognize the [new sprites](art/harbor-sprites.png) during playback. Ask them to read the outcome from the comic panel, then open a portrait in the results and explain the points. Record recognition, unprompted picks and requests to play or share the challenge. Prioritize characters players want to draft before tuning ratings.
 
 ## Art Deco palette study
