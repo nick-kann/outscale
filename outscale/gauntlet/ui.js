@@ -10,7 +10,7 @@ import { setupHowToPlay } from '../../src/shared/how-to-play.js?v=3';
 import { escapeHTML, resultCharacterCard, showPortraitFallbacks } from '../../src/shared/result-character-card.js?v=8';
 import { newYorkDay as dateKey, dayLabel } from '../harbor-tides.js';
 import { catalog, daily, editions, version as currentVersion, stats, remaining, fight, solve, picking, replay, gauntletRankLabel } from './rules.js?v=3';
-import { playDuel } from '../harbor-playback.js?v=91';
+import { playDuel, prepareBattle } from '../harbor-playback.js?v=92';
 
 const $ = selector => document.querySelector(selector);
 const game = $('#game');
@@ -473,14 +473,25 @@ function render() {
   }
 }
 
+let consecutiveSkips = 0;
+function prepareFight() {
+  const boss = day.bosses[state.fights.length];
+  if (boss && consecutiveSkips < 2) prepareBattle(boss.id, state.roster, { duel: true });
+}
+
 function movie() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const dialog = $('#movie');
   dialog.showModal();
   const index = state.fights.length - 1;
-  const stop = playDuel(dialog.querySelector('canvas'),day.bosses[index],state.fights[index],() => dialog.close());
+  let completed = false;
+  const stop = playDuel(dialog.querySelector('canvas'), day.bosses[index], state.fights[index], () => {
+    completed = true;
+    dialog.close();
+  });
   dialog.querySelector('button').onclick = () => dialog.close();
   dialog.onclose = () => {
+    consecutiveSkips = completed ? 0 : consecutiveSkips + 1;
     stop();
     accent(game.querySelector('.report:last-of-type .boss-effect strong'));
   };
@@ -495,6 +506,7 @@ game.onclick=async event=>{
     if (!saveProgress(actions)) return;
     started=true;
     render();
+    prepareFight();
     game.focus({preventScroll:true});
   } else if (btn.hasAttribute('data-report-fighter')) {
     showFighterCard(btn);
@@ -517,6 +529,7 @@ game.onclick=async event=>{
     accent(game.querySelector('.opponent[aria-hidden=false] .villain img'));
   } else if(btn.id==='next') {
     recap=false; scout=state.fights.length; render();
+    prepareFight();
     $('.gauntlet-arena').classList.add('advancing');
     $(picking ? '#open' : '.tabletop > h2').focus({preventScroll:true});
   } else if(btn.id==='open') {
@@ -543,6 +556,7 @@ game.onclick=async event=>{
     const preview = face && face.currentSrc;
     if (!commit(picking ? selected[0] : selected)) return;
     if (!picking) return movie();
+    prepareFight();
     const recruit = $('.bench .story-card:last-child article');
     revealRecruit(origin, recruit, portrait => {
       const landing = flyCard(takeCard(portrait), recruit.querySelector('.result-card-art img'), {

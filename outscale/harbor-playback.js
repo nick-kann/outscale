@@ -35,8 +35,54 @@ export function outcome(points) {
   return { grade: 'failed', text: 'Mission failed', color: '#793344' };
 }
 
-const sharedArt = ['arrow', 'slash', 'impact', 'spray', 'outcomes'];
-const scenery = ['boat', 'arm', 'kraken', ...sharedArt];
+// Keep decoded art and in-flight requests together for this page's draft or run.
+const images = new Map();
+function image(path, background = false) {
+  if (!images.has(path)) {
+    const img = new Image();
+    img.decoding = 'async';
+    if (background) img.fetchPriority = 'low';
+    img.src = new URL('art/' + path + '.png', import.meta.url);
+    images.set(path, img.decode().then(() => img, error => {
+      images.delete(path); // A failed warm-up must not poison the next attempt.
+      throw error;
+    }));
+  }
+  return images.get(path);
+}
+
+async function scene(boss, crew, duel, background = false) {
+  const names = ['arrow', 'slash', 'impact', 'spray'];
+  const rival = duel && effects[boss];
+  if (boss === 'kraken') {
+    names.push('kraken');
+    if (!duel) names.push('boat', 'arm');
+  } else if (!rival) {
+    names.push(boss, boss + '-coast');
+    if (boss === 'fenrir') names.push('chain');
+  }
+  const art = { boss }, sprites = new Map();
+  const ids = new Set(crew.map(card => card.id));
+  if (rival) ids.add(boss);
+  await Promise.all([
+    ...names.map(async name => { art[name] = await image('harbor/' + name, background); }),
+    ...Array.from(ids, async id => { sprites.set(id, await image('sprites/' + id, background)); }),
+  ]);
+  if (rival) art.rival = sprites.get(boss);
+  else if (boss !== 'kraken') art.adversary = art[boss];
+  return { art, sprites };
+}
+
+export function prepareBattle(boss, crew, { duel = false } = {}) {
+  function prepare() {
+    if (document.hidden || navigator.connection?.saveData ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    scene(boss, crew, duel, true).catch(() => {}); // Playback retries on demand.
+  }
+  if (window.requestIdleCallback) window.requestIdleCallback(prepare);
+  else setTimeout(prepare, 150);
+}
+
 
 function blit(ctx, img, x, y, width, height, opacity = 1) {
   if (opacity <= 0) return;
@@ -203,7 +249,12 @@ function stamp(ctx, phase, sheet) {
   // Center the lettering on the painted stripe in each atlas row.
   const [row, baseline] = {clear:[0,42], failed:[1,34], partial:[2,29]}[grade];
   ctx.save();
-  ctx.drawImage(sheet, 0, row * 140, 420, 140, 108, 110, 210, 70);
+  if (sheet) ctx.drawImage(sheet, 0, row * 140, 420, 140, 108, 110, 210, 70);
+  else {
+    // A slow or missing stamp must never hide the verdict or delay playback.
+    ctx.fillStyle = ink;
+    ctx.fillRect(168, 96 + baseline, 144, 28);
+  }
   ctx.fillStyle = paper;
   ctx.shadowColor = ink;
   ctx.shadowOffsetY = 2;
@@ -228,6 +279,11 @@ function fighter(ctx, sprite, x, size, attack, push, fall, leap) {
 }
 
 function draw(ctx, art, sprites, phase, elapsed) {
+  // Wait past immediate skips. The stamp isn't used until 2160 ms.
+  if (elapsed >= 250 && !art.stampRequested) {
+    art.stampRequested = true;
+    image('harbor/outcomes', true).then(sheet => { art.outcomes = sheet; }, () => {});
+  }
   const { mission, crew, points } = phase;
   const t = Math.min(actionMs, elapsed) / 1000;
   const { grade } = phase.verdict ?? outcome(points);
@@ -276,20 +332,7 @@ export function playHarbor(root, phases, finish, boss = 'kraken') {
   const cue = root.querySelector('#playback-cue');
   const skip = root.querySelector('#skip-playback');
   const next = root.querySelector('#next');
-  const art = { boss };
-  const assets = boss === 'kraken' ? scenery : [boss, boss + '-coast', ...sharedArt];
-  if (boss === 'fenrir') assets.push('chain');
-  for (const name of assets) {
-    art[name] = new Image();
-    art[name].src = new URL('art/harbor/' + name + '.png', import.meta.url);
-  }
-  if (boss !== 'kraken') art.adversary = art[boss];
-  const sprites = new Map();
-  for (const { crew } of phases) for (const { id } of crew) {
-    const sprite = new Image();
-    sprite.src = new URL('art/sprites/' + id + '.png', import.meta.url);
-    sprites.set(id, sprite);
-  }
+  let art, sprites;
   let slot = 0, start, frame, stopped = false;
   function update(revealed) {
     list.innerHTML = phases.map(({ name, points }, i) => {
@@ -341,9 +384,9 @@ export function playHarbor(root, phases, finish, boss = 'kraken') {
   cue.textContent = 'Preparing mission playback…';
   list.replaceChildren();
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-  Promise.all([...assets.map(name => art[name].decode()),
-    ...Array.from(sprites.values(), image => image.decode())]).then(() => {
+  scene(boss, phases.flatMap(phase => phase.crew), false).then(loaded => {
     if (stopped) return;
+    ({ art, sprites } = loaded);
     art.coast = harborCoast(art[boss + '-coast']);
     next.onclick = advance;
     frame = requestAnimationFrame(step);
@@ -356,22 +399,7 @@ export function playDuel(canvas, boss, result, finish) {
   const {duo:crew,win,score} = result;
   const verdict = {win, text:win ? 'Victory' : 'Defeat', grade:win ? 'clear' : 'failed'};
   const phase = {crew, points:score*10, mission:3, verdict, rival:boss.id};
-  const image = path => {
-    const img = new Image();
-    img.src = new URL('art/'+path+'.png',import.meta.url);
-    return img;
-  };
-  const sprites = new Map(crew.map(c => [c.id,image('sprites/'+c.id)]));
-  const art = {};
-  // Duels only use the finale. The boat and arm belong to earlier draft phases.
-  for (const name of sharedArt) art[name] = image('harbor/'+name);
-  if (boss.id === 'kraken') art.kraken = image('harbor/kraken');
-  if (boss.id === 'fenrir') art.chain = image('harbor/chain');
-  if (effects[boss.id]) art.rival = image('sprites/'+boss.id);
-  else if (boss.id !== 'kraken') {
-    art.adversary = image('harbor/'+boss.id);
-    art.backdrop = image('harbor/'+boss.id+'-coast');
-  }
+  let art, sprites;
   let frame, start, stopped = false, stamped = false;
   function step(now) {
     start ??= now;
@@ -385,10 +413,10 @@ export function playDuel(canvas, boss, result, finish) {
     frame = requestAnimationFrame(step);
   }
   ctx.clearRect(0,0,canvas.width,canvas.height);
-  Promise.all([...sprites.values(),...Object.values(art)].map(img => img.decode())).then(() => {
+  scene(boss.id, crew, true).then(loaded => {
     if (stopped) return;
-    art.boss = boss.id;
-    art.coast = harborCoast(art.backdrop);
+    ({ art, sprites } = loaded);
+    art.coast = harborCoast(art[boss.id + '-coast']);
     frame = requestAnimationFrame(step);
   }).catch(() => { if (!stopped) finish(); });
   return () => { stopped = true; cancelAnimationFrame(frame); };

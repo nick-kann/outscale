@@ -3,7 +3,7 @@ import { loadShopFaces, portraitSources } from './images.js';
 import { cardTap } from './sounds.js';
 import { budget, rotation, versionV5, tideCalendars, tidesRules, expansionRules, challenges, createGame, fitRating, rankLabel } from './harbor.js?v=relics-5';
 import { tidesDraft, newYorkDay, dayLabel } from './harbor-tides.js';
-import { playHarbor, outcome } from './harbor-playback.js?v=91';
+import { playHarbor, outcome, prepareBattle } from './harbor-playback.js?v=92';
 import { challengeLabel, resultButtons, resultTitle, shareResults } from './results-share.js?v=4';
 import { statIcon as icon } from '../src/shared/stat-icons.js';
 
@@ -308,12 +308,17 @@ async function start() {
         (box.bottom <= sticky.top || box.top >= sticky.bottom);
       landing = flyCard(card, inView ? target : slot >= 0 ? byId('tab-' + slot) : null);
     }
-    if (newPick) cardTap(landing);
+    if (newPick) {
+      cardTap(landing);
+      prepareBattle(encounter.id, picks.flat().map(index => cards[index]));
+    }
     accent(byId('balance'));
     notify(slot < 0 ? `${title(i)} removed` : `${title(i)} → Phase ${slot + 1}`);
   }
 
   function review() {
+    // Also cover saved lineups that went straight to review.
+    prepareBattle(encounter.id, state.picks.flat().map(index => cards[index]));
     dialog('Lock this lineup?', `<p>$${budget - remaining()} of $${budget} spent. ${remaining() ? 'You can leave money unspent.' : ''}</p>` +
       state.picks.map((row, i) => `<div class="placement"><strong>${i + 1}. ${job(i)}</strong>
         ${row.map(index => `<button data-review="${index}" aria-label="Edit ${title(index)} in phase ${i + 1}">${thumbnail(index)}${title(index)}</button>`).join('') || '<span class="failed">Empty · 0 points</span>'}</div>`).join('') +
