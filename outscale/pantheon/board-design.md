@@ -63,11 +63,23 @@ Use pixel art for the fighters **and the environment**. Borrow the stepped silho
 
 **First layout to try.** Show the armies facing left and right on both phone and desktop. Keep the full field in view from a slightly elevated angle. Check the existing side-facing sprites with five fighters per team before commissioning new poses. Rotation affects only the view. Keep the same board coordinates, legal moves and replay positions as in the paper examples.
 
+### Battle effects and lighting
+
+**Use the arena’s pixel grid for every effect.** Apply the [playback art standards](../art/README.md#visual-standards) to spells, particles, ground markings, movement arrows and targeting cues. Pick a few colors from the fighter and scene. Draw stepped contours, vary the thickness of a stroke and break highlights into small clusters. Keep edges crisp when scaling. Avoid smooth vector paths, uniform neon outlines, airbrushed halos and large soft gradients. A glow should have a visible source and catch nearby surfaces.
+
+**Show scale through the scenery.** A local effect can kick up dust at a fighter’s feet. For an arena-wide effect, the far side of the field must visibly respond. Dimming the screen or enlarging a single bolt is insufficient. Keep the hand, health bars, grid and occupied squares legible. Reserve flashes for the moment of impact and provide a still result with reduced motion.
+
+**Zeus’s summon shows the intended scale.** Forks travel across the sky from one edge to the other. The water reflects the strike in broken streaks and the stone edges catch light across both halves of the board. One main bolt lands on Zeus’s square. Keep other fighters clear of hit markers and damage reactions. His [Chain Lightning attack](#combat-playback) is a separate action with visible targets.
+
+**Check the whole effect before calling it done.** Watch at normal speed on a populated board, then inspect the buildup, impact and recovery at actual phone and desktop size. Try both a bright and a dark arena and place the fighter near each end of the home row. Can you tell where it landed, what changed on the opposite side and who took damage? Confirm that undo, skip and replay leave no stray lighting behind.
+
 ## Controls and playback
 
 ### Summoning
 
-Try dragging a card onto the board or tapping the card and then a home square. As the card enters the field, let its portrait dissolve into a translucent sprite and show its reach from that square. Keep the preview private and reversible until lock. Once both players commit, play the entrance where the fighter will stand. For example, a brief flash could leave Zeus standing in a ring of sparks. Group simultaneous arrivals so recruiting several fighters stays quick.
+Drag a card onto the board or tap the card and then a home square. Lift the portrait out of the hand, dissolve it into pixels and show a translucent fighter with its attack range. As soon as a legal square turns gold, releasing the drag or tapping the square again reserves the square and energy. Finish any remaining dissolve there. Allow another summon, undo or orders immediately. Keep the placement private and reversible until lock. Reveal both sides’ arrivals together.
+
+Give each fighter a recognizable entrance. Scale its duration and reach with rarity. A Common might spin a sling stone or fire a pistol. A Legendary might raise an olive wreath around a shield or crack the paving stones on landing. A Mythic like Zeus can change the light across the whole arena. Follow the [battle effects and lighting checks](#battle-effects-and-lighting) for every tier.
 
 ### Giving orders
 
