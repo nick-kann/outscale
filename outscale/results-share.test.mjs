@@ -15,7 +15,11 @@ test('Both modes number shares from the same daily calendar', () => {
 });
 
 test('Both modes keep Copy results and offer native sharing only when supported', async t => {
-  for (const id of ['share', 'copy']) assert.equal(resultButtons(id), copyResultsButton(id));
+  for (const id of ['share', 'copy']) {
+    assert.ok(resultButtons(id).includes(copyResultsButton(id)));
+    assert.match(resultButtons(id), /Challenge a friend/);
+    assert.doesNotMatch(resultButtons(id), /results-share"/);
+  }
   const share = t.mock.fn();
   const writeText = t.mock.fn();
   Object.assign(navigator, { share, clipboard: { writeText } });

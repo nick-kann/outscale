@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { budget, versionV5 } from '../harbor.js';
 import { tidesDraft } from '../harbor-tides.js';
 import { createTrial, dailyOffers, relicsV4 } from '../relics/rules.js';
-import { catalog, daily, fight, remaining, version, points } from '../gauntlet/rules.js';
+import { catalog, daily, fight, remaining, version, formats, nextPack, points } from '../gauntlet/rules.js';
 
 const read = path => JSON.parse(readFileSync(new URL('../' + path + '.json', import.meta.url)));
 const roster = read('roster-v8'), ratings = read('ratings-v9');
@@ -93,8 +93,9 @@ function draftSimulator(index, date, random) {
   };
 }
 
-function gauntletSimulator(date, random) {
-  const { packs, bosses } = daily(date, runCalendar, recruits);
+function gauntletSimulator(mode, date, random) {
+  const board = daily(date, runCalendar, recruits, formats.get(mode));
+  const { bosses } = board;
   const strength = (card, boss, stats) => boss.tests.reduce((sum,s) =>
     sum + stats[s] + (card.affected.includes(s) ? 1 : 0), 0);
   return style => {
@@ -102,19 +103,23 @@ function gauntletSimulator(date, random) {
     let total = 0, wins = 0;
     for (const [round,boss] of bosses.entries()) {
       const next = bosses[round + 1];
-      while (roster.length < round + 2) {
-        // Only the current pack and the boss schedule are visible at recruitment.
-        const pack = packs[roster.length];
-        let best = -1, recruit;
-        for (const card of pack) {
+      let pack;
+      while ((pack = nextPack(board, {roster, fights}))) {
+        // Make both picks with the same noisy information. Do not reveal the
+        // first recruit's ratings before deciding on a partner in the same pack.
+        const choices = pack.cards.map(card => {
           // Unfamiliar recruits are judged on their visible ability. Until
           // recruitment, assume a neutral rating of 4 with the usual noise.
           const familiar = random() < style.familiarity;
           const stats = card.stats.map(v => guess(familiar ? v : 4,style,random));
           const value = strength(card,boss,stats) + (next ? style.reserve * strength(card,next,stats) : 0);
-          if (value > best) { best = value; recruit = card; }
+          return {card, value};
+        });
+        if (style !== styles[0]) choices.sort((a,b) => b.value - a.value);
+        for (let n=0; n<pack.take; n++) {
+          const index = style === styles[0] ? Math.floor(random()*choices.length) : 0;
+          roster.push(choices.splice(index,1)[0].card);
         }
-        roster.push(style === styles[0] ? pick(pack, random) : recruit);
       }
       const available = roster.filter(c => remaining(c,fights) > 0);
       const preview = random() < style.preview;
@@ -144,15 +149,18 @@ function gauntletSimulator(date, random) {
 
 export function simulate(mode, index, runs = 10000) {
   const date = new Date(Date.UTC(2026,11,23+index)).toISOString().slice(0,10);
-  const random = randomSource((index+1)*7919 + (mode === version ? 1 : 0));
-  const play = mode === version ? gauntletSimulator(date,random) : draftSimulator(index,date,random);
-  const counts = Array(mode === version ? 456 : 451).fill(0);
+  const gauntlet = mode === 'legends-2' || formats.has(mode);
+  if (!gauntlet && mode !== versionV5) throw Error('Unsupported simulation mode');
+  const random = randomSource((index+1)*7919 + Number(gauntlet));
+  const play = gauntlet ? gauntletSimulator(mode,date,random) : draftSimulator(index,date,random);
+  const counts = Array(gauntlet ? 456 : 451).fill(0);
   for (let n = 0; n < runs; n++) counts[play(mix[n % mix.length])]++;
   return counts;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   for (const [mode, calendar] of [[version, runCalendar], [versionV5, draftCalendar]]) {
+    if (process.argv[2] && mode !== process.argv[2]) continue;
     const rows = calendar.map((_, i) => {
       const counts = simulate(mode, i);
       const start = counts.findIndex(Boolean);

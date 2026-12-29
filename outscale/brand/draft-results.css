@@ -240,3 +240,17 @@ body:has(#results:not([hidden])) #atmosphere { opacity:.12 }
   background:#eeba6810; font:800 16px/1.4 var(--body);
 }
 .score-example > b { display:block; font-size:14px; margin-bottom:3px }
+
+.day-switch:not([hidden]) {
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap;
+  gap:0 16px; padding:6px 12px; background:#212538; color:var(--muted);
+  font:700 13px/1.4 var(--body); text-align:center;
+}
+.day-switch a { color:var(--accent); padding:10px 0; text-underline-offset:3px }
+.tally-actions { flex-direction:column; gap:8px }
+.tally-actions .challenge-note {
+  margin:0; color:var(--muted); font:600 14px/1.4 var(--body); text-align:center;
+}
+.tally-actions .challenge-note b { color:var(--accent) }
+main:has(.day-switch:not([hidden])) .reset-note { display:none }
+.reset-note { display:block; margin-top:4px; font-size:12px }

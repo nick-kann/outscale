@@ -14,7 +14,8 @@ const cards = catalog(roster, ratings);
 
 test('The 90-card roster preserves the screened prices, stats and passives', () => {
   assert.equal(rotation, 'relics-5');
-  assert.equal(version, 'legends-2');
+  assert.equal(version, 'reserve-4');
+  assert.equal(editions.get(version).calendar, 'legends-2');
   assert.equal(cards.size, 90);
   for (const [id, expected] of trialCards()) {
     const actual = cards.get(id);
