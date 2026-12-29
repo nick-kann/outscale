@@ -2,9 +2,15 @@
 
 **Pantheon is OUTSCALE’s 1v1 card battle.** Choose **Pantheon Beta** on the homepage or [open practice](https://playoutscale.com/?pantheon=1) to play against the General.
 
+## Board redesign
+
+Start with the [proposed board rules](board-design.md) and [board and deck results](playtests/board-and-decks.md). Get more fighters than your opponent to the far row in the same exchange. Each player brings exactly ten different fighters and can field up to five at once. Phone and desktop share one 7×7 board. Start the next test with the [five revised signatures and melee counterplay](playtests/melee-vs-range.md). See the [earlier 90-fighter balance study](playtests/full-roster.md), [stats and results by fighter](playtests/fighter-results.md), [first 17 signatures](board-abilities.md) and [other 73 signatures](collection-ideas.md). The live beta below still uses `pantheon-1`.
+
+For character motion studies, start with the [fighter animation guide and Leonidas example](../art/fighter-animation.md).
+
 ## Agent handoff
 
-**Current work is mobile playtesting.** Use the player's phone feedback to reproduce layout, touch or combat issues first. Record the device, browser, orientation, round, both presets and what the player expected. Ask for a screenshot of **Battle log** before they rematch if a knockout looks wrong. The app keeps the duel and log in memory. Reloading ends the match and rematching deals fresh hands. Only the shared sound preference persists.
+**Live beta playtesting.** Use the player's phone feedback to reproduce layout, touch or combat issues first. Record the device, browser, orientation, round, both presets and what the player expected. Ask for a screenshot of **Battle log** before they rematch if a knockout looks wrong. The app keeps the duel and log in memory. Reloading ends the match and rematching deals fresh hands. Only the shared sound preference persists.
 
 Run `npm run dev` from the repository root and open [the same flag locally](http://127.0.0.1:4173/?pantheon=1). Pick a preset for each side and start an untimed duel. **How to play** includes an optional one-turn rescue. There is one normal bot, no account, deck editor, room service or remote save.
 
@@ -39,6 +45,8 @@ The [referee sheet](playtests/table-session.md) gives the boards, private slips 
 3. Run [Odin’s warning](playtests/table-session.md#odins-warning) before showing the [four misses and alternative placements](playtests/odin-v1.md). Record the option the defender gave up. For more agent comparisons, trade decks on matched deals and keep the same rules.
 
 ## Decisions to carry forward
+
+These decisions describe the frozen beta. Use the [board redesign](board-design.md) for the next gameplay experiment.
 
 - **Eight distinct cards, five deployments.** Any rarity mix. No deck budget or deployment currency. The captain starts in hand with two random cards. Keep two and draw one before rounds 2–5. Captain choice gives no stat bonus.
 - **Both players act secretly.** Reveal formations, preview basic targets, then lock up to two skills from different fighters. Wounds persist. Energy carries up to 6. See [placement and orders](pantheon-1.md#round), [damage](pantheon-1.md#damage) and [victory](pantheon-1.md#end-of-round).

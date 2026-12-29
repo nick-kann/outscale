@@ -122,6 +122,8 @@ Record the character source and the individual image rights separately. A public
 
 ## Playback sprites
 
+For Pantheon, follow the [fighter animation guide](fighter-animation.md) to turn a finished sprite into poses. It includes the editable Leonidas example and frame-by-frame review checks.
+
 The [recruit sheet](harbor-sprites.png) follows [roster order](../roster.json). The shop sorts by price. The old `pixel-*.webp` portraits are gallery studies. Use the [bitmap cast](sprites/) for playback.
 
 Compare the recruit with the closest lookalike on the pier at [64 × 72](../previews/sprite-refresh-leads.png) and [48 × 54](../previews/sprite-refresh-teammates.png). Hide the labels. Vary the stance, profile and position of the signature prop before adding detail. Keep natural proportions, hard edges, a small palette and feet aligned on the deck.
@@ -157,6 +159,8 @@ These dimensions describe the current artwork. Use them as starting points for f
 4. Watch a clear, partial success and failure. Confirm that the scene communicates the outcome and the score stamp stays readable.
 
 ## Asset log
+
+**Pantheon fighter animation, 2026-12-29 UTC.** Built the [Leonidas study](fighter-animation.md) from the [existing sprite](sprites/leonidas.png) with pixel edits and linked cels exported by a Node script. Verified the Aseprite frames against the reviewed drawings. The walk and victory are approved as references. The playback PNG is unchanged.
 
 **Ra and Gauntlet banners, 2026-12-29 UTC.** [Ra E · Rebirth](generated/portrait-ra.webp) completes the portrait selections. The wide scenes for [Captain Hook](generated/banner-hook.webp), [Minotaur](generated/banner-minotaur.webp) and the [Wicked Witch](generated/banner-witch.webp) extend their approved portraits. The [prompts, references and export details](ra-and-banners.json) cover all four images generated with OpenAI built-in image generation under the [OpenAI terms](https://openai.com/policies/terms-of-use/). Commercial clearance and player recognition remain open.
 
