@@ -2,7 +2,7 @@ import { accent, flyCard, takeCard } from './card-motion.js?v=2';
 import { loadShopFaces, portraitSources } from './images.js';
 import { cardTap } from './sounds.js';
 import { budget, rotation, versionV5, tideCalendars, tidesRules, expansionRules, challenges, createGame, fitRating } from './harbor.js?v=relics-5';
-import { estimates, performanceRank, distribution, explanation } from './estimates/index.js';
+import { estimates, performanceRank, distribution, rankGuide } from './estimates/index.js?v=2';
 import { tidesDraft, newYorkDay, dayLabel } from './harbor-tides.js';
 import { playHarbor, outcome, prepareBattle } from './harbor-playback.js?v=92';
 import { challengeLabel, resultButtons, resultTitle, shareResults } from './results-share.js?v=4';
@@ -348,10 +348,14 @@ async function start() {
     </article>`;
   }
 
-  function calculation(card, mission, rank, points, divisor = 8 ** rank) {
-    const terms = encounter.phases[mission].map((weight, i) => ({
+  function statTerms(card, mission) {
+    return encounter.phases[mission].map((weight, i) => ({
       name: ratings.stats[i], weight, rating: card.stats[i], value: fitRating(card.stats[i]),
     })).filter(term => term.weight).sort((a, b) => b.weight - a.weight);
+  }
+
+  function calculation(card, mission, rank, points, divisor = 8 ** rank) {
+    const terms = statTerms(card, mission);
     const fit = card.fits[mission] / 40;
     const capped = Math.round(fit * 10 / divisor) - points;
     const adjusted = terms.filter(t => t.rating !== t.value).map(t => `${t.name} ${t.rating} → ${t.value}`);
@@ -455,6 +459,40 @@ async function start() {
     </header>`;
   }
 
+  function scoringGuide(own, best, top) {
+    const slot = own.parts.findIndex(group => group.length);
+    let example = '';
+    if (slot >= 0) {
+      const { index, card = cards[index] } = own.parts[slot][0];
+      const terms = statTerms(card, slot ? slot + 1 : own.route);
+      const { name, rating, value, weight } = terms.find(t => t.rating > 4) ?? terms[0];
+      example = `<div class="score-example"><b>${card.name} · ${name} ${rating}</b>
+        <span>${value} × ${weight} ÷ 2 = <b>${value * weight / 2} pts</b></span></div>`;
+    }
+    return `<details class="draft-score-rules"><summary>How scoring works</summary>
+      <div class="score-guide">
+        <section><h3>Your three phases <strong>${format(own.total)} / 45</strong></h3>
+          <div class="score-sum">${own.scores.map(format).join(' + ')} = <b>${format(own.total)}</b></div>
+          <p>Each phase clears at <b>12</b> and caps at <b>15</b>. The best lineup in this shop scores <b>${format(best)}</b>.</p>
+        </section>
+        <section><h3>Rating curve</h3>
+          <p>Ratings up to 4 keep their full value. Higher ratings still help, but each step adds less.</p>
+          <table aria-label="Rating curve">
+            <thead><tr><th scope="row">Rating</th><th scope="col">1–4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th></tr></thead>
+            <tbody><tr><th scope="row">Adjusted</th><td>Same</td>${[5,6,7].map(n => `<td>${fitRating(n)}</td>`).join('')}</tr></tbody>
+          </table>
+          <p>Multiply the adjusted rating by the number of gold dots beside that stat, then divide by 2.</p>
+          ${example}
+        </section>
+        <section><h3>Lead &amp; backups</h3>
+          <p>Add up each recruit’s stats for the phase. The <b>lead</b> earns the full total.</p>
+          <p>Backups earn a share of their own total. The first gets <b>1/8</b>, the second gets <b>1/64</b> and so on.${withRelics ? ' <b>Golden Fleece</b> boosts the first backup to <b>1/4</b>.' : ''}</p>
+          <p>We round each recruit’s points to the nearest tenth. Tap a portrait or name to see the math.</p>
+        </section>
+        ${counts === undefined ? '<section><h3>Your rank</h3><p>We count each lineup that fills all three phases once, using its better opening. Ties count toward your rank.</p></section>' : rankGuide(counts, own.total, top)}
+      </div></details>`;
+  }
+
   function results() {
     playbackNode.hidden = true;
     resultsNode.hidden = false;
@@ -474,12 +512,7 @@ async function start() {
       <details class="draft-best"><summary>Challenge best lineup <small>Spoiler</small></summary>
         <h2>Challenge best · ${format(best)}</h2>
         <ol class="tally-list">${optimal.parts.map((_, slot) => soloPhase(optimal, slot)).join('')}</ol></details>
-      <details class="draft-score-rules"><summary>How scoring works</summary>
-        <p>Tap a portrait or name to see the calculation. Each phase clears at 12 and caps at 15. The encounter ceiling is 45. The best possible lineup for this shop scores ${format(best)}.</p>
-        <p>For each stat, multiply the adjusted rating by its weight and divide by two. The lead earns that total. Backups earn one eighth, then one sixty-fourth, and so on. ${withRelics ? 'Golden Fleece doubles the first backup’s share to one quarter. ' : ''}Each contribution rounds to the nearest tenth.</p>
-        <p>Rating curve · ${[1,2,3,4,5,6,7].map(n => `${n} → ${fitRating(n)}`).join(' · ')}</p>
-        <p>${counts === undefined ? 'Rank counts lineups that fill all three phases. Each counts once at its better opening, including ties.' : explanation}</p>
-      </details>`;
+      ${scoringGuide(own, best, top)}`;
     if (practice) byId('reset-practice').onclick = () => location.reload();
     byId('draft-result-title').focus({ preventScroll: true });
     window.scrollTo(0, 0);

@@ -216,3 +216,27 @@ body:has(#results:not([hidden])) #atmosphere { opacity:.12 }
   content:""; position:absolute; top:-2px; left:50%; transform:translateX(-50%); width:7px; height:7px;
   background:var(--accent); border-radius:50%;
 }
+
+/* Keep each rule beside the numbers it explains. */
+.score-guide { max-width:620px; margin:auto; padding-bottom:12px; font-variant-numeric:tabular-nums }
+.score-guide section { padding:15px 0; border-top:1px solid #f2dabe26 }
+#results .score-guide h3 {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:5px;
+  margin:0; color:var(--paper); font:400 22px/1.2 var(--display); letter-spacing:.45px;
+}
+.score-guide h3 strong { font:900 14px/1.3 var(--body); color:var(--accent); letter-spacing:0 }
+#results .score-guide p { margin:8px 0 0; color:#ded8ce; font:500 15px/1.45 var(--body); text-wrap:pretty }
+.score-guide p b { white-space:nowrap }
+.score-guide b { color:#ffe3ae; font-weight:900 }
+.score-guide table {
+  table-layout:fixed; width:100%; margin:12px 0; border-collapse:collapse; text-align:center;
+  font:800 15px/1.3 var(--body); background:#848eb01a;
+}
+.score-guide :is(th,td) { padding:8px 3px; border:1px solid #f2dabe26; text-align:center }
+.score-guide th:first-child { width:30%; text-align:left; padding-left:9px; font-size:14px }
+.score-guide tbody { background:#eeba6812; color:#ffda99 }
+.score-example,.score-sum {
+  margin-top:10px; padding:10px 12px; border-left:3px solid var(--accent);
+  background:#eeba6810; font:800 16px/1.4 var(--body);
+}
+.score-example > b { display:block; font-size:14px; margin-bottom:3px }

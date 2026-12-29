@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { boardCounts, performanceRank, distribution, estimates } from './estimates/index.js';
+import { boardCounts, performanceRank, distribution, rankGuide, estimates } from './estimates/index.js';
 import { simulate } from './balance/estimate-ranks.mjs';
 import { gauntletRankLabel } from './gauntlet/rules.js';
 
@@ -57,4 +57,11 @@ test('Gauntlet orders wins before points and recognizes a tied optimum', () => {
   assert.equal(rank(4,63),'Est. Top 10%');
   assert.equal(rank(4,64),'PERFECT · #1');
   assert.match(distribution(counts,4*76+63,true), /1000 runs beat your score and 3000 tied it/);
+});
+test('The scoring guide counts only better runs and omits unavailable estimates', () => {
+  const counts = [1000, 8951, 49];
+  const html = rankGuide(counts, 1, performanceRank(counts, counts, 1));
+  assert.match(html, /49 of 10,000/);
+  assert.match(html, /Est. Top 1%/);
+  assert.equal(rankGuide(null, 1, ''), '');
 });

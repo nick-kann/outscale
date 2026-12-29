@@ -1,5 +1,5 @@
 import { dayOffset } from '../harbor-tides.js';
-import { performanceRank } from '../estimates/index.js';
+import { performanceRank } from '../estimates/index.js?v=2';
 
 export const version = 'legends-2';
 export const editions = new Map([

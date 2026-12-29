@@ -24,12 +24,16 @@ export async function estimates(version, day) {
   } catch { return null; }
 }
 
+function higherScores(counts, score) {
+  return counts.slice(score + 1).reduce((sum, n) => sum + n, 0);
+}
+
 export function performanceRank(counts, original, score) {
   if (counts === undefined) return rankLabel(original, score);
   // Only the solver can establish a perfect score. The sample may miss it.
   if (score === original.findLastIndex(Boolean)) return 'PERFECT · #1';
   if (!counts) return '';
-  const ahead = counts.slice(score + 1).reduce((sum, n) => sum + n, 0);
+  const ahead = higherScores(counts, score);
   const runs = counts.reduce((sum, n) => sum + n, 0);
   return 'Est. Top ' + Math.max(1, Math.round(100 * ahead / runs)) + '%';
 }
@@ -49,7 +53,7 @@ export function distribution(counts, score, gauntlet = false) {
   }).join('');
   const result = gauntlet ? Math.floor(score / 76) + 'W · ' + score % 76 + ' pts' : (score / 10).toFixed(1);
   const tied = counts[score] || 0;
-  const ahead = counts.slice(score + 1).reduce((a,b) => a+b, 0);
+  const ahead = higherScores(counts, score);
   return `<figure class="rank-chart">
     <figcaption>10,000 simulated runs <strong>You · ${result}</strong></figcaption>
     <div aria-hidden="true">${marks}</div>
@@ -57,4 +61,11 @@ export function distribution(counts, score, gauntlet = false) {
   </figure>`;
 }
 
-export const explanation = 'Estimated rank compares your score with 10,000 simulated runs on this board. Each run uses one of four strategies with different levels of planning and knowledge of recruit ratings. Only higher scores count against you. Ranks round to the nearest whole percent, starting at Top 1%. The best possible score earns PERFECT · #1.';
+export function rankGuide(counts, score, label) {
+  if (!counts) return '';
+  const ahead = higherScores(counts, score).toLocaleString('en-US');
+  return `<section><h3>Your rank <strong>${label}</strong></h3>
+    <p><b>${ahead} of 10,000</b> simulated runs beat your score. Ties don’t count against you.</p>
+    <p>We test four strategies on this board. Your rank is the percentage that beat you, rounded to the nearest whole number. It starts at <b>Top 1%</b>.</p>
+    <p>Match the board’s best score for <b>PERFECT · #1</b>.</p></section>`;
+}
