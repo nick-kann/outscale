@@ -42,7 +42,7 @@ jobs:
           mkdir -p "$dest/balance" "$dest/art/generated" "$dest/relics"
           cp relics/{art.svg,layouts.css,trial.css,trial.js,rules.js,solve.js} "$dest/relics/"
           cp balance/relics-v{4,5}.json "$dest/balance/"
-          cp -R brand gauntlet sounds sounds.js "$dest/"
+          cp -R brand gauntlet estimates sounds sounds.js "$dest/"
           # Flagged practice only. Keep paper tests, notes and simulations out of Pages.
           mkdir -p "$dest/pantheon"
           cp pantheon/{index.html,practice.css,practice.js,arena.js,playback.js,cards.js,duel.js,general.js,worker.js} "$dest/pantheon/"

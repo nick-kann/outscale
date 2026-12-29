@@ -1,7 +1,8 @@
 import { escapeHTML } from '../../src/shared/result-character-card.js?v=8';
 import { portraitSources } from '../images.js';
 import { challengeLabel, resultButtons } from '../results-share.js?v=4';
-import { gauntletRankLabel } from './rules.js?v=3';
+import { distribution, explanation } from '../estimates/index.js';
+import { gauntletRankLabel, points } from './rules.js?v=4';
 
 function banner(day, date, run, rival, solved) {
   const rounds = day.bosses.length;
@@ -22,7 +23,7 @@ function banner(day, date, run, rival, solved) {
     <h1 id="gauntlet-result-title">${title}</h1>${score}
     <div class="tally-rank">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v5c0 5-2 8-6 8s-6-3-6-8V3zm0 2H2c0 4 1 6 5 7m11-7h4c0 4-1 6-5 7m-5 4v5m-4 0h8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      ${rival ? 'Your rank · ' : ''}${rank}
+      ${rival ? 'Your rank · ' : ''}${rank || 'Rank unavailable'}
     </div>
   </header>`;
 }
@@ -86,6 +87,7 @@ export function runResults(day, date, run, rival, solved, fightDetails) {
 
   return `<section id="results" class="run-results" aria-labelledby="gauntlet-result-title">
     ${banner(day, date, run, rival, solved)}
+    ${distribution(solved.counts, points(run), true)}
     ${rows(run, rival, 'fight-')}
     <div class="tally-actions">${resultButtons('copy')}</div>
     <details><summary>Recruit order</summary>
@@ -96,6 +98,7 @@ export function runResults(day, date, run, rival, solved, fightDetails) {
       ${rows(best, null, 'best-fight-')}
     </details>
     <details><summary>How scoring works</summary>
+      ${solved.counts ? '<p>' + explanation + '</p>' : ''}
       <p>Runs rank by wins, then points. Open a fight to see how the boss and fighter abilities affected your totals.</p>
       <p>Meet at least two of three targets to win a fight. Each target earns up to 5 points. If you fall short, multiply your stat by 5, divide by the target and round down.</p>
     </details>

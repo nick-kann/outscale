@@ -1,5 +1,5 @@
 import { dayOffset } from '../harbor-tides.js';
-import { rankLabel } from '../harbor.js?v=relics-5';
+import { performanceRank } from '../estimates/index.js';
 
 export const version = 'legends-2';
 export const editions = new Map([
@@ -145,8 +145,8 @@ export function replay(day, actions) {
   return {roster,fights,wins,total};
 }
 
-const points = run => 76 * run.wins + run.total;
-export const gauntletRankLabel = ({scores}, run) => rankLabel(scores, points(run));
+export const points = run => 76 * run.wins + run.total;
+export const gauntletRankLabel = ({scores, counts}, run) => performanceRank(counts, scores, points(run));
 
 // Only the last deployment and each partner's remaining uses affect a fight.
 // The same card always arrives in the same round, so its rest status is fixed
