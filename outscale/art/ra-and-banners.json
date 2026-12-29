@@ -1,0 +1,46 @@
+{
+  "title": "OUTSCALE · Ra and matching Gauntlet banners",
+  "dateUTC": "2026-12-29",
+  "generator": "OpenAI built-in image generation",
+  "terms": "https://openai.com/policies/terms-of-use/",
+  "paths": "Relative to outscale/. References listed in prompt order.",
+  "files": [
+    {
+      "id": "ra",
+      "file": "art/generated/portrait-ra.webp",
+      "refs": [
+        "art/generated/scene-ra.webp",
+        "art/generated/portrait-zeus.webp"
+      ],
+      "export": "Ra E · Rebirth, approved 672 × 896 WebP at quality 92, unchanged. Also exported at 240 and 384 px wide.",
+      "prompt": "Design a new premium mythic character portrait for OUTSCALE. Subject is Ra, ancient Egyptian sun god, anthropomorphic falcon with a hooked golden beak, Egyptian kohl falcon cheek markings, uraeus and broad collar. Reference one establishes character identity only. Completely replace that pose, camera and composition. Reference two is for bold silhouette, intensity, graphic shape language and ink finish ONLY. Do not copy its subject, anatomy, props, composition or pose. The first sunrise, an image of divine resurrection. An extraordinary radiant WHITE falcon head in noble three-quarter profile facing LEFT, closed beak, single cool glowing turquoise eye and gold eye stripe. Tight bust angled diagonally across the card, head large in upper right looking down with serene yet absolute authority. His gold and deep Egyptian teal headdress whips back into a blazing crown of white and yellow solar fire like a phoenix. Burning orange sun disk behind his head. At the bottom, rising from nearly black Nile water, ONE large, beautiful, sharply graphic blue lotus opens miraculously under his gaze. Its heart blazing gold with a miniature winged scarab rising as a small pure gold silhouette. A curving river of gold forging a single connection from that heart up into the sunlight behind his cheek. Frame his huge ivory head against an almost black deep teal sky. A living being made of sunlight. Mostly ivory, rich yellow gold, a little orange, luminous cyan and midnight. Bold negative space, graphic flowing ribbons of flame. No hands, other people, weapons, staffs or elaborate landscape. His eye and that single bloom tell the whole story.\nSingle original full-bleed vertical 3:4 portrait. Expressive Art Deco cartoon illustration printed in bold interlocking flat spot inks on very subtly toothy stock. Decisive sweeping curves against angular planes. Black shadow shapes. Impossible light conveyed through the pattern of flat inks. Make it incredibly striking at 87 pixels wide. Sparse, iconic, boldly simplified. No gradients, photorealistic painting, 3D, lens flare, dust clouds, speckles, sparkles, game layout, text, symbols as writing, borders, frame, signature or baked halftone."
+    },
+    {
+      "id": "hook",
+      "file": "art/generated/banner-hook.webp",
+      "refs": [
+        "art/generated/portrait-hook.webp"
+      ],
+      "export": "Landscape extension of the approved portrait, 1152 × 576 WebP at quality 90.",
+      "prompt": "Extend the provided original OUTSCALE portrait horizontally to a wide 2:1 LANDSCAPE panoramic illustration for a game. Outpaint an expansive scene to its LEFT. Preserve the original face, colors, flat ink shapes, expression, action and pose as exactly as possible, moving the existing character to the RIGHT side, their eye line centered at x=74% of the image width and y=39% of its height. Tight imposing large-scale face as in the reference, filling the right half. Keep all essential features in the central horizontal band, visible when top and bottom are cropped. Captain Hook looking out at us, one wicked sea-blue eye showing under his broad slanting black brim, other eye entirely masked by the hat shadow. Preserve his narrow cream hook curling around the visible eye in the foreground (one hook only!), the thin curled mustache, sly smile, black curls, oversized ivory plume and crimson coat. Whole face and hook dominate right side. To the left a small black pirate galleon with three ivory sails rides rolling black, scarlet and cream waves against an unbroken scarlet sky, ribbons of clouds curling like the mustache. Hint of a huge dark clock arc and hands behind the galleon without numerals. Red, black and cream only except for his eye. All parts are one uninterrupted poster illustration, crisp Art Deco cartoon, very subtle paper tooth, exact limited color palette of the reference. Bold high contrast shapes readable at tiny size. No labels, no text, no border or frame, no UI, no halftone, no gradients, no secondary copy of the character."
+    },
+    {
+      "id": "minotaur",
+      "file": "art/generated/banner-minotaur.webp",
+      "refs": [
+        "art/generated/portrait-minotaur.webp"
+      ],
+      "export": "Landscape extension of the approved portrait, 1152 × 576 WebP at quality 90.",
+      "prompt": "Extend the provided original OUTSCALE portrait horizontally to a wide 2:1 LANDSCAPE panoramic illustration for a game. Outpaint an expansive scene to its LEFT. Preserve the original face, colors, flat ink shapes, expression, action and pose as exactly as possible, moving the existing character to the RIGHT side, their eye line centered at x=74% of the image width and y=39% of its height. Tight imposing large-scale face as in the reference, filling the right half. Keep all essential features in the central horizontal band, visible when top and bottom are cropped. The Minotaur, Asterion, glaring straight down at the viewer with BOTH glowing yellow eyes fully visible, black head lit scarlet on one side, both sweeping ivory horns visible, gold nose ring, red cloak pinned with a circular gold clasp. Make him massive and still. On the LEFT extend the radiant golden yellow maze into a deep geometric Cretan labyrinth in perspective, striking bold vermilion and black planes, sharp turns leading to one tiny dark archway under the hot yellow sky. Let the maze lines fan out behind his head. Use the bright yellow, crimson red, black and cream of the source. All parts are one uninterrupted poster illustration, crisp Art Deco cartoon, very subtle paper tooth, exact limited color palette of the reference. Bold high contrast shapes readable at tiny size. No labels, no text, no border or frame, no UI, no halftone, no gradients, no secondary copy of the character."
+    },
+    {
+      "id": "witch",
+      "file": "art/generated/banner-witch.webp",
+      "refs": [
+        "art/generated/portrait-witch.webp"
+      ],
+      "export": "Landscape extension of the approved portrait, 1152 × 576 WebP at quality 90.",
+      "prompt": "Extend the provided original OUTSCALE portrait horizontally to a wide 2:1 LANDSCAPE panoramic illustration for a game. Outpaint an expansive scene to its LEFT. Preserve the original face, colors, flat ink shapes, expression, action and pose as exactly as possible, moving the existing character to the RIGHT side, their eye line centered at x=74% of the image width and y=39% of its height. Tight imposing large-scale face as in the reference, filling the right half. Keep all essential features in the central horizontal band, visible when top and bottom are cropped. Wicked Witch of the West at right, one fierce eye, black eyepatch on the opposite side, blowing her silver whistle, prominent hooked nose, white hair rippling under the black and violet hat. Extend the golden negative space under her purple cloak toward the middle left. Three distinct black and violet snarling wolf heads, each with clearly separated ears and snout, run below her across this golden band into the foreground. In the distance at the LEFT edge, a small black spiky castle rises from sharp purple cliffs against gold sky and curling plum clouds. Strong circular yellow moon behind her. Maintain the exact golden yellow, black, cream and purple spot inks. All parts are one uninterrupted poster illustration, crisp Art Deco cartoon, very subtle paper tooth, exact limited color palette of the reference. Bold high contrast shapes readable at tiny size. No labels, no text, no border or frame, no UI, no halftone, no gradients, no secondary copy of the character."
+    }
+  ]
+}

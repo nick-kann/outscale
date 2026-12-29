@@ -8,7 +8,7 @@ Astra compared each portrait at full size with its card back and role and checke
 
 ## After the review
 
-The [active roster](../roster-v8.json) uses **19 approved replacements**. The 53 initial keeps and 17 more originals chosen after comparison stay as they were. Ra keeps his current image pending a new selection. The counts and verdicts from Astra below describe the original set.
+The [active roster](../roster-v8.json) uses **20 approved replacements**. The 53 initial keeps and 17 more originals chosen after comparison stay as they were. The counts and verdicts from Astra below describe the original set.
 
 ### Second round
 
@@ -17,7 +17,7 @@ Of the remaining 32 comparisons, the following 14 drafts were chosen. [Prompts a
 - **New scenes** — [Alexander the Great](generated/portrait-alexander.webp) and [Ares](generated/portrait-ares.webp).
 - **Refinements** — [Achilles](generated/portrait-achilles.webp), [Apollo](generated/portrait-apollo.webp), [Bigfoot](generated/portrait-bigfoot.webp), [Buddha](generated/portrait-buddha.webp), [David](generated/portrait-david.webp), [Invisible Man](generated/portrait-invisible.webp), [Leonidas](generated/portrait-leonidas.webp), [Arsène Lupin](generated/portrait-lupin.webp), [The Mummy](generated/portrait-mummy.webp), [Odin](generated/portrait-odin.webp), [Robin Hood](generated/portrait-robin.webp), [Wicked Witch of the West](generated/portrait-witch.webp).
 - **Originals retained** — Genghis Khan, Gilgamesh, Loki, Merlin, Odysseus, Tin Woodman, Hades, Van Helsing, The Little Mermaid, Archangel Michael, King Midas, Frankenstein’s Monster, Captain Nemo, Pied Piper, The Sandman, Thor and The Tortoise.
-- **Rework** — [Ra](generated/scene-ra.webp). Give the sun god a stronger sense of divine authority at card size. Keep the falcon and the sun as the first things the eye finds. A serpent should never compete with him for attention.
+- **Selected after revision** — [Ra E · Rebirth](generated/portrait-ra.webp). The white falcon and turquoise eye stand out against the solar disk. Golden light rises from the lotus, linking the sunrise to his power of rebirth.
 
 The choices among the commanders show why we compare the whole cast. Alexander reassures a frightened horse, Ares throws back his head and roars, and Genghis Khan keeps his original watchful stance. The contrast between the three is useful.
 

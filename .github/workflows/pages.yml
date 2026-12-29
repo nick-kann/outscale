@@ -53,7 +53,7 @@ jobs:
           cp art/generated/{kraken,cthulhu,hydra,fenrir}.webp art/generated/banner-*.webp "$dest/art/generated/"
           # Keep the original full-size portrait URLs available to cached rosters.
           cp art/generated/{scene-athena,scene-hook,scene-mulan,scene-zeus,action-minotaur}.webp "$dest/art/generated/"
-          cp art/generated/{scene-{achilles,alexander,apollo,ares,bigfoot,buddha,david,invisible,leonidas,lupin,mummy,odin,witch},action-robin}.webp "$dest/art/generated/"
+          cp art/generated/{scene-{achilles,alexander,apollo,ares,bigfoot,buddha,david,invisible,leonidas,lupin,mummy,odin,ra,witch},action-robin}.webp "$dest/art/generated/"
           node -e "const {version, ...groups} = require('./roster-v8.json');
           for (const card of Object.values(groups).flat()) {
             require('node:fs').copyFileSync(card.portrait, process.argv[1] + '/' + card.portrait);

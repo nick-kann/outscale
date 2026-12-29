@@ -19,7 +19,7 @@ const direction = c => portraitBoard.matches ? (c === 'L' ? '←' : '→') : (c 
 const cellName = pos => lane(pos[0]) + (pos[1] === 'F' ? ' front' : ' rear');
 const sprite = id => `<img src="../art/sprites/${id}.png" alt="">`;
 const portrait = id => {
-  const prefix = ['athena','buddha','david','leonidas','mulan','odin','robin','zeus'].includes(id) ? 'portrait' :
+  const prefix = ['athena','buddha','david','leonidas','mulan','odin','ra','robin','zeus'].includes(id) ? 'portrait' :
     ['blackbeard','hercules'].includes(id) ? 'action' : 'scene';
   return `<img class="portrait" src="../art/sizes/240/${prefix}-${id}.webp" alt="">`;
 };
