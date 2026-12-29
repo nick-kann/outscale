@@ -34,7 +34,7 @@ The default [`relics-5` calendar](balance/relics-v5.json) uses [proposal 8](rost
 
 **Pack ratings** — Show abilities while choosing. Confirming a recruit lifts the chosen card and reveals all six ratings in sequence. Ratings land 220 ms apart. A 5 or higher gets a gold highlight, a brief recoil and a 480 ms beat. The card stays up until the player taps anywhere, selects Continue or presses Escape. Reduced motion shows the full card immediately. Selecting a card or scouting another boss keeps pack ratings hidden.
 
-**Tides playtest** — Run the [hidden-rating comparisons](roster-v6.md#first-playtest) with players across a week of Tides. Check whether they can identify the new recruits and explain where Leonardo and Tesla can lead.
+**Tides playtest** — Run the [hidden-rating comparisons](roster-v6.md#first-playtest-on-tides-1) with players across a week of Tides. Check whether they can identify the new recruits and explain where Leonardo and Tesla can lead.
 
 **Team Draft difficulty** — Tides 2 requires a team within 1.3 points of the best that clears every phase without each given recruit. Keep the limit of ten assignments within one point. All 504 shops passed. The [shop trial](balance/shop-trial.md) found that a simple picking strategy cleared more often but hit the best score less often. Ask players which picks they reconsider before locking in. The [Relics 4 audit](balance/relics-v4.md) covers the current calendar, including teams that skip equipment.
 
@@ -46,6 +46,8 @@ The default [`relics-5` calendar](balance/relics-v5.json) uses [proposal 8](rost
 4. Check the user's latest request against the decisions below. Update this section and check off completed milestones as work lands.
 
 ## Devlog and backlog
+
+- [x] **Character portrait direction** — Added [six visual references and a reusable brief](art/README.md#character-portraits). [Astra’s review](art/portrait-review.md) covers all 90 active card illustrations. Keep 53, refine 26 and reimagine 11. The five selected alternatives remain studies outside Pages. No roster or gameplay changes.
 
 - [x] **Estimated performance** — Current Team Draft and Gauntlet results and shares use [10,000 simulated runs per board](balance/relics-v5.md#estimated-ranks). The [simulated strategies](balance/estimate-ranks.mjs) supply whole-percent estimates. Only higher scores count against a run, and matching the board optimum earns PERFECT · #1. Gauntlet now limits how many duos casual and regular strategies preview and uses a neutral starting guess for unfamiliar recruits. Archived editions retain their original ranks. Scores, daily bests, challenge codes and saves are unchanged.
 

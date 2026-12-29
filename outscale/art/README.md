@@ -75,6 +75,8 @@ Answer these seven questions in the brief. Check the recruit’s source story, r
 
 ### Reviewing existing portraits
 
+See [Astra’s review of all 90 active portraits](portrait-review.md) for examples of each decision, including the five cards with selected alternatives.
+
 Start at the smallest three-column shop size with the name hidden and the print treatment on. Say who it is, what draws your eye first and what the recruit seems to be doing or thinking. Check the full-size art for details, then return to the [phone](../previews/portraits-phone.png) and [desktop](../previews/portraits-desktop.png) grids to judge variety. Record the exact file reviewed, a visible reason and what to preserve or change.
 
 | Decision | Test | Next step |
