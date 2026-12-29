@@ -1,0 +1,139 @@
+{
+  "title": "OUTSCALE approved portrait revisions",
+  "dateUTC": "2026-12-29",
+  "generator": "OpenAI built-in image generation",
+  "terms": "https://openai.com/policies/terms-of-use/",
+  "source": "https://github.com/nick-kann/outscale/tree/5d8faf478ccebd17b588dce2ada439d24700da86/outscale/",
+  "export": "Original full-bleed PNG resized and center-cropped to 672 × 896 WebP at quality 92.",
+  "paths": "Relative to outscale/. The original portrait provides identity. Any styleRef supplies the print style. Apply editPrompt to the initial render when given.",
+  "cards": [
+    {
+      "id": "achilles",
+      "name": "Achilles",
+      "source": "Trojan War legend",
+      "original": "art/generated/scene-achilles.webp",
+      "portrait": "art/generated/portrait-achilles.webp",
+      "styleRef": null,
+      "prompt": "Precisely edit this existing OUTSCALE portrait of Achilles (Trojan War legend). Preserve its composition, identity, expression, environment, crop, style and costume except for the following focused repair. On the open hand at viewer LEFT, draw four long, clearly separated fingers plus one thumb. Five distinct digits sprout naturally from a single palm, reaching to the left. Preserve the opposite hand wrapped around the spear. Thicken the pale arrow shaft striking the back of his ankle and clarify its gold fletching. Keep the heel impact clean and bloodless, the flying teal cape, light around the startled face and distant walls of Troy. Single original full-bleed vertical 3:4 card with crisp flat spot inks, Art Deco interlocking graphic shapes, expressive cartoon character design, sweeping curves and deep bold shadows, very subtle paper tooth. Distinct at 87 pixels wide. Clear anatomy, keep it spare. No captions, UI, typography, border, gradients, halftone, watermarks or lettering."
+    },
+    {
+      "id": "alexander",
+      "name": "Alexander the Great",
+      "source": "King of Macedon",
+      "original": "art/generated/scene-alexander.webp",
+      "portrait": "art/generated/portrait-alexander.webp",
+      "styleRef": "art/generated/portrait-mulan.webp",
+      "prompt": "Create a newly composed original OUTSCALE portrait of Alexander the Great (King of Macedon). Use image one for character identity, costume cues and palette only; completely replace the pose and composition. Image two is for expressive graphic screenprint technique only, borrow no character features or poses. From just behind Bucephalus’s startled black ears in the lower foreground, see the young commander lean over the horse’s cheek to turn him gently toward a brilliant low yellow sun at left. Horse eye tense and rolling, Alexander looking right into it with a crooked reassuring smile, one steady hand on the bridle. Huge displaced horse shadow falls away behind, purple cloak blowing back, Greek diadem, strong luminous curls. Intimate thoughtful horsemanship. Single original full-bleed vertical 3:4 card with crisp flat spot inks, Art Deco interlocking graphic shapes, expressive cartoon character design, sweeping curves and deep bold shadows, very subtle paper tooth. Distinct at 87 pixels wide. Clear anatomy, keep it spare. No captions, UI, typography, border, gradients, halftone, watermarks or lettering.",
+      "editPrompt": "Edit ONLY the bottom quarter. Remove the SECOND horse in the very bottom foreground including both extra black ears and the tuft of mane between them. Continue the one main horse cheek under his hand down to the edge of the image, letting the curving gold bridle and part of that one horse’s nose fill the lowest foreground. Only ONE black horse seen from the side, looking up at the young man. Preserve exactly the original upper three quarters including horse eye, Alexander’s smile, purple shadow on yellow and the hand on the bridle. Preserve the precise ink colors, focal expression and motion in this original flat OUTSCALE Art Deco print. Single full bleed 3:4 image. No text or border."
+    },
+    {
+      "id": "apollo",
+      "name": "Apollo",
+      "source": "Greek mythology",
+      "original": "art/generated/scene-apollo.webp",
+      "portrait": "art/generated/portrait-apollo.webp",
+      "styleRef": null,
+      "prompt": "Precisely edit this existing OUTSCALE portrait of Apollo (Greek mythology). Preserve its composition, identity, expression, environment, crop, style and costume except for the following focused repair. Recompose the aimed arrow and the lower right serpent slightly to make their geometry convincing. Angle the bow arm and arrow farther DOWN toward lower right, leaving a wedge of visible red sky beneath the ivory arrowhead. The black rearing serpent Python is higher up in that wedge so if you trace the straight shaft past the flint point the arrow will hit its open jaws. Keep at least a small gap between arrowhead and serpent. Nock at the archer’s cheek. Keep the shaft passing just over the fist holding the bow and the string pulled taut from each tip of the bow toward the nock. Preserve the white sun, laurel and windswept profile. Single original full-bleed vertical 3:4 card with crisp flat spot inks, Art Deco interlocking graphic shapes, expressive cartoon character design, sweeping curves and deep bold shadows, very subtle paper tooth. Distinct at 87 pixels wide. Clear anatomy, keep it spare. No captions, UI, typography, border, gradients, halftone, watermarks or lettering."
+    },
+    {
+      "id": "ares",
+      "name": "Ares",
+      "source": "Greek mythology",
+      "original": "art/generated/scene-ares.webp",
+      "portrait": "art/generated/portrait-ares.webp",
+      "styleRef": "art/generated/portrait-zeus.webp",
+      "prompt": "Create a newly composed original OUTSCALE portrait of Ares (Greek mythology). Use image one for character identity, costume cues and palette only; completely replace the pose and composition. Image two is for expressive graphic screenprint technique only, borrow no character features or poses. At ground level look up between two tiny opposing armies thrown back in opposite directions by the force of the giant god's laugh-roar. Enormous bearded warrior throws back his head, wide open mouth, delighted by battle, red crest blazing from his battered golden Greek helmet. Dynamic diagonal, broad graphic arcs of sound exploding from him send a few dark spear silhouettes flying. Show his face, no shield. Teal sky and hot scarlet. Single original full-bleed vertical 3:4 card with crisp flat spot inks, Art Deco interlocking graphic shapes, expressive cartoon character design, sweeping curves and deep bold shadows, very subtle paper tooth. Distinct at 87 pixels wide. Clear anatomy, keep it spare. No captions, UI, typography, border, gradients, halftone, watermarks or lettering.",
+      "editPrompt": "Anatomy cleanup. Keep this exact low angle and frame, red crest, exuberant expression and red, teal and cream palette. Subtly curl the nearer left foreground fingers toward us more like claws, including an expressive well-separated thumb. Fix BOTH open hands to show FIVE anatomically correct digits each, four distinct fingers plus a thumb per hand. Keep hands bold and simple with strong foreshortening. Preserve all else especially the airborne warriors on the bottom. Preserve the precise ink colors, focal expression and motion in this original flat OUTSCALE Art Deco print. Single full bleed 3:4 image. No text or border."
+    },
+    {
+      "id": "bigfoot",
+      "name": "Bigfoot",
+      "source": "Bluff Creek folklore",
+      "original": "art/generated/scene-bigfoot.webp",
+      "portrait": "art/generated/portrait-bigfoot.webp",
+      "styleRef": null,
+      "prompt": "Precisely edit this existing OUTSCALE portrait of Bigfoot (Bluff Creek folklore). Preserve its composition, identity, expression, environment, crop, style and costume except for the following focused repair. Redraw the huge foreground bare sole cleanly. There are precisely FIVE clearly separated rounded tawny toe pads. One large big toe on the right and four descending toe pads to the left, each with black separation, well clear of the single heel and ball of the foot. The outermost little toe has a single contour. Preserve the massive dark furry body, startled backward glance, redwoods and extreme low camera. Single original full-bleed vertical 3:4 card with crisp flat spot inks, Art Deco interlocking graphic shapes, expressive cartoon character design, sweeping curves and deep bold shadows, very subtle paper tooth. Distinct at 87 pixels wide. Clear anatomy, keep it spare. No captions, UI, typography, border, gradients, halftone, watermarks or lettering."
+    },
+    {
+      "id": "buddha",
+      "name": "Buddha",
+      "source": "Journey to the West",
+      "original": "art/generated/scene-buddha.webp",
+      "portrait": "art/generated/portrait-buddha.webp",
+      "styleRef": null,
+      "prompt": "Precisely edit this existing OUTSCALE portrait of Buddha (Journey to the West). Preserve its composition, identity, expression, environment, crop, style and costume except for the following focused repair. Keep Buddha's beautiful serene smile, gold and teal landscape and enormous outstretched golden palm. Enlarge the tiny dark monkey king on the palm to about 1.6 times its present size, still tiny compared to Buddha. Place an unbroken patch of pale gold behind the whole little challenger so his silhouette, long curled tail, and a single angled straight staff are easy to see. Single original full-bleed vertical 3:4 card with crisp flat spot inks, Art Deco interlocking graphic shapes, expressive cartoon character design, sweeping curves and deep bold shadows, very subtle paper tooth. Distinct at 87 pixels wide. Clear anatomy, keep it spare. No captions, UI, typography, border, gradients, halftone, watermarks or lettering."
+    },
+    {
+      "id": "david",
+      "name": "David",
+      "source": "David and Goliath, 1 Samuel 17",
+      "original": "art/generated/scene-david.webp",
+      "portrait": "art/generated/portrait-david.webp",
+      "styleRef": null,
+      "prompt": "Precisely edit this existing OUTSCALE portrait of David (David and Goliath, 1 Samuel 17). Preserve its composition, identity, expression, environment, crop, style and costume except for the following focused repair. Make the two cream-colored cords of the shepherd's sling very clear and somewhat thicker against the looming black armor. Enlarge the round grey ivory stone at the far right so it visibly weighs down a little leather sling pouch, the taut cords both run back to the same clenched hand. Keep the young shepherd's tense face and giant silhouette. Single original full-bleed vertical 3:4 card with crisp flat spot inks, Art Deco interlocking graphic shapes, expressive cartoon character design, sweeping curves and deep bold shadows, very subtle paper tooth. Distinct at 87 pixels wide. Clear anatomy, keep it spare. No captions, UI, typography, border, gradients, halftone, watermarks or lettering."
+    },
+    {
+      "id": "invisible",
+      "name": "Invisible Man",
+      "source": "Wells",
+      "original": "art/generated/scene-invisible.webp",
+      "portrait": "art/generated/portrait-invisible.webp",
+      "styleRef": null,
+      "prompt": "Precisely edit this existing OUTSCALE portrait of Invisible Man (Wells). Preserve its composition, identity, expression, environment, crop, style and costume except for the following focused repair. Where the dark face opening below the goggles is now solid black, replace it with a clearly see-through opening. Show the same pale snowy blue window through the wide gap in the curling ivory bandages, with diagonal white snow flecks and one dark straight window mullion aligned with the background. Black goggles float above a genuinely absent face. Keep hand holding the bandage. Single original full-bleed vertical 3:4 card with crisp flat spot inks, Art Deco interlocking graphic shapes, expressive cartoon character design, sweeping curves and deep bold shadows, very subtle paper tooth. Distinct at 87 pixels wide. Clear anatomy, keep it spare. No captions, UI, typography, border, gradients, halftone, watermarks or lettering."
+    },
+    {
+      "id": "leonidas",
+      "name": "Leonidas",
+      "source": "Leonidas I of Sparta at Thermopylae",
+      "original": "art/generated/scene-leonidas.webp",
+      "portrait": "art/generated/portrait-leonidas.webp",
+      "styleRef": null,
+      "prompt": "Precisely edit this existing OUTSCALE portrait of Leonidas (Leonidas I of Sparta at Thermopylae). Preserve its composition, identity, expression, environment, crop, style and costume except for the following focused repair. Completely remove all the exposed fingers on the red front of the shield. Show the forearm going BEHIND the near bronze rim and the entire hand gripping a handle concealed safely behind the opaque shield. Arrows strike the outer red metal surface. Preserve his expression, helmet, red cloak and the other soldiers. Single original full-bleed vertical 3:4 card with crisp flat spot inks, Art Deco interlocking graphic shapes, expressive cartoon character design, sweeping curves and deep bold shadows, very subtle paper tooth. Distinct at 87 pixels wide. Clear anatomy, keep it spare. No captions, UI, typography, border, gradients, halftone, watermarks or lettering."
+    },
+    {
+      "id": "lupin",
+      "name": "Arsène Lupin",
+      "source": "Leblanc",
+      "original": "art/generated/scene-lupin.webp",
+      "portrait": "art/generated/portrait-lupin.webp",
+      "styleRef": null,
+      "prompt": "Precisely edit this existing OUTSCALE portrait of Arsène Lupin (Leblanc). Preserve its composition, identity, expression, environment, crop, style and costume except for the following focused repair. Enlarge just the jewel the elegant thief is slipping into his coat, to twice its size. Give the diamond sharply graphic icy cyan and bright ivory facets against uninterrupted dark cloth, pinched neatly between his ivory-gloved thumb and forefinger. Keep the sly smile, monocle, emerald inks and Paris skyline. Single original full-bleed vertical 3:4 card with crisp flat spot inks, Art Deco interlocking graphic shapes, expressive cartoon character design, sweeping curves and deep bold shadows, very subtle paper tooth. Distinct at 87 pixels wide. Clear anatomy, keep it spare. No captions, UI, typography, border, gradients, halftone, watermarks or lettering."
+    },
+    {
+      "id": "mummy",
+      "name": "The Mummy",
+      "source": "Conan Doyle’s Lot No. 249",
+      "original": "art/generated/scene-mummy.webp",
+      "portrait": "art/generated/portrait-mummy.webp",
+      "styleRef": null,
+      "prompt": "Precisely edit this existing OUTSCALE portrait of The Mummy (Conan Doyle’s Lot No. 249). Preserve its composition, identity, expression, environment, crop, style and costume except for the following focused repair. Widen the thin eye slits between the wrappings until both narrow bright turquoise eyes are striking and clear under the bandages. Give them clean black space around them, the same flat turquoise as the window, no glow. Maintain the huge foreshortened hand on the stairs, long diagonal and ominous, dormant expression. Single original full-bleed vertical 3:4 card with crisp flat spot inks, Art Deco interlocking graphic shapes, expressive cartoon character design, sweeping curves and deep bold shadows, very subtle paper tooth. Distinct at 87 pixels wide. Clear anatomy, keep it spare. No captions, UI, typography, border, gradients, halftone, watermarks or lettering."
+    },
+    {
+      "id": "odin",
+      "name": "Odin",
+      "source": "Norse mythology",
+      "original": "art/generated/scene-odin.webp",
+      "portrait": "art/generated/portrait-odin.webp",
+      "styleRef": null,
+      "prompt": "Precisely edit this existing OUTSCALE portrait of Odin (Norse mythology). Preserve its composition, identity, expression, environment, crop, style and costume except for the following focused repair. Bring the old sky god's head a little closer toward the raven on his shoulder, hearing an important secret. Carve out a clear wedge of flat golden yellow behind the whispering raven’s open black beak, distinct from his hat brim. Preserve the eyepatch and feathered blue hat. Single original full-bleed vertical 3:4 card with crisp flat spot inks, Art Deco interlocking graphic shapes, expressive cartoon character design, sweeping curves and deep bold shadows, very subtle paper tooth. Distinct at 87 pixels wide. Clear anatomy, keep it spare. No captions, UI, typography, border, gradients, halftone, watermarks or lettering."
+    },
+    {
+      "id": "robin",
+      "name": "Robin Hood",
+      "source": "English ballads",
+      "original": "art/generated/action-robin.webp",
+      "portrait": "art/generated/portrait-robin.webp",
+      "styleRef": null,
+      "prompt": "Precisely edit this existing OUTSCALE portrait of Robin Hood (English ballads). Preserve its composition, identity, expression, environment, crop, style and costume except for the following focused repair. The bisected bowstring must be clear all the way. Draw a perfectly straight pale ivory line from the arrow nock at his cheek diagonally up left ACROSS the dark green hood, background, tree and yellow sky until it runs off the TOP EDGE toward the bow's off-frame tip. Make the bottom segment equally taut, clearly visible ivory from the same nock down left to the bottom frame edge. Keep the level arrow, one closed eye, hands and trees. Single original full-bleed vertical 3:4 card with crisp flat spot inks, Art Deco interlocking graphic shapes, expressive cartoon character design, sweeping curves and deep bold shadows, very subtle paper tooth. Distinct at 87 pixels wide. Clear anatomy, keep it spare. No captions, UI, typography, border, gradients, halftone, watermarks or lettering."
+    },
+    {
+      "id": "witch",
+      "name": "Wicked Witch of the West",
+      "source": "Baum’s The Wonderful Wizard of Oz",
+      "original": "art/generated/scene-witch.webp",
+      "portrait": "art/generated/portrait-witch.webp",
+      "styleRef": null,
+      "prompt": "Precisely edit this existing OUTSCALE portrait of Wicked Witch of the West (Baum’s The Wonderful Wizard of Oz). Preserve its composition, identity, expression, environment, crop, style and costume except for the following focused repair. Just under the witch's cloak, create a wide bright golden ochre strip of negative space right behind the three bounding dark purple wolves at the bottom of the image. Three distinct snarling silhouettes, each with crisp pointed ears and snout. Maintain the curve of the cape, whistle at her lips, glare, crooked hat and nocturnal setting. Single original full-bleed vertical 3:4 card with crisp flat spot inks, Art Deco interlocking graphic shapes, expressive cartoon character design, sweeping curves and deep bold shadows, very subtle paper tooth. Distinct at 87 pixels wide. Clear anatomy, keep it spare. No captions, UI, typography, border, gradients, halftone, watermarks or lettering."
+    }
+  ]
+}

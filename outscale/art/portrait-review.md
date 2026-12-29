@@ -6,15 +6,24 @@ Astra reviewed all 90 [proposal 8 portraits](https://github.com/nick-kann/outsca
 
 Astra compared each portrait at full size with its card back and role and checked readability at two sizes. The review sheets used the game’s [paper and dot treatment](../gallery.css) on the 240 and 384 px WebPs. The phone view hid names and showed three 87 px portraits per row. The desktop view showed six 207 px portraits per row with IDs.
 
-## Where to start
+## After the review
 
-The clearest divide is whether the character is making a recognizable choice. The Third Little Pig checks his mortar while the wolf howls. Several commanders stand so similarly that players have to rely on headgear to tell them apart. Try the three commander briefs for Alexander, Ares and Genghis Khan side by side. Check whether the gesture alone distinguishes each one.
+The [active roster](../roster-v8.json) uses **19 approved replacements**. The 53 initial keeps and 17 more originals chosen after comparison stay as they were. Ra keeps his current image pending a new selection. The counts and verdicts from Astra below describe the original set.
 
-The [active roster](../roster-v8.json) now uses the five selections below. That leaves **23 refinements and nine new concepts** for review. For Achilles and Bigfoot, inspect the hand and foot at full size before changing the composition.
+### Second round
+
+Of the remaining 32 comparisons, the following 14 drafts were chosen. [Prompts and source files](portrait-picks.json) record the exact revisions.
+
+- **New scenes** — [Alexander the Great](generated/portrait-alexander.webp) and [Ares](generated/portrait-ares.webp).
+- **Refinements** — [Achilles](generated/portrait-achilles.webp), [Apollo](generated/portrait-apollo.webp), [Bigfoot](generated/portrait-bigfoot.webp), [Buddha](generated/portrait-buddha.webp), [David](generated/portrait-david.webp), [Invisible Man](generated/portrait-invisible.webp), [Leonidas](generated/portrait-leonidas.webp), [Arsène Lupin](generated/portrait-lupin.webp), [The Mummy](generated/portrait-mummy.webp), [Odin](generated/portrait-odin.webp), [Robin Hood](generated/portrait-robin.webp), [Wicked Witch of the West](generated/portrait-witch.webp).
+- **Originals retained** — Genghis Khan, Gilgamesh, Loki, Merlin, Odysseus, Tin Woodman, Hades, Van Helsing, The Little Mermaid, Archangel Michael, King Midas, Frankenstein’s Monster, Captain Nemo, Pied Piper, The Sandman, Thor and The Tortoise.
+- **Rework** — [Ra](generated/scene-ra.webp). Give the sun god a stronger sense of divine authority at card size. Keep the falcon and the sun as the first things the eye finds. A serpent should never compete with him for attention.
+
+The choices among the commanders show why we compare the whole cast. Alexander reassures a frightened horse, Ares throws back his head and roars, and Genghis Khan keeps his original watchful stance. The contrast between the three is useful.
 
 ## Selected studies
 
-Each verdict applies to the file Astra reviewed. The last column links to the replacement in the game. [Sun Wukong](generated/scene-wukong.webp) is unchanged.
+The first round selected these five studies. Each verdict applies to the file Astra reviewed. The last column links to the replacement in the game. [Sun Wukong](generated/scene-wukong.webp) is unchanged.
 
 | File reviewed | Verdict | In game |
 | --- | --- | --- |

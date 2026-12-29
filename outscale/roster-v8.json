@@ -95,7 +95,7 @@
       "price": 3,
       "source": "English ballads",
       "role": "Cut a distant rope with an arrow",
-      "portrait": "art/generated/action-robin.webp"
+      "portrait": "art/generated/portrait-robin.webp"
     },
     {
       "id": "mulan",
@@ -185,7 +185,7 @@
       "price": 5,
       "source": "Trojan War legend",
       "role": "Face an enemy champion in single combat",
-      "portrait": "art/generated/scene-achilles.webp"
+      "portrait": "art/generated/portrait-achilles.webp"
     },
     {
       "id": "peter",
@@ -201,7 +201,7 @@
       "price": 4,
       "source": "Wells",
       "role": "Scout enemy positions unseen",
-      "portrait": "art/generated/scene-invisible.webp"
+      "portrait": "art/generated/portrait-invisible.webp"
     },
     {
       "id": "poseidon",
@@ -227,7 +227,7 @@
       "price": 2,
       "source": "David and Goliath, 1 Samuel 17",
       "role": "Hit an exposed weak point with a sling before the giant closes in",
-      "portrait": "art/generated/scene-david.webp"
+      "portrait": "art/generated/portrait-david.webp"
     },
     {
       "id": "zorro",
@@ -431,7 +431,7 @@
       "price": 7,
       "source": "Norse mythology",
       "role": "Send ravens across distant lands to reveal an enemy plan",
-      "portrait": "art/generated/scene-odin.webp"
+      "portrait": "art/generated/portrait-odin.webp"
     },
     {
       "id": "hades",
@@ -473,7 +473,7 @@
       "price": 3,
       "source": "Leonidas I of Sparta at Thermopylae",
       "role": "Fight at the front of a shield wall to hold a narrow pass",
-      "portrait": "art/generated/scene-leonidas.webp"
+      "portrait": "art/generated/portrait-leonidas.webp"
     },
     {
       "id": "cheshire",
@@ -513,7 +513,7 @@
       "price": 7,
       "source": "Journey to the West",
       "role": "Contain an otherwise unstoppable opponent beneath a mountain",
-      "portrait": "art/generated/scene-buddha.webp"
+      "portrait": "art/generated/portrait-buddha.webp"
     }
   ],
   "rotation6": [
@@ -547,7 +547,7 @@
       "price": 3,
       "source": "Leblanc",
       "role": "Steal a guarded object disguised as a guest",
-      "portrait": "art/generated/scene-lupin.webp"
+      "portrait": "art/generated/portrait-lupin.webp"
     },
     {
       "id": "tin",
@@ -563,7 +563,7 @@
       "price": 5,
       "source": "Baum’s The Wonderful Wizard of Oz",
       "role": "Use the Golden Cap to summon Winged Monkeys for a raid",
-      "portrait": "art/generated/scene-witch.webp"
+      "portrait": "art/generated/portrait-witch.webp"
     },
     {
       "id": "beowulf",
@@ -621,7 +621,7 @@
       "price": 3,
       "source": "King of Macedon",
       "role": "Lead cavalry around a flank",
-      "portrait": "art/generated/scene-alexander.webp"
+      "portrait": "art/generated/portrait-alexander.webp"
     },
     {
       "id": "ahab",
@@ -653,7 +653,7 @@
       "price": 4,
       "source": "Bluff Creek folklore",
       "role": "Carry wreckage across uneven terrain",
-      "portrait": "art/generated/scene-bigfoot.webp"
+      "portrait": "art/generated/portrait-bigfoot.webp"
     },
     {
       "id": "jekyll",
@@ -687,7 +687,7 @@
       "price": 5,
       "source": "Conan Doyle’s Lot No. 249",
       "role": "Brace a damaged hull under attack",
-      "portrait": "art/generated/scene-mummy.webp"
+      "portrait": "art/generated/portrait-mummy.webp"
     },
     {
       "id": "werewolf",
@@ -703,7 +703,7 @@
       "price": 6,
       "source": "Greek mythology",
       "role": "Strike a distant target with an arrow",
-      "portrait": "art/generated/scene-apollo.webp"
+      "portrait": "art/generated/portrait-apollo.webp"
     },
     {
       "id": "baba",
@@ -727,7 +727,7 @@
       "price": 7,
       "source": "Greek mythology",
       "role": "Break an enemy formation in battle",
-      "portrait": "art/generated/scene-ares.webp"
+      "portrait": "art/generated/portrait-ares.webp"
     },
     {
       "id": "genie",

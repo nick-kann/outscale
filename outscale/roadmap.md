@@ -47,7 +47,8 @@ The default [`relics-5` calendar](balance/relics-v5.json) uses [proposal 8](rost
 
 ## Devlog and backlog
 
-- [ ] **Review the remaining portrait drafts** — Compare [Astra’s briefs](art/portrait-review.md) with the 23 refinements and nine new scenes. Keep drafts outside Pages until individually approved.
+- [ ] **Ra portrait** — Choose a version that conveys his power as a sun god. Keep [the current card](art/generated/scene-ra.webp) in play until a replacement is approved.
+- [x] **Review the remaining 32 portrait drafts** — [14 selected, 17 originals retained and Ra returned for revision](art/portrait-review.md#second-round). Updated the rosters, responsive artwork, hidden practice portraits and Gauntlet share image. No changes to ratings, prices, skills or calendars.
 - [x] **Adopt five approved portraits** — [Athena A, Captain Hook D, Minotaur D+, Mulan C and Zeus E](art/portrait-review.md#selected-studies) now appear in the rosters that include them. Retained the previous image URLs. Checked the shop and Gauntlet at 320, 390 and 1512 px, the two homepage layouts and the hidden practice roster. No gameplay changes.
 - [x] **Character portrait direction** — Added [six visual references and a reusable brief](art/README.md#character-portraits). [Astra’s review](art/portrait-review.md) covered all 90 card illustrations. Keep 53, refine 26 and reimagine 11.
 
