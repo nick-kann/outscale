@@ -1,7 +1,7 @@
 import { dayOffset } from '../harbor-tides.js';
-import { performanceRank } from '../estimates/index.js?v=3';
+import { performanceRank } from '../estimates/index.js?v=4';
 
-export const version = 'reserve-2';
+export const version = 'reserve-4';
 // Each format has its own save key and challenge links. The opening indices
 // were screened against the frozen Legends 2 boards by balance/booster.mjs.
 const reserveFive = {
@@ -13,6 +13,7 @@ export const formats = new Map([
   ['reserve-1', { name:'Reserve', draws:[2,2,1,1,1], preview:true }],
   ['reserve-2', reserveFive],
   ['reserve-3', { ...reserveFive, name:'Reserve Five Plus', preview:true, lateTargets:true }],
+  ['reserve-4', { ...reserveFive, name:'Reserve Five Revised', lateTargets:true, regularKraken:true }],
 ]);
 const legends = { calendar:'legends-2', roster:'roster-v8.json', ratings:'ratings-v9.json' };
 export const editions = new Map([
@@ -113,7 +114,8 @@ export function daily(date, calendar, cards, format) {
   if (format?.lateTargets) {
     // Raise the stat affected by each late boss's penalty. On boards 13, 18
     // and 27 that would prevent a sweep, so raise the finale trigger instead.
-    bosses[3].boost = bosses[3].hit;
+    const fourth = bosses[3];
+    if (fourth.id !== 'kraken' || !format.regularKraken) fourth.boost = fourth.hit;
     bosses[4].boost = [12,17,26].includes(index) ? bosses[4].trigger : bosses[4].hit;
   }
   if (format) {

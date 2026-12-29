@@ -22,13 +22,13 @@ After locking in, use **Copy results** or **Share results** on supported devices
 
 ## Gauntlet
 
-The daily game uses [Reserve Five](balance/booster.md) on the frozen [Legends 2 calendar](gauntlet/legends-2.json). Previous editions keep their own links, ratings, results and saves.
+The daily game uses [Reserve Five](balance/booster.md) (`reserve-4`) on the frozen [Legends 2 calendar](gauntlet/legends-2.json). Kraken keeps all three targets at 10. Hydra needs 11 Combat, and one finale target rises to 13. Previous editions keep their own links, ratings, results and saves.
 
 [Play OUTSCALE Gauntlet](https://playoutscale.com/gauntlet) · [Local preview](http://127.0.0.1:4173/gauntlet) · [Legends 1 rules and calendar](balance/gauntlet.md)
 
 Scout all five bosses before opening a pack. Choose two of five recruits for fight one, two of three before fight two, then one from each of the last three packs. Your seven fighters can each fight twice. Compare abilities and use **Story** to read each recruit’s story. On desktop, turn over several cards at once and choose **Front** to return to a portrait. On a phone, a larger card opens over the pack. Tap anywhere to flip back. Confirm the selection to reveal each recruit’s six ratings. Choose two fighters to meet at least two of the boss’s three targets. Plan ahead for Fenrir or Cthulhu.
 
-[Regular Reserve Five](http://127.0.0.1:4173/gauntlet?v=reserve-2) · [Late-boss experiment](http://127.0.0.1:4173/gauntlet?v=reserve-3) · [Legends 2](http://127.0.0.1:4173/gauntlet?v=legends-2) · [Opening comparisons and checks](balance/booster.md). Each version has separate saves. When only two fighters remain, both are selected for review. Press Fight to commit.
+[Regular Reserve Five](http://127.0.0.1:4173/gauntlet?v=reserve-2) · [Reserve Five Plus](http://127.0.0.1:4173/gauntlet?v=reserve-3) · [Legends 2](http://127.0.0.1:4173/gauntlet?v=legends-2) · [Opening comparisons and checks](balance/booster.md). Each version has separate saves. When only two fighters remain, both are selected for review. Press Fight to commit.
 
 ## Proposed first shop
 

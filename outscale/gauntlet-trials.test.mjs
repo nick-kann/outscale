@@ -27,7 +27,7 @@ test('A booster accepts two distinct choices in one action and leaves the daily 
 });
 
 test('Reserve preserves bench choices and the seventh fighter survives sharing', () => {
-  for (const id of ['reserve-1','reserve-2','reserve-3']) {
+  for (const id of ['reserve-1','reserve-2','reserve-3','reserve-4']) {
     const board = daily(date,calendar,cards,formats.get(id));
     const start = [[4,0],[0,1]];
     assert.throws(() => replay(board,[...start,0]), /Invalid pick/);
@@ -44,7 +44,7 @@ test('Reserve preserves bench choices and the seventh fighter survives sharing',
     assert.equal(readGauntletRun(text,published,replay),null);
     assert.equal(readGauntletRun(text.replace(/46$/, '06'),board,replay,7),null);
     const html = runResults(board,date,run,null,solve(board,true),()=> '');
-    if (id === 'reserve-2') {
+    if (id === 'reserve-2' || id === 'reserve-4') {
       assert.doesNotMatch(html,/Playtest/);
     } else {
       assert.match(html,/Playtest/);
@@ -53,25 +53,30 @@ test('Reserve preserves bench choices and the seventh fighter survives sharing',
   }
 });
 
-test('Reserve Five and Plus have identical draws and sweepable openings on all 28 boards', () => {
-  assert.equal(version,'reserve-2');
+test('Reserve Five keeps regular Kraken, Plus Hydra and Plus finales on all 28 boards', () => {
+  assert.equal(version,'reserve-4');
   assert.ok(!formats.get(version).preview);
   assert.ok(formats.get('reserve-3').preview);
-  const viable = [0,0];
+  const viable = [0,0,0];
   for (let i=0; i<calendar.length; i++) {
     const date = new Date(Date.UTC(2026,11,23+i)).toISOString().slice(0,10);
     const regular = daily(date,calendar,cards,formats.get('reserve-2'));
     const plus = daily(date,calendar,cards,formats.get('reserve-3'));
+    const revised = daily(date,calendar,cards,formats.get(version));
+    assert.deepEqual(regular.packs,revised.packs);
+    assert.deepEqual(regular.format.draws,revised.format.draws);
     assert.deepEqual(regular.packs,plus.packs);
     assert.deepEqual(regular.bosses.slice(0,3),plus.bosses.slice(0,3));
     assert.deepEqual(regular.format.draws,plus.format.draws);
     for (const [round,boss] of regular.bosses.entries()) {
       assert.equal(boss.id,plus.bosses[round].id);
+      assert.deepEqual(revised.bosses[round],boss.id === 'kraken' ? boss : plus.bosses[round]);
+      if (boss.id === 'hydra') assert.equal(targetFor(revised.bosses[round],boss.hit),11);
       assert.equal(boss.target,[6,8,9,10,12][round]);
       const increase = boss.tests.map(stat => targetFor(plus.bosses[round],stat) - targetFor(boss,stat));
       assert.deepEqual(increase.sort(),[0,0,Number(round>=3)]);
     }
-    for (const [variant,day] of [regular,plus].entries()) {
+    for (const [variant,day] of [regular,plus,revised].entries()) {
       assert.equal(day.packs[0].length,5);
       const solved = solve(day,true);
       assert.equal(solved.openings.size,5);
@@ -80,7 +85,20 @@ test('Reserve Five and Plus have identical draws and sweepable openings on all 2
       assert.deepEqual(readGauntletRun(encodeGauntletRun(solved.bestActions),day,replay,7),solved.best);
     }
   }
-  assert.deepEqual(viable,[247,239]);
+  assert.deepEqual(viable,[247,239,243]);
+});
+
+test('A 10 Power finish against Kraken still wins and earns regular credit', () => {
+  const fourth = id => daily('2026-12-31',calendar,cards,formats.get(id)).bosses[3];
+  const boss = fourth(version);
+  assert.equal(boss.id,'kraken');
+  // Power and Tactics reach 10, Defense falls short.
+  const duo = [0,1].map(() => ({ stats:[5,1,4,1,1,5], affected:[] }));
+  const result = fight(boss,duo,[]);
+  assert.equal(result.win,true);
+  assert.equal(result.score,14);
+  assert.deepEqual(result,fight(fourth('reserve-2'),duo,[]));
+  assert.equal(fight(fourth('reserve-3'),duo,[]).win,false);
 });
 
 test('Boosted thresholds apply to wins, partial credit and the stat that triggers a penalty', () => {

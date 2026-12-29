@@ -34,7 +34,7 @@ Gilgamesh often reaches the maximum, though players have competitive alternative
 
 ## Estimated ranks
 
-Run `node outscale/balance/estimate-ranks.mjs` to rebuild the current [score distributions](../estimates/) for Relics 5 and [Reserve Five](booster.md). Legends 2 keeps its saved estimates. The generator uses a repeatable seed per mode and calendar position. Each row begins with the first observed score, followed by consecutive counts. Draft scores are in tenths. Gauntlet uses 76 times the number of wins plus points. Each row contains 10,000 simulated finishes. Repeated boards use the same row. The site only needs the stored counts.
+Run `node outscale/balance/estimate-ranks.mjs` to rebuild the current [score distributions](../estimates/) for Relics 5 and [Reserve Five](booster.md). Legends 2 and regular Reserve Five keep their saved estimates. The generator uses a repeatable seed per mode and calendar position. Each row begins with the first observed score, followed by consecutive counts. Draft scores are in tenths. Gauntlet uses 76 times the number of wins plus points. Each row contains 10,000 simulated finishes. Repeated boards use the same row. The site only needs the stored counts.
 
 The assumed mix is 40% casual, 45% regular, 12% experienced and 3% expert. Draft strategies commit to one mission at a time and compare 2, 3, 5 or 8 candidates. They estimate unfamiliar recruits by price. In Gauntlet, casual runs pick randomly. Other strategies use visible abilities and a noisy estimate of each hidden rating. For unfamiliar cards they start from 4, the midpoint of the rating scale. Casual and regular runs try one or two duos per fight. Experienced and expert runs preview up to three pairs and plan for the next boss. The mix is hypothetical.
 
