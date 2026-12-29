@@ -2,7 +2,9 @@ let pressedControl;
 let pressedPointer;
 
 document.addEventListener('pointerdown', event => {
-  if (event.pointerType !== 'touch' || !event.isPrimary) return;
+  if (!event.isPrimary) return;
+  document.documentElement.classList.toggle('touch-input', event.pointerType === 'touch');
+  if (event.pointerType !== 'touch') return;
   const control = event.target.closest('button:enabled, summary, .mode-link');
   if (!control) return;
   const target = control.matches('.primary-button, .results-copy, .action-feedback')
@@ -21,3 +23,6 @@ function releaseControl(event) {
 
 document.addEventListener('pointerup', releaseControl);
 document.addEventListener('pointercancel', releaseControl);
+
+// Safari can restore :focus-visible to a tapped card after its dialog closes.
+document.addEventListener('keydown', () => document.documentElement.classList.remove('touch-input'));
