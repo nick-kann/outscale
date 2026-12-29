@@ -40,6 +40,7 @@
 - [x] Support placement, movement, undo before locking, choosing up to two skills, passing and simultaneous reveal. Highlight legal cells, targets and incoming basics. Explain unavailable actions.
 - [x] Add a bot that commits using only its own hand and public information. Verify that invisible opponent choices cannot affect its move. Keep the interface responsive.
 - [x] Show grouped attacks, damage, prevented damage, deaths, victory or draw, a readable recap and one-tap rematch. Provide reduced motion and sound controls.
+- [x] Address portrait playtest feedback about unpredictable targets. In round two, put Leonidas and Werewolf in center against Athena left and Leonidas right. Check both center attacks point right, both opponents aim at the front defender and each tap explains one target. Repeat on the result screen after Aegis absorbs 3 of 4 damage.
 - [ ] Have someone finish a match unaided, predict an attack, explain a knockout and try a different plan on rematch.
 
 **First playable exit test.** A new player can complete and replay a full bot duel without a facilitator, server or account.
@@ -79,6 +80,15 @@ The [first comparison](playtests/general-v1.md) covers the three presets and two
 - [ ] Prepare a rollback or disable switch. Test the release candidate on two devices, get release approval, deploy and verify practice, invite, reconnect, result and rematch on the published build.
 
 **V1 exit test.** Two friends can go from a shared link to a completed duel and a rematch with no coaching, accounts or purchases. A solo visitor can play immediately. Recovery works and both clients agree on the result.
+
+## Rewrite Fate
+
+Future PvE sharing experiment, separate from the live friend rooms. After a run, offer **Can you do better with my deck?**
+
+- [ ] Open the link directly into a guest attempt from the start of the encounter. Lend the sender’s exact deck and captain for the run. Require no account, collection, unlocks or deck setup.
+- [ ] Preserve the encounter, difficulty, rules version, opening hand and draw order. Let the opponent respond to the guest's decisions. Keep the sender’s moves and outcome hidden until the attempt ends.
+- [ ] Compare the two results side by side using the encounter’s win condition. Offer a retry, a fresh game and a share link. Keep every step playable as a guest.
+- [ ] Test with a first-time player opening a link on a phone. Can they start unaided, explain how they did against their friend and start another game?
 
 ## Separate commercial release work
 

@@ -163,6 +163,18 @@ test('cell ties, rear exposure, empty clone targets and resting skills', () => {
   assert.deepEqual(orders(single,0),[[]]);
 });
 
+test('round two center pair targets the right Leonidas before Aegis absorbs three', () => {
+  const state = position([['leonidas','CF'],['werewolf','CR']],[['athena','LF',6],['leonidas','RF']],2);
+  const [ours, theirs] = state.teams.map(t => t.units);
+  for (const u of ours) assert.equal(basicTarget(u,theirs,2),theirs[1]);
+  for (const u of theirs) assert.equal(basicTarget(u,ours,2),ours[0]);
+  const after = resolve(state,[[],['athena:leonidas']]);
+  assert.equal(hp(after,0,'leonidas'),3);
+  assert.equal(hp(after,0,'werewolf'),7);
+  assert.equal(hp(after,1,'leonidas'),6);
+  assert.equal(hp(after,1,'athena'),6);
+});
+
 test('seal prevents direct and piercing damage without interrupting lightning', () => {
   const b = position([['zeus','CF']],[['tin','LF'],['buddha','RF'],['robin','CF',3]]);
   const result = resolve(b,[['zeus:tin:R'],['buddha:robin:ally']]);

@@ -43,7 +43,7 @@ document.querySelector('#help').onclick = () => modal('How to play', `
   <h3>1 · Place</h3>
   <p>Choose a fighter from your hand. Your captain ♛ is always in your first three. From round two, you can move one survivor to any open space before adding your new fighter. Both sides place in secret.</p>
   <h3>2 · Read the attacks</h3>
-  <p>♥ is health. ⚔ is basic attack damage. Everyone attacks the nearest occupied lane, front first. The round arrow breaks ties. During orders, select a fighter to inspect their target.</p>
+  <p>♥ is health. ⚔ is basic attack damage. Everyone attacks the nearest occupied lane, front first. Center ties go ${lane('L').toLowerCase()} on odd rounds and ${lane('R').toLowerCase()} on even rounds. Tap either side’s fighters during orders or results to trace a basic attack. Tap again to clear it.</p>
   <h3>3 · Spend or save</h3>
   <p>Each newcomer adds ϟ energy up to 6. Order up to two skills from different fighters or pass. Both sides reveal together. Skills rest next round. You’ll see attacks in groups, but everyone strikes together. Even a fighter who falls can land a hit.</p>
   <h3>4 · Finish</h3>
@@ -167,6 +167,7 @@ async function lock() {
   const placing = state.stage === 'place';
   if (placing && state.round <= 5 && !arrival) return;
   const plan = placing ? [slide, arrival].filter(Boolean) : queue;
+  clearAim();
   busy = true;
   const button = document.querySelector('[data-lock]');
   button.disabled = true;
@@ -251,6 +252,33 @@ function shownTeams() {
   return [formation(state.teams[0], [slide,arrival].filter(Boolean)), state.teams[1]];
 }
 
+function attackArrow(s, from, to) {
+  const offset = Math.sign('LCR'.indexOf(to[0]) - 'LCR'.indexOf(from[0]));
+  // Draw the arrow so narrow nameplates don't depend on diagonal font glyphs.
+  const angle = portraitBoard.matches ? (s ? 90 - offset * 45 : -90 + offset * 45) :
+    (s ? 180 - offset * 45 : offset * 45);
+  return `<svg class="aim-arrow" aria-hidden="true" viewBox="0 0 12 12" style="transform:rotate(${angle}deg)">
+    <path d="M1 6h10M6 1l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none"/></svg>`;
+}
+
+function tied(u, enemies) {
+  return u.pos[0] === 'C' && !enemies.some(f => f.pos[0] === 'C') &&
+    ['L','R'].every(c => enemies.some(f => f.pos[0] === c));
+}
+
+function attackHint() {
+  const { teams, round } = view.state;
+  for (const s of [0, 1]) {
+    const enemies = teams[1-s].units;
+    const center = teams[s].units.find(u => tied(u, enemies));
+    if (center) {
+      const target = basicTarget(center, enemies, round);
+      return `${lane(target.pos[0])} wins the tie. ${s ? 'Their' : 'Your'} center targets ${name(target.id)}. Tap a fighter to trace.`;
+    }
+  }
+  return 'Tap a fighter to trace their attack. ↓ shows incoming damage before skills.';
+}
+
 function field(s, teams) {
   const { state } = view, team = teams[s], enemy = teams[1-s];
   const placing = state.stage === 'place';
@@ -266,9 +294,8 @@ function field(s, teams) {
     }
     const attackers = placing ? [] : enemy.units.filter(f => basicTarget(f,team.units,state.round) === u);
     const damage = attackers.reduce((a,f) => a + f.atk, marked ? 4 : 0);
-    const target = !placing && !report && basicTarget(u,enemy.units,state.round);
-    const offset = target && 'LCR'.indexOf(target.pos[0]) - 'LCR'.indexOf(pos[0]);
-    const arrow = portraitBoard.matches ? (s ? (offset > 0 ? '↘' : '↙') : (offset < 0 ? '↖' : '↗')) : (s ? '←' : '→');
+    // Results still show the revealed formation, including fighters who fell.
+    const target = !placing && basicTarget(u,enemy.units,state.round);
     const result = report?.hits[s].find(hit => hit.id === u.id);
     const after = report?.after.teams[s].units.find(f => f.id === u.id);
     const fallen = report && !after;
@@ -277,7 +304,7 @@ function field(s, teams) {
     return `<button class="cell ${!report && !s && queue.some(a=>caster(a)===u.id) ? 'queued' : ''} ${fallen ? 'fallen' : ''} ${selected === u.id && !s ? 'selected' : ''}"
       data-unit="${u.id}" data-side="${s}" data-pos="${pos}" ${target ? `data-aim="${target.id}"` : ''} aria-label="${name(u.id)}, ${cellName(pos)}, ${fallen ? 0 : (after || u).hp} HP${target ? ', attacks ' + name(target.id) : ''}" style="--lag:-${cells.indexOf(pos)*.37+s*.2}s">
       <span class="pad"></span><span class="actor">${sprite(u.id)}</span><span class="plate"><b>${captain(team,u.id)}${name(u.id)}</b><span>${stats(fallen ? { ...u, hp: 0 } : after || u)}</span>
-        <small>${target ? (u.ready > state.round ? '☾ ' : '') + arrow + ' ' + name(target.id) :
+        <small>${target && !report ? (u.ready > state.round ? '☾ ' : '') + attackArrow(s,pos,target.pos) + ' ' + name(target.id) :
           fallen ? 'Knocked out' : status(after || u,report?.after.round ?? state.round)}</small></span>
       ${report ? '' : mark}${!report && team.sun === u.id ? '<em class="sun">Sunrise</em>' : ''}
       ${label ? `<em class="flag ${fallen || (!report && damage >= u.hp) ? 'danger' : ''}">${label}</em>` : ''}
@@ -330,7 +357,7 @@ function orderPanel() {
       ${sprite(u.id)}<span><b>${c.skill}</b><small>${name(u.id)} · ${used ? actionText(used,...state.teams) : reason || 'Choose target'}</small></span>
       ${used ? '×' : c.cost ? badge(c.cost) : '—'}</button>`;
   }).join('');
-  return `<div class="decision"><h2>Give orders</h2><p>Choose up to two skills. ↓ shows incoming damage before orders.</p></div>
+  return `<div class="decision"><h2>Choose up to two skills</h2><p>${attackHint()}</p></div>
     <div class="orders">${rows}</div>
     <div class="controls"><button data-clear ${!queue.length ? 'disabled' : ''}>Clear</button>
     <button class="primary" data-lock>${queue.length ? 'Lock orders' : 'Pass'}</button></div>`;
@@ -369,7 +396,8 @@ function recap(state, after, placement, { events, plans }) {
   });
   const detail = `<article class="log"><h3>Round ${state.round}</h3>${bodies.join('')}</article>`;
   const balance = plans.map((plan,s) => state.teams[s].energy - cost(plan));
-  return { hits, after, detail, bodies, balance };
+  const basics = events.filter(e => e.kind === 'hit' && e.type === 'basic');
+  return { hits, after, detail, bodies, balance, basics };
 }
 
 function reportPanel() {
@@ -405,7 +433,10 @@ function render() {
         <div class="fx" aria-hidden="true"></div>
       </div>
     </div>
-    <section class="panel ${report ? 'result' : stage === 'order' ? 'skills' : stage}">${report ? reportPanel() : stage === 'place' ? placePanel() : orderPanel()}</section>
+    <section class="panel ${report ? 'result' : stage === 'order' ? 'skills' : stage}">
+      ${stage === 'order' ? '<div class="trace" hidden><div role="status"></div><button data-inspect></button></div>' : ''}
+      ${report ? reportPanel() : stage === 'place' ? placePanel() : orderPanel()}
+    </section>
   </div>`;
   setArena(app.querySelector('.stage'));
 }
@@ -421,15 +452,44 @@ function toggle(action) {
   queue = queue.includes(action) ? queue.filter(a => a !== action) : [...queue,action];
 }
 
-// Highlight one basic attack at a time, with no pending skill information.
-function aim(e) {
-  const cell=e.target.closest('[data-aim]');
-  if (!cell || busy || e.pointerType === 'touch' || cell.contains(e.relatedTarget)) return;
-  const target=app.querySelector(`[data-side="${1-cell.dataset.side}"][data-unit="${cell.dataset.aim}"]`);
-  const on=e.type==='pointerover' || e.type==='focusin';
-  target.classList.toggle('aimed',on);
+// A tap pins one basic attack. Never infer pending orders from the preview.
+function clearAim() {
   app.querySelector('.trajectory')?.remove();
-  if (!on) return;
+  app.querySelector('.aimed')?.classList.remove('aimed');
+  app.querySelector('.aiming')?.classList.remove('aiming');
+  const trace = app.querySelector('.trace');
+  if (trace) trace.hidden = true;
+}
+
+function traceAttack(cell) {
+  const wasPinned = cell.classList.contains('aiming');
+  clearAim();
+  if (wasPinned) return;
+  cell.classList.add('aiming');
+  drawAim(cell);
+  const s = Number(cell.dataset.side);
+  const { teams, round } = view.state;
+  const source = teams[s].units.find(u => u.id === cell.dataset.unit);
+  const enemies = teams[1-s].units;
+  const target = enemies.find(u => u.id === cell.dataset.aim);
+  const where = lane(target.pos[0]).toLowerCase();
+  const reason = tied(source, enemies) ?
+    `Center is empty. Round ${round} breaks the tie toward the ${where}.` :
+    source.pos[0] === target.pos[0] ? 'Same lane.' : `Nearest occupied lane is ${where}.`;
+  const guarded = enemies.some(u => u !== target && u.pos[0] === target.pos[0]);
+  const row = guarded ? ' Front row takes priority.' : '';
+  const blocked = report?.basics.find(e => e.s === s && e.from === source.id)?.blocked;
+  const power = blocked ? 'Stopped by ' + blocked : source.atk + ' damage before shields';
+  const trace = app.querySelector('.trace');
+  trace.querySelector('[role=status]').innerHTML =
+    `<b>${side[s]} · ${name(source.id)} → ${name(target.id)}</b><p>${power} · ${reason}${row}</p>`;
+  trace.querySelector('button').textContent = report ? 'Battle log' : 'Card';
+  trace.hidden = false;
+}
+
+function drawAim(cell) {
+  const target=app.querySelector(`[data-side="${1-cell.dataset.side}"][data-unit="${cell.dataset.aim}"]`);
+  target.classList.add('aimed');
   const p=cell.querySelector('.actor').getBoundingClientRect();
   const q=target.querySelector('.actor').getBoundingClientRect();
   const layer=app.querySelector('.fx'), base=layer.getBoundingClientRect();
@@ -438,10 +498,26 @@ function aim(e) {
   const line=document.createElement('i');
   line.className='trajectory';
   line.style.cssText=`top:${y-base.y}px;left:${x-base.x}px;width:${Math.hypot(dx,dy)}px;
-    transform:rotate(${Math.atan2(dy,dx)}rad);color:var(${+cell.dataset.side ? '--red' : '--teal'})`;
+    transform:rotate(${Math.atan2(dy,dx)}rad);color:var(--accent)`;
   layer.append(line);
 }
+function aim(e) {
+  const cell = e.target.closest('[data-aim]');
+  if (!cell || busy || e.pointerType === 'touch' || cell.contains(e.relatedTarget) || app.querySelector('.aiming')) return;
+  clearAim();
+  if (e.type === 'pointerover' || e.type === 'focusin') drawAim(cell);
+}
 for (const type of ['pointerover','pointerout','focusin','focusout']) app.addEventListener(type,aim);
+window.addEventListener('resize', () => {
+  const cell = app.querySelector('.aiming');
+  if (!busy && cell) {
+    app.querySelector('.trajectory')?.remove();
+    drawAim(cell);
+  }
+});
+app.addEventListener('click', e => {
+  if (!busy && e.target.closest('.arena') && !e.target.closest('[data-aim]')) clearAim();
+});
 
 document.addEventListener('click', e => {
   const b = e.target.closest('button');
@@ -465,6 +541,12 @@ document.addEventListener('click', e => {
   if ('exit' in d) return modal('Leave this duel?', '<p>Your current match will end.</p><div class="controls"><button data-close>Stay</button><button data-home>Leave duel</button></div>');
   if ('next' in d) { window.scrollTo(0, 0); return begin(); }
   if ('lock' in d) return lock();
+  if ('inspect' in d) {
+    if (report) return historyButton.click();
+    const {side, unit} = app.querySelector('.aiming').dataset;
+    return inspect(Number(side), unit, view.state.teams);
+  }
+  if (d.aim) return traceAttack(b);
   const moving = d.place ? selected : d.hand && view.state.round === 1 ? d.hand : null;
   const source = moving && app.querySelector(`[data-hand="${moving}"], [data-side="0"][data-unit="${moving}"]`)?.getBoundingClientRect();
   if ('clear' in d) { slide = arrival = selected = null; queue = []; }
