@@ -220,6 +220,8 @@ button.cell:enabled:hover { filter:none }
 .plate { position:relative; display:grid; min-width:40%; border-radius:5px; padding:4px; background:#0d0b18da; font-size:clamp(11px,1.1vw,14px); line-height:1.21; color:#fff3da; border:1px solid #ffffff1c; box-shadow:0 2px 1px #0005 }
 .plate b { font-weight:950 }
 .plate small { color:var(--team); font-size:.85em }
+.aim-arrow { width:1em; height:1em; display:inline-block; vertical-align:-.1em }
+.cell { -webkit-tap-highlight-color:transparent }
 .cell em { position:absolute; border-radius:4px; padding:1px 5px; background:#080916; font-size:12px; font-weight:950; font-style:normal; z-index:1 }
 .cell .flag { top:3%; color:#ffb4a4 }
 .cell .danger { color:white; background:#ad3438 }
@@ -237,6 +239,11 @@ button.cell:enabled:hover { filter:none }
 .panel h2 { font-size:2rem }
 .panel p,.hint { font-size:.91rem; line-height:1.35 }
 .decision p { margin-top:6px }
+.trace:not([hidden]) { display:flex; align-items:center; justify-content:space-between; gap:10px }
+.trace:not([hidden]) + .decision { display:none }
+.trace b { color:var(--accent) }
+.trace p { margin:3px 0 0 }
+.trace button { min-height:44px; flex:none; padding-inline:10px }
 .place:has(.hand) { grid-template-columns:1.4fr 1fr; align-items:center }
 .hand { grid-row:1/4; display:flex; gap:4%; justify-content:center; align-items:center }
 .hand button {
@@ -369,8 +376,10 @@ button.cell:enabled:hover { filter:none }
 .empty.opening .pad { border:1px solid var(--team); box-shadow:inset 0 0 11px var(--team),0 0 16px #ffe8b22b; opacity:.8 }
 .empty.opening .pad::before { content:'◆'; color:var(--team); font-size:13px }
 .trajectory { position:absolute; height:2px; transform-origin:left; filter:drop-shadow(0 1px 2px #03030b) }
-.trajectory::after { content:''; position:absolute; inset:0 16% 0 16%; border-top:2px dashed currentColor }
-.trajectory::before { content:''; position:absolute; top:-4px; right:15%; border:5px solid transparent; border-left:9px solid currentColor }
+.trajectory::after { content:''; position:absolute; inset:0 16% 0 16%; border-top:3px solid currentColor }
+.trajectory::before { content:''; position:absolute; top:-5px; right:12%; border:6px solid transparent; border-left:11px solid currentColor }
+.aiming .plate { box-shadow:0 0 0 2px var(--accent) }
+.aimed .plate { box-shadow:0 0 0 2px var(--team) }
 .stage:not(.playing) .aimed .actor img { filter:drop-shadow(0 0 6px var(--team)) brightness(1.35) }
 .playing .trajectory { display:none }
 @media (prefers-reduced-motion:no-preference) {
@@ -381,6 +390,7 @@ button.cell:enabled:hover { filter:none }
 }
 
 .stage:has(.trajectory) .divide { opacity:.16 }
+.stage:has(.aiming) .cell:not(.aiming,.aimed) .plate { opacity:.25 }
 @media(max-width:400px) {
   .plate .crown { position:absolute; left:-3px; top:-7px; text-shadow:0 1px 2px black }
   .plate b { overflow-wrap:normal }

@@ -16,7 +16,7 @@ Run `npm run dev` from the repository root and open [the same flag locally](http
 
 ### Board and combat
 
-On wide screens you play from the left. The three lanes run from top to bottom. In portrait you play from below and those lanes run left to right. The internal L, C and R coordinates stay fixed. During orders, hover or focus a fighter to trace their basic attack, or tap for details. **Skip** ends the current animation. Reduced motion goes straight to the revealed board or result.
+On wide screens you play from the left. The three lanes run from top to bottom. In portrait you play from below and those lanes run left to right. The internal L, C and R coordinates stay fixed. During orders or results, tap either team's fighter to trace one basic attack and see why it picked that target. Tap again or tap empty ground to clear. **Card** opens details and skill choices during orders. **Battle log** shows the resolved hits after combat. Hover and keyboard focus also trace attacks. **Skip** ends the current animation. Reduced motion goes straight to the revealed board or result.
 
 The [Colosseum](arena.js) draws a low-resolution stone arena with moving fire. [Playback](playback.js) animates the existing side-view sprites using movement, flips, projectiles and hit reactions. Both plans are locked and resolved before combat playback. Grouping the attacks into volleys gives neither seat priority. Keep rarer frame treatments for future cosmetics.
 
