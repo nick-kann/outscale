@@ -1,7 +1,7 @@
 // Run with node outscale/balance/booster.mjs. Each opening pair gets equal weight.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { catalog, daily, fight, solve, trials } from '../gauntlet/rules.js';
+import { catalog, daily, fight, solve, formats } from '../gauntlet/rules.js';
 
 const read = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)));
 const cards = catalog(read('roster-v8.json'), read('ratings-v9.json'));
@@ -50,7 +50,7 @@ function omission(board, pairs) {
 }
 
 const omissions = [];
-for (const trial of [null, ...trials.values()]) {
+for (const trial of [null, ...formats.values()]) {
   let combinations = 0, lost = 0, viable = 0, sweeps = 0, minOpeningWins = Infinity, perfect = 0;
   for (let i=0; i<calendar.length; i++) {
     const date = new Date(Date.UTC(2026,11,23+i)).toISOString().slice(0,10);
@@ -67,9 +67,27 @@ for (const trial of [null, ...trials.values()]) {
     viable += result.pairs.size;
     sweeps += result.probability;
     perfect += Number(result.best?.wins === 5);
-    if (trial === trials.get('reserve-1')) omissions.push(omission(board, result.pairs));
+    if (trial === formats.get('reserve-1')) omissions.push(omission(board, result.pairs));
   }
   console.log(trial?.name ?? 'Legends 2', {combinations, lost, minOpeningWins, viable, perfect,
     randomSweep:sweeps/calendar.length, ...inventory(trial?.draws ?? [2,1,1,1,1])});
 }
-assert.deepEqual(omissions, trials.get('reserve-2').omit);
+assert.deepEqual(omissions, formats.get('reserve-2').omit);
+
+// Screen the simple increase first. Raising only the stat hit by the boss
+// leaves three unsweepable finales. Pin a different stat for those dates.
+const blocked = {allTargets:[], penaltyStat:[]};
+for (let i=0; i<calendar.length; i++) {
+  const date = new Date(Date.UTC(2026,11,23+i)).toISOString().slice(0,10);
+  const regular = daily(date, calendar, cards, formats.get('reserve-2'));
+  const plus = daily(date, calendar, cards, formats.get('reserve-3'));
+  const raised = regular.bosses.map((boss,n) => n < 3 ? boss : {...boss, target:boss.target+1});
+  if (!solve({...regular,bosses:raised},true).best) blocked.allTargets.push(i+1);
+  const penalty = regular.bosses.map((boss,n) => n < 3 ? boss : {...boss, boost:boss.hit});
+  const changeFinale = !solve({...regular,bosses:penalty},true).best;
+  if (changeFinale) blocked.penaltyStat.push(i+1);
+  assert.equal(plus.bosses[3].boost, penalty[3].hit);
+  assert.equal(plus.bosses[4].boost, changeFinale ? penalty[4].trigger : penalty[4].hit);
+  assert.equal(solve(plus,true).openings.size, 5);
+}
+console.log('Unsweepable boards before adjustment', blocked);

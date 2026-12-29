@@ -6,7 +6,7 @@ import { simulate } from './balance/estimate-ranks.mjs';
 import { gauntletRankLabel } from './gauntlet/rules.js';
 
 const date = i => new Date(Date.UTC(2026,11,23+i)).toISOString().slice(0,10);
-for (const [mode, days, size] of [['relics-5',504,451], ['legends-2',28,456]]) {
+for (const [mode, days, size] of [['relics-5',504,451], ['legends-2',28,456], ['reserve-2',28,456]]) {
   test(mode + ' has reproducible daily simulations on the same cycle as the board', () => {
     const rows = JSON.parse(readFileSync(new URL('./estimates/' + mode + '.json', import.meta.url)));
     assert.equal(rows.length,days);

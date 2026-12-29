@@ -1,13 +1,13 @@
 import { escapeHTML } from '../../src/shared/result-character-card.js?v=8';
 import { portraitSources } from '../images.js';
 import { challengeLabel, resultButtons } from '../results-share.js?v=6';
-import { distribution, rankGuide } from '../estimates/index.js?v=2';
-import { gauntletRankLabel, points } from './rules.js?v=6';
+import { distribution, rankGuide } from '../estimates/index.js?v=3';
+import { gauntletRankLabel, points } from './rules.js?v=7';
 
 function banner(day, date, run, rival, solved) {
   const rounds = day.bosses.length;
   const points = rounds * 15;
-  const rank = day.trial ? day.trial.name + ' · Playtest' : gauntletRankLabel(solved, run);
+  const rank = day.format?.preview ? day.format.name + ' · Playtest' : gauntletRankLabel(solved, run);
   let title = `${run.wins}/${rounds} wins`;
   let score = `<div class="tally-score">${run.total} <small>/ ${points} points</small></div>`;
   if (rival) {
@@ -23,7 +23,7 @@ function banner(day, date, run, rival, solved) {
     <h1 id="gauntlet-result-title">${title}</h1>${score}
     <div class="tally-rank">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v5c0 5-2 8-6 8s-6-3-6-8V3zm0 2H2c0 4 1 6 5 7m11-7h4c0 4-1 6-5 7m-5 4v5m-4 0h8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      ${rival && !day.trial ? 'Your rank · ' : ''}${rank || 'Rank unavailable'}
+      ${rival && !day.format?.preview ? 'Your rank · ' : ''}${rank || 'Rank unavailable'}
     </div>
   </header>`;
 }
@@ -109,7 +109,7 @@ export function runResults(day, date, run, rival, solved, fightDetails) {
           <div class="score-example"><b>Example · 7 out of 10</b><span>7 × 5 ÷ 10 = 3.5 → <b>3 pts</b></span></div>
           <p>Open a fight to see how fighter abilities and the boss changed your stats.</p>
         </section>
-        ${day.trial ? '' : rankGuide(solved.counts, points(run), gauntletRankLabel(solved, run))}
+        ${day.format?.preview ? '' : rankGuide(solved.counts, points(run), gauntletRankLabel(solved, run))}
       </div>
     </details>
   </section>`;

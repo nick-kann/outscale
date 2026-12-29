@@ -2,7 +2,7 @@ import { accent, flyCard, takeCard } from './card-motion.js?v=2';
 import { loadShopFaces, portraitSources } from './images.js';
 import { cardTap } from './sounds.js';
 import { budget, rotation, versionV5, tideCalendars, tidesRules, expansionRules, challenges, createGame, fitRating } from './harbor.js?v=relics-5';
-import { estimates, performanceRank, distribution, rankGuide } from './estimates/index.js?v=2';
+import { estimates, performanceRank, distribution, rankGuide } from './estimates/index.js?v=3';
 import { tidesDraft, newYorkDay, dayLabel } from './harbor-tides.js';
 import { playHarbor, outcome, prepareBattle } from './harbor-playback.js?v=92';
 import { watchDaily } from './brand/daily.js';

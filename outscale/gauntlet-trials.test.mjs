@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { availableFighters, catalog, daily, nextPack, replay, solve, trials } from './gauntlet/rules.js';
+import { availableFighters, catalog, daily, nextPack, replay, solve, formats, fight, targetFor, version } from './gauntlet/rules.js';
 import { encodeGauntletRun, readGauntletRun } from '../src/gauntlet/gauntlet-share.js';
 import { runResults } from './gauntlet/results.js';
 
@@ -12,7 +12,7 @@ const date = '2026-12-29';
 const published = daily(date,calendar,cards);
 
 test('A booster accepts two distinct choices in one action and leaves the daily edition unchanged', () => {
-  const board = daily(date,calendar,cards,trials.get('booster-1'));
+  const board = daily(date,calendar,cards,formats.get('booster-1'));
   assert.deepEqual(board.packs[0], published.packs[0].concat(published.packs[1]));
   for (const bad of [1, [1], [1,1], [0,6], [0,'2'], [-1,0]]) {
     assert.throws(() => replay(board,[bad]), /Invalid pick/);
@@ -27,8 +27,8 @@ test('A booster accepts two distinct choices in one action and leaves the daily 
 });
 
 test('Reserve preserves bench choices and the seventh fighter survives sharing', () => {
-  for (const id of ['reserve-1','reserve-2']) {
-    const board = daily(date,calendar,cards,trials.get(id));
+  for (const id of ['reserve-1','reserve-2','reserve-3']) {
+    const board = daily(date,calendar,cards,formats.get(id));
     const start = [[4,0],[0,1]];
     assert.throws(() => replay(board,[...start,0]), /Invalid pick/);
     const actions = [...start,[0,2],[0,1],0,[2,3],1,[2,3],0,[4,6]];
@@ -44,26 +44,65 @@ test('Reserve preserves bench choices and the seventh fighter survives sharing',
     assert.equal(readGauntletRun(text,published,replay),null);
     assert.equal(readGauntletRun(text.replace(/46$/, '06'),board,replay,7),null);
     const html = runResults(board,date,run,null,solve(board,true),()=> '');
-    assert.match(html,/Playtest/);
-    assert.doesNotMatch(html,/Top |simulated runs|Rank unavailable/);
+    if (id === 'reserve-2') {
+      assert.doesNotMatch(html,/Playtest/);
+    } else {
+      assert.match(html,/Playtest/);
+      assert.doesNotMatch(html,/Top |simulated runs|Rank unavailable/);
+    }
   }
 });
 
-test('All 28 five-card boosters preserve a sweep from every recruit and valid best results', () => {
-  const trial = trials.get('reserve-2');
+test('Reserve Five and Plus have identical draws and sweepable openings on all 28 boards', () => {
+  assert.equal(version,'reserve-2');
+  assert.ok(!formats.get(version).preview);
+  assert.ok(formats.get('reserve-3').preview);
+  const viable = [0,0];
   for (let i=0; i<calendar.length; i++) {
-    const day = daily(new Date(Date.UTC(2026,11,23+i)).toISOString().slice(0,10),calendar,cards,trial);
-    assert.equal(day.packs[0].length,5);
-    const solved = solve(day,true);
-    assert.equal(solved.openings.size,5);
-    assert.equal(solved.best.wins,5);
-    assert.deepEqual(replay(day,solved.bestActions),solved.best);
+    const date = new Date(Date.UTC(2026,11,23+i)).toISOString().slice(0,10);
+    const regular = daily(date,calendar,cards,formats.get('reserve-2'));
+    const plus = daily(date,calendar,cards,formats.get('reserve-3'));
+    assert.deepEqual(regular.packs,plus.packs);
+    assert.deepEqual(regular.bosses.slice(0,3),plus.bosses.slice(0,3));
+    assert.deepEqual(regular.format.draws,plus.format.draws);
+    for (const [round,boss] of regular.bosses.entries()) {
+      assert.equal(boss.id,plus.bosses[round].id);
+      assert.equal(boss.target,[6,8,9,10,12][round]);
+      const increase = boss.tests.map(stat => targetFor(plus.bosses[round],stat) - targetFor(boss,stat));
+      assert.deepEqual(increase.sort(),[0,0,Number(round>=3)]);
+    }
+    for (const [variant,day] of [regular,plus].entries()) {
+      assert.equal(day.packs[0].length,5);
+      const solved = solve(day,true);
+      assert.equal(solved.openings.size,5);
+      assert.equal(solved.best.wins,5);
+      viable[variant] += solved.pairs.size;
+      assert.deepEqual(readGauntletRun(encodeGauntletRun(solved.bestActions),day,replay,7),solved.best);
+    }
   }
+  assert.deepEqual(viable,[247,239]);
+});
+
+test('Boosted thresholds apply to wins, partial credit and the stat that triggers a penalty', () => {
+  const board = daily(date,calendar,cards,formats.get('reserve-3'));
+  const boss = board.bosses[4];
+  const duo = [0,1].map(() => ({ stats:Array(6).fill(6), affected:[] }));
+  const result = fight(boss,duo,[]);
+  assert.equal(result.cleared,2);
+  assert.equal(result.score,14);
+  assert.equal(result.penalty,false);
+  const other = boss.tests.find(s => s !== boss.trigger && s !== boss.hit);
+  duo[0].stats[other]--;
+  assert.equal(fight(boss,duo,[]).win,false);
+  assert.equal(fight({...boss,boost:undefined},duo,[]).win,true);
+  const triggered = fight({...boss,boost:boss.trigger},duo,[]);
+  assert.equal(triggered.penalty,true);
+  assert.equal(triggered.values[boss.tests.indexOf(boss.hit)],10);
 });
 
 test('Every booster solver matches uncached replay of the winning paths', () => {
   const pairs = items => items.flatMap((a,i) => items.slice(i+1).map(b => [a,b]));
-  for (const trial of trials.values()) {
+  for (const trial of formats.values()) {
     const board = daily(date,calendar,cards,trial);
     let best = -1, sweeps = 0, probability = 0;
     function walk(actions,round,weight) {

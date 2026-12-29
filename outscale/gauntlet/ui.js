@@ -4,14 +4,14 @@ import { cardTap, sound } from '../sounds.js';
 import { accent, flyCard, takeCard } from '../card-motion.js?v=2';
 import { portraitSources, bossWidth, scoutWidth, variant } from '../images.js';
 import { statIcon } from '../../src/shared/stat-icons.js';
-import { estimates } from '../estimates/index.js?v=2';
-import { runResults } from './results.js?v=5';
+import { estimates } from '../estimates/index.js?v=3';
+import { runResults } from './results.js?v=6';
 import { resultTitle, resultRankLine, shareResults } from '../results-share.js?v=6';
 import { encodeGauntletRun, readGauntletRun } from '../../src/gauntlet/gauntlet-share.js?v=2';
 import { setupHowToPlay } from '../../src/shared/how-to-play.js?v=3';
 import { escapeHTML, resultCharacterCard, showPortraitFallbacks } from '../../src/shared/result-character-card.js?v=8';
 import { newYorkDay as dateKey, dayLabel } from '../harbor-tides.js';
-import { catalog, daily, editions, version as currentVersion, stats, remaining, fight, solve, nextPack, availableFighters, trials, replay, gauntletRankLabel } from './rules.js?v=6';
+import { catalog, daily, editions, version as currentVersion, stats, remaining, fight, solve, nextPack, availableFighters, targetFor, replay, gauntletRankLabel } from './rules.js?v=7';
 import { playDuel, prepareBattle } from '../harbor-playback.js?v=92';
 
 const $ = selector => document.querySelector(selector);
@@ -23,20 +23,20 @@ const valid = /^\d{4}-\d{2}-\d{2}$/.test(requested) && Number.isFinite(Date.pars
   && new Date(requested).toISOString().startsWith(requested);
 const date = valid ? requested : dateKey();
 const version = params.get('v') ?? currentVersion;
-const trial = trials.get(version);
-const calendarVersion = trial ? 'legends-2' : version;
-const edition = editions.get(calendarVersion);
+const edition = editions.get(version);
 if (!edition) throw Error('Unknown Gauntlet version');
+const {format, calendar:calendarVersion} = edition;
+const isPreview = format?.preview;
 // Old preview links can still resume their separate saves.
 const dailyKey = 'outscale:gauntlet:' + version + ':' + date;
 let key = dailyKey;
-$('#day').textContent = dayLabel(date) + (trial ? ' · ' + trial.name + ' playtest' : '');
-const recruitCount = trial ? trial.draws.reduce((sum,n) => sum + n) : 6;
-const instructions = trial
-  ? 'Pick two of ' + (trial.omit ? 'five' : 'six') + ' to start. ' +
-    (trial.draws[1] === 2 ? 'Take two more before fight two, then one per fight.' : 'Take one more before each later fight.')
+$('#day').textContent = dayLabel(date) + (isPreview ? ' · ' + format.name + ' playtest' : '');
+const recruitCount = format ? format.draws.reduce((sum,n) => sum + n) : 6;
+const instructions = format
+  ? 'Pick two of ' + (format.omit ? 'five' : 'six') + ' to start. ' +
+    (format.draws[1] === 2 ? 'Take two more before fight two, then one per fight.' : 'Take one more before each later fight.')
   : 'Open two packs before the first fight, then one before each later fight.';
-if (trial) $('.game-summary').textContent = instructions + ' Each fighter can fight twice.';
+$('.game-summary').textContent = instructions + ' Each fighter can fight twice.';
 
 async function load(file) {
   const response = await fetch(new URL(file,import.meta.url));
@@ -50,7 +50,7 @@ setupHowToPlay(() => [
     scene: 'showdown', actors: ['perseus','medusa'], dialogue: 'Who’s waiting at the end?',
   },
   {
-    title: trial ? 'Pick your opening pair' : 'Pick one card per pack',
+    title: format ? 'Pick your opening pair' : 'Pick one card per pack',
     caption: instructions + ' Tap Story for the backstory. Recruiting reveals ratings.',
     scene: 'recruitment', actors: ['pegasus','mulan'], dialogue: 'Let’s open the packs!',
   },
@@ -70,8 +70,8 @@ const estimatePromise = estimates(version, date);
 const [roster, ratings, calendar, stories] = await Promise.all([
   '../' + edition.roster, '../' + edition.ratings, calendarVersion + '.json', 'stories.json?v=90',
 ].map(load));
-const day = daily(date,calendar,catalog(roster,ratings),trial);
-watchDaily(date, 'Gauntlet', trial ? './gauntlet?v=' + version : './gauntlet');
+const day = daily(date,calendar,catalog(roster,ratings),format);
+watchDaily(date, 'Gauntlet', isPreview ? './gauntlet?v=' + version : './gauntlet');
 const sharedRun = valid && params.has('v') ? readGauntletRun(params.get('run'), day, replay, recruitCount) : null;
 const fighterDialog = $('#fighter-detail');
 fighterDialog.addEventListener('click', e => {
@@ -194,7 +194,7 @@ function banners() {
 
 function statTiles(boss,values) {
   return `<div class="stat-tiles">${boss.tests.map((index,i)=>{
-    const target = boss.target;
+    const target = targetFor(boss,index);
     const met = values && values[i] >= target;
     const value = values ? values[i] + '/' + target : target;
     return `<span${values ? ` class="${met ? 'target-met' : 'target-missed'}"` : ''}>${statIcon(stats[index])}${stats[index]}<b>${value}</b>${values ? `<small class="sr-only">${met ? 'Target met' : 'Target missed'}</small>` : ''}</span>`;
@@ -419,7 +419,7 @@ function updateTargets() {
   const strip = game.querySelector('.target-strip');
   if (!strip) return;
   const boss = day.bosses[scout];
-  const tiles = boss.tests.map(i => `<span>${statIcon(stats[i])}${boss.target}</span>`);
+  const tiles = boss.tests.map(i => `<span>${statIcon(stats[i])}${targetFor(boss,i)}</span>`);
   strip.innerHTML = `<div><b>${boss.name}</b>${tiles.join('')}</div>`;
 }
 
@@ -498,7 +498,7 @@ function render() {
           </div>
         </li>`).join('')}</ol>
       <div class="gauntlet-start-controls">
-        <p>${trial ? instructions : 'Pick one card from each pack and send two fighters into each battle.'}</p>
+        <p>${format ? instructions : 'Pick one card from each pack and send two fighters into each battle.'}</p>
         <button type="button" class="primary-button" id="start-run">Start Gauntlet</button>
       </div>
     </section>`;
@@ -510,9 +510,9 @@ function render() {
   setAtmosphere();
   if (done) {
     metrics?.track('results_viewed', { comparison: !!sharedRun });
-    // All playtest boards have a sweep. Search winning paths only and never
+    // All booster boards have a sweep. Search winning paths only and never
     // present a percentile from another edition's simulations.
-    solved ??= { ...solve(day, !!trial), counts };
+    solved ??= { ...solve(day, !!format), counts };
     game.innerHTML = runResults(day, date, state, sharedRun, solved, (boss, result) =>
       statTiles(boss, result.values) + fightEffects(boss, result, 'results'));
     return;
@@ -642,14 +642,14 @@ game.onclick=async event=>{
   } else if(btn.classList.contains('results-copy')) {
     const url=new URL(location.pathname,location.origin);
     url.search=new URLSearchParams({day:date,v:version,run:encodeGauntletRun(actions)});
-    const rank = trial ? '' : gauntletRankLabel(solved, state);
+    const rank = isPreview ? '' : gauntletRankLabel(solved, state);
     const fights = state.fights.map(f => f.win ? '🟩' : '🟥').join('');
-    const text = `${resultTitle(date, trial ? 'Gauntlet · ' + trial.name + ' playtest' : 'Gauntlet')}\n${fights}  ${state.wins}/${rounds} wins\n⚔️ ${state.total} / ${rounds * 15}\n\n${resultRankLine(rank)}${url}`;
+    const text = `${resultTitle(date, isPreview ? 'Gauntlet · ' + format.name + ' playtest' : 'Gauntlet')}\n${fights}  ${state.wins}/${rounds} wins\n⚔️ ${state.total} / ${rounds * 15}\n\n${resultRankLine(rank)}${url}`;
     if (!await shareResults(btn, text, metrics?.track)) window.prompt('Copy result',text);
   }
 };
 restore();
-if (!trial && key === dailyKey) import('../analytics.js?v=3').then(({ setupAnalytics }) => {
+if (!isPreview && key === dailyKey) import('../analytics.js?v=3').then(({ setupAnalytics }) => {
   const done = state.fights.length === rounds;
   metrics = setupAnalytics({
     mode: 'gauntlet', version, day: date, boss: day.bosses.at(-1).id, shared: !!sharedRun,
