@@ -20,6 +20,8 @@ Tides references include the [72 portraits in roster order](../previews/tides-ro
 
 For Gauntlet boss art, use the middle row of the [texture comparison](../previews/banner-texture-comparison.png). The [Gauntlet stylesheet](../gauntlet/style.css) overlays [paper grain](paper.svg) at 33% opacity on the opening lineup, scouting banners and boss portraits. Keep the halftone dots on recruit art only. Check [Dracula](../previews/gauntlet-dracula.jpg) and [Fenrir](../previews/gauntlet-fenrir.jpg) for framing.
 
+When replacing a portrait, check for a matching `generated/banner-<id>.webp`. The scouting card uses the portrait. The boss strip and arena backdrop use the wide illustration. Extend the approved scene to the left, keeping the face clear of the title. Check both crops on phone and desktop.
+
 **Make the character, object and action recognizable at game size.** Give each subject a distinctive silhouette, a few deliberate colors and one or two details worth noticing. AI-assisted artwork is fine. Judge the finished piece beside the approved examples below.
 
 | Where | Reference | What to preserve |
@@ -155,6 +157,8 @@ These dimensions describe the current artwork. Use them as starting points for f
 4. Watch a clear, partial success and failure. Confirm that the scene communicates the outcome and the score stamp stays readable.
 
 ## Asset log
+
+**Ra and Gauntlet banners, 2026-12-29 UTC.** [Ra E · Rebirth](generated/portrait-ra.webp) completes the portrait selections. The wide scenes for [Captain Hook](generated/banner-hook.webp), [Minotaur](generated/banner-minotaur.webp) and the [Wicked Witch](generated/banner-witch.webp) extend their approved portraits. The [prompts, references and export details](ra-and-banners.json) cover all four images generated with OpenAI built-in image generation under the [OpenAI terms](https://openai.com/policies/terms-of-use/). Commercial clearance and player recognition remain open.
 
 **Second round of portraits, 2026-12-29 UTC.** The [14 selected illustrations](portrait-review.md#second-round) use [these prompts and OUTSCALE references](portrait-picks.json) with OpenAI built-in image generation under the [OpenAI terms](https://openai.com/policies/terms-of-use/). Promoted the reviewed 672 × 896 WebPs unchanged. Rebuilt 240 and 384 px sizes, the Wicked Witch’s 480 px scouting image and the Gauntlet share image with Ares. Kept the original URLs available. Commercial clearance and player recognition remain open.
 
