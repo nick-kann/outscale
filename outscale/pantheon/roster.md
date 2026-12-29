@@ -2,6 +2,8 @@
 
 **Design proposal · 28 December 2026** · [Duel rules](pantheon-1.md) · [Deck comparisons](playtests/deck-playtests.md) · [Current 90 recruits](../roster-v8.json)
 
+The [board redesign](board-design.md) keeps the collection direction. See its [simulation cards](playtests/board-and-decks.md#simulation-cards) for temporary costs, hearts, damage and range. The eight-card examples here describe the beta.
+
 ## The game in a minute
 
 1. **Pick eight.** Choose any eight different fighters and name a captain. There is no budget or rarity limit. Your captain is guaranteed in your opening hand. You can play them whenever you want.

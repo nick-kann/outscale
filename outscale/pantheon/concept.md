@@ -1,6 +1,12 @@
 # OUTSCALE · Pantheon
 
-*Working concept for OUTSCALE’s live 1v1 mode, alongside Team Draft and Gauntlet. Start with the [agent handoff](README.md) to try the mobile preview. Use the [frozen V1 sheet](pantheon-1.md) for duel rules and the [design review](design-review.md#version-1) for tradeoffs.*
+**Current gameplay proposal.** In the [board redesign](board-design.md), players build an army and try to get a fighter across the board. Rush, wait for allies or intercept a threat and counterattack. Phone and desktop share the same game. See the [equal deck comparisons](playtests/board-and-decks.md#deck-size).
+
+The broader [friend and solo plans](#playing-alone-and-with-friends) and [collection goals](#collection-packs-and-progression) still apply. Starter bundles and suggested decks will need to fit the chosen deck size.
+
+## Original duel concept
+
+The formation rules, card counts and worked duels below describe the first version. See the [live beta handoff](README.md), [frozen V1 rules](pantheon-1.md) and [original design review](design-review.md#version-1).
 
 Pantheon is a tactical card game where players build a fighting team over the course of a live battle. Each of the first five rounds brings a new character into the fight. The survivors keep their wounds, positions, and abilities. By the end, the archer you played on the first turn might be the only reason you can still win.
 

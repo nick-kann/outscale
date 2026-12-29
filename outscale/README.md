@@ -4,7 +4,7 @@ The [local daily draft](http://127.0.0.1:4173/team-draft) offers 18 of [90 recru
 
 **Start with the [roadmap and agent handoff](roadmap.md)** for current progress, local preview instructions and the next task. This page holds the roster proposal, playtest plan, art comparisons and site decisions.
 
-**Modes** — Team Draft and Gauntlet are public. [Pantheon](pantheon/README.md) has a [playable beta](https://playoutscale.com/?pantheon=1) against the General. Friend rooms are planned.
+**Modes** — Team Draft and Gauntlet are public. [Pantheon](pantheon/README.md) has a [playable beta](https://playoutscale.com/?pantheon=1) against the General. Friend rooms are planned. The [shared board redesign](pantheon/board-design.md) is a separate gameplay proposal.
 
 Can a shop full of gods, monsters and folk heroes make someone stop scrolling and start picking a team? Record recognition and first picks in the next playtest.
 

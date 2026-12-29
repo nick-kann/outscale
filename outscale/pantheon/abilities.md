@@ -1,6 +1,8 @@
 # OUTSCALE · Pantheon · Ability design
 
-**Design standard for the next card drafts.** Keep the [original twelve](rules-v1.md#twelve-fighters-for-the-first-table-test) and [first six Mythics](playtests/mythics-v1.md#cards) intact for comparison. The [second Mythic draft](mythics-v2.md) applies this guide to the six confirmed picks. The examples here have no effect on the original duels.
+For the [board redesign](board-design.md), keep the test of one memorable decision and a visible answer. Consider a sidestep, a blocked line of fire or a race to the far row. Revisit costs and timing before using any beta ability on the shared board.
+
+**Beta ability drafts.** Keep the [original twelve](rules-v1.md#twelve-fighters-for-the-first-table-test) and [first six Mythics](playtests/mythics-v1.md#cards) intact for comparison. The [second Mythic draft](mythics-v2.md) applies this guide to the six confirmed picks. The examples here have no effect on the original duels.
 
 **A great pull makes you picture a play. A great opponent makes you rethink it.** A player opening a card should know what they want to try. After facing it, the other player should be able to name a move that might have changed the result.
 
