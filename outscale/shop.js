@@ -6,6 +6,7 @@ import { estimates, performanceRank, distribution, rankGuide } from './estimates
 import { tidesDraft, newYorkDay, dayLabel } from './harbor-tides.js';
 import { playHarbor, outcome, prepareBattle } from './harbor-playback.js?v=92';
 import { watchDaily } from './brand/daily.js';
+import { gameTheme, mountHeader } from './brand/theme.js?v=1';
 import { challengeLabel, resultButtons, resultTitle, resultRankLine, shareResults } from './results-share.js?v=6';
 import { statIcon as icon } from '../src/shared/stat-icons.js';
 
@@ -59,11 +60,10 @@ async function load(path) {
 }
 
 async function start() {
+  const { useAstrolabe, gameLink } = gameTheme();
   // Keep the rollback path independent of the optional presentation module.
-  const ui = params.get('ui');
-  const layout = ['classic', 'astrolabe'].includes(ui) ? ui : document.body.dataset.draftUi;
-  const chartModule = rotating && !practice && layout === 'astrolabe'
-    ? import('./brand/astrolabe.js?v=1').catch(error => { console.warn('Using classic Team Draft', error); })
+  const chartModule = rotating && !practice && useAstrolabe
+    ? import('./brand/astrolabe.js?v=2').catch(error => { console.warn('Using classic Team Draft', error); })
     : null;
   const rules = expanded ? expansionRules : rotating ? tidesRules : challenges.get(challenge);
   if (!rules) {
@@ -102,7 +102,7 @@ async function start() {
   for (const card of cards) card.portrait = new URL(card.portrait, import.meta.url).href;
   const shared = !practice && params.get('v') === challenge && (!rotating || params.has('day')) && game.decode(params.get('team'));
   let state = empty(), locked = false, active = 0;
-  if (rotating && !practice) watchDaily(day, 'Team Draft', './team-draft');
+  if (rotating && !practice) watchDaily(day, 'Team Draft', gameLink('./team-draft'));
   let stored = null;
   try {
     if (!practice) stored = localStorage.getItem(key);
@@ -176,10 +176,12 @@ async function start() {
   const title = i => cards[i].name;
 
   const bar = byId('draft-budget');
-  const chart = !locked && chartView?.mountAstrolabe({
-    encounter, date: dayLabel(day), label: challengeLabel(day), thumbnail, weights, lineup,
-    middle: encounters.find(boss => boss.id === encounter.id).middles.findIndex(m => m.name === job(1)),
-  });
+  if (chartView) {
+    mountHeader(dayLabel(day), challengeLabel(day));
+    const boss = encounters.find(b => b.id === encounter.id);
+    chartView.setPhaseArt(encounter, boss.middles.findIndex(m => m.name === job(1)));
+  }
+  const chart = !locked && chartView?.mountAstrolabe({ encounter, thumbnail, weights, lineup });
   const phone = matchMedia(chart ? '(max-width: 940px)' : '(max-width: 700px)');
   const phaseControl = slot => byId((chart && !phone.matches ? 'phase-' : 'tab-') + slot);
   function placeBar() {
@@ -509,8 +511,8 @@ async function start() {
     const margin = rival && own.total - rival.total;
     const verdict = !margin ? 'Tie' : `You ${margin > 0 ? 'won' : 'lost'} by ${format(Math.abs(margin))}`;
     const score = rival ? `<div class="versus-score">
-      <div><small>You</small>${format(own.total)}</div> <em>vs</em>
-      <div><small>Them</small>${format(rival.total)}</div></div>` :
+      <div${margin > 0 ? ' class="winner"' : ''}><small>You</small>${format(own.total)}</div> <em>vs</em>
+      <div${margin < 0 ? ' class="winner"' : ''}><small>Them</small>${format(rival.total)}</div></div>` :
       `<div class="tally-score">${format(own.total)} <small class="board-best">Board best · ${format(best)}</small></div>`;
     return `<header class="tally-banner">
       <img src="${banner.src}" alt="">

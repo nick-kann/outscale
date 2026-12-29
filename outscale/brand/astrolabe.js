@@ -2,11 +2,15 @@
 // shop.js, including the original keyboard, drag, save and lock handlers.
 const byId = id => document.getElementById(id);
 
-export function mountAstrolabe({ encounter, middle, date, label, thumbnail, weights, lineup }) {
+export function setPhaseArt(encounter, middle) {
+  // The same illustrated route appears on new drafts and reopened results.
+  const style = document.body.style;
+  style.setProperty('--print', `url("${new URL('phases-' + encounter.id + '.webp', import.meta.url)}")`);
+  style.setProperty('--middle', (middle + 1) * 25 + '%');
+}
+
+export function mountAstrolabe({ encounter, thumbnail, weights, lineup }) {
   const header = document.querySelector('.site-header');
-  const mark = header.querySelector('.wordmark');
-  const logo = mark.querySelector('img');
-  const modes = header.querySelector('.mode-nav');
   const briefing = document.querySelector('.draft-briefing');
   const sky = document.createElement('div');
   sky.className = 'chart-hero';
@@ -14,28 +18,6 @@ export function mountAstrolabe({ encounter, middle, date, label, thumbnail, weig
   sky.innerHTML = `<h1>${encounter.name.replace(/^The /, '<em>The</em> ')}</h1>`;
   sky.prepend(header);
   briefing.prepend(sky);
-
-  // Keep the home link and the original sound and help buttons intact.
-  mark.innerHTML = '<img src="./outscale/brand/kraken.png" width="36" height="36" alt="">OUTSCALE';
-  const games = document.createElement('details');
-  games.className = 'chart-games';
-  games.innerHTML = `<summary>Team Draft <span>${label.replace('#', '№ ')}</span></summary>
-    <div><time>${date}</time></div>`;
-  modes.before(games);
-  games.lastElementChild.append(modes);
-  games.addEventListener('keydown', event => {
-    if (event.key === 'Escape') {
-      games.open = false;
-      games.firstElementChild.focus();
-    }
-  });
-  function dismiss(event) {
-    if (!games.contains(event.target)) games.open = false;
-  }
-  document.addEventListener('click', dismiss);
-  games.addEventListener('focusout', event => {
-    if (event.relatedTarget && !games.contains(event.relatedTarget)) games.open = false;
-  });
 
   byId('shop-title').textContent = 'Crew';
   const sort = byId('sort');
@@ -54,9 +36,6 @@ export function mountAstrolabe({ encounter, middle, date, label, thumbnail, weig
   byId('draft-rule').classList.add('sr-only');
 
   const phases = byId('phases');
-  // Each boss print follows the calendar order: opening, three middles, finale.
-  phases.style.setProperty('--print', `url("${new URL('phases-' + encounter.id + '.webp', import.meta.url)}")`);
-  const tiles = [0, middle + 1, 4];
   const names = [encounter.opening, encounter.jobs[2], encounter.jobs[3]];
   const numeral = ['I', 'II', 'III'];
   const short = new Map([
@@ -68,14 +47,14 @@ export function mountAstrolabe({ encounter, middle, date, label, thumbnail, weig
     bar.classList.toggle('show-weights', entry.boundingClientRect.bottom <= 0);
   });
   observer?.observe(phases);
-  document.body.classList.add('astrolabe');
+  document.body.classList.add('chart-active');
 
   function render({ picks, route }, active) {
     const selected = active ? active + 1 : route;
     phases.innerHTML = `<div class="chart-route" role="group" aria-label="Choose a phase">
       ${picks.map((row, i) => `<button id="phase-${i}" data-slot="${i}" data-drop="${i}"
           aria-pressed="${active === i}" aria-label="Phase ${i + 1}, ${names[i]}, ${row.length} assigned">
-        <span class="chart-print" style="background-position:${tiles[i] * 25}% center">
+        <span class="chart-print">
           <span class="chart-portraits">${row.map(thumbnail).join('')}</span>
         </span>
         <span class="chart-number">${numeral[i]}</span>
@@ -101,10 +80,7 @@ export function mountAstrolabe({ encounter, middle, date, label, thumbnail, weig
 
   function finish() {
     observer?.disconnect();
-    document.removeEventListener('click', dismiss);
-    document.body.classList.remove('astrolabe');
-    games.replaceWith(modes);
-    mark.replaceChildren(logo);
+    document.body.classList.remove('chart-active');
     byId('draft-game').before(header);
   }
   return { render, finish };

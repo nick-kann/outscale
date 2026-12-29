@@ -13,9 +13,9 @@ function banner(day, date, run, rival, solved) {
   if (rival) {
     const lead = run.wins - rival.wins || run.total - rival.total;
     title = lead > 0 ? 'You won!' : lead < 0 ? 'They won' : 'It’s a tie';
-    const side = (team, label) => `<div><small>${label}</small>${team.wins}/${rounds} <span>wins</span>
+    const side = (team, label, won) => `<div${won ? ' class="winner"' : ''}><small>${label}</small>${team.wins}/${rounds} <span>wins</span>
       <strong>${team.total}/${points} pts</strong></div>`;
-    score = `<div class="versus-score">${side(run, 'You')}<em>vs</em>${side(rival, 'Them')}</div>`;
+    score = `<div class="versus-score">${side(run, 'You', lead > 0)}<em>vs</em>${side(rival, 'Them', lead < 0)}</div>`;
   }
   return `<header class="tally-banner">
     <img src="${day.bosses.at(-1).banner}" alt="">

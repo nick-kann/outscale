@@ -1,12 +1,13 @@
 import { watchDaily } from '../brand/daily.js';
+import { gameTheme, mountHeader } from '../brand/theme.js?v=1';
 import { openPack, revealRecruit } from './open-pack.js?v=3';
 import { cardTap, sound } from '../sounds.js';
 import { accent, flyCard, takeCard } from '../card-motion.js?v=2';
 import { portraitSources, bossWidth, scoutWidth, variant } from '../images.js';
 import { statIcon } from '../../src/shared/stat-icons.js';
 import { estimates } from '../estimates/index.js?v=4';
-import { runResults } from './results.js?v=7';
-import { resultTitle, resultRankLine, shareResults } from '../results-share.js?v=6';
+import { runResults } from './results.js?v=8';
+import { challengeLabel, resultTitle, resultRankLine, shareResults } from '../results-share.js?v=6';
 import { encodeGauntletRun, readGauntletRun } from '../../src/gauntlet/gauntlet-share.js?v=2';
 import { setupHowToPlay } from '../../src/shared/how-to-play.js?v=3';
 import { escapeHTML, resultCharacterCard, showPortraitFallbacks } from '../../src/shared/result-character-card.js?v=8';
@@ -27,6 +28,9 @@ const edition = editions.get(version);
 if (!edition) throw Error('Unknown Gauntlet version');
 const {format, calendar:calendarVersion} = edition;
 const isPreview = format?.preview;
+const { useAstrolabe, gameLink } = gameTheme();
+const chart = useAstrolabe && !isPreview;
+if (chart) mountHeader(dayLabel(date), challengeLabel(date));
 // Old preview links can still resume their separate saves.
 const dailyKey = 'outscale:gauntlet:' + version + ':' + date;
 let key = dailyKey;
@@ -36,7 +40,7 @@ const instructions = format
   ? 'Pick two of ' + (format.omit ? 'five' : 'six') + ' to start. ' +
     (format.draws[1] === 2 ? 'Take two more before fight two, then one per fight.' : 'Take one more before each later fight.')
   : 'Open two packs before the first fight, then one before each later fight.';
-$('.game-summary').textContent = instructions + ' Each fighter can fight twice.';
+$('.game-summary').textContent = (chart ? '' : instructions + ' ') + 'Each fighter can fight twice.';
 
 async function load(file) {
   const response = await fetch(new URL(file,import.meta.url));
@@ -71,7 +75,8 @@ const [roster, ratings, calendar, stories] = await Promise.all([
   '../' + edition.roster, '../' + edition.ratings, calendarVersion + '.json', 'stories.json?v=90',
 ].map(load));
 const day = daily(date,calendar,catalog(roster,ratings),format);
-watchDaily(date, 'Gauntlet', isPreview ? './gauntlet?v=' + version : './gauntlet');
+if (chart) document.body.style.setProperty('--finale', 'url("' + day.bosses.at(-1).banner + '")');
+watchDaily(date, 'Gauntlet', gameLink(isPreview ? './gauntlet?v=' + version : './gauntlet'));
 const sharedRun = valid && params.has('v') ? readGauntletRun(params.get('run'), day, replay, recruitCount) : null;
 const fighterDialog = $('#fighter-detail');
 fighterDialog.addEventListener('click', e => {
@@ -176,6 +181,11 @@ function openingArt(boss, i) {
   return bossArt(boss.portrait, position(boss), scoutSources(boss), i === 0 ? 'high' : 'auto');
 }
 
+function opponentPrint(boss, i, fight) {
+  const marker = fight ? (fight.win ? '✓' : '✕') : ['I','II','III','IV','V'][i];
+  return `<span class="boss-print" aria-hidden="true">${openingArt(boss, i)}<i>${marker}</i></span>`;
+}
+
 function bossStatIcons(boss) {
   const names = boss.tests.map(index => stats[index]);
   return `<span class="boss-stat-icons"><span class="sr-only">Tests ${names.join(', ')}</span>${names.map(name => `<span title="${name}">${statIcon(name)}</span>`).join('')}</span>`;
@@ -185,9 +195,13 @@ function banners() {
   return `<div class="bosses">${day.bosses.map((boss,i)=>{
     const f=state.fights[i];
     const outcome = f ? (f.win ? ' data-outcome="win"' : ' data-outcome="loss"') : '';
+    const status = i===activeFight() ? 'Now' : i===rounds-1 ? 'Finale' : 'Next';
+    const label = chart
+      ? `<span class="sr-only">Fight ${i+1} ${f ? (f.win ? 'win' : 'loss') : ''}</span>${f ? f.score+'/15' : status}`
+      : f ? `<span aria-hidden="true">${f.win?'✓':'✕'}</span> ${f.win?'Win':'Loss'} · ${f.score}/15` : '0'+(i+1)+' / '+status;
     return `<button type="button" data-boss="${i}"${outcome} aria-current="${i===activeFight()}" aria-pressed="${i===scout}" style="--glow:${boss.color}">
-      ${bossArt(boss.banner, bannerCrop[boss.id] ?? '74% 40%', boss.banner === boss.portrait ? scoutSources(boss) : '')}
-      <small>${f?`<span aria-hidden="true">${f.win?'✓':'✕'}</span> ${f.win?'Win':'Loss'} · ${f.score}/15`:'0'+(i+1)+' / '+(i===activeFight()?'Now':i===rounds-1?'Finale':'Next')}</small>
+      ${chart ? opponentPrint(boss,i,f) : bossArt(boss.banner, bannerCrop[boss.id] ?? '74% 40%', boss.banner === boss.portrait ? scoutSources(boss) : '')}
+      <small>${label}</small>
       <span class="boss-banner-label"><b>${escapeHTML(boss.name)}</b>${bossStatIcons(boss)}</span></button>`;
   }).join('')}</div>`;
 }
@@ -490,7 +504,7 @@ function render() {
       <h2 id="gauntlet-start-title">Today’s bosses</h2>
       <ol class="gauntlet-start-bosses" role="list">${day.bosses.map((boss,i)=>`
         <li data-opponent="${boss.id}" style="--glow:${boss.color}">
-          ${openingArt(boss, i)}
+          ${chart ? opponentPrint(boss,i) : openingArt(boss, i)}
           <div class="gauntlet-start-boss-label">
             <small>${i+1===rounds ? 'Finale' : 'Fight '+(i+1)}</small>
             <strong>${escapeHTML(boss.name)}</strong>

@@ -1,32 +1,11 @@
-/* Daily Team Draft only. Keep the shop foils, modals and post-lock UI in Crest. */
+/* The interactive Team Draft chart. Shared game styles live in theme.css. */
 /* Keep the old briefing from flashing while the calendar loads. */
 body[data-draft-ui=astrolabe]:has(.draft-loading) :is(.draft-intro,.game-summary,.mode-nav,.game-tools) { display:none }
 body[data-draft-ui=astrolabe]:has(.draft-loading) .site-header {
   display:flex; justify-content:center; box-shadow:none; border:0; background:none; padding-top:12vh;
 }
 body[data-draft-ui=astrolabe]:has(.draft-loading) .wordmark { width:190px }
-body.astrolabe {
-  --sea:#091e21; --ivory:#fff1d3; --brass-ink:#edc27f; --rule:#ffda983f;
-  --serif:'Iowan Old Style',Georgia,serif;
-  --edge:5%;
-  background:var(--sea);
-}
-.astrolabe #atmosphere[data-boss] {
-  background:radial-gradient(ellipse at 9% 52%,#226e763d,transparent 68%),
-    radial-gradient(#eef8ff09 .8px,transparent 1px) 0 0/5px 5px;
-}
-.astrolabe #atmosphere[data-boss]::before {
-  top:18%; left:-22%; width:80%; height:92vh; opacity:.24; transform:none;
-  background:radial-gradient(#091825 1px,transparent 1.3px) 0 0/4px 4px,
-    linear-gradient(#357877,#357877),var(--portrait) 73% 42%/cover;
-  background-blend-mode:normal,color,normal;
-  mask-image:radial-gradient(ellipse at 34% 50%,black 14%,transparent 75%);
-}
-.astrolabe #atmosphere[data-boss]::after {
-  background:url(../art/paper.svg); opacity:.2; mix-blend-mode:soft-light; mask-image:none;
-}
-.astrolabe #atmosphere .scenery, .astrolabe .draft-intro { display:none }
-.astrolabe #draft-game { max-width:1700px; padding:0 3vw 36px 0 }
+.chart-active #draft-game { max-width:1700px; padding:0 3vw 36px 0 }
 .astrolabe #status { margin:0; padding:10px 4%; text-align:center }
 .astrolabe #draft { grid-template-columns:42% minmax(0,1fr); gap:3vw; margin:0; align-items:start }
 .astrolabe .draft-briefing {
@@ -52,44 +31,6 @@ body.astrolabe {
 .chart-hero h1 em { font-size:.6em }
 .astrolabe #atmosphere[data-boss=fenrir] ~ main { --framing:65% 40% }
 .astrolabe #atmosphere[data-boss=cthulhu] ~ main { --framing:54% 14% }
-.astrolabe .site-header {
-  position:relative; z-index:2; margin:0 var(--edge); padding:0;
-  min-height:60px; display:flex; flex-wrap:nowrap; gap:6px;
-  background:none; box-shadow:none; border-bottom:1px solid var(--rule);
-  text-shadow:0 2px 5px #041120; color:var(--ivory);
-}
-.astrolabe .site-header .wordmark {
-  gap:6px; width:auto; flex:none; color:inherit; text-shadow:inherit;
-  font:700 clamp(14px,1.4vw,18px) var(--serif); letter-spacing:.085em;
-}
-.astrolabe .wordmark img { width:36px }
-.chart-games { position:relative }
-.chart-games summary {
-  display:flex; align-items:center; gap:.6em; min-height:44px; list-style:none; cursor:pointer;
-  white-space:nowrap; text-transform:uppercase; letter-spacing:.09em; font:900 clamp(10px,.9vw,11px) var(--body);
-}
-.chart-games summary::-webkit-details-marker { display:none }
-.chart-games summary::after {
-  content:""; width:5px; height:5px; transform:translateY(-2px) rotate(45deg);
-  border:solid var(--brass-ink); border-width:0 1.5px 1.5px 0;
-}
-.chart-games > div {
-  position:absolute; top:100%; left:50%; transform:translateX(-50%); width:156px;
-  background:var(--sea); border:1px solid var(--accent-border); border-radius:5px;
-  box-shadow:0 6px 20px #0009; text-align:center; padding:10px;
-}
-.chart-games time { font-size:13px; font-weight:700 }
-.chart-games .mode-nav { flex-direction:column; margin-top:4px }
-.astrolabe .chart-games .mode-link { width:100%; font-size:19px }
-.astrolabe .game-tools { gap:0; margin-right:-10px }
-.astrolabe .game-tools::before, .astrolabe .guide-trigger span { display:none }
-.astrolabe .game-tools .secondary-button {
-  display:grid; place-items:center; width:44px; height:44px; padding:0;
-  border:0; background:none; box-shadow:none; color:inherit; filter:drop-shadow(0 2px 3px #07121d);
-}
-.astrolabe .game-tools .guide-trigger::before {
-  content:"?"; font:900 15px/18px var(--body); border:2px solid; border-radius:50%; width:18px; height:18px;
-}
 .chart-route {
   display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px;
   position:relative; margin:-13px 2% 0;
@@ -107,6 +48,8 @@ body.astrolabe {
   background:var(--print) 0 50% / 500% 100%; border-radius:50%;
   outline:1px solid var(--brass-ink); box-shadow:0 0 0 4px var(--sea),0 0 0 5px #d9b77f73;
 }
+.chart-route button:nth-child(2) .chart-print { background-position:var(--middle) center }
+.chart-route button:nth-child(3) .chart-print { background-position:100% center }
 .chart-route [aria-pressed=true] { color:var(--brass-ink) }
 .chart-route [aria-pressed=true] .chart-print { box-shadow:0 0 0 5px var(--brass-ink),0 0 0 7px #071918,0 0 0 8px var(--brass-ink) }
 .chart-route [aria-pressed=false] .chart-print { filter:saturate(.63) brightness(.9) }
@@ -233,10 +176,9 @@ body.astrolabe {
   .astrolabe #draft-budget { padding-block:12px }
 }
 @media (max-width:940px) {
-  .astrolabe #draft-game { max-width:720px; padding:0 0 24px }
+  .chart-active #draft-game { max-width:720px; padding:0 0 24px }
   .astrolabe #draft { display:block }
   .astrolabe .draft-briefing { position:static; height:auto; overflow:visible; border:0 }
-  .astrolabe #atmosphere[data-boss]::before { top:12vh; left:-6%; width:max(650px,62vw); height:88vh; opacity:.28 }
   .chart-hero { height:242px; --framing:50% 33% }
   .chart-hero h1 { font-size:55px }
   .chart-route { margin-top:-24px }
@@ -282,10 +224,6 @@ body.astrolabe {
   .astrolabe #sticky-phase-weights .stat-weight span { width:5px; height:5px; background:currentColor; border-radius:50% }
 }
 @media (max-width:740px) {
-  body.astrolabe { --edge:4vw }
-  .astrolabe .site-header { min-height:48px }
-  .astrolabe .site-header .wordmark { font-size:clamp(12px,3.8vw,15px); gap:4px }
-  .astrolabe .wordmark img { width:29px }
   .chart-hero { height:clamp(176px,45vw,240px) }
   .chart-hero h1 { bottom:22%; font-size:clamp(43px,12vw,63px) }
   .chart-print { width:min(70%,100px) }
@@ -322,7 +260,6 @@ body.astrolabe {
   .astrolabe .show-weights .budget-left { display:none }
 }
 @media (max-width:369px) {
-  .chart-games summary { font-size:9px; letter-spacing:.045em; gap:3px }
   .chart-openings label { font-size:12px }
   .chart-brief p { font-size:14px }
   .chart-brief .phase-stat-hints li { font-size:11px }
@@ -333,6 +270,48 @@ body.astrolabe {
   .astrolabe .shop-heading { column-gap:7px }
   .astrolabe .shop-heading #relics { gap:0 }
 }
-@media (max-width:350px) {
-  .chart-games summary span { display:none }
+
+/* Repeat the chosen missions in review, playback and the final score. */
+.astrolabe :is(.tally-row,#playback-phases li):nth-child(2),
+.astrolabe #content :nth-child(2 of .placement) { --offset:var(--middle) }
+.astrolabe :is(.tally-row,#playback-phases li):nth-child(3),
+.astrolabe #content :nth-child(3 of .placement) { --offset:100% }
+.astrolabe :is(.tally-row .tally-stage, .placement > strong, #playback-phases li)::before {
+  content:""; display:inline-block; vertical-align:middle;
+  width:var(--seal,21px); aspect-ratio:1; border:1px solid var(--brass-ink); border-radius:50%;
+  background:var(--print) var(--offset,0%) 50%/500% 100%;
+  margin-right:7px; box-shadow:0 0 0 2px var(--sea);
+}
+.astrolabe #content .placement { --seal:32px }
+.astrolabe #content .placement > strong { display:flex; align-items:center; gap:4px }
+.astrolabe #content .placement > strong::before { flex:none }
+.astrolabe .tally-row .tally-stage {
+  --seal:21px; position:relative; padding-left:calc(var(--seal) + 8px);
+  min-height:var(--seal); align-content:center;
+}
+.astrolabe .tally-row .tally-stage::before {
+  position:absolute; left:0; top:50%; transform:translateY(-50%);
+}
+.astrolabe #draft-playback {
+  font-synthesis:auto; color:var(--ivory); border:0; box-shadow:none; padding:0; background:none;
+}
+.astrolabe .playback-header { background:none; color:var(--ivory); padding:0 0 12px; border-bottom:1px solid var(--rule) }
+.astrolabe .playback-header h2 { font:italic 28px/1.1 var(--serif); letter-spacing:-.03em }
+.astrolabe #playback-encounter { color:var(--brass-ink) }
+.astrolabe .playback-panel { border:1px solid var(--rule); background:var(--sea) }
+.astrolabe #playback-phases { --seal:40px }
+.astrolabe #playback-phases li {
+  grid-template-columns:auto 1fr; align-items:center; background:#0b2527cd;
+  border:1px solid var(--rule); border-radius:4px; padding:10px;
+}
+.astrolabe #playback-phases li::before { grid-column:1; grid-row:1/4; margin-right:10px }
+.astrolabe #playback-phases li[aria-current=step] { box-shadow:none; border-color:var(--brass-ink); background:#164045 }
+.astrolabe #playback-phases strong { font:700 16px/1.14 var(--serif) }
+.astrolabe .playback-phase-number { color:var(--brass-ink) }
+.astrolabe .playback-phase-status { color:var(--muted) }
+.astrolabe .playback-phase-status.clear { color:var(--green) }
+.astrolabe .playback-phase-status.partial { color:var(--brass-ink) }
+.astrolabe .playback-phase-status.failed { color:var(--red) }
+@media(max-width:370px) {
+  .astrolabe .tally-row .tally-stage { --seal:16px }
 }
