@@ -1,6 +1,6 @@
 # OUTSCALE · Pantheon
 
-**Pantheon is OUTSCALE’s 1v1 card battle.** [Open the mobile preview](https://playoutscale.com/?pantheon=1) to practice against the General. The public homepage still shows the teaser.
+**Pantheon is OUTSCALE’s 1v1 card battle.** Choose **Pantheon Beta** on the homepage or [open practice](https://playoutscale.com/?pantheon=1) to play against the General.
 
 ## Agent handoff
 
@@ -10,13 +10,15 @@ Run `npm run dev` from the repository root and open [the same flag locally](http
 
 ### Preview routing and deployment
 
-- [The picker](../../index.html) checks existing challenge and original game routes first, then redirects `/?pantheon=1` to `/outscale/pantheon/?pantheon=1`. [The practice entry](index.html) checks the flag again before importing the game. Missing or incorrect flags return to the picker. The flag is per URL and anyone with it can play. Keep the teaser noninteractive and practice out of the sitemap.
+- [The picker](../../index.html) checks existing challenge and original game routes first, then redirects `/?pantheon=1` to `/outscale/pantheon/?pantheon=1`. [The practice entry](index.html) checks the flag again before importing the game. Missing or incorrect flags return to the picker. The flag is per URL and anyone with it can play. Keep practice out of the sitemap.
 - Changes pushed to `main` trigger the [Cloudflare Pages workflow](../../.github/workflows/pages.yml). Add any new browser assets to its explicit Pantheon copy list. Keep design notes, playtest records, tests and `trial.mjs` out of the deployed files. The practice page uses OUTSCALE’s shared art, brand and sounds.
-- Run `node --test outscale/routes.test.mjs outscale/pantheon.test.mjs` for a quick check, then `npm run check` and `npm test`. Test a mobile duel through rematch, including slide, inspection, orders, skip and rotation. Check the normal homepage, an unflagged direct URL and the flagged URL after a deployment. To withdraw the preview, remove both the picker redirect and the Pantheon copy step together.
+- Run `node --test outscale/routes.test.mjs outscale/pantheon.test.mjs` for a quick check, then `npm run check` and `npm test`. Test a mobile duel through rematch, including draws, slide, inspection, orders, skip and rotation. Check the normal homepage, an unflagged direct URL and the flagged URL after a deployment. To withdraw the preview, remove the homepage button, picker redirect and Pantheon copy step together.
 
 ### Board and combat
 
-On wide screens you play from the left. The three lanes run from top to bottom. In portrait you play from below and those lanes run left to right. The internal L, C and R coordinates stay fixed. During orders or results, tap either team's fighter to trace one basic attack and see why it picked that target. Tap again or tap empty ground to clear. **Card** opens details and skill choices during orders. **Battle log** shows the resolved hits after combat. Hover and keyboard focus also trace attacks. **Skip** ends the current animation. Reduced motion goes straight to the revealed board or result.
+On phones, tap a deck name to switch presets and tap its lineup to inspect all eight cards. The opener deals your captain and two random cards. In rounds 2–5, the two cards you kept stay in order and the draw flips in on the right. **New** identifies it even with reduced motion. Draws stop after round five. The board and current action stay together through results. Open **Battle log** for individual hits.
+
+On wide screens you play from the left. The three lanes run from top to bottom. On phones you play from below and those lanes run left to right. The internal L, C and R coordinates stay fixed. During orders or results, tap either team's fighter to trace one basic attack and see why it picked that target. Tap again or tap empty ground to clear. **Card** opens details and skill choices during orders. **Battle log** shows the resolved hits after combat. Hover and keyboard focus also trace attacks. **Skip** ends the current animation. Reduced motion goes straight to the revealed board or result.
 
 The [Colosseum](arena.js) draws a low-resolution stone arena with moving fire. [Playback](playback.js) animates the existing side-view sprites using movement, flips, projectiles and hit reactions. Both plans are locked and resolved before combat playback. Grouping the attacks into volleys gives neither seat priority. Keep rarer frame treatments for future cosmetics.
 

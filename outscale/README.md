@@ -4,7 +4,7 @@ The [local daily draft](http://127.0.0.1:4173/team-draft) offers 18 of [90 recru
 
 **Start with the [roadmap and agent handoff](roadmap.md)** for current progress, local preview instructions and the next task. This page holds the roster proposal, playtest plan, art comparisons and site decisions.
 
-**Modes** — Team Draft and Gauntlet are public. [Pantheon](pantheon/README.md) has an [unlisted mobile practice preview](https://playoutscale.com/?pantheon=1) against a bot. Friend rooms are planned.
+**Modes** — Team Draft and Gauntlet are public. [Pantheon](pantheon/README.md) has a [playable beta](https://playoutscale.com/?pantheon=1) against the General. Friend rooms are planned.
 
 Can a shop full of gods, monsters and folk heroes make someone stop scrolling and start picking a team? Record recognition and first picks in the next playtest.
 
@@ -177,7 +177,7 @@ Open [the sheet layout](index.html) to compare the same nine characters across f
 
 **Current setup** — [OUTSCALE](https://playoutscale.com/) opens the game picker. The [original Marvel/DC game](https://playoutscale.com/?og) and [Gauntlet](https://playoutscale.com/og-gauntlet) keep their saves on the same origin. The root handles existing numeric-version challenges, old prototype flags and the three fixed Kraken drafts.
 
-The [homepage](../index.html) links to [Team Draft](team-draft.html) and [Gauntlet](gauntlet.html). Use the original game as a reference. Bring over only reusable code and assets with documented rights. Give playable builds separate save keys, version IDs and challenge links. Leave published puzzles, routes and the original domain alone.
+The [homepage](../index.html) links to [Team Draft](team-draft.html), [Gauntlet](gauntlet.html) and [Pantheon Beta](https://playoutscale.com/?pantheon=1). Use the original game as a reference. Bring over only reusable code and assets with documented rights. Give playable builds separate save keys, version IDs and challenge links. Leave published puzzles, routes and the original domain alone.
 
 The [Pages workflow](../.github/workflows/pages.yml) packages Relics 5, Relics 4, Tides, both Legends Gauntlet versions and all three original Kraken drafts with their art and game data. The gallery, studies and balance tools stay out of the Pages build. Files in a public repository remain visible there.
 

@@ -15,6 +15,32 @@ const center = (element) => {
   return { x:left+width/2, y:top+height/2 };
 };
 
+// Run once on entry to formation. Picking a fighter or rotating the phone
+// replaces these elements, so the deal never blocks input or replays.
+export function animateDeal(round) {
+  if (reduced.matches || document.hidden) return;
+  const pile = center(document.querySelector('.pile'));
+  const cards = document.querySelectorAll(round === 1 ? '[data-hand]' : '[data-hand]:has(.fresh)');
+  cards.forEach((card, index) => {
+    const p = center(card);
+    const back = document.createElement('span');
+    back.className = 'card-back';
+    back.ariaHidden = 'true';
+    card.append(back);
+    const timing = {duration: round === 1 ? 440 : 590, delay:index * 95, fill:'backwards'};
+    card.animate([
+      {transform:move(pile.x-p.x,pile.y-p.y)+' rotate(10deg) scale(.14) rotateY(-180deg)', opacity:0},
+      {opacity:1, offset:.12},
+      {transform:'translate(-8px,-16px) rotate(-5deg) scale(.85) rotateY(-135deg)', offset:.35},
+      {transform:'translateY(-13px) rotateY(-90deg)', offset:.49},
+      {transform:'translateY(-6px) scale(1.05) rotateY(0)', offset:.78, filter:'brightness(1.4)'},
+      {transform:'none', filter:'none'}
+    ],timing);
+    back.animate([{opacity:1},{opacity:1,offset:.49},{opacity:0,offset:.5},{opacity:0}],timing)
+      .onfinish = () => back.remove();
+  });
+}
+
 export function previewMove(id,from,deploy) {
   const actor=locate(0,id);
   if (reduced.matches || !actor) return;
