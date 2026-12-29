@@ -11,6 +11,10 @@ export function resultTitle(day, label) {
   return `OUTSCALE${day ? ' ' + challengeLabel(day) : ''} · ${label}`;
 }
 
+export function resultRankLine(rank) {
+  return rank ? '🏆 ' + rank.replace(/^Est\. /, '') + '\n' : '';
+}
+
 export function resultButtons(copyId) {
   const copy = copyResultsButton(copyId);
   if (typeof navigator.share !== 'function') return copy;

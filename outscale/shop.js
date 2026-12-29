@@ -5,7 +5,7 @@ import { budget, rotation, versionV5, tideCalendars, tidesRules, expansionRules,
 import { estimates, performanceRank, distribution, rankGuide } from './estimates/index.js?v=2';
 import { tidesDraft, newYorkDay, dayLabel } from './harbor-tides.js';
 import { playHarbor, outcome, prepareBattle } from './harbor-playback.js?v=92';
-import { challengeLabel, resultButtons, resultTitle, shareResults } from './results-share.js?v=4';
+import { challengeLabel, resultButtons, resultTitle, resultRankLine, shareResults } from './results-share.js?v=5';
 import { statIcon as icon } from '../src/shared/stat-icons.js';
 
 const byId = id => document.getElementById(id);
@@ -540,7 +540,7 @@ async function start() {
     const { best, threePhase } = game.solve();
     const top = performanceRank(counts, threePhase, total);
     const phases = scores.map(n => n >= 120 ? '🟩' : n >= 80 ? '🟨' : '🟥').join('');
-    const result = `${resultTitle(day, bossName)}\n${phases}  ${format(total)} / ${format(best)}\n\n${top ? '🏆 ' + top + '\n' : ''}${url}`;
+    const result = `${resultTitle(day, bossName)}\n${phases}  ${format(total)} / ${format(best)}\n\n${resultRankLine(top)}${url}`;
     if (!await shareResults(button, result, metrics?.track)) {
       dialog('Copy your result', '<textarea readonly aria-label="Your result" rows="5"></textarea>');
       const field = modal.querySelector('textarea');
