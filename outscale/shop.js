@@ -373,6 +373,8 @@ async function start() {
     const { card, mission, rank, points, divisor, relic } = displayedPicks[button.dataset.pick];
     byId('pick-content').innerHTML = collectible(card, calculation(card, mission, rank, points, divisor), relic);
     pickDetail.setAttribute('aria-label', card.name);
+    // Safari can leave focus on <main> after a tap. Give the dialog the right return target.
+    button.focus({ preventScroll: true });
     pickDetail.showModal();
     pickDetail.scrollTop = 0;
   }
