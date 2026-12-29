@@ -55,7 +55,7 @@
       "price": 7,
       "source": "Greek myth",
       "role": "Strike an airborne target with lightning",
-      "portrait": "art/generated/scene-zeus.webp"
+      "portrait": "art/generated/portrait-zeus.webp"
     },
     {
       "id": "anubis",
@@ -103,7 +103,7 @@
       "price": 3,
       "source": "Ballad of Mulan",
       "role": "Lead a mounted counterattack",
-      "portrait": "art/generated/scene-mulan.webp"
+      "portrait": "art/generated/portrait-mulan.webp"
     },
     {
       "id": "blackbeard",
@@ -489,7 +489,7 @@
       "price": 5,
       "source": "Greek mythology",
       "role": "Charge through a shield wall in a narrow corridor",
-      "portrait": "art/generated/action-minotaur.webp"
+      "portrait": "art/generated/portrait-minotaur.webp"
     },
     {
       "id": "mummy",

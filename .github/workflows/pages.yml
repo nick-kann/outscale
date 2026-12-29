@@ -51,6 +51,8 @@ jobs:
           cp balance/encounters{,-v6,-v7}.json balance/tides-{encounters,v1,v2}.json "$dest/balance/"
           cp -R art/harbor art/sprites art/sizes art/paper.svg "$dest/art/"
           cp art/generated/{kraken,cthulhu,hydra,fenrir}.webp art/generated/banner-*.webp "$dest/art/generated/"
+          # Keep the original full-size portrait URLs available to cached rosters.
+          cp art/generated/{scene-athena,scene-hook,scene-mulan,scene-zeus,action-minotaur}.webp "$dest/art/generated/"
           node -e "const {version, ...groups} = require('./roster-v8.json');
           for (const card of Object.values(groups).flat()) {
             require('node:fs').copyFileSync(card.portrait, process.argv[1] + '/' + card.portrait);

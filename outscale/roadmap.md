@@ -47,7 +47,9 @@ The default [`relics-5` calendar](balance/relics-v5.json) uses [proposal 8](rost
 
 ## Devlog and backlog
 
-- [x] **Character portrait direction** — Added [six visual references and a reusable brief](art/README.md#character-portraits). [Astra’s review](art/portrait-review.md) covers all 90 active card illustrations. Keep 53, refine 26 and reimagine 11. The five selected alternatives remain studies outside Pages. No roster or gameplay changes.
+- [ ] **Review the remaining portrait drafts** — Compare [Astra’s briefs](art/portrait-review.md) with the 23 refinements and nine new scenes. Keep drafts outside Pages until individually approved.
+- [x] **Adopt five approved portraits** — [Athena A, Captain Hook D, Minotaur D+, Mulan C and Zeus E](art/portrait-review.md#selected-studies) now appear in the rosters that include them. Retained the previous image URLs. Checked the shop and Gauntlet at 320, 390 and 1512 px, the two homepage layouts and the hidden practice roster. No gameplay changes.
+- [x] **Character portrait direction** — Added [six visual references and a reusable brief](art/README.md#character-portraits). [Astra’s review](art/portrait-review.md) covered all 90 card illustrations. Keep 53, refine 26 and reimagine 11.
 
 - [x] **Estimated performance** — Current Team Draft and Gauntlet results and shares use [10,000 simulated runs per board](balance/relics-v5.md#estimated-ranks). The [simulated strategies](balance/estimate-ranks.mjs) supply whole-percent estimates. Only higher scores count against a run, and matching the board optimum earns PERFECT · #1. Gauntlet now limits how many duos casual and regular strategies preview and uses a neutral starting guess for unfamiliar recruits. Archived editions retain their original ranks. Scores, daily bests, challenge codes and saves are unchanged.
 

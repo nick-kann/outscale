@@ -9,6 +9,8 @@ const json = path => JSON.parse(read(path));
 
 test('Homepage banners stay under 200 KB of AVIF art with WebP fallbacks', () => {
   const home = new URL('../index.html', import.meta.url);
+  const { version, ...groups } = json('roster-v8.json');
+  const portraits = new Map(Object.values(groups).flat().map(c => [c.id, c.portrait]));
   const pictures = [...read(home).matchAll(/<picture>([\s\S]*?)<\/picture>/g)];
   assert.equal(pictures.length, 6);
   let desktop = 0, mobile = 0;
@@ -23,6 +25,8 @@ test('Homepage banners stay under 200 KB of AVIF art with WebP fallbacks', () =>
     mobile += sizes[0];
     desktop += sizes.at(-1);
     const fallback = picture.match(/<img [^>]*src="([^"]+\.webp)"/)[1];
+    const id = sources.at(-1)[1].split('/').pop().replace('.avif', '');
+    if (id !== 'cthulhu') assert.equal(fallback, variant('./outscale/' + portraits.get(id), 384));
     const webp = readFileSync(new URL(fallback, home));
     assert.equal(webp.toString('ascii', 8, 12), 'WEBP');
     assert.ok(sizes.every(size => size < webp.length), fallback);
