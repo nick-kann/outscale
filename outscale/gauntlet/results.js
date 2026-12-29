@@ -1,8 +1,8 @@
 import { escapeHTML } from '../../src/shared/result-character-card.js?v=8';
 import { portraitSources } from '../images.js';
 import { challengeLabel, resultButtons } from '../results-share.js?v=4';
-import { distribution, explanation } from '../estimates/index.js';
-import { gauntletRankLabel, points } from './rules.js?v=4';
+import { distribution, rankGuide } from '../estimates/index.js?v=2';
+import { gauntletRankLabel, points } from './rules.js?v=5';
 
 function banner(day, date, run, rival, solved) {
   const rounds = day.bosses.length;
@@ -98,9 +98,19 @@ export function runResults(day, date, run, rival, solved, fightDetails) {
       ${rows(best, null, 'best-fight-')}
     </details>
     <details><summary>How scoring works</summary>
-      ${solved.counts ? '<p>' + explanation + '</p>' : ''}
-      <p>Runs rank by wins, then points. Open a fight to see how the boss and fighter abilities affected your totals.</p>
-      <p>Meet at least two of three targets to win a fight. Each target earns up to 5 points. If you fall short, multiply your stat by 5, divide by the target and round down.</p>
+      <div class="score-guide">
+        <section><h3>Your run <strong>${run.wins}/${rounds} wins · ${run.total} pts</strong></h3>
+          <p>Wins come first. If two runs have the same number of wins, <b>total points</b> break the tie.</p>
+          <div class="score-sum">${run.fights.map(f => f.score).join(' + ')} = <b>${run.total}</b></div>
+        </section>
+        <section><h3>Winning a fight</h3>
+          <p>Meet <b>2 of 3 targets</b> to win. Each target you meet earns <b>5 points</b>, up to 15 per fight.</p>
+          <p>Miss a target and you still earn partial credit. Multiply your stat by 5, divide by the target and round down.</p>
+          <div class="score-example"><b>Example · 7 out of 10</b><span>7 × 5 ÷ 10 = 3.5 → <b>3 pts</b></span></div>
+          <p>Open a fight to see how fighter abilities and the boss changed your stats.</p>
+        </section>
+        ${rankGuide(solved.counts, points(run), gauntletRankLabel(solved, run))}
+      </div>
     </details>
   </section>`;
 }
