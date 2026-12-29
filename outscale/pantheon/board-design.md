@@ -55,13 +55,35 @@ Label columns A–G and rows 1–7. You defend row 7. Your Mulan is on E2, Robin
 
 Let the players choose without showing the rival’s orders. Replay with a different defense. This constructed example explains why a sideways move can matter more than another attack.
 
+## Arena and art direction
+
+Use pixel art for the fighters **and the environment**. Borrow the stepped silhouettes and crisp bands of color from [Gauntlet’s harbor backgrounds](../art/README.md#harbor-references). Give the scene depth with cast shadows under the fighters, light spilling across the ground and scenery beyond the play area. Keep the sprites crisp and their feet anchored to their squares.
+
+**Make the grid part of the ground.** All 49 squares should be traceable even with nothing selected. In a dark coliseum, torchlight can catch the bevels between paving stones. In a bright valley, thin strips of exposed earth and changes in the grass can mark the same boundaries. Strengthen the outlines for legal moves and targets during planning. Keep both goal edges recognizable in either setting.
+
+**First layout to try.** Show the armies facing left and right on both phone and desktop. Keep the full field in view from a slightly elevated angle. Check the existing side-facing sprites with five fighters per team before commissioning new poses. Rotation affects only the view. Keep the same board coordinates, legal moves and replay positions as in the paper examples.
+
 ## Controls and playback
 
-Keep the board steady while orders change. Focus the next fighter after an order, allow direct selection, and show the order on each fighter’s banner. **Advance all** should preview legal forward steps, leave blocked fighters in place and allow edits before lock. Keep **Hold** as the default. Test whether highlighting is enough before trying a camera zoom.
+### Summoning
+
+Try dragging a card onto the board or tapping the card and then a home square. As the card enters the field, let its portrait dissolve into a translucent sprite and show its reach from that square. Keep the preview private and reversible until lock. Once both players commit, play the entrance where the fighter will stand. For example, a brief flash could leave Zeus standing in a ring of sparks. Group simultaneous arrivals so recruiting several fighters stays quick.
+
+### Giving orders
+
+After deployment or a skip, focus the first fighter who can act. Keep the camera steady. Let the player tap any fighter or banner to switch or revise an order. After each order, focus the next fighter without one. Keep **Hold** available and make it the default at lock. Give orders individually, with no **Advance all** button.
+
+Keep the plan visible before lock. Use blue arrows for movement, red lines to attack targets, gold marks for signatures and a hold icon for fighters staying put. Distinguish the marks by shape as well as color. Repeat each order on the fighter’s banner.
 
 Show hearts or a segmented health bar on each piece. The selected banner gives exact health, attack, range and signature readiness. Make enemy threats inspectable. Use the same information for touch, keyboard and pointer. Show when the hand is full, which card arrived and how many reinforcement rounds remain.
 
-After lock, show both plans, then attacks, lost hearts and knockouts, then surviving moves and collisions. Keep a short explanation and the full exchange available after playback. Preserve skip and reduced motion. Group hits without implying one side attacks first. Aim for a duel within ten minutes after learning. Measure thinking and playback time separately.
+### Combat playback
+
+Reveal both plans and summons. Show attacks, lost hearts and knockouts, then surviving moves and collisions. Group hits without implying one side attacks first. Keep a short explanation and the full exchange available after playback.
+
+Give higher-tier signatures a brief cinematic moment. For Zeus’s Chain Lightning, try dimming the arena, briefly showing his portrait and tracing the bolt from one target to the next. Keep the targets visible and let players see the health changes before anyone moves. When several signatures fire together, try a shared reveal to avoid a string of interruptions. Preserve skip and reduced motion, including a still view of the affected squares and results.
+
+Aim for a duel within ten minutes after learning. Measure thinking and playback time separately. Save individual idle poses, wounded stances, victories and defeats for the [later animation work](../roadmap.md#devlog-and-backlog).
 
 ## What still needs a decision
 
