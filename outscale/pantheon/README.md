@@ -6,6 +6,8 @@
 
 Start with the [proposed board rules](board-design.md) and [board and deck results](playtests/board-and-decks.md). Get more fighters than your opponent to the far row in the same exchange. Each player brings exactly ten different fighters and can field up to five at once. Phone and desktop share one 7×7 board. Start the next test with the [five revised signatures and melee counterplay](playtests/melee-vs-range.md). See the [earlier 90-fighter balance study](playtests/full-roster.md), [stats and results by fighter](playtests/fighter-results.md), [first 17 signatures](board-abilities.md) and [other 73 signatures](collection-ideas.md). The live beta below still uses `pantheon-1`.
 
+For character motion studies, start with the [fighter animation guide and Leonidas example](../art/fighter-animation.md).
+
 ## Agent handoff
 
 **Live beta playtesting.** Use the player's phone feedback to reproduce layout, touch or combat issues first. Record the device, browser, orientation, round, both presets and what the player expected. Ask for a screenshot of **Battle log** before they rematch if a knockout looks wrong. The app keeps the duel and log in memory. Reloading ends the match and rematching deals fresh hands. Only the shared sound preference persists.

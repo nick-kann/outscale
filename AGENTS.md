@@ -8,6 +8,8 @@ Write the commercial brand as **OUTSCALE**. The root `index.html` serves the gam
 
 For Pantheon design work, start with the [shared board redesign](outscale/pantheon/board-design.md) and [board and deck trials](outscale/pantheon/playtests/board-and-decks.md). For the live beta, read the [practice handoff](outscale/pantheon/README.md) and [frozen rules](outscale/pantheon/pantheon-1.md). Keep the homepage’s Pantheon Beta button linked to `?pantheon=1`. Both the picker and practice entry check this flag. The [Pages workflow](.github/workflows/pages.yml) lists each shipped practice file explicitly.
 
+For Pantheon fighter animation, read the [fighter animation guide](outscale/art/fighter-animation.md) and inspect the approved Leonidas walk and victory before drawing frames.
+
 ## Public Marvel and DC game
 
 OUTSCALE is a static daily Marvel and DC drafting game on GitHub Pages. Team Draft and Gauntlet are the public modes. Power Matchup is [archived](docs/archive/power-matchup.md) and remains outside the public build.

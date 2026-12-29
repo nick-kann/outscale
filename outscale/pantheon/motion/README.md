@@ -2,6 +2,8 @@
 
 This standalone review covers Robin Hood, Leonidas and Mulan from the [fighter personalities backlog](../../roadmap.md#devlog-and-backlog). The [board proposal](../board-design.md) supplies the seven columns and five fighters per side. No beta code, game state or deployment workflow is involved.
 
+For new work, use the [fighter animation guide](../../art/fighter-animation.md) and its approved Leonidas walk and victory. This studio and `build.mjs` still use the earlier poses shown in the middle of the comparison.
+
 ## Review
 
 Serve the `preview` directory as a static site. From this directory, run `python3 -m http.server 3000 --directory preview` and visit [the studio](http://localhost:3000/).
