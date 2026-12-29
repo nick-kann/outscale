@@ -2,7 +2,9 @@
 
 [Results for all 90 fighters](fighter-results.md) · [First 17 cards](../board-abilities.md) · [Other 73 cards](../collection-ideas.md) · [Board rules](../board-design.md)
 
-**Start by testing repeated ranged attacks.** A deck with six range-three basics beat every other fixed lineup in the first comparison. The best opening pair on fresh deals was Zeus with Sun Tzu. Both were strong individually. Turning their abilities on together gave no reliable extra advantage beyond those separate effects.
+**Keep the original stats and allow strong combinations.** No fighter or pair has shown enough evidence to warrant a nerf. For this design, consider a nerf only when a strategy repeatedly dominates varied opponents even after they know what is coming and try credible counters. If that happens, isolate the cause and retest the smallest change that restores counterplay. Some pairings should be stronger than others.
+
+**Watch repeated ranged attacks.** A deck with six range-three basics beat every other fixed lineup in the first comparison. The best opening pair on fresh deals was Zeus with Sun Tzu. Both were strong individually. Turning their abilities on together gave no reliable extra advantage beyond those separate effects. An opponent who [built a deck to answer ranged defense](#can-an-opponent-adapt-without-a-nerf) could beat the original lineup without Sun Tzu. Zeus was harder to replace.
 
 These are exploratory bot games. The deck size is ten per player, the board is 7×7 and each player can have five living fighters. The experiment uses one signature per fighter, three energy per round banked to nine, a four-card opening, a five-card hand cap, no recruitment after round 12 and a finish by round 20. Costs and stats for the 73 additions are first drafts. Nothing here changes the live beta.
 
@@ -24,24 +26,26 @@ These are exploratory bot games. The deck size is ten per player, the board is 7
 
 For each row, play 5,400 fresh deals four ways. Change only the named abilities on the tested side. The last column asks whether the first ability helps more when its partner is enabled. It is the difference between two matched gains. Figures use unrounded counts.
 
-- **Zeus + Sun Tzu.** They punish neighboring fighters. Both signatures actually fired in 2,294 of the 5,400 games. The pair gained 4.84 points when enabled together. Individually the gains added to 5.47. Focus on each card’s strength before considering any restriction on playing them together.
+- **Zeus + Sun Tzu.** They punish neighboring fighters. Both signatures actually fired in 2,294 of the 5,400 games. The pair gained 4.84 points when enabled together. Individually the gains added to 5.47. Keep both cards available together.
 - **Zeus + Napoleon.** Both fired in just 143 games. Napoleon can already shoot three squares on ordinary turns. Weakening Covering Fire would leave that advantage intact.
 - **Merlin + Poseidon.** Their estimated extra benefit fell from +5.56 in the small screen to +0.26 on fresh deals. This is why the screen alone should never determine a nerf.
 - **Ra + Anubis.** The one-heart revival used a deployment slot that could have held a fresh fighter. Track who gets sidelined when trying this with people.
 - **Horseman + Piper.** A lure can pull an enemy closer to victory. The scripts rarely created the retreat that Pursuit wants. Test the destination preview and whether a human can deliberately line up the two orders.
 
-## What to change first
+## Individual experiments
+
+**No nerfs recommended.** These comparisons show what each change would cost. The goal is to give opponents a credible answer while keeping distinctive strengths. Start the next playtest with the original stats. Check whether seldom-used signatures get meaningful opportunities, especially Hannibal’s jump.
 
 Each row is a separate experiment using the same deal before and after the change. The named card is present on one side and absent from the other. This gives about 11,000 comparisons per row. These scores have a different denominator from the opening pairs.
 
-| Fighter | Change tried | Before | After | Recommendation |
+| Fighter | Change tried | Before | After | Interpretation |
 |---|---|---:|---:|---|
-| Zeus | Basic damage 3 → 2 | 58.90 | 53.52 | Keep the 3–2–1 chain and the range preview. Cut ordinary damage first. |
-| Sun Tzu | Divide deals 1 per enemy instead of 2 | 54.42 | 52.30 | Keep the warning and the chance to split. |
-| Napoleon | Basic range 3 → 2 | 54.29 | 49.91 | Preserve artillery for a retreat. |
-| Apollo | Basic range 3 → 2 | 54.49 | 50.37 | Keep the four-step diagonal as the special shot. |
-| Blackbeard | Basic range 3 → 2 | 54.41 | 50.24 | Keep Broadside at three. Its use rose from 32.9% to 57.4% of deployments. |
-| Werewolf | Hearts 5 → 4 | 52.14 | 50.00 | A possible answer to cheap rushing if it persists. |
+| Zeus | Basic damage 3 → 2 | 58.90 | 53.52 | A substantial drop even with the 3–2–1 chain intact. Keep the original damage. |
+| Sun Tzu | Divide deals 1 per enemy instead of 2 | 54.42 | 52.30 | Players can split up in response to the warning. Test how often that works. |
+| Napoleon | Basic range 3 → 2 | 54.29 | 49.91 | A shorter basic takes away a major reason to pick him. |
+| Apollo | Basic range 3 → 2 | 54.49 | 50.37 | The four-step diagonal was unchanged in this trial. |
+| Blackbeard | Basic range 3 → 2 | 54.41 | 50.24 | Broadside kept its reach of three. Its use rose from 32.9% to 57.4% of deployments. |
+| Werewolf | Hearts 5 → 4 | 52.14 | 50.00 | A cheap attacker winning slightly more often is fine. |
 | Anubis | Ally returns with 3 hearts instead of 1 | 47.51 | 48.86 | Give the revived fighter a better chance to act. |
 | Dr. Jekyll & Mr. Hyde | Hearts 4 → 5 | 48.33 | 49.83 | Keep paying two hearts to transform. |
 | Headless Horseman | Pursuit hits a wounded enemy that changes square in any direction | 47.82 | 48.68 | Try this before lowering his cost. |
@@ -52,7 +56,7 @@ Each row is a separate experiment using the same deal before and after the chang
 
 **Some signatures need more opportunities.** Einstein’s original bend triggered in 1.12% of deployments in his isolated trial. Allowing a neighboring archer to ignore cover and reach one extra square raised use to 19.19%, with little change in score. Tesla’s link often had no shield to transfer. Giving the first ally two shield raised use from 10.13% to 31.72%, again with little score change. Check whether players can predict who benefits.
 
-**Keep the price comparison in context.** Zeus and Buddha are the only seven-energy cards in this pool. Buddha trails his only same-price alternative by 9.53 points, but his own shuffled decks scored 48.71. Raising his basic reach to two took him to 53.19 in a separate trial. Recheck him after adjusting Zeus.
+**Keep the price comparison in context.** Zeus and Buddha are the only seven-energy cards in this pool. Buddha trails his only same-price alternative by 9.53 points, but his own shuffled decks scored 48.71. Raising his basic reach to two took him to 53.19 in a separate trial. Compare him with other ways of spending seven energy.
 
 ## The bigger risk is stacking range
 
@@ -68,9 +72,31 @@ The first fixed ranged lineup took 77.73 points per 100 against shuffled decks a
 
 Each cell covers 3,600 games. The middle column subtracts one damage from every basic fired from more than one square away, with a minimum of one. Even a diagonal counts. This can make it easier to run past a guard.
 
-**The targeted version is a candidate for human testing.** It retains full damage within each fighter’s reach. Basic damage falls to two for Zeus and Grim Reaper. Basic range falls to two for Napoleon, Apollo, Blackbeard and Odin. Their specials keep their own rules. Odin’s initial shot still requires his basic line of sight. Robin loses one heart, Werewolf loses one and Hyde gains one. Divide deals one per victim. The trial also includes the Hannibal, Horseman, Anubis, Einstein and Tesla revisions described above. Scores for a group of changes cannot identify which individual adjustment caused the shift.
+**The targeted version was a sensitivity test. Keep it out of the baseline.** It retains full damage within each fighter’s reach. Basic damage falls to two for Zeus and Grim Reaper. Basic range falls to two for Napoleon, Apollo, Blackbeard and Odin. Their specials keep their own rules. Odin’s initial shot still requires his basic line of sight. Robin loses one heart, Werewolf loses one and Hyde gains one. Divide deals one per victim. The trial also includes the Hannibal, Horseman, Anubis, Einstein and Tesla revisions described above. Scores for a group of changes cannot identify which individual adjustment caused the shift.
 
-In 4,200 separate opening deals per pairing with the targeted version, Zeus + Sun Tzu fell from 61.50 to 55.51. Zeus + Apollo fell from 61.92 to 52.73. Headless Horseman + Pied Piper still scored 43.32. Keep investigating the lure. Reducing range also weakened a fast deck’s natural counters. Watch the 64.7 against fast attackers in particular.
+In 4,200 separate opening deals per pairing with the targeted version, Zeus + Sun Tzu fell from 61.50 to 55.51. Zeus + Apollo fell from 61.92 to 52.73. Headless Horseman + Pied Piper still scored 43.32. Keep investigating the lure. Even with these edits the ranged deck scored 64.7 against fast attackers. Broad changes can also make rushing too strong against other opponents.
+
+### Can an opponent adapt without a nerf?
+
+**Yes, but the best answer we found still relies on range.** All scores in this section belong to the challenger against the original ranged lineup. Both sides played the original cards with all signatures enabled. Both could use the same fighter.
+
+1. **Try different lineups.** Five deck searches trained against all nine strategy matchups. On fresh deals, a lineup with no range-three basics scored 43.2 with the default plans. A lineup without Zeus scored 47.7. These are averages across rush, buildup and defense, 18,000 games per lineup. The search was limited and the results are not ceilings.
+2. **Scout the opponent.** Ranged defense was especially difficult to beat. A second search built a deck for each plan against that defense. The successful defensive challenger kept Apollo, Zeus, Sun Tzu, Captain Nemo, Robin Hood, Blackbeard and Werewolf. It swapped out Napoleon, Grim Reaper and Odin for **Headless Horseman as captain, David and Ra**. It scored 61.1 against ranged defense, 63.2 against buildup and 81.7 against rush on 6,000 fresh games each. With earlier interception and staging it still scored 60.4 against defense. None of the three challengers built without range-three basics reached 40 against ranged defense under either set of scripts.
+3. **Check the credit.** In a separate comparison with both sides defending, switching the challenger’s captain to Tin Woodman helped. Replacing Sun Tzu with Leonidas still left it ahead. Replacing Zeus with Buddha cost over 20 points here. That swap also trades range three for melee in a matchup where melee struggles.
+
+| Challenger captain and two slots | Original plans | Earlier interception |
+|---|---:|---:|
+| Headless Horseman, Zeus, Sun Tzu | 60.98 | 60.02 |
+| Tin Woodman, Zeus, Sun Tzu | 63.03 | 64.66 |
+| Tin Woodman, Zeus, Leonidas | 58.45 | 59.20 |
+| Tin Woodman, Buddha, Sun Tzu | 40.25 | 39.81 |
+| Tin Woodman, Buddha, Leonidas | 34.93 | 33.74 |
+
+Each cell uses 8,000 games on the same new deals, playing both seats. The other seven cards are Apollo, David, Captain Nemo, Ra, Robin Hood, Blackbeard and Werewolf. The three substitutions keep energy costs fixed.
+
+**Does this particular answer need Zeus?** Keep Tin Woodman and Leonidas. With Sun Tzu out of the lineup, try every other legal card in Zeus’s slot, allowing energy costs to vary. The screen compared Zeus with 79 alternatives on 1,400 games each per policy. The top eight repeated on 10,000 new games each per policy. Zeus scored 57.8 with the default scripts and 58.8 with earlier interception. Odin was the closest substitute at 48.9 and 48.4. This makes Zeus the first card to watch in a ranged mirror. It does not establish that everyone needs him in other decks or matchups.
+
+**Next human test.** Keep the original cards. Let the challenger see the ranged lineup, choose a counter and play both sides. Record whether the answer is available without collecting the same core fighters. Watch how often players can block a shot, split a formation or threaten the other flank. If a single core still crowds out credible alternatives, isolate the cause before changing a card.
 
 ### Decks to reproduce
 

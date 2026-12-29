@@ -6,7 +6,7 @@ These 73 sketches complete the [90-recruit collection](../roster-v8.json). All 7
 
 **Try Cerberus, Gingerbread Man and Sun Tzu next.** Cerberus challenges a last-turn dash, Gingerbread Man can switch files without rushing the goal, and Sun Tzu makes a formation decide whether to split. Each can be explained by highlighting a few squares.
 
-For the next paper tests, keep all five slots occupied by living or temporarily absent fighters. A forced move cannot score. Only explicit voluntary scoring moves can reach the goal. Reserve all landing cells and cancel a displacement if it conflicts with another landing. Recheck Quick Draw, swaps and contested pulls by hand. The table preserves the original pitches. The [revisions](playtests/full-roster.md#what-to-change-first) are options for the next test.
+For the next paper tests, keep all five slots occupied by living or temporarily absent fighters. A forced move cannot score. Only explicit voluntary scoring moves can reach the goal. Reserve all landing cells and cancel a displacement if it conflicts with another landing. Recheck Quick Draw, swaps and contested pulls by hand. The table preserves the original pitches. The [individual experiments](playtests/full-roster.md#individual-experiments) show how selected changes affected play. Keep the original versions for the next baseline test.
 
 | Recruit | Signature | Play to try |
 |---|---|---|

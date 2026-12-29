@@ -4,7 +4,7 @@
 
 **Give every fighter one moment per duel.** Ten distinct cards each. Five living fighters per side. One 7×7 board on phone and desktop. Energy buys fighters. An active signature uses that fighter’s order and its single charge. A passive spends its charge automatically. Both players can see which charges are left.
 
-The cards below are a playtest draft for the 17 fighters in practice. Prices and stats come from the [earlier board study](playtests/board-and-decks.md#simulation-cards) with two changes. Blackbeard’s basic range rises to 3. Ra’s falls to 2. The [full-roster comparison](playtests/full-roster.md#what-to-change-first) retested these ranges against all 90 fighters. The published beta still uses its original rules.
+The cards below are a playtest draft for the 17 fighters in practice. Prices and stats come from the [earlier board study](playtests/board-and-decks.md#simulation-cards) with two changes. Blackbeard’s basic range rises to 3. Ra’s falls to 2. The [full-roster comparison](playtests/full-roster.md#individual-experiments) retested these ranges against all 90 fighters. The published beta still uses its original rules.
 
 ## How to read a card
 

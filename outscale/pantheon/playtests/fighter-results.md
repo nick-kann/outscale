@@ -1,8 +1,8 @@
 # OUTSCALE · Pantheon fighter results
 
-[What to rebalance](full-roster.md) · [First 17 signatures](../board-abilities.md) · [Other 73 signatures](../collection-ideas.md) · [Shared board](../board-design.md)
+[Pair results and counterplay](full-roster.md) · [First 17 signatures](../board-abilities.md) · [Other 73 signatures](../collection-ideas.md) · [Shared board](../board-design.md)
 
-Each fighter was placed in a random slot of a ten-card deck for **9,500 fresh games**. The other nine cards and rival lineup were shuffled independently. The test seat alternated. All figures use the original full-roster trial, before the proposed changes. The 73 new stat lines are provisional. No live prices, rarities or abilities changed.
+Each fighter was placed in a random slot of a ten-card deck for **9,500 fresh games**. The other nine cards and rival lineup were shuffled independently. The test seat alternated. All figures use the original full-roster trial, with baseline stats and abilities. The 73 new stat lines are provisional. No live prices, rarities or abilities changed.
 
 - **Stats** are recruitment energy, maximum hearts, basic damage and basic range, in that order.
 - **Fielded** counts games where this copy entered. **Used** counts the share of fielded copies that spent the signature, including passives, predictions that missed and interrupted actions.
