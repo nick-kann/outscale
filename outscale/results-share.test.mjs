@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { copyResultsButton } from '../src/shared/results-copy.js';
-import { resultButtons, resultTitle, shareResults } from './results-share.js';
+import { resultButtons, resultTitle, resultRankLine, shareResults } from './results-share.js';
 
 const native = { classList: { contains: name => name === 'results-share' } };
 const text = resultTitle('2026-12-25', 'The Hydra') + '\n🟩🟩🟩  38.1 / 41.7\n\n🏆 Top 2%\nhttps://playoutscale.com/team-draft?v=tides-1&day=2026-12-25&team=0jc-g-f';
@@ -44,4 +44,11 @@ test('Canceling the share sheet is quiet and other failures allow manual copy', 
   assert.equal(await shareResults(native, text), true);
   navigator.share = async () => { throw new DOMException('Blocked', 'NotAllowedError'); };
   assert.equal(await shareResults(native, text), false);
+});
+
+test('Shared ranks omit the estimate prefix and preserve perfect and missing ranks', () => {
+  assert.equal(resultRankLine('Est. Top 18%'), '🏆 Top 18%\n');
+  assert.equal(resultRankLine('Top 2%'), '🏆 Top 2%\n');
+  assert.equal(resultRankLine('PERFECT · #1'), '🏆 PERFECT · #1\n');
+  assert.equal(resultRankLine(''), '');
 });

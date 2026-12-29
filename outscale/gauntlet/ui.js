@@ -4,8 +4,8 @@ import { accent, flyCard, takeCard } from '../card-motion.js?v=2';
 import { portraitSources, bossWidth, scoutWidth, variant } from '../images.js';
 import { statIcon } from '../../src/shared/stat-icons.js';
 import { estimates } from '../estimates/index.js?v=2';
-import { runResults } from './results.js?v=3';
-import { resultTitle, shareResults } from '../results-share.js?v=4';
+import { runResults } from './results.js?v=4';
+import { resultTitle, resultRankLine, shareResults } from '../results-share.js?v=5';
 import { encodeGauntletRun, readGauntletRun } from '../../src/gauntlet/gauntlet-share.js';
 import { setupHowToPlay } from '../../src/shared/how-to-play.js?v=3';
 import { escapeHTML, resultCharacterCard, showPortraitFallbacks } from '../../src/shared/result-character-card.js?v=8';
@@ -572,7 +572,7 @@ game.onclick=async event=>{
     url.search=new URLSearchParams({day:date,v:version,run:encodeGauntletRun(actions)});
     const rank = gauntletRankLabel(solved, state);
     const fights = state.fights.map(f => f.win ? '🟩' : '🟥').join('');
-    const text = `${resultTitle(date, 'Gauntlet')}\n${fights}  ${state.wins}/${rounds} wins\n⚔️ ${state.total} / ${rounds * 15}\n\n${rank ? '🏆 ' + rank + '\n' : ''}${url}`;
+    const text = `${resultTitle(date, 'Gauntlet')}\n${fights}  ${state.wins}/${rounds} wins\n⚔️ ${state.total} / ${rounds * 15}\n\n${resultRankLine(rank)}${url}`;
     if (!await shareResults(btn, text, metrics?.track)) window.prompt('Copy result',text);
   }
 };

@@ -1,6 +1,6 @@
 import { escapeHTML } from '../../src/shared/result-character-card.js?v=8';
 import { portraitSources } from '../images.js';
-import { challengeLabel, resultButtons } from '../results-share.js?v=4';
+import { challengeLabel, resultButtons } from '../results-share.js?v=5';
 import { distribution, rankGuide } from '../estimates/index.js?v=2';
 import { gauntletRankLabel, points } from './rules.js?v=5';
 
