@@ -1,11 +1,12 @@
 # OUTSCALE
 
-[OUTSCALE Team Draft](https://playoutscale.com/team-draft) · [OUTSCALE Gauntlet](https://playoutscale.com/gauntlet)
+[OUTSCALE Team Draft](https://playoutscale.com/team-draft) · [OUTSCALE Gauntlet](https://playoutscale.com/gauntlet) · [Pantheon Beta](https://playoutscale.com/?pantheon=1)
 
-Both daily modes feature the same 72 figures from myth, history and literature. See the [OUTSCALE guide](outscale/README.md).
+Team Draft and Gauntlet share a roster of 90 figures from myth, history and literature. See the [OUTSCALE guide](outscale/README.md).
 
-- **[Team Draft](outscale/balance/relics-v4.md)** gives you $14 to draft from 18 recruits and equip up to one of three daily relics. Split your team across three missions, then lock in to reveal ratings and challenge a friend.
+- **[Team Draft](outscale/balance/relics-v5.md)** gives you $14 to draft from 18 recruits and equip up to one of three daily relics. Split your team across three missions, then lock in to reveal ratings and challenge a friend.
 - **[Gauntlet](outscale/balance/gauntlet.md)** gives you six packs across five boss fights. Recruit one card per pack and field a pair each round. You can use each fighter twice.
+- **[Pantheon Beta](outscale/pantheon/README.md)** lets you practice against the General without an account or a timer. Choose a preset deck, place your fighters and tap one to see who they’ll attack before you commit your skills.
 
 ## Original Marvel and DC game
 
