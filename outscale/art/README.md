@@ -75,7 +75,7 @@ Answer these seven questions in the brief. Check the recruit’s source story, r
 
 ### Reviewing existing portraits
 
-See [Astra’s original 90-portrait review](portrait-review.md) for examples of each decision, including the five portraits replaced since the review.
+See [Astra’s original 90-portrait review](portrait-review.md) for examples of each decision, along with the [final selections](portrait-review.md#after-the-review).
 
 Start at the smallest three-column shop size with the name hidden and the print treatment on. Say who it is, what draws your eye first and what the recruit seems to be doing or thinking. Check the full-size art for details, then return to the [phone](../previews/portraits-phone.png) and [desktop](../previews/portraits-desktop.png) grids to judge variety. Record the exact file reviewed, a visible reason and what to preserve or change.
 
@@ -155,6 +155,8 @@ These dimensions describe the current artwork. Use them as starting points for f
 4. Watch a clear, partial success and failure. Confirm that the scene communicates the outcome and the score stamp stays readable.
 
 ## Asset log
+
+**Second round of portraits, 2026-12-29 UTC.** The [14 selected illustrations](portrait-review.md#second-round) use [these prompts and OUTSCALE references](portrait-picks.json) with OpenAI built-in image generation under the [OpenAI terms](https://openai.com/policies/terms-of-use/). Promoted the reviewed 672 × 896 WebPs unchanged. Rebuilt 240 and 384 px sizes, the Wicked Witch’s 480 px scouting image and the Gauntlet share image with Ares. Kept the original URLs available. Commercial clearance and player recognition remain open.
 
 **Portrait direction studies, 2026-12-29 UTC.** The [five selections and two Minotaur source studies](portrait-studies/prompts.json) used OpenAI built-in image generation under the [OpenAI terms](https://openai.com/policies/terms-of-use/). The references come from the OUTSCALE portraits logged below. Sun Wukong retains his original file. The [five approved portraits](portrait-review.md#selected-studies) ship unchanged as 672 × 896 WebPs under distinct `generated/portrait-<id>.webp` names. The study folder stays outside Pages. Rebuilt the responsive sizes, six Athena, Hook and Zeus homepage crops and the Team Draft share image. Commercial clearance and player recognition remain open.
 

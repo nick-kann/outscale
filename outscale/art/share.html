@@ -17,7 +17,7 @@
   .cast img { width:130%; height:100%; margin-left:-25%; object-fit:cover; clip-path:polygon(0 0,94% 0,66% 100%,0 100%) }
   #right img { transform:scaleY(-1); clip-path:polygon(0 0,66% 0,94% 100%,0 100%) }
   #left[src*="poseidon"] { margin-left:0; object-position:left; clip-path:polygon(0 0,75% 0,47% 100%,0 100%) }
-  #right img[src*="ares"] { object-position:80% }
+  #right img[src*="ares"] { object-position:0% }
   .word { position:absolute; width:610px; left:295px; top:156px }
   h1 {
     position:absolute; top:338px; width:100%; margin:0; text-align:center;
@@ -46,7 +46,7 @@
     document.body.classList.add('home');
   } else {
     document.querySelector('#left').src = gauntlet ? 'generated/scene-poseidon.webp' : 'generated/scene-wukong.webp';
-    document.querySelector('#right img').src = gauntlet ? 'generated/scene-ares.webp' : 'generated/portrait-athena.webp';
+    document.querySelector('#right img').src = gauntlet ? 'generated/portrait-ares.webp' : 'generated/portrait-athena.webp';
   }
 </script>
 </html>
