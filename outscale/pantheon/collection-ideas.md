@@ -1,0 +1,85 @@
+# OUTSCALE · Other board ability ideas
+
+[17 simulated fighters](board-abilities.md) · [Board design](board-design.md) · [Collection proposal](roster.md)
+
+These 73 sketches complete the [90-recruit collection](../roster-v8.json). They are brainstorms only. Each assumes one use per duel. The [ability trials](playtests/board-abilities.md) cover the other 17. No rarity or pack changes follow from these ideas.
+
+**Try Cerberus, Gingerbread Man and Sun Tzu next.** Cerberus challenges a last-turn dash, Gingerbread Man can switch files without rushing the goal, and Sun Tzu makes a formation decide whether to split. Each can be explained by highlighting a few squares.
+
+For the first paper tests, keep all five slots occupied by living or temporarily absent fighters. A forced move cannot score. Only explicit voluntary scoring moves can reach the goal. Reserve all landing cells and cancel a displacement if it conflicts with another landing. Resolve special exceptions such as early fire or swapping before adding these cards to the simulator.
+
+| Recruit | Signature | Play to try |
+|---|---|---|
+| Achilles | Duel | Mark an adjacent rival. Next round, if both attack each other with basics, Achilles blocks that hit and deals 2 extra. |
+| Aladdin | Magic Carpet | Vault an adjacent ally or enemy into the empty square directly beyond. Land short of the goal. |
+| Albert Einstein | Bent Light | Choose an adjacent archer. Their basic shot this round can turn once around a corner, using the same total reach. |
+| Alexander the Great | Companion Charge | Step forward. An ally stepping forward beside him gets a shield of 2 if they started side by side. |
+| Alice | Drink Me | Shrink for one exchange. Ranged hits miss her, but an adjacent fighter can still hit her. |
+| Amelia Earhart | Reconnaissance | Spot one enemy within four squares. Friendly basics can ignore intervening bodies when shooting that target this round. |
+| Anubis | Weigh the Heart | During recruitment, spend his order to return one fallen ally on 1 heart to a legal home square. Use an open slot and keep their charge spent. |
+| Apollo | Sunshaft | Shoot along an unobstructed diagonal for 3, up to four diagonal steps. |
+| Archangel Michael | Guardian Wings | Shield an adjacent ally for 2. If the shield absorbs a hit, deal 1 to each adjacent enemy. |
+| Ares | Battle Frenzy | Hit every adjacent enemy for 1, plus 1 more to each if at least two are adjacent. |
+| Arsène Lupin | The Heist | Steal up to 3 existing shield from an enemy within two squares before damage. |
+| Baba Yaga | Walking Hut | Swap places with an adjacent ally who chose Hold. Give that ally a shield of 1. |
+| Beowulf | Grapple | Lock himself and an adjacent enemy in place. Deal 2 to the enemy if it tried to move. |
+| Big Bad Wolf | Huff and Puff | Blow away temporary cover and shields in the next three squares straight ahead. |
+| Bigfoot | Safe Passage | Carry an adjacent wounded ally one square back with him if both landing cells are clear. |
+| Billy the Kid | Quick Draw | Pick an enemy in a clear line within two. If they use a basic attack, hit for 2 before it fires. A knockout cancels that shot. |
+| Captain Ahab | Harpoon | Hit the first enemy in a straight line of four for 1. After movement pull them one square toward Ahab if clear. |
+| Captain Hook | Crooked Hook | Pull a diagonally adjacent enemy into the empty square directly in front of Hook after movement. |
+| Captain Nemo | Dive | Vanish until next round and reappear up to two columns away in the same row. Reserve the landing cell and keep his slot. |
+| Cerberus | Three Heads | Guard the three cells in front of him, including diagonals. After movement bite each enemy ending there for 2. |
+| Cheshire Cat | Only a Grin | Leave a decoy on his starting cell as he steps sideways. The decoy absorbs the first hit aimed at him this round. |
+| Cyclops (Polyphemus) | Boulder | Lob a rock over the middle square to hit a fighter exactly two squares away in a straight line for 3. |
+| Dr. Jekyll & Mr. Hyde | Transformation | Exchange 2 of his own hearts for 2 extra basic damage for the rest of the duel. He must survive the change. |
+| Dracula | Night Bite | Deal 2 to an adjacent enemy and restore as many hearts as the unshielded damage dealt. |
+| Frankenstein’s Monster | Take the Blow | Redirect the largest direct hit on an adjacent ally to himself. |
+| Genghis Khan | Encircle | Hit an adjacent fighter for 4 if an ally stands on its opposite side. Otherwise deal 1. |
+| Gilgamesh | Stand Alone | If no ally is in his column, hit the nearest enemy in that column for 3 and shield himself for 1. |
+| Gingerbread Man | Catch Me | Move up to two squares sideways through open cells. Show both possible landing spots to the rival while ready. |
+| Hades | Shade | A fallen ally leaves a shade for the next movement phase. Its square blocks entry for both teams and then clears. |
+| Hannibal Barca | Over the Alps | Jump one friendly blocker in the outermost file and land one cell beyond it. Stop short of the goal. |
+| Harry Houdini | Escape Act | Return to an empty legal home square before attacks. Shots aimed at his old position miss. |
+| Headless Horseman | Pursuit | Name a wounded enemy within three. If it retreats toward home, strike it for 3 after movement. |
+| Heimdall | Bifröst | Move up to two columns sideways to contest a crossing on his own home row. |
+| Hermes | Winged Sandals | Step sideways into the empty square beside an ally up to three columns away. Remain on the same row. |
+| Invisible Man | Slip Away | Take a normal step while untargetable by single-target shots. Area hits and collisions still work. |
+| Jack Frost | Ice Trail | Step backward, icing his old square. The first enemy to enter it cannot move on the following round. |
+| Joan of Arc | Rally | Give each wounded ally within two squares a shield of 1, plus 1 if they are ahead of her. |
+| King Arthur | Round Table | Give every ally touching Arthur, diagonals included, a shield of 1 per other such ally, up to 3. |
+| King Midas | Golden Touch | An adjacent enemy’s basic attack becomes a gift of 2 energy to Midas’s team in place of damage. |
+| Leonardo da Vinci | Pulley | Slide an ally who chose Hold one or two empty squares sideways toward Leonardo’s column. |
+| Loki | Switch Places | Exchange two enemies standing side by side after their moves. If they split up, the trick fails. |
+| Merlin | Foresight | Name a threatened cell. If the ally there is targeted by a basic, blink them to a chosen empty neighboring cell before it lands. |
+| Minotaur (Asterion) | Bull Rush | Charge up to two squares forward. Stop before the first fighter and deal 3 if it is an enemy. Stop short of the goal. |
+| Miyamoto Musashi | Two Swords | When facing just one adjacent enemy, parry its basic attack and return 3 damage. |
+| Mowgli | Wolf Pack | Guard either flank. An ally on that side takes 2 less damage and an enemy entering that square takes 2. |
+| Napoleon Bonaparte | Covering Fire | Mark an ally’s starting cell. If they retreat, deal 2 to each enemy adjacent to the vacated cell. |
+| Nikola Tesla | Conductor | Link two allies within two squares. This round, unused shield on the first can absorb damage on the second. |
+| Odysseus | Trojan Horse | An ally directly behind him can trade places with him after damage if both survive. Both spend their movement. |
+| Paul Bunyan | Clear Cut | Swing at an adjacent enemy for 2 plus 1 for each shield it has, capped at 5 total. |
+| Pegasus | Air Lift | Carry a wounded ally within reach 2 to an empty square beside Pegasus in the same row. |
+| Perseus | Mirror Shield | Reflect the first movement lock or basic cancellation aimed at him this round back to its source. |
+| Peter Pan | Happy Thought | Let a neighboring ally hop over one friendly fighter instead of a normal step. They cannot land on the goal. |
+| Pied Piper | Follow Me | Mark an empty adjacent cell. After movement lure the closest enemy within two one step toward it if clear. |
+| Poseidon | Breaking Wave | Push every enemy in a chosen three-cell strip one square toward their own home. Occupied destinations resist the wave. |
+| Puss in Boots | Wide Eyes | An adjacent enemy costing more than Puss loses its shield and deals 1 less basic damage this round. |
+| Santa Claus | Special Delivery | Choose up to three wounded allies in different columns. Restore 1 heart to each. |
+| Shere Khan | Ambush | Pounce for 3 on an enemy within two squares if it has no ally in a touching cell. |
+| Sherlock Holmes | Deduction | Predict Move, Attack or Skill for a visible rival. A correct call grants the nearest friendly fighter a shield of 3. |
+| Spartacus | Break the Line | Hit an adjacent enemy for 2. If it falls, enter its vacated square after movement, short of the goal. |
+| Sun Tzu | Divide | Mark two neighboring enemies. If still touching after their moves, both take 2. |
+| The Genie | One Wish | Choose one ally or enemy within two squares. Restore 3 to the ally or deal 3 to the enemy. |
+| The Little Mermaid | Undertow | Pull an ally up to two clear squares back toward her after the ally attacks. |
+| The Mummy | Binding Wraps | Tie an adjacent enemy to his cell for one round. It may move only to a cell still adjacent to him. |
+| The Sandman | Sleep Dust | Drowse the first enemy in a straight line of three. It loses its next basic unless it takes damage first. |
+| The Snow Queen | Ice Wall | Mark two neighboring empty cells off the goal rows. They block movement for the next round, then melt. |
+| The Third Little Pig | Brick Shelter | Build cover on an empty adjacent cell for two rounds. It blocks shots in both directions and breaks when entered. |
+| The Tooth Fairy | Lost Tooth | An ally who lost hearts last round regains 2 if they chose Hold this round. |
+| The Tortoise | Shell | Take at most 1 direct damage this exchange. Show the opponent when the shell has been spent. |
+| Thor | Mjölnir | Destroy one shield within two squares and deal 2 damage to its bearer, or 1 to an unshielded foe. |
+| Tinker Bell | Pixie Dust | Tag an ally. If its step is stopped by a collision, give it a shield of 3 next round. |
+| Van Helsing | Silver Bolt | Shoot for 2 in a clear line of three. Deal 2 extra if the target regained hearts this round or last. |
+| Wicked Witch of the West | Winged Monkeys | Strike the rearmost enemy in a chosen file for 2 if another enemy stands ahead of it in that file. |
+| Zorro | Disarming Slash | Deal 1 to an adjacent enemy. If they use a damaging signature this round, reduce each hit by 2. |

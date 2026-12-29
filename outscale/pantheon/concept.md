@@ -2,7 +2,7 @@
 
 **Current gameplay proposal.** In the [board redesign](board-design.md), players build an army and try to get a fighter across the board. Rush, wait for allies or intercept a threat and counterattack. Phone and desktop share the same game. See the [equal deck comparisons](playtests/board-and-decks.md#deck-size).
 
-The broader [friend and solo plans](#playing-alone-and-with-friends) and [collection goals](#collection-packs-and-progression) still apply. Starter bundles and suggested decks will need to fit the chosen deck size.
+The broader [friend and solo plans](#playing-alone-and-with-friends) and [collection goals](#collection-packs-and-progression) still apply. Build suggested decks around exactly ten different fighters. The [board ability draft](board-abilities.md) explores how a single charge can change a crossing.
 
 ## Original duel concept
 

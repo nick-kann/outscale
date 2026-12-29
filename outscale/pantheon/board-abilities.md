@@ -1,0 +1,66 @@
+# OUTSCALE · Pantheon board abilities
+
+[Board rules](board-design.md) · [Simulation results](playtests/board-abilities.md) · [Other 73 recruits](collection-ideas.md) · [Original abilities](pantheon-1.md#cards)
+
+**Give every fighter one moment per duel.** Ten distinct cards each. Five living fighters per side. One 7×7 board on phone and desktop. Energy buys fighters. An active signature uses that fighter’s order and its single charge. A passive spends its charge automatically. Both players can see which charges are left.
+
+The cards below are a playtest draft for the 17 fighters in practice. Prices and stats come from the [earlier board study](playtests/board-and-decks.md#simulation-cards) with two changes. Blackbeard’s basic range rises to 3. Ra’s falls to 2. The published beta still uses its original rules.
+
+## How to read a card
+
+- **Line** uses a clear shot. **Reach** ignores intervening fighters. Both use circular distance measured from square centers. Adjacent means one shared edge. A diagonal only counts when named.
+- **Shield** absorbs direct damage this round unless stated otherwise. Healing stops at the printed maximum. Check wounds, reach and targets before either plan is revealed.
+- **Passive** appears on three cards. All other signatures are optional. A spent fighter can still move, use a basic attack or hold. Players can change a queued order before locking. A miss after reveal spends the charge.
+
+## Find a way through
+
+| Fighter | Energy | Hearts | Basic | Range | Signature | An answer |
+|---|---:|---:|---:|---:|---|---|
+| Mulan | 2 | 4 | 2 | 1 | **Flank.** Step one square diagonally forward. It can win the duel. | Cover both landing squares or move a defender into her chosen square to cause a collision. |
+| David | 1 | 3 | 1 | 2 | **Giant Slayer.** Deal 3 to a fighter costing 5 or more. Reach 3. | Lead with a cheap fighter. Approach David with your expensive one after he spends the stone. |
+| Robin Hood | 3 | 3 | 2 | 3 | **Thread the Needle.** Deal 3 to a wounded enemy. Reach 3. | Keep a wounded runner four squares away or shield them. A guard alone cannot stop this arrow. |
+| Hercules | 5 | 7 | 3 | 1 | **Lion’s Blow.** Deal 5 to an adjacent enemy. | Keep a gap. If he is already next to you, brace before trying to move. |
+| Werewolf | 2 | 5 | 2 | 1 | **Blood Hunt · passive.** After his basic hits an enemy who falls, heal him for 2 if he survived the hits. This spends the charge even at full health. | Make him spend it at full health or protect his target. |
+| Grim Reaper | 5 | 5 | 3 | 2 | **Last Hour.** Deal 3 through shields to an enemy with at most 3 hearts. Reach 3. | Heal above three before damage. Tin’s armor can help even when a shield cannot. |
+
+## Keep someone standing
+
+| Fighter | Energy | Hearts | Basic | Range | Signature | An answer |
+|---|---:|---:|---:|---:|---|---|
+| Leonidas | 3 | 6 | 2 | 1 | **Shield Wall.** Shield himself for 3 and each adjacent ally for 2. He may also strike one adjacent enemy for 2 as part of this order. | Shoot outside the wall or use the exchange to pass around it. |
+| Tin Woodman | 4 | 7 | 2 | 1 | **Riveted Plate · passive.** The first round a hit comes from farther than one square away, reduce total direct damage by 2. | Spend a small ranged hit first, or fight him up close. |
+| Florence Nightingale | 1 | 3 | 1 | 1 | **Field Dressing.** Heal another wounded ally for 3 before hits land. Reach 2. | Switch targets. Florence cannot treat herself. |
+| Athena | 3 | 5 | 2 | 1 | **Aegis.** Give another ally a shield of 3. Unused protection follows them through next round. Reach 2. | Threaten two files or let the shield expire. |
+| Ra | 4 | 5 | 2 | 2 | **Sunrise · passive.** If Ra survives, return one ally felled within reach 2 to 3 hearts in place. They lose their step. | Strike Ra too, or separate the runner from him. |
+| Buddha | 7 | 8 | 3 | 1 | **Five Elements Mountain.** Seal an enemy within reach 2 this round. They cannot move, deal direct damage or take damage. | Send two runners. The seal can buy one round for one file. |
+
+## Change the shape of a fight
+
+| Fighter | Energy | Hearts | Basic | Range | Signature | An answer |
+|---|---:|---:|---:|---:|---|---|
+| Blackbeard | 4 | 5 | 2 | 3 | **Broadside.** Fire up to three squares in one cardinal direction. Hit every enemy along the line for 2, even beyond other fighters. | Stagger your approach so two fighters never line up. |
+| Medusa | 2 | 4 | 1 | 2 | **Stone Gaze.** Deal 1 and cancel the target’s basic attack this round. Line 2. | Spend a signature, move or hold instead. |
+| Zeus | 7 | 5 | 3 | 3 | **Chain Lightning.** Start on an enemy in line 3. Trace a path through up to two more touching enemies, diagonals included. Deal 3, 2, then 1. | Leave a full square between groups. Highlight the chosen path before lock. |
+| Sun Wukong | 6 | 6 | 3 | 2 | **Monkey Army.** Two clones each hit the rearmost enemy in a neighboring column for 2, within two rows of Wukong. His staff can also hit one enemy in his own column for 3 in line 2. | Put valuable fighters in his own column behind cover or move the fight toward an edge. |
+| Odin | 6 | 6 | 2 | 3 | **Gungnir.** Hit an enemy in line 3 for 2 and mark their column. After movement next round, deal 3 to enemies still in that column. | Step sideways after the warning. A runner with four hearts left after the initial hit can risk going straight through. |
+
+## Three positions to play by hand
+
+You defend row 7 and score on row 1. Omit every unlisted fighter. Play the rival’s choice in secret.
+
+1. **Which side will Mulan take?** Mulan is on D2 and the rival’s Leonidas blocks D1. She can score on C1 or E1. He can step onto C1 to contest it, or use Shield Wall to deal 2. At four hearts she survives the strike. At two hearts both diagonals are dangerous. Preview both threatened cells on her banner.
+2. **A god behind a guard.** David on C5 can hit Zeus on C2 through Tin on C3. Zeus starts on five hearts and survives with two. Robin on E3 has a clear shot at Zeus too. If he uses his basic now they deal five together. He cannot queue Thread the Needle on a healthy Zeus just because David plans to wound him.
+3. **The column is glowing.** An enemy runner with three hearts is on D6 with Odin’s warning on file D. Advancing to D7 would put them on the goal when the spear lands. They fall before scoring. C6 or E6 escapes the spear, so defenders can try to contest a sidestep. Show the entire file glowing for the full planning window.
+
+## Resolution details
+
+1. Queue orders from the starting position. New deployments wait until next round to act or become targets. Two teammates cannot reserve the same destination. Mulan follows the usual collision rules.
+2. Reveal both plans. Mark seals and canceled basics. Apply healing and shields. Sealing prevents movement and damage in either direction. Other effects such as healing, marking and shielding still happen. A canceled basic does not cancel a signature.
+3. Land hits together, including committed attacks from fighters taking lethal damage. Tin reduces piercing damage first. Aegis absorbs ordinary damage before Shield Wall. Last Hour bypasses both shields. Heals happen before damage, so a valid Last Hour can hit without killing.
+4. Resolve Sunrise before Blood Hunt. If several allies fall, rescue the one closest to scoring, then the leftmost on the fixed A–G board. Revival uses the same cell and roster slot. No charge resets. Blood Hunt requires a surviving attacker and a target still down.
+5. Move survivors and resolve collisions. Then resolve the previous Gungnir warning against fighters already in play at the start of the round, including ones stepping onto the finish. This delayed hit bypasses ordinary shields, armor and rescue. A sealed fighter is safe. The mark persists if Odin falls. He cannot place one in the final round.
+6. Check crossings as usual. Clones are hit effects and occupy no cells. Each lightning path visits a fighter at most once. Each clone looks at exactly one file, left or right, and picks the eligible enemy closest to their own home edge. No effect creates a sixth fighter or extends the match.
+
+## Showing it on a phone
+
+Use a single bright icon for a ready charge and a spent outline after use. Show passives beside hearts. When a fighter is selected, highlight valid choices and print the result on each affected cell. Show shields and heals first, resolve simultaneous hits as one group, pause on rescues, then show movement, the marked file and the result. Let players replay one exchange. Test whether someone can explain why a runner fell on the goal without opening the log.

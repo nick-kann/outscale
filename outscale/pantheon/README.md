@@ -4,7 +4,7 @@
 
 ## Board redesign
 
-Start with the [proposed board rules](board-design.md) and [board and deck results](playtests/board-and-decks.md). Get more fighters than your opponent to the far row in the same exchange. Both players bring the same number of cards and can field up to five fighters each. The next test uses ten cards each and one 7×7 board across phone and desktop. The live beta below still uses `pantheon-1`.
+Start with the [proposed board rules](board-design.md) and [board and deck results](playtests/board-and-decks.md). Get more fighters than your opponent to the far row in the same exchange. Each player brings exactly ten different fighters and can field up to five at once. Phone and desktop share one 7×7 board. See the [17 signatures](board-abilities.md), [ability results](playtests/board-abilities.md) and [other 73 ideas](collection-ideas.md). The live beta below still uses `pantheon-1`.
 
 ## Agent handoff
 

@@ -2,17 +2,17 @@
 
 **Working design for the next playtest.** Get a fighter to the opponent’s back row. You can rush an open file, bring a group forward together or keep a defender home and counterattack. The important decision is when to leave a fight and run for the line.
 
-[Board and deck trials](playtests/board-and-decks.md) · [Live beta handoff](README.md) · [Frozen beta rules](pantheon-1.md) · [Product vision](concept.md#playing-alone-and-with-friends)
+[Board abilities](board-abilities.md) · [Ability results](playtests/board-abilities.md) · [Board and deck trials](playtests/board-and-decks.md) · [Live beta handoff](README.md) · [Frozen beta rules](pantheon-1.md) · [Product vision](concept.md#playing-alone-and-with-friends)
 
 ## What carries forward
 
 - **Same game on every device.** Phone and desktop use the same board, deck size, fighter limit, information and legal orders. Reflow the controls to fit the screen.
-- **One deck size for the match.** Both players bring exactly the same number of distinct fighters. They choose their own lineups and may both bring the same hero. Each may have **five living fighters on the board at once**. A casualty opens a slot for a later round.
+- **Ten cards each.** Both players bring exactly ten distinct fighters. They choose their own lineups and may both bring the same hero. Each may have **five living fighters on the board at once**. A casualty opens a slot for a later round.
 - **Positioning and army building.** A player can hold a formation for several rounds, save energy for a Mythic or deploy several inexpensive fighters. Each fighter has a job beyond their price. Keep one distinctive signature and a way to answer it.
 - **Readable consequences.** In the current beta, attacks can happen too fast to follow and remaining health is hard to read. Keep the attack, the health change and the resulting opening visible long enough to connect them.
 - **Same product goals.** Keep instant practice and friend duels, followed by solo progression and later competitive play. The [collection and pack ideas](concept.md#collection-packs-and-progression) and [Rewrite Fate](v1-checklist.md#rewrite-fate) remain relevant. Daily Team Draft and Gauntlet stay independent of ownership.
 
-The [playable beta](https://playoutscale.com/?pantheon=1) still uses `pantheon-1`. Preserve its cards, preset logs, tests and route. Give any board implementation a separate rules version. The numbers below are trial settings.
+The [playable beta](https://playoutscale.com/?pantheon=1) still uses `pantheon-1`. Preserve its cards, preset logs, tests and route. Give any board implementation a separate rules version. Ten cards each is the chosen deck size. The other numbers below are trial settings.
 
 ## First rules to try
 
@@ -22,9 +22,10 @@ The [playable beta](https://playoutscale.com/?pantheon=1) still uses `pantheon-1
 | Deck | Exactly 10 cards per player. Name one captain. No rarity limit or deck budget. |
 | Hand | Open with the captain and three shuffled teammates. The captain has ordinary stats and may wait. |
 | Draw | Before rounds 2–12, draw one if fewer than five cards are in hand and cards remain. A full hand pauses the draw. Keep the next card on top. |
-| Economy | Start at zero. Add 3 energy at the start of each deployment round, capped immediately at 9. Bank the rest. Only recruitment costs energy in the test. |
+| Economy | Start at zero. Add 3 energy at the start of each deployment round, capped immediately at 9. Bank the rest. Only recruitment costs energy in the proposed rules. |
 | Reinforcements | Deploy from hand in rounds 1–12, including the first round. Skip or play several if energy and spaces allow. Each card may enter once. Round 12 is the proposed last call. |
 | Orders | One per fighter already on the board. Move one square, attack one target, use a signature when available, or hold. No order means hold. |
+| Signatures | Try [one charge per fighter](board-abilities.md). Fourteen signatures take an order. Three are automatic. Both players see remaining charges. |
 | Finish | First side with more crossings in an exchange wins. If both sides cross with the same number, remove those fighters and keep playing. Continue through round 20 at most. |
 
 Five in hand is a proposed interface and draw rule. Each player can also have up to five fighters on the board at once. A side can field more than five different fighters over the duel. In the [deck comparison](playtests/board-and-decks.md#deck-size), ending reinforcements was the main reason large decks produced fewer draws.
@@ -33,9 +34,9 @@ Five in hand is a proposed interface and draw rule. Each player can also have up
 
 1. **Plan privately at the same time.** Mark deployments first, then orders in any sequence. Both players use the board at round start. Edit until lock. Reveal once both are ready. There is one planning window. No player reacts to a hidden plan.
 2. **Deploy on the home row.** Use empty cells, count all existing fighters toward five and reserve the cost. If an enemy is one step from crossing, the cell straight ahead of them is closed to new recruits. An existing ally can still move to contest it. New arrivals block their squares and first act next round. Targeting and sight use the starting board. New recruits cannot take a hit or block a shot until next round.
-3. **Resolve attacks together.** Attacking costs that fighter’s move. Pick a target in range and in sight on the starting board. Even a fighter taking lethal damage lands its committed hit. Remove all casualties together. A fallen fighter cannot finish a move.
+3. **Resolve attacks together.** Attacking costs that fighter’s move. Pick a target in range and in sight on the starting board. Even a fighter taking lethal damage lands its committed hit unless a skill stops it. Apply [shields, damage and rescues](board-abilities.md#resolution-details) before removing casualties. A fallen fighter cannot finish a move.
 4. **Move survivors.** Step forward, backward, left or right into a square empty at planning. No swaps or following into a square vacated this round. Reserve each friendly destination once. If opponents try to enter the same cell, both stay put. No priority by seat or lock speed.
-5. **Check the far rows.** One crossing beats zero, two beat one. When counts match, remove any fighters who crossed and continue with the others. A wipe alone gives no victory. Draw if neither side has a fighter or possible reinforcement left, or if no side leads after round 20. After round 12 the remaining fighters decide the game.
+5. **Check the far rows.** Resolve any previously marked column before scoring. One crossing beats zero, two beat one. When counts match, remove any fighters who crossed and continue with the others. A wipe alone gives no victory. Draw if neither side has a fighter or possible reinforcement left, or if no side leads after round 20. After round 12 the remaining fighters decide the game.
 
 ### Range and blocking
 
@@ -65,5 +66,5 @@ After lock, show both plans, then attacks, lost hearts and knockouts, then survi
 
 1. **Test the last call.** Play the same deal with and without the round-12 cutoff. Can players anticipate the final deployment and explain why they held a fighter back? Check whether a player who loses their last fighter can still see a reason to watch the finish.
 2. **Try different captains and built decks.** The first scripts mostly guaranteed Robin. Compare fast, slow and mixed lineups with both players free to adapt. Record voluntary rematches and whether a player missed a favorite.
-3. **Draft signatures for this board.** Start from the [ability guide](abilities.md). Try a guard who protects a neighbor, an archer who can sometimes shoot over cover and a visible mark that makes a runner change course. Set cooldowns, collision priority, summon limits and revival rules before adding them to the simulation. The board trials used basic attacks only.
+3. **Try the [17 simulated signatures](board-abilities.md) with people.** Play Mulan’s contested diagonal and Odin’s marked finish. Check the [ability results](playtests/board-abilities.md) before revising charges, reach or recruitment costs. The [other 73 ideas](collection-ideas.md) still need a first test.
 4. **Observe the same position on phone and desktop.** Ask a newcomer to show Robin’s range, order a sidestep, explain a blocked crossing, and find the survivors’ health without opening the log. Record confusion and elapsed time before changing the layout.
