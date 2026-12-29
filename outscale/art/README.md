@@ -41,7 +41,7 @@ For Gauntlet boss art, use the middle row of the [texture comparison](../preview
 
 ### Six primary references
 
-Use these unframed images to judge new work and revisions. The five studies illustrate the approved direction. The [active roster](../roster-v8.json) still determines which files the game displays. The letters identify options from the study. Choose framing independently for every recruit.
+Use these unframed images to judge new work and revisions. All six now appear in the [active roster](../roster-v8.json). The letters identify options from the study. Choose framing independently for every recruit.
 
 | [Sun Wukong](generated/scene-wukong.webp) | [Athena A](portrait-studies/athena-a.webp) | [Captain Hook D](portrait-studies/hook-d.webp) |
 | --- | --- | --- |
@@ -75,7 +75,7 @@ Answer these seven questions in the brief. Check the recruit’s source story, r
 
 ### Reviewing existing portraits
 
-See [Astra’s review of all 90 active portraits](portrait-review.md) for examples of each decision, including the five cards with selected alternatives.
+See [Astra’s original 90-portrait review](portrait-review.md) for examples of each decision, including the five portraits replaced since the review.
 
 Start at the smallest three-column shop size with the name hidden and the print treatment on. Say who it is, what draws your eye first and what the recruit seems to be doing or thinking. Check the full-size art for details, then return to the [phone](../previews/portraits-phone.png) and [desktop](../previews/portraits-desktop.png) grids to judge variety. Record the exact file reviewed, a visible reason and what to preserve or change.
 
@@ -156,7 +156,7 @@ These dimensions describe the current artwork. Use them as starting points for f
 
 ## Asset log
 
-**Portrait direction studies, 2026-12-29 UTC.** The [five selections and two Minotaur source studies](portrait-studies/prompts.json) used OpenAI built-in image generation under the [OpenAI terms](https://openai.com/policies/terms-of-use/). The references come from the OUTSCALE portraits logged below. Sun Wukong retains his original file. These studies stay outside Pages. Commercial clearance and player recognition remain open.
+**Portrait direction studies, 2026-12-29 UTC.** The [five selections and two Minotaur source studies](portrait-studies/prompts.json) used OpenAI built-in image generation under the [OpenAI terms](https://openai.com/policies/terms-of-use/). The references come from the OUTSCALE portraits logged below. Sun Wukong retains his original file. The [five approved portraits](portrait-review.md#selected-studies) ship unchanged as 672 × 896 WebPs under distinct `generated/portrait-<id>.webp` names. The study folder stays outside Pages. Rebuilt the responsive sizes, six Athena, Hook and Zeus homepage crops and the Team Draft share image. Commercial clearance and player recognition remain open.
 
 The [Tides prompts](tides-prompts.json) record the 2026-12-23 UTC OpenAI built-in imagegen runs under the [OpenAI terms](https://openai.com/policies/terms-of-use/). Character sources and IDs follow the six rotation groups in [proposal 6](../roster-v6.json).
 

@@ -2,7 +2,7 @@
 
 [Keep · 53](#keep)  /  [Refine · 26](#refine)  /  [Reimagine · 11](#reimagine)
 
-Astra reviewed all 90 active [proposal 8 portraits](../roster-v8.json) at [40a32e5](https://github.com/nick-kann/outscale/tree/40a32e5022cba0a2d1f9c5c8ab0f3a793d83bc6e/outscale). Each name links to the file judged. The recommendations use the [portrait criteria](README.md#reviewing-existing-portraits). They capture one visual review. Player recognition still needs a playtest.
+Astra reviewed all 90 [proposal 8 portraits](https://github.com/nick-kann/outscale/blob/40a32e5022cba0a2d1f9c5c8ab0f3a793d83bc6e/outscale/roster-v8.json) at [40a32e5](https://github.com/nick-kann/outscale/tree/40a32e5022cba0a2d1f9c5c8ab0f3a793d83bc6e/outscale). Each name links to the file judged. The recommendations use the [portrait criteria](README.md#reviewing-existing-portraits). They capture one visual review. Player recognition still needs a playtest.
 
 Astra compared each portrait at full size with its card back and role and checked readability at two sizes. The review sheets used the game’s [paper and dot treatment](../gallery.css) on the 240 and 384 px WebPs. The phone view hid names and showed three 87 px portraits per row. The desktop view showed six 207 px portraits per row with IDs.
 
@@ -10,23 +10,23 @@ Astra compared each portrait at full size with its card back and role and checke
 
 The clearest divide is whether the character is making a recognizable choice. The Third Little Pig checks his mortar while the wolf howls. Several commanders stand so similarly that players have to rely on headgear to tell them apart. Try the three commander briefs for Alexander, Ares and Genghis Khan side by side. Check whether the gesture alone distinguishes each one.
 
-Five of the 37 flagged cards already have selected alternatives. That leaves **23 refinements and nine new concepts** without a selected study. For Achilles and Bigfoot, inspect the hand and foot at full size before changing the composition.
+The [active roster](../roster-v8.json) now uses the five selections below. That leaves **23 refinements and nine new concepts** for review. For Achilles and Bigfoot, inspect the hand and foot at full size before changing the composition.
 
 ## Selected studies
 
-These five alternatives are approved references for future art. Each verdict below applies to the current game file. Compare the two images before commissioning another pass. [Sun Wukong](generated/scene-wukong.webp) already appears in the game.
+Each verdict applies to the file Astra reviewed. The last column links to the replacement in the game. [Sun Wukong](generated/scene-wukong.webp) is unchanged.
 
-| Current file | Verdict | Selected study |
+| File reviewed | Verdict | In game |
 | --- | --- | --- |
-| [Athena](generated/scene-athena.webp) | Refine | [Athena A](portrait-studies/athena-a.webp) |
-| [Captain Hook](generated/scene-hook.webp) | Refine | [Hook D](portrait-studies/hook-d.webp) |
-| [Minotaur (Asterion)](generated/action-minotaur.webp) | Refine | [Minotaur D+](portrait-studies/minotaur-d-plus.webp) |
-| [Mulan](generated/scene-mulan.webp) | Reimagine | [Mulan C](portrait-studies/mulan-c.webp) |
-| [Zeus](generated/scene-zeus.webp) | Reimagine | [Zeus E](portrait-studies/zeus-e.webp) |
+| [Athena](generated/scene-athena.webp) | Refine | [Athena A](generated/portrait-athena.webp) |
+| [Captain Hook](generated/scene-hook.webp) | Refine | [Hook D](generated/portrait-hook.webp) |
+| [Minotaur (Asterion)](generated/action-minotaur.webp) | Refine | [Minotaur D+](generated/portrait-minotaur.webp) |
+| [Mulan](generated/scene-mulan.webp) | Reimagine | [Mulan C](generated/portrait-mulan.webp) |
+| [Zeus](generated/scene-zeus.webp) | Reimagine | [Zeus E](generated/portrait-zeus.webp) |
 
 ## Keep
 
-| Active portrait | What reads at card size | Preserve |
+| Portrait reviewed | What reads at card size | Preserve |
 | --- | --- | --- |
 | [Aladdin](generated/scene-aladdin.webp) | One fingertip on the lamp and a sideways smile make the discovery feel deliciously secret. | Keep the little flame isolated against the dark blue cave. |
 | [Albert Einstein](generated/scene-einstein.webp) | Wild white hair identifies him instantly. The delighted upward glance gives the star a purpose. | Keep that smile and the single curved path overhead. |
@@ -84,7 +84,7 @@ These five alternatives are approved references for future art. Each verdict bel
 
 ## Refine
 
-| Active portrait | What reads at card size | Targeted change |
+| Portrait reviewed | What reads at card size | Targeted change |
 | --- | --- | --- |
 | [Achilles](generated/scene-achilles.webp) | The shocked turn toward the heel is excellent. The splayed hand shows only four digits. | Redraw the spread fingers at full size and thicken the arrow for phones. |
 | [Apollo](generated/scene-apollo.webp) | The archer looks down at Python, yet the arrow points above its head. | Raise the serpent into the shot and trace the line from nock to target at full size. |
@@ -115,7 +115,7 @@ These five alternatives are approved references for future art. Each verdict bel
 
 ## Reimagine
 
-| Active portrait | What reads at card size | New moment |
+| Portrait reviewed | What reads at card size | New moment |
 | --- | --- | --- |
 | [Alexander the Great](generated/scene-alexander.webp) | The upright profile and ranks of spears could belong to any young commander. | Look past Bucephalus’s startled ears as the purple-cloaked rider turns him toward the sun, leaving his shadow behind. |
 | [Ares](generated/scene-ares.webp) | Scarred helmet, beard and shield make him another Leonidas. Broken spears barely register. | Look up between two recoiling armies as the red-crested god throws back his head and roars. |

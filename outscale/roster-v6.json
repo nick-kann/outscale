@@ -55,7 +55,7 @@
       "price": 7,
       "source": "Greek myth",
       "role": "Strike an airborne target with lightning",
-      "portrait": "art/generated/scene-zeus.webp"
+      "portrait": "art/generated/portrait-zeus.webp"
     },
     {
       "id": "anubis",
@@ -103,7 +103,7 @@
       "price": 3,
       "source": "Ballad of Mulan",
       "role": "Lead a mounted counterattack",
-      "portrait": "art/generated/scene-mulan.webp"
+      "portrait": "art/generated/portrait-mulan.webp"
     },
     {
       "id": "blackbeard",
@@ -489,7 +489,7 @@
       "price": 5,
       "source": "The Minotaur of the Cretan labyrinth in the story of Theseus",
       "role": "Charge through a shield wall in a narrow corridor",
-      "portrait": "art/generated/action-minotaur.webp"
+      "portrait": "art/generated/portrait-minotaur.webp"
     },
     {
       "id": "perseus",
@@ -539,7 +539,7 @@
       "price": 3,
       "source": "Barrie",
       "role": "Lead a boarding party in a fight on deck",
-      "portrait": "art/generated/scene-hook.webp"
+      "portrait": "art/generated/portrait-hook.webp"
     },
     {
       "id": "lupin",
@@ -579,7 +579,7 @@
       "price": 6,
       "source": "Greek mythology",
       "role": "Plan a city’s defense and repel attackers with the aegis",
-      "portrait": "art/generated/scene-athena.webp"
+      "portrait": "art/generated/portrait-athena.webp"
     },
     {
       "id": "hermes",
