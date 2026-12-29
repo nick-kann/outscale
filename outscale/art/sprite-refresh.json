@@ -1,0 +1,166 @@
+{
+  "date": "2026-12-28 UTC",
+  "tool": "OpenAI built-in imagegen, model not reported",
+  "terms": "https://openai.com/policies/terms-of-use/",
+  "roster": "../roster-v8.json",
+  "references": "OUTSCALE at acdbe2e. Sheet order is left to right, top row first. Reference 1 pairs the current roster portrait with the previous sprite for each ID. Reference 2 is a 4× nearest-neighbor sheet of Hercules, Thor, Musashi, Sandman, Arthur and Van Helsing. Transparent background requested throughout.",
+  "processing": "ImageMagick. Split the sheets, trim at 57% alpha, resize with a triangle filter, threshold alpha again and align to the foot of a 64 × 72 grid. Use at most 13 opaque colors plus transparency without dithering. Correct facial details and prop edges on the final grid. Separate Zorro’s sword tip from Odysseus. Use the three-character sheet for Leonidas and Tesla. For Cyclops, use the right-facing revision and adjust the iris and teeth on the final grid.",
+  "prefix": "Redesign one OUTSCALE 3-column by 2-row SPRITE SHEET asset on genuinely transparent background. Landscape 3:2. Reference 1 shows the six OLD sprites beside their identity portraits in target order. Replace these dated generic dark silhouettes with expressive figures that match the portraits. Reference 2 is the STYLE TARGET only, other characters. MATCH its crisp chunky low resolution 16-bit pixel art, as if 64x72 pixel sprites enlarged nearest neighbor. Big clusters of flat pixels, hard stepped contours, 1 logical pixel navy outline, 10-12 colors per figure, one bold shadow, bright highlight. Natural body proportions, about six heads high, dynamic readable gestures, all face RIGHT. Light each face clearly even under hats, sculpt brow, eye, nose, cheek, mouth in bright portrait colors with just a few pixels, never solid black. Each sprite in its OWN EQUAL square cell, centered entire body with full equipment and air all around. Visible transparent gaps between rows and columns. No clipping, no overlaps. NO ground shadows, particle effects, gradients, tiny detailing, smooth contours, glossy finish, chibi, borders, text or labels. No portrait panels. Exactly six sprites.\n",
+  "additionalInstructionsFromSheet1": "Avoid the generic AI look: vary nose, chin, expression, builds and head angles. No tiny texture or glitter, no glossy anime eyes. Use the same coarse pixel grid on faces as clothes. Single dark pixel eyes, bold light cheek planes. Avoid repetitive poses. Trace the grasp on each prop.\n",
+  "sheets": [
+    {
+      "source": "exec-53b43b06-1b95-4b8a-9581-a0cc13af2527.png",
+      "sheet": 0,
+      "brief": "Top left Sherlock Holmes in tan deerstalker and checked brown cape, long pointed nose and sharp curious eye, leaning forward inspecting a large round ice blue magnifying lens in outstretched hand. Top center Medusa with luminous jade green human face, fierce yellow eyes, broad distinct dark green snake locks with yellow bands, reaching to petrify, windswept amethyst gown and gold belt. Top right Dracula, prominent sharp ivory face, black eyebrows, widow's peak white slick hair, thin pointed white goatee, snarling, high crimson lined cape flares like bat wings to left, claw hand beckons.\nBottom left Zeus winds back to hurl a bold yellow lightning bolt raised over his head, powerful warm copper skin, windblown white hair and beard, white toga ultramarine sash, wide stance. Bottom center Robin Hood in green with a long red feather in pointed cap, aiming a drawn golden yew longbow with nocked arrow to right, elbow back, low archer stance. Bottom right Mulan braces with bright curved dao sword forward, stern lit face under indigo and silver lamellar helmet, big windblown red plume, indigo scale armor, red scarf.",
+      "ids": [
+        "holmes",
+        "medusa",
+        "dracula",
+        "zeus",
+        "robin",
+        "mulan"
+      ]
+    },
+    {
+      "source": "exec-ffa1c2df-5353-4d70-bddf-608bc3cc1b52.png",
+      "sheet": 1,
+      "brief": "Upper left Blackbeard pirate in gold-edged black tricorn and flared brick red coat, weathered face, massive divided braided black beard, wide planted stance pointing boldly to right with other hand on belt, crossed flintlocks. Upper middle Nikola Tesla slim in fitted plum Edwardian suit, sharp angled cheekbones and dark parted hair and tiny moustache. Bent over a portable violet Tesla coil in one hand, adjusting dial with other, bold angular lilac electric arc jumps out to right, clear of face. Upper right Frankenstein's monster from Shelley, forlorn gaunt pale yellowish ivory face, full long windblown black hair, very tall hulking hunched in torn dark petrol blue overcoat, huge pale hands reaching out despairingly, heavy boots, NO bolts.\nLower left Pied Piper of Hamelin marching high step playing gold flute to right from lips, bright russet hair, vermilion and yellow striped puffed sleeves, long feather cap, red cloak. Lower center The Little Mermaid from Andersen swimming diagonally UP RIGHT, extended reaching arm, lit face, long wavy white hair streaming behind, dark sapphire long-sleeved scaled bodice, curling rich turquoise fish tail with broad split fin at bottom left. Lower right Joan of Arc with cropped dark bob, upturned brave face, bright silver plate armor, deep red tabard and upright pole held forward with a big white pennant bearing gold fleur-de-lis waving over her head.",
+      "ids": [
+        "blackbeard",
+        "tesla",
+        "monster",
+        "piper",
+        "mermaid",
+        "joan"
+      ]
+    },
+    {
+      "source": "exec-ebbd3e3f-d86e-439b-bff4-728354c5a4e6.png",
+      "sheet": 2,
+      "brief": "Top left Leonardo da Vinci full long white beard, red beret, earthy green Renaissance robes, looking down at a small warm ivory batwinged wooden flying machine model held spread out on his hands. Top middle J.M. Barrie's original book Peter Pan in a rust orange autumn leaf tunic, short windswept black hair, a mischievous grin, both bare feet off ground, one leg tucked as he flies up and right with an arm out, no hat. Top right Poseidon, powerful mature sea god with flowing foamy cream and teal beard, bare bronze chest, teal drapery, gold diadem. Powerful forward surge gripping a big raised gold trident on right with three separated points.\nBottom left Merlin, elderly bald sorcerer in windswept plum robes, wisps of white side hair, sharp nose and split white beard, hunched over a bright cyan magic flame conjured between his cupped hands. No hat or staff. Bottom middle Zorro lunging in a deep fencing stance with a silver rapier extended to right. Broad black flat Spanish hat, slim black domino mask across eyes ONLY, warm lit skin and small pencil mustache, black cape sweeps back, bright red sash. Bottom right Homer's Odysseus the seafarer, curly black beard and windswept hair, Greek bronze helmet with high orange crest, short cream tunic and red cloak, strapped sandals. Leans forward into the wind, hand shades eyes gazing right. Holds one broad wooden oar angled back toward lower left.",
+      "ids": [
+        "leonardo",
+        "peter",
+        "poseidon",
+        "merlin",
+        "zorro",
+        "odysseus"
+      ]
+    },
+    {
+      "source": "exec-4222ac75-7e0f-4446-8c2b-92b47457f8a2.png",
+      "sheet": 3,
+      "brief": "Top left Amelia Earhart grinning and looking up with one hand pushing aviator goggles up onto her brown flying helmet, brown bomber jacket, long windblown white scarf, tan trousers and high brown boots, other hand on hip. Top center Jules Verne's Captain Nemo, bearded Indian sea captain with sunlit brown face, navy coat with bold brass buttons and gold trim, white trousers, dark teal turban. Lifting a long brass spyglass to the horizon. Top right Napoleon, firm clean shaven chin, stern sideways glance, black bicorne with red and white cockade, hand inside light waistcoat, marching forward in long open windblown grey coat with red lining, white breeches black riding boots.\nBottom left gigantic Paul Bunyan laughing with dark beard, red knit cap and red lumberjack shirt with simple black plaid, blue trousers, massive steel axe resting over shoulder with blade to left behind head. Bottom middle Polyphemus the Cyclops, giant with messy dark hair and beard, ONE LARGE turquoise eye wide open in middle of face, warm sienna skin, fur kilt, knees bent straining to lift huge blue-grey boulder overhead in both hands. Bottom right archangel Michael golden hair, white wings sweeping up behind, royal blue tunic gold breastplate, advancing with blazing orange sword held diagonally in front to the right.",
+      "ids": [
+        "earhart",
+        "nemo",
+        "napoleon",
+        "bunyan",
+        "cyclops",
+        "michael"
+      ]
+    },
+    {
+      "source": "exec-bc004225-b570-4f34-85fa-f171dc3c7f82.png",
+      "sheet": 4,
+      "brief": "Top left Florence Nightingale, white Victorian nursing cap, warm focused face lit from below by a large bright golden lantern held forward, navy dress with white apron, stooping to help. Top middle Sun Tzu, dark topknot and thin tapered black beard, sharp thoughtful brow looking down at a spread bamboo strategy scroll, one finger at chin, forest green and cream flowing Han robes, dark red sash. Top right Genghis Khan windswept dark moustache, tan weathered skin, fur edged iron helmet, ochre lamellar coat trimmed with cream fur and red, archer striding, curved strung Mongol recurve bow low forward, quiver on back.\nBottom left Andersen's Snow Queen, spiky tall ice crown, cold regal profile with icy blue eye, white windswept hair, sweeping icy white and blue gown with high fur collar, holds a crystal snowflake outstretched. Bottom center Odin in wide brimmed dark blue hat with golden wing, black eyepatch over one eye, pale sunlit stern face visible below hat, long white beard. Midnight blue cloak and gold trim, upright golden spear and small black raven perched on shoulder. Bottom right Hades with neatly curled purple black beard and hair, pale stern face, small dark spiked crown, deep magenta drapery over charcoal armor. Holds cut red pomegranate in open palm in front and dark silver TWO-pronged bident behind.",
+      "ids": [
+        "nightingale",
+        "suntzu",
+        "genghis",
+        "snowqueen",
+        "odin",
+        "hades"
+      ]
+    },
+    {
+      "source": "exec-ebcbc224-c6fa-4116-a0b4-3f6875183502.png",
+      "sheet": 5,
+      "brief": "Upper left Tinker Bell the little tinsmith from Barrie's book, bright copper curls tied into a messy bun, indigo work overalls and leather tool apron, bright mint dragonfly wings, one knee up in flight, raising hammer to strike a brass fitting in hand. Upper middle Billy the Kid, young outlaw with rakish grin in weathered brown cowboy hat tipped up, teal checked shirt, ochre vest, reddish neckerchief. At the ready with long old Winchester lever action rifle pointing down to right held across torso, boots spread. Upper right Greek Perseus, youthful and clean shaven under bright silver winged helmet, ivory tunic and sea green cape. Braces behind a brilliantly reflective large round pale blue mirror shield with bronze rim, curved sword low at the ready.\nBottom left Norse Loki with a cunning sideways grin, prominent nose, long fiery red hair swept back, fitted emerald green tunic gold embroidery, running, golden serpent coiled visibly around outstretched hand. No horns. Bottom middle original literary Captain Hook in splendid magenta coat and huge maroon cavalier hat with long pink plume, pale haughty sunlit face and curled thin mustache, long black ringlets. Clearly visible big polished silver hook replacing forward hand raised to right. Bottom right Arsène Lupin the gentleman thief, sly grin, slim black top hat, emerald tailcoat, white gloves, ivory shirt and monocle. Tips hat with one hand while hiding a large bright cut blue diamond behind his back in other, tiptoeing away.",
+      "ids": [
+        "tinker",
+        "billy",
+        "perseus",
+        "loki",
+        "hook",
+        "lupin"
+      ]
+    },
+    {
+      "source": "exec-e96fb582-913b-4077-8e88-046adf5e7e94.png",
+      "sheet": 6,
+      "brief": "Top left Wicked Witch of the West from Baum's book. Cackling old woman with ONE clearly visible eye in profile and a golden yellow hooked nose, white hair, huge pointed violet hat and deep purple gown, leaning forward flying on long straw broom, small black crow sitting on broomstick, no green skin. Top center the hero Beowulf from the Old English poem, powerful bare arms, long golden blond braids, chainmail shirt and fur, raising the giant severed dark green claw of Grendel in triumph with both hands, no gore. Top right Athena of Greece in crested antique gold helmet, dark green hair, ivory drapery, gold scale armor, wise face watching the horizon, small distinct brown and cream owl with two bright gold eyes perched on her outstretched gauntlet, round golden shield beside her.\nLower left folkloric Santa Claus, windblown curling white beard, crinkled eyes and rosy round cheeks laughing, leaning forward in big running stride, shouldering a huge brown sack bulging with wrapped gifts, scarlet suit and cap with white fur. Lower middle Anubis black jackal headed Egyptian god, tall pricked ears, sculpted blue-black muzzle with glinting emerald eye, grand emerald-striped gold collar, ivory linen kilt, tall golden crook in forward hand, stately long stride. Lower right Perrault's Puss in Boots, dapper silver-grey tabby cat with white muzzle and whiskers, royal blue gold-trimmed doublet with white ruff, russet thigh-high leather boots, striped curling tail, offering an elegant bow with one hand on chest, other holding cloth rabbit sack.",
+      "ids": [
+        "witch",
+        "beowulf",
+        "athena",
+        "santa",
+        "anubis",
+        "puss"
+      ]
+    },
+    {
+      "source": "exec-6ff1e2d7-b30f-4239-9e2d-2550c6828542.png",
+      "sheet": 7,
+      "brief": "Upper left Egyptian Ra the falcon headed sun god, bright ivory face and sharply hooked yellow beak, prominent deep red sun disk in gold rim above head, turquoise collar, vivid red and gold robes, upright gold ankh staff. Upper center Third Little Pig, determined pink pig with snout, teal work cap, blue dungarees, building a red brick wall knee high with silver trowel. Upper right Big Bad Wolf as a large dark gray wolf with cream muzzle, toothy wicked smile and sharp ears, huffing and puffing at right, barrel chest, all four paws braced, tail raised.\nLower left Cerberus THREE snarling dark navy armored hound heads each DISTINCT one center facing right, one above behind, one below behind, three pairs of blazing red eyes and snapping jaws, shared single powerful dog body on four legs, big gold chain collar. Lower middle Greek Minotaur, hugely muscular bronze man body with black bull head with two sweeping long ivory horns and golden nose ring, white kilt, red sash, charging fist swinging towards right, no weapon. Lower right the Cheshire Cat of Carroll's book, strongly graphic bright orange and black striped cat curled into a round crescent pose in midair, head turned DIRECTLY TO VIEWER, bright yellow slit eyes and giant moon-wide toothy white grin, tail curling up behind. No clothes.",
+      "ids": [
+        "ra",
+        "pigs",
+        "wolf",
+        "cerberus",
+        "minotaur",
+        "cheshire"
+      ]
+    },
+    {
+      "source": "exec-3c0d786a-a06d-4c3a-9850-2e4e35a41768.png",
+      "sheet": 8,
+      "brief": "Top left Headless Horseman from Irving. Empty high open collar with ABSOLUTELY NO HEAD, in billowing purple cape on a galloping midnight blue horse, holding a bright orange flaming jack o lantern with evil grin out to right. Top center H.G. Wells Invisible Man in tan trenchcoat, white bandages wrapping whole head, black round goggles, unwrapping a bandage trailing to left to reveal invisible gap at lower face, moving furtively. Top right Grim Reaper from European folklore, grinning ivory skull and visible skeleton hands inside dark teal hooded flowing robe with orange trim, tall long handled scythe with huge curved silver blade above him.\nBottom left Baum's Tin Woodman, human shaped, expressive silver metal face with hinged jaw, funnel hat, jointed shiny broad silver tin plates with copper rivets, hoisting silver woodsman's axe over shoulder, oil can on belt. Bottom middle Shere Khan Bengal tiger from Kipling, snarling fierce tiger with bright orange and black stripes, white jaw and chest, low crouch pouncing toward right with one big clawed forepaw swiping toward us. Bottom right mythical Pegasus, white winged horse rearing with two huge ivory feathered wings raised and spread wide, dark purple flowing mane and tail, violet shading, front hooves pawing air.",
+      "ids": [
+        "horseman",
+        "invisible",
+        "reaper",
+        "tin",
+        "shere",
+        "pegasus"
+      ]
+    },
+    {
+      "source": "exec-e1f3a31c-e480-410b-906b-73e1ecd67b70.png",
+      "references": [
+        "sheet 3 lower middle study",
+        "generated/action-cyclops.webp"
+      ],
+      "prompt": "Edit our OUTSCALE Polyphemus sprite (image 1) to match his portrait (image 2). Single transparent sprite, whole body isolated. CRUCIAL: turn his head DIRECTLY FORWARD staring STRAIGHT at the viewer, face symmetrical. His forehead has ONE ENORMOUS horizontal almond shaped white eye from temple to temple, centered directly above the bridge of the nose, ONE large brilliant cyan turquoise iris, black pupil. No other eyes anywhere. Angry, massive black brow above this huge central eye, nose directly below that single eye, mouth baring clenched teeth, black shaggy beard. Use his portrait's dark sienna skin with orange highlights, black hair, ragged dark brown kilt. Keep blue rock overhead in strong arms and crouching pose, whole body front facing, clear gap between head and rock. Crisp LOW resolution chunky 16-bit pixel sprite on transparent canvas, one pixel outline, hard steps, flat colors, no glow, no smooth shading, no background, no shadow, no text. Large simple clusters as if drawing on a 64 x 72 pixel grid. Make the one big eye the focus.",
+      "study": "Cyclops front view"
+    },
+    {
+      "source": "exec-8a9d2173-d520-4092-a5ba-742af52786d1.png",
+      "references": [
+        "Leonidas and Tesla portraits and old sprites with sheet 3 Cyclops study",
+        "generated/action-cyclops.webp",
+        "front view Cyclops study",
+        "style sheet"
+      ],
+      "prompt": "Draw ONE new ultra wide landscape OUTSCALE pixel art sheet of exactly THREE full body characters standing separately in ONE HORIZONTAL LINE. Transparent background. Image 1 has old sprites for reference. Image 2 is the identity portrait of middle figure. Image 3 shows ONLY the face design for the middle, preserve this huge central eye exactly but enlarge his torso and limbs substantially for natural powerful proportions. Image 4 is for style, natural anatomy and pixel scale only. Match that crisp low resolution 16-bit pixel style, natural human proportions, 6 heads tall, coarse real pixel steps, hard dark 1-pixel outline, 10 flat colors each, minimal detail, no gradients or glows. Light their faces and clear their gestures, distinct builds. Feet on same level, no cast shadow or floor, no text. Leave clear air between figures and around all edges. Entire bodies with ALL equipment in view.\nLEFT: Spartan King Leonidas, muscular and braced to block, facing RIGHT, bronze Corinthian helmet with broad high red crest, black beard, fierce sunlit eye and nose. Dark red cloak. Big round bright red shield on forward arm, gold rim and clear gold Λ painted on shield. Upright spear behind.\nMIDDLE: Polyphemus the Cyclops, tall muscular giant standing firmly with legs apart, thick torso, tattered fur kilt, lifting a blue boulder high OVERHEAD, both arms fully raised. Bare chest visible. DIRECT FRONT VIEW, facing straight at viewer. ONE ENORMOUS WIDE WHITE EYE with bright turquoise iris and black pupil at very CENTER of forehead, no other eyes. Sienna skin, black tousled hair and beard, bared teeth. Single eye is his most important feature.\nRIGHT: Nikola Tesla, slim and tall, serious face in profile looking down RIGHT with pointed nose, neat black hair and tiny moustache, in fitted plum Edwardian tailcoat with ivory shirt and bowtie. Stands carrying a little purple tesla coil apparatus on one open palm, its bright silver torus top crackles with a bold lilac fork of electricity. His other hand turns a knob at its base. Keep device clear of face, no floor props.",
+      "ids": [
+        "leonidas",
+        "cyclops",
+        "tesla"
+      ]
+    },
+    {
+      "source": "exec-9b24aefd-9fe3-451b-a88b-d4497a632fa0.png",
+      "date": "2026-12-29 UTC",
+      "references": [
+        "Three-character sheet, front-facing Cyclops after pixel cleanup, enlarged 9× with nearest neighbor",
+        "generated/action-cyclops.webp",
+        "Sheet 3 Cyclops study"
+      ],
+      "prompt": "Edit the OUTSCALE Cyclops Polyphemus pixel sprite in image 1. Rotate his entire pose to face decisively RIGHT on screen, in a forward striding three-quarter side view. Point his nose, gaze, knees and both feet to the RIGHT, back foot trailing on left. His shaggy black hair sweeps to left. Preserve his identity, palette and overhead blue boulder. Image 2 is his portrait, image 3 is for pose direction only. Crucial: ONE very large wide horizontal almond-shaped ivory eye fills his entire forehead ABOVE his nose, huge brilliant turquoise iris with black pupil looking right. This single central eye is MUCH bigger than a normal human eye, the defining feature as in image 1. Scowl, teeth bared, heavy black beard, muscular warm sienna arms and torso, tattered brown fur kilt. Natural powerful proportions. Keep both his hands gripping the stone above head, his face unobstructed and both feet grounded. Exactly one full body isolated on true transparent background, boulder and toes fully in frame. Match the bold hard square pixels and very low resolution of reference 1 as if enlarged from 64x72 with nearest neighbor. Flat limited palette, large shadow shapes, one pixel thick ink outline. No soft shading, tiny texture, antialiasing, labels, shadow or floor.",
+      "ids": [
+        "cyclops"
+      ]
+    }
+  ]
+}

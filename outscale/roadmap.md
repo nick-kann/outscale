@@ -47,7 +47,7 @@ The default [`relics-5` calendar](balance/relics-v5.json) uses [proposal 8](rost
 
 ## Devlog and backlog
 
-- [ ] **Refresh character sprites** — Review the [90 playback sprites](art/sprites/) on the homepage and in battle. Start with faces that disappear into solid black at small sizes. Restore readable features with highlights and shadow contrast while preserving each character’s skin tone, expression and silhouette. [Rebuild the homepage sheet](art/README.md#visual-standards), compare against their card portraits and check the revisions at actual phone and playback sizes.
+- [x] **Refresh character sprites** — Compared all 90 recruits with their portraits and [redrew 55](previews/sprite-refresh.png). Cyclops strides right with the boulder overhead and his single turquoise eye visible at both sizes. Robin draws his bow, the Horseman rides and Tesla adjusts his coil. Checked all 90 on the Hydra pier as [leads](previews/sprite-refresh-leads.png) and [teammates](previews/sprite-refresh-teammates.png), sampled both modes in Chrome and checked the [homepage](http://127.0.0.1:4173/) at 320, 390 and 1440 px. The rebuilt lossless sheet matches every source tile. Syntax checks and the full test suite passed. Player recognition remains part of the [playtest](README.md#next-playtest).
 
 - [x] **Gauntlet results** — The [final results](gauntlet/results.js) show five fights below the finale artwork. Open a score or comparison banner to see targets, bonuses and boss effects. Tap either fighter’s card or name to inspect ratings. Recruit order and the daily best run expand separately. Mid-game recaps stay in place.
 
