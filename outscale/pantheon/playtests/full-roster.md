@@ -2,6 +2,8 @@
 
 [Results for all 90 fighters](fighter-results.md) · [First 17 cards](../board-abilities.md) · [Other 73 cards](../collection-ideas.md) · [Board rules](../board-design.md)
 
+**Follow-up.** This report records the original experiments. See [melee versus range](melee-vs-range.md) for the five adopted signature updates, the corrected Einstein test and a challenger with no ranged attacks.
+
 **Keep the original stats and allow strong combinations.** No fighter or pair has shown enough evidence to warrant a nerf. For this design, consider a nerf only when a strategy repeatedly dominates varied opponents even after they know what is coming and try credible counters. If that happens, isolate the cause and retest the smallest change that restores counterplay. Some pairings should be stronger than others.
 
 **Watch repeated ranged attacks.** A deck with six range-three basics beat every other fixed lineup in the first comparison. The best opening pair on fresh deals was Zeus with Sun Tzu. Both were strong individually. Turning their abilities on together gave no reliable extra advantage beyond those separate effects. An opponent who [built a deck to answer ranged defense](#can-an-opponent-adapt-without-a-nerf) could beat the original lineup without Sun Tzu. Zeus was harder to replace.
@@ -34,7 +36,7 @@ For each row, play 5,400 fresh deals four ways. Change only the named abilities 
 
 ## Individual experiments
 
-**No nerfs recommended.** These comparisons show what each change would cost. The goal is to give opponents a credible answer while keeping distinctive strengths. Start the next playtest with the original stats. Check whether seldom-used signatures get meaningful opportunities, especially Hannibal’s jump.
+**No nerfs recommended.** These comparisons show what each change would cost. The goal is to give opponents a credible answer while keeping distinctive strengths. The follow-up kept the original stats and tested five revised abilities.
 
 Each row is a separate experiment using the same deal before and after the change. The named card is present on one side and absent from the other. This gives about 11,000 comparisons per row. These scores have a different denominator from the opening pairs.
 
@@ -54,7 +56,7 @@ Each row is a separate experiment using the same deal before and after the chang
 
 **The weakest cast can be a bad decision.** Restricting the bot to using the flute only when it would otherwise hold raised Piper’s score to 48.37. Favoring a lure square no closer to the threatened goal raised it to 46.68. Neither test established that an expert would struggle with this card. Similar caution applies to Jack Frost, Billy the Kid and The Tortoise. A safer bot improved their scores by saving the skill when an ordinary move or attack was available.
 
-**Some signatures need more opportunities.** Einstein’s original bend triggered in 1.12% of deployments in his isolated trial. Allowing a neighboring archer to ignore cover and reach one extra square raised use to 19.19%, with little change in score. Tesla’s link often had no shield to transfer. Giving the first ally two shield raised use from 10.13% to 31.72%, again with little score change. Check whether players can predict who benefits.
+**Some signatures need more opportunities.** The initial Einstein experiment checked an ally’s list index instead of the selected enemy when deciding whether a shot needed help. Use the [corrected trial](melee-vs-range.md#five-signature-changes) for his expanded ability. Older experiments that included his expanded ability predate that fix. Tesla’s link often had no shield to transfer. Giving the first ally two shield raised use from 10.13% to 31.72%, again with little score change. Check whether players can predict who benefits.
 
 **Keep the price comparison in context.** Zeus and Buddha are the only seven-energy cards in this pool. Buddha trails his only same-price alternative by 9.53 points, but his own shuffled decks scored 48.71. Raising his basic reach to two took him to 53.19 in a separate trial. Compare him with other ways of spending seven energy.
 
@@ -96,7 +98,7 @@ Each cell uses 8,000 games on the same new deals, playing both seats. The other 
 
 **Does this particular answer need Zeus?** Keep Tin Woodman and Leonidas. With Sun Tzu out of the lineup, try every other legal card in Zeus’s slot, allowing energy costs to vary. The screen compared Zeus with 79 alternatives on 1,400 games each per policy. The top eight repeated on 10,000 new games each per policy. Zeus scored 57.8 with the default scripts and 58.8 with earlier interception. Odin was the closest substitute at 48.9 and 48.4. This makes Zeus the first card to watch in a ranged mirror. It does not establish that everyone needs him in other decks or matchups.
 
-**Next human test.** Keep the original cards. Let the challenger see the ranged lineup, choose a counter and play both sides. Record whether the answer is available without collecting the same core fighters. Watch how often players can block a shot, split a formation or threaten the other flank. If a single core still crowds out credible alternatives, isolate the cause before changing a card.
+**Follow-up with players.** Use the [updated board test](melee-vs-range.md). Let the challenger see the ranged lineup, choose a counter and play both sides. Record whether the answer is available without collecting the same core fighters. Watch how often players can block a shot, split a formation or threaten the other flank. If a single core still crowds out credible alternatives, isolate the cause before changing a card.
 
 ### Decks to reproduce
 

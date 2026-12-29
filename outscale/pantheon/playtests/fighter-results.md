@@ -2,6 +2,8 @@
 
 [Pair results and counterplay](full-roster.md) · [First 17 signatures](../board-abilities.md) · [Other 73 signatures](../collection-ideas.md) · [Shared board](../board-design.md)
 
+These results predate the [five signature updates](melee-vs-range.md#five-signature-changes). Base stats still apply.
+
 Each fighter was placed in a random slot of a ten-card deck for **9,500 fresh games**. The other nine cards and rival lineup were shuffled independently. The test seat alternated. All figures use the original full-roster trial, with baseline stats and abilities. The 73 new stat lines are provisional. No live prices, rarities or abilities changed.
 
 - **Stats** are recruitment energy, maximum hearts, basic damage and basic range, in that order.

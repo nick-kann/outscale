@@ -6,17 +6,19 @@ These 73 sketches complete the [90-recruit collection](../roster-v8.json). All 7
 
 **Try Cerberus, Gingerbread Man and Sun Tzu next.** Cerberus challenges a last-turn dash, Gingerbread Man can switch files without rushing the goal, and Sun Tzu makes a formation decide whether to split. Each can be explained by highlighting a few squares.
 
-For the next paper tests, keep all five slots occupied by living or temporarily absent fighters. A forced move cannot score. Only explicit voluntary scoring moves can reach the goal. Reserve all landing cells and cancel a displacement if it conflicts with another landing. Recheck Quick Draw, swaps and contested pulls by hand. The table preserves the original pitches. The [individual experiments](playtests/full-roster.md#individual-experiments) show how selected changes affected play. Keep the original versions for the next baseline test.
+For the next paper tests, keep all five slots occupied by living or temporarily absent fighters. A forced move cannot score. Only explicit voluntary scoring moves can reach the goal. Reserve all landing cells and cancel a displacement if it conflicts with another landing. Recheck Quick Draw, swaps and contested pulls by hand. The table includes [five adopted changes](playtests/melee-vs-range.md#five-signature-changes) for the next board test. The [individual experiments](playtests/full-roster.md#individual-experiments) used the earlier pitches. All prices and base stats stay the same.
+
+**Follow Me preview.** Show the marked cell, selected fighter and expected landing square using current positions. Draw the arrow sideways if files differ and vertically otherwise. Flag steps toward the rival’s goal. Allow cancellation before lock. Recheck from the target’s actual position after movement. A fighter on the mark stays there. A blocked step, competing claim or attempt to score by being pulled fails.
 
 | Recruit | Signature | Play to try |
 |---|---|---|
 | Achilles | Duel | Mark an adjacent rival. Next round, if both attack each other with basics, Achilles blocks that hit and deals 2 extra. |
 | Aladdin | Magic Carpet | Vault an adjacent ally or enemy into the empty square directly beyond. Land short of the goal. |
-| Albert Einstein | Bent Light | Choose an adjacent archer. Their basic shot this round can turn once around a corner, using the same total reach. |
+| Albert Einstein | Bent Light | Choose an orthogonally adjacent ally with basic range 2 or more. Their basic attack this round gains 1 range and ignores intervening fighters and cover. Both fighters spend their orders. |
 | Alexander the Great | Companion Charge | Step forward. An ally stepping forward beside him gets a shield of 2 if they started side by side. |
 | Alice | Drink Me | Shrink for one exchange. Ranged hits miss her, but an adjacent fighter can still hit her. |
 | Amelia Earhart | Reconnaissance | Spot one enemy within four squares. Friendly basics can ignore intervening bodies when shooting that target this round. |
-| Anubis | Weigh the Heart | During recruitment, spend his order to return one fallen ally on 1 heart to a legal home square. Use an open slot and keep their charge spent. |
+| Anubis | Weigh the Heart | During recruitment, spend his order to return one fallen ally with 3 hearts to a legal home square. Use an open slot. The ally acts next round with its charge spent. |
 | Apollo | Sunshaft | Shoot along an unobstructed diagonal for 3, up to four diagonal steps. |
 | Archangel Michael | Guardian Wings | Shield an adjacent ally for 2. If the shield absorbs a hit, deal 1 to each adjacent enemy. |
 | Ares | Battle Frenzy | Hit every adjacent enemy for 1, plus 1 more to each if at least two are adjacent. |
@@ -39,9 +41,9 @@ For the next paper tests, keep all five slots occupied by living or temporarily 
 | Gilgamesh | Stand Alone | If no ally is in his column, hit the nearest enemy in that column for 3 and shield himself for 1. |
 | Gingerbread Man | Catch Me | Move up to two squares sideways through open cells. Show both possible landing spots to the rival while ready. |
 | Hades | Shade | A fallen ally leaves a shade for the next movement phase. Its square blocks entry for both teams and then clears. |
-| Hannibal Barca | Over the Alps | Jump one friendly blocker in the outermost file and land one cell beyond it. Stop short of the goal. |
+| Hannibal Barca | Over the Alps | In file A, B, F or G, jump forward over one adjacent fighter from either team into the empty square beyond. Stop short of the goal. |
 | Harry Houdini | Escape Act | Return to an empty legal home square before attacks. Shots aimed at his old position miss. |
-| Headless Horseman | Pursuit | Name a wounded enemy within three. If it retreats toward home, strike it for 3 after movement. |
+| Headless Horseman | Pursuit | Name a wounded enemy within three. Deal 3 after movement if it ends on a different square in any direction. A blocked move or a return to the start misses. |
 | Heimdall | Bifröst | Move up to two columns sideways to contest a crossing on his own home row. |
 | Hermes | Winged Sandals | Step sideways into the empty square beside an ally up to three columns away. Remain on the same row. |
 | Invisible Man | Slip Away | Take a normal step while untargetable by single-target shots. Area hits and collisions still work. |
@@ -62,7 +64,7 @@ For the next paper tests, keep all five slots occupied by living or temporarily 
 | Pegasus | Air Lift | Carry a wounded ally within reach 2 to an empty square beside Pegasus in the same row. |
 | Perseus | Mirror Shield | Reflect the first movement lock or basic cancellation aimed at him this round back to its source. |
 | Peter Pan | Happy Thought | Let a neighboring ally hop over one friendly fighter instead of a normal step. They cannot land on the goal. |
-| Pied Piper | Follow Me | Mark an empty adjacent cell. After movement lure the closest enemy within two one step toward it if clear. |
+| Pied Piper | Follow Me | Mark an empty orthogonally adjacent square and choose one enemy within two of the mark. Preview the pull. After movement, pull that same enemy one step toward the mark if still within two and the step is legal. Never switch targets. |
 | Poseidon | Breaking Wave | Push every enemy in a chosen three-cell strip one square toward their own home. Occupied destinations resist the wave. |
 | Puss in Boots | Wide Eyes | An adjacent enemy costing more than Puss loses its shield and deals 1 less basic damage this round. |
 | Santa Claus | Special Delivery | Choose up to three wounded allies in different columns. Restore 1 heart to each. |
