@@ -2,7 +2,7 @@
 
 **Design proposal · 28 December 2026** · [Duel rules](pantheon-1.md) · [Deck comparisons](playtests/deck-playtests.md) · [Current 90 recruits](../roster-v8.json)
 
-The [board redesign](board-design.md) keeps the collection direction. Each player brings ten distinct fighters. See the [current board cards](board-abilities.md) for costs, hearts, damage and range, the [ability results](playtests/board-abilities.md) for revisions, and the [other 73 ideas](collection-ideas.md) for the rest of the collection. The eight-card examples here describe the beta.
+The [board redesign](board-design.md) keeps the collection direction. Each player brings ten distinct fighters. See [all 90 trial stat lines](playtests/fighter-results.md) and the [pair and deck comparisons](playtests/full-roster.md). The [first 17](board-abilities.md) and [other 73](collection-ideas.md) describe the abilities. The eight-card examples here describe the beta.
 
 ## The game in a minute
 

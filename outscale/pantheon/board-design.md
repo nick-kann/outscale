@@ -2,7 +2,7 @@
 
 **Working design for the next playtest.** Get a fighter to the opponent’s back row. You can rush an open file, bring a group forward together or keep a defender home and counterattack. The important decision is when to leave a fight and run for the line.
 
-[Board abilities](board-abilities.md) · [Ability results](playtests/board-abilities.md) · [Board and deck trials](playtests/board-and-decks.md) · [Live beta handoff](README.md) · [Frozen beta rules](pantheon-1.md) · [Product vision](concept.md#playing-alone-and-with-friends)
+[All 90 fighters](playtests/fighter-results.md) · [Pair and deck results](playtests/full-roster.md) · [First 17 signatures](board-abilities.md) · [Board and deck trials](playtests/board-and-decks.md) · [Live beta handoff](README.md) · [Frozen beta rules](pantheon-1.md) · [Product vision](concept.md#playing-alone-and-with-friends)
 
 ## What carries forward
 
@@ -25,7 +25,7 @@ The [playable beta](https://playoutscale.com/?pantheon=1) still uses `pantheon-1
 | Economy | Start at zero. Add 3 energy at the start of each deployment round, capped immediately at 9. Bank the rest. Only recruitment costs energy in the proposed rules. |
 | Reinforcements | Deploy from hand in rounds 1–12, including the first round. Skip or play several if energy and spaces allow. Each card may enter once. Round 12 is the proposed last call. |
 | Orders | One per fighter already on the board. Move one square, attack one target, use a signature when available, or hold. No order means hold. |
-| Signatures | Try [one charge per fighter](board-abilities.md). Fourteen signatures take an order. Three are automatic. Both players see remaining charges. |
+| Signatures | Try [one charge per fighter](board-abilities.md). The initial 17 include three passives. Across all 90, Hades also triggers automatically. Both players see remaining charges. |
 | Finish | First side with more crossings in an exchange wins. If both sides cross with the same number, remove those fighters and keep playing. Continue through round 20 at most. |
 
 Five in hand is a proposed interface and draw rule. Each player can also have up to five fighters on the board at once. A side can field more than five different fighters over the duel. In the [deck comparison](playtests/board-and-decks.md#deck-size), ending reinforcements was the main reason large decks produced fewer draws.
@@ -66,5 +66,5 @@ After lock, show both plans, then attacks, lost hearts and knockouts, then survi
 
 1. **Test the last call.** Play the same deal with and without the round-12 cutoff. Can players anticipate the final deployment and explain why they held a fighter back? Check whether a player who loses their last fighter can still see a reason to watch the finish.
 2. **Try different captains and built decks.** The first scripts mostly guaranteed Robin. Compare fast, slow and mixed lineups with both players free to adapt. Record voluntary rematches and whether a player missed a favorite.
-3. **Try the [17 simulated signatures](board-abilities.md) with people.** Play Mulan’s contested diagonal and Odin’s marked finish. Check the [ability results](playtests/board-abilities.md) before revising charges, reach or recruitment costs. The [other 73 ideas](collection-ideas.md) still need a first test.
+3. **Try the [full-roster findings](playtests/full-roster.md) with people.** All 90 abilities have been simulated. Compare a ranged lineup with a rush, including the proposed individual adjustments. Play Mulan’s contested diagonal, Odin’s marked finish and the Pied Piper’s pull. Check whether both players can predict the landing cell.
 4. **Observe the same position on phone and desktop.** Ask a newcomer to show Robin’s range, order a sidestep, explain a blocked crossing, and find the survivors’ health without opening the log. Record confusion and elapsed time before changing the layout.

@@ -1,12 +1,12 @@
-# OUTSCALE · Other board ability ideas
+# OUTSCALE · Additional board signatures
 
-[17 simulated fighters](board-abilities.md) · [Board design](board-design.md) · [Collection proposal](roster.md)
+[All 90 stat lines](playtests/fighter-results.md) · [Pair and deck tests](playtests/full-roster.md) · [First 17 fighters](board-abilities.md) · [Board design](board-design.md) · [Collection proposal](roster.md)
 
-These 73 sketches complete the [90-recruit collection](../roster-v8.json). They are brainstorms only. Each assumes one use per duel. The [ability trials](playtests/board-abilities.md) cover the other 17. No rarity or pack changes follow from these ideas.
+These 73 sketches complete the [90-recruit collection](../roster-v8.json). All 73 were simulated with the first 17 on the shared board. Each gets one charge per duel. Hades triggers automatically. See the [test assumptions](playtests/full-roster.md#assumptions-and-limitations) and the [earlier ability trials](playtests/board-abilities.md). No rarity or pack changes follow from these ideas.
 
 **Try Cerberus, Gingerbread Man and Sun Tzu next.** Cerberus challenges a last-turn dash, Gingerbread Man can switch files without rushing the goal, and Sun Tzu makes a formation decide whether to split. Each can be explained by highlighting a few squares.
 
-For the first paper tests, keep all five slots occupied by living or temporarily absent fighters. A forced move cannot score. Only explicit voluntary scoring moves can reach the goal. Reserve all landing cells and cancel a displacement if it conflicts with another landing. Resolve special exceptions such as early fire or swapping before adding these cards to the simulator.
+For the next paper tests, keep all five slots occupied by living or temporarily absent fighters. A forced move cannot score. Only explicit voluntary scoring moves can reach the goal. Reserve all landing cells and cancel a displacement if it conflicts with another landing. Recheck Quick Draw, swaps and contested pulls by hand. The table preserves the original pitches. The [revisions](playtests/full-roster.md#what-to-change-first) are options for the next test.
 
 | Recruit | Signature | Play to try |
 |---|---|---|
