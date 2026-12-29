@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import {legs,spartan,doublet,sash,lining} from './details.mjs'
 import { clips } from './poses.mjs'
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 
@@ -50,7 +51,8 @@ function separate(id, source) {
     parts.head = cut((x,y)=>y<=24 || y<=26 && x>=32)
     parts.cloth = cut((x,y)=>y<=55 && (x<min(23,30-(y-25)*.47) || y>=41 && y<=47 && x<26-(y-44)))
     parts.rear = cut((x,y)=>y>=46 && x>=38)
-    parts.front = cut((x,y)=>y>=54 && x<26)
+    parts.front = cut((x,y)=>y>=54 && x<38)
+    parts.hem = parts.front.map((p,i)=>i%64>=26?p:outside)
   }
   parts.body = rest
   return parts
@@ -123,20 +125,32 @@ function frame(id, layers, pose) {
       if(color!==outside)dot(u-heel+ax,v-71+base,color)
     }
   }
-  function stride(sign,[step,h,k]) {
-    const contact=hipX+step
-    const knee=[round(hipX+sign*3+step*.55+k),59-h]
-    const ankle=[contact,67-h]
-    limb([hipX+sign*4,51+y],knee,true,5)
-    if(id==='leonidas'){
-      stroke(hipX+sign*4,51+y,...knee,9,3)
-      stroke(hipX+sign*4+1,51+y,knee[0]+1,knee[1],10)
+  function rowAt(left,top,pattern,shade) {
+    for(let i=0;i<pattern.length;i++){
+      if(pattern[i]===' ')continue
+      const p=parseInt(pattern[i],16)
+      dot(left+i,top,shade?parseInt(shade[p],16):p)
     }
-    limb(knee,ankle,sign<0,3)
-    stroke(knee[0]-3,knee[1],knee[0]+3,knee[1],ink,1)
-    stroke(knee[0]-2,knee[1],knee[0]+3,knee[1],mid,1)
-    stroke(knee[0],knee[1]-1,knee[0]+3,knee[1]-1,lit)
-    boot(contact,71-h)
+  }
+  function patch([left,top,rows]){
+    rows.forEach((line,i)=>{ if(y+top+i<=71)rowAt(x+left,y+top+i,line) })
+  }
+  function stride(sign,[step,h,bend]) {
+    const {hip,thigh,greave,sandal,shade}=legs[id]
+    const ankle=hip+step, sole=71-h, back=sign>0
+    const knee=hip+round(step*.54)+bend+sign
+    const kneeY=58-h+round(y*.5)
+    const thighY=49+y
+    const segment=(x1,y1,x2,y2,lines)=>{
+      for(let v=y1;v<y2;v++){
+        const t=(v-y1)/(y2-y1)
+        const line=lines[Math.floor(t*lines.length)]
+        rowAt(round(mix(x1,x2,t))-Math.floor(line.length/2),v,line,back?shade:null)
+      }
+    }
+    segment(hip+sign*3,thighY,knee,kneeY,thigh)
+    segment(knee,kneeY,ankle,sole-4,greave)
+    sandal.forEach((line,i)=>rowAt(ankle-3,sole-4+i,line,back?shade:null))
   }
   function kneel() {
     const hip=[hipX+x,51+y],knee=[hip[0]+14,55+round(y*.35)]
@@ -148,14 +162,30 @@ function frame(id, layers, pose) {
     limb(hip,back,true,5)
     stroke(hip[0]-21,70,hip[0]-4,70,ink,1)
   }
+  if(id==='leonidas' && (x || y || pose.walk || wind || grip || guard)){
+    patch(lining)
+  }
   trail('cloth',4,24,x,y,wind)
-  if(id==='leonidas' && (near[0] || y>2 || guard || grip)) {
-    stroke(x+29,y+49,x+26,min(y+59,66),0,3)
-    stroke(x+33,y+49,x+31,min(y+58,66),1,3)
+  if(id==='robin' && (lift || draw || grip || shot || chin || nod)){
+    patch([13,25,[' 11000',' 11333',' 12310','012400','124420','144250','122770',' 12271']])
+    patch(doublet)
+  }
+  if(id==='mulan'){
+    if(lift || grip || angle)patch(sash)
+    if(pose.walk || y>=8)stamp('hem',x,y)
+  }
+  if(id==='leonidas'){
+    if(guard || raise || chin || nod || pose.walk){
+      if(guard>0)patch([38,38,['06400','26400','04840','04640','02640','02410','01100','02400','02600','02410','01100','02410','09640']])
+      patch([36,37,['6402000','6640000','2464000','004800','046640','268840','111600','b82000','24100','64000','26000','09640','99400']])
+      patch(spartan.collar)
+    }
+    if(grip || angle || lift || y || near[0])patch(spartan.cape)
   }
   if(pose.walk) {
     stride(1,far)
     stride(-1,near)
+    if(id==='leonidas')patch(spartan.skirt)
   } else if(y>=8) kneel()
   else {
     leg('rear',far)
@@ -167,7 +197,8 @@ function frame(id, layers, pose) {
     stroke(x+35,y+27,hx+36,hy+23,5,1)
     stroke(x+35,y+27,hx+36,hy+23,8)
   }
-  stamp('body',x,y)
+  if(pose.walk && id==='robin') stamp('walkingTunic',x,y)
+  else stamp('body',x,y)
   function arm(x1,y1,x2,y2,color,light) {
     stroke(x1+x,y1+y,x2,y2,ink,3)
     stroke(x1+x,y1+y,x2,y2,color,2)
@@ -211,17 +242,28 @@ function frame(id, layers, pose) {
     trail('feather',7,27,hx,hy,tip)
     if(blink)stroke(hx+32,hy+25,hx+34,hy+25,3)
   } else if(id==='leonidas') {
-    // Backfill the cloak under the upright spear, the thigh and the shield arm.
     if(grip || angle || Math.abs(lift)>1 || y>1 || near[0]){
-      stroke(x+17,y+43,x+15,min(59+y,68),3,1)
-      stroke(x+18,y+44,x+16,min(59+y,68),0)
-      arm(25,36,gx+19,38+gy,6,9)
+      // Taper from the shoulder to the gauntlet. The forearm is lit
+      // along the upper edge, with a bronze cuff next to the fist.
+      const wrist=[gx+19,gy+38]
+      const elbow=[x+23+round(grip*.46),y+38+round(lift*.43)]
+      stroke(x+26,y+36,...elbow,0,2)
+      stroke(x+26,y+36,...elbow,6,1)
+      stroke(x+26,y+35,elbow[0],elbow[1]-1,9)
+      stroke(...elbow,...wrist,0,2)
+      stroke(...elbow,...wrist,6,1)
+      stroke(elbow[0],elbow[1]-1,wrist[0],wrist[1]-1,9)
+      stroke(wrist[0]+2,wrist[1]-1,wrist[0]+2,wrist[1]+1,8)
     }
-    if(Math.abs(raise)>1 || guard){
-      arm(35,36,x+45+guard,y+40+raise,4,8)
-      stroke(x+36,y+46,x+45,y+56,ink,3)
-      stroke(x+36,y+46,x+44,y+55,4,2)
-      stroke(x+38,y+48,x+45,y+56,8)
+    if(guard || raise){
+      // Continue the original right greave under the moving shield.
+      if(!pose.walk && y<8){
+        const bands=['09640','099640','0699640','0499640','029640','024640','024860','024860','014860','014660']
+        for(let v=49+y;v<=60;v++){
+          const t=(v-49-y)/(60-49-y)
+          rowAt(round(mix(x+36,43+far[0],t)),v,bands[round(t*9)])
+        }
+      }
     }
     stamp('head',hx,hy)
     if(blink)stroke(hx+34,hy+25,hx+36,hy+25,1)
@@ -242,9 +284,16 @@ function frame(id, layers, pose) {
     stamp('head',hx,hy)
     trail('plume',6,33,hx,hy,tip)
     if(blink)stroke(hx+37,hy+21,hx+39,hy+21,0)
-    if(Math.abs(grip)>1 || Math.abs(lift)>1 || Math.abs(angle)>8) {
+    if(Math.abs(grip)>1 || Math.abs(lift)>2){
       arm(40,32,gx+41,gy+37,1,3)
-      arm(32,36,gx+39,gy+40,2,6)
+      // Lay a stepped ivory cuff and indigo vambrace along the forearm.
+      const start=[x+32,y+36],end=[gx+39,gy+40]
+      stroke(...start,...end,0,2)
+      stroke(...start,...end,2,1)
+      stroke(start[0],start[1]-1,end[0],end[1]-1,3)
+      stroke(start[0]-1,start[1]-2,start[0],start[1]+1,6,1)
+      stroke(start[0]-1,start[1]-2,start[0]+1,start[1]-2,12)
+      stroke(end[0]-1,end[1]-2,end[0],end[1]+1,1)
       stroke(gx+39,gy+40,gx+43,gy+36,0,1)
     }
     if(pose.slash){
@@ -269,6 +318,7 @@ for(const [id,states] of Object.entries(clips)){
   const colors=Array.from({length:64*72},(_,i)=>src.readUInt32BE(i*4))
   const palette=[...new Set(colors.filter(c=>c&255))].sort((a,b)=>a-b)
   const layers=separate(id,Int8Array.from(colors,c=>palette.indexOf(c)))
+  if(id==='robin') layers.walkingTunic=layers.body.map((p,i)=>(i>>6)>=46 && i%64>=39?outside:p)
   if(id==='mulan') layers.skirt=layers.rear.map((p,i)=>(i>>6)<Math.min(57,55-(i%64-42)*.48)?p:outside)
   if(id==='leonidas') layers.point=layers.spear.map((p,i)=>i<18*64?p:outside)
   const frames=[],index=new Map(),animation={}

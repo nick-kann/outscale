@@ -4,6 +4,7 @@ import {execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {readFileSync} from 'node:fs'
 import {sample} from './preview/player.js'
+import {clips} from './poses.mjs'
 
 const local=name=>new URL(name,import.meta.url)
 const atlas=JSON.parse(readFileSync(local('preview/art/motion.json')))
@@ -54,6 +55,52 @@ for(const id of ['robin','leonidas','mulan']){
         }
       }
       assert.ok(feet>=3,'frame '+frame+' must contact the baseline')
+    }
+  })
+}
+
+// Coverage is measured relative to the shoulders, so moving the torso
+// cannot conceal a missing neck or the holes exposed by a moving hand.
+const coverage={
+  leonidas:[[31,35,35,45],[34,29,39,37],[36,39,40,44]],
+  robin:[[24,30,32,39],[16,32,25,36]],
+  mulan:[[31,26,37,41],[27,36,37,45]]
+}
+for(const [id,boxes] of Object.entries(coverage)){
+  const sheet=rgba('preview/art/'+id+'.png')
+  function solid(frame,u,v){
+    const col=frame%columns*width+anchor[0]-32+u
+    const row=Math.floor(frame/columns)*height+anchor[1]-72+v
+    return sheet[(row*columns*width+col)*4+3]===255
+  }
+  test(id+' keeps the torso covered under moving layers',()=>{
+    for(const [name,clip] of Object.entries(fighters[id])){
+      for(const [key,[frame]] of clip.sequence.entries()){
+        const {x=0,y=0}=clips[id][name].keys[key][1]
+        for(const [l,t,r,b] of boxes){
+          for(let v=t;v<=b;v++)for(let u=l;u<=r;u++){
+            if(solid(0,u,v))assert.ok(solid(frame,u+x,v+y),name+' key '+(key+1)+' gap at '+[u,v])
+          }
+        }
+      }
+    }
+  })
+  test(id+' keeps the leading shin near its source width on both walk contacts',()=>{
+    // At each double contact the leading leg is the rightmost opaque
+    // run below the knee. The cape can overlap the trailing leg.
+    function leadingWidth(frame,v){
+      let u=63
+      while(u>=0 && !solid(frame,u,v))u--
+      const edge=u
+      while(u>=0 && solid(frame,u,v))u--
+      return edge-u
+    }
+    for(const key of [0,4]){
+      const [frame]=fighters[id].walk.sequence[key]
+      for(let v=63;v<=66;v++){
+        const size=leadingWidth(frame,v)
+        assert.ok(Math.abs(size-leadingWidth(0,v))<=2,'key '+(key+1)+' row '+v+' width '+size)
+      }
     }
   })
 }

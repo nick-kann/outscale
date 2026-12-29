@@ -47,6 +47,6 @@ node scenery.mjs
 node --test motion.test.mjs
 ```
 
-[build.mjs](build.mjs) separates the existing [source sprites](../../art/sprites/) by hand-authored pixel masks. It redraws occluded joints, bends knees, inks weapon paths, moves cloth and assembles the [timed poses](poses.mjs) offline. The source palette is used without dithering. [scenery.mjs](scenery.mjs) builds the static terrace and paving separately. Tests check timing, exact neutral pixels, transparency, palette, frame margins and ground contact. The generated files are included so playback needs no build tools.
+[build.mjs](build.mjs) separates the existing [source sprites](../../art/sprites/) by hand-authored pixel masks. [details.mjs](details.mjs) defines each fighter’s walking legs and fills in the clothing and armor revealed by movement. The builder redraws occluded joints, bends knees, inks weapon paths, moves cloth and assembles the [timed poses](poses.mjs) offline. The source palette is used without dithering. [scenery.mjs](scenery.mjs) builds the static terrace and paving separately. Tests check timing, exact neutral pixels, transparency, palette, frame margins, ground contact, shin width at both walk contacts and gaps under moving layers. The generated files are included so playback needs no build tools.
 
 Check the three fighters on a physical phone before expanding the set. The reference measurements use a Chromium mobile viewport.
