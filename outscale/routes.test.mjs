@@ -63,12 +63,10 @@ test('Only the picker and the two commercial games are advertised for search and
     assert.match(html, /href="\.\/team-draft"/);
     assert.match(html, /href="\.\/gauntlet"/);
     if (url === root) {
-      const teaser = html.match(/<aside class="pantheon"[^>]*>([\s\S]*?)<\/aside>/)?.[1];
-      assert.match(teaser, />Pantheon<\/h2>/);
-      assert.match(teaser, /Coming soon/);
-      assert.equal(teaser.match(/\?/g)?.length, 3);
-      assert.doesNotMatch(teaser, /<(a |button|img)|tabindex=/i);
-      assert.doesNotMatch(html, /(?:href|src)="[^"]*pantheon/i);
+      const beta = html.match(/<a class="game pantheon" href="([^"]+)">([\s\S]*?)<\/a>/);
+      assert.match(beta[2], /Pantheon[\s\S]*Beta[\s\S]*Play/);
+      assert.equal(new URL(beta[1],root).href, root + '?pantheon=1');
+      assert.equal(route('index.html', new URL(beta[1],root).href), root + 'outscale/pantheon/?pantheon=1');
     } else {
       assert.doesNotMatch(html, /pantheon/i);
     }

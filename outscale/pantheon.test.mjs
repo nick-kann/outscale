@@ -222,9 +222,11 @@ test('General plays every pairing from both seats with reproducible locks', () =
   for (let i=0;i<6;i++) {
     const decks = [presets[i%3].deck, presets[(i+(i<3?1:2))%3].deck];
     const m = createMatch(decks, i), replay = createMatch(decks, i);
+    const hands = [[], []];
     while (m.view(0).state.stage !== 'end') {
       const {state} = m.view(0);
       for (const s of seats) {
+        if (state.stage === 'place') hands[s].push(m.view(s).hand);
         const plan = choose(m.view(s),state.round*16+s);
         m.lock(s,state.round,state.stage,plan);
         replay.lock(s,state.round,state.stage,plan);
@@ -237,6 +239,15 @@ test('General plays every pairing from both seats with reproducible locks', () =
     assert.deepEqual(record.deals,replay.privateRecord().deals);
     for (const s of seats) {
       assert.equal(record.deals[s][0],decks[s][0]);
+      // The hand animation uses the last visible card, never the hidden deal.
+      assert.deepEqual(hands[s][0],record.deals[s].slice(0,3));
+      for (const [r, hand] of hands[s].entries()) {
+        if (r >= 1 && r < 5) {
+          assert.equal(hand.at(-1), record.deals[s][r+2]);
+          assert.deepEqual(hand.slice(0,2), hands[s][r-1].filter(id => hand.includes(id)));
+        }
+        if (r >= 5) assert.equal(hand.length,2);
+      }
       assert.ok(!m.view(s).state.teams[s].played.includes(record.deals[s][7]));
     }
   }

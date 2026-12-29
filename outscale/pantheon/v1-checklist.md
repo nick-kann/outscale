@@ -4,7 +4,7 @@
 
 **Proposed V1 milestone.** A player can start a practice match immediately or send a friend a private link. Both can play a full duel on a phone or desktop, understand the result and rematch. Start with the 17 designed fighters available to both players, three preset decks and a simple deck editor. Use the neutral Colosseum. Keep the full 90 for the wider release.
 
-**Current status.** [Practice](https://playoutscale.com/?pantheon=1) is available behind a URL flag for phone testing. See the [handoff](README.md) for deployment and checks. The section 3 exit test still needs a new player. Sections 4–7 take it to a shareable V1. The [roadmap](../roadmap.md#devlog-and-backlog) sets priorities.
+**Current status.** The homepage links to [Pantheon Beta](https://playoutscale.com/?pantheon=1) for practice against the General. See the [handoff](README.md) for deployment and checks. The section 3 exit test still needs a new player. Sections 4–7 take it to a shareable V1. The [roadmap](../roadmap.md#devlog-and-backlog) sets priorities.
 
 ## Already done
 

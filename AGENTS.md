@@ -6,7 +6,7 @@
 
 Write the commercial brand as **OUTSCALE**. The root `index.html` serves the game picker. Keep its implementation, assets and tests under `outscale/`. The original Marvel/DC game opens with `?og`. Keep only the legacy [shop redirect](prototypes/outscale/shop.html) at its original path. Preserve old challenge URLs and exclude the gallery, studies and balance tools from Pages.
 
-For Pantheon, read the [mobile playtest handoff](outscale/pantheon/README.md) and [frozen rules](outscale/pantheon/pantheon-1.md). Keep practice behind `?pantheon=1` and the normal homepage teaser inactive. The [Pages workflow](.github/workflows/pages.yml) lists each shipped practice file explicitly.
+For Pantheon, read the [mobile playtest handoff](outscale/pantheon/README.md) and [frozen rules](outscale/pantheon/pantheon-1.md). Keep the homepage’s Pantheon Beta button linked to `?pantheon=1`. Both the picker and practice entry check this flag. The [Pages workflow](.github/workflows/pages.yml) lists each shipped practice file explicitly.
 
 ## Public Marvel and DC game
 

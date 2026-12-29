@@ -1,18 +1,19 @@
 import { cards, presets } from './cards.js';
 import { setArena } from './arena.js';
-import { animateReveal, animateCombat, previewMove } from './playback.js';
+import { animateDeal, animateReveal, animateCombat, previewMove } from './playback.js';
 import { cardTap } from '../sounds.js';
 import {
   createMatch, initial, formation, resolve, skills, orders, cells, basicTarget, clones, chain, caster, cost,
 } from './duel.js';
 
 const app = document.querySelector('#app');
+const turn = document.querySelector('#turn');
 const dialog = document.querySelector('dialog');
 const historyButton = document.querySelector('#history');
 const side = ['You', 'General'];
 const name = id => cards[id].name;
 const captain = (team, id) => team.captain === id ? '<span class="crown" aria-label="Captain">♛</span>' : '';
-const portraitBoard = matchMedia('(max-width: 740px), (orientation: portrait) and (max-width: 1024px)');
+const portraitBoard = matchMedia('(max-width: 740px), (orientation: portrait) and (max-width: 1024px), (orientation: landscape) and (max-height: 540px)');
 const lane = c => (portraitBoard.matches ? { L: 'Left', C: 'Center', R: 'Right' } :
   { L: 'Top', C: 'Center', R: 'Bottom' })[c];
 const direction = c => portraitBoard.matches ? (c === 'L' ? '←' : '→') : (c === 'L' ? '↑' : '↓');
@@ -41,7 +42,7 @@ document.querySelector('#help').onclick = () => modal('How to play', `
   <p>Be the last team standing after five fighters have entered on each side. Take as long as you like.</p>
   <button class="wide" data-tutor="start">Try one turn · Save Robin</button>
   <h3>1 · Place</h3>
-  <p>Choose a fighter from your hand. Your captain ♛ is always in your first three. From round two, you can move one survivor to any open space before adding your new fighter. Both sides place in secret.</p>
+  <p>Start with your captain ♛ and two random cards. Play one fighter each round. In rounds 2–5, keep your other two cards and draw one from your shuffled deck. You can move one survivor before placing your new fighter. Both sides place in secret.</p>
   <h3>2 · Read the attacks</h3>
   <p>♥ is health. ⚔ is basic attack damage. Everyone attacks the nearest occupied lane, front first. Center ties go ${lane('L').toLowerCase()} on odd rounds and ${lane('R').toLowerCase()} on even rounds. Tap either side’s fighters during orders or results to trace a basic attack. Tap again to clear it.</p>
   <h3>3 · Spend or save</h3>
@@ -83,29 +84,30 @@ function lobby() {
   worker?.terminate();
   worker = null;
   match = null;
+  turn.replaceChildren();
   historyButton.hidden = true;
   app.innerHTML = `
   <section class="lobby">
-    <div class="kicker">Colosseum &nbsp; ◆ &nbsp; 1v1 practice</div>
-    <h1>Pantheon</h1>
-    <p>Choose your deck. Field five fighters. Be the last team standing.</p>
+    <h1>Pantheon <small>Beta</small></h1>
+    <div class="kicker">Choose your deck</div>
     <div class="decks">${presets.map(({name: title, tip, deck}, i) => {
       const fan = [[ 'medusa','david','hercules' ], [ 'athena','leonidas','ra' ], ['zeus','odin','wukong']][i];
       return `<article class="deck" data-theme="${i}">
-        <button class="pick" aria-pressed="${mine === i}" data-deck="${i}">
-          <span class="fan">${fan.map(portrait).join('')}</span>
-          <span class="deckBody"><strong>${title}</strong>
-          <span class="captain">Captain · ${name(deck[0])}</span>
-          <span class="tip">${tip}</span></span>
-          <span class="check" aria-hidden="true">✓</span>
+        <button class="pick" aria-pressed="${mine === i}" data-deck="${i}" aria-label="${title}, captain ${name(deck[0])}">
+          <strong>${title}</strong>
         </button>
-        <button class="roster" data-roster="${i}" aria-label="Inspect ${title}">
-          ${deck.map(sprite).join('')} <span>›</span>
-        </button>
+        <div class="deckBody">
+          <div class="fan">${fan.map(portrait).join('')}</div>
+          <div class="captain">♛ Captain · ${name(deck[0])}</div>
+          <p class="tip">${tip}</p>
+          <button class="roster" data-roster="${i}" aria-label="Inspect ${title}">
+            ${deck.map(sprite).join('')} <span aria-hidden="true">›</span>
+          </button>
+        </div>
       </article>`;
     }).join('')}</div>
     <div class="start">
-      <label><small>General · Normal bot</small><select id="opponent" aria-label="Opponent deck">
+      <label><small>Vs. General <span>· Bot</span></small><select id="opponent" aria-label="Opponent deck">
         ${presets.map((p,i) => `<option value="${i}" ${rival === i ? 'selected' : ''}>${p.name}</option>`).join('')}
       </select></label>
       <button class="primary" data-start>Start duel &nbsp; →</button>
@@ -152,6 +154,7 @@ async function begin(reveal) {
   busy = !!reveal;
   reply = think(match.view(1));
   render();
+  if (state.stage === 'place' && state.round <= 5) animateDeal(state.round);
   if (reveal) {
     const layout = portraitBoard.matches;
     await animateReveal(reveal.before, state, reveal.entry);
@@ -190,14 +193,10 @@ async function lock() {
   }
 }
 
-const description = id => {
+function cardInfo(id, titled = false) {
   const c = cards[id];
-  return `<b>${c.skill} ${c.cost ? badge(c.cost) : '· Free'}</b> ${c.text}`;
-};
-function cardInfo(id) {
-  const c = cards[id];
-  return `<div class="bio">${portrait(id)}<div><b>${c.name}</b>
-    <div>${stats(c)} &nbsp; ${badge('+' + c.gain)}</div><p>${description(id)}</p></div></div>`;
+  return `<div class="bio">${portrait(id)}<div>${titled ? '' : '<b>' + c.name + '</b> &nbsp; '}${stats(c)} &nbsp; ${badge('+' + c.gain)}
+    <p><b>${c.skill} ${c.cost ? badge(c.cost) : '· Free'}</b> ${c.text}</p></div></div>`;
 }
 
 function actionText(action, team, enemy) {
@@ -229,9 +228,9 @@ function inspect(s, id, teams) {
   const target = basicTarget(u, teams[1-s].units, state.round);
   const incoming = teams[1-s].units.filter(f => basicTarget(f,teams[s].units,state.round) === u);
   const tracking = state.stage === 'order' && !report;
-  modal(name(id), '<div class="inspect-card">' + cardInfo(id) + '</div>' + `
+  modal(name(id), cardInfo(id,true) + `
     <p>${side[s]} · ${cellName(u.pos)} · ${u.hp}/${cards[id].hp} HP · ${u.atk} ATK · ${status(u,state.round)}</p>
-    ${tracking ? `<p>Basic → ${name(target.id)} for ${u.atk}</p>
+    ${tracking ? `<p>Basic → ${target ? name(target.id) + ' for ' + u.atk : 'No target'}</p>
     <p>Incoming basics · ${incoming.map(f => name(f.id) + ' ' + f.atk).join(', ') || 'None'}</p>` : ''}
     ${tracking && s === 0 ? actionsFor(u) : ''}`);
 }
@@ -327,20 +326,24 @@ function placePanel() {
   const pick = selected || (arrival && caster(arrival));
   const card = pick && cards[pick];
   const gain = card && hand.includes(pick) ? state.teams[0].energy + card.gain : 0;
-  const prompt = selected ? 'Choose an empty space on your side.' :
-    arrival ? 'Formation ready. Lock to reveal both sides.' :
-    round > 5 ? 'Move one fighter or hold your ground.' :
-    round === 1 ? 'Choose your opening fighter.' :
-    slide ? 'Choose a recruit, then an open space.' : 'Tap a survivor to slide first, or pick a recruit.';
-  return `<div class="decision"><h2>${round > 5 ? 'Last stand' : 'Your hand'}</h2>
-    <p role="status">${prompt}</p></div>
+  const prompt = selected ? 'Pick a space' : arrival ? 'Ready to lock' :
+    round > 5 ? 'Last stand' : round === 1 ? 'Pick your opener' : 'Pick a fighter';
+  // The shuffled hand keeps the two carried cards in order, then appends the draw.
+  const drawn = round > 1 && round <= 5 ? hand.at(-1) : null;
+  const tie = 'Center ties go ' + lane(round % 2 ? 'L' : 'R').toLowerCase() + '.';
+  const hint = round > 5 ? 'No more draws. Move one survivor or hold. Each side gains 3 energy per round. ' + tie :
+    round === 1 ? 'Tap a card to start in the center. Its ϟ adds to your team’s energy.' :
+    slide || !state.teams[0].units.length ? 'Choose a card, then an open space. ' + tie :
+    'Tap a survivor to move first, or play a card. ' + tie;
+  return `<div class="decision"><h2>${prompt}</h2>
+    ${round <= 5 ? `<div class="draw" role="status">${drawn ? 'Random draw · ' + name(drawn) : 'Captain + 2 random cards'}<i class="pile" aria-hidden="true"></i></div>` : ''}</div>
     ${round <= 5 ? `<div class="hand">${hand.map(id => `<button data-hand="${id}" aria-pressed="${pick === id}">
       ${portrait(id)}${badge('+' + cards[id].gain)}
+      ${drawn === id ? '<span class="fresh">New</span>' : ''}
       <b>${captain(state.teams[0],id)}${name(id)}</b><span>${stats(cards[id])}</span></button>`).join('')}</div>` : ''}
-    <div class="hint">${card ? description(pick) : round <= 5 ? 'ϟ New fighters add energy. Keep up to 6 between rounds.' :
-      'No more recruits. Each team gains 3 energy per round.'}
-      ${gain > 6 ? `<b> · ${gain-6} energy lost at cap</b>` : ''}
-      ${card ? `<button class="inspect" data-card="${pick}">Inspect card</button>` : ''}</div>
+    <div class="hint">${card ? `<button data-card="${pick}" aria-label="Inspect ${name(pick)}">
+      <span><b>${card.skill} ${card.cost ? badge(card.cost) : ''}</b> ${card.text}
+      ${gain > 6 ? `<b> · ${gain-6} energy lost at cap</b>` : ''}</span><span class="info" aria-hidden="true">i</span></button>` : hint}</div>
     <div class="controls"><button data-clear ${slide || arrival || selected ? '' : 'disabled'}>Reset</button>
     <button class="primary" data-lock ${!arrival && round <= 5 || selected ? 'disabled' : ''}>${round > 5 && !slide ? 'Hold position' : 'Lock formation'}</button></div>`;
 }
@@ -352,16 +355,21 @@ function orderPanel() {
     const c = cards[u.id], used = queue.find(a => caster(a) === u.id);
     const options = skills(state,0,u);
     const reason = !c.cost || u.ready > state.round ? status(u,state.round) :
-      c.cost > remaining ? 'Needs energy' : !options.length ? 'No target' : queue.length >= 2 ? 'Queue full' : '';
-    return `<button class="order" data-order="${u.id}" aria-pressed="${!!used}" ${reason && !used ? 'disabled' : ''}>
-      ${sprite(u.id)}<span><b>${c.skill}</b><small>${name(u.id)} · ${used ? actionText(used,...state.teams) : reason || 'Choose target'}</small></span>
-      ${used ? '×' : c.cost ? badge(c.cost) : '—'}</button>`;
+      c.cost > remaining ? 'Low energy' : !options.length ? 'No target' : queue.length >= 2 ? 'Full' : '';
+    const label = used ? actionText(used,...state.teams) : reason || c.skill;
+    return `<button class="order" data-order="${u.id}" aria-pressed="${!!used}" ${reason && !used ? 'disabled' : ''}
+      aria-label="${name(u.id)}, ${c.skill}, ${used ? 'remove ' + label : reason || c.cost + ' energy'}">
+      <span class="face">${portrait(u.id)}${used ? '<b>✓</b>' : c.cost ? badge(c.cost) : ''}</span>
+      <span class="skill-name">${name(u.id)}</span>
+      <small>${used ? 'Undo' : label}</small></button>`;
   }).join('');
-  return `<div class="decision"><h2>Choose up to two skills</h2><p>${attackHint()}</p></div>
+  return `<div class="decision"><h2>Choose skills <small>${queue.length} / 2</small></h2>
+      <p>${queue.length ? queue.map(a => cards[caster(a)].skill + ' → ' + actionText(a,...state.teams)).join(' · ') : attackHint()}</p></div>
     <div class="orders">${rows}</div>
     <div class="controls"><button data-clear ${!queue.length ? 'disabled' : ''}>Clear</button>
     <button class="primary" data-lock>${queue.length ? 'Lock orders' : 'Pass'}</button></div>`;
 }
+
 function recap(state, after, placement, { events, plans }) {
   const hits = [[],[]];
   const bodies = [0,1].map(s => {
@@ -397,7 +405,7 @@ function recap(state, after, placement, { events, plans }) {
   const detail = `<article class="log"><h3>Round ${state.round}</h3>${bodies.join('')}</article>`;
   const balance = plans.map((plan,s) => state.teams[s].energy - cost(plan));
   const basics = events.filter(e => e.kind === 'hit' && e.type === 'basic');
-  return { hits, after, detail, bodies, balance, basics };
+  return { hits, after, detail, bodies, balance, basics, plans };
 }
 
 function reportPanel() {
@@ -408,9 +416,15 @@ function reportPanel() {
   const pulse = report.hits.flat().some(h => h.hp && !report.after.teams[h.s].units.some(u => u.id === h.id));
   const endText = winner === -1 ? (survivors[0] ? 'Both teams survived nine rounds.' : 'Both teams fell together.') :
     (winner === 0 ? 'Your team' : 'The General') + ' won in round ' + view.state.round + '.';
+  const summary = report.plans.map((plan,s) => {
+    const moves = plan.map(a => cards[caster(a)].skill).join(' + ') || 'Pass';
+    const losses = report.hits[s].length - survivors[s];
+    return `<div class="side${s}"><b>${side[s]}</b><span>${moves}</span><strong>${losses ? losses + ' lost' : 'No losses'}</strong></div>`;
+  }).join('');
   return `<div class="decision"><h2 role="status">${title}</h2>
     <p>${end ? endText : 'Standing · You ' + survivors[0] + ' / General ' + survivors[1]}${pulse ? ' Closing damage caused a knockout.' : ''}</p></div>
-    <div class="controls">${end ?
+    <div class="summary">${summary}</div>
+    <div class="controls"><button data-log>Battle log</button>${end ?
       '<button data-home>Decks</button><button class="primary" data-start>Rematch</button>' :
       '<button class="primary" data-next>Next round →</button>'}</div>
     <div class="details">${report.bodies.join('')}</div>`;
@@ -420,10 +434,10 @@ function render() {
   const { round, stage } = view.state;
   const teams = shownTeams();
   const phase = report ? 'Result' : stage === 'place' ? 'Formation' : 'Skills';
-  const warning = round === 7 || round === 8 ? ' · Pulse −' + (round - 6) : round === 9 ? ' · Final' : '';
+  const warning = round === 7 || round === 8 ? 'Pulse −' + (round - 6) : round === 9 ? 'Final' : '';
+  turn.innerHTML = `<div class="round"><button data-exit aria-label="Leave duel">‹ Decks</button>
+    <strong>Round ${round}/9 <span>· ${phase}</span></strong>${warning ? `<small>${warning}</small>` : ''}</div>`;
   app.innerHTML = `<div class="match">
-    <div class="round"><button data-exit aria-label="Leave duel">‹ Decks</button>
-    <strong>Round ${round}/9 <span>· ${phase}</span></strong><small>Ties ${direction(round%2 ? 'L' : 'R')}${warning}</small></div>
     <div class="arena">
       <div class="hud">${teamHud(0,teams)}<div class="vs">VS</div>${teamHud(1,teams)}</div>
       <div class="stage">
@@ -434,7 +448,7 @@ function render() {
       </div>
     </div>
     <section class="panel ${report ? 'result' : stage === 'order' ? 'skills' : stage}">
-      ${stage === 'order' ? '<div class="trace" hidden><div role="status"></div><button data-inspect></button></div>' : ''}
+      ${stage === 'order' ? '<div class="trace" hidden><div role="status"></div><button data-inspect>Card</button></div>' : ''}
       ${report ? reportPanel() : stage === 'place' ? placePanel() : orderPanel()}
     </section>
   </div>`;
@@ -483,7 +497,7 @@ function traceAttack(cell) {
   const trace = app.querySelector('.trace');
   trace.querySelector('[role=status]').innerHTML =
     `<b>${side[s]} · ${name(source.id)} → ${name(target.id)}</b><p>${power} · ${reason}${row}</p>`;
-  trace.querySelector('button').textContent = report ? 'Battle log' : 'Card';
+  trace.querySelector('button').hidden = !!report;
   trace.hidden = false;
 }
 
@@ -525,7 +539,8 @@ document.addEventListener('click', e => {
   const d = b.dataset;
   if (dialog.open) dialog.close();
   if ('close' in d) return;
-  if (d.card) return modal(name(d.card),`<div class="inspect-card">${cardInfo(d.card)}</div>`);
+  if ('log' in d) return historyButton.click();
+  if (d.card) return modal(name(d.card),cardInfo(d.card,true));
   if (d.tutor) return rescue(d.tutor);
   if (d.deck) {
     mine = +d.deck;
@@ -534,7 +549,7 @@ document.addEventListener('click', e => {
   }
   if (d.roster) {
     const p = presets[+d.roster];
-    return modal(p.name,p.deck.map(cardInfo).join(''));
+    return modal(p.name,p.deck.map(id => cardInfo(id)).join(''));
   }
   if ('start' in d) return start();
   if ('home' in d) return lobby();
@@ -542,7 +557,6 @@ document.addEventListener('click', e => {
   if ('next' in d) { window.scrollTo(0, 0); return begin(); }
   if ('lock' in d) return lock();
   if ('inspect' in d) {
-    if (report) return historyButton.click();
     const {side, unit} = app.querySelector('.aiming').dataset;
     return inspect(Number(side), unit, view.state.teams);
   }
@@ -579,7 +593,6 @@ document.addEventListener('click', e => {
   if (d.action) toggle(d.action);
   render();
   if (source) previewMove(moving,source,view.hand.includes(moving));
-  if (selected && window.scrollY > 60) app.querySelector('.stage .side0').scrollIntoView({ block: 'nearest' });
 });
 
 lobby();
