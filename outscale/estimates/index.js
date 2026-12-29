@@ -15,7 +15,7 @@ export function boardCounts(rows, day) {
 export async function estimates(version, day) {
   if (!Object.hasOwn(sizes, version)) return undefined;
   try {
-    const response = await fetch(new URL(version + '.json?v=1', import.meta.url));
+    const response = await fetch(new URL(version + '.json?v=2', import.meta.url));
     if (!response.ok) return null;
     const rows = await response.json();
     if (rows.length !== sizes[version]) return null;
@@ -25,8 +25,12 @@ export async function estimates(version, day) {
 
 export function performanceRank(counts, original, score) {
   if (counts === undefined) return rankLabel(original, score);
+  // Only the solver can establish a perfect score. The sample may miss it.
+  if (score === original.findLastIndex(Boolean)) return 'PERFECT · #1';
   if (!counts) return '';
-  return 'Est. ' + rankLabel(counts, score);
+  const ahead = counts.slice(score + 1).reduce((sum, n) => sum + n, 0);
+  const runs = counts.reduce((sum, n) => sum + n, 0);
+  return 'Est. Top ' + Math.max(1, Math.round(100 * ahead / runs)) + '%';
 }
 
 export function distribution(counts, score, gauntlet = false) {
@@ -52,4 +56,4 @@ export function distribution(counts, score, gauntlet = false) {
   </figure>`;
 }
 
-export const explanation = 'Estimated rank compares your score with 10,000 simulated runs on this board. Each run uses one of four strategies with different levels of planning and knowledge of recruit ratings. Top % includes ties.';
+export const explanation = 'Estimated rank compares your score with 10,000 simulated runs on this board. Each run uses one of four strategies with different levels of planning and knowledge of recruit ratings. Only higher scores count against you. Ranks round to the nearest whole percent, starting at Top 1%. The best possible score earns PERFECT · #1.';

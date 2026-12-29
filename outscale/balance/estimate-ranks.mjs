@@ -1,7 +1,7 @@
 // Run with node outscale/balance/estimate-ranks.mjs. Only the resulting counts ship.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { budget, fitRating, versionV5 } from '../harbor.js';
+import { budget, versionV5 } from '../harbor.js';
 import { tidesDraft } from '../harbor-tides.js';
 import { createTrial, dailyOffers, relicsV4 } from '../relics/rules.js';
 import { catalog, daily, fight, remaining, version, points } from '../gauntlet/rules.js';
@@ -13,12 +13,12 @@ const draftCalendar = read('balance/relics-v5'), runCalendar = read('gauntlet/le
 
 // An explicit, hypothetical mix. Each block of 100 trials has the same proportions.
 // Noise models how well a player can guess unrevealed stats. More deliberate
-// runs compare more trios and plan for a later boss when choosing fighters.
+// runs compare more candidates and plan for a later boss when choosing fighters.
 const styles = [
-  { share: 20, error: 3, trios: 1, spend: .55, preview: .55, reserve: 0 },
-  { share: 50, error: 2, trios: 4, spend: .85, preview: .85, reserve: 0 },
-  { share: 25, error: 1.5, trios: 12, spend: .98, preview: 1, reserve: .6 },
-  { share: 5, error: 1, trios: 32, spend: 1, preview: 1, reserve: 1.2 },
+  { share: 40, error: 3, choices: 2, familiarity: .25, spend: .55, preview: .55, reserve: 0 },
+  { share: 45, error: 2, choices: 3, familiarity: .4, spend: .85, preview: .75, reserve: 0 },
+  { share: 12, error: 1.5, choices: 5, familiarity: .7, spend: .98, preview: 1, reserve: .6 },
+  { share: 3, error: 1, choices: 8, familiarity: .9, spend: 1, preview: 1, reserve: 1.2 },
 ];
 const mix = styles.flatMap(style => Array(style.share).fill(style));
 const clamp = x => Math.min(7, Math.max(1, x));
@@ -33,64 +33,61 @@ function draftSimulator(index, date, random) {
   const game = createTrial(draft, ratings, relicsV4);
   const offers = dailyOffers(draftCalendar[index], relicsV4);
   const { cards, encounter: { phases } } = game;
-  const trios = [];
-  for (const a of cards) for (const b of cards) for (const c of cards) {
-    if (a.index >= b.index || b.index >= c.index) continue;
-    const left = budget - a.price - b.price - c.price;
-    if (left >= 0 && left <= 3) trios.push([a.index, b.index, c.index, left]);
-  }
-  const weights = phases.map(row => row.flatMap((w,i) => w ? [[i,w]] : []));
-  const fit = (stats, mission) => weights[mission].reduce((v,[i,w]) => v + fitRating(stats[i]) * w, 0);
+
+  // Consider the most heavily weighted stats first and commit to one
+  // assignment at a time. Unfamiliar recruits are judged by price.
+  const missions = phases.map(weights => weights.flatMap((w,i) => w ? [i] : [])
+    .sort((a,b) => weights[b] - weights[a]));
+  const byPrice = cards.slice().sort((a,b) => a.price - b.price);
+  const draw = options => options.splice(Math.floor(random() * options.length), 1)[0];
   return style => {
-    const stats = cards.map(c => c.stats.map(v => guess(v, style, random)));
-    const fits = stats.map(row => phases.map((_,m) => fit(row,m)));
-    let best = -1, state, spare;
-    // Compare the six assignments and two opening routes using guesses only.
-    for (let n = 0; n < style.trios; n++) {
-      const trio = pick(trios, random);
-      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (i !== j) {
-        const a = trio[i], b = trio[j], c = trio[3-i-j];
-        const route = Number(fits[a][1] > fits[a][0]);
-        const value = fits[a][route] + fits[b][2] + fits[c][3];
-        if (value > best) {
-          best = value;
-          state = { route, picks: [[a],[b],[c]] };
-          spare = trio[3];
+    const level = styles.indexOf(style);
+    const state = {route: random() < .5 ? 0 : 1, picks: [[],[],[]]};
+    const spareCards = byPrice.slice();
+    let spare = budget;
+    const rows = [0,1,2];
+    const order = [draw(rows), draw(rows), rows[0]];
+    for (const [turn,slot] of order.entries()) {
+      // Reserve enough for the cheapest remaining leads.
+      const reserve = spareCards.slice(0, 2-turn).reduce((sum,c) => sum + c.price, 0);
+      const options = spareCards.filter(c => c.price <= spare - reserve);
+      let top = -1, choice;
+      const tries = Math.min(options.length, style.choices);
+      for (let n = 0; n < tries; n++) {
+        const card = draw(options);
+        const familiar = random() < style.familiarity;
+        const stats = card.stats.map(v => guess(familiar ? v : 2 + card.price * .55, style, random));
+        const evaluate = m => missions[m].slice(0,level+1).reduce((v,i) => v + phases[m][i] * stats[i], 0);
+        const mission = slot ? slot+1 : level >= 2 ? Number(evaluate(1) > evaluate(0)) : state.route;
+        const value = evaluate(mission);
+        if (value > top) {
+          top = value;
+          choice = card;
+          if (!slot) state.route = mission;
         }
       }
+      state.picks[slot].push(choice.index);
+      spare -= choice.price;
+      spareCards.splice(spareCards.indexOf(choice),1);
     }
-    // Spend remaining dollars on a backup, a relic, or both when affordable.
     if (spare && random() < style.spend) {
-      const missions = [state.route,2,3];
-      const used = new Set(state.picks.flat());
-      let gain = 0, backup, slot;
-      for (const card of cards) if (!used.has(card.index) && card.price <= spare) {
-        missions.forEach((m,s) => {
-          const lead = fits[state.picks[s][0]][m], other = fits[card.index][m];
-          const bonus = Math.max(lead,other) + Math.min(lead,other) / 8 - lead;
-          if (bonus > gain) { gain = bonus; backup = card; slot = s; }
-        });
-      }
-      if (backup) {
-        state.picks[slot].push(backup.index);
+      const affordable = spareCards.filter(c => c.price <= spare);
+      if (affordable.length && random() < .65) {
+        const backup = pick(affordable,random);
+        pick(state.picks,random).push(backup.index);
         spare -= backup.price;
       }
-      let improvement = 0;
+      const equip = [];
       for (const {item,price} of offers) if (price <= spare) {
         const relic = relicsV4[item];
         state.picks.forEach((row,s) => {
           if (!relic.allows(s,row.length)) return;
-          const m = missions[s];
-          for (const wearer of row) {
-            const before = stats[wearer];
-            const upgraded = before.map((v,i) => clamp(v + (relic.id === 'stone' && v === Math.min(...before)
-              ? 2 : relic.changes[ratings.stats[i]] ?? 0)));
-            const bonus = relic.id === 'fleece' ? Math.min(...row.map(i => fits[i][m])) / 8
-              : fit(upgraded,m) - fits[wearer][m];
-            if (bonus > improvement) { improvement = bonus; state.purchase = {item,wearer}; }
-          }
+          const phase = phases[s ? s+1 : state.route];
+          const gain = phase.reduce((a,w,i) => a + w * (relic.changes[ratings.stats[i]] || 0), 0);
+          if (gain > 0 || ['stone','fleece'].includes(relic.id)) equip.push({item, wearer:row[0]});
         });
       }
+      if (equip.length) state.purchase = pick(equip,random);
     }
     return game.score(state, offers, state.purchase).total;
   };
@@ -114,7 +111,7 @@ function gauntletSimulator(date, random) {
           const value = strength(card,boss,stats) + (next ? style.reserve * strength(card,next,stats) : 0);
           if (value > best) { best = value; recruit = card; }
         }
-        roster.push(recruit);
+        roster.push(style === styles[0] ? pick(pack, random) : recruit);
       }
       const available = roster.filter(c => remaining(c,fights) > 0);
       const preview = random() < style.preview;

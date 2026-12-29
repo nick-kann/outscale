@@ -36,19 +36,21 @@ Gilgamesh often reaches the maximum, though players have competitive alternative
 
 Run `node outscale/balance/estimate-ranks.mjs` to rebuild both [score distributions](../estimates/). The generator uses a repeatable seed per mode and calendar position. Each row begins with the first observed score, followed by consecutive counts. Draft scores are in tenths. Gauntlet uses 76 times the number of wins plus points. Each row contains 10,000 simulated finishes. Repeated boards use the same row. The site only needs the stored counts.
 
-The assumed mix is 20% casual, 50% regular, 25% experienced and 5% expert. Simulations perturb hidden ratings to approximate familiarity. Draft strategies compare 1, 4, 12 or 32 trios costing $11–$14 before considering spare money for a backup or relic. Gauntlet strategies differ in their use of fight previews and planning for the next boss. There is no human performance data behind these choices. In particular, even the simplest draft strategy tries both routes and all six trio assignments, so this is a demanding benchmark.
+The assumed mix is 40% casual, 45% regular, 12% experienced and 3% expert. Draft strategies commit to one mission at a time and compare 2, 3, 5 or 8 candidates. They estimate unfamiliar recruits by price. Gauntlet strategies differ in how they recruit, preview fights and plan for the next boss. The mix is hypothetical.
 
-For each simulated finish, compare the original displayed label against the new label for that same score on that board. Count ties in both distributions. Across 5,040,000 Team Draft and 280,000 Gauntlet finishes, the median new ranks by exact old label were as follows.
+Count only simulated scores strictly above the result. Round to the nearest whole percent, with halves rounding up and a minimum of Top 1%. The solver confirms the best possible result, which earns PERFECT · #1 even if many runs tied it. A result that beats every simulation but falls short of the true optimum earns Top 1%.
+
+Across 5,040,000 Team Draft and 280,000 Gauntlet finishes, the median new ranks by exact original label were as follows.
 
 | Old label | Relics 5 | Legends 2 |
 | --- | --- | --- |
-| Top 0.1% | Top 9% | Top 11% |
-| Top 0.5% | Top 34% | Top 35% |
-| Top 1.0% | Top 44% | Top 45% |
-| Top 5% | Top 68% | Top 65% |
-| Top 10% | Top 80% | Top 82% |
+| Top 0.1% | Top 1% | Top 1% |
+| Top 0.5% | Top 6% | Top 13% |
+| Top 1.0% | Top 10% | Top 21% |
+| Top 5% | Top 22% | Top 34% |
+| Top 10% | Top 33% | Top 52% |
 
-Only 10 of 28 Gauntlet boards produced a simulated finish labeled exactly Top 1.0% under the original ranking. The table summarizes the mix of results. Each actual comparison uses the full board distribution. For example, on challenge #6, Team Draft scores of 38.5 and 40.4 both showed Top 0.1%. The estimates are Top 11% and Top 2% respectively.
+Only 10 of 28 Gauntlet boards produced a simulated finish labeled exactly Top 1.0% under the original ranking. Each actual comparison uses the full board distribution. On challenge #6, Team Draft scores of 38.5 and 40.4 both showed Top 0.1%. They now earn Est. Top 1% and PERFECT · #1 respectively.
 
 ## Reproduce the checks
 
