@@ -1,0 +1,101 @@
+body { --paper:#fffcf2; --ink:#282547; --wave:#60d7d6; --blue:#1260cf; background:var(--paper); color:var(--ink) }
+#game { font:800 15px/1.2 Nunito,'Arial Rounded MT Bold',system-ui,sans-serif }
+.sky { background:linear-gradient(#8fe5fc,#d5f8ff calc(100% - 32px),var(--wave) calc(100% - 32px)); overflow:hidden; position:relative }
+.sky:after { content:""; position:absolute; inset:auto 0 0; height:14px; background:radial-gradient(ellipse 51% 99% at center bottom,var(--paper) 97%,transparent) 50% 0 / 54px 100% }
+.top,.bay,.pocket { margin:auto; width:min(92%,1090px) }
+.top,.bay,.heading,.purse,.purse div,.purse span,.crew button,.heading button,[data-lock] { display:flex; align-items:center }
+.top { height:52px; gap:14px }
+.top strong { color:#1553aa; font-size:22px; font-weight:1000; letter-spacing:-1.3px; transform:rotate(-3deg); text-shadow:0 2px white }
+.top span { font-size:14px }
+.top button { margin-left:auto; display:grid; place-items:center; width:44px; height:44px; font-size:26px }
+.bay { justify-content:center; gap:2vw; height:128px; padding-bottom:5px }
+.bay h1 { font-size:clamp(36px,6vw,76px); letter-spacing:-.06em; font-weight:1000; text-shadow:0 4px white; padding-bottom:29px; line-height:.91 }
+.bay img { width:360px; align-self:end }
+.pocket { display:grid; grid-template-columns:320px 1fr; gap:0 clamp(18px,4vw,70px); padding:22px 0 56px; align-items:start }
+.pocket button { font-weight:900 }
+.purse,.heading { justify-content:space-between; font-size:14px }
+.purse { position:sticky; top:0; background:var(--paper); z-index:2; padding:9px 0 13px }
+.purse span { font-weight:1000; font-size:21px; gap:4px; letter-spacing:-.04em }
+.purse i { display:grid; place-items:center; font-size:17px; background:#ffda3c; color:#915514; width:25px; height:25px; font-style:normal; border-radius:50%; box-shadow:inset 0 -3px #efab24,inset 0 3px #ffed9a,0 1px 0 2px #9d5e21; margin-right:5px }
+.purse small { font-size:14px }
+.purse>small { color:#55546a; font-size:14px }
+.pocket h2 small { display:none }
+@media(min-width:841px) { .pocket [data-route]>.weights { grid-column:1/-1; padding-left:10px; margin-top:3px } }
+@media(min-width:841px) { .purse div { display:none } }
+.purse div { gap:4px }
+.purse button,.crew b { display:grid; place-items:center; width:39px; height:39px; border-radius:50%; background:#eeece2; box-shadow:0 3px #d5d1c1; font-size:17px; position:relative }
+.purse [aria-pressed=true], .crew [aria-pressed=true] b { background:var(--blue); color:white; box-shadow:0 3px #143f8d }
+.purse img { width:20px; height:20px; border-radius:50%; border:2px solid var(--paper); position:absolute; top:-5px; right:-3px }
+.purse [data-lock] { display:flex; width:auto; gap:4px; padding:0 14px; border-radius:20px; background:#ff695b; box-shadow:0 3px #bd403c; color:#31172d; font-size:15px }
+.purse [data-lock]:disabled { color:#6b685c; background:#eeece2; box-shadow:0 3px #d5d1c1 }
+.pocket aside { position:sticky; top:78px; margin-top:20px }
+.pocket h2 { font-size:24px; font-weight:1000; letter-spacing:-.04em }
+.pocket [data-route],.brief { display:grid; width:100%; grid-template-columns:auto 1fr; text-align:left; align-items:center; gap:4px 9px; padding:13px 10px; border-radius:19px; margin-top:10px; border:2px solid #e9e6d9 }
+.pocket [data-route][aria-pressed=true] { border-color:var(--blue); background:#eaf6ff; box-shadow:0 2px var(--blue) }
+.pocket [data-route]>span:first-child { display:grid; place-items:center; border:2px solid #bab6a7; width:20px; height:20px; border-radius:50% }
+.pocket [data-route][aria-pressed=true]>span:first-child { background:var(--blue); color:white; border-color:transparent }
+.pocket p,.pocket .weights { grid-column:2; font-size:13px }
+.pocket p { font-weight:700; line-height:1.4; color:#4b4d6b; margin:2px 0 4px }
+.pocket .weights { color:#1a519c; font-size:12px; gap:6px }
+.pocket .weights span { gap:3px }
+.pocket .weights svg { font-size:16px }
+.pocket .weights i { color:#c4660f }
+.crew { display:grid; margin-top:25px; gap:10px }
+.crew button { width:100%; gap:10px; padding:6px; border-radius:16px }
+.crew span { margin-right:auto }
+.crew b,.crew img { width:32px; height:32px; border-radius:50% }
+.crew img+img { margin-left:-20px }
+.crew svg { font-size:21px; margin-right:6px }
+.pocket section { grid-area:1/2/4 }
+.heading { height:52px; margin-bottom:12px }
+.heading button { gap:6px; min-height:44px; color:var(--blue) }
+.heading svg { font-size:18px }
+.tokens,.relics { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:20px 11px; margin-bottom:14px }
+.tokens button,.relics button { display:flex; flex-direction:column; align-items:center; gap:8px; font-size:14px; letter-spacing:-.015em; text-wrap:balance; overflow-wrap:anywhere }
+.token { display:block; width:96%; position:relative; aspect-ratio:1; border-radius:50%; background:white; padding:4px; margin-bottom:4px; box-shadow:0 2px 0 2px #dcd6c4,0 3px 6px #483e1c33,0 0 0 1px #eee5d0 }
+.token img { width:100%; height:100%; aspect-ratio:1; border-radius:50%; object-fit:cover; object-position:center 27% }
+.token strong { position:absolute; bottom:-6px; left:50%; transform:translateX(-50%); border:2px solid white; border-radius:20px; font-size:15px; background:#ffda49; padding:1px 10px; box-shadow:0 2px 1px #28254744 }
+.tokens button[aria-pressed=true] .token,.tokens button[aria-pressed=true] strong { background:var(--blue); color:white }
+.tokens button:disabled { filter:grayscale(1); opacity:.56 }
+.relics { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.relics svg { width:64px; height:56px }
+.relics button { background:#f6efdb; border-radius:20px; padding:14px 4px }
+.relics [aria-pressed=true] { background:#eaf6ff; outline:2px solid var(--blue) }
+@media(hover:hover) {
+ .pocket button:not(:disabled):hover { filter:brightness(.95) }
+ .token { transition:transform .18s ease-out }
+ .tokens button:not(:disabled):hover .token { transform:translateY(-4px) rotate(-4deg) }
+}
+@media(max-width:1080px) { .tokens { grid-template-columns:repeat(4,minmax(0,1fr)) } }
+@media(max-width:840px) {
+ .pocket { display:block; max-width:620px; padding-top:0 }
+ .pocket aside { position:static; margin:8px 0 }
+ .crew,.purse>small { display:none }
+ .pocket h2 small { display:inline; color:var(--blue); font-size:15px; letter-spacing:-.02em; margin-right:8px }
+ .purse { box-shadow:0 3px 6px -6px #957f45 }
+ .pocket [data-route] { padding:10px 12px }
+ .heading { margin:4px 0 }
+}
+@media(max-width:535px) {
+ .tokens { grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px 9px }
+ .top { height:45px; gap:9px }
+ .top strong { font-size:19px }
+ .bay { height:99px; gap:0 }
+ .bay img { width:65%; margin-right:-6% }
+ .sky { background:linear-gradient(#8fe5fc,#d5f8ff calc(100% - 6vw),var(--wave) calc(100% - 6vw)) }
+ .bay h1 { font-size:10.4vw; padding-bottom:17px; text-shadow:0 3px white }
+ .pocket h2 { font-size:21px }
+ .pocket p { font-size:13px }
+ .token { width:94% }
+ .tokens button { font-size:13px }
+ .purse small { display:none }
+}
+@media(max-width:370px) {
+ .purse button { width:36px; height:36px }
+ .purse [data-lock] { padding:0 9px }
+ .pocket [data-route] { font-size:14px; gap:4px 6px; padding:8px }
+ .pocket .weights { grid-column:1/-1; justify-content:center; gap:6px }
+ .tokens button { font-size:12px }
+ .pocket h2 small { font-size:14px }
+ .pocket h2 { font-size:19px }
+}

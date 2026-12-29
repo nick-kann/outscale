@@ -59,6 +59,12 @@ async function load(path) {
 }
 
 async function start() {
+  // Keep the rollback path independent of the optional presentation module.
+  const ui = params.get('ui');
+  const layout = ['classic', 'astrolabe'].includes(ui) ? ui : document.body.dataset.draftUi;
+  const chartModule = rotating && !practice && layout === 'astrolabe'
+    ? import('./brand/astrolabe.js?v=1').catch(error => { console.warn('Using classic Team Draft', error); })
+    : null;
   const rules = expanded ? expansionRules : rotating ? tidesRules : challenges.get(challenge);
   if (!rules) {
     byId('status').hidden = false;
@@ -79,6 +85,7 @@ async function start() {
   const draft = rotating ? tidesDraft(day, calendar, roster, encounters) :
     { roster, encounter: encounters.find(e => e.id === 'kraken') };
   const { encounter } = draft;
+  const chartView = await chartModule;
   const game = trial ? trial.relicGame(draft, ratings, challenge, calendar, day) :
     createGame(draft.roster, ratings, encounter, challenge);
   const bossName = encounter.name ?? 'The Kraken';
@@ -169,9 +176,15 @@ async function start() {
   const title = i => cards[i].name;
 
   const bar = byId('draft-budget');
-  const phone = matchMedia('(max-width: 700px)');
+  const chart = !locked && chartView?.mountAstrolabe({
+    encounter, date: dayLabel(day), label: challengeLabel(day), thumbnail, weights, lineup,
+    middle: encounters.find(boss => boss.id === encounter.id).middles.findIndex(m => m.name === job(1)),
+  });
+  const phone = matchMedia(chart ? '(max-width: 940px)' : '(max-width: 700px)');
+  const phaseControl = slot => byId((chart && !phone.matches ? 'phase-' : 'tab-') + slot);
   function placeBar() {
     if (phone.matches) document.body.append(bar);
+    else if (chart) document.querySelector('.draft-briefing').append(bar);
     else byId('draft').before(bar);
     document.querySelectorAll('[data-drag-card]').forEach(el => el.draggable = !phone.matches);
   }
@@ -279,11 +292,7 @@ async function start() {
     </li>`).join('')}</ul>`;
   }
 
-  function render() {
-    const focus = document.activeElement.id;
-    byId('results').hidden = true;
-    byId('results').replaceChildren();
-    byId('draft').hidden = bar.hidden = byId('jump-to-shop').hidden = false;
+  function renderClassic() {
     const jobs = [encounter.opening ?? 'Protect the harbor', job(1), job(2)];
     const briefs = encounter.briefs ? ['', ...encounter.briefs.slice(2)] : ['', 'Cut the fleet free without hitting the ships.', 'Draw the Kraken away from the harbor and hold it in open water.'];
     byId('phases').innerHTML = state.picks.map((row, i) =>
@@ -299,6 +308,15 @@ async function start() {
       `<button class="secondary-button" id="tab-${i}" data-slot="${i}" data-drop="${i}" aria-pressed="${active === i}"
         title="${job(i)}" aria-label="Draft into phase ${i + 1}, ${row.length} assigned">
         <span class="phase-tab-label">Phase </span><span class="phase-tab-short">P</span>${i + 1}<span class="phase-tab-count"> · ${row.length}</span></button>`).join('');
+  }
+
+  function render() {
+    const focus = document.activeElement.id;
+    byId('results').hidden = true;
+    byId('results').replaceChildren();
+    byId('draft').hidden = bar.hidden = byId('jump-to-shop').hidden = false;
+    if (chart) chart.render(state, active);
+    else renderClassic();
     byId('sticky-phase-weights').innerHTML = weights(active, phase(active), true);
     byId('budget').innerHTML = `<span id="balance">$${remaining()}</span><span class="budget-left"> left</span><span class="budget-detail">of $${budget} · ${state.picks.flat().length} drafted</span>`;
     byId('shop-instruction').textContent = 'Drafting for ' + job(active);
@@ -352,7 +370,7 @@ async function start() {
       const sticky = bar.getBoundingClientRect();
       const inView = box.height && box.top >= 0 && box.bottom <= innerHeight &&
         (box.bottom <= sticky.top || box.top >= sticky.bottom);
-      landing = flyCard(card, inView ? target : slot >= 0 ? byId('tab-' + slot) : null);
+      landing = flyCard(card, inView ? target : slot >= 0 ? phaseControl(slot) : null);
     }
     if (newPick) {
       cardTap(landing);
@@ -565,6 +583,7 @@ async function start() {
   }
 
   function showLocked(justLocked = false) {
+    if (chart) chart.finish();
     clearTimeout(timeout);
     byId('notice').textContent = '';
     byId('draft').hidden = bar.hidden = byId('jump-to-shop').hidden = byId('status').hidden = true;
@@ -643,6 +662,14 @@ async function start() {
     if (!event.target.closest('button')) event.target.closest('.shop-card')?.querySelector('button').click();
   });
 
+  function selectPhase(slot) {
+    if (slot === active) return true;
+    active = slot;
+    if (!save()) return false;
+    render();
+    return true;
+  }
+
   byId('sort').onchange = renderCards;
   byId('lock-team').onclick = review;
   byId('guide').onclick = () => dialog('How to play', `
@@ -664,16 +691,14 @@ async function start() {
       return;
     }
     if ('slot' in data) {
-      if (active === Number(data.slot)) return;
-      active = Number(data.slot);
-      if (!save()) return;
-      render();
-      if (button.id === 'next-empty') byId('tab-' + active).focus({ preventScroll: true });
+      if (!selectPhase(Number(data.slot))) return;
+      if (button.id === 'next-empty') phaseControl(active).focus({ preventScroll: true });
     } else if ('card' in data) {
       const index = Number(data.card);
       place(index, findSlot(index) === active ? -1 : active);
     } else if ('review' in data) {
       modal.close();
+      if (chart && !selectPhase(findSlot(Number(data.review)))) return;
       const row = byId('phases').querySelector(`[data-drag-card="${data.review}"]`).closest('li');
       row.scrollIntoView({ block: 'center' });
       row.querySelector('summary').focus({ preventScroll: true });

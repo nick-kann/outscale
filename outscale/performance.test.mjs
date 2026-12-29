@@ -48,6 +48,16 @@ test('The homepage uses one lossless sheet with a tile for each recruit', () => 
   assert.doesNotMatch(read('brand/float.js'), /roster-v8\.json|art\/sprites\//);
 });
 
+test('Each Team Draft print covers its opening, every middle mission and the finale', () => {
+  for (const { id, middles } of json('balance/tides-encounters.json')) {
+    const print = readFileSync(new URL('brand/phases-' + id + '.webp', import.meta.url));
+    assert.equal(print.toString('ascii', 8, 16), 'WEBPVP8 ', id);
+    const width = print.readUInt16LE(26), height = print.readUInt16LE(28);
+    assert.equal(width, (middles.length + 2) * height, id);
+    assert.ok(height >= 232, id + ' needs two pixels per CSS pixel at the widest crop');
+  }
+});
+
 test('Responsive images cover all published recruits and bosses without replacing full art', () => {
   function check(src, width, ratio) {
     const url = variant(src, width);

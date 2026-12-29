@@ -1,0 +1,175 @@
+body {
+  background:#171532;
+  background-image:linear-gradient(#19143288,#16122bc9),radial-gradient(#8476ad 1px,transparent 1px),
+    radial-gradient(#6d6384 1px,transparent 1px),linear-gradient(120deg,#261455,#693b78,#13113b);
+  background-position:0 0,14px 31px,42px 2px,0 0;
+  background-size:100% 100%,91px 77px,143px 53px,100% 100%;
+  background-attachment:fixed
+}
+.cartridge {
+  --dark:#110e29;
+  --light:#fff6da;
+  --gold:#ffe472;
+  --lilac:#c6c6ff;
+  --button:inset 0 3px #ffffff4d,inset 0 -4px #10072845,0 0 0 3px var(--dark),0 4px var(--dark);
+  font:bold 16px/1.25 'Courier New',monospace;
+  width:min(1320px,94%); margin:auto; padding-bottom:40px; color:var(--light);
+  text-shadow:0 2px var(--dark);
+}
+.cartridge img {image-rendering:pixelated}
+.cartridge header,.toolbar,.items,.cartridge [data-offer],.cartridge [data-sort],.cartridge nav,.cartridge nav button,.cartridge nav strong,.cost {
+  display:flex; align-items:center;
+}
+.cartridge header {gap:24px; height:90px}
+.brand {width:208px}
+.cartridge h1,.cartridge h2 {text-transform:uppercase; font-size:21px; letter-spacing:.03em}
+.cartridge h1 {font-size:18px; color:var(--lilac); letter-spacing:.1em}
+.cartridge [data-help],.cartridge [data-sort],.cartridge nav button {
+  color:var(--light); background:#514b89; box-shadow:var(--button);
+  padding:0 10px; height:36px; text-transform:uppercase;
+}
+.cartridge [data-help] {margin-left:auto; width:38px; font-size:24px}
+.console {
+  display:grid; grid-template-columns:minmax(390px,2fr) 3fr; gap:20px 24px; align-items:start;
+  grid-template-areas:"stage shop" "nav shop" "items shop" ". shop";
+  grid-template-rows:auto auto auto 1fr;
+}
+.bevel {
+  background:#282555; border:3px solid #b1afea;
+  box-shadow:0 0 0 4px var(--dark),0 5px var(--dark),0 8px #09052140,
+    inset 0 3px #6965a9, inset 3px 0 #6965a9, inset 0 -4px #181437,inset -3px 0 #181437;
+}
+.screen {grid-area:stage; padding:6px}
+.battle {position:relative; isolation:isolate; overflow:hidden; border:3px solid var(--dark)}
+.shore {width:100%}
+.enemy {position:absolute; width:42%; right:2%; top:31%; animation:float 3.6s steps(5) infinite}
+.battle b {
+  position:absolute; top:7%; right:5%; font-size:clamp(15px,1.5vw,23px);
+  letter-spacing:.04em; text-transform:uppercase; text-shadow:2px 2px #360f35;
+}
+.party {position:absolute; left:7%; bottom:25%; width:32%; height:40%; display:flex; align-items:end; justify-content:center}
+
+.party span {width:55%; flex:none; margin:0 -4%}
+.party span:first-child {width:63%}
+.party:has(:nth-child(3)) span {width:50%; margin:0 -7%}
+.party:has(:nth-child(4)) span {width:42%; margin:0 -8%}
+.party:has(:nth-child(5)) span {width:35%; margin:0 -8%}
+.party img {width:100%}
+.party i {
+  margin-bottom:20%; font:22px Arial; color:var(--gold);
+  text-shadow:2px 2px var(--dark),-2px -2px var(--dark),-2px 2px var(--dark),2px -2px var(--dark);
+  animation:float 1.2s steps(4) infinite;
+}
+@keyframes float {50%{transform:translateY(-6px)}}
+.dialogue {padding:18px 16px 14px}
+.dialogue h2 {color:var(--gold)}
+.commands {display:grid; margin:9px 0}
+.commands button {
+  position:relative; text-align:left; min-height:38px; padding:4px 0 4px 28px; color:var(--lilac); letter-spacing:-.03em;
+}
+.commands button[aria-pressed=true] {color:var(--light)}
+.commands button[aria-pressed=true]::before {
+  content:""; position:absolute; left:4px; top:calc(50% - 9px); width:15px; height:18px; background:var(--gold);
+  clip-path:polygon(0 0,25% 0,25% 16%,50% 16%,50% 33%,75% 33%,75% 45%,100% 45%,100% 60%,75% 60%,75% 70%,50% 70%,50% 85%,25% 85%,25% 100%,0 100%)
+}
+.dialogue p {font-size:15px; color:#d3d5ff; margin:9px 0 14px}
+.cartridge .weights {font-size:14px; gap:12px; text-shadow:none}
+.cartridge .weights svg {color:#89f3e9; font-size:19px}
+.cartridge .weights i {color:var(--gold); letter-spacing:-1px}
+.cartridge nav {grid-area:nav; gap:10px; padding:3px 0}
+.cartridge nav button {height:50px; font-size:14px; padding:0 8px; justify-content:center; gap:6px}
+.cartridge [data-phase] {flex:auto; flex-direction:column; gap:0; line-height:1.25}
+.cartridge [data-phase] i {font-style:normal}
+.cartridge [data-phase][aria-pressed=true] {background:#70f0db; color:#10102c; text-shadow:none}
+.cartridge [data-phase][aria-pressed=true] i {color:inherit}
+.cartridge nav strong {gap:6px; color:var(--gold); font-size:22px; padding:0 5px}
+.coin {width:.92em; height:1em}
+.cartridge [data-lock] {background:#df4c72; padding:0 16px; font-size:17px}
+.cartridge [data-lock]:disabled {background:#6d4864; color:#d8b7d7}
+.selection {grid-area:shop; padding:19px}
+.toolbar {margin:0 0 16px; justify-content:space-between}
+.toolbar h2 {font-size:26px; color:var(--gold)}
+.cartridge [data-sort] {font-size:14px; gap:6px}
+.fighters {display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; background:var(--dark); padding:10px}
+.fighter {
+  display:flex; flex-direction:column; align-items:center; justify-content:end;
+  background:linear-gradient(#3b3871 0 48%,#39346a 48% 54%,#332e60 54% 65%,#2c2750 65%);
+  box-shadow:inset 0 3px #514e8f, inset 3px 0 #514e8f, inset 0 -3px #201935, inset -3px 0 #201935;
+  color:var(--light); font-size:clamp(12px,1.04vw,15px); letter-spacing:-.05em;
+}
+.sprite {width:100%; display:grid; position:relative; isolation:isolate; margin:7px 0 4px}
+.sprite img {width:100%; height:auto; margin:auto}
+.sprite::before {
+  content:""; position:absolute; width:63%; height:8%; left:19%; bottom:-1%; background:#191532;
+  z-index:-1; clip-path:polygon(15% 0,85% 0,85% 25%,100% 25%,100% 75%,85% 75%,85% 100%,15% 100%,15% 75%,0 75%,0 25%,15% 25%)
+}
+.fighter .name {display:grid; place-content:center; text-wrap:balance; padding:0 3px; flex:1; min-height:2.5em; overflow-wrap:anywhere}
+.cost {gap:4px; margin:4px 0 9px; font-size:16px; color:var(--gold)}
+.joined {box-shadow:inset 0 0 0 3px #70f0db; background:#284166}
+.joined .cost {color:#70f0db}
+.joined .cost svg {width:24px; height:20px; margin-block:-2px}
+.fighter:disabled {filter:grayscale(1); opacity:.54}
+.items {grid-area:items; padding:12px 17px; gap:18px}
+.items h2 {margin-right:auto; color:var(--gold)}
+.items [data-offer] {color:var(--gold); font-size:15px}
+.items svg {width:44px; height:44px}
+.items [aria-pressed=true] {box-shadow:0 3px #70f0db}
+@media(hover:hover) {
+  .cartridge button:enabled:hover {filter:brightness(1.15)}
+  .fighter:enabled:hover {outline:3px solid var(--gold)}
+  .fighter:enabled:hover img {transform:translateY(-4px)}
+}
+.cartridge button:enabled:active {transform:translateY(2px)}
+@media(max-width:1230px) {
+  .console {grid-template-columns:minmax(366px,2fr) 3fr}
+  .selection {padding:14px}
+  .fighters {gap:7px; grid-template-columns:repeat(5,minmax(0,1fr))}
+  .cartridge nav button {padding:0 7px; font-size:13px}
+  .items {gap:12px}
+  .dialogue {padding-inline:12px}
+}
+@media(min-width:816px) and (max-width:1030px) {
+  .cartridge [data-phase] span span {display:none}
+}
+@media(max-width:980px) {
+  .fighters {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:815px) {
+  .cartridge {width:min(93%,580px)}
+  .cartridge header {gap:13px; height:59px}
+  .brand {width:135px}
+  .cartridge h1 {font-size:13px; letter-spacing:0}
+  .cartridge [data-help] {font-size:18px; height:32px; width:32px}
+  .console {grid-template-areas:"stage" "nav" "shop" "items"; grid-template-columns:minmax(0,1fr); grid-template-rows:auto; gap:13px}
+  .screen {padding:4px}
+  .battle {margin-bottom:4px}
+  .dialogue {padding:7px 9px}
+  .dialogue h2,.items h2,.toolbar h2 {font-size:18px}
+  .dialogue p {font-size:13px; margin:4px 0 7px}
+  .commands {margin:5px 0 0}
+  .commands button {font-size:15px; min-height:33px; padding-left:22px}
+  .cartridge .weights {font-size:12px; gap:10px}
+  .cartridge .weights svg {font-size:16px}
+  .cartridge nav {position:sticky; top:0; z-index:1; padding-block:5px; background:#171532; box-shadow:0 0 0 6px #171532}
+  .cartridge nav button {height:45px; padding:0 5px; font-size:13px}
+  .cartridge nav strong {font-size:17px; padding:0 2px; gap:2px}
+  .selection {padding:11px}
+  .toolbar {margin-bottom:10px}
+  .cartridge [data-sort] {font-size:12px; height:31px}
+  .fighters {gap:6px; padding:6px}
+  .fighter {font-size:clamp(11px,2.95vw,14px); letter-spacing:-.045em}
+  .cost {font-size:14px; margin:2px auto 6px}
+}
+@media(max-width:360px) {
+  .brand {width:111px}
+  .cartridge h1 {font-size:12px}
+  .cartridge h2 {font-size:16px}
+  .cartridge nav {gap:8px}
+  .cartridge nav button {font-size:12px}
+  .cartridge [data-phase] span span {display:none}
+  .commands button {font-size:13px}
+  .cartridge .weights {font-size:11px; gap:6px}
+  .fighters {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .items {gap:7px; padding:8px}
+  .items svg {width:35px; height:35px}
+}
