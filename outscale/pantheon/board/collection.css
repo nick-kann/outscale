@@ -6,7 +6,8 @@
  filter:drop-shadow(1px 0 #eeffff) drop-shadow(-1px 0 #98ffff) drop-shadow(0 -1px #5feaff) drop-shadow(0 1px #2bc4dd)
 }
 #play[data-mode=plan] .pawn:not(.focus,.foe,.target) :is(.poseSheet,.sprite){opacity:.78}
-.orderPin{position:absolute;z-index:1000;image-rendering:pixelated;pointer-events:none;transform-origin:8px 8px}
+.privateTurn .attackPin{visibility:hidden}
+.orderPin,.attackPin{position:absolute;z-index:1000;image-rendering:pixelated;pointer-events:none;transform-origin:8px 8px}
 [data-rarity=Common]{--rim:#e6a276;--plate:#5e3024;--flash:#ffe1c1}
 [data-rarity=Rare]{--rim:#50b8ff;--plate:#183461;--flash:#adf4ff}
 [data-rarity=Legendary]{--rim:#ffcd2c;--plate:#693709;--flash:#fff7a5}

@@ -125,6 +125,8 @@ Drag or tap a card. Lift the portrait, dissolve it into pixels and show the tran
 
 **Command cues.** The [shared board](board/README.md#reading-the-board) frames the active fighter in cyan throughout aiming. Gold marks the pending action. When the next fighter takes focus, the corners tighten once unless reduced motion is on. Keep the cue legible above animated poses on both arenas. The command portrait shares the fighter’s animated frame. Choosing a target preserves the idle or wounded animation. Confirming any order adds a green check beside the existing action icon until revision or playback. Keep confirmation immediate and avoid playing the attack before reveal.
 
+**Attack targets.** During planning and order review, each targeted enemy shows one sword per confirmed attacker. A multi-target strike marks each enemy once, even when two spirits from Hades aim at the same one. Derive the count only from local orders. Clear the corresponding swords during revision, hide them at handoff and remove them for replay. Shields, redirects and conditional hits resolve on reveal.
+
 **Card frames.** Hand cards and their lift textures share bronze, blue, gold and prismatic rims with one through four diamonds. The deck builder shows the tier and can filter by rarity. The [working list](board/rarities.json) is cosmetic and provisional. Keep it separate from cost, summon effects and bot evaluation.
 
 | Work owner | Boundary and first review |

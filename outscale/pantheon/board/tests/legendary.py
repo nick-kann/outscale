@@ -38,13 +38,19 @@ with sync_playwright() as pw:
             if variant:
                 page.locator('#variants button').filter(has_text=variant).last.tap()
             assert page.evaluate("pending?.skill && document.documentElement.scrollWidth<=innerWidth"),who
+            assert page.locator('.attackPin').count()==0
             target.tap()
+            if who in ('hercules','ares'):
+                assert page.locator('.attackPin[data-count="1"]').count()==2
+            elif who in ('athena','hermes','heimdall'):
+                assert page.locator('.attackPin').count()==0
             page.evaluate("""()=>{
                 while(mode==='plan'){setAction('hold');if(mode==='plan'&&pending)accept()}
                 reveal();pauseFilm()
                 for(beat=0;beat<film.length;beat++)paintBeat()
                 endRound()
             }""")
+            assert page.locator('.attackPin').count()==0
             assert page.evaluate(check),who
             assert not errors,errors
             page.evaluate('returnLobby()')

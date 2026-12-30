@@ -237,6 +237,39 @@ const bladeMark=[
  '.#yc#g#....',
  '#gc#.#....',
  '.##........']
+// A compact red backing separates the blades from weapons and terrain.
+function attackPin(u,count){
+ const [x,y]=foot(u.k)
+ const room=u.aegis?30:$('u-'+u.id).classList.contains('stacked')?36:46
+ const compact=16+9*(count-1)>room
+ const width=compact?10:16
+ const gap=count===1?0:min(compact?8:11,floor((room-width)/(count-1)))
+ const w=width+gap*(count-1),pin=makeCanvas(w,16),c=pin.getContext('2d')
+ pin.id='attacks-'+u.id;pin.className='attackPin'
+ pin.dataset.count=count
+ pin.setAttribute('aria-hidden','true')
+ position(pin,round(x-23),round(y-12))
+ for(let i=0;i<3;i++){
+  const color=['#260f1b','#fa7955','#741e21'][i]
+  pix(c,i+2,i,color,w-2*i-4,16-2*i)
+  pix(c,i,i+2,color,w-2*i,12-2*i)
+ }
+ for(let i=0;i<count;i++)glyph(c,compact?shortBlade:bladeMark,width/2+i*gap,8,0,amber)
+ // Above the aim layer so incoming arrows never hide the attack count.
+ $('damage').append(pin)
+}
+const shortBlade=[
+ '..w..',
+ '.wwg.',
+ '.wwg.',
+ '.wwg.',
+ '.wwg.',
+ '.wwg.',
+ '.wwg.',
+ 'gyyyg',
+ '..#..',
+ '..y..',
+ '..g..']
 const waitMark=[
  '.####.####.',
  '.#wg#.#wg#.',

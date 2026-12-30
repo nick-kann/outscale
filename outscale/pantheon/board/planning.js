@@ -241,9 +241,23 @@ function moveFacing(from,to){
  if(X(from)===X(to))return to>from?2:0
  return X(to)>X(from)?1:3
 }
+// Count confirmed attackers, not predicted damage. A chain can mark several
+// enemies, but even two of Hades' spirits count once on the same enemy.
+function attackTargets(o){
+ if(o.hits)return new Set(o.hits.map(h=>h.victim))
+ // These targeted strikes depend on the other player's hidden orders.
+ if(o.kind==='ares')return o.targets
+ if(o.kind==='suntzu')return [o.victim,o.other]
+ if(['billy','beowulf','musashi','horseman'].includes(o.kind))return [o.victim]
+ return []
+}
 function orderPins(){
+ const incoming=new Map()
  for(const [id,o] of Object.entries(orders)){
-  if(mode==='plan'&&id===active)continue
+  if(mode==='plan'&&(id===active||o.assist===active))continue
+  for(const target of attackTargets(o)){
+   if(start[target]?.foe)incoming.set(target,(incoming.get(target)||0)+1)
+  }
   const [x,y]=foot(start[id].k)
   const to=o.assist==='hermes'?orders.hermes.landing:o.to
   const icon=to!=null?lead:o.kind==='hold'||o.kind==='wall'||o.kind==='shield'?waitMark:bladeMark
@@ -260,6 +274,7 @@ function orderPins(){
   else if(o.kind==='ares')for(const t of o.targets)skin(start[t].k,gold,'aim')
   else if(o.victim&&o.victim!==id)route(ink,start[id].k,o.k,o.skill?gold:amber)
  }
+ for(const [target,count] of incoming)attackPin(start[target],count)
 }
 function boardOrders(){
  const id=active,u=start[id],k=u.k,[x,y]=foot(k),size=unitSize(id)
@@ -344,8 +359,9 @@ function placeTargets(board=planning()){
   const grave=!u&&state.marks.find(m=>m.kind==='grave'&&m.k===k&&openGrave(m,board))
   el.setAttribute('aria-current',String(current))
   const order=mode==='plan'&&u&&!current&&orders[u.id]
+  const count=u?.foe&&$('attacks-'+u.id)?.dataset.count
   el.setAttribute('aria-label',(current?'Commanding ':'')+(on?'Confirm ':'')+(u?heroName(u.id)+' '+u.hp+' HP, ':grave?heroName(grave.id)+' grave, ':'')+label(k)+
-   (order?', Order set, '+describe(u.id,order):''))
+   (order?', Order set, '+describe(u.id,order):'')+(count?', '+count+(count==='1'?' attacker':' attackers')+' confirmed':''))
  }
 }
 

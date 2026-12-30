@@ -115,8 +115,8 @@ def play(browser):
         button(host, 'Leave duel')
         button(host, 'Confirm exit')
     print("All difficulties and deck builder passed",flush=True)
-    # A preview leaves the attacker active. Confirming marks only that
-    # fighter, and reselecting it for revision removes its check.
+    # Count each confirmed attacker once, including the last order at ready.
+    # Revising one order leaves the other fighter's check and sword intact.
     host.evaluate("""()=>{
         const s=createMatch([starter,starter],42)
         s.round=13
@@ -124,18 +124,27 @@ def play(browser):
         enterRound(s);cancelLab()
     }""")
     target = host.locator('#hit [data-k="24"]')
+    swords = host.locator('#attacks-r-tin')
     target.click()
-    assert host.locator('.orderPin').count() == 0
+    assert host.locator('.orderPin, .attackPin').count() == 0
     target.click()
     assert host.locator('#order-leonidas').is_visible()
+    assert swords.get_attribute('data-count') == '1'
     assert 'Order set' in host.locator('#hit [data-k="23"]').get_attribute('aria-label')
     host.wait_for_selector('#actorPose:visible')
     assert host.evaluate("""()=>{
         const tile=$('u-robin').querySelector('.poseSheet')
         return active==='robin' && tile.dataset.pose==='wounded' && tile.toDataURL()===$('actorPose').toDataURL()
     }""")
+    target.click()
+    assert swords.get_attribute('data-count') == '1'
+    target.click()
+    assert swords.get_attribute('data-count') == '2'
+    button(host, 'Edit')
+    assert swords.get_attribute('data-count') == '1'
+    assert host.locator('#order-leonidas').is_visible()
     host.locator('#hit [data-k="23"]').click()
-    assert host.locator('.orderPin').count() == 0
+    assert host.locator('.orderPin, .attackPin').count() == 0
     host.evaluate("returnLobby()")
     print("Order confirmation, portrait and revision passed", flush=True)
     host.locator('[data-mode-choice=friends]').click()
