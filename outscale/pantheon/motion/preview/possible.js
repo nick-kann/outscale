@@ -1,17 +1,17 @@
 // Decisions live on this device. Each key belongs to one audited clip, even when
 // the reviewer opens a different action link or uses another tab.
 const $ = (id) => document.getElementById(id)
-const prefix = 'pantheon:possible:196fcc6:'
 const labels = { fix: 'Fix', keep: 'Looks good' }
-const keyFor = (r) => prefix + r.id + '/' + r.state
 
-export function createReview({ records, states, names, urlOf, openClip, pause, filter, load }) {
+export function createReview({ records, states, names, urlOf, openClip, pause, filter, load, followUp }) {
+  const prefix = followUp ? 'pantheon:selected:f08ba0c:' : 'pantheon:possible:196fcc6:'
+  const keyFor = (r) => prefix + r.id + '/' + r.state
   let active, warmed
   const undo = []
   const summary = $('summary')
   const action = $('action')
   const requested = new URLSearchParams(location.search).get('action')
-  if (Object.hasOwn(states, requested)) action.value = requested
+  if (records.some((r) => r.state === requested)) action.value = requested
 
   function warn() {
     $('storage-warning').hidden = false
@@ -146,7 +146,7 @@ export function createReview({ records, states, names, urlOf, openClip, pause, f
       ' look good · ' +
       open +
       ' unreviewed'
-    const lines = ['Pantheon · Possible texture issues', counts]
+    const lines = [followUp ? 'Pantheon · Revised clips' : 'Pantheon · Possible texture issues', counts]
     if (fixes.length) {
       lines.push('', 'Marked for fixes (Astra’s flagged frames, starting at 1)')
       for (const [state, label] of Object.entries(states)) {

@@ -1,5 +1,5 @@
 // Hand and prop cuts for take-hit only. All coordinates refer to the 64 by 72 source.
-import { blank, makePainter } from './paint.mjs'
+import { blank, makePainter, flatten } from './paint.mjs'
 import { each, pos, put } from './posture.mjs'
 const { round, max, min } = Math
 const hand = 'Hand and weapon'
@@ -241,6 +241,79 @@ export function finishDamage(id, parts, original, p, i) {
   if (grips[id]) carryGrip(parts, original, id, i, p)
   const under = parts.Underpainting
   switch (id) {
+    case 'gingerbread': {
+      // The eye loops, smile and buttons all share white icing. Keep
+      // the face together above the neckline as the shoulders twist.
+      if (!p.degrees) break
+      const chest = 'Head, neck and chest'
+      const dx = [0, -6, -14, -10, -4][i]
+      const dy = p.y - (i === 4 ? 0 : 1)
+      each(parts[chest], (x, y) => {
+        if (y <= 36 + p.y || (i === 2 && y === 37)) parts[chest][pos(x, y)] = -1
+      })
+      each(original[chest], (x, y, c) => {
+        if (y < 36 || (x >= 30 && y <= 38)) put(parts[chest], x + dx, y + dy, c)
+      })
+      break
+    }
+    case 'nightingale': {
+      // Swing from the handle. The brass bars and glass move as one.
+      if (!p.degrees) break
+      const chest = 'Head, neck and chest'
+      const dx = i === 1 ? -3 : -6
+      const dy = i === 1 ? 0 : -1
+      for (let y = 39; y <= 53; y++)
+        for (let x = 31; x <= 42; x++) put(parts[chest], x + dx, y + dy, original[chest][pos(x, y)])
+      break
+    }
+    case 'midas': {
+      // The gold hem crosses three masks. Place the whole fold up to
+      // its inside shadow so its trim cannot split at either seam.
+      const source = flatten(original)
+      const chest = parts['Head, neck and chest']
+      // Bunch the dark cloth between the two bands as he sinks.
+      const top = p.x - (i === 2 ? 1 : 0)
+      const bottom = [0, -1, -2, -4, -3, 0][i]
+      const tip = [0, 57, 57, 60, 59, 58][i]
+      for (let v = 36 + p.y; v <= tip; v++) {
+        const t = min(1, max(0, (v - 48 - p.y) / (tip - 51 - p.y)))
+        const y = v <= 48 + p.y ? v - p.y : v >= tip - 3 ? 57 + v - tip : 48 + round(6 * t)
+        const dx = top + round((bottom - top) * t)
+        for (let x = 8; x <= (y < 39 ? 27 : y < 43 ? 25 : y > 48 ? 20 : 23); x++) {
+          const u = x + dx
+          for (const name of [
+            'Trailing detail',
+            'Head, neck and chest',
+            'Underpainting',
+            'Near leg',
+            'Far leg'
+          ])
+            parts[name][pos(u, v)] = -1
+          put(chest, u, v, source[pos(x, y)])
+        }
+      }
+      break
+    }
+    case 'holmes': {
+      // Stop the sleeve lining at the turned wrist. Continue the check
+      // across the elbow, underneath the white cuff.
+      const [x, y, check] = [
+        null,
+        [38, 28, ['  000', ' 05750', '0572520']],
+        [32, 27, ['  000', ' 05750', '0572520', '5752570', '7525750', '5257520', '25700', '570']],
+        [35, 33, ['', '', '', '00', '5700', '257500', '5752570', '7525750', '5257520']],
+        [38, 32, ['', '', ' 00', '057500', '5752570', '7525750', '5257520']],
+        [41, 30, ['  00', ' 05750', '0572520', '5752570']]
+      ][i]
+      each(under, (u, v) => {
+        if (u >= x && v >= y && v < y + check.length) under[pos(u, v)] = -1
+      })
+      // Three pixels of the old cuff silhouette stayed on the coat.
+      const tip = [0, 42, 35, 40, 43, 45][i]
+      for (let j = 0; j < 3; j++) parts['Head, neck and chest'][pos(tip - j, y + j)] = -1
+      rows(under, x, y, check)
+      break
+    }
     case 'tin':
       rows(under, 20 + p.x, 17 + p.y, ['        0000', '     0002444', '    064bb962', '   0246b99b6'])
       break

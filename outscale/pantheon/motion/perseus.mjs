@@ -115,8 +115,8 @@ export const perseusClips = {
   )
 }
 // The sword passes through the same low pose in defeat. Mark a copy of
-// each key so that editing these two clips never mutates that shared pose.
-for (const state of ['attack', 'wounded']) {
+// each key so that editing these clips never mutates that shared pose.
+for (const state of ['attack', 'wounded', 'walk', 'damage']) {
   for (const key of perseusClips[state].keys) if (key[1].hand) key[1] = { ...key[1], steel: true }
 }
 for (const key of perseusClips.idle.keys) if (key[1] !== rest) key[1] = { ...key[1], lining: true }
@@ -254,7 +254,10 @@ function legs(p, near, far, pieces) {
     const original = back ? pieces.far : pieces.near
     const dx = cx - (back ? 54 : 10)
     const dy = ground - (back ? 70 : 71)
-    const hip = [x + (back ? 35 : 26), 46 + y]
+    // Carry the near hip forward with the near contact. Holding it on
+    // the left for both strides crosses the thighs under the tunic.
+    const offset = stance === 'walk' ? [4, 3, 0, -3, -4, -3, 0, 3][(step + (back ? 4 : 0)) % 8] : 0
+    const hip = [x + (stance === 'walk' ? 31 + offset : back ? 35 : 26), 46 + y]
     const bend = [kx, ky]
     const planted = stance === 'brace'
     band(out, hip, bend, thigh, back)

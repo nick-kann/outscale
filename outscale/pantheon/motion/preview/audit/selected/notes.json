@@ -1,0 +1,182 @@
+{
+  "walk": {
+    "achilles": [
+      "Separated the tunic trim from the thigh. The skin and knee shading now follow the leg under the hem.",
+      ""
+    ],
+    "earhart": [
+      "Removed the stationary tan patch. Both trouser seams now follow the hips and knees.",
+      ""
+    ],
+    "anubis": [
+      "Moved the entire fist with the gold cuff and attached both legs higher under the sash.",
+      ""
+    ],
+    "bigfoot": [
+      "Carried the red outer fur down the moving thigh and shortened the stationary fringe.",
+      ""
+    ],
+    "nemo": [
+      "Kept the gold corners on the coat and the rolled white cuffs on the moving knees.",
+      ""
+    ],
+    "nightingale": [
+      "Lifted the skirt along its blue folds and added shading to the stockings above the original shoes.",
+      ""
+    ],
+    "monster": [
+      "Removed a fixed thigh fragment under the hand. The torn coat hangs over the moving trouser legs.",
+      ""
+    ],
+    "genghis": [
+      "Traced the fur edge and restored the dark folded tops of the boots underneath.",
+      ""
+    ],
+    "gilgamesh": [
+      "Restored the stepped gold fringe and moved the knees underneath it.",
+      ""
+    ],
+    "hades": [
+      "Followed the sweeping hem of the train and shaded the moving legs with the grey leather colors.",
+      "The cloak hides the rear boot at rest. Its new drawing uses the front boot as a reference."
+    ],
+    "heimdall": [
+      "Restored the pointed cape lining behind the moving legs and the highlights on the greaves.",
+      ""
+    ],
+    "arthur": [
+      "Kept the blue centers and silver trim together as each knee plate moves.",
+      ""
+    ],
+    "loki": [
+      "Kept the gold bands on the moving legs as each boot rises and passes.",
+      ""
+    ],
+    "napoleon": [
+      "Removed the fixed rear thigh, kept the tan cuffs and filled in the underside of the turned boot.",
+      ""
+    ],
+    "odysseus": [
+      "Separated the pointed tunic from the thighs so the skin shadows move with the stride.",
+      ""
+    ],
+    "bunyan": [
+      "Removed the fixed blue flap. The denim folds and rolled cuffs follow the knees.",
+      ""
+    ],
+    "perseus": [
+      "Moved each hip with the leading leg and kept the blue reflections separate from the white sword edge.",
+      ""
+    ],
+    "puss": [
+      "Kept the folded leather bands on the moving boots through both passing poses.",
+      ""
+    ],
+    "robin": [
+      "Moved each thigh from under the tunic, kept the knee and cuff shading, and finished the exposed bowstring.",
+      ""
+    ],
+    "shere": [
+      "Separated all four legs and staggered their steps so both front paws stay visible. The near wrist stripe and claws move together.",
+      "The new far foreleg uses the tiger’s shadow colors. The upper legs overlap in frames 6 and 7. Both front paws remain visible."
+    ],
+    "spartacus": [
+      "Removed the orange tabs from the skirt. Both legs extend under the red panels.",
+      ""
+    ],
+    "thor": [
+      "Kept the dark band above each red boot and moved both thighs under the mail.",
+      ""
+    ],
+    "tinker": [
+      "Kept the blue folds intact on the raised knee. The two boots now swing independently below the cuffs.",
+      ""
+    ],
+    "werewolf": [
+      "Restored the torn cloth between the legs and the blue fur along the thighs.",
+      ""
+    ],
+    "zorro": [
+      "Separated the red sash from the trouser folds and moved the folds with the legs.",
+      ""
+    ]
+  },
+  "attack": {
+    "athena": [
+      "Added russet and buff feather markings to both spread owl wings.",
+      ""
+    ],
+    "beowulf": [
+      "Restored muscle shadows and reflected highlights above the gold wrist guard as the elbow bends.",
+      ""
+    ],
+    "bigfoot": [
+      "Closed the gap under the raised elbow with layered red fur and removed the old elbow tip.",
+      ""
+    ],
+    "horseman": [
+      "Restored the dark sleeve folds and gold cuff as the throwing hand releases the pumpkin.",
+      ""
+    ],
+    "merlin": [
+      "Separated the fingers against the flame and joined the upper hand back to the wrist.",
+      ""
+    ],
+    "musashi": [
+      "Both arms lift the grip overhead, drive the cut forward and recover low. The blade keeps its pale edge.",
+      ""
+    ],
+    "mulan": [
+      "Kept the white-edged blue plate on the thigh as the scarf lifts and closed the gap above the bent knee.",
+      ""
+    ]
+  },
+  "damage": {
+    "gingerbread": [
+      "Kept the icing around the eyes and smile intact as the head recoils.",
+      ""
+    ],
+    "holmes": [
+      "Removed the protruding strip above the cuff and continued the checked sleeve into the turned wrist.",
+      ""
+    ],
+    "midas": [
+      "Joined the gold trim across the robe folds and kept the lower gold accent visible as the cloth bunches.",
+      ""
+    ],
+    "nightingale": [
+      "Kept the lantern frame upright around the original white glass during the swing.",
+      ""
+    ],
+    "perseus": [
+      "Kept the blue reflection beside the hilt separate from the silver and white planes during recoil.",
+      ""
+    ]
+  },
+  "wounded": {
+    "gilgamesh": [
+      "Restored the curved gold edge and shading of the axe head behind the shoulder.",
+      ""
+    ],
+    "michael": [
+      "Kept the brown feather divisions intact across the upper wing and removed the loose outline at its root.",
+      ""
+    ],
+    "pegasus": [
+      "Separated the pale feather tips with the original purple edging as the wing droops.",
+      ""
+    ],
+    "robin": [
+      "Restored the shaded fingers and bracer, closing the dark outline where the arrow had covered the hand.",
+      ""
+    ],
+    "spartacus": [
+      "Redrew the hanging links with open centers, dark outlines and silver highlights below the wrist.",
+      ""
+    ],
+    "wukong": [
+      "Kept the gold shaft between two continuous dark edges beyond the grip.",
+      ""
+    ]
+  }
+}

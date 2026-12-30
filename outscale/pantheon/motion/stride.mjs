@@ -1,7 +1,9 @@
 // Walking studies, in roster order. All coordinates are on the source grid.
 // Pelvis x, half stride, heel lift, original near and far knee x, original
 // ankle x at the cuff, passing knee advance. Measure each side independently.
-import { makePainter, blank, W } from './paint.mjs'
+import { tiger } from './tiger.mjs'
+import { fittedLeg, waist } from './walk-joints.mjs'
+import { makePainter, blank, W, flight } from './paint.mjs'
 import { fabric, clothing, trimLeg, liftHem, gaiter } from './walk-surfaces.mjs'
 const steps = {
   piper: [33, 12, 8, 26, 46, 22, 49, 7],
@@ -400,21 +402,35 @@ export function reviseWalk(args) {
   const [top, , knee] = rig.legs
   function render(p, i) {
     const parts = paint(id === 'joan' && i === 2 ? { ...p, gy: 1 } : p)
-    if (id === 'anubis' && (i === 4 || i === 6)) dot(parts.Underpainting, 11, 46, 1)
-    if (id === 'anubis' && i === 7) dot(parts.Underpainting, 12, 45, 1)
+    if (id === 'anubis') {
+      // The old rear-arm mask cut through the knuckles. Move the whole
+      // fist with the cuff, flexing above it at the elbow.
+      const arm = parts['Trailing detail']
+      const dx = [-1, 0, 1, 0, -1, -2, -3, -2][i]
+      for (let y = 31; y <= 47; y++) {
+        const edge = y <= 32 ? 17 : y <= 44 ? 16 : 15
+        for (const layer of [arm, parts.Underpainting, parts['Head, neck and chest']])
+          layer.fill(-1, at(5, y + p.y), at(edge + 1, y + p.y))
+        const reach = round(dx * min(1, (y - 31) / 6))
+        for (let x = 9; x <= edge; x++) dot(arm, x + reach, y + p.y, args.src[y * 64 + x])
+      }
+    }
     if (id === 'werewolf') {
       for (let k = 0; k < 3; k++) dot(parts.Underpainting, 18 + k, 52 + p.y + k, 0)
     }
     for (let j = 0; j < 2; j++) {
       const out = parts[legName[j]]
       out.fill(-1)
-      const target = path(spec, (i + 4 * j) % 8)
+      const phase = (i + 4 * j) % 8
+      const target = path(spec, phase)
+      if (fittedLeg(id, j, out, legs[j], spec[j + 5], phase, target, p.y)) continue
       articulate(id, out, legs[j], top, knee, spec[j + 3], spec[j + 5], target, p.y, j)
       trimLeg(id, j, args.src, out, target, p.y)
       connect(out)
     }
     for (const [x, y, c] of skirt) dot(parts['Head, neck and chest'], x, y + p.y, c)
     clothing(id, args.src, parts, p)
+    waist(id, parts, args.src, p.y)
     return parts
   }
   return { ...clip, render }
@@ -444,14 +460,7 @@ function covered({ id, clip, rig, src, palette }) {
       const trim = blank()
       // Lift the edge above the passing ankle. Keep a continuous dark piped hem.
       const wave = [0, 1, 2, 1, 0, -1, -2, -1][i]
-      if (!liftHem(id, folds, trim, rig.legs[0], p.y, wave))
-        for (let x = -4; x < 68; x++) {
-          const edge = hem + p.y + round(1.4 * Math.sin((x + 2 * wave) / 5)) - abs(wave)
-          for (let y = rig.legs[0] - 1; y <= edge; y++) {
-            const c = folds[at(x, y)]
-            if (c >= 0) dot(trim, x, y, y === edge ? 0 : c)
-          }
-        }
+      liftHem(id, folds, trim, rig.legs[0], p.y, wave)
       const layers = {}
       for (const [key, layer] of Object.entries(parts)) {
         layers[key] = layer
@@ -470,10 +479,15 @@ function covered({ id, clip, rig, src, palette }) {
           for (let dx = -2; dx <= 2; dx++) dot(leg, xx + dx, y, ink)
         }
         gaiter(id, j, src, leg, x, bottom)
-        if (id === 'athena') {
-          const pattern = j
-            ? ['  14491', '  14991', ' 14999491', ' 11111111']
-            : ['  13991', '  19441', ' 149999491', ' 111111111']
+        if ((id === 'hades' && !j) || id === 'athena') {
+          // Hades' train hides the rear boot at rest. Continue the grey
+          // leather and sole of the lit boot in shade.
+          const pattern =
+            id === 'hades'
+              ? [' 0125200', ' 01533530', ' 033333330', ' 000000000']
+              : j
+                ? ['  14491', '  14991', ' 14999491', ' 11111111']
+                : ['  13991', '  19441', ' 149999491', ' 111111111']
           pattern.forEach((s, q) =>
             [...s].forEach((c, t) => {
               if (c !== ' ') dot(leg, x + t - 4, bottom - 3 + q, +c)
@@ -514,7 +528,33 @@ const holds = {
 }
 function alternate(args) {
   const { id, clip, paint, rig, src, palette } = args
-  if (holds[id]) return { ...clip, keys: clip.keys.map(([, p], i) => [holds[id][i], p]), render: paint }
+  if (holds[id]) {
+    const keys = clip.keys.map(([, p], i) => [holds[id][i], p])
+    if (id !== 'tinker') return { ...clip, keys, render: paint }
+    return {
+      ...clip,
+      keys,
+      render(p, i) {
+        // Preserve the folded knee, bag and cuffs. Only the two dangling
+        // boots swing, each from its own cuff, with a little follow-through.
+        const parts = paint(p)
+        const lower = parts['Secondary motion']
+        lower.fill(-1)
+        for (let y = 49; y <= 71; y++) {
+          for (let x = 18; x <= 46; x++) {
+            const raised = x >= (y < 57 ? 34 : 32)
+            const start = raised ? 54 : 62
+            const end = raised ? 60 : 69
+            const arc = raised ? [1, 2, 1, 0, -2, -3, -2, 0] : [2, 0, -2, -4, -3, -1, 1, 3]
+            const dx = round(arc[i] * max(0, min(1, (y - start) / (end - start))))
+            dot(lower, x + dx, y + flight[i], src[64 * y + x])
+          }
+        }
+        return parts
+      }
+    }
+  }
+  if (id === 'shere') return tiger(args)
   if (paws[id]) return animal(args)
   if (id === 'pigs') return push(args)
   if (robes[id]) return covered(args)
@@ -551,11 +591,6 @@ function alternate(args) {
 // forelegs use different reaches as the rider settles into the saddle.
 // left, right, cut row, phase, travel, clearance, ankle correction, lift at rest
 const paws = {
-  shere: [
-    [17, 31, 55, 4, 4, 4, -1],
-    [0, 16, 55, 0, 6, 4, 3],
-    [32, 63, 58, 3, 6, 4, -4]
-  ],
   cerberus: [
     [14, 21, 58, 4, 3, 3, 1],
     [0, 13, 58, 0, 6, 4, 4],
