@@ -51,8 +51,14 @@ function arena(next){
 async function init(){
  await Promise.all([shore.decode(),document.fonts.load('500 22px Book'),playEdition?null:prepareIdle()])
  grass()
- for(const icon of document.querySelectorAll('header .fighters canvas')){
-  elementGlyph(icon,helmet,icon.closest('.foe')?amber:sky)
+ drawRankTrim()
+ for(const ranks of document.querySelectorAll('header .ranks')){
+  const palette=ranks.closest('.foe')?amber:sky
+  for(let i=0;i<5;i++){
+   const icon=document.createElement('canvas')
+   elementGlyph(icon,helmet,palette)
+   ranks.append(icon)
+  }
  }
  for(const [key,name] of [['hit','Attack'],['walk','Move'],['hold','Hold Position'],['skill','Signature']]){
   const el=document.createElement('button')

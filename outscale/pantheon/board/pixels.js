@@ -152,6 +152,37 @@ function line(c,x0,y0,x1,y1,col,w=1){
  let len=max(1,abs(x1-x0),abs(y1-y0))
  for(let i=0;i<=len;i++)pix(c,x0+(x1-x0)*i/len,y0+(y1-y0)*i/len,col,w,w)
 }
+// Mirror the team dividers and round ornament on the field’s pixel grid.
+function drawRankTrim(){
+ const c=$('rankTrim').getContext('2d')
+ const [,bronze,ochre,,light,pearl]=gold
+ function jewel(x,y,r){
+  for(let j=-r;j<=r;j++){
+   const d=r-abs(j)
+   pix(c,x-d,y+j,j<=0?ochre:bronze,2*d+1)
+   if(d)pix(c,x-d+1,y+j,j<=0?light:ochre,2*d-1)
+  }
+  pix(c,x-1,y-1,pearl)
+ }
+ for(const palette of [sky,amber]){
+  const [,shade,mid,bright,glint]=palette
+  c.save()
+  if(palette===amber){c.translate(W,0);c.scale(-1,1)}
+  pix(c,4,30,shade,90);pix(c,4,29,mid,6);pix(c,10,29,bright,84)
+  pix(c,14,28,mid,36);pix(c,50,28,glint);pix(c,52,28,glint)
+  jewel(93,29,2)
+  for(let i=0;i<3;i++){
+   const x=177+4*i,y=24+5*i,w=13-3*i
+   pix(c,x,y+1,bronze,w+1);pix(c,x,y,i?ochre:light,w)
+   line(c,x-2,y-2,x,y,light)
+   line(c,x+w,y,x+w+2,y+2,ochre)
+  }
+  line(c,190,46,201,52,ochre)
+  line(c,202,52,209,52,light)
+  jewel(209,52,3)
+  c.restore()
+ }
+}
 function light(c,x,y,size,col){
  let l=c.createRadialGradient(x,y,1,x,y,size)
  l.addColorStop(0,col);l.addColorStop(1,col.slice(0,7)+'00')

@@ -57,7 +57,9 @@ Forward Volley and Shield March use the ranged and melee lists from the [counter
 
 On wide screens the arena extends under your hand, orders and replay controls. The playable tiles stay on the left. The same gold arrow marks your current action on desktop and mobile. Hover over a card to see its stats. Drag it onto the left edge of the arena, or select the card and choose the same home square twice. Smaller and portrait windows keep the controls below the board. You can resize the window while previewing a summon or an order.
 
-The helmet beside **Fighters 3/5** means three of your five battlefield slots are occupied. A wounded fighter still occupies one slot. The bars on individual fighters show health. **Lost** counts each side’s defeats through the last completed round. A crossing or a rescue by Ra adds nothing. Anubis can return a fallen fighter, but the earlier loss still counts.
+The battle header lights one helmet per occupied battlefield slot. Three lit helmets and **3/5** mean you have room for two more fighters. Gold diamonds show how much energy each side has available, up to nine. If your opponent uses the Trojan Horse, their energy stays hidden until the next round.
+
+A wounded fighter still occupies one slot. The bars on individual fighters show health. **Lost** counts each side’s defeats through the last completed round. A crossing or a rescue by Ra adds nothing. Anubis can return a fallen fighter, but the earlier loss still counts.
 
 Tap a hand card to see its ability, stats and cost, even if you lack the energy to summon it. Choose a lit home tile to preview its range and tap again to reserve the summon. **‹ Hand** cancels the preview. Dragging a card straight to a tile still works.
 

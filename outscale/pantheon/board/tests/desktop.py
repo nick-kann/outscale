@@ -44,6 +44,21 @@ def check_board(page):
     assert page.locator("#hit button").count()==49 and not misses, (page.viewport_size, misses)
 
 
+def check_ranks(page, fighters, energy):
+    assert page.locator('header .side').count() == 2
+    for i, side in enumerate(page.locator('header .side').all()):
+        assert side.locator('.ranks canvas').count() == 5
+        assert side.locator('.ranks .lit').count() == fighters[i]
+        assert side.locator('.fighters').text_content() == f'Fighters {fighters[i]}/5'
+        if energy[i] is None:
+            assert side.locator('small').inner_text() == 'Concealed'
+            assert side.locator('.meter').count() == 0
+        else:
+            assert side.locator('.meter i').count() == 9
+            assert side.locator('.meter .lit').count() == energy[i]
+            assert side.locator('small').text_content() == f'{energy[i]} energy'
+
+
 with sync_playwright() as pw:
     browser = launch(pw)
     page = browser.new_page(viewport=dict(width=1366, height=768))
@@ -55,6 +70,7 @@ with sync_playwright() as pw:
     page.click('#tools .go')
     assert page.evaluate("$('premades').scrollHeight<=$('premades').clientHeight")
     page.click('#begin')
+    check_ranks(page, [0, 0], [3, 3])
     card = page.locator('[data-card=mulan]')
     card.hover()
     assert 'Mulan' in page.inner_text('#detail')
@@ -68,8 +84,10 @@ with sync_playwright() as pw:
         assert page.evaluate("lift.layer.getBoundingClientRect().right>$('dock').getBoundingClientRect().left")
         page.mouse.up()
         assert page.evaluate("summons[0].k") == tile
+        check_ranks(page, [1, 0], [1, 3])
         page.click('#tools .quiet')
         assert page.evaluate('summons.length===0')
+        check_ranks(page, [0, 0], [3, 3])
 
     # Keep a summon preview and a planned move across changes of orientation.
     page.wait_for_function('performance.now()>ignoreClickUntil')
@@ -109,6 +127,7 @@ with sync_playwright() as pw:
     page.click('#back')
     for w,h in [(390,844),(1440,900)]:
         resize(page, w, h, w>=900)
+        check_ranks(page, [1, 1], [3, 3])
         assert page.evaluate("mode==='plan' && active==='robin' && pending?.to===22")
         assert page.locator('#commands button .glyph:visible').count() == 1
         assert page.locator('#commands .walk .glyph').is_visible()
@@ -116,6 +135,24 @@ with sync_playwright() as pw:
         assert page.evaluate("""()=>getComputedStyle(document.querySelector('#commands .skill'),':before').content==='"i"' """)
     page.keyboard.press('ArrowRight')
     page.wait_for_function("mode==='ready' && orders.robin.to===22")
+    # A hidden Trojan Horse passenger must not leak through either meter.
+    page.evaluate("""()=>{
+        const s=createMatch([starter,starter],42)
+        s.round=10
+        s.teams[0].energy=9
+        s.teams[1].hand=['mulan']
+        const u=spawn('odysseus',25,true)
+        s.board[u.id]=u
+        enterRound(s);cancelLab()
+        const horse=legal(start,u,s.round,planIndex()).find(o=>o.passenger==='mulan')
+        botPlan={orders:{[u.id]:horse},drops:[]}
+        reveal();pauseFilm()
+    }""")
+    check_ranks(page, [0, 1], [9, None])
+    page.evaluate('endRound()')
+    check_ranks(page, [0, 1], [9, None])
+    page.evaluate('enterRound(nextState);cancelLab()')
+    check_ranks(page, [0, 2], [9, 4])
     assert not errors, errors
     browser.close()
     print('Desktop and mobile layout, board hits, summons, inspection and orders passed.')

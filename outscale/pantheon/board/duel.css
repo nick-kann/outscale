@@ -1,6 +1,5 @@
 nav #watch:before{display:none}
 nav button:disabled{opacity:.55;cursor:default}
-#play header{padding:8px 15px 0;grid-template-columns:minmax(0,1fr) 74px minmax(0,1fr)}
 #hand{justify-content:center}
 .card{max-width:74px}
 .card.dim:not(.placed){filter:grayscale(.77) brightness(.53)}
@@ -98,12 +97,43 @@ nav button:disabled{opacity:.55;cursor:default}
 #play.small #inspect{min-height:135px}
 #play.small .links button{min-height:41px}
 #play.small .sheetTop{font-size:24px}
-#play header{z-index:6}
-#play header .side button{position:relative}
-#play[data-mode=plan] header .side button,#play[data-mode=deal] header .side button{pointer-events:auto;color:#ffe3ac;border-bottom:1px dotted #ffde9880}
-header .side button:before{content:"i";display:inline-block;vertical-align:2px;margin-inline-end:4px;border:1px solid currentColor;border-radius:50%;width:13px;font:13px/13px Book}
+/* The rank trim shares the field's 420px grid on both layouts. */
+#play header{
+ position:absolute;inset:0 0 auto;height:94px;z-index:6;pointer-events:none;
+ display:grid;grid-template-columns:1fr 72px 1fr;padding:6px 13px 0;
+ background:linear-gradient(#04040feb,#0b0919c0 37%,#130b1b88 53%,transparent 80%);
+ text-align:center;text-shadow:0 1px 1px #0b0711,0 1px 3px #060510,1px 1px 2px #130c15;
+}
+header canvas{image-rendering:pixelated}
+#rankTrim{position:absolute;inset:0}
+header .side{
+ display:grid;grid-template-columns:1fr 72px;grid-template-rows:21px 21px;row-gap:5px;
+ align-items:center;white-space:nowrap;color:#9eedff;font:500 14px/1 Book;
+}
+header .foe{direction:rtl;color:#ffb17e}
+header .side button{position:relative;justify-self:start;display:flex;align-items:center;gap:5px;font:550 18px/1 Book}
+#theirSide{font-size:17px}
+#play[data-mode=plan] header .side button,#play[data-mode=deal] header .side button{pointer-events:auto}
+header .side button:before{content:"i";display:grid;place-content:center;box-sizing:border-box;border:1px solid;border-radius:50%;width:13px;height:13px;font:500 13px/1 Book;color:#ffdd9c}
 header .side button:disabled:before{visibility:hidden}
 header .side button:after{content:'';position:absolute;inset:-5px -12px -14px}
+header .side small{position:relative;direction:ltr;color:#ffdd94;font:inherit;transform:translateY(-2.5px)}
+header .side small b{font:600 18px/.95 Book}
+header .meter{position:absolute;top:21px;left:2px;display:flex;gap:4px}
+header .foe .meter{flex-direction:row-reverse}
+header .meter i{width:4px;height:4px;transform:rotate(45deg);background:#57475a;box-shadow:1px 0 #1b0b15,0 1px #1b0b15}
+header .meter .lit{background:#ffda80;box-shadow:inset 1px 1px #ffefbd,inset -1px -1px #c98020,0 0 5px #ea922678}
+header .record{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+header .fighters{display:flex;align-items:center;gap:6px}
+header .rankLabel{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+header .ranks{display:flex;gap:1px}
+header .ranks canvas{filter:grayscale(1) brightness(.58) contrast(.86);opacity:.65}
+header .ranks .lit{filter:drop-shadow(0 1px 1px #090511);opacity:1}
+header .record b{direction:ltr;font:600 16px/.95 Book}
+header .losses{direction:ltr;color:#fff0cd}
+#round{padding:1px 0 0 1.6px;font:600 10px/1 Book;letter-spacing:1.6px;color:#ffdc91;text-transform:uppercase}
+#round b{display:block;letter-spacing:0;padding-right:1.6px;font-size:33px;color:#fff3d1}
+#round b.double{font-size:27px;line-height:31px}
 #sheet:not([hidden])~#time{display:none}
 #play:has(#sheet:not([hidden])) header .side button{pointer-events:none}
 .pawn.stacked .charge{display:block;left:auto;right:9%;bottom:2%;border-color:#2c1823}

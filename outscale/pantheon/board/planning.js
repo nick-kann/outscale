@@ -1,3 +1,7 @@
+function energyDiamonds(count,gain=0){
+ return Array.from({length:9},(_,i)=>
+  '<i class="'+(i<count?'lit':i<count+gain?'incoming':'')+'"></i>').join('')
+}
 function showEnergy(count){
  const meter=$('energy')
  const gain=state.round<12?Math.min(3,9-count):0
@@ -7,8 +11,7 @@ function showEnergy(count){
  meter.setAttribute('role','img')
  meter.setAttribute('aria-label',description)
  if(state.round>12)meter.textContent=description
- else meter.innerHTML='<small>Energy</small>'+Array.from({length:9},(_,i)=>
-  '<i class="'+(i<count?'lit':i<count+gain?'incoming':'')+'"></i>').join('')+'<span>'+count+'/9</span>'
+ else meter.innerHTML='<small>Energy</small>'+energyDiamonds(count,gain)+'<span>'+count+'/9</span>'
 }
 function dealUI(){
  const count=available()
