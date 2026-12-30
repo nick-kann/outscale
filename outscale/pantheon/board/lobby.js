@@ -173,6 +173,7 @@ function drawSight(){
 
 function dismissSheet(){
  if(playEdition){
+  if($('deckPreview')&&!$('deckPreview').hidden){$('deckDismiss').click();return}
   if($('searchFighter')){showDeckMenu();return}
   if($('menuBack')){exitMenu();return}
  }

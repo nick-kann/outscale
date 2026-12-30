@@ -24,17 +24,23 @@ const plateNames={
 const plateName=id=>plateNames[id]||short(id)
 function drawCard(el){
  const tier=el.dataset.rarity,canvas=el.querySelector('canvas'),name=el.querySelector('span')
- const {ink,tint,edge,shine,foil}=framesByTier[tier]
- const c=canvas.getContext('2d'),w=74,h=117
- canvas.width=w;canvas.height=h
+ const w=74
+ drawCardFrame(canvas,tier,w,117,88)
+ const c=canvas.getContext('2d')
  // The game font has loaded at startup. Leave room for both beveled edges.
  c.font='500 16px Book'
  const size=min(16,16*(w-12)/c.measureText(name.textContent).width)
  name.style.setProperty('--name-size',size/w*100+'cqw')
  name.style.setProperty('--mobile-size',size+'px')
+}
+// The deck preview reserves more space below the gems for stats and ability text.
+function drawCardFrame(canvas,tier,w,h,cy){
+ const {ink,tint,edge,shine,foil}=framesByTier[tier]
+ const c=canvas.getContext('2d')
+ canvas.width=w;canvas.height=h
  const metal=c.createLinearGradient(0,0,w,h*.65)
  foil.forEach((color,i)=>metal.addColorStop(i/(foil.length-1),color))
- const wash=c.createLinearGradient(0,0,0,h)
+ const wash=c.createLinearGradient(0,0,0,min(h,cy*4/3))
  for(const [p,color] of [[0,tint+'94'],[.26,tint+'00'],[.55,ink+'00'],[.75,tint+'b8'],[.82,ink+'fb'],[1,ink]])wash.addColorStop(p,color)
  pix(c,0,0,wash,w,h)
  for(const [i,color] of [ink,metal,metal,edge,ink,metal].entries()){
@@ -52,7 +58,7 @@ function drawCard(el){
   pix(c,4,4,edge,4,4);pix(c,5,5,shine,2,2)
   c.restore()
  }
- const cx=w/2,cy=88
+ const cx=w/2
  pix(c,5,cy,ink,w-10,3)
  pix(c,5,cy+1,metal,w-10,1)
  function gem(x,y,r,color){

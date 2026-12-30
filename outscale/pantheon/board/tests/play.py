@@ -72,6 +72,30 @@ def lock(page, step=None):
         button(page, 'Lock in')
 
 
+def check_touch_preview(browser):
+    phone = browser.new_page(viewport=dict(width=390, height=844), has_touch=True, is_mobile=True)
+    phone.goto(base+'play/')
+    phone.tap('[data-mode-choice=bot]')
+    phone.tap('#tools .go')
+    phone.tap('[data-pick="10"]')
+    fighters = phone.locator('#deckStrip button')
+    preview = phone.locator('#deckPreview')
+    fighters.first.tap()
+    assert 'Odysseus' in preview.inner_text()
+    assert preview.get_attribute('data-rarity') == 'Rare'
+    fighters.nth(1).tap()
+    assert preview.get_attribute('data-rarity') == 'Mythic'
+    fighters.last.tap()
+    assert 'Alice' in preview.inner_text()
+    fighters.last.tap()
+    assert preview.is_hidden()
+    fighters.first.tap()
+    box = preview.bounding_box()
+    phone.touchscreen.tap(box['x'] + box['width']/2, box['y'] + box['height']/2)
+    assert preview.is_hidden() and phone.evaluate('deckPick===10')
+    phone.close()
+
+
 def play(browser):
     errors = []
     ctx = browser.new_context()
@@ -91,8 +115,29 @@ def play(browser):
         if level == 'easy':
             for i in range(6,12):
                 host.locator('[data-pick="'+str(i)+'"]').click()
-                assert host.evaluate('''i=>deckPick===i&&$('deckStrip').children.length===10&&
-                    $('deckStrip').firstChild.alt===heroName(presets[i][2][0])''',i)
+                assert host.evaluate('''i=>deckPick===i&&$('deckStrip').querySelectorAll('button').length===10&&
+                    $('deckStrip').querySelector('img').alt===heroName(presets[i][2][0])''',i)
+            fighters = host.locator('#deckStrip button')
+            preview = host.locator('#deckPreview')
+            fighters.first.hover()
+            assert 'Hermes' in preview.inner_text()
+            assert preview.get_attribute('data-rarity') == 'Legendary'
+            box = preview.bounding_box()
+            assert box['y'] + box['height'] <= fighters.first.bounding_box()['y']
+            fighters.nth(1).hover()
+            assert preview.get_attribute('data-rarity') == 'Common'
+            assert preview.locator('img').get_attribute('src') == host.evaluate('portraits.mulan')
+            assert host.evaluate("""()=>{
+                const [name,c,hp,atk,rng,skill,info]=cards.mulan, text=$('deckPreview').innerText
+                return [name,c+' energy',hp+' HP',atk+' ATK',rng+' RNG',skill,info].every(s=>text.includes(s))
+            }""")
+            host.locator('#alter').hover()
+            assert preview.is_hidden()
+            fighters.first.focus()
+            host.keyboard.press('Tab')
+            assert 'Mulan' in preview.inner_text()
+            host.keyboard.press('Escape')
+            assert preview.is_hidden() and fighters.first.is_visible()
             host.locator('[data-pick="0"]').click()
             host.locator('.custom').click()
             assert host.locator('#grid button').count() == 90
@@ -236,6 +281,7 @@ if __name__ == '__main__':
     with sync_playwright() as playwright:
         browser = launch(playwright)
         try:
+            check_touch_preview(browser)
             play(browser)
         finally:
             browser.close()

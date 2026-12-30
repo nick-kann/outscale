@@ -80,6 +80,43 @@ function chooseDeck(type){
  format=type;deckPick=0
  showDeckMenu()
 }
+function showDeckStrip(list){
+ const strip=$('deckStrip'),dismiss=$('deckDismiss')
+ strip.innerHTML=list.map(k=>'<button aria-expanded="false" aria-controls="deckPreview"><img src="'+assets[k]+'" alt="'+heroName(k)+'"></button>').join('')+
+  '<div id="deckPreview" class="card" aria-live="polite" hidden></div>'
+ const buttons=strip.querySelectorAll('button'),preview=$('deckPreview')
+ let active=null
+ function show(i,tapped=false){
+  buttons[active]?.setAttribute('aria-expanded',false)
+  active=i
+  dismiss.hidden=!tapped
+  preview.hidden=i===null
+  if(preview.hidden)return
+  const id=list[i]
+  buttons[i].setAttribute('aria-expanded',true)
+  preview.style.setProperty('--anchor',(i+.5)*100/list.length+'%')
+  preview.dataset.rarity=rarity[id]
+  const [name,cost,hp,atk,rng,skill,info]=cards[id]
+  preview.innerHTML='<img src="'+portraits[id]+'" alt=""><canvas></canvas><b aria-hidden="true">'+cost+'</b>'+
+   '<small>'+rarity[id]+'</small><div><strong>'+name+'</strong>'+
+   '<div class="attributes">'+cost+' energy · '+hp+' HP · '+atk+' ATK · '+rng+' RNG</div>'+
+   '<h3>'+skill+'</h3><p class="'+(info.length>165?'dense':'')+'">'+info+'</p></div>'
+  drawCardFrame(preview.querySelector('canvas'),rarity[id],116,178,76)
+ }
+ dismiss.hidden=true
+ dismiss.onclick=()=>show(null)
+ buttons.forEach((button,i)=>{
+  button.onpointerenter=e=>{if(e.pointerType==='mouse')show(i)}
+  button.onpointerleave=e=>{if(e.pointerType==='mouse'&&active===i)show(null)}
+  button.onfocus=()=>{if(button.matches(':focus-visible'))show(i)}
+  button.onblur=()=>{if(active===i&&dismiss.hidden)show(null)}
+  button.onclick=e=>{
+   if(e.pointerType==='mouse')return
+   if(active===i)show(null)
+   else show(i,true)
+  }
+ })
+}
 function showDeckMenu(){
  const label=format==='local'?localFirst?'Player two':'Player one':format==='bot'?rivalLevel+' · '+styles[profile].name:format==='join'?(serverInvite()?.timed?'3-minute turns':'Two-player duel'):'Invite opponent'
  const clock=roomOrigin&&format==='invite'?'<label class="timed"><input type="checkbox" id="timed">3-minute turns</label>':''
@@ -87,13 +124,13 @@ function showDeckMenu(){
   return '<button class="preset" data-pick="'+i+'"><img src="'+portraits[list[0]]+'" alt=""><span>'+name+'<small>'+desc+'</small></span></button>'
  })
  entries.push('<button class="preset custom" data-pick="'+presets.length+'">'+(personal?'<img src="'+portraits[personal[0]]+'" alt="">':'<span class="addDeck">+</span>')+'<span>'+(personal?'My deck':'Build your own')+'<small>'+(personal?'Captain · '+heroName(personal[0]):'Pick ten. Your captain starts in hand.')+'</small></span></button>')
- showSheet('<div class="sheetTop">Choose a deck '+(clock||'<small>'+label+'</small>')+'</div><div id="premades">'+entries.join('')+'</div><div id="deckStrip"></div><div class="links tail"><button id="menuBack">Back</button><button id="alter"></button><button id="begin"></button></div>')
+ showSheet('<div class="sheetTop">Choose a deck '+(clock||'<small>'+label+'</small>')+'</div><div id="premades">'+entries.join('')+'</div><button id="deckDismiss" aria-label="Close fighter card" tabindex="-1" hidden></button><div id="deckStrip"></div><div class="links tail"><button id="menuBack">Back</button><button id="alter"></button><button id="begin"></button></div>')
  function select(i){
   if(i===presets.length&&!personal){editPreset([]);return}
   deckPick=i
   const list=presets[i]?.[2]||personal
   for(const b of $('premades').children)b.setAttribute('aria-pressed',+b.dataset.pick===i)
-  $('deckStrip').innerHTML=list.map(k=>'<img src="'+assets[k]+'" title="'+heroName(k)+'" alt="'+heroName(k)+'">').join('')
+  showDeckStrip(list)
   $('alter').textContent=i===presets.length?'Edit deck':'Customize'
   $('alter').onclick=()=>editPreset(list)
   $('begin').textContent=({invite:'Create link',join:'Join duel',local:localFirst?'Start duel':'Next player',bot:'Start duel'})[format]
