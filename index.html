@@ -106,8 +106,8 @@
 </main>
 <script type="module">
   import { dayLabel, newYorkDay } from './outscale/harbor-tides.js';
-  import { gameTheme } from './outscale/brand/theme.js?v=1';
-  if (gameTheme().useAstrolabe) document.body.classList.add('astrolabe');
+  import { gameTheme } from './outscale/brand/theme.js?v=2';
+  if (gameTheme().layout === 'astrolabe') document.body.classList.add('astrolabe');
   document.querySelector('h1').append(' · ' + dayLabel(newYorkDay()));
 </script>
 </body>

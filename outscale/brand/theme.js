@@ -1,11 +1,12 @@
-// Set to 'classic' to revert the picker and both daily games together.
+// Change to 'astrolabe' or 'classic' to roll back all three pages.
 // The URL override is only for navigation. Saves and share codes stay independent.
-const defaultUI = 'astrolabe';
+const defaultUI = 'revised';
 
 export function gameTheme(page = document) {
   const ui = new URL(page.URL).searchParams.get('ui');
-  const override = ui === 'astrolabe' || ui === 'classic';
+  const override = ['classic', 'astrolabe', 'revised'].includes(ui);
   const pageUI = page.body.dataset.draftUi === 'classic' ? 'classic' : defaultUI;
+  const layout = override ? ui : pageUI;
   function gameLink(path) {
     if (!override) return path;
     const url = new URL(path, page.URL);
@@ -18,18 +19,21 @@ export function gameTheme(page = document) {
       link.href = gameLink(link.href);
     }
   }
-  return { useAstrolabe: (override ? ui : pageUI) === 'astrolabe', gameLink };
+  return { layout, useAstrolabe: layout !== 'classic', gameLink };
 }
 
-export function mountHeader(date, label) {
+export function mountHeader(date, label, layout) {
   document.body.classList.add('astrolabe');
+  document.body.classList.toggle('revised', layout === 'revised');
   const header = document.querySelector('.site-header');
   const mark = header.querySelector('.wordmark');
   const modes = header.querySelector('.mode-nav');
   const mode = modes.querySelector('[aria-current="page"]').textContent;
 
   // Keep the home link and the original sound and help buttons intact.
-  mark.innerHTML = '<img src="./outscale/brand/kraken.png" width="36" height="36" alt="">OUTSCALE';
+  if (layout === 'astrolabe') {
+    mark.innerHTML = '<img src="./outscale/brand/kraken.png" width="36" height="36" alt="">OUTSCALE';
+  }
   const games = document.createElement('details');
   games.className = 'chart-games';
   games.innerHTML = `<summary>${mode} ${label.startsWith('#') ? '<span>№ ' + label.slice(1) + '</span>' : ''}</summary>

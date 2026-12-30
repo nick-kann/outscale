@@ -191,3 +191,13 @@ body.astrolabe:has(#results:not([hidden])) { background:var(--sea) }
   .astrolabe .fight-row .target-count { font-size:9px }
   .astrolabe .tally-banner { padding-block:16px }
 }
+
+/* Keep the complete picker wordmark alongside the compact games menu. */
+.revised .site-header .wordmark {
+  width:clamp(138px,14vw,186px); min-height:44px; flex:0 1 auto;
+}
+.revised .site-header .wordmark img { width:100%; height:auto; filter:drop-shadow(0 1px 3px #06151a) }
+.revised .chart-games, .revised .game-tools { flex:none }
+@media(max-width:740px) {
+  .revised .site-header .wordmark { width:clamp(108px,34vw,156px) }
+}

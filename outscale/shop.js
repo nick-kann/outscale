@@ -6,7 +6,7 @@ import { estimates, performanceRank, distribution, rankGuide } from './estimates
 import { tidesDraft, newYorkDay, dayLabel } from './harbor-tides.js';
 import { playHarbor, outcome, prepareBattle } from './harbor-playback.js?v=92';
 import { watchDaily } from './brand/daily.js';
-import { gameTheme, mountHeader } from './brand/theme.js?v=1';
+import { gameTheme, mountHeader } from './brand/theme.js?v=2';
 import { challengeLabel, resultButtons, resultTitle, resultRankLine, shareResults } from './results-share.js?v=6';
 import { statIcon as icon } from '../src/shared/stat-icons.js';
 
@@ -60,10 +60,10 @@ async function load(path) {
 }
 
 async function start() {
-  const { useAstrolabe, gameLink } = gameTheme();
+  const { layout, useAstrolabe, gameLink } = gameTheme();
   // Keep the rollback path independent of the optional presentation module.
   const chartModule = rotating && !practice && useAstrolabe
-    ? import('./brand/astrolabe.js?v=2').catch(error => { console.warn('Using classic Team Draft', error); })
+    ? import('./brand/astrolabe.js?v=3').catch(error => { console.warn('Using classic Team Draft', error); })
     : null;
   const rules = expanded ? expansionRules : rotating ? tidesRules : challenges.get(challenge);
   if (!rules) {
@@ -177,11 +177,12 @@ async function start() {
 
   const bar = byId('draft-budget');
   if (chartView) {
-    mountHeader(dayLabel(day), challengeLabel(day));
+    mountHeader(dayLabel(day), challengeLabel(day), layout);
     const boss = encounters.find(b => b.id === encounter.id);
     chartView.setPhaseArt(encounter, boss.middles.findIndex(m => m.name === job(1)));
   }
-  const chart = !locked && chartView?.mountAstrolabe({ encounter, thumbnail, weights, lineup });
+  const revised = chartView && layout === 'revised';
+  const chart = !locked && chartView?.mountAstrolabe({ encounter, thumbnail, weights, lineup, revised });
   const phone = matchMedia(chart ? '(max-width: 940px)' : '(max-width: 700px)');
   const phaseControl = slot => byId((chart && !phone.matches ? 'phase-' : 'tab-') + slot);
   function placeBar() {
@@ -321,7 +322,9 @@ async function start() {
     else renderClassic();
     byId('sticky-phase-weights').innerHTML = weights(active, phase(active), true);
     byId('budget').innerHTML = `<span id="balance">$${remaining()}</span><span class="budget-left"> left</span><span class="budget-detail">of $${budget} · ${state.picks.flat().length} drafted</span>`;
-    byId('shop-instruction').textContent = 'Drafting for ' + job(active);
+    if (revised) {
+      byId('shop-instruction').innerHTML = `<span>Draft to</span> <b>Phase ${active + 1}</b> · ${job(active)}`;
+    } else byId('shop-instruction').textContent = 'Drafting for ' + job(active);
     byId('active-mission').textContent = 'Phase ' + (active + 1) + ' · ' + job(active);
     const fleece = withRelics && state.purchase && game.catalog[state.purchase.item].id === 'fleece'
       && state.picks[active].includes(state.purchase.wearer);
@@ -330,7 +333,8 @@ async function start() {
     byId('draft-hint').innerHTML = state.picks[active].length && nextEmpty !== undefined
       ? `<span>${backup}</span><button type="button" class="secondary-button" id="next-empty" data-slot="${nextEmpty}"
           aria-label="Draft into empty phase ${nextEmpty + 1}">Go to P${nextEmpty + 1} →</button>`
-      : '<strong>Tap a card to draft.</strong> Ratings appear at lock-in. ' + backup;
+      : '<strong>Tap a card to draft.</strong> Ratings appear at lock-in. ' +
+        (revised && !state.picks.some(row => row.length) ? `<span class="backup-hint">${backup}</span>` : backup);
     const unfilled = state.picks.filter(row => !row.length).length;
     byId('draft-rule').textContent = unfilled ? `${unfilled} unassigned ${unfilled === 1 ? 'phase scores' : 'phases score'} zero if left empty.` : 'Three phases, up to 15 points each.';
     byId('lock-team').disabled = remaining() === budget;

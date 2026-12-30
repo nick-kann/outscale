@@ -1,5 +1,5 @@
 import { watchDaily } from '../brand/daily.js';
-import { gameTheme, mountHeader } from '../brand/theme.js?v=1';
+import { gameTheme, mountHeader } from '../brand/theme.js?v=2';
 import { openPack, revealRecruit } from './open-pack.js?v=3';
 import { cardTap, sound } from '../sounds.js';
 import { accent, flyCard, takeCard } from '../card-motion.js?v=2';
@@ -28,9 +28,9 @@ const edition = editions.get(version);
 if (!edition) throw Error('Unknown Gauntlet version');
 const {format, calendar:calendarVersion} = edition;
 const isPreview = format?.preview;
-const { useAstrolabe, gameLink } = gameTheme();
+const { layout, useAstrolabe, gameLink } = gameTheme();
 const chart = useAstrolabe && !isPreview;
-if (chart) mountHeader(dayLabel(date), challengeLabel(date));
+if (chart) mountHeader(dayLabel(date), challengeLabel(date), layout);
 // Old preview links can still resume their separate saves.
 const dailyKey = 'outscale:gauntlet:' + version + ':' + date;
 let key = dailyKey;

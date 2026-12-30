@@ -12,12 +12,20 @@ test('The daily games can switch layouts without passing challenge or save data 
     body: { dataset: {} }, querySelectorAll: () => links,
   };
   const classic = gameTheme(page);
+  assert.equal(classic.layout, 'classic');
   assert.equal(classic.useAstrolabe, false);
   assert.deepEqual(links.map(link => link.href), [home + '?ui=classic', home + 'gauntlet?ui=classic']);
   assert.equal(classic.gameLink('./gauntlet?v=reserve-1'), home + 'gauntlet?v=reserve-1&ui=classic');
   page.body.dataset.draftUi = 'classic';
   page.URL = home + 'team-draft?ui=astrolabe';
+  assert.equal(gameTheme(page).layout, 'astrolabe');
   assert.equal(gameTheme(page).useAstrolabe, true);
+  assert.equal(gameTheme(page).gameLink('./gauntlet'), home + 'gauntlet?ui=astrolabe');
+  page.URL = home + 'gauntlet?ui=revised&run=example';
+  const revised = gameTheme(page);
+  assert.equal(revised.layout, 'revised');
+  assert.equal(revised.useAstrolabe, true);
+  assert.equal(revised.gameLink('./team-draft'), home + 'team-draft?ui=revised');
   page.URL = home + 'team-draft?ui=unknown';
   assert.equal(gameTheme(page).useAstrolabe, false);
   assert.equal(gameTheme(page).gameLink('./team-draft'), './team-draft');
