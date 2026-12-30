@@ -1,0 +1,438 @@
+// One resolver for the worker, tournament and duel. Intermediate boards and
+// cues exist only for playback. Never mutate a position cached by search.
+function exchange(state,plans,record=true){
+ const {board,round,teams}=state,original=units(board)
+ const orders={...plans[0].orders,...plans[1].orders}
+ const entries=Object.entries(orders),work=copyBoard(board)
+ const spent=[[],[]],energy=teams.map(t=>t.energy),dead=teams.map(t=>(t.dead||[]).slice())
+ const drops=[],horses=[],marks=[],fired=[],notes=[],events=[]
+ const shields={},heals={},damage={},blocked={},attacks=[],saved=[],delayed=[],steps=[]
+ const stone=new Set(),gone=new Set(),locked=new Set(),cancel=new Set(),ko=new Set()
+ const armor={},fresh={},weak={},power={},redirect={},wings={},duel={},decoy=new Set()
+ const snapshot=()=>record?copyBoard(work):work
+ const active=id=>!stone.has(id)&&!gone.has(id)
+ const holding=id=>!orders[id]||orders[id].kind==='hold'
+ const basic=id=>isBasic(orders[id])
+ const skill=id=>orders[id]?.skill&&active(id)
+ const typeOf=id=>baseId(id)
+ function event(phase,id,data){if(record)events.push({phase,id,...data})}
+ function trigger(id){
+  work[id].ready=false
+  if(record)fired.push(id)
+ }
+ function heal(id,n){
+  const v=work[id],add=Math.min(n,cards[id][2]-v.hp)
+  v.hp+=add
+  if(add){v.healed=true;heals[id]=(heals[id]||0)+add}
+ }
+ function shield(id,n){shields[id]=(shields[id]||0)+n}
+ function mark(id,kind,data={}){
+  if(round<20)marks.push({id,kind,foe:board[id].foe,...data})
+ }
+ function drop(u,method){
+  const s=+u.foe,t=typeOf(u.id)
+  if(method==='revive'){
+   dead[s]=dead[s].filter(v=>v!==t)
+   u.ready=false
+  }else{
+   spent[s].push(t);energy[s]-=cards[u.id][1]
+  }
+  if(method==='horse')horses.push(u)
+  drops.push(u);work[u.id]={...u}
+  event('arrival',u.id,{k:u.k,method})
+ }
+ for(const plan of plans)for(const u of plan.drops)drop(u,'summon')
+ for(const u of original){
+  const v=work[u.id]
+  if(v.lost)v.lost=false
+  if(v.healed)v.healed=false
+  if(v.frozen)v.frozen=false
+ }
+ // Vanishing beats direct targeting. Petrifications share one snapshot.
+ for(const [id,o] of entries)if(o.skill&&['invisible','nemo'].includes(typeOf(id)))gone.add(id)
+ for(const [id,o] of entries)if(o.kind==='stone'&&!gone.has(o.victim))stone.add(o.victim)
+ for(const id of stone)if(record)notes.push(short(id)+' · petrified, order canceled')
+ const casts=[]
+ for(const [id,o] of entries)if(o.skill){
+  trigger(id)
+  if(stone.has(id)&&o.kind!=='stone')continue
+  const type=typeOf(id),v=o.victim
+  casts.push({id,o,type,v,u:board[id]})
+  event('cast',id,{k:o.k,target:v,choice:o.choice,landing:o.landing,other:o.other})
+ }
+ const direct=v=>!gone.has(v)&&!stone.has(v)
+ for(const {id,o,type,v,u} of casts){
+  const s=+u.foe
+  switch(type){
+  case 'odysseus':case 'anubis':
+   if(!casts.some(c=>c.id!==id&&(c.o.passenger||c.o.revive)&&c.o.k===o.k)){
+    drop(o.passenger?spawn(o.passenger,o.k,s):spawn(o.revive,o.k,s,3),o.passenger?'horse':'revive')
+   }else if(record)notes.push('Contested arrival · '+label(o.k))
+   break
+  case 'buddha':mark(id,'palm');break
+  case 'thor':mark(id,'hammer',{k:o.k});break
+  case 'odin':if(direct(v))mark(id,'odin',{lane:o.mark});break
+  case 'tesla':mark(id,'trap',{k:o.k});break
+  case 'snowqueen':for(const k of [o.k,o.second])mark(id,'wall',{k});break
+  case 'pigs':mark(id,'cover',{k:o.k,life:2});break
+  case 'achilles':if(direct(v))mark(id,'duel',{target:v});break
+  case 'nightingale':heal(v,3);break
+  case 'genie':
+   if(o.choice==='Life')heal(v,4)
+   if(o.choice==='Power')power[v]=2
+   break
+  case 'santa':for(const t of o.targets)heal(t,1);break
+  case 'toothfairy':if(holding(v))heal(v,2);break
+  case 'athena':work[v].aegis+=3;fresh[v]=3;break
+  case 'leonidas':for(const t of original)if(t.foe===u.foe&&distance(u.k,t.k)<=1)shield(t.id,t.id===id?3:2);break
+  case 'alexander':
+   for(const t of original)if(t.foe===u.foe&&X(t.k)===X(u.k)&&distance(t.k,u.k)===1&&orders[t.id]?.to===t.k+forward(u))shield(t.id,2)
+   break
+  case 'michael':shield(v,2);wings[v]=id;break
+  case 'joan':for(const t of o.targets)shield(t,progressOf(board[t])>progressOf(u)?2:1);break
+  case 'arthur':for(const t of o.targets)shield(t,Math.min(3,o.targets.length-1));break
+  case 'baba':if(holding(v))shield(v,1);break
+  case 'gilgamesh':shield(id,1);break
+  case 'mowgli':for(const t of original)if(t.foe===u.foe&&t.k===o.k)shield(t.id,2);break
+  case 'monster':redirect[v]=id;break
+  case 'cheshire':decoy.add(id);break
+  case 'jekyll':work[id].hp-=2;work[id].bonus=2;break
+  case 'holmes':{
+   const guess=orders[v]?.skill?'Skill':basic(v)?'Attack':orders[v]?.to!=null?'Move':'Hold'
+   if(guess===o.choice&&direct(v)){
+    const nearest=original.filter(t=>t.foe===u.foe).sort((a,b)=>distance(a.k,o.k)-distance(b.k,o.k)||a.k-b.k)[0]
+    shield(nearest.id,3)
+   }
+   break
+  }
+  }
+ }
+ const opening=record?{...copyBoard(board),...Object.fromEntries(drops.map(d=>[d.id,d]))}:null
+ const removedCover=new Set()
+ function strip(id,n=Infinity){
+  const a=Math.min(work[id].aegis,n),b=Math.min(shields[id]||0,n-a)
+  work[id].aegis-=a;shields[id]=(shields[id]||0)-b
+  return a+b
+ }
+ const mirror=id=>typeOf(id)==='perseus'&&skill(id)
+ for(const {id,o,type,v,u} of casts){
+  if(type==='wolf'){
+   for(let i=1;i<=3;i++){
+    const t=u.k+i*forward(u)
+    if(Y(t)!==Y(u.k))break
+    removedCover.add(t)
+    for(const a of original)if(a.k===t)strip(a.id)
+   }
+  }
+  if(!direct(v))continue
+  switch(type){
+  case 'lupin':shield(id,strip(v,3));break
+  case 'puss':strip(v);power[v]=(power[v]||0)-1;break
+  case 'zorro':weak[v]=2;break
+  case 'beowulf':case 'mummy':
+   if(mirror(v))locked.add(id)
+   else if(type==='beowulf'||orders[v]?.to==null||distance(orders[v].to,u.k)!==1)locked.add(v)
+   if(type==='beowulf')locked.add(id)
+   break
+  case 'midas':
+   if(basic(v)){cancel.add(v);energy[+u.foe]=Math.min(9,energy[+u.foe]+2)}
+   break
+  case 'sandman':if(mirror(v))work[id].sleep=true;else work[v].sleep=true;break
+  case 'musashi':if(basic(v)&&orders[v].victim===id)cancel.add(v);break
+  }
+ }
+ for(const m of state.marks)if(m.kind==='duel'&&basic(m.id)&&basic(m.target)&&orders[m.id].victim===m.target&&orders[m.target].victim===m.id){
+  cancel.add(m.target);duel[m.id]=2
+ }
+ for(const u of original)if(work[u.id].sleep&&basic(u.id)){cancel.add(u.id);work[u.id].sleep=false}
+ // Track actual entries, even when another displacement follows.
+ const visited=new Map(),entered=[]
+ function move(id,to,source,phase,clash=false){
+  const v=work[id],from=v.k
+  if(record)steps.push({id,from,to,source,phase,clash,skill:!!orders[source]?.skill})
+  if(!clash){
+   v.k=to;visited.set(to,id);entered.push({id,to})
+  }
+ }
+ const early=[]
+ for(const {id,o,type,v} of casts){
+  if(type==='houdini')early.push({id,to:o.to,source:id})
+  if(type==='merlin'&&entries.some(([a,b])=>basic(a)&&b.victim===v&&active(a)))early.push({id:v,to:o.landing,source:id})
+ }
+ const missed=new Set()
+ for(const m of early)if(!stone.has(m.id)&&!locked.has(m.id)){
+  const clash=early.some(n=>m!==n&&(m.to===n.to||m.id===n.id))||drops.some(d=>d.k===m.to)
+  move(m.id,m.to,m.source,'escape',clash)
+  if(!clash)missed.add(m.id)
+ }
+ const protectedBoard=record?snapshot():null
+ const ignored=(v,area)=>stone.has(v)||gone.has(v)&&(!area||typeOf(v)==='nemo')||missed.has(v)&&!area
+ const retaliation=new Set()
+ function wound(id,v,n,phase,pierce=false,bypass=false){
+  const t=work[v]
+  if(!t||stone.has(v)||n<=0)return 0
+  let loss=n
+  if(!bypass){
+   if(typeOf(v)==='tin'&&t.ready&&distance((work[id]||board[id]||t).k,t.k)>1){
+    trigger(v);armor[v]=2
+   }
+   const reduce=Math.min(armor[v]||0,loss)
+   if(reduce){loss-=reduce;armor[v]-=reduce}
+   if(!pierce){
+    const a=Math.min(t.aegis,loss)
+    t.aegis-=a;loss-=a
+    const b=Math.min(shields[v]||0,loss)
+    if(b){
+     shields[v]-=b;loss-=b
+     if(wings[v]&&!retaliation.has(wings[v]))retaliation.add(wings[v])
+    }
+   }
+   if(typeOf(v)==='tortoise'&&skill(v))loss=Math.min(loss,t.lost?0:1)
+  }
+  const taken=Math.min(t.hp,loss)
+  t.hp-=taken
+  if(taken){
+   t.lost=true
+   if(t.sleep)t.sleep=false
+   if(!t.hp)ko.add(v)
+  }
+  if(record){
+   event(phase,id,{target:v,k:t.k,amount:n,loss:taken,hp:t.hp})
+   if(phase==='hit'||phase==='quick'){
+    damage[v]=(damage[v]||0)+n;blocked[v]=(blocked[v]||0)+n-loss
+   }else if(!delayed.includes(v))delayed.push(v)
+  }
+  return taken
+ }
+ function strike(id,v,n,special=true,pierce=false,phase='hit'){
+  if(record)attacks.push({id,v,amount:n,skill:special,pierce,phase})
+  return wound(id,v,n,phase,pierce)
+ }
+ // Quick Draw is a separate volley. Ordinary hits remain committed on a KO.
+ for(const {id,type,v} of casts)if(type==='billy'&&basic(v)&&!ignored(v,false)){
+  strike(id,v,2-(weak[id]||0),true,false,'quick')
+  if(!work[v].hp)cancel.add(v)
+ }
+ const volley=[],drain={}
+ function queue(id,v,n,special=true,pierce=false,area=false){
+  if(ignored(v,area)||typeOf(v)==='alice'&&skill(v)&&distance(board[id].k,board[v].k)>1)return
+  if(special)n-=weak[id]||0
+  if(n>0)volley.push({id,v,n,special,pierce,area})
+ }
+ for(const [id,o] of entries){
+  const type=typeOf(id),v=o.victim
+  if(!active(id))continue
+  if(basic(id)){
+   if(cancel.has(id)||o.assist&&!skill(o.assist)){
+    if(record)notes.push(short(id)+' · attack canceled')
+    continue
+   }
+   queue(id,v,o.hits[0].amount+(power[id]||0)+(duel[id]||0),false)
+   continue
+  }
+  if(!o.skill)continue
+  if(type==='beowulf'&&orders[v]?.to!=null&&!mirror(v))queue(id,v,2)
+  if(type==='musashi'&&basic(v)&&orders[v].victim===id)queue(id,v,3)
+  for(const [i,h] of (o.hits||[]).entries()){
+   const target=h.victim
+   let n=h.amount
+   if(type==='bunyan')n=Math.min(5,2+work[target].aegis+(shields[target]||0))
+   if(type==='helsing'&&heals[target])n=4
+   const area=o.area||type==='blackbeard'||type==='zeus'&&i>0||type==='wukong'&&target!==o.victim
+   queue(id,target,n,true,!!o.pierce,area)
+  }
+ }
+ // Deterministic ties, independent of the order players clicked their units.
+ volley.sort((a,b)=>Number(b.pierce)-Number(a.pierce)||b.n-a.n||board[a.id].k-board[b.id].k)
+ // Riveted Plate applies to the whole volley, piercing first, even if
+ // an adjacent hit sorts ahead of the ranged trigger.
+ for(const a of volley)if(typeOf(a.v)==='tin'&&work[a.v].ready&&!redirect[a.v]&&distance(board[a.id].k,board[a.v].k)>1){
+  trigger(a.v);armor[a.v]=2
+ }
+ for(const a of volley){
+  if(!a.area&&decoy.delete(a.v)){a.miss=true;continue}
+  if(!a.area&&redirect[a.v]){
+   const r=redirect[a.v];delete redirect[a.v];a.v=r
+  }
+  const n=strike(a.id,a.v,a.n,a.special,a.pierce)
+  if(typeOf(a.id)==='dracula'&&a.special&&n)drain[a.id]=n
+ }
+ for(const id of retaliation)for(const v of original)if(v.foe!==board[id].foe&&distance(v.k,board[id].k)===1)strike(id,v.id,1)
+ for(const {id,type} of casts)if(type==='dracula'&&work[id].hp&&drain[id])heal(id,drain[id])
+ for(const {id,foe,k} of original)if(typeOf(id)==='ra'&&active(id)&&work[id].ready&&work[id].hp){
+  const ally=mine(work,+foe).filter(v=>!v.hp&&distance(k,v.k)<=4)
+   .sort((a,b)=>progressOf(b)-progressOf(a)||Y(a.k)-Y(b.k))[0]
+  if(ally){trigger(id);ally.hp=3;saved.push(ally.id);if(record)notes.push(short(ally.id)+' · revived')}
+ }
+ for(const a of volley)if(!a.miss&&typeOf(a.id)==='werewolf'&&!a.special&&work[a.id].hp&&work[a.id].ready&&!work[a.v].hp){
+  trigger(a.id);heal(a.id,2)
+ }
+ const hits=record?snapshot():null,fallen=[]
+ for(const v of original)if(!work[v.id].hp)fallen.push(v.id)
+ const alive=record?snapshot():null
+ if(record)for(const id of fallen)delete alive[id]
+ const canMove=id=>work[id]?.hp&&!locked.has(id)&&!stone.has(id)&&!saved.includes(id)
+ const occupied=k=>units(work).some(t=>t.hp&&t.k===k)
+ const claims=[],clashes=new Set()
+ for(const [id,o] of entries)if(o.to!=null&&canMove(id)&&!(o.skill&&typeOf(id)==='houdini')&&!missed.has(id)){
+  if(o.landing!=null&&!canMove(o.victim))continue
+  claims.push({id,to:o.to,source:id})
+  if(o.landing!=null)claims.push({id:o.victim,to:o.landing,source:id})
+ }
+ for(const a of claims)if(occupied(a.to)||claims.some(b=>b!==a&&a.to===b.to))clashes.add(a.source)
+ for(const a of claims)move(a.id,a.to,a.source,'step',clashes.has(a.source))
+ const pushed=[]
+ const blockedCell=k=>state.marks.some(m=>(m.kind==='wall'||m.kind==='shade')&&m.k===k)
+ function push(id,to,source,swap=false){
+  if(!canMove(id)||to==null||goalFor(work[id],to)||blockedCell(to)||!swap&&occupied(to))return false
+  pushed.push({id,to,source,swap})
+  return true
+ }
+ // Read all pulls and swaps on one post-move snapshot. A whole swap fails
+ // when either half conflicts. No chain following into vacated cells.
+ for(const {id,o,v,type,u} of casts){
+  const t=work[v],me=work[id]
+  const swap=(a,b)=>{
+   if(!canMove(a)||!canMove(b)||goalFor(work[a],work[b].k)||goalFor(work[b],work[a].k))return
+   push(a,work[b].k,id,true);push(b,work[a].k,id,true)
+  }
+  switch(type){
+  case 'frost':if(me.k!==u.k)mark(id,'ice',{k:u.k});break
+  case 'tinker':if(clashes.has(v)&&t.hp){t.aegis+=3;fresh[v]=(fresh[v]||0)+3}break
+  case 'baba':if(holding(v))swap(id,v);break
+  case 'loki':if(direct(v)&&direct(o.other)&&distance(t.k,work[o.other].k)===1)swap(v,o.other);break
+  case 'genie':
+   if(o.choice==='Freedom'){
+    const dest=offset(t.k,o.landing-board[v].k)
+    if(!claims.some(c=>c.to===dest))push(v,dest,id)
+   }
+   break
+  case 'leonardo':case 'peter':if(holding(v))push(v,o.landing,id);break
+  case 'pegasus':push(v,o.landing,id);break
+  case 'mermaid':if(basic(v)&&!cancel.has(v))push(v,o.landing,id);break
+  case 'spartacus':if(!t.hp)push(id,o.k,id);break
+  case 'ahab':if(direct(v)&&!missed.has(v))push(v,offset(t.k,toward(t.k,u.k)),id);break
+  case 'hook':if(direct(v))push(v,o.landing,id);break
+  case 'piper':if(direct(v)&&t.k!==o.k&&distance(t.k,o.k)<=4)push(v,t.k+toward(t.k,o.k),id);break
+  case 'poseidon':
+   for(const a of original)if(a.foe!==u.foe&&work[a.id].hp&&!(gone.has(a.id)&&typeOf(a.id)==='nemo')){
+    const d=o.choice==='Across'?1:7
+    if([o.k-d,o.k,o.k+d].includes(work[a.id].k))push(a.id,offset(work[a.id].k,forward(u)),id)
+   }
+   break
+  }
+ }
+ const conflict=a=>pushed.some(b=>a!==b&&(a.id===b.id||a.to===b.to))
+ for(const a of pushed){
+  const clash=conflict(a)||a.swap&&pushed.some(b=>b.source===a.source&&conflict(b))
+  move(a.id,a.to,a.source,'displace',clash)
+ }
+ const moved=record?snapshot():null
+ if(record)for(const id of fallen)delete moved[id]
+ function late(id,v,n,phase){
+  if(work[v]?.hp&&!stone.has(v)&&!(gone.has(v)&&typeOf(v)==='nemo'))
+   wound(id,v,n,phase,false,phase==='odin')
+ }
+ for(const m of state.marks){
+  if(m.kind==='trap'||m.kind==='ice'){
+   const entry=entered.find(e=>e.to===m.k&&work[e.id].foe!==m.foe)
+   if(!entry&&m.kind==='ice'&&round<20)marks.push(m)
+   if(entry){
+    if(m.kind==='trap')late(m.id,entry.id,2,'trap')
+    else work[entry.id].frozen=true
+   }
+  }
+  if(m.kind==='cover'&&m.life>1&&!drops.some(d=>d.k===m.k)&&!visited.has(m.k)&&!removedCover.has(m.k))marks.push({...m,life:m.life-1})
+ }
+ for(const {id,o,type,v,u} of casts){
+  const t=work[v],n=2-(weak[id]||0)
+  switch(type){
+  case 'horseman':if(direct(v)&&t.k!==board[v].k)late(id,v,n+1,'pursuit');break
+  case 'suntzu':
+   if(direct(v)&&direct(o.other)&&t.hp&&work[o.other].hp&&distance(t.k,work[o.other].k)<=2){
+    late(id,v,n,'divide');late(id,o.other,n,'divide')
+   }
+   break
+  case 'napoleon':case 'cerberus':case 'mowgli':
+   for(const a of original)if(a.foe!==u.foe){
+    const k=work[a.id].k
+    if(type==='cerberus'&&X(k)===X(u.k)+forward(u)&&Math.abs(Y(k)-Y(u.k))<=1||
+       type==='napoleon'&&progressOf(t)<progressOf(board[v])&&distance(k,o.k)===1||
+       type==='mowgli'&&visited.get(o.k)===a.id)late(id,a.id,n,type)
+   }
+   break
+  }
+ }
+ const survives=m=>work[m.id]?.hp&&!ko.has(m.id)
+ for(const m of state.marks)if(m.kind==='hammer'&&survives(m)){
+  const path=[m.k,...rays[m.k][work[m.id].k]]
+  for(const a of original)if(a.foe!==m.foe&&path.includes(work[a.id].k))late(m.id,a.id,2,'hammer')
+ }
+ for(const m of state.marks)if(m.lane!=null)for(const a of original)
+  if(a.foe!==m.foe&&Y(work[a.id].k)===m.lane)late(m.id||uid('odin',m.foe),a.id,3,'odin')
+ const palms=state.marks.filter(m=>m.kind==='palm'&&survives(m))
+ for(const m of palms)for(const a of original)if(a.foe!==m.foe)late(m.id,a.id,holding(a.id)?1:3,'palm')
+ for(const a of original){
+  const v=work[a.id]
+  v.aegis=Math.min(v.aegis,fresh[a.id]||0)
+  if(v.hp)continue
+  dead[+v.foe].push(typeOf(v.id))
+  const h=uid('hades',v.foe)
+  if(h!==v.id&&board[h]&&work[h].ready&&active(h)&&work[h].hp){
+   trigger(h);mark(h,'shade',{k:v.k})
+  }
+ }
+ const after=record?snapshot():null
+ if(record)for(const id of fallen)delete after[id]
+ const final=work,score=[0,0],crossings=[]
+ for(const v of units(work)){
+  if(!v.hp)delete final[v.id]
+  else if(progressOf(v)===6){
+   crossings.push(v);score[+v.foe]++;delete final[v.id]
+   event('score',v.id,{k:v.k})
+  }
+ }
+ for(let i=marks.length-1;i>=0;i--){
+  const m=marks[i]
+  if((['hammer','palm','duel'].includes(m.kind)&&(!final[m.id]||ko.has(m.id)))||
+     (m.kind==='cover'&&(removedCover.has(m.k)||occupied(m.k))))marks.splice(i,1)
+ }
+ const exhausted=round>=12||teams.every((t,i)=>t.played.length+spent[i].length===10)
+ const winner=score[0]!==score[1]?(score[0]>score[1]?0:1):round>=20||exhausted&&!units(final).length?-1:null
+ const result={final,marks,winner,dead,spent,energy}
+ if(!record)return result
+ return {...result,opening,protectedBoard,orders,drops,horses,fired,attacks,damage,blocked,shields,heals,hits,fallen,saved,alive,steps,moved,after,delayed,notes,crossings,score,events}
+}
+
+// Playback only receives a viewer projection. Reveal the final square at
+// round end and release the horse passenger on entering the next position.
+function sceneFor(scene,seat){
+ const hidden=new Set(Object.keys(scene.orders).filter(id=>+scene.opening[id].foe!==seat&&
+  ['invisible','nemo'].includes(baseId(id))&&scene.orders[id].skill))
+ const passengers=new Set(scene.horses.map(u=>u.id))
+ const view={...scene,orders:{...scene.orders},horses:scene.horses.map(({k,foe})=>({k,foe}))}
+ delete view.spent
+ view.energy=scene.energy.slice()
+ for(const h of scene.horses)if(+h.foe!==seat)view.energy[+h.foe]=null
+ view.drops=scene.drops.filter(u=>!passengers.has(u.id))
+ for(const id of hidden)view.orders[id]={kind:'vanish',skill:true,k:scene.opening[id].k,victim:id}
+ for(const id of Object.keys(view.orders))if(view.orders[id].passenger){
+  const {passenger,...publicOrder}=view.orders[id];view.orders[id]=publicOrder
+ }
+ for(const key of ['opening','protectedBoard','hits','alive','moved','after','final']){
+  const b=view[key]={...scene[key]}
+  for(const id of passengers)delete b[id]
+  if(key!=='final')for(const id of hidden)delete b[id]
+ }
+ view.steps=scene.steps.filter(m=>!hidden.has(m.id)&&!hidden.has(m.source))
+ // A blocked rival step may imply a collision, but no effect or path should
+ // identify the hidden claimant. Keep state-derived cues out of playback.
+ view.marks=scene.marks.filter(m=>!hidden.has(m.id))
+ view.saved=scene.saved.filter(id=>!hidden.has(id))
+ view.attacks=scene.attacks.filter(a=>!hidden.has(a.v))
+ view.delayed=scene.delayed.filter(id=>!hidden.has(id))
+ view.events=scene.events.filter(e=>!passengers.has(e.id)&&!hidden.has(e.id)&&!hidden.has(e.target))
+ view.damage={...scene.damage}
+ for(const id of hidden)delete view.damage[id]
+ return view
+}

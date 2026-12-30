@@ -1,0 +1,551 @@
+{
+  "version": "pantheon-board-90-v2",
+  "examples": [
+    {
+      "name": "Warning and concealed reinforcement",
+      "round": 7,
+      "viewers": [
+        {
+          "seat": 0,
+          "opening": {
+            "invisible": {
+              "id": "invisible",
+              "k": 16,
+              "foe": false,
+              "hp": 4,
+              "ready": true,
+              "aegis": 0
+            },
+            "odysseus": {
+              "id": "odysseus",
+              "k": 29,
+              "foe": false,
+              "hp": 5,
+              "ready": true,
+              "aegis": 0
+            },
+            "r-buddha": {
+              "id": "r-buddha",
+              "k": 26,
+              "foe": true,
+              "hp": 8,
+              "ready": true,
+              "aegis": 0
+            },
+            "r-robin": {
+              "id": "r-robin",
+              "k": 18,
+              "foe": true,
+              "hp": 3,
+              "ready": true,
+              "aegis": 0
+            }
+          },
+          "orders": {
+            "odysseus": {
+              "kind": "odysseus",
+              "skill": true,
+              "victim": "odysseus",
+              "k": 30,
+              "landing": 30
+            },
+            "r-buddha": {
+              "skill": true,
+              "kind": "palm",
+              "k": 26,
+              "victim": "r-buddha"
+            }
+          },
+          "horses": [
+            {
+              "k": 30,
+              "foe": false
+            }
+          ],
+          "events": [
+            {
+              "phase": "cast",
+              "id": "odysseus",
+              "k": 30,
+              "target": "odysseus",
+              "landing": 30
+            },
+            {
+              "phase": "cast",
+              "id": "r-buddha",
+              "k": 26,
+              "target": "r-buddha"
+            }
+          ],
+          "steps": [],
+          "marks": [
+            {
+              "id": "r-buddha",
+              "kind": "palm",
+              "foe": true
+            }
+          ],
+          "final": {
+            "invisible": {
+              "id": "invisible",
+              "k": 16,
+              "foe": false,
+              "hp": 4,
+              "ready": true,
+              "aegis": 0
+            },
+            "odysseus": {
+              "id": "odysseus",
+              "k": 29,
+              "foe": false,
+              "hp": 5,
+              "ready": false,
+              "aegis": 0
+            },
+            "r-buddha": {
+              "id": "r-buddha",
+              "k": 26,
+              "foe": true,
+              "hp": 8,
+              "ready": false,
+              "aegis": 0
+            },
+            "r-robin": {
+              "id": "r-robin",
+              "k": 18,
+              "foe": true,
+              "hp": 3,
+              "ready": true,
+              "aegis": 0
+            }
+          },
+          "score": [
+            0,
+            0
+          ],
+          "winner": null
+        },
+        {
+          "seat": 1,
+          "opening": {
+            "invisible": {
+              "id": "invisible",
+              "k": 16,
+              "foe": false,
+              "hp": 4,
+              "ready": true,
+              "aegis": 0
+            },
+            "odysseus": {
+              "id": "odysseus",
+              "k": 29,
+              "foe": false,
+              "hp": 5,
+              "ready": true,
+              "aegis": 0
+            },
+            "r-buddha": {
+              "id": "r-buddha",
+              "k": 26,
+              "foe": true,
+              "hp": 8,
+              "ready": true,
+              "aegis": 0
+            },
+            "r-robin": {
+              "id": "r-robin",
+              "k": 18,
+              "foe": true,
+              "hp": 3,
+              "ready": true,
+              "aegis": 0
+            }
+          },
+          "orders": {
+            "odysseus": {
+              "kind": "odysseus",
+              "skill": true,
+              "victim": "odysseus",
+              "k": 30,
+              "landing": 30
+            },
+            "r-buddha": {
+              "skill": true,
+              "kind": "palm",
+              "k": 26,
+              "victim": "r-buddha"
+            }
+          },
+          "horses": [
+            {
+              "k": 30,
+              "foe": false
+            }
+          ],
+          "events": [
+            {
+              "phase": "cast",
+              "id": "odysseus",
+              "k": 30,
+              "target": "odysseus",
+              "landing": 30
+            },
+            {
+              "phase": "cast",
+              "id": "r-buddha",
+              "k": 26,
+              "target": "r-buddha"
+            }
+          ],
+          "steps": [],
+          "marks": [
+            {
+              "id": "r-buddha",
+              "kind": "palm",
+              "foe": true
+            }
+          ],
+          "final": {
+            "invisible": {
+              "id": "invisible",
+              "k": 16,
+              "foe": false,
+              "hp": 4,
+              "ready": true,
+              "aegis": 0
+            },
+            "odysseus": {
+              "id": "odysseus",
+              "k": 29,
+              "foe": false,
+              "hp": 5,
+              "ready": false,
+              "aegis": 0
+            },
+            "r-buddha": {
+              "id": "r-buddha",
+              "k": 26,
+              "foe": true,
+              "hp": 8,
+              "ready": false,
+              "aegis": 0
+            },
+            "r-robin": {
+              "id": "r-robin",
+              "k": 18,
+              "foe": true,
+              "hp": 3,
+              "ready": true,
+              "aegis": 0
+            }
+          },
+          "score": [
+            0,
+            0
+          ],
+          "winner": null
+        }
+      ]
+    },
+    {
+      "name": "Vanishing during Palm impact",
+      "round": 8,
+      "viewers": [
+        {
+          "seat": 0,
+          "opening": {
+            "invisible": {
+              "id": "invisible",
+              "k": 16,
+              "foe": false,
+              "hp": 4,
+              "ready": true,
+              "aegis": 0
+            },
+            "odysseus": {
+              "id": "odysseus",
+              "k": 29,
+              "foe": false,
+              "hp": 5,
+              "ready": false,
+              "aegis": 0
+            },
+            "r-buddha": {
+              "id": "r-buddha",
+              "k": 26,
+              "foe": true,
+              "hp": 8,
+              "ready": false,
+              "aegis": 0
+            },
+            "r-robin": {
+              "id": "r-robin",
+              "k": 18,
+              "foe": true,
+              "hp": 3,
+              "ready": true,
+              "aegis": 0
+            },
+            "mulan": {
+              "id": "mulan",
+              "k": 30,
+              "foe": false,
+              "hp": 4,
+              "ready": true,
+              "aegis": 0
+            }
+          },
+          "orders": {
+            "invisible": {
+              "kind": "walk",
+              "skill": true,
+              "victim": "invisible",
+              "k": 17,
+              "to": 17
+            },
+            "r-robin": {
+              "kind": "hit",
+              "k": 16,
+              "victim": "invisible",
+              "skill": false,
+              "hits": [
+                {
+                  "victim": "invisible",
+                  "amount": 2
+                }
+              ]
+            }
+          },
+          "horses": [],
+          "events": [
+            {
+              "phase": "cast",
+              "id": "invisible",
+              "k": 17,
+              "target": "invisible"
+            },
+            {
+              "phase": "palm",
+              "id": "r-buddha",
+              "target": "invisible",
+              "k": 17,
+              "amount": 3,
+              "loss": 3,
+              "hp": 1
+            },
+            {
+              "phase": "palm",
+              "id": "r-buddha",
+              "target": "odysseus",
+              "k": 29,
+              "amount": 1,
+              "loss": 1,
+              "hp": 4
+            },
+            {
+              "phase": "palm",
+              "id": "r-buddha",
+              "target": "mulan",
+              "k": 30,
+              "amount": 1,
+              "loss": 1,
+              "hp": 3
+            }
+          ],
+          "steps": [
+            {
+              "id": "invisible",
+              "from": 16,
+              "to": 17,
+              "source": "invisible",
+              "phase": "step",
+              "clash": false,
+              "skill": true
+            }
+          ],
+          "marks": [],
+          "final": {
+            "invisible": {
+              "id": "invisible",
+              "k": 17,
+              "foe": false,
+              "hp": 1,
+              "ready": false,
+              "aegis": 0,
+              "lost": true
+            },
+            "odysseus": {
+              "id": "odysseus",
+              "k": 29,
+              "foe": false,
+              "hp": 4,
+              "ready": false,
+              "aegis": 0,
+              "lost": true
+            },
+            "r-buddha": {
+              "id": "r-buddha",
+              "k": 26,
+              "foe": true,
+              "hp": 8,
+              "ready": false,
+              "aegis": 0
+            },
+            "r-robin": {
+              "id": "r-robin",
+              "k": 18,
+              "foe": true,
+              "hp": 3,
+              "ready": true,
+              "aegis": 0
+            },
+            "mulan": {
+              "id": "mulan",
+              "k": 30,
+              "foe": false,
+              "hp": 3,
+              "ready": true,
+              "aegis": 0,
+              "lost": true
+            }
+          },
+          "score": [
+            0,
+            0
+          ],
+          "winner": null
+        },
+        {
+          "seat": 1,
+          "opening": {
+            "odysseus": {
+              "id": "odysseus",
+              "k": 29,
+              "foe": false,
+              "hp": 5,
+              "ready": false,
+              "aegis": 0
+            },
+            "r-buddha": {
+              "id": "r-buddha",
+              "k": 26,
+              "foe": true,
+              "hp": 8,
+              "ready": false,
+              "aegis": 0
+            },
+            "r-robin": {
+              "id": "r-robin",
+              "k": 18,
+              "foe": true,
+              "hp": 3,
+              "ready": true,
+              "aegis": 0
+            },
+            "mulan": {
+              "id": "mulan",
+              "k": 30,
+              "foe": false,
+              "hp": 4,
+              "ready": true,
+              "aegis": 0
+            }
+          },
+          "orders": {
+            "invisible": {
+              "kind": "vanish",
+              "skill": true,
+              "k": 16,
+              "victim": "invisible"
+            },
+            "r-robin": {
+              "kind": "hit",
+              "k": 16,
+              "victim": "invisible",
+              "skill": false,
+              "hits": [
+                {
+                  "victim": "invisible",
+                  "amount": 2
+                }
+              ]
+            }
+          },
+          "horses": [],
+          "events": [
+            {
+              "phase": "palm",
+              "id": "r-buddha",
+              "target": "odysseus",
+              "k": 29,
+              "amount": 1,
+              "loss": 1,
+              "hp": 4
+            },
+            {
+              "phase": "palm",
+              "id": "r-buddha",
+              "target": "mulan",
+              "k": 30,
+              "amount": 1,
+              "loss": 1,
+              "hp": 3
+            }
+          ],
+          "steps": [],
+          "marks": [],
+          "final": {
+            "invisible": {
+              "id": "invisible",
+              "k": 17,
+              "foe": false,
+              "hp": 1,
+              "ready": false,
+              "aegis": 0,
+              "lost": true
+            },
+            "odysseus": {
+              "id": "odysseus",
+              "k": 29,
+              "foe": false,
+              "hp": 4,
+              "ready": false,
+              "aegis": 0,
+              "lost": true
+            },
+            "r-buddha": {
+              "id": "r-buddha",
+              "k": 26,
+              "foe": true,
+              "hp": 8,
+              "ready": false,
+              "aegis": 0
+            },
+            "r-robin": {
+              "id": "r-robin",
+              "k": 18,
+              "foe": true,
+              "hp": 3,
+              "ready": true,
+              "aegis": 0
+            },
+            "mulan": {
+              "id": "mulan",
+              "k": 30,
+              "foe": false,
+              "hp": 3,
+              "ready": true,
+              "aegis": 0,
+              "lost": true
+            }
+          },
+          "score": [
+            0,
+            0
+          ],
+          "winner": null
+        }
+      ]
+    }
+  ]
+}

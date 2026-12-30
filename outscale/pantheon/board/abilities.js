@@ -1,0 +1,200 @@
+// Additional signatures. k is the tap target. to moves the actor, landing
+// reserves a separate destination, and link commits a teammate's order.
+const forward=u=>u.foe?-1:1
+const goalFor=(u,k)=>X(k)===(u.foe?0:6)
+const hurt=u=>u.hp<cards[u.id][2]
+const straight=(a,b)=>X(a)===X(b)||Y(a)===Y(b)
+const toward=(k,t)=>Y(k)!==Y(t)?7*Math.sign(Y(t)-Y(k)):Math.sign(X(t)-X(k))
+const offset=(k,d)=>k+d>=0&&k+d<49&&distance(k,k+d)===1?k+d:null
+const basicOrder=(u,v)=>({kind:'hit',skill:false,victim:v.id,k:v.k,hits:[{victim:v.id,amount:cards[u.id][3]+(u.bonus||0)}]})
+function additionalOrders(out,u,board,index,round,hand){
+ const {id,k,foe}=u,type=baseId(id),s=+foe,f=forward(u)
+ const {tiles,sides,walls,teams}=index,us=sides[s],them=sides[1-s],team=teams[s]
+ const allies=us.filter(v=>v!==u),adj=v=>distance(k,v.k)===1
+ const clear=t=>t!=null&&!tiles[t]&&!walls.has(t)
+ const empty=neighbors[k].filter(clear)
+ const line=v=>!blocker(board,k,v.k,tiles)
+ const cast=(v=u,data={})=>out.push({kind:type,skill:true,victim:v.id,k:v.k,...data})
+ const hit=(v,amount)=>({victim:v.id,amount})
+ const strike=(v,n,data={})=>cast(v,{kind:'hit',hits:[hit(v,n)],...data})
+ const walk=(t,data={})=>{
+  if(!u.frozen&&clear(t)&&!goalFor(u,t))cast(u,{kind:'walk',k:t,to:t,...data})
+ }
+ const link=(v,order)=>({link:v.id,order})
+ const hold=v=>link(v,{kind:'hold',k:v.k})
+ const vacant=t=>clear(t)&&!goalFor(u,t)
+ const sideSteps=(start,n,through=false)=>{
+  const a=[]
+  for(const d of [-7,7])for(let i=1;i<=n;i++){
+   const t=start+d*i
+   if(clear(t)&&t>=0&&t<49)a.push(t)
+   else if(!through)break
+  }
+  return a
+ }
+ switch(type){
+ case 'invisible':for(const t of empty)walk(t);break
+ case 'genie':
+  for(const v of allies)if(distance(v.k,k)<=4){
+   if(hurt(v))cast(v,{choice:'Life'})
+   cast(v,{choice:'Power'})
+   for(const t of neighbors[v.k])if(vacant(t))cast(v,{choice:'Freedom',landing:t})
+  }
+  break
+ case 'thor':
+  for(const t of cells)if(t!==k&&straight(k,t)&&distance(k,t)<=9){
+   const path=[...rays[k][t],t]
+   cast(u,{k:t,hits:them.filter(v=>path.includes(v.k)).map(v=>hit(v,2)),area:true})
+  }
+  break
+ case 'tesla':case 'pigs':
+  if(round<20)for(const t of empty)cast(u,{k:t})
+  break
+ case 'odysseus':
+  if(round<=12&&us.length<5&&team)for(const passenger of hand)if(cards[passenger][1]<=team.energy)
+   for(const t of empty)if(X(t)!==0&&X(t)!==6)cast(u,{k:t,landing:t,passenger})
+  break
+ case 'anubis':
+  if(round<=12&&us.length<5&&team)for(const revive of team.dead||[])
+   for(const t of freeHomes(board,s,index))cast(u,{k:t,landing:t,revive})
+  break
+ case 'piper':
+  for(const t of empty)for(const v of them)if(distance(t,v.k)<=4)cast(v,{k:t,preview:v.k+toward(v.k,t)})
+  break
+ case 'einstein':
+  for(const v of allies)if(adj(v)&&cards[v.id][4]>=2)for(const enemy of them)
+   if(distance(v.k,enemy.k)<=(cards[v.id][4]+1)**2)cast(enemy,link(v,basicOrder(v,enemy)))
+  break
+ case 'earhart':
+  for(const v of them)if(distance(k,v.k)<=16)cast(v)
+  break
+ case 'aladdin':case 'hannibal':
+  for(const t of neighbors[k])if(tiles[t]&&(type==='aladdin'||(t===k+f&&Math.abs(Y(k)-3)>=2)))walk(offset(t,t-k))
+  break
+ case 'alexander':case 'frost':walk(offset(k,type==='frost'?-f:f));break
+ case 'alice':case 'tortoise':case 'perseus':case 'cerberus':case 'wolf':cast();break
+ case 'jekyll':if(u.hp>2)cast();break
+ case 'michael':case 'monster':case 'baba':case 'bigfoot':case 'peter':
+  for(const v of allies)if(adj(v)){
+   if(type==='baba')cast(v,hold(v))
+   else if(type==='bigfoot'){
+    const t=offset(k,-f),dest=offset(v.k,-f)
+    if(hurt(v)&&vacant(t)&&vacant(dest))walk(t,{victim:v.id,landing:dest,...hold(v)})
+   }else if(type==='peter'){
+    for(const m of neighbors[v.k])if(tiles[m]?.foe===foe){
+     const t=offset(m,m-v.k)
+     if(vacant(t)&&!v.frozen)cast(v,{landing:t,...hold(v)})
+    }
+   }else cast(v)
+  }
+  break
+ case 'joan':case 'arthur':case 'ares':{
+  const group=(type==='ares'?them:allies).filter(v=>type==='joan'?hurt(v)&&distance(k,v.k)<=4:distance(k,v.k)<=(type==='arthur'?2:1))
+  if(group.length>(type==='arthur'?1:0))cast(u,type==='ares'?{hits:group.map(v=>hit(v,group.length>1?2:1)),area:true}:{targets:group.map(v=>v.id)})
+  break
+ }
+ case 'nemo':case 'cheshire':case 'gingerbread':case 'heimdall':case 'hermes':
+  if(type==='heimdall'&&progressOf(u)!==0)break
+  for(const t of sideSteps(k,type==='hermes'?3:type==='cheshire'?1:2,type!=='gingerbread'))
+   if(type!=='hermes'||allies.some(v=>distance(t,v.k)===1))walk(t)
+  break
+ case 'houdini':for(const t of freeHomes(board,s,index))walk(t);break
+ case 'gilgamesh':{
+  if(allies.some(v=>Y(v.k)===Y(k)))break
+  const v=them.filter(v=>Y(v.k)===Y(k)).sort((a,b)=>distance(k,a.k)-distance(k,b.k))[0]
+  if(v)strike(v,3)
+  break
+ }
+ case 'loki':case 'suntzu':
+  for(const [i,v] of them.entries())for(const w of them.slice(i+1))
+   if(distance(v.k,w.k)<=(type==='loki'?1:2))cast(v,{other:w.id})
+  break
+ case 'leonardo':case 'pegasus':case 'merlin':case 'mermaid':
+  for(const v of allies){
+   if(type==='merlin'){
+    for(const t of neighbors[v.k])if(vacant(t))cast(v,{landing:t})
+   }else if(type==='pegasus'){
+    if(hurt(v)&&distance(v.k,k)<=4)for(const t of sideSteps(k,1))cast(v,{landing:t})
+   }else if(type==='leonardo'){
+    for(const t of sideSteps(v.k,2))if(Math.abs(Y(t)-Y(k))<Math.abs(Y(v.k)-Y(k))&&(t-k)*(v.k-k)>=0)cast(v,{landing:t,...hold(v)})
+   }else if(progressOf(v)>progressOf(u)){
+    let t=v.k
+    for(let i=0;i<2;i++){
+     t=offset(t,-f)
+     if(!vacant(t)||distance(t,k)>=distance(v.k,k))break
+     cast(v,{landing:t})
+    }
+   }
+  }
+  break
+ case 'napoleon':case 'tinker':case 'toothfairy':
+  for(const v of allies)if(type!=='toothfairy'||v.lost&&hurt(v))cast(v,type==='toothfairy'?hold(v):{})
+  break
+ case 'minotaur':{
+  let t=k
+  for(let i=0;i<2;i++){
+   const next=offset(t,f)
+   if(next==null)break
+   const v=tiles[next]
+   if(v&&v.foe!==foe&&(k===t||!u.frozen))strike(v,3,t===k?{}:{to:t})
+   if(!vacant(next))break
+   t=next;walk(t)
+  }
+  break
+ }
+ case 'mowgli':for(const t of neighbors[k])if(X(t)===X(k))cast(u,{k:t});break
+ case 'poseidon':
+  for(const t of cells)for(const d of [1,7]){
+   if(offset(t,d)==null||offset(t,-d)==null)continue
+   const targets=them.filter(v=>[t-d,t,t+d].includes(v.k)).map(v=>v.id)
+   if(targets.length)cast(u,{k:t,targets,choice:d===1?'Across':'Vertical'})
+  }
+  break
+ case 'snowqueen':
+  if(round<20)for(const t of cells)if(X(t)>0&&X(t)<6&&clear(t))for(const n of neighbors[t])
+   if(n>t&&X(n)>0&&X(n)<6&&clear(n))cast(u,{k:t,second:n})
+  break
+ case 'santa':{
+  function combinations(chosen,start){
+   if(chosen.length)cast(chosen[0],{targets:chosen.map(v=>v.id)})
+   if(chosen.length<3)for(let i=start;i<allies.length;i++){
+    const v=allies[i]
+    if(hurt(v)&&!chosen.some(w=>Y(w.k)===Y(v.k)))combinations([...chosen,v],i+1)
+   }
+  }
+  combinations([],0);break
+ }
+ case 'witch':
+  for(let y=0;y<7;y++){
+   const file=them.filter(v=>Y(v.k)===y).sort((a,b)=>progressOf(a)-progressOf(b))
+   if(file.length>=2)strike(file[0],2)
+  }
+  break
+ default:
+  for(const v of them){
+   const t=v.k,d=distance(k,t)
+   switch(type){
+   case 'apollo':if(Math.abs(X(k)-X(t))===Math.abs(Y(k)-Y(t))&&d<=32&&line(v))strike(v,3);break
+   case 'ahab':case 'sandman':
+    if(straight(k,t)&&d<=(type==='ahab'?16:9)&&!rays[k][t].some(i=>tiles[i]?.foe!==foe&&tiles[i]))
+     type==='ahab'?strike(v,1):cast(v)
+    break
+   case 'hook':if(d===2&&vacant(offset(k,f)))cast(v,{landing:k+f});break
+   case 'billy':if(d<=4&&line(v))cast(v);break
+   case 'cyclops':if(d===4)strike(v,3);break
+   case 'lupin':if(d<=4)cast(v);break
+   case 'horseman':if(d<=9&&hurt(v))cast(v);break
+   case 'helsing':if(d<=9&&line(v))strike(v,v.healed?4:2);break
+   case 'shere':if(d<=4&&!them.some(w=>w!==v&&distance(w.k,t)<=2))strike(v,3);break
+   case 'holmes':for(const choice of ['Move','Attack','Skill'])cast(v,{choice});break
+   case 'musashi':if(d===1&&them.filter(adj).length===1)cast(v);break
+   case 'genghis':if(d===1)strike(v,tiles[offset(t,t-k)]?.foe===foe?4:1);break
+   case 'bunyan':case 'dracula':case 'spartacus':case 'zorro':if(d===1)strike(v,type==='zorro'?1:2);break
+   case 'achilles':if(d===1&&round<20)cast(v);break
+   case 'puss':if(d===1&&cards[v.id][1]>cards[id][1])cast(v);break
+   case 'midas':case 'beowulf':case 'mummy':if(d===1)cast(v);break
+   default:throw Error('Missing signature '+type)
+   }
+  }
+ }
+}

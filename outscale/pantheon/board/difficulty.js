@@ -82,7 +82,7 @@ function setupLab(){
 function requestLab(){
  cancelLab()
  botPlan=null
- const args=[labMethod,publicView(state,1),profile,seed+state.round*371,styles[profile].deck.slice(),null,labBudget]
+ const args=[labMethod,publicView(state,1),profile,seed+state.round*371,rivalDeck().slice(),null,labBudget]
  const req=labPending={id:++labSeq,original:state,args,wait:false}
  if(!labWorker&&!workerUnavailable)makeLabWorker()
  if(!labWorker){localLab();return}

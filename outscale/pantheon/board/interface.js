@@ -69,16 +69,31 @@ const unitSize=id=>round(min(49+(baseId(id)==='robin'?4:0),(btm-topY)/7+6+(baseI
 const foot=k=>feet(X(k),Y(k)),mid=k=>view(X(k)+.5,Y(k)+.5)
 const skin=(k,pal,type)=>inlay(X(k),Y(k),pal,type)
 const planning=()=>({...start,...Object.fromEntries(summons.map(u=>[u.id,u]))})
-const home=()=>freeHomes(start,0).filter(k=>!lookup(planning(),k)&&!units(orders).some(o=>o.to===k))
-const used=id=>summons.some(u=>u.id===id)
-const available=()=>state.teams[0].energy-summons.reduce((n,u)=>n+cards[u.id][1],0)
-const canAdd=()=>state.round<=12&&roster.length+summons.length<5&&home().length>0
+const planIndex=()=>boardIndex(start,state.marks,state.teams)
+const reservedBy=(k,except)=>Object.entries(orders).some(([id,o])=>id!==except&&destinations(o).includes(k))
+const home=()=>freeHomes(start,0,planIndex()).filter(k=>!lookup(planning(),k)&&!reservedBy(k))
+const used=id=>summons.some(u=>u.id===id)||orders.odysseus?.passenger===id
+const available=(except=null)=>state.teams[0].energy-summons.reduce((n,u)=>n+cards[u.id][1],0)-
+ (except!=='odysseus'&&orders.odysseus?.passenger?cards[orders.odysseus.passenger][1]:0)
+const slotsLeft=except=>5-roster.length-summons.length-Object.entries(orders).filter(([id,o])=>id!==except&&(o.passenger||o.revive)).length
+const canAdd=()=>state.round<=12&&slotsLeft()>0&&home().length>0
 const possible=id=>canAdd()&&hand.includes(id)&&!used(id)&&available()>=cards[id][1]
-const clearLine=(k,t)=>!blocker(planning(),k,t)
-const homeReason=k=>k==null||X(k)!==0?'Summon on the left edge':lookup(planning(),k)?'That tile is occupied':lookup(start,k+1)?.foe?'A runner threatens that square':'Reserved for a move'
-const choices=(id,a)=>legal(start,start[id],state.round).filter(o=>
- (a==='skill'?o.skill:!o.skill&&o.kind===a)&&(o.to==null||!lookup(planning(),o.to)&&!Object.keys(orders).some(other=>other!==id&&orders[other].to===o.to)))
+const clearLine=(k,t)=>!blocker(start,k,t,planIndex().tiles)
+const homeReason=k=>k==null||X(k)!==0?'Summon on the left edge':lookup(planning(),k)?'That tile is occupied':lookup(start,k+1)?.foe?'A runner threatens that square':'Reserved or blocked'
+function choices(id,a){
+ const options=legal(start,start[id],state.round,planIndex(),hand)
+ if(orders.earhart?.kind==='earhart'&&id!=='earhart'){
+  const shot=spotted(start[id],orders.earhart,start)
+  if(shot&&!options.some(o=>isBasic(o)&&o.k===shot.k))options.push(shot)
+ }
+ return options.filter(o=>(a==='skill'?o.skill:!o.skill&&o.kind===a)
+  &&destinations(o).every(k=>!lookup(planning(),k)&&!reservedBy(k,id))
+  &&(!o.link||!orders[o.link]?.assist||orders[o.link].assist===id)
+  &&(!(o.passenger||o.revive)||slotsLeft(id)>0)
+  &&(!o.passenger||!summons.some(u=>u.id===o.passenger)&&cards[o.passenger][1]<=available(id)))
+}
 function sections(){
+ $('omens').textContent=''
  preview.dataset.mode=mode
  $('lobby').hidden=$('crest').hidden=mode!=='lobby'
  preview.querySelector('header').hidden=mode==='lobby'
@@ -96,11 +111,12 @@ function sections(){
  if(!state||mode==='lobby')return
  $('roundNo').textContent=state.round
  const reveal=mode==='film'||mode==='end'
- $('leftBank').textContent=(reveal?state.teams[0].energy-summons.reduce((n,u)=>n+cards[u.id][1],0):available())+' energy'
- $('rightBank').textContent=(state.teams[1].energy-(reveal?botPlan.drops.reduce((n,u)=>n+cards[u.id][1],0):0))+' energy'
+ $('leftBank').textContent=(reveal?scene.energy[0]:available())+' energy'
+ $('rightBank').textContent=reveal&&scene.horses.some(h=>h.foe)?'Concealed':(reveal?scene.energy[1]:state.teams[1].energy)+' energy'
 }
 function markLanes(marks){
- for(const m of marks)for(let x=0;x<7;x++){
+ for(const m of marks)if(m.k!=null)skin(m.k,m.foe?amber:sky,'aim')
+ for(const m of marks)if(m.lane!=null)for(let x=0;x<7;x++){
   skin(at(x,m.lane),m.foe?amber:sky,'aim')
  }
 }
@@ -115,6 +131,22 @@ function render(){
   markLanes(state.marks)
   if(mode==='deal'){showHand();dealUI()}
   else{boardOrders();planUI()}
+  warnings(state.marks)
   placeTargets()
  }
+}
+
+function warnings(marks){
+ const palms=marks.filter(m=>m.kind==='palm')
+ const signals=[]
+ if(palms.length){
+  signals.push((palms.length===2?'Both palms':palms[0].foe?'Rival Palm':'Your Palm')+' · 3 damage / Hold 1')
+  for(const u of units(start))if(palms.some(m=>m.foe!==u.foe)){
+   const o=active===u.id&&pending?pending:orders[u.id]
+   const n=u.foe||!o?'3/1':o.kind==='hold'?1:3
+   $('u-'+u.id)?.insertAdjacentHTML('beforeend','<span class="palm">−'+n+'</span>')
+  }
+ }
+ for(const m of marks)if(m.k!=null)signals.push(m.kind+' '+label(m.k))
+ $('omens').textContent=signals.join(' · ')
 }
