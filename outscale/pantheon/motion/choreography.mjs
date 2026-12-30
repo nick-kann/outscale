@@ -9,6 +9,7 @@ import { trio } from './trio.mjs'
 import { clips } from './poses.mjs'
 import { makePerseus, perseusClips } from './perseus.mjs'
 import { score } from './timing.mjs'
+import { finale } from './finale.mjs'
 
 const ids = groups.flat().filter((id) => id !== 'perseus')
 export const studies = Array.from({ length: Math.ceil(ids.length / 5) }, (_, i) => ids.slice(5 * i, 5 * i + 5))
@@ -28,6 +29,8 @@ export function prepare(id) {
   const states = id === 'perseus' ? perseusClips : original ? clips[id] : base
   function action(state, revise) {
     const initial = states[state]
+    const special = finale(id, state, original, neutral)
+    if (special) return special
     if (approved && ['walk', 'victory'].includes(state)) {
       const strip = state === 'walk' ? approved.slice(1, 9) : approved.slice(9)
       return { still: initial.still, keys: strip.map((f) => [f.ms, {}]), render: (_, i) => strip[i].parts }

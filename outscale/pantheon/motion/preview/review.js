@@ -11,7 +11,8 @@ const states = {
   victory: 'Victory',
   defeat: 'Defeat'
 }
-let atlas, old, notes, work, ids, id, state, images, keys
+let atlas, old, notes, work, ids, id, state, images, keys, previous, sheets
+let comparison = 'previous'
 let showStills = false,
   playing = !reduced.matches,
   timer,
@@ -133,14 +134,32 @@ function layout() {
   const pixels = size ? (112 * Math.floor((tile * 8) / 9)) / 64 : 112 * (wide >= 2 ? Math.floor(wide) : wide)
   for (const canvas of canvases) canvas.style.width = pixels + 'px'
 }
+function compare() {
+  const hasPrevious = Boolean(previous[id][state])
+  const choice = comparison === 'previous' && !hasPrevious ? 'first' : comparison
+  const picker = $('compare')
+  picker.options[0].hidden = !hasPrevious
+  picker.options[0].disabled = !hasPrevious
+  picker.value = choice
+  const source = choice === 'source'
+  const first = choice === 'first'
+  const [, , changed, updated] = work.notes[state][id]
+  const before = source ? { still: 0, sequence: [[0, 1]] } : first ? old[id][state] : previous[id][state]
+  keys = [before, atlas.fighters[id][state]]
+  $('b').textContent = source ? 'Current' : (first ? changed : updated) ? 'Revised' : 'Retained'
+  $('left').setAttribute('aria-label', atlas.names[id] + ' ' + picker.selectedOptions[0].textContent)
+  $('right').setAttribute('aria-label', atlas.names[id] + ' ' + $('b').textContent)
+  images = sheets ? [sheets[choice], sheets.source] : null
+  delete $('left').dataset.frame
+}
+
 async function select(next, action) {
   const refresh = next !== id || !images
   const token = ++request
   id = next
   state = action
-  const before = old[id][state]
   const batch = work.batches.findIndex((row) => row.includes(id))
-  const [detail, caveat, changed] = work.notes[state][id]
+  const [detail, caveat] = work.notes[state][id]
   const name = atlas.names[id]
   const [verdict, comment] = notes[state][id]
   const url = '#' + id + '/' + state
@@ -152,16 +171,12 @@ async function select(next, action) {
   $('fighter').value = id
   $('heading').textContent = states[state] + ' review'
   $('note').replaceChildren(label(verdict), name + ' · ' + comment)
-  $('a').textContent = 'First pass'
-  $('b').textContent = changed ? 'Revised' : 'Retained'
-  $('left').setAttribute('aria-label', name + ' ' + $('a').textContent)
-  $('right').setAttribute('aria-label', name + ' ' + $('b').textContent)
   $('summary').textContent = detail
   $('caveat').textContent = caveat
   for (const button of $('states').children) button.setAttribute('aria-pressed', String(button.value === state))
   list(true)
-  keys = [before, atlas.fighters[id][state]]
   if (refresh) {
+    sheets = null
     images = null
     clearTimeout(timer)
     for (const canvas of canvases) {
@@ -172,14 +187,15 @@ async function select(next, action) {
     $('error').textContent = ''
     try {
       const path = id === 'perseus' ? 'audit/perseus.png' : 'audit/before/' + id + '.png'
-      const loaded = await Promise.all([sheet(path), current])
+      const loaded = await Promise.all([sheet(path), current, sheet('audit/previous/' + id + '.png')])
       if (token !== request) return
-      images = loaded
+      sheets = { first: loaded[0], source: loaded[1], previous: loaded[2] }
     } catch {
       if (token === request) $('error').textContent = 'Could not load this sheet. Tap the state again to retry.'
       return
     }
   }
+  compare()
   origin = performance.now()
   showStills = !playing
   time = playing ? 0 : keys[1].sequence.slice(0, keys[1].still).reduce((t, [, ms]) => t + ms, 0)
@@ -187,16 +203,23 @@ async function select(next, action) {
 }
 async function init() {
   let prior
-  ;[atlas, old, notes, work, prior] = await Promise.all(
+  ;[atlas, old, notes, work, prior, previous] = await Promise.all(
     [
       'art/motion.json',
       'audit/before/clips.json',
       'audit/first-pass.json',
       'audit/current.json',
-      'audit/perseus.json'
+      'audit/perseus.json',
+      'audit/previous/clips.json'
     ].map(read)
   )
   old.perseus = prior
+  $('compare').onchange = (e) => {
+    comparison = e.target.value
+    if (!sheets) return
+    compare()
+    tick()
+  }
   ids = atlas.groups.flat()
   for (const k of ids.slice().sort((a, b) => atlas.names[a].localeCompare(atlas.names[b])))
     $('fighter').add(new Option(atlas.names[k], k))
@@ -251,7 +274,7 @@ async function init() {
   layout()
   setPlay(playing)
   const [k, c] = location.hash.slice(1).split('/')
-  await select(ids.includes(k) ? k : 'arthur', Object.hasOwn(states, c) ? c : 'walk')
+  await select(ids.includes(k) ? k : 'robin', Object.hasOwn(states, c) ? c : 'victory')
 }
 init().catch(() => {
   $('error').textContent = 'Could not load the animation review. Reload to try again.'

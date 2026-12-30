@@ -1,12 +1,10 @@
 import { blank, flatten, W } from './paint.mjs'
-import { incline, pos, put, each, place } from './posture.mjs'
+import { incline, pos, put, each, place, turn } from './posture.mjs'
 const { round, min, max, abs } = Math
 // Settle each figure around the support side. Horizontal hip travel, drop,
 // spine hinge, pitch, final wrist angle, tassel drag, and time to give way.
 const falls = {
   leonidas: [1, 12, 32, 28, 0, 1, 206],
-  robin: [2, 13, 31, 34, 0, 1, 142],
-  mulan: [0, 12, 33, 37, 0, 1, 160],
   arthur: [-4, 17, 31, 37, 68, 4, 185],
   achilles: [-5, 16, 30, 39, 47, 5, 121],
   thor: [-4, 16, 31, 34, 81, 4, 211],
@@ -65,7 +63,6 @@ const falls = {
   leonardo: [-4, 15, 30, 36, 39, 3, 226],
   monster: [-4, 14, 30, 34, 51, 5, 273],
   invisible: [-3, 17, 31, 40, 50, 5, 152],
-  santa: [-4, 14, 33, 32, 17, 4, 203],
   gingerbread: [-3, 14, 29, 47, 21, 3, 98],
   shere: [-2, 13, 29, 20, 14, 5, 172],
   cerberus: [-2, 12, 33, 26, 19, 3, 233],
@@ -118,7 +115,7 @@ function stroke(cel, x, y, u, v, row, w) {
     const t = min(1, i / (n * 3))
     for (let d = 0; d < w; d++) {
       const radius = d - (w - 1) / 2
-      const color = row[round(((row.length - 1) * d) / (w - 1))][1]
+      const color = row[round(((row.length - 1) * d) / max(1, w - 1))][1]
       put(
         cel,
         round(x + (u - x) * t + ((v - y) * radius) / n),
@@ -128,76 +125,228 @@ function stroke(cel, x, y, u, v, row, w) {
     }
   }
 }
-function kneel(original, parts, p, belly, t, id) {
-  for (const name of ['Near leg', 'Far leg']) {
-    const near = name === 'Near leg'
-    const source = original[name],
-      leg = parts[name],
-      line = rows(source)
-    const last = line.length - 1
-    if (!line[last]) continue
-    const toe = line[last],
-      sole = round((toe[0][0] + toe.at(-1)[0]) / 2)
-    const top = last - 5,
-      ankle = line[top] || toe
-    const spread = id === 'bunyan' || id === 'bigfoot' || id === 'cyclops' || id === 'minotaur'
-    const ankleX = round((ankle[0][0] + ankle.at(-1)[0]) / 2)
-    const belt = belly + p.x
-    const k = near ? belt - 2 : belt + 13
-    const width = spread ? 10 : min(8, max(4, ankle.length))
-    const thigh = line[last - 12] || ankle,
-      shin = line[last - 7] || ankle
-    const end = near ? belt - (spread ? 17 : 14) : belt + (spread ? 21 : 17)
-    const shift = round((end - ankleX) * t)
-    const foot = ankleX + shift
-    const offset = 71 - last
-    if (!near) {
-      // Planted lead boot under a raised knee. Keep the foot intact even
-      // when the hip crosses below the knee.
-      const bendY = spread ? 54 : 57
-      leg.fill(-1)
-      stroke(leg, belt + 3, p.hip - 2, k, bendY, thigh, width + 3)
-      stroke(leg, k, bendY, foot, 67, shin, width)
-      for (let y = top; y <= last; y++) {
-        leg.fill(-1, pos(-24, y + offset), pos(-24, y + offset + 1))
-        for (const [x, c] of line[y] || []) put(leg, x + shift, y + offset, c)
+// The knee caps sit at different rows on the two legs. Use separate
+// cuts for cuffs, airborne shoes and long coat tails crossing the shins.
+// Each entry gives the two knee rows, the two shin centers and the
+// last row before the cloth separates from the leg.
+const hinges = {
+  arthur: [57, 57, 19, 43, 50],
+  achilles: [57, 57, 15, 41, 54],
+  thor: [59, 59, 21, 41, 51],
+  spartacus: [59, 59, 14, 32, 53],
+  ares: [60, 60, 16, 36, 56],
+  beowulf: [61, 60, 21, 50, 58],
+  minotaur: [59, 56, 11, 42, 58],
+  hercules: [56, 56, 12, 35, 49],
+  wukong: [61, 61, 16, 39, 57],
+  anubis: [61, 61, 14, 41, 60],
+  holmes: [61, 61, 15, 42, 57],
+  houdini: [55, 54, 22, 41, 41],
+  alice: [63, 63, 23, 37, 61],
+  tesla: [56, 56, 21, 27, 47],
+  earhart: [55, 55, 27, 44, 42],
+  david: [59, 58, 14, 38, 54],
+  piper: [59, 46, 25, 47, 53],
+  blackbeard: [61, 61, 16, 42, 59],
+  napoleon: [61, 58, 26, 45, 56],
+  billy: [56, 56, 15, 38, 47],
+  lupin: [57, 56, 19, 44, 51],
+  jekyll: [56, 55, 21, 35, 49],
+  einstein: [57, 57, 21, 29, 48],
+  nemo: [61, 61, 18, 34, 59],
+  bunyan: [56, 55, 21, 46, 47],
+  joan: [60, 57, 18, 42, 54],
+  odysseus: [60, 59, 23, 51, 57],
+  zorro: [58, 57, 14, 43, 50],
+  helsing: [58, 56, 23, 40, 55],
+  genghis: [63, 61, 14, 42, 61],
+  tin: [55, 55, 23, 43, 48],
+  hannibal: [58, 58, 22, 41, 53],
+  hook: [62, 62, 18, 42, 61],
+  ahab: [61, 58, 16, 39, 57],
+  gilgamesh: [61, 61, 17, 41, 57],
+  heimdall: [60, 60, 23, 40, 55],
+  apollo: [58, 58, 19, 36, 53],
+  puss: [64, 62, 23, 33, 61],
+  hermes: [56, 51, 16, 36, 49],
+  aladdin: [60, 59, 15, 32, 55],
+  dracula: [59, 57, 20, 49, 55],
+  zeus: [60, 56, 14, 51, 56],
+  poseidon: [60, 56, 19, 42, 49],
+  ra: [61, 60, 23, 42, 57],
+  sandman: [64, 63, 19, 37, 61],
+  leonardo: [63, 62, 13, 33, 60],
+  monster: [63, 61, 15, 34, 62],
+  invisible: [59, 56, 18, 47, 56],
+  werewolf: [56, 56, 19, 36, 50],
+  bigfoot: [56, 56, 21, 38, 49],
+  mummy: [55, 55, 15, 31, 46],
+  cyclops: [60, 59, 15, 43, 59],
+  loki: [57, 51, 15, 36, 51],
+  michael: [60, 60, 19, 47, 57],
+  frost: [51, 58, 20, 30, 51]
+}
+const center = (row) => round((row[0][0] + row.at(-1)[0]) / 2)
+
+// Follow one contiguous run up each row. This separates a hanging cape,
+// a weapon butt or a loose bandage from the leg that passes behind it.
+function limbRows(lines, knee, cx) {
+  const limb = []
+  for (const step of [1, -1]) {
+    let axis = cx
+    for (let y = knee; lines[y]; y += step) {
+      const spans = []
+      for (const pixel of lines[y]) {
+        if (pixel[0] !== spans.at(-1)?.at(-1)[0] + 1) spans.push([])
+        spans.at(-1).push(pixel)
       }
+      const dist = (row) => max(0, row[0][0] - axis, axis - row.at(-1)[0])
+      const chosen = spans.sort((a, b) => dist(a) - dist(b) || b.length - a.length)[0]
+      if (dist(chosen) > 6) break
+      limb[y] = chosen
+      axis = center(chosen)
+    }
+  }
+  return limb
+}
+
+// Map a foreshortened thigh from hip to knee. Each cross section comes
+// from a different height in the original trousers, tunic or armor.
+function bend(leg, limb, knee, hx, hy, kx, ky) {
+  const dx = kx - hx,
+    dy = ky - hy,
+    len = Math.hypot(dx, dy) || 1
+  const start = limb.findIndex(Boolean)
+  const radius = min(9, Math.ceil(limb[knee].length / 2) + 1)
+  for (let y = min(hy, ky) - radius; y <= max(hy, ky) + radius; y++)
+    for (let x = min(hx, kx) - radius; x <= max(hx, kx) + radius; x++) {
+      const d = ((x - hx) * dx + (y - hy) * dy) / len
+      if (d < -1 || d > len + 1) continue
+      const r = round(((x - hx) * dy - (y - hy) * dx) / len)
+      if (abs(r) > radius) continue
+      const band = limb[start + round(max(0, min(1, d / len)) * (knee - start))]
+      const c = band[round((band.length - 1) / 2) + r]?.[1]
+      if (c !== undefined) put(leg, x, y, c)
+    }
+}
+
+function kneel(original, parts, p, belly, t, id) {
+  const cap = {
+    beowulf: 10,
+    minotaur: 10,
+    cyclops: 13,
+    invisible: 9,
+    michael: 8,
+    ra: 8,
+    monster: 11,
+    genghis: 10
+  }
+  const cuts = hinges[id]
+  if (!cuts) return
+  const belt = belly + p.x
+  for (const side of [0, 1]) {
+    const name = side ? 'Far leg' : 'Near leg'
+    const leg = parts[name],
+      line = rows(original[name])
+    const knee = cuts[side],
+      limb = limbRows(line, knee, cuts[side + 2])
+    const last = line.length - 1
+    // Ignore cloth behind the ankle when the coat and boot touch.
+
+    if (!side && cap[id]) {
+      for (let y = knee; y <= last; y++) limb[y] = limb[y]?.slice(0, cap[id])
+    }
+    const hx = belt + (side ? 4 : -5),
+      hy = p.hip - 2
+    leg.fill(-1)
+    if (side) {
+      // The lead foot bears the fall. Leave the entire boot at its
+      // source position unless a lifted or trailing foot must step in.
+      const offset = 71 - last
+      const axis = center(limb[knee])
+      const shift = round((min(belt + 21, max(belt + 10, axis)) - axis) * t)
+      const kx = axis + shift,
+        ky = knee + offset
+      bend(leg, limb, knee, hx, hy, kx, ky)
+      for (let y = knee; y <= last; y++)
+        for (const [x, c] of limb[y] || line[y] || []) put(leg, x + shift, y + offset, c)
     } else {
-      const boot = blank()
-      const left = max(sole - 9, ankleX - 8),
-        right = min(ankleX + 8, sole + 8)
-      for (let y = top; y <= last; y++)
-        for (const [x, c] of line[y] || []) if (x >= left && x <= right) put(boot, x, y, c)
-      const yaw = round(90 * t)
-      const turned = place(boot, ankleX, top + 2, foot, 67, yaw, true)
-      const r = round((width + 1) / 2)
-      const ky = round(61 + (10 - r) * t)
-      leg.fill(-1)
-      stroke(leg, belt - 4, p.hip - 4, k, ky, thigh, width + 3)
-      const ankleY = round(65 + 2 * t)
-      const length = k - foot
-      const start = last - 6
-      for (let d = 0; d <= length; d++) {
-        const a = line[start - round((d * 5) / length)] || shin
-        const sy = round(ankleY + ((ky - ankleY) * d) / length)
-        const h = min(width + 1, max(4, a.length))
-        for (let v = 0; v < h; v++) {
-          const color = a[round(((h - v - 1) * (a.length - 1)) / (h - 1))][1]
-          put(leg, foot + d, sy + v - Math.floor(h / 2), color)
+      // Turn the lower leg onto its side. Carry the shoe as a rigid
+      // group including the upturned toe. The calf follows the bend.
+      const boot = max(knee, last - (id === 'hermes' ? 8 : 4))
+      // Pick the shoe from the sole up. A coat crossing a knee can
+      // otherwise send the contour tracker along its hem.
+      const bootRows = limbRows(line, last, center(line[last]))
+      for (let y = boot; y <= last; y++) {
+        const shoeRow = bootRows[y] || line[y]
+        limb[y] = cap[id] ? shoeRow.slice(0, cap[id]) : shoeRow
+      }
+      const shoe = limb.slice(boot).flat().filter(Boolean)
+      const edge = max(...shoe.map(([x]) => x))
+      const toe = 71 - edge
+      const kx = belt - 4
+      const ky = round(62 + t * (9 - min(6, Math.floor(limb[knee].length / 2))))
+      if (t < 0.8) {
+        // At first contact the back heel is still rolling up. Move the
+        // calf and boot together, then settle the knee on the next key.
+        const shin = blank()
+        for (let y = knee; y <= last; y++) for (const [x, c] of limb[y] || []) put(shin, x, y, c)
+        const sx = center(limb[knee])
+        const angle = round(48 - (Math.atan2(sx - center(limb[last]), last - knee) * 180) / Math.PI)
+        const folded = place(shin, sx, knee, kx, 0, angle, true)
+        let top = 71
+        each(folded, (x, y) => {
+          if (abs(x - kx) < 3) top = min(top, y)
+        })
+        bend(leg, limb, knee, hx, hy, kx, min(69, top + 2))
+        each(folded, (x, y, c) => put(leg, x, y, c))
+      } else {
+        bend(leg, limb, knee, hx, hy, kx, ky)
+        for (let y = knee; y <= last; y++) {
+          const band = limb[y] || line[y]
+          if (!band) continue
+          const ratio = min(1, (y - knee) / max(1, boot - knee))
+          const mid = round((1 - ratio) * ky + ratio * (center(limb[boot]) + toe))
+          const cy = y >= boot ? toe : min(71 - band.at(-1)[0], mid - center(band))
+          for (const [x, c] of band) put(leg, kx - (y - knee), x + cy, c)
         }
       }
-      each(turned, (x, y, c) => put(leg, x, y, c))
+    }
+    // Preserve the hem and lap over the folded thigh. Hide only the
+    // bottom folds that would otherwise pass through the ground.
+    for (let y = 0; y < min(cuts[4], knee) && y + p.y <= 69; y++) {
+      for (const [x, c] of line[y] || []) put(leg, x + p.x, y + p.y, c)
     }
   }
 }
-function trioDrop(id, clip) {
+function spartanDrop(clip) {
   return {
     ...clip,
     render: (pose, i) => {
-      const parts = clip.render(pose, i)
+      const parts = { ...clip.render(pose, i) }
       if (i < 2) return parts
-      const [, , pivot, pitch] = falls[id]
-      if (id === 'leonidas' && i >= 3) {
+      const [, , pivot, pitch] = falls.leonidas
+      if (i >= 3) {
+        // Carry the striped skirt, overlapping greave and lower sandals
+        // on their own layers beneath the shield.
+        const source = clip.render({}, 0)
+        const rear = Object.entries(source).find(([name]) => name.endsWith('Near leg'))[1]
+        const front = Object.entries(source).find(([name]) => name.endsWith('Far leg'))[1]
+        const kneeling = Object.keys(parts).find((n) => n.endsWith('Kneel'))
+        const cel = parts[kneeling].slice()
+        const dx = pose.x || 0
+        each(cel, (x, y) => {
+          if (x >= 40 + dx || x <= 25 + dx) cel[pos(x, y)] = -1
+        })
+        each(front, (x, y, c) => {
+          if (y >= 59 && x >= 43) put(cel, x, y, c)
+          if (y < 58) put(cel, x + dx, y + pose.y, c)
+        })
+        each(rear, (x, y, c) => {
+          if (y < 58) put(cel, x + dx, y + pose.y, c)
+          else put(cel, 26 + dx - (y - 58), 50 + x - round((71 - y) * 0.55), c)
+        })
+        parts[kneeling] = cel
         // The spear drops away from the head as the shield takes his weight.
         for (const [name, cel] of Object.entries(parts))
           if (/Shaft|point/.test(name))
@@ -221,7 +370,7 @@ function trioDrop(id, clip) {
 }
 
 export function reviseDefeat({ id, rig, paint, clip }) {
-  if (['leonidas', 'robin', 'mulan'].includes(id)) return trioDrop(id, clip)
+  if (id === 'leonidas') return spartanDrop(clip)
   const [dx, dy, pivot, pitch, wrist, drag, beat] = falls[id]
   const orig = paint({})
   const arm = rig.down || [0, 3]
@@ -279,6 +428,7 @@ export function reviseDefeat({ id, rig, paint, clip }) {
     if (id === 'buddha' || id === 'baba') pose.y = 0
     if (id === 'odysseus') pose.a = round(13 * t)
     if (id === 'frost' && i >= 3) pose.gx -= 2
+    if (id === 'loki') pose.gx -= round(5 * t)
     if (id === 'david' && t > 0) pose.a = 0
     const staff = ['odin', 'anubis', 'ra'].includes(id) && i >= 2
     if (staff) Object.assign(pose, { a: 0, gy: 0, gx: 0 })
@@ -343,6 +493,20 @@ export function reviseDefeat({ id, rig, paint, clip }) {
         tones.map((c) => [0, c]),
         tones.length
       )
+    }
+    if (id === 'ares' && t) {
+      // The shield rests on its lower rim before the shoulder settles.
+      const shield = orig['Hand and weapon']
+      const angle = round(17 * t)
+      parts['Hand and weapon'] = place(shield, 39, 42, 39 + round(5 * t), 42 + round(6 * t), angle, i >= 4)
+      const blade = orig['Trailing detail']
+      parts['Trailing detail'] = place(blade, 20, 32, 20 + p.x + round(8 * t), 32 + p.y, round(18 * t), i >= 5)
+    }
+    if (id === 'mowgli' && t) {
+      // The companion watches the landing. Keep its face out of the
+      // compression at the child's waist.
+      const wolf = orig['Secondary motion']
+      parts['Secondary motion'] = place(wolf, 42, 61, 42, 61, round(12 * t), true)
     }
     if (id === 'hades' && t) {
       const fork = orig['Trailing detail']
@@ -422,16 +586,44 @@ export function reviseDefeat({ id, rig, paint, clip }) {
           c.map((z) => [0, z]),
           w
         )
-      const fore = [0, 5, 8, 7, 0]
+      const fore = [0, 5, 9, 9, 2]
       link(x + 7, y + 3, x - 3, y + 1, 5, fore)
       link(x - 3, y + 1, fx, fy, 5, fore)
       const slingX = fx + round(23 * Math.cos(0.18 + 2.25 * t))
       const slingY = fy + round(22 * Math.sin(-0.43 + 2.6 * t))
       link(fx, fy, slingX, min(69, slingY), 2, [0, 4])
       link(fx, fy + 2, slingX, min(69, slingY + 3), 2, [4, 0])
+      each(orig['Hand and weapon'], (a, b, c) => {
+        if (a <= 16 && b >= 12 && b <= 17) put(hand, fx + a - 13, fy + b - 15, c)
+      })
       link(slingX - 1, min(68, slingY), slingX + 2, min(69, slingY + 2), 4, [0, 5, 6, 0])
     }
     if (fly && i >= 2) land(id, parts, t)
+    if (id === 'mummy' && i >= 2) {
+      // The trailing bandage must retain its width as it reaches the floor.
+      // Keep that arm off the torso hinge and turn its original strip intact.
+      const [x, y, bend] = [
+        [],
+        [],
+        [32, 32, 6],
+        [33, 37, 8],
+        [35, 43, 11],
+        [36, 50, 14],
+        [37, 54, 18],
+        [37, 55, 20]
+      ][i]
+      const wrap = orig['Secondary motion'].slice()
+      each(wrap, (u, v) => {
+        if (v === 24) wrap[pos(u, v)] = -1
+      })
+      parts['Secondary motion'] = turn(wrap, 31, 29, x, y, bend)
+      // These small fragments above the elbow belong to the head mask.
+      const arm = parts['Hand and weapon']
+      const fig = flatten(parts)
+      each(arm, (u, v) => {
+        if ([-W - 1, -W, -W + 1, -1, 1, W - 1, W, W + 1].every((d) => fig[pos(u, v) + d] < 0)) arm[pos(u, v)] = -1
+      })
+    }
     if (i > 0) finishSeams(id, parts)
     return parts
   }
@@ -462,6 +654,7 @@ function land(id, parts, t) {
 // On steep diagonals, ink the small exposed joint between two neighboring
 // pieces of the same limb. Work beneath the cels so existing detail survives.
 const joins = {
+  mummy: [8, 1],
   achilles: [8, 3],
   spartacus: [4, 2],
   minotaur: [5, 3],
@@ -503,7 +696,7 @@ function finishSeams(id, parts) {
       }
       if (outside) edge.push([(n % W) - 24, Math.floor(n / W) - 24, n])
     }
-    if (count > 3) pieces.push({ count, edge })
+    if (count > 3 || id === 'mummy') pieces.push({ count, edge })
   }
   pieces.sort((a, b) => b.count - a.count)
   for (const piece of pieces.slice(1)) {
@@ -560,13 +753,12 @@ function releaseStone(parts, original, p, i) {
   draw(12, elbowY, lx, ly, 9)
   draw(46, 34, 55, 34, 10)
   draw(55, 34, rx, ry, 9)
-  for (const [u, v] of [
-    [lx, ly],
-    [rx, ry]
-  ]) {
-    draw(u - 1, v + 2, u + 1, v - 3, 10)
-    draw(u - 1, v - 2, u + 1, v - 4, 9)
-  }
+  // Keep the two separate source fists and finger highlights.
+  each(original['Hand and weapon'], (u, v, c) => {
+    if (v < 8) return
+    if (u <= 17) put(front, p.x + lx + u - 14, p.y + ly + v - 13, c)
+    if (u >= 58) put(front, p.x + rx + u - 60, p.y + ry + v - 13, c)
+  })
   parts['Released stone'] = place(stone, 37, 8, x, y, a, i === 7)
 }
 

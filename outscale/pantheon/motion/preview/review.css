@@ -416,3 +416,20 @@ footer {
 #caveat:empty {
   display: none;
 }
+
+figcaption.picker {
+  padding: 5px 0 0;
+}
+#compare {
+  min-height: 34px;
+  max-width: 100%;
+  padding: 4px 3px 4px 8px;
+  font-size: 12px;
+  letter-spacing: 0.6px;
+  border-color: #78758c;
+  background-color: #343349;
+}
+figure + figure figcaption {
+  height: 39px;
+  padding-top: 15px;
+}

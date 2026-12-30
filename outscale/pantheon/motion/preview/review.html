@@ -11,13 +11,13 @@
   </head>
   <body>
     <header>
-      <div class="wrap"><b>PANTHEON</b> <a id="lab" href="./#arthur/walk">Open studio →</a></div>
+      <div class="wrap"><b>PANTHEON</b> <a id="lab" href="./#robin/victory">Open studio →</a></div>
     </header>
     <main class="wrap">
       <div class="title">
         <div>
           <div class="eyebrow" id="label">POSE STUDY</div>
-          <h1 id="name">Arthur</h1>
+          <h1 id="name">Robin Hood</h1>
         </div>
         <select id="fighter" aria-label="Choose a fighter"></select>
       </div>
@@ -25,7 +25,13 @@
       <section class="viewer">
         <div id="split">
           <figure>
-            <figcaption id="a">First pass</figcaption>
+            <figcaption class="picker">
+              <select id="compare" aria-label="Compare the current clip with">
+                <option value="previous">Previous</option>
+                <option value="source">Source sprite</option>
+                <option value="first">First pass</option>
+              </select>
+            </figcaption>
             <div class="ground">
               <canvas id="left" width="112" height="96" role="img" aria-label="Before"></canvas>
             </div>
@@ -76,7 +82,8 @@
         <div id="results"></div>
       </section>
       <footer>
-        90 fighters · 630 comparisons<br />Review labels below each animation describe the first pass.
+        90 fighters · 630 comparisons<br />The earlier verdicts refer to the first pass. Choose Source sprite
+        above to inspect costume details.
       </footer>
     </main>
   </body>

@@ -10,7 +10,6 @@ const hand = 'Hand and weapon'
 const rear = 'Trailing detail'
 const back = 'Behind figure'
 const other = 'Secondary motion'
-const mix = (a, b, t) => round(a + (b - a) * t)
 const put = (layer, x, y, c) => {
   if (x <= -24 || x >= 87 || y <= -24 || y >= 72) throw Error('Salute beyond frame ' + [x, y])
   layer[index(x, y)] = c
@@ -72,10 +71,71 @@ const lift = (x, y, dx, dy, a, inks, shoulder = [x, y], arc = 0, layer = hand) =
   layer
 })
 const pivot = (x, y, a, layer = hand) => lift(x, y, 0, 0, a, null, undefined, 0, layer)
-function move(parts, spec, t) {
+// Sampling lines down the original fabric, bracers or skin. Sample
+// across the old line at native resolution and along it at the new
+// length. Keep the inked outline even when a fold ends at transparency.
+const sleeves = {
+  musashi: [30, 31, 33, 33],
+  poseidon: [31, 27, 24, 25],
+  achilles: [45, 40, 51, 34],
+  ares: [22, 34, 13, 40],
+  hercules: [24, 27, 18, 32],
+  wukong: [36, 35, 43, 37],
+  tesla: [18, 25, 25, 32],
+  jekyll: [40, 30, 45, 26],
+  holmes: [43, 37, 47, 32],
+  hook: [43, 33, 52, 28],
+  gilgamesh: [44, 30, 47, 22],
+  puss: [38, 42, 43, 40],
+  aladdin: [35, 37, 40, 35],
+  ra: [36, 37, 46, 35],
+  reaper: [54, 37, 53, 31],
+  merlin: [43, 39, 47, 33],
+  cyclops: [12, 27, 14, 18],
+  monster: [23, 38, 26, 27],
+  napoleon: [23, 36, 28, 29],
+  billy: [13, 32, 21, 26],
+  alexander: [24, 27, 24, 19],
+  buddha: [19, 51, 26, 56],
+  snowqueen: [39, 35, 46, 30],
+  apollo: [38, 26, 50, 26],
+  genie: [24, 30, 36, 29]
+}
+function sleeve(layer, from, to, inks, src, line, taper = 0) {
+  join(layer, from, to, inks, taper)
+  if (!line) return
+  const [x, y] = from,
+    [u, v] = to,
+    [a, b, h, k] = line
+  const dx = u - x,
+    dy = v - y,
+    d = hypot(dx, dy),
+    len = hypot(h - a, k - b)
+  if (d < 3) return
+  const pad = Math.ceil(inks[3] / 2)
+  for (let j = min(y, v) - pad; j <= max(y, v) + pad; j++)
+    for (let i = min(x, u) - pad; i <= max(x, u) + pad; i++) {
+      const t = ((i - x) * dx + (j - y) * dy) / (d * d)
+      const r = ((j - y) * dx - (i - x) * dy) / d
+      if (t < 0 || t > 1 || Math.abs(r) >= (inks[3] - t * taper) / 2 - 1) continue
+      const c =
+        src[round(a + t * (h - a) - (r * (k - b)) / len) + 64 * round(b + t * (k - b) + (r * (h - a)) / len)]
+      if (c >= 0) put(layer, i, j, c)
+    }
+}
+function move(parts, spec, t, src, id) {
   const { x, y, dx, dy, a, inks, shoulder, arc, layer } = spec
   const to = [x + round(dx * t + arc * 4 * t * (1 - t)), y + round(dy * t)]
-  if (inks && t) join(parts.Underpainting, shoulder, to, inks, inks[3] > 6 ? 2 : 0)
+  if (inks && t)
+    sleeve(
+      parts.Underpainting,
+      shoulder,
+      to,
+      inks,
+      src,
+      layer === rear && id !== 'ares' ? null : sleeves[id],
+      inks[3] > 6 ? 2 : 0
+    )
   parts[layer] = turn(parts[layer], [x, y], to, round(a * t))
 }
 
@@ -95,7 +155,7 @@ function transfer(parts, from, to, test) {
 
 // Separate overlaps along the grip and keep the pixels of a neighbouring
 // face, belt, or thigh on their original cel when a forearm swings clear.
-function seams(id, parts) {
+function seams(id, parts, src) {
   const under = parts.Underpainting
   if (id === 'bunyan') transfer(parts, body, back, (x, y) => x === 14 && y === 17)
   if (id === 'joan') transfer(parts, body, hand, (x, y) => x === 36 && y === 14)
@@ -110,7 +170,8 @@ function seams(id, parts) {
       'Thunderbolt',
       (x, y) => y <= 6 || (x >= 24 && y <= 11) || (x <= 14 && y >= 11) || (x >= 28 && y === 12)
     )
-    join(under, [50, 36], [42, 33], [1, 7, 10, 8])
+    transfer(parts, body, rear, (x, y) => y >= 38 && y <= 44 && x >= (y < 42 ? 47 : 46))
+    join(under, [48, 35], [42, 33], [1, 7, 10, 7])
     transfer(parts, body, hand, (x, y) => x >= 22 && x <= 23 && y >= 13 && y <= 14)
   }
   if (id === 'poseidon') {
@@ -126,12 +187,15 @@ function seams(id, parts) {
     join(under, [33, 42], [37, 47], [1, 4, 11, 11])
     for (let y = 30; y <= 52; y++)
       for (let x = 32; x <= 41; x++)
-        put(
-          parts.Underpainting,
-          x,
-          y,
-          y < 39 ? (x === 37 ? 4 : 1) : x < 35 + (52 - y) * 0.36 ? 11 : x < 38 + (52 - y) * 0.28 ? 4 : 1
-        )
+        put(parts.Underpainting, x, y, y < 39 ? src[64 * (26 + ((y - 30) % 5)) + x - 7] : src[64 * y + 64 - x])
+  }
+  if (id === 'nightingale') {
+    // Bring the dark sleeve around the wrist and the lamp hook.
+    for (let y = 30; y <= 35; y++)
+      for (let x = 28; x <= 31; x++) {
+        const k = index(x, y)
+        if (parts[body][k] >= 4) parts[body][k] = src[64 * (y - 3) + x - 2]
+      }
   }
   if (id === 'monster') transfer(parts, body, hand, (x, y) => x === 44 && y === 39)
   if (id === 'werewolf') {
@@ -160,22 +224,36 @@ function seams(id, parts) {
     join(parts[hand], [44, 42], [19, 65], [3, 4, 6, 3])
   }
   if (id === 'houdini') {
-    join(under, [30, 22], [31, 35], [0, 1, 2, 11])
+    sleeve(under, [30, 22], [31, 35], [0, 1, 2, 11], src, [32, 35, 32, 42])
     join(under, [28, 23], [26, 33], [0, 1, 2, 5])
   }
   if (id === 'baba') {
     join(under, [37, 43], [39, 43], [0, 5, 8, 7])
     join(under, [32, 39], [40, 36], [0, 3, 6, 6])
   }
-  if (id === 'anubis') join(parts[hand], [45, 48], [44, 58], [4, 10, 10, 3])
+  if (id === 'anubis') {
+    join(parts[hand], [47, 33], [44, 58], [1, 10, 10, 3])
+    for (const y of [37, 44, 52, 58]) {
+      const x = round(47 - ((y - 33) * 3) / 25)
+      put(parts[hand], x - 1, y, 7)
+      put(parts[hand], x, y, 8)
+    }
+  }
   if (id === 'dracula') {
     transfer(parts, hand, body, (x, y) => x <= 50 && y <= 21)
     join(under, [23, 41], [14, 52], [0, 4, 7, 12])
   }
   if (id === 'monster') {
-    transfer(parts, body, 'Lower hand', (x, y, c) => x >= 28 && x <= 44 && y >= 27 && y <= 40 && c >= 6)
-    delete parts['Lower hand']
-    join(under, [30, 28], [31, 40], [0, 2, 3, 11])
+    const claw = (x, y) =>
+      y >= 27 &&
+      y <= 39 &&
+      x >= [39, 38, 37, 34, 33, 28, 28, 28, 28, 28, 35, 36, 37][y - 27] &&
+      x <= [42, 43, 44, 44, 44, 44, 44, 44, 44, 43, 42, 41, 40][y - 27]
+    for (const name of [body, hand]) transfer(parts, name, 'Lower hand', claw)
+    transfer(parts, hand, 'Old cuff', (x, y) => y >= 33 && x >= 44)
+    delete parts['Old cuff']
+
+    sleeve(under, [30, 28], [31, 40], [0, 2, 3, 11], src, [26, 26, 25, 40])
     join(under, [37, 28], [37, 38], [0, 2, 3, 8])
     join(under, [40, 29], [40, 34], [0, 2, 3, 8])
   }
@@ -204,6 +282,8 @@ function seams(id, parts) {
   if (id === 'cyclops') {
     join(under, [30, 21], [45, 21], [1, 4, 6, 15])
     join(under, [34, 19], [43, 15], [1, 4, 6, 8])
+    for (let y = 14; y <= 19; y++)
+      for (let x = 29; x < 50; x++) if (under[index(x, y)] >= 0) put(under, x, y, src[(y + 6) * 64 + x - 7])
   }
   if (id === 'buddha') {
     transfer(parts, rear, body, (x, y) => y > 39)
@@ -225,7 +305,10 @@ function seams(id, parts) {
   if (id === 'baba') transfer(parts, body, hand, (x, y) => x === 41 && y === 30)
   if (id === 'hercules') transfer(parts, body, hand, (x, y) => x === 39 && y === 42)
   if (id === 'piper') transfer(parts, body, hand, (x, y) => x >= 42 && x <= 44 && y === 33)
-  if (id === 'musashi') transfer(parts, hand, body, (x, y) => x === 38 && y === 45)
+  if (id === 'musashi') {
+    transfer(parts, hand, body, (x, y) => x === 38 && y === 45)
+    transfer(parts, body, hand, (x, y) => x >= 37 && y >= 33 && y <= 35)
+  }
   if (id === 'anubis') transfer(parts, 'Far leg', hand, (x, y) => x === 44 && y >= 52 && y <= 54)
   // The braid crosses the sleeve at rest. Keep its tail with the beard.
   if (id === 'blackbeard') transfer(parts, hand, body, (x, y) => x <= 44 && y >= 27)
@@ -263,11 +346,10 @@ const directions = {
   snowqueen: [lift(47, 29, 4, -15, -9, [1, 8, 12, 6], [44, 27], 4)],
   odin: [lift(52, 33, 2, -18, 0, [0, 1, 11, 6], [48, 30], 2)],
   hades: [lift(19, 33, -6, -20, 9, [0, 2, 4, 7], [22, 29], -2)],
-  nightingale: [lift(36, 33, -22, -21, 0, [0, 4, 11, 6], [28, 30], -3, other), pivot(43, 34, 24)],
+  nightingale: [lift(36, 33, -22, -21, 0, null, [28, 30], -3, other), pivot(43, 34, 24)],
   leonardo: [lift(38, 31, 6, -17, -12, [0, 2, 3, 7], [37, 32], 5)],
   monster: [lift(42, 31, 6, -12, -26, [0, 3, 4, 9], [39, 29], 3)],
   invisible: [lift(47, 30, 4, -14, -30, [0, 7, 11, 7], [44, 28], 4), pivot(35, 14, 14, rear)],
-  santa: [lift(51, 41, 8, -22, -51, [0, 6, 8, 8], [49, 40], 5)],
   gingerbread: [
     lift(39, 44, 5, -6, -29, [0, 4, 7, 6], [38, 43], 1),
     lift(24, 41, -3, -3, 73, [0, 4, 7, 6], [24, 42], -1, rear)
@@ -293,7 +375,7 @@ const directions = {
   horseman: [lift(41, 24, 3, -13, -11, [0, 1, 2, 6], [39, 26], 2)],
   mermaid: [
     lift(44, 25, 1, -5, -29, [3, 4, 10, 5], [42, 27]),
-    lift(25, 37, -7, -10, 108, [3, 4, 9, 5], [28, 33], -3, 'Fin arm'),
+    lift(25, 37, -12, -7, 65, [3, 4, 9, 5], [28, 33], -3, 'Fin arm'),
     pivot(28, 46, 24, other)
   ],
   peter: [pivot(40, 33, -32), pivot(26, 31, 58, rear)],
@@ -362,47 +444,13 @@ const directions = {
   minotaur: [lift(43, 34, 9, -6, -68, [0, 5, 10, 9], [40, 34], 2), pivot(13, 27, 132, rear)]
 }
 
-function archer(clip, p, i) {
-  if (i < 2) return clip.render(p, i)
-  const layers = { ...clip.render(p, 6) }
-  const t = [0, 0, 0.39, 0.85, 1, 0.62, 0.12][i]
-  const sleeve = (layers['40 Green sleeve'] = blank())
-  const fist = (layers['41 Raised glove'] = blank())
-  const elbow = [mix(18, 10, t), mix(34, 27, t)]
-  const knuckles = [mix(24, 1, t), mix(30, 13, t)]
-  for (const [name, layer] of Object.entries(layers)) {
-    if (name.endsWith(' draw')) delete layers[name]
-    if (name.endsWith(' Bowstring') || name.endsWith(' bow') || name.endsWith(' arm'))
-      layers[name] = turn(layer, [38, 34], [38, 34 + round(6 * t)], 0)
+export function reviseVictory({ id, rig, clip, paint, src }) {
+  // The owl rises above the shield. Keep the floor-length robe at its
+  // source height through the preparation and return.
+  if (id === 'athena') {
+    const robe = paint({})['Near leg']
+    return { ...clip, render: (p) => ({ ...paint({ ...p, y: 0 }), 'Near leg': robe }) }
   }
-  join(sleeve, [36, 35], [42, 35 + round(6 * t)], [1, 2, 4, 6])
-  join(sleeve, [23, 32], elbow, [1, 2, 4, 8])
-  join(sleeve, elbow, knuckles, [1, 3, 5, 6], 1)
-  join(fist, knuckles, knuckles, [1, 9, 11, 7])
-  return layers
-}
-function warrior(clip, p, i) {
-  const parts = { ...clip.render(p, i) }
-  if (i === 3 || i === 4) {
-    const sleeve = (parts['40 Raised vambrace'] = blank())
-    const rise = i === 3 ? 7 : 10
-    for (const [name, layer] of Object.entries(parts)) {
-      if (name.endsWith(' hands') || name.endsWith(' blade')) parts[name] = turn(layer, [0, 0], [2, -rise], 0)
-    }
-    join(sleeve, [40, 31], [45, 30 - rise], [0, 2, 3, 6])
-    for (const [name, layer] of Object.entries(parts)) {
-      if (name.endsWith(' hands')) {
-        delete parts[name]
-        parts['41 Sword grip'] = layer
-      }
-    }
-  }
-  return parts
-}
-
-export function reviseVictory({ id, rig, clip, paint }) {
-  if (id === 'robin') return { ...clip, render: (p, i) => archer(clip, p, i) }
-  if (id === 'mulan') return { ...clip, render: (p, i) => warrior(clip, p, i) }
   const direction = directions[id]
   if (!direction) return clip
   const beat = rig.beat
@@ -410,7 +458,6 @@ export function reviseVictory({ id, rig, clip, paint }) {
   // pump a second time before recovering. Heavy lifts get a deeper dip.
   const curve = [
     'gingerbread',
-    'santa',
     'alice',
     'peter',
     'bigfoot',
@@ -442,12 +489,20 @@ export function reviseVictory({ id, rig, clip, paint }) {
     render: ({ t }, i) => {
       const parts = paint({})
       if (!t) return parts
-      seams(id, parts)
+      seams(id, parts, src)
       if (id === 'reaper') {
-        join(parts.Underpainting, [47, 36], [52 + round(3 * t), 26 - round(12 * t)], [0, 2, 4, 9])
+        sleeve(
+          parts.Underpainting,
+          [47, 36],
+          [52 + round(3 * t), 26 - round(12 * t)],
+          [0, 2, 4, 9],
+          src,
+          sleeves.reaper,
+          2
+        )
         join(parts.Underpainting, [42, 37], [53 + round(3 * t), 26 - round(12 * t)], [1, 8, 8, 3])
       }
-      if (id === 'reaper') join(parts[hand], [42, 37], [53 + round(3 * t), 26 - round(12 * t)], [1, 8, 8, 3])
+
       if (id === 'tinker')
         join(
           parts.Underpainting,
@@ -455,78 +510,157 @@ export function reviseVictory({ id, rig, clip, paint }) {
           [49 + round(5 * t), 33 - round(15 * t)],
           [0, 4, 7, 3]
         )
-      if (id === 'genie') {
-        for (let y = 27; y <= 35; y++)
-          for (let x = 24; x < 49; x++)
+      if (id === 'genie' && t > 0) {
+        // Undo the crossed arms. Reuse the lower rib shading beneath
+        // the beard, leaving the turban, neck and gold trim untouched.
+        for (let y = 26; y <= 35; y++)
+          for (let x = 19; x <= 51; x++)
             for (const layer of [hand, body]) {
               const k = index(x, y)
-              if (parts[layer][k] >= 0)
-                parts[layer][k] =
-                  x > 36 && x < 46 && y < 30 ? 6 : y < 31 ? 0 : y === 31 && x > 30 ? 2 : x < 29 || x > 45 ? 0 : 1
+              if (parts[layer][k] < 0) continue
+              if ((x > 45 && y > 28) || (x < 23 && y >= 30)) parts[layer][k] = -1
+              else if (x <= 29 && y < 29) parts[layer][k] = src[(y - 6) * 64 + x]
+              else if (x > 41 && y < 29) parts[layer][k] = src[(y - 6) * 64 + x]
+              else if (x <= 45) parts[layer][k] = src[(35 + round((y - 26) * 0.44)) * 64 + min(43, max(25, x))]
             }
+        const ribs = [
+          '2206665512220556660022',
+          '2100000000000000000022',
+          ' 21055555115555551002 ',
+          ' 22100666020006651022 ',
+          '  210000012100000022  ',
+          '  22100155555000122   ',
+          '   2250660020665022   ',
+          '   2210000010000022   '
+        ]
+        for (const [j, line] of ribs.entries())
+          for (let i = 0; i < line.length; i++) if (line[i] !== ' ') put(parts[hand], 23 + i, 26 + j, +line[i])
       }
-      if (id === 'cyclops') join(parts.Underpainting, [56, 22], [56, 16 - round(14 * t)], [1, 7, 11, 10])
+      if (id === 'cyclops')
+        sleeve(parts.Underpainting, [56, 22], [56, 16 - round(14 * t)], [1, 7, 11, 10], src, [57, 26, 56, 18], 2)
       if (id === 'joan') join(parts[hand], [45, 42], [40, 70], [0, 6, 6, 3])
       if (id === 'bunyan') join(parts[back], [12, 14], [58, 17], [0, 4, 7, 5])
       if (id === 'tin') join(parts[back], [14, 16], [54, 25], [0, 9, 9, 3])
       if (id === 'gilgamesh') {
         join(parts[back], [16, 14], [54, 20], [1, 7, 7, 3])
         transfer(parts, body, hand, (x, y) => x >= 44 && x < 50 && y >= 16 && y < 23)
-        move(parts, lift(47, 20, 0, -13, 0, [1, 7, 10, 6], [46, 27]), t)
+        transfer(parts, body, hand, (x, y) => x >= 49 && x <= 50 && y >= 23 && y <= 25)
+        move(parts, lift(47, 20, 0, -13, 0, [1, 7, 10, 6], [46, 27]), t, src, id)
       }
-      for (const spec of direction) move(parts, spec, t)
+      for (const spec of direction) move(parts, spec, t, src, id)
+      if (id === 'reaper') {
+        // Keep the lower grip over the shaft, and the shaft ahead of
+        // the hanging cuff. Fill the opening left in the cloak.
+        sleeve(parts.Underpainting, [46, 42], [50, 35], [1, 1, 4, 10], src, [48, 51, 47, 43], 2)
+        join(parts[hand], [43, 38], [52 + round(3 * t), 27 - round(12 * t)], [1, 8, 8, 3])
+        for (let y = 36; y <= 40; y++) for (let x = 39; x <= 46; x++) put(parts[hand], x, y, src[y * 64 + x])
+      }
+      if (id === 'nightingale') {
+        const wrist = [36 + round(-22 * t - 12 * t * (1 - t)), 33 - round(21 * t)]
+        const elbow = [round((wrist[0] + 26) / 2 - 3 * t), round((wrist[1] + 30) / 2 + 2 * t)]
+        const l = parts[hand]
+        sleeve(l, [26, 30], elbow, [0, 1, 1, 7], src, [26, 27, 30, 32], 1)
+        sleeve(l, elbow, wrist, [0, 1, 1, 6], src, [28, 28, 31, 33], 1)
+        for (let y = -2; y <= 1; y++)
+          for (let x = -2; x <= 2; x++) put(l, wrist[0] + x, wrist[1] + y, src[(32 + y) * 64 + 36 + x])
+      }
       if (id === 'holmes') {
         // Straighten out of the examining stoop with the lens held aloft.
-        incline(parts, { pivot: 29, base: 53, degrees: round(-21 * t), exclude: (name) => name.endsWith('leg') })
+        incline(parts, {
+          pivot: 29,
+          base: 53,
+          degrees: round(-21 * t),
+          exclude: (name) => name.endsWith('leg')
+        })
       }
+      if (t > 0 && ['medusa', 'alice'].includes(id)) {
+        // Lift the lowered hand as a whole, including the cuff and
+        // fingers. The bottom of Alice's hand pinches the skirt.
+        const alice = id === 'alice'
+        const mask = alice
+          ? (x, y) =>
+              y >= 32 &&
+              y <= 46 &&
+              x <= [29, 29, 29, 29, 29, 29, 28, 27, 25, 24, 24, 23, 21, 20, 19][y - 32] &&
+              x >= 16
+          : (x, y) =>
+              y >= 29 && y <= 43 && x <= [27, 27, 26, 25, 24, 22, 21, 20, 18, 17, 16, 16, 15, 15, 14][y - 29]
+        for (const name of Object.keys(parts)) transfer(parts, name, 'Cheer', mask)
+        const joint = alice ? [28, 32] : [27, 30]
+        const to = [joint[0] - round((alice ? 3 : 6) * t), joint[1] - round(2 * t)]
+        join(parts.Underpainting, joint, to, alice ? [0, 7, 8, 5] : [2, 3, 6, 5])
+        parts.Cheer = turn(parts.Cheer, joint, to, round((alice ? 103 : 68) * t))
+      }
+      if (id === 'monster' && t <= 0) delete parts['Lower hand']
       if (
-        [
-          'napoleon',
-          'billy',
-          'alice',
-          'apollo',
-          'medusa',
-          'monster',
-          'snowqueen',
-          'alexander',
-          'buddha',
-          'genie'
-        ].includes(id) &&
-        t > 0
+        t > 0 &&
+        ['napoleon', 'billy', 'apollo', 'monster', 'snowqueen', 'alexander', 'buddha', 'genie'].includes(id)
       ) {
         const [x, y, dx, dy, colors, skin] = {
           alexander: [26, 20, -12, -16, [0, 7, 11, 6], [0, 9, 11, 6]],
           buddha: [24, 42, 16, -13, [0, 7, 9, 6], [0, 9, 10, 5]],
-          genie: [22, 23, -13, -14, [2, 0, 6, 9], [2, 0, 6, 9]],
-          monster: [25, 28, -17, -16, [0, 2, 4, 8], [0, 9, 11, 7]],
-          snowqueen: [30, 29, -17, -10, [1, 8, 12, 7], [1, 8, 12, 5]],
+          genie: [22, 23, -14, -15, [2, 0, 6, 9], [2, 0, 6, 9]],
+          monster: [25, 28, -16, -13, [0, 2, 4, 8], [0, 9, 11, 7]],
+          snowqueen: [30, 29, -24, -18, [1, 8, 12, 7], [1, 8, 12, 5]],
           apollo: [23, 25, -13, -17, [0, 7, 8, 6], [0, 8, 12, 5]],
-          medusa: [26, 29, -17, -13, [2, 3, 6, 5], [2, 3, 6, 5]],
-          napoleon: [41, 28, 8, -24, [0, 2, 5, 7], [0, 8, 9, 6]],
-          billy: [34, 26, 12, -15, [0, 2, 4, 6], [0, 7, 11, 5]],
-          alice: [27, 31, -16, -12, [0, 7, 8, 5], [0, 10, 11, 5]]
+          napoleon: [42, 28, 9, -24, [0, 2, 5, 7], [0, 8, 9, 6]],
+          billy: [34, 26, 12, -15, [0, 2, 4, 6], [0, 7, 11, 5]]
         }[id]
         const u = x + round(dx * t),
           v = y + round(dy * t)
-        const elbow = [round((x + u) / 2 + Math.sign(dx) * 4 * t), round((y + v) / 2 + 2 * t)]
+        const elbow = [
+          round((x + u) / 2 + Math.sign(dx) * (id === 'napoleon' ? 7 : 4) * t),
+          round((y + v) / 2 + 2 * t)
+        ]
         const l = (parts['Salute'] = blank())
-        join(l, [x, y], elbow, colors)
-        join(l, elbow, [u, v], colors, 1)
-        join(l, [u, v], [u, v - 1], skin)
-        // Thumb and cuff break the fist outline at board scale.
-        put(l, u - 1, v - 1, skin[2])
-        put(l, u + 1, v, skin[1])
-        put(l, u, v + 1, skin[0])
+        if (id === 'monster') {
+          const claw = parts['Lower hand']
+          delete parts['Lower hand']
+          parts['Lower hand'] = turn(claw, [31, 34], [u, v], round(-95 * t))
+        }
+        const upper = id === 'genie' ? [20, 21, 24, 28] : sleeves[id]
+        sleeve(l, [x, y], elbow, colors, src, upper)
+        if (id === 'billy') sleeve(l, elbow, [u, v], skin, src, [17, 34, 24, 37], 1)
+        else sleeve(l, elbow, [u, v], colors, src, sleeves[id], 1)
+        // A short thumb, curled fingertips, knuckle highlights and a
+        // dark lower edge read in the five pixels available for a hand.
+        const fist = (x, y, side) => {
+          const rows =
+            id === 'genie'
+              ? [' 00000 ', '0221220', '0212220', '0122120', '0111110', ' 01110 ', '  000  ']
+              : [' 000  ', '02220 ', '021220', '012110', ' 0100 ']
+          rows.forEach((line, j) =>
+            Array.from(line, (n, i) => {
+              if (n !== ' ') put(l, x + side * (i - (line.length >> 1)), y + j - (rows.length >> 1) - 1, skin[+n])
+            })
+          )
+        }
+        if (id === 'snowqueen') {
+          sleeve(l, [u, v], [u - 4, v - 2], [1, 11, 12, 4], src, [48, 26, 53, 24])
+          put(l, u - 2, v - 3, 11)
+        } else if (id !== 'monster') fist(u, v, Math.sign(dx))
+        if (id === 'napoleon') join(l, [u - 2, v + 2], [u + 2, v + 2], [0, 8, 9, 3])
+        if (id === 'alexander') join(l, [u - 2, v + 3], [u + 2, v + 2], [0, 6, 10, 3])
         if (id === 'genie') {
-          const ex = 41 + round(14 * t),
+          const ex = 41 + round(15 * t),
             ey = 24 - round(16 * t)
-          join(l, [41, 25], [ex, 24], colors)
-          join(l, [ex, 24], [ex, ey], colors)
-          join(l, [ex, ey], [ex, ey - 2], skin)
-          join(l, [ex - 2, ey + 4], [ex + 2, ey + 4], [2, 7, 10, 4])
-          join(l, [u - 1, v + 4], [u + 3, v + 3], [2, 7, 10, 4])
+          const right = [ex + 2, 24 - round(3 * t)]
+          sleeve(l, [41, 25], right, [2, 0, 6, 11], src, [21, 21, 29, 29], 1)
+          sleeve(l, right, [ex, ey], colors, src, [41, 30, 50, 30], 1)
+          fist(ex, ey, 1)
+          for (const [cx, cy] of [
+            [ex, ey],
+            [u, v]
+          ]) {
+            for (let j = 0; j < 5; j++)
+              for (let i = -4; i <= 4; i++) {
+                const c = src[(24 + j) * 64 + 25 + i]
+                put(l, cx + i, cy + 3 + j, i === -4 || i === 4 || j === 0 || j === 4 ? 2 : c >= 4 ? c : 7)
+              }
+          }
         }
       }
+
       return parts
     }
   }

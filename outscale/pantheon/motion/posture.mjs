@@ -1,7 +1,7 @@
 // Offline upper-body articulation. Use the same inverse map at both sides
 // of a seam. The boot, hips and lower coat stay on their own tracks.
 import { blank, W, H } from './paint.mjs'
-const { round, min, max, cos, sin, PI } = Math
+const { round, min, max, cos, sin, tan, PI } = Math
 export const pos = (x, y) => (24 + y) * W + x + 24
 export function put(out, x, y, c) {
   if (c >= 0 && x >= -23 && x <= 86 && y >= -23 && y <= 71) out[pos(x, y)] = c
@@ -61,4 +61,24 @@ export function place(cel, x, y, u, v, deg, land = false) {
       if (a >= -23 && a <= 86 && b >= -23 && b <= 71) out[pos(i, j)] = cel[pos(a, b)]
     }
   return out
+}
+
+// Three integer shears are reversible. No source pixels compete for
+// the same destination when the forearm or blade changes direction.
+export function turn(src, x, y, u, v, angle) {
+  const n = round(angle / 90),
+    a = ((angle - n * 90) * PI) / 180
+  const skew = tan(a / 2),
+    rise = sin(a)
+  const dst = blank()
+  each(src, (sx, sy, c) => {
+    let px = sx - x,
+      py = sy - y
+    for (let i = 0; i < ((n % 4) + 4) % 4; i++) [px, py] = [-py, px]
+    px -= round(skew * py)
+    py += round(rise * px)
+    px -= round(skew * py)
+    put(dst, u + px, v + py, c)
+  })
+  return dst
 }

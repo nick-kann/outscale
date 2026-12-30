@@ -1,6 +1,19 @@
 # Animation review
 
-## Current review
+## Victory and defeat follow-up
+
+Astra reviewed both actions for all 90 fighters, including Perseus. In the [comparison viewer](preview/review.html#robin/victory), **Previous** shows the version from `5a38dc7`. Choose **Source sprite** to check the original costume. The notes below each clip record any remaining visual concern.
+
+| Action and notes | Revised | Retained |
+| --- | ---: | ---: |
+| [Victory](audit/finale-victory.json) | 36 | 54 |
+| [Defeat](audit/finale-defeat.json) | 60 | 30 |
+
+Robin's raised fist carries the rolled cuff and leather bracer. Santa's mitten carries the fur trim. Their planted legs keep the original pixels throughout victory. In defeat the boots turn with the lower legs, with separate motion for the cloak or coat. Robin's cape covers most of the tucked leg. Check this overlap at tile size.
+
+The [tests](motion.test.mjs) check planted soles, robe hems and costume details on moving limbs. Comparing exports against `5a38dc7` confirmed that all 450 other clips kept their pixels, timing, loop settings and still frames.
+
+## Roster comparison against the first pass
 
 The seven Astra specialists each reviewed one state for the 89 fighters following the Perseus study. The [18 review batches](choreography.mjs) follow roster order, skipping Perseus. Batches 1 to 17 contain five fighters apiece. Batch 18 contains four. Open the [comparison viewer](preview/review.html) on the preview server for the first pass, the current clip, and a note on each action. [The notes](audit/) record visual caveats as well as changes.
 
@@ -19,7 +32,7 @@ The seven Astra specialists each reviewed one state for the 89 fighters followin
 
 ### Verification
 
-- The current export has 4,038 drawings and 5,017 timed keys. All 90 idle cycles have different lengths, from 2.37 to 7.487 seconds.
+- The current export has 4,039 drawings and 5,017 timed keys. All 90 idle cycles have different lengths, from 2.37 to 7.487 seconds.
 - The [motion tests](motion.test.mjs) check the 70 alternating walks for opposite leads, two lifted passes and ground contact. They also compare travelling shoe pixels before compositing. Where both the shoe and its original are visible in their own layers, they must match. The approved Leonidas walk and victory are compared separately, pixel by pixel and hold by hold. The other 20 travel clips include swimming, riding, skating, quadrupeds, floating and flight.
 - The builder reopens every editable Aseprite file and compares the flattened keys and times. The headless Chromium comparison check stepped through all 630 clips, read both versions of every sheet and checked page widths from 320 to 1,280 CSS pixels. Both the hosted and self-contained copies displayed all 630 first-pass notes.
 - In one eight-second run at 390 × 844 CSS pixels and 3× device scale, the ten-fighter scene recorded 139 idle draws. A second eight-second run recorded 804 walking draws. Pausing produced no draws for 850 ms. These are emulated browser measurements. A physical phone is needed to assess sustained frame pacing and battery use.

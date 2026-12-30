@@ -11,6 +11,8 @@ const atlas = json('preview/art/motion')
 const old = { ...json('preview/audit/before/clips'), perseus: json('preview/audit/perseus') }
 const { width, height, columns } = atlas
 const current = { batches, notes: {} }
+const previous = json('preview/audit/previous/clips')
+const endings = ['victory', 'defeat']
 const changes = {
   idle: 'The mirror tips slightly and a highlight moves across the glass. Both sandals stay planted.',
   walk: 'Watch the sandals at steps 1 and 5. The near leg changes from leading to trailing. Steps 3 and 7 are the passes.',
@@ -27,6 +29,10 @@ for (const state of states) {
   const notes = json('audit/' + state)
   assert.deepEqual(Object.keys(notes).sort(), batches.flat().sort(), state + ' reviews')
   reviews[state] = { ...notes, perseus: [changes[state], ''] }
+  if (endings.includes(state)) {
+    reviews[state] = json('audit/finale-' + state)
+    assert.deepEqual(Object.keys(reviews[state]).sort(), [...ids].sort(), state + ' ending reviews')
+  }
   current.notes[state] = {}
 }
 
@@ -52,15 +58,21 @@ function differs(a, b, previous, next) {
 for (const id of ids) {
   const a = load(id === 'perseus' ? 'audit/perseus' : 'audit/before/' + id)
   const b = load('art/' + id)
+  const prior = load('audit/previous/' + id)
   for (const state of states) {
     const changed = differs(a, b, old[id][state].sequence, atlas.fighters[id][state].sequence)
     const [note, caveat] = reviews[state][id]
     assert(note?.trim() && typeof caveat === 'string', id + '/' + state)
-    current.notes[state][id] = [note, caveat, changed]
+    const row = [note, caveat, changed]
+    if (endings.includes(state))
+      row.push(differs(prior, b, previous[id][state].sequence, atlas.fighters[id][state].sequence))
+    current.notes[state][id] = row
   }
 }
 for (const state of states) {
   const total = batches.flat().filter((id) => current.notes[state][id][2]).length
   console.log(state, total, 'changes in', batches.length, 'batches')
 }
+for (const state of endings)
+  console.log(state, ids.filter((id) => current.notes[state][id][3]).length, 'changed since last review')
 writeFileSync(file('preview/audit/current.json'), JSON.stringify(current, null, 2) + '\n')

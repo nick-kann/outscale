@@ -408,16 +408,135 @@ test('all seven specialists have notes for the 18 batches and the reference stud
   )
   assert.deepEqual(Object.keys(notes), Object.keys(fighters.perseus))
   for (const [state, rows] of Object.entries(notes)) {
-    const source = JSON.parse(readFileSync(local('audit/' + state + '.json')))
-    assert.deepEqual(Object.keys(source).sort(), batches.flat().sort())
+    const ending = ['victory', 'defeat'].includes(state)
+    const source = JSON.parse(readFileSync(local('audit/' + (ending ? 'finale-' : '') + state + '.json')))
+    assert.deepEqual(Object.keys(source).sort(), (ending ? atlas.groups : batches).flat().sort())
     assert.deepEqual(Object.keys(rows), atlas.groups.flat())
     for (const [id, [note, caveat, changed]] of Object.entries(rows)) {
       assert.ok(note.trim())
       assert.equal(typeof caveat, 'string')
       assert.equal(typeof changed, 'boolean')
-      if (id !== 'perseus') assert.deepEqual([note, caveat], source[id], id + '/' + state)
+      if (ending) assert.equal(typeof rows[id][3], 'boolean')
+      if (ending || id !== 'perseus') assert.deepEqual([note, caveat], source[id], id + '/' + state)
     }
   }
   assert.equal(notes.walk.leonidas[2], false)
   assert.equal(notes.victory.leonidas[2], false)
+})
+
+// Compare both the composite on the battlefield and the hidden leg cels.
+// Robin's bow crosses his far knee, but the leather under it must not change.
+for (const id of ['robin', 'santa', 'mulan']) {
+  test(id + ' keeps the planted legs and hem in every victory key', () => {
+    const sheet = rgba('preview/art/' + id + '.png')
+    const source = rgba('../../art/sprites/' + id + '.png')
+    const pixel = (data, at) => (data[at + 3] ? data.readUInt32BE(at) : 0)
+    for (const [frame] of fighters[id].victory.sequence) {
+      for (let v = { robin: 48, santa: 50, mulan: 46 }[id]; v < 72; v++)
+        for (let u = 0; u < 64; u++) {
+          if (id === 'robin' && u >= 39 && v < 64) continue
+          const x = (frame % columns) * width + 24 + u
+          const y = Math.floor(frame / columns) * height + 24 + v
+          assert.equal(
+            pixel(sheet, (y * columns * width + x) * 4),
+            pixel(source, (v * 64 + u) * 4),
+            id + ' ' + [frame, u, v]
+          )
+        }
+    }
+  })
+  test(id + ' carries original detail through both ending poses', () => {
+    const file = new Aseprite(readFileSync(local('source/' + id + '.aseprite')), id)
+    file.parse()
+    const get = (frame, layer) => file.frames[frame].cels.find((c) => file.layers[c.layerIndex].name === layer)
+    const colors = (cel) =>
+      Array.from(cel.rawCelData)
+        .filter(Boolean)
+        .sort((a, b) => a - b)
+    const win = file.tags[5],
+      fall = file.tags[6]
+    if (id !== 'santa')
+      for (let k = win.from; k <= win.to; k++) {
+        for (const side of ['1 Far leg', '2 Near leg']) {
+          const cel = get(k, side),
+            n = get(0, side)
+          assert.deepEqual(
+            [cel.xpos, cel.ypos, cel.w, cel.h, cel.rawCelData],
+            [n.xpos, n.ypos, n.w, n.h, n.rawCelData],
+            side
+          )
+        }
+      }
+    // Integer turns preserve every color count even as the silhouette rotates.
+    const rigid = {
+      robin: [['4 arm', '22 Bow arm'], ['25 Leather bracer'], ['26 Drawing hand']],
+      mulan: [
+        ['6 hands', '22 Sword hands'],
+        ['7 blade', '23 Curved sword']
+      ],
+      santa: [
+        ['32 Mitten', '32 Mitten', '36 Fallen mitten'],
+        ['31 White cuff', '31 White cuff', null]
+      ]
+    }[id]
+    for (const [source, raised = source, lowered = raised] of rigid) {
+      const n = colors(get(0, source) ?? get(win.from + 1, source))
+      assert.ok(new Set(n).size >= 4)
+      for (const [tag, key] of [
+        [win, raised],
+        [fall, lowered]
+      ]) {
+        if (!key) continue
+        for (let k = tag.from + 1; k <= tag.to; k++) {
+          if (id === 'santa' && k === win.to) continue // returns to the complete neutral cel
+          assert.deepEqual(colors(get(k, key)), n, key + ' frame ' + k)
+        }
+      }
+    }
+    const boots =
+      id === 'santa' ? ['27 Boot under sack', '28 Leading boot'] : ['12 Tucked boot', '13 Supporting boot']
+    for (const key of boots) {
+      const original = colors(get(fall.from + 1, key))
+      for (let k = fall.from + 2; k <= fall.to; k++) {
+        const actual = colors(get(k, key))
+        const expected = new Map()
+        for (const color of original) expected.set(color, (expected.get(color) ?? 0) + 1)
+        for (const color of actual) expected.set(color, (expected.get(color) ?? 0) - 1)
+        // The inside crease of a turning ankle can reveal extra pixels.
+        assert.ok(
+          [...expected.values()].every((value) => value <= 0),
+          key + ' loses source material on ' + k
+        )
+      }
+    }
+  })
+}
+
+test('victory keeps each planted sole or floor-length hem in place beneath props', () => {
+  let checked = 0
+  for (const id of Object.keys(fighters)) {
+    // Leonidas has an approved toe roll. Santa's intact lower half is
+    // checked on the composite above. Flights can leave the ground.
+    if (id === 'leonidas' || id === 'santa' || airborne.has(id)) continue
+    const file = new Aseprite(readFileSync(local('source/' + id + '.aseprite')), id)
+    file.parse()
+    const { from, to } = file.tags[5]
+    for (const side of ['Near leg', 'Far leg']) {
+      function base(index) {
+        const cel = file.frames[index].cels.find((c) => file.layers[c.layerIndex].name.endsWith(side))
+        const pixels = []
+        if (cel)
+          for (let k = 0; k < cel.rawCelData.length; k++) {
+            const y = cel.ypos + Math.floor(k / cel.w)
+            if (y >= height - 4 && cel.rawCelData[k]) pixels.push([cel.xpos + (k % cel.w), y, cel.rawCelData[k]])
+          }
+        return pixels
+      }
+      const original = base(0)
+      if (!original.length) continue
+      checked++
+      for (let i = from; i <= to; i++) assert.deepEqual(base(i), original, id + ' ' + side + ' ' + (i - from + 1))
+    }
+  }
+  assert.ok(checked >= 130, 'expected both feet on most of the roster')
 })
