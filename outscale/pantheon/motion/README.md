@@ -8,6 +8,12 @@ Open [the comparison](http://localhost:3000/review.html#robin/victory) after sta
 
 The specialists used [Perseus](perseus.mjs) as a reference and reviewed the other 89 fighters in [18 batches](choreography.mjs) of up to five. These are smaller than the six 15-fighter groups in the studio. The [workflow and tool comparison](WORKFLOW.md) explains how to use the [repo skill](../../../.agents/skills/pantheon-animation/SKILL.md). Run `node inspect.mjs leonidas perseus` to inspect opposing contacts from exported leg layers.
 
+## Texture review
+
+The [texture viewer](http://localhost:3000/textures.html#medusa/walk) opens each flagged clip at the frame cited in [Astra’s notes](preview/audit/textures.json). Tap a detail on either side to magnify the same area in both views. The upper arrows move through the filtered list. The arrows below the sprites move by one frame. Choose **All clips** to include fighters with no visible issue.
+
+The notes refer to the export at `196fcc6` and cover idle, walk, attack, take hit and wounded idle. For each action and fighter, a finding stores the frame number counting from one, confidence, observation and primary issue (changed detail or gap). A null entry means the review found no issue. The viewer reads the current sheets. After changing a clip, check its note and frame number again.
+
 ## Review a fighter
 
 Serve the [preview](preview/) as a static directory. From this directory run `python3 -m http.server 3000 --directory preview` and open [the lab](http://localhost:3000/). Playback needs no build tools.
@@ -64,4 +70,4 @@ For a targeted rebuild use `node build.mjs wolf loki` or `node build.mjs 5` (stu
 2. [choreography.mjs](choreography.mjs) prepares each fighter from the source palette and independent parts. Edit the matching state in [idle](idle.mjs), [walk](stride.mjs), [attack](strikes.mjs), [damage](hit.mjs), [wounded](wounded.mjs), [victory](salute.mjs) or [defeat](defeat.mjs). [posture.mjs](posture.mjs) supplies shared joint and prop transforms. The original trio also uses [trio.mjs](trio.mjs), [poses.mjs](poses.mjs) and [details.mjs](details.mjs). For Robin Hood, Santa and Mulan, edit victory and defeat in [finale.mjs](finale.mjs). The approved walk and victory override the corresponding Leonidas states.
 3. Use `node study.mjs walk 1 2` for two five-fighter batches or `SCALE=3 node study.mjs wounded robin mulan` for a closer look. Each row begins with the original. The command prints the output folder, representative key and frame durations in milliseconds. Use `STUDY_DIR` to choose another folder. These sheets do not overwrite runtime art.
 4. [build.mjs](build.mjs) checks roster coverage, verifies the original pose, deduplicates drawings and exports the files. It reopens each indexed Aseprite file through a separate parser and checks every flattened frame and hold. [Tests](motion.test.mjs) also compare the rendered Leonidas walk and victory against the approved PNG.
-5. Update [the specialist notes](audit/) for changed poses. [report.mjs](report.mjs) compares visible pixels and durations against the preserved first pass and, for victory and defeat, the previous revision. Frame numbers alone can change when a different action in the sheet is edited. The comparison files live in [preview/audit](preview/audit/) and are only loaded by the comparison viewer.
+5. Update [the specialist notes](audit/) for changed poses. [report.mjs](report.mjs) compares visible pixels and durations against the preserved first pass and, for victory and defeat, the previous revision. Frame numbers alone can change when a different action in the sheet is edited. The comparison files live in [preview/audit](preview/audit/) and are only loaded by the review pages.

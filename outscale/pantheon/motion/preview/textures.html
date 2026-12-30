@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#101220" />
+    <title>Pantheon · Texture review</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="review.css" />
+    <link rel="stylesheet" href="textures.css" />
+    <script type="module" src="textures.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <b>PANTHEON</b>
+        <a id="studio" href="./"
+          >Open studio
+          <svg width="12" height="12" aria-hidden="true" viewBox="0 0 12 12">
+            <path d="M2 10L10 2M2 2H10V10" stroke="currentColor" stroke-width="1.6" fill="none" /></svg
+        ></a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="title">
+        <div>
+          <div class="eyebrow" id="state">Texture review</div>
+          <h1 id="name">Loading…</h1>
+        </div>
+        <nav aria-label="Review queue">
+          <button id="back" aria-label="Previous clip">‹</button>
+          <output id="position"></output>
+          <button id="forward" aria-label="Next clip">›</button>
+        </nav>
+      </div>
+      <section class="viewer" aria-label="Compare with the original sprite">
+        <div id="split">
+          <figure>
+            <figcaption>Original sprite</figcaption>
+            <div class="stage">
+              <canvas width="112" height="96" id="source" role="img" aria-label="Original"></canvas>
+            </div>
+          </figure>
+          <figure>
+            <figcaption id="frame">Animation</figcaption>
+            <div class="stage">
+              <canvas width="112" height="96" id="motion" role="img" aria-label="Current frame"></canvas>
+            </div>
+          </figure>
+        </div>
+        <div class="controls">
+          <button id="play" aria-label="Play">
+            <svg width="16" height="16" aria-hidden="true" viewBox="0 0 16 16">
+              <path fill="currentColor" d="M3 1L15 8L3 15Z" />
+            </svg>
+          </button>
+          <button id="prev" aria-label="Previous frame">‹</button>
+          <output id="count"></output>
+          <button id="next" aria-label="Next frame">›</button>
+          <select id="speed" aria-label="Playback speed">
+            <option value="1">1×</option>
+            <option value=".5" selected>½×</option>
+            <option value=".25">¼×</option>
+          </select>
+          <button id="tile" aria-pressed="false">Tile size</button>
+        </div>
+        <div class="finding">
+          <div><strong id="level"></strong><button id="reset"></button></div>
+          <p id="observation"></p>
+        </div>
+      </section>
+      <p id="helper">Tap either sprite to zoom in on a detail. Tap again to zoom out.</p>
+      <p role="alert" id="error"></p>
+      <section class="queue">
+        <div class="eyebrow">Astra · Texture review</div>
+        <h2 id="totals">90 fighters · 450 clips</h2>
+        <div class="filters">
+          <select id="filter" aria-label="Show results"></select>
+          <select id="action" aria-label="Filter by action"></select>
+        </div>
+        <div class="search">
+          <input
+            type="search"
+            id="search"
+            placeholder="Find a fighter"
+            aria-label="Find a fighter"
+            autocomplete="off"
+          />
+          <output id="matches"></output>
+        </div>
+        <div id="list" aria-label="Clips"></div>
+      </section>
+      <footer>
+        <p>Review of <code>196fcc6</code> · 90 fighters · 5 actions</p>
+        <p>
+          Clear findings are grouped by the main issue in the frame. Look for a changed surface detail or a
+          gap where the background shows through. A possible change might be explained by the pose or an
+          overlap. Each flagged clip opens on a frame chosen for comparison. Playback starts at half speed.
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>
