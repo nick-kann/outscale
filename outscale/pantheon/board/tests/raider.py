@@ -1,4 +1,4 @@
-"""Check the same Raider decisions with the browser worker and local planner."""
+"""Check Raider, Palm and advancing shooter decisions on both layouts."""
 from preview import base, launch
 from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
@@ -13,13 +13,32 @@ with sync_playwright() as pw:
         states.append(page.evaluate("""async()=>{
           const chosen=[]
           for(const level of ['easy','normal','hard','expert']){
-            for(const spec of [null,'werewolf tin tortoise invisible hannibal beowulf bigfoot hercules buddha musashi'.split(' ')]){
+            for(const scenario of ['preset','melee','palm','fire']){
               if(mode!=='lobby')returnLobby()
-              profile='rush';customRival=spec;seed=6688;levelSelect(level)
+              const fixture=scenario==='palm'||scenario==='fire'
+              profile=fixture?'defense':'rush'
+              customRival=scenario==='melee'?'werewolf tin tortoise invisible hannibal beowulf bigfoot hercules buddha musashi'.split(' '):null
+              seed=6688;levelSelect(level)
               if(labMethod!==levelTable[level])throw Error('difficulty')
-              const teams=[starter,rivalDeck()]
+              const teams=[scenario==='palm'?['buddha',...starter.slice(1)]:starter,rivalDeck()]
               let match=createMatch(teams,seed)
-              for(let r=1;r<=5;r++){
+              if(fixture){
+                match.round=14
+                const add=(type,x,y,side,hp)=>{
+                  const u=spawn(type,at(x,y),!!side,hp)
+                  match.board[u.id]=u;match.teams[side].played.push(type)
+                  return u
+                }
+                for(const team of match.teams){team.pile=[];team.hand=[]}
+                if(scenario==='palm'){
+                  add('buddha',0,6,0).ready=false
+                  match.marks=[{id:'buddha',kind:'palm',foe:false}]
+                  add('robin',1,1,1,2);add('athena',2,1,1)
+                }else{
+                  add('robin',2,2,0);add('blackbeard',2,4,0)
+                  add('robin',4,3,1);add('athena',5,3,1)
+                }
+              }else for(let r=1;r<=5;r++){
                 const plans=teams.map((d,seat)=>chooseLevel('tactics',publicView(match,seat),seat?'rush':'defense',100*r+seat,d,null,672))
                 match=resolveRound(match,plans).next
               }
@@ -31,6 +50,8 @@ with sync_playwright() as pw:
               if(preview.dataset.modeOfSearch!=='worker'||moveKey(direct)!==moveKey(botPlan))throw Error(level+' worker mismatch')
               if(level==='expert'&&(labBudget!==672||stats.depth&&stats.depth[0]!==672))throw Error('budget')
               validate(state,1,botPlan)
+              if(scenario==='palm'&&level!=='easy'&&resolveRound(state,[{},botPlan]).next.winner!==1)
+                throw Error(level+' missed a protected crossing')
               chosen.push(moveKey(botPlan))
             }
           }

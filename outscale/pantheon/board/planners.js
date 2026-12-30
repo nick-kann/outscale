@@ -13,6 +13,9 @@ function tacticalBoard(v,s,index=boardIndex(v.board,v.marks,v.teams)){
  const lanes=round<=12&&us.length<5?freeHomes(board,s,index):[]
  const hasHorse=us.some(u=>u.ready&&baseId(u.id)==='odysseus'&&round<=12)
  const all=us.map(u=>legal(board,u,round,index,[]))
+ const advancing=them.some(t=>cards[t.id][4]===3&&progressOf(t)>0)
+ const warning=marks.find(m=>m.kind==='palm'&&Number(m.foe)!==s)
+ const palm=warning&&board[warning.id]&&palmResponse(board[warning.id],us,all)
  const marked=k=>marks.some(m=>Number(m.foe)!==s&&m.lane===Y(k))
  const memo=new Map(),exposed=[]
  function options(style,hand){
@@ -22,7 +25,7 @@ function tacticalBoard(v,s,index=boardIndex(v.board,v.marks,v.teams)){
    const k=o.to??u.k,goal=X(k)===6-leftOf(u),stop=goals.has(k)
    const dodge=u.hp<=3&&marked(u.k)&&!marked(k)
    const bad=u.hp<=3&&marked(k)
-   if(style===styles.rush)exposed[i]??=volleyRisk(u,them,board,index.tiles)>=u.hp
+   if(advancing||style===styles.rush)exposed[i]??=volleyRisk(u,them,board,index.tiles)>=u.hp
    let w=orderWeight(u,o,board,style,round,marks,index,exposed[i])
    // Resolve the previous Gungnir before claiming a crossing. Preserve
    // shots by a doomed unit, because they land before the delayed strike.
@@ -38,7 +41,19 @@ function tacticalBoard(v,s,index=boardIndex(v.board,v.marks,v.teams)){
    // the search too when a runner could be killed or the goal contested.
    const fight=style===styles.rush&&progressOf(u)===5&&o.hits?.length&&
     (exposed[i]||o.hits.some(h=>distance(board[h.victim].k,u.k+forward(u))===1))
-   return {o,w,ordinal,priority:goal&&!bad?5:stop?4:dodge?3:
+   if(advancing){
+    // Take the shot before a fatal volley. Keep a way to protect an
+    // exposed ally and consider removing a shooter ahead of a runner.
+    if(exposed[i]&&!goal&&!stop&&o.kind==='walk'&&!o.skill&&style!==styles.rush)w-=9
+    if(o.hits?.some(h=>cards[h.victim][4]===3))w+=4
+    if(o.kind==='shield'||o.kind==='heal'){
+     const ally=board[o.victim]
+     if(volleyRisk(ally,them,board,index.tiles)>=ally.hp)w+=12
+    }
+   }
+   const ordinary=w
+   if(palm)w=palm.weight(u,o,w,goal,stop)
+   return {o,w,ordinary,ordinal,priority:goal&&!bad?5:stop?4:dodge?3:
     o.kind==='stone'&&target&&progressOf(target)===5?4:fight?2:0}
   }))
   memo.set(key,list)
@@ -54,7 +69,7 @@ function tacticalBoard(v,s,index=boardIndex(v.board,v.marks,v.teams)){
   }
   lanesByY[y]={danger,reach,friend:us.some(u=>Y(u.k)===y),near:us.some(u=>distance(u.k,home)<=2)}
  }
- return {board,round,energy:v.teams[s].energy,s,us,them,lanes,options,lanesByY}
+ return {board,round,energy:v.teams[s].energy,s,us,them,lanes,options,lanesByY,palm,advancing}
 }
 function dropKey(drops){
  return drops.map(u=>u.id+':'+u.k).sort().join(',')
@@ -68,12 +83,26 @@ function moveKey(plan){
 // several personalities on that same hand. A repeat signature never takes
 // two slots just because a different fighter was enumerated first.
 function tacticalPlans(ctx,hand,style,rand,limit,mixed=false,light=false){
- const {board,round,energy,s,us,them,lanes,options,lanesByY}=ctx
+ const {board,round,energy,s,us,them,lanes,options,lanesByY,palm,advancing}=ctx
  const pool=lanes.length?hand.filter(id=>cards[id][1]<=energy):[]
- const canSave=!light&&round<12&&pool.length&&hand.some(t=>cards[t][1]>energy)
+ // A new recruit on the cast round will be hit. A new recruit on the
+ // impact round is safe. Include waiting for the warning as an option.
+ const imminent=!light&&pool.length&&!palm&&them.some(t=>t.ready&&baseId(t.id)==='buddha')
+ const canSave=!light&&round<12&&pool.length&&(imminent||hand.some(t=>cards[t][1]>energy))
  const seeds=[{}],special=[],seen=new Set(),out=[]
  const start=options(style,hand)
  const indices=us.map((u,i)=>i)
+ if(palm){
+  // Keep alternative joint replies even when one order outranks the
+  // others by more than the random sampling noise.
+  if(palm.lethal)seeds.push({focus:palm.id})
+  // Easy and the three-choice tree rollouts have no forced-order pass.
+  // Use one slot to pair a crossing with the rescue or caster attack.
+  if(light&&limit>=3&&start.some(list=>list.some(a=>a.priority===5)))
+   seeds.push({rescue:true})
+  else seeds.push({ordinary:true})
+  if(!light||!start.some(list=>list.some(a=>a.priority>=4)))seeds.push({brace:true})
+ }
  if(!light){
   for(const [i,actions] of start.entries()){
    for(const a of actions)if(a.priority)special.push({i,forced:a,prio:a.priority})
@@ -81,7 +110,7 @@ function tacticalPlans(ctx,hand,style,rand,limit,mixed=false,light=false){
   special.sort((a,b)=>b.prio-a.prio)
   for(const t of them.slice().sort((a,b)=>progressOf(b)-progressOf(a))){
    const hitters=start.filter(actions=>actions.some(a=>a.o.hits?.some(h=>h.victim===t.id)))
-   if(hitters.length>=2)seeds.push({focus:t.id})
+   if(hitters.length>=2&&!(palm?.lethal&&t.id===palm.id))seeds.push({focus:t.id})
   }
   if(canSave)seeds.push({save:true})
   seeds.push(...special)
@@ -104,12 +133,13 @@ function tacticalPlans(ctx,hand,style,rand,limit,mixed=false,light=false){
     const o=a.o
     if(o.to!=null&&reserved[o.to]===i||o.landing!=null&&reserved[o.landing]===i)continue
     if(o.link&&orders[o.link]||((o.passenger||o.revive)&&us.length+extra>=5))continue
-    let val=a.w
+    let val=rule.ordinary||rule.rescue&&a.priority===5?a.ordinary:a.w
+    if(rule.brace&&o.kind==='hold')val+=1500
     if(j===rule.i&&rule.forced.o===o)val+=2000
     for(const hit of o.hits||[]){
-     const prev=incoming[hit.victim]||0,hp=board[hit.victim].hp
+     const prev=incoming[hit.victim]||0,hp=board[hit.victim].hp+(palm?.id===hit.victim?board[hit.victim].aegis:0)
      if(prev>=hp)val-=310
-     else if(rule.focus===hit.victim)val+=440
+     else if(rule.focus===hit.victim)val+=palm?.id===hit.victim?900:440
      else if(prev&&prev+hit.amount>=hp)val+=26
     }
     const rank=val+(i===0?0:rand()*(i<seeds.length?2:i%3===0?5:12))
@@ -146,6 +176,13 @@ function tacticalPlans(ctx,hand,style,rand,limit,mixed=false,light=false){
      if(which===styles.rush)rank+=4*r-.6*cost+(reach===0?0:r>=reach?3:-4)
      if(which===styles.defense)rank+=2*r+1.8*danger
      if(which===styles.build)rank+=.6*cost+(near?1:0)+(danger>=3?11:0)+(round<=3&&cost<=3?4:0)
+     // A forward shooter can cover several files. Contest it with our
+     // own range, spread out, and avoid direct mismatches in open play.
+     if(advancing){
+      rank+=2*r+(near?1:0)-(friend?4:0)
+      if(reach===3&&r===3)rank+=3
+      if(danger>=0&&danger<4)rank+=r>=reach?3:-1
+     }
      if(danger>=4)rank+=12*which.guard
      if(rank>best){best=rank;id=type;k=home}
     }

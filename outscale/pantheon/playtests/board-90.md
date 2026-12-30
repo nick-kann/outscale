@@ -2,7 +2,7 @@
 
 [Handoff](../PANTHEON-HANDOFF.md) · [Rulings](../board/RULES.md) · [Individual and opening-pair data](board-90.csv) · [Validation results](board-90-validation.json) · [Replay cues](effect-fixtures.json)
 
-This league used the original 90-fighter bots at [659b809](https://github.com/nick-kann/outscale/commit/659b8091e25ef042c68d7cf0281216da01e2ed33). Use that revision to reproduce the figures below. The [Raider follow-up](raider.md) compares the same rules with revised bots and a larger Hard sample.
+This league used the original 90-fighter bots at [659b809](https://github.com/nick-kann/outscale/commit/659b8091e25ef042c68d7cf0281216da01e2ed33). Use that revision to reproduce the figures below. The [Raider follow-up](raider.md) compares the same rules with revised bots and a larger Hard sample. The [counterplay trial](counterplay.md) then revisits delayed Palm and advancing ranged armies with the full collection.
 
 ## Design decisions
 

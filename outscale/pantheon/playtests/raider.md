@@ -2,6 +2,8 @@
 
 [Shared board](../board/README.md) · [Original league](board-90.md) · [Match data](raider-results.json) · [Runner and decks](raider.cjs)
 
+Use [3c408ed](https://github.com/nick-kann/outscale/commit/3c408edccbf6aab96954bb52224213a08630db2f) to reproduce the revised Raider below. The [next trial](counterplay.md) tests the response to Heavenly Palm and to advancing shooters, including the playable Raider with Robin’s deck.
+
 **On Hard, rushing was already close to even with equal random decks.** The old results near 40 came mainly from the fast screen. This follow-up covers 4,672 Hard games and 18,432 games with that faster script. The larger Hard test puts the original Raider at 47.1 against buildup and 49.7 against defense. The strongest evidence of a bot mistake is the ranged mirror. With the same ten archers and support cards available, the Raider scored only 11.5 against the Warden. The revised bot scored 56.0.
 
 The dedicated ranged deck still punishes the standard Mulan deck. A player who wants to rush Robin Hood should bring durable runners and a way to take out his shooters. Keep all character numbers, abilities, decks, rules and difficulty budgets. Nothing here establishes how often people will spot the same defenses.

@@ -109,3 +109,73 @@ test('Raider decisions ignore the actual opposing hand and future draw order', (
     core.validate(state, 0, plan);
   }
 });
+
+function warned(seat, allies, caster = [6, 6, 8]) {
+  const fixture = raid(seat, allies, [['buddha', ...caster]]);
+  const { state } = fixture;
+  const buddha = core.mine(state.board, 1 - seat)[0];
+  buddha.ready = false;
+  state.marks = [{ kind: 'palm', id: buddha.id, foe: buddha.foe }];
+  return { ...fixture, buddha };
+}
+
+test('a runner braces for Palm unless it can survive or get help before crossing', () => {
+  for (const seat of [0, 1]) {
+    const { runner, plans, tile } = warned(seat, [['robin', 5, 1]]);
+    assert.equal(plans()[0].orders[runner.id].kind, 'hold');
+    runner.aegis = 1;
+    assert.equal(plans()[0].orders[runner.id].to, tile(6, 1));
+    const helped = warned(seat, [['robin', 5, 1, 2], ['athena', 4, 1]]);
+    const choices = helped.plans(10);
+    assert.ok(choices.some(p => Object.values(p.orders).every(o => o.kind === 'hold')));
+    assert.ok(choices.some(p => {
+      const { next } = core.resolveRound(helped.state, seat ? [{}, p] : [p, {}]);
+      return next.winner === seat;
+    }));
+  }
+});
+
+test('Hard and Expert can finish Buddha with two shots and save a crossing', () => {
+  for (const seat of [0, 1]) {
+    const { state, buddha } = warned(seat, [['mulan', 5, 0, 2], ['david', 2, 5], ['robin', 4, 6]], [5, 5, 6]);
+    for (const method of ['lookahead', 'mcts']) {
+      const stats = {};
+      const plan = core.chooseLevel(method, core.publicView(state, seat), 'build', 17531, core.starter, stats, 672);
+      if (method === 'mcts') assert.equal(stats.depth[0], 672);
+      const { scene, next } = core.resolveRound(state, seat ? [{}, plan] : [plan, {}]);
+      assert.equal(scene.attacks.filter(a => a.v === buddha.id).length, 2);
+      assert.ok(!scene.events.some(e => e.phase === 'palm'));
+      assert.equal(next.winner, seat);
+    }
+  }
+});
+
+test('a one-heart fighter takes its last shot even when a cast cannot be canceled', () => {
+  for (const seat of [0, 1]) {
+    const { state, runner, plans, buddha } = warned(seat, [['robin', 3, 3, 1]], [5, 3, 8]);
+    const [plan] = plans();
+    assert.equal(plan.orders[runner.id].victim, buddha.id);
+    const { next } = core.resolveRound(state, seat ? [{}, plan] : [plan, {}]);
+    assert.equal(next.board[buddha.id].hp, 6);
+    assert.equal(next.board[runner.id], undefined);
+  }
+});
+
+test('a threatened shooter gets an Aegis against an advancing ranged pair', () => {
+  for (const seat of [0, 1]) {
+    const { state, runner } = raid(seat, [['robin', 2, 3], ['athena', 1, 3]],
+      [['robin', 4, 2], ['blackbeard', 4, 4]]);
+    const v = core.publicView(state, seat);
+    const context = core.tacticalBoard(v, seat);
+    const [plan] = core.tacticalPlans(context, v.hand, core.styles.defense, core.randomStream(27), 1, false, true);
+    const guarded = Object.values(plan.orders).find(o => o.kind === 'shield');
+    assert.equal(guarded?.victim, runner.id);
+    assert.ok(plan.orders[runner.id].hits);
+    const orders = {};
+    for (const enemy of core.mine(state.board, 1 - seat)) {
+      orders[enemy.id] = core.legal(state.board, enemy, state.round).find(o => !o.skill && o.victim === runner.id);
+    }
+    const { next } = core.resolveRound(state, seat ? [{ orders }, plan] : [plan, { orders }]);
+    assert.equal(next.board[runner.id].hp, 2);
+  }
+});

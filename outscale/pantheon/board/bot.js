@@ -95,6 +95,43 @@ function volleyRisk(u,them,board,tiles){
  if(plate&&u.ready&&baseId(u.id)==='tin')damage-=2
  return Math.max(0,damage-u.aegis)
 }
+// Palm lands after orders and before scoring. Estimate protection already
+// in place. Search checks actual volleys, shields, interruptions and traps.
+function palmResponse(caster,us,actions){
+ let damage=0
+ const power=o=>o.hits?.find(h=>h.victim===caster.id)?.amount||0
+ for(const choices of actions){
+  let best=0
+  for(const o of choices)best=Math.max(best,power(o))
+  damage+=best
+ }
+ const lethal=damage>=caster.hp+caster.aegis
+ function health(u){
+  const plate=u.ready&&baseId(u.id)==='tin'&&distance(u.k,caster.k)>1
+  return u.hp+u.aegis+(plate?2:0)
+ }
+ const runners=us.filter((u,i)=>health(u)<=3&&actions[i].some(o=>o.to!=null&&goalFor(u,o.to)))
+ function weight(u,o,w,goal,stop){
+  const hp=health(u),type=baseId(u.id)
+  if(goal&&hp<=3&&!stop)return 0
+  if(o.kind==='hold'){
+   // At one heart even Hold is fatal. Leave a last shot available.
+   if(hp<=1)return w-5
+   return w+(hp<=3?22:10)
+  }
+  if(o.skill){
+   if(type==='nemo')w+=hp<=3?30:9
+   if(o.kind==='wall')w+=us.filter(t=>distance(u.k,t.k)<=1).length*6
+   if(o.kind==='shield'||o.kind==='heal'||o.choice==='Life'||o.kind==='michael'){
+    w+=runners.some(t=>t.id===o.victim)?40:8
+   }
+   if(o.kind==='arthur'||o.kind==='joan'||o.kind==='santa')w+=o.targets.length*4
+  }
+  if(lethal&&power(o))w+=32+power(o)
+  return w
+ }
+ return {weight,lethal,id:caster.id}
+}
 function orderWeight(u,o,board,style,round,marks,index,exposed){
  const us=index.sides[+u.foe],them=index.sides[+!u.foe],adv=progressOf(u)
  const k=o.to??u.k,a=u.foe?6-X(k):X(k)
@@ -107,7 +144,6 @@ function orderWeight(u,o,board,style,round,marks,index,exposed){
  if(!o.skill&&o.kind==='walk'&&adv<2&&a<adv)val-=2
  if(o.skill)val+=signatureValue(u,o,board,index)-2
  for(const m of marks)if(m.foe!==u.foe){
-  if(m.kind==='palm'&&o.kind==='hold')val+=u.hp<=3?20:6
   if(m.kind==='trap'&&o.to===m.k)val-=10
   if(m.kind==='hammer'&&board[m.id]&&(k===m.k||rays[m.k][board[m.id].k].includes(k)))val-=7
  }
@@ -122,7 +158,6 @@ function orderWeight(u,o,board,style,round,marks,index,exposed){
    if(Y(v.k)===Y(k)&&a+p<6)open=false
   }
   if(style===styles.build&&p>=3&&adv<=2&&Y(v.k)===Y(k))val+=4
-  if(isBasic(o)&&o.victim===v.id&&baseId(v.id)==='buddha'&&marks.some(m=>m.id===v.id&&m.kind==='palm'))val+=7
   if(p>=3&&Y(v.k)===Y(k)&&adv<2)val+=style.guard*3
  }
  // Take a clear run. When tied up, shoot to free the next runner.
@@ -150,6 +185,12 @@ function candidatePlans(view,s,hand,style,rand,width){
 function positionScore(result,view,s,style,plan){
  if(result.winner!==null)return result.winner===-1?0:result.winner===s?5000:-5000
  const {tiles,sides}=boardIndex(result.final,result.marks),own=sides[s],other=sides[1-s]
+ // Compare every candidate against the same public threat. Looking only
+ // at surviving archers would reward leaving the last one alive.
+ const counter=style!==styles.rush&&view.teams[1-s].played.some(id=>{
+  const t=view.board[uid(id,1-s)]
+  return cards[id][4]===3&&t&&progressOf(t)>0
+ })
  function sideScore(us,them,self){
   let score=0
   const weight=self?style.advance:style.guard
@@ -167,7 +208,7 @@ function positionScore(result,view,s,style,plan){
    score+=value*(self?style.material:1)
    score+=p*(staging&&p>=2?-1.2:2.45)*weight+(p>=3?(p-2)*4:0)
    let exposed=false
-   if(style===styles.rush){
+   if(style===styles.rush||counter){
     const risk=volleyRisk(u,them,result.final,tiles)
     exposed=risk>=u.hp
     score+=2*r-1.6*Math.min(risk,u.hp)

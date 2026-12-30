@@ -1,8 +1,15 @@
 const assert=require('node:assert/strict'),fs=require('node:fs')
-const {legal,at,styles,starter,policies,publicView,units,spawn,createMatch,resolveRound,chooseLevel}=require('../core.cjs')
+const {legal,at,styles,starter,publicView,units,spawn,createMatch,resolveRound}=require('../core.cjs')
+const before=process.argv[2]==='--before'
+const {chooseLevel}=before?require('../../playtests/counterplay.cjs').old:require('../core.cjs')
 // Closed deployment positions played from both ends of the board.
 // Unless specified, an order must work against every legal reply.
 const cases=[
+ {name:'Brace at the goal and cross after Palm',us:[['robin','F2',3]],them:[['buddha','G7',8,false]],palm:true,steps:2},
+ {name:'Use Aegis to cross through Palm',us:[['athena','E2'],['robin','F2',2]],them:[['buddha','G7',8,false]],palm:true},
+ {name:'Combine shots to cancel Palm and cross',us:[['mulan','F1',2],['david','C6'],['robin','E7']],them:[['buddha','F6',6,false]],palm:true},
+ {name:'Take a last shot instead of a fatal Hold',us:[['robin','E4',1],['nightingale','F1',1]],them:[['buddha','E7',3,false]],palm:true},
+ {name:'Cover a runner against an advancing shooter',us:[['athena','E2'],['david','F2',2]],them:[['blackbeard','D4']]},
  {name:'Escape the marked finish',us:[['robin','F4',1]],them:[],mark:3,steps:2},
  {name:'Survive the marked finish',us:[['tin','F4',4]],them:[],mark:3},
  {name:'Flank around Gungnir',us:[['mulan','F4',2]],them:[],mark:3},
@@ -25,6 +32,7 @@ function fixture(spec,seat){
  const decks=cards.map(types=>Array.from(new Set(types.concat(starter))).slice(0,10))
  const state=createMatch(decks,713)
  state.round=spec.stop?20:16;state.board=board
+ if(spec.palm)state.marks=[{kind:'palm',id:units(board).find(u=>Number(u.foe)!==seat).id,foe:!seat}]
  if(spec.mark!=null)state.marks=[{foe:!seat,lane:spec.mark}]
  state.teams.forEach((t,i)=>{
   t.played=cards[i].slice()
@@ -65,4 +73,4 @@ for(const spec of cases){
 }
 const dist=require('node:path').join(__dirname,'..','dist')
 fs.mkdirSync(dist,{recursive:true})
-fs.writeFileSync(require('node:path').join(dist,'puzzles.json'),JSON.stringify({cases:out,runsPerCase:N*6},null,2))
+fs.writeFileSync(require('node:path').join(dist,before?'puzzles-before.json':'puzzles.json'),JSON.stringify({cases:out,runsPerCase:N*6},null,2))
