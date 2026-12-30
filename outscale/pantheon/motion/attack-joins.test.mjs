@@ -106,3 +106,48 @@ test('The Horseman retains his warm cuff, and Merlin’s fingers have separate o
   const fingers = patch(flatten(attacks('merlin')[5]), 55, 27, 1, 7)
   assert.deepEqual(fingers, [11, 3, 3, 11, 9, 3, 9])
 })
+
+test('Beowulf rolls both shoulders forward and down relative to his belt, then draws them back', () => {
+  const { action, neutral } = prepare('beowulf')
+  const { keys, render } = action('attack', reviseAttack)
+  assert.deepEqual(
+    keys.map(([ms]) => ms),
+    [130, 150, 325, 72, 102, 224, 150, 110, 290]
+  )
+  const arms = keys.map(([, p], i) => render(p, i))
+  for (const i of [0, 8]) assert.deepEqual(flatten(arms[i]), neutral)
+
+  // On each side the leftmost four columns of skin are the deltoid,
+  // away from the bracer and raised forearm. Subtract the belt travel.
+  function shoulder(i, side) {
+    const { x, y } = keys[i][1]
+    const skin = []
+    arms[i][side + ' arm'].forEach((c, j) => {
+      if (c === 7 || c === 11) skin.push([(j % W) - 24 - x, Math.floor(j / W) - 24 - y])
+    })
+    const left = Math.min(...skin.map(([a]) => a))
+    const joint = skin.filter(([a]) => a < left + 4)
+    assert.ok(joint.length > 8, side + ' deltoid key ' + (i + 1))
+    return [left, joint.reduce((s, [, b]) => s + b, 0) / joint.length]
+  }
+
+  for (const side of ['Near', 'Far']) {
+    const [x0, y0] = shoulder(2, side)
+    const [x1, y1] = shoulder(5, side)
+    const [x2, y2] = shoulder(7, side)
+    assert.ok(x1 - x0 >= (side === 'Near' ? 8 : 4), side + ' shoulder should drive forward')
+    assert.ok(y1 - y0 >= 6, side + ' shoulder should drop with the chop')
+    assert.ok(x2 < x1 && y2 < y1, side + ' shoulder should recover')
+  }
+
+  for (let i = 1; i <= 7; i++) {
+    const grip = arms[i]['Hand and weapon']
+    assert.ok(grip.filter((c) => c === 10).length >= 12, 'gold wrist guard key ' + (i + 1))
+    for (const side of ['Near', 'Far']) {
+      const layer = arms[i][side + ' arm']
+      const arm = connected(layer, layer.indexOf(11), (c) => c >= 0)
+      const overlap = [...arm].filter((k) => grip[k] >= 0)
+      assert.ok(overlap.length >= 6, side + ' wrist missed the grip on key ' + (i + 1))
+    }
+  }
+})

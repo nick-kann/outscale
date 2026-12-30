@@ -2,9 +2,22 @@
 
 ## Texture repairs
 
+### Four follow-up clips
+
+The second phone review accepted 39 of 43 revisions. [Compare the four remaining clips](preview/possible.html?batch=four) against `88fc41f`. These revisions await visual approval.
+
+- **Shere Khan** now rolls the striped shoulder into the chest through the front paw’s reach and return. [Foreleg checks](tiger.test.mjs) cover the join as well as the paws.
+- **Paul Bunyan** has eight individually drawn trouser poses. In the previous walk, dark outlines touched while the blue fabric separated at frame 6. The [denim check](bunyan.test.mjs) follows the fabric from the waist into both legs.
+- **Beowulf** pulls his shoulders and collar back, then drives them forward with his arms. The [attack checks](attack-joins.test.mjs) follow shoulder travel relative to his belt.
+- **Robin Hood** uses a continuous wooden bow behind his hand. The [bow checks](robin-wounded.test.mjs) follow the curve and grip across all seven poses.
+
+Astra reviewed all 32 poses. Thirty changed, with Beowulf’s opening and closing guard retained. Across 5,017 timed frames, the other 626 clips matched pixel for pixel, including all 39 accepted revisions. Timings stayed fixed. The four runtime sheets grew by 926 bytes in total. The build renders the poses ahead of time.
+
+Checked both comparison panes at every frame in Chromium with phone emulation, plus saved choices, undo, filters, reduced motion and copied results. A fix now records the paused frame or the whole clip during playback. Physical phone testing remains open.
+
 ### Phone review
 
-All 81 possible issues received decisions. The 38 accepted clips retain their pixels. The [43 revised clips](preview/possible.html?batch=selected) cover 37 fighters. See the [notes for each change](preview/audit/selected/notes.json). Visual approval of this pass is pending.
+All 81 possible issues received decisions. The 38 accepted clips retain their pixels. The [43 revised clips](preview/possible.html?batch=selected) cover 37 fighters. See the [notes for each change](preview/audit/selected/notes.json). The [next review](#four-follow-up-clips) records the decisions.
 
 | Action | Revised | Accepted unchanged |
 | --- | ---: | ---: |

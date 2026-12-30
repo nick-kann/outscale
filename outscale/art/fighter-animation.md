@@ -31,7 +31,9 @@ When working in code, reuse the original pixel groups and draw the changing cont
 
 Hide both legs. Only the actual garment should remain below the waist. Restore one leg at a time. Follow each thigh under the pelvis through both contacts, both passes and the loop seam. The opposite leg or a coat can hide a gap. Keep the whole knee panel and cuff together as the shin folds. For animals, check each paw on its own layer, including those hidden at rest. See the [walk checks and examples](../pantheon/motion/WORKFLOW.md#checking-the-connection-at-the-hip).
 
-Hide the weapon for a second pass. The shoulders, elbows and hands should still describe the swing. Restore the weapon and follow the grip through anticipation, impact and recovery. Check both hands on a two-handed sword.
+On every frame, trace the visible fabric or fur across the joint in the assembled sprite. Outlines can touch while the material separates. Check each foreleg against the chest with the jaw and opposite leg hidden. Draw the exposed joint for that pose. See the [follow-up examples](../pantheon/motion/WORKFLOW.md#editing-a-movement-frame-by-frame).
+
+Hide the weapon for a second pass. The shoulders, elbows and hands should still describe the swing. Restore the weapon and follow the grip through anticipation, impact and recovery. Check both hands on a two-handed sword. Track each shoulder relative to the belt. For a bow, draw the complete curve behind the grip and hide the fingers and string to check for breaks.
 
 ## Keep surface details consistent
 

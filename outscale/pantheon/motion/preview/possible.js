@@ -3,8 +3,23 @@
 const $ = (id) => document.getElementById(id)
 const labels = { fix: 'Fix', keep: 'Looks good' }
 
-export function createReview({ records, states, names, urlOf, openClip, pause, filter, load, followUp }) {
-  const prefix = followUp ? 'pantheon:selected:f08ba0c:' : 'pantheon:possible:196fcc6:'
+export function createReview({
+  records,
+  states,
+  names,
+  urlOf,
+  openClip,
+  pause,
+  filter,
+  load,
+  followUp,
+  markedFrame
+}) {
+  const prefix = markedFrame
+    ? 'pantheon:four:88fc41f:'
+    : followUp
+      ? 'pantheon:selected:f08ba0c:'
+      : 'pantheon:possible:196fcc6:'
   const keyFor = (r) => prefix + r.id + '/' + r.state
   let active, warmed
   const undo = []
@@ -18,7 +33,9 @@ export function createReview({ records, states, names, urlOf, openClip, pause, f
     $('local-note').hidden = true
   }
 
-  function mark(r, choice) {
+  function mark(r, value) {
+    const [choice, frame] = (value || '').split('@')
+    r.frame = markedFrame && choice === 'fix' ? Number(frame) || 0 : 0
     r.choice = Object.hasOwn(labels, choice) ? choice : ''
     const tag = r.row.querySelector('.tag')
     tag.textContent = labels[r.choice] || 'Open'
@@ -73,7 +90,9 @@ export function createReview({ records, states, names, urlOf, openClip, pause, f
     $('resume').textContent = active.choice ? 'Next open ›' : 'Skip ›'
     $('totals').textContent = scope().filter((r) => !r.choice).length + ' left'
     $('decision-status').textContent = active.choice
-      ? 'Marked · ' + labels[active.choice]
+      ? active.frame
+        ? 'Fix · Frame ' + active.frame
+        : 'Marked · ' + labels[active.choice]
       : feedback || 'Choose to advance'
     for (const id of ['keep', 'fix']) $(id).setAttribute('aria-pressed', String(active.choice === id))
   }
@@ -103,9 +122,11 @@ export function createReview({ records, states, names, urlOf, openClip, pause, f
   function decide(choice) {
     if ($('motion').dataset.ready !== urlOf(active) || summary.open) return
     const r = active
-    if (r.choice !== choice) {
-      undo.push({ r, previous: r.choice })
-      save(r, choice)
+    const value = markedFrame && choice === 'fix' ? choice + '@' + markedFrame() : choice
+    const previous = markedFrame && r.choice === 'fix' ? r.choice + '@' + r.frame : r.choice
+    if (previous !== value) {
+      undo.push({ r, previous })
+      save(r, value)
     }
     const next = nextOpen(r)
     if (next) {
@@ -146,15 +167,36 @@ export function createReview({ records, states, names, urlOf, openClip, pause, f
       ' look good · ' +
       open +
       ' unreviewed'
-    const lines = [followUp ? 'Pantheon · Revised clips' : 'Pantheon · Possible texture issues', counts]
+    const lines = [
+      markedFrame
+        ? 'Pantheon · Four follow-up clips'
+        : followUp
+          ? 'Pantheon · Revised clips'
+          : 'Pantheon · Possible texture issues',
+      counts
+    ]
     if (fixes.length) {
-      lines.push('', 'Marked for fixes (Astra’s flagged frames, starting at 1)')
+      lines.push(
+        '',
+        markedFrame ? 'Marked for fixes' : 'Marked for fixes (Astra’s flagged frames, starting at 1)'
+      )
       for (const [state, label] of Object.entries(states)) {
         const group = fixes.filter((r) => r.state === state)
         if (!group.length) continue
         lines.push('', label)
-        for (const r of group)
-          lines.push('- ' + names[r.id] + ' [' + r.id + '/' + r.state + '] · frame ' + (r.at + 1))
+        for (const r of group) {
+          const frame = markedFrame ? r.frame : r.at + 1
+          lines.push(
+            '- ' +
+              names[r.id] +
+              ' [' +
+              r.id +
+              '/' +
+              r.state +
+              '] · ' +
+              (frame ? 'frame ' + frame : 'whole clip')
+          )
+        }
       }
     } else lines.push('', 'No clips marked for fixes.')
     $('summary-title').textContent = open ? 'Review results' : 'Review complete'
@@ -194,14 +236,14 @@ export function createReview({ records, states, names, urlOf, openClip, pause, f
       update()
     },
     image(r) {
-      if (warmed?.id === r.id) return warmed.promise.then((img) => img || load(r))
+      if (warmed?.record === r) return warmed.promise.then((img) => img || load(r))
       return load(r)
     },
     ready() {
       $('fix').disabled = $('keep').disabled = false
       // Decode just the next sheet. Do not retain a whole roster on a phone.
       const next = nextOpen(active)
-      if (next && next.id !== warmed?.id) warmed = { id: next.id, promise: load(next).catch(() => null) }
+      if (next && next !== warmed?.record) warmed = { record: next, promise: load(next).catch(() => null) }
     }
   }
 }

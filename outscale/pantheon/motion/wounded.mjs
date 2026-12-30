@@ -341,28 +341,6 @@ export function reviseWounded({ id, rig, clip, paint, src }) {
       ...clip,
       render: (p, i) => {
         const parts = clip.render(p, i)
-        if (id === 'robin') {
-          parts['8 arrow'].fill(-1)
-          // Let the bowstring go slack. Connect its two actual nocks.
-          const line = parts['6 Bowstring']
-          let top = 72,
-            bottom = -24,
-            tx,
-            bx
-          each(line, (i, j) => {
-            if (j < top) {
-              top = j
-              tx = i
-            }
-            if (j > bottom) {
-              bottom = j
-              bx = i
-            }
-          })
-          line.fill(-1)
-          for (let j = top; j <= bottom; j++)
-            put(line, Math.round(tx + ((bx - tx) * (j - top)) / (bottom - top)), j, 1)
-        }
         if (id === 'mulan')
           parts['7 blade'] = turn(
             parts['7 blade'],
@@ -378,7 +356,7 @@ export function reviseWounded({ id, rig, clip, paint, src }) {
           degrees: (id === 'mulan' ? 19 : 14) + [1, 0, -2, 0, 1, 3, 2][i],
           exclude: (n) => /Shaft|point|bow|string|shield|arrow|blade|leg|feather/i.test(n)
         })
-        if (id === 'robin') relaxDraw(parts, src, p, stitch)
+        if (id === 'robin') return relaxDraw(parts, src, p, stitch)
         return parts
       }
     }

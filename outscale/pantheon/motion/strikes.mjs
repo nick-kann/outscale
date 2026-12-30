@@ -2,6 +2,7 @@
 // the load, start of the stroke, contact and overrun. The last coordinate
 // drives the off hand or cloth independently of the weapon.
 import { makePainter, W } from './paint.mjs'
+import { beowulfArms, grasp } from './beowulf.mjs'
 const { round, sin, cos, PI } = Math
 // Each row gives body x/y, grip x/y, angle in degrees and trailing motion.
 // An optional fifth pose directs recovery after a large rotation.
@@ -11,7 +12,7 @@ const direction = {
   achilles: [[-4,2,-5,3,-9,2],[0,1,-1,-1,17,1],[7,1,7,-2,36,-4],[6,2,4,-1,42,-5]],
   spartacus: [[-3,1,-3,-3,-58,2],[1,0,1,-4,-44,-1],[6,1,7,-3,-14,-4],[4,2,4,0,17,-3]],
   ares: [[-3,1,-1,-1,4,2],[0,0,-2,1,2,1],[5,1,-4,4,1,-3],[4,2,-2,3,0,-4]],
-  beowulf: [[-4,2,1,-4,-6,2],[0,0,2,-4,18,-1],[5,1,3,1,68,-4],[4,3,2,3,86,-4]],
+  beowulf: [[-4,2,-1,-5,-15,2],[0,0,2,-4,18,-1],[5,1,5,1,68,-4],[4,3,5,3,86,-4]],
   minotaur: [[-4,3,-5,2,22,2],[1,1,-1,-1,9,1],[7,1,7,-1,5,-5],[6,3,4,1,13,-3]],
   wukong: [[-4,2,-4,1,-8,2],[0,0,0,-2,22,1],[7,1,6,-1,41,-4],[6,1,3,1,45,-4]],
   anubis: [[-3,2,-3,-4,-6,2],[0,0,0,-6,7,-1],[5,1,5,-1,37,-4],[3,2,3,0,42,-3]],
@@ -190,6 +191,7 @@ export function reviseAttack({ id, rig, src, palette, clip, paint }) {
     custom = {
       extra: { ...rig.extra, motion: (p) => [[0, -1, -1, 1, 5, 3, 1, 0, 0][p.phase || 0], p.s >> 1, p.s * 2] }
     }
+  if (id === 'beowulf') custom.arm = { ...rig.arm, test: grasp, seam: () => false }
   if (id === 'cyclops') custom = { tune: null }
   // Carry the gold hem with the cloak so its two halves never separate.
   if (id === 'odin')
@@ -489,28 +491,7 @@ function finish(id, parts, p, i, rig, palette, src) {
         dot(fx, a + round(s * j - (c * j * j) / 65), b - round(c * j + (s * j * j) / 65), j < 6 ? 7 : 4)
     }
   }
-  if (id === 'beowulf') {
-    const cut = { 2: [36, 12], 4: [54, 22], 5: [55, 28], 7: [40, 16] }[i]
-    if (i >= 4 && i <= 6) {
-      // The crook compresses against the bracer. Keep the reflected
-      // ochre slivers between the lit biceps and its lower shadow.
-      const [a, b] = i === 4 ? [44, 28] : i === 5 ? [42, 31] : [41, 28]
-      sprite(hand, a, b, [
-        '  7bbb',
-        ' 7bbbb7',
-        'bbbb8bb7',
-        'bbbbbbbb7',
-        'b8bbbbbbb7',
-        'bbb778bbbb',
-        '7774777bbb',
-        ' 714787bb8',
-        '  0177bbb7',
-        '   01787b'
-      ])
-    }
-    if (i === 6) dot(hand, x + 48, y + 20, -1)
-    if (cut) line(hand, cut[0] + x, cut[1] + y, cut[0] + x + Number(strike), cut[1] + y + Number(!strike), -1)
-  }
+  if (id === 'beowulf') beowulfArms(parts, src, p, i)
   if (id === 'horseman' && i === 2) line(parts['Trailing detail'], x + 1, y + 43, x + 2, y + 43, -1)
   if (id === 'spartacus' && i === 4) line(parts['Trailing detail'], x + 20, y + 11, x + 20, y + 16, 2)
   if (id === 'zeus' && i === 2) line(hand, x + 41, y, x + 35, y + 3, 9)

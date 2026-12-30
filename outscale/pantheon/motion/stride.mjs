@@ -1,6 +1,7 @@
 // Walking studies, in roster order. All coordinates are on the source grid.
 // Pelvis x, half stride, heel lift, original near and far knee x, original
 // ankle x at the cuff, passing knee advance. Measure each side independently.
+import { lumberjack } from './bunyan.mjs'
 import { tiger } from './tiger.mjs'
 import { fittedLeg, waist } from './walk-joints.mjs'
 import { makePainter, blank, W, flight } from './paint.mjs'
@@ -39,7 +40,6 @@ const steps = {
   jekyll: [28, 11, 6, 22, 36, 17, 33, 6],
   einstein: [26, 9, 5, 22, 29, 20, 28, 5],
   nemo: [27, 10, 5, 17, 33, 14, 34, 5],
-  bunyan: [34, 14, 6, 22, 46, 17, 46, 7],
   joan: [33, 12, 6, 18, 45, 17, 48, 6],
   odysseus: [35, 12, 5, 26, 51, 18, 50, 5],
   zorro: [26, 14, 7, 14, 43, 6, 42, 8],
@@ -256,7 +256,6 @@ const fit = {
   jekyll: [45, 7, 5],
   einstein: [48, 7, 6],
   nemo: [56, 8, 6],
-  bunyan: [46, 14, 11],
   joan: [50, 8, 6],
   odysseus: [54, 10, 7],
   zorro: [50, 9, 6],
@@ -555,6 +554,7 @@ function alternate(args) {
     }
   }
   if (id === 'shere') return tiger(args)
+  if (id === 'bunyan') return lumberjack(args)
   if (paws[id]) return animal(args)
   if (id === 'pigs') return push(args)
   if (robes[id]) return covered(args)

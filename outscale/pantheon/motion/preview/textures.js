@@ -6,7 +6,9 @@ const labels = { clear: 'Revised', possible: 'Accepted', none: 'No issue spotted
 const canvases = [$('source'), $('motion')]
 const list = $('list')
 const deciding = !!$('decisions')
-const followUp = deciding && new URLSearchParams(location.search).get('batch') === 'selected'
+const batch = deciding && new URLSearchParams(location.search).get('batch')
+const four = batch === 'four'
+const followUp = four || batch === 'selected'
 const originalReview = deciding && !followUp
 let review
 let atlas,
@@ -28,7 +30,9 @@ const data = async (path) => {
   if (!res.ok) throw Error(path)
   return res.json()
 }
-const imageFor = (id) => 'art/' + id + '.png'
+// Keep each review paired with its own art and decisions, including when
+// a fighter has another action in the same queue. Frame 0 is the neutral.
+const imageFor = (r) => (r.frozen ? 'audit/four/' : 'art/') + r.id + '.png'
 const previousImage = (r) => 'audit/' + r.archive + '/' + r.id + '.png'
 async function loadImage(path) {
   const image = new Image()
@@ -179,13 +183,15 @@ async function openClip(r) {
   $('state').textContent =
     states[r.state] + (followUp ? ' · Revised' : deciding ? ' · Review' : ' · Texture review')
   const compare = r.before && !originalReview
-  $('level').textContent = originalReview
-    ? 'Possible issue'
-    : r.change
-      ? r.category === 'gap'
-        ? 'Gap repaired'
-        : 'Detail restored'
-      : labels[r.level]
+  $('level').textContent = four
+    ? 'Watch for'
+    : originalReview
+      ? 'Possible issue'
+      : r.change
+        ? r.category === 'gap'
+          ? 'Gap repaired'
+          : 'Detail restored'
+        : labels[r.level]
   $('level').className = r.level
   $('compare').hidden = !compare
   $('static').hidden = !!compare
@@ -209,7 +215,7 @@ async function openClip(r) {
   show(r.at)
   try {
     const [img, old] = await Promise.all([
-      review ? review.image(r) : loadImage(imageFor(r.id)),
+      review ? review.image(r) : loadImage(imageFor(r)),
       r.before ? loadImage(previousImage(r)) : null
     ])
     if (job !== token) return
@@ -275,27 +281,31 @@ function route() {
   }
   openClip(r)
 }
-function init(report, previous, changes, selectedClips, selectedNotes, createReview) {
+function init(report, previous, changes, selectedClips, selectedNotes, lastClips, lastNotes, createReview) {
   records = []
   for (const [id, clips] of Object.entries(atlas.fighters)) {
     for (const state in states) {
       const clip = clips[state]
       const [frame, finding, note, category] = report[state][id] || [clip.still + 1, 'none', '', '']
       const marked = selectedClips[state]?.[id]
-      if (followUp && !marked) continue
+      const latest = lastClips[state]?.[id]
+      if (followUp && !(four ? latest : marked)) continue
       if (originalReview && finding !== 'possible') continue
+      const frozen = batch === 'selected' && !!latest
+      const latestPair = (four || !deciding) && !!latest
       const level = marked && !originalReview ? 'clear' : finding
       const row = document.createElement('a')
       const r = {
         id,
         state,
-        clip,
+        clip: frozen ? { ...clip, sequence: latest } : clip,
+        frozen,
         level,
-        note,
+        note: latestPair ? lastNotes[state][id][1] : note,
         category,
-        archive: marked ? 'selected' : 'repairs',
-        before: marked || previous[state]?.[id],
-        change: selectedNotes[state]?.[id] || changes[state]?.[id],
+        archive: latestPair ? 'four' : marked ? 'selected' : 'repairs',
+        before: latestPair ? latest : marked || previous[state]?.[id],
+        change: latestPair ? [lastNotes[state][id][0]] : selectedNotes[state]?.[id] || changes[state]?.[id],
         at: frame - 1,
         row,
         lookup: norm(atlas.names[id] + ' ' + id)
@@ -316,20 +326,22 @@ function init(report, previous, changes, selectedClips, selectedNotes, createRev
       records.push(r)
     }
   }
-  const first = followUp
-    ? ['#robin/walk', '#shere/walk', '#musashi/attack', '#napoleon/walk', '#achilles/walk']
-    : [
-        '#medusa/walk',
-        '#shere/attack',
-        '#santa/walk',
-        '#nemo/attack',
-        '#hades/attack',
-        '#robin/damage',
-        '#perseus/idle',
-        '#perseus/wounded',
-        '#santa/damage',
-        '#tin/walk'
-      ]
+  const first = four
+    ? ['#shere/walk', '#bunyan/walk', '#beowulf/attack', '#robin/wounded']
+    : followUp
+      ? ['#robin/walk', '#shere/walk', '#musashi/attack', '#napoleon/walk', '#achilles/walk']
+      : [
+          '#medusa/walk',
+          '#shere/attack',
+          '#santa/walk',
+          '#nemo/attack',
+          '#hades/attack',
+          '#robin/damage',
+          '#perseus/idle',
+          '#perseus/wounded',
+          '#santa/damage',
+          '#tin/walk'
+        ]
   const rank = (r) =>
     ({ clear: 0, possible: 1, none: 2 })[r.level] * 100 +
     (first.includes(urlOf(r)) ? first.indexOf(urlOf(r)) : 50)
@@ -341,10 +353,13 @@ function init(report, previous, changes, selectedClips, selectedNotes, createRev
     if (followUp) {
       document.querySelector('.queue .eyebrow').textContent = 'Revised clips'
       $('original-finding').append($('caution'))
-      $('helper').textContent = 'Tap to zoom. Rate the revised clip on the right to advance.'
+      $('helper').textContent = four
+        ? 'Tap to zoom. Pause before tapping Fix to flag a specific frame. During playback, Fix marks the whole clip.'
+        : 'Tap to zoom. Rate the revised clip on the right to advance.'
     }
     review = createReview({
       followUp,
+      markedFrame: four ? () => (playing ? 0 : key + 1) : null,
       records,
       states,
       names: atlas.names,
@@ -352,7 +367,7 @@ function init(report, previous, changes, selectedClips, selectedNotes, createRev
       openClip,
       pause,
       filter,
-      load: (r) => loadImage(imageFor(r.id))
+      load: (r) => loadImage(imageFor(r))
     })
   } else {
     const count = (status) =>
@@ -439,11 +454,13 @@ Promise.all([
   deciding ? {} : data('audit/repairs/notes.json'),
   data('audit/selected/clips.json'),
   originalReview ? {} : data('audit/selected/notes.json'),
-  deciding ? import('./possible.js?review=2') : null
+  originalReview ? {} : data('audit/four/clips.json'),
+  four || !deciding ? data('audit/four/notes.json') : {},
+  deciding ? import('./possible.js?review=3') : null
 ])
-  .then(([art, report, previous, changes, selectedClips, selectedNotes, module]) => {
+  .then(([art, report, previous, changes, selectedClips, selectedNotes, lastClips, lastNotes, module]) => {
     atlas = art
-    init(report, previous, changes, selectedClips, selectedNotes, module?.createReview)
+    init(report, previous, changes, selectedClips, selectedNotes, lastClips, lastNotes, module?.createReview)
   })
   .catch(() => {
     $('error').textContent = 'Could not read the review. Please reload.'

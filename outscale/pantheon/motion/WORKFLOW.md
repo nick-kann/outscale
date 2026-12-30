@@ -13,6 +13,12 @@ The first pass encoded Perseus as a shield bash with a guard pose for victory. T
 5. **Check the costume through the whole pose.** In victory and defeat, select **Source sprite** and step through the raised arm and the knee fold. Track the cuff, glove highlights and boot trim. Turn those pixels together and draw only newly exposed seams. Keep planted legs and hems fixed underneath moving cloth or weapons. See [Robin and Santa](finale.mjs).
 6. **Record and replay.** Record the action and any remaining caveat in [the state notes](audit/). Rebuild, regenerate the [comparison data](report.mjs) and check playback beside the first pass. Make sure a subtle idle still reads in a group. Check the striking weapon, a held low wounded pose and a distinct victory outline before moving on.
 
+## Editing a movement frame by frame
+
+Give one editor the full clip and a second reviewer the rendered sequence. Keep the neighboring poses visible while drawing. Decide which parts can stay linked and which joints need their own contours on each frame. For example, [Paul Bunyan](bunyan.mjs) keeps his boots while the denim changes shape above them. [Beowulf](beowulf.mjs) needs his shoulder, collar and elbow to turn with the strike. The build script combines these drawings into editable layers and runtime sheets.
+
+Before approval, compare each isolated layer with the complete sprite. Follow a strip of the visible material through each joint. A black outline can bridge a gap in the denim. A tiger’s jaw can touch a foreleg that has separated from the chest. See the [four examples from the second phone review](REVIEW.md#four-follow-up-clips).
+
 ## Checking the connection at the hip
 
 1. In the neutral pose, mark the two hips under the belt and identify which pixels belong to the garment. With both leg layers hidden, look for a triangle of thigh, boot or trouser left on the torso. Trace the garment edge along the actual cloth. Check Napoleon and the Monster at keys 3 and 7 for examples.
@@ -26,7 +32,7 @@ The first pass encoded Perseus as a shield bash with a guard pose for victory. T
 1. Open the [texture comparison](preview/textures.html#santa/walk). Pause on the flagged frame and switch from **Before fix** to **Original sprite**. Trace one feature through the preceding key, the flagged key and the next key. Follow the same limb through a crossing. A visible sole can match while the boot above it loses its trim.
 2. Compare each moving layer after aligning the ankle, wrist or grip. Preserve the whole visible material, including the outline, folds and highlight spacing. Bend the joint above the cuff. If the angle exposes a hidden side, draw a continuation using that side’s own pattern. Inspect the assembled sprite again. A sleeve or weapon on top can mask a drawing error.
 3. For a split in fabric, overlap the moving pieces with a small patch of the original lining underneath. Check the full swing for new holes and for filled-in negative space. Look for detached pixels at both ends of a weapon and along the silhouette. [Perseus’s tunic](perseus.mjs) and the [idle linings](idle.mjs) show both cases.
-4. Rebuild the affected fighters and run `npm test`. Match frames by fighter, action and timed key. Deduplication can renumber the cells. Keep the [first archive](preview/audit/repairs/), [phone review archive](preview/audit/selected/) and [original findings](preview/audit/textures.json) intact. Confirm the adjacent keys, loop and battlefield view, then record the correction and any remaining limitation in the [repair notes](preview/audit/repairs/notes.json). The synchronized viewer assumes equal key counts and hold lengths. If timing changes, revisit that pairing before comparing.
+4. Rebuild the affected fighters and run `npm test`. Match frames by fighter, action and timed key. Deduplication can renumber the cells. Keep the [first archive](preview/audit/repairs/), [phone review archive](preview/audit/selected/), [follow-up archive](preview/audit/four/) and [original findings](preview/audit/textures.json) intact. Confirm the adjacent keys, loop and battlefield view, then record the correction and any remaining limitation in the [repair notes](preview/audit/repairs/notes.json). The synchronized viewer assumes equal key counts and hold lengths. If timing changes, revisit that pairing before comparing.
 
 ## Tool choices
 

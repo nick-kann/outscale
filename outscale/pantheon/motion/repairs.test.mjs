@@ -101,12 +101,13 @@ test('The outstretched foreleg keeps its stripes and cream underside, and Nemo k
 
 const read = (name) => readFileSync(new URL('preview/' + name, import.meta.url))
 const json = (name) => JSON.parse(read(name))
-for (const archive of ['repairs', 'selected']) {
+for (const archive of ['repairs', 'selected', 'four']) {
   test(archive + ' pairs the original pixels and revised key at matching times', () => {
     const dir = 'audit/' + archive + '/'
     const atlas = json('art/motion.json')
     const prior = json(dir + 'clips.json')
     const notes = json(dir + 'notes.json')
+    const locked = json('audit/four/clips.json')
     const reports = json('audit/textures.json')
     const { width: w, height: h, columns } = atlas
     function pixels(sheet, frame) {
@@ -118,7 +119,7 @@ for (const archive of ['repairs', 'selected']) {
     }
     let count = 0
     for (const [id, actions] of Object.entries(atlas.fighters)) {
-      let old, current
+      let old, current, frozen
       for (const [s, report] of Object.entries(reports)) {
         const finding = report[id],
           key = id + '/' + s
@@ -128,7 +129,8 @@ for (const archive of ['repairs', 'selected']) {
         assert.equal(!!notes[s]?.[id]?.[0], !!before, key)
         if (!before) continue
         count++
-        const now = actions[s].sequence
+        const historical = archive === 'selected' && locked[s]?.[id]
+        const now = historical || actions[s].sequence
         assert.deepEqual(
           before.map((p) => p[1]),
           now.map((p) => p[1]),
@@ -137,13 +139,22 @@ for (const archive of ['repairs', 'selected']) {
         const k = finding[0] - 1
         old ??= PNG.sync.read(read(dir + id + '.png'))
         current ??= PNG.sync.read(read('art/' + id + '.png'))
+        if (historical) {
+          frozen ??= PNG.sync.read(read('audit/four/' + id + '.png'))
+          assert.deepEqual(pixels(frozen, 0), pixels(current, 0), key + ' neutral reference')
+        }
         assert.ok(
-          !pixels(old, before[k][0]).equals(pixels(current, now[k][0])),
+          !pixels(old, before[k][0]).equals(pixels(historical ? frozen : current, now[k][0])),
           key + ' still shows its original issue frame'
         )
       }
     }
-    assert.equal(count, archive === 'repairs' ? 91 : 43)
+    assert.equal(count, { repairs: 91, selected: 43, four: 4 }[archive])
+    if (archive === 'four')
+      assert.deepEqual(
+        Object.fromEntries(Object.entries(prior).map(([s, records]) => [s, Object.keys(records).sort()])),
+        { walk: ['bunyan', 'shere'], attack: ['beowulf'], wounded: ['robin'] }
+      )
     if (archive === 'selected')
       assert.deepEqual(
         Object.fromEntries(Object.entries(prior).map(([state, clips]) => [state, Object.keys(clips).length])),

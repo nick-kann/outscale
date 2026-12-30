@@ -99,7 +99,7 @@ export function woundedDetail(id, parts, original, i, stitch) {
   }
 }
 
-// The slack bow no longer hides the fingertips. Carry the shaded leather
+// The lowered bow no longer hides the fingertips. Carry the shaded leather
 // bracer and the closed hand as one piece, finishing the two exposed columns.
 export function relaxDraw(parts, src, p, stitch) {
   const dst = parts['9 draw']
@@ -109,4 +109,67 @@ export function relaxDraw(parts, src, p, stitch) {
   for (let y = 27; y <= 36; y++)
     for (let x = y < 29 ? 25 : 0; x < (y < 29 ? 29 : 30); x++) put(dst, x + dx, y + dy, src[y * 64 + x])
   stitch(dst, 30 + dx, 29 + dy, ['91', '91', '71', '11'])
+
+  // All seven keys share the same bow angle. Follow the forward wrist
+  // through its two-pixel rise without rotating or resampling the wood.
+  const { '6 Bowstring': string, ...figure } = parts
+  const bow = figure['7 bow']
+  const x = 38 + p.grip
+  const y = 11 + p.y + p.lift
+  const fingers = bow.slice()
+  each(fingers, (u, v) => {
+    if (v < y + 18 || v > y + 23) fingers[pos(u, v)] = -1
+  })
+  figure['8 arrow'].fill(-1)
+  bow.fill(-1)
+  stitch(bow, x, y, [
+    '11',
+    '173',
+    '1573',
+    ' 15731',
+    '  117731',
+    '    115731',
+    '      11773',
+    '        11a31',
+    '          1751',
+    '           1a51',
+    '            1751',
+    '             1a51',
+    '              175',
+    '              15a1',
+    '               17a1',
+    '               15a1',
+    '                3a1',
+    '                3a1',
+    '                171',
+    '                151',
+    '                171',
+    '                151',
+    '                171',
+    '                 171',
+    '                 371',
+    '                 3a1',
+    '                 3a1',
+    '                 177',
+    '                 1a7',
+    '                 3a1',
+    '                 3a1',
+    '                 175',
+    '                15a1',
+    '                1a3',
+    '                175',
+    '               1751',
+    '               1a3',
+    '              1751',
+    '             1751',
+    '             175',
+    '             1a1',
+    '             171',
+    '              1'
+  ])
+  string.fill(-1)
+  for (let row = 0; row <= 42; row++) put(string, x + Math.round(row / 3), y + row, 1)
+  // The string passes behind the arm and knee. The hood covers the upper
+  // tip and the original gripping fingers cover the middle of the stave.
+  return { '-1 Lowered bowstring': string, ...figure, '8 Bow hand': fingers }
 }

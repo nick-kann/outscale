@@ -83,3 +83,45 @@ test('Near forepaw keeps the source wrist stripe and all four claws', () => {
   const expected = paw(source, 12).ink
   for (const frame of frames) assert.deepEqual(paw(frame['Near foreleg'], 12).ink, expected)
 })
+
+// A paw can still be connected through the jaw, the other leg or a narrow
+// line of outline. Check the two shoulders against the chest in isolation.
+test('Both forelegs overlap the striped chest and stay broad down to the wrist', () => {
+  const roll = []
+  for (const [i, parts] of frames.entries()) {
+    const chest = parts['Head, neck and chest']
+    const y = keys[i][1].y + 24
+    for (const name of legs.slice(0, 2)) {
+      const leg = parts[name]
+      const near = name === 'Near foreleg'
+      const wrist = paw(leg).floor - (near ? 11 : 8)
+      for (let row = y + 45; row < wrist; row++) {
+        let run = 0,
+          width = 0,
+          overlap = 0,
+          orange = 0
+        for (let j = row * W; j < (row + 1) * W; j++) {
+          run = leg[j] >= 0 && leg[j + W] >= 0 ? run + 1 : 0
+          width = Math.max(width, run)
+          if (leg[j] < 0 || chest[j] < 0) continue
+          overlap++
+          if (leg[j] === 8 || leg[j] === 11) orange++
+        }
+        const location = name + ' at key ' + (i + 1) + ', row ' + (row - 24)
+        assert.ok(width >= (near ? 10 : 7), 'pinched ' + location)
+        if (row <= y + 48) {
+          assert.ok(overlap >= 11, 'detached ' + location)
+          assert.ok(orange >= (near ? 6 : 4), 'missing fur on ' + location)
+        }
+      }
+      if (near) {
+        const start = (y + 48) * W
+        roll.push(leg.slice(start, start + W).findIndex((c) => c >= 0))
+      }
+    }
+  }
+  assert.ok(roll[0] - roll[5] >= 6, 'shoulder stays fixed as paw pushes back')
+  roll.forEach((x, i) =>
+    assert.ok(Math.abs(x - roll[(i + 1) % 8]) <= 4, 'shoulder jumps after key ' + (i + 1))
+  )
+})
