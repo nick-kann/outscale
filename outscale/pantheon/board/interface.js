@@ -91,7 +91,7 @@ function sections(){
  $('strand').disabled=$('valley').disabled=mode==='film'||!$('sheet').hidden
  $('watch').disabled=mode==='ready'
  $('ownSide').disabled=$('theirSide').disabled=!['deal','plan'].includes(mode)
- $('theirSide').textContent=playEdition&&room?'Friend':styles[profile].name.slice(4)
+ $('theirSide').textContent=playEdition&&room?'Opponent':styles[profile].name.slice(4)
  $('ownSide').setAttribute('aria-label','You · Inspect allies')
  $('theirSide').setAttribute('aria-label',$('theirSide').textContent+' · Inspect rivals')
  if(!state||mode==='lobby')return

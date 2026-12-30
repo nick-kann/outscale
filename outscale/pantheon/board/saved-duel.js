@@ -53,7 +53,7 @@ function startSavedDuel(s){
  preview.append(badge,clock)
  badge.onclick=()=>sync()
  showSheet('<div class="interlude"><img src="'+assets.robin+'" alt=""><h2>'+
-  (s.pending?.type==='create'?'Invite a friend':s.pending?.type==='join'?'Join duel':'Resume duel')+
+  (s.pending?.type==='create'?'Invite opponent':s.pending?.type==='join'?'Join duel':'Resume duel')+
   '</h2><p id="inviteState">Connecting…</p><div id="inviteActions" hidden><input id="invite" aria-label="Private duel link" readonly><button id="copy">Copy link</button></div><small>Saved for 24 hours after your last move</small><button id="menuBack">Cancel</button></div>')
  const resuming=!['create','join'].includes(s.pending?.type)
  $('menuBack').onclick=exitMenu
@@ -96,7 +96,7 @@ function startSavedDuel(s){
   deadline=data.deadline?Date.now()+data.deadline-data.now:0
   if(!data.game){
    $('inviteActions').hidden=false
-   $('inviteState').textContent='Send this link to one friend. They have 10 minutes to join.'
+   $('inviteState').textContent='Send this link to your opponent. They have 10 minutes to join.'
    return
   }
   const step=data.again?'again':data.scene?'review':data.locked?'locked':'plan'
@@ -107,7 +107,7 @@ function startSavedDuel(s){
   r.match=data.position
   const here=seats.position(data.position,r.side)
   if(data.again){
-   curtain('Rematch','Waiting for your friend…',exitMenu,'Back to lobby')
+   curtain('Rematch','Waiting for opponent…',exitMenu,'Back to lobby')
    $('menuBack').hidden=true
    return
   }
@@ -148,7 +148,7 @@ function startSavedDuel(s){
  }
  function waiting(confirmed){
   mode='waiting';sections()
-  story(confirmed?'Orders locked':'Saving orders…',[confirmed?'<p>Waiting for your friend…</p>':'<p>Waiting for confirmation…</p>'],'Round '+state.round)
+  story(confirmed?'Orders locked':'Saving orders…',[confirmed?'<p>Waiting for opponent…</p>':'<p>Waiting for confirmation…</p>'],'Round '+state.round)
   waitingControls()
  }
  async function sync(){
@@ -174,7 +174,7 @@ function startSavedDuel(s){
      queued=true
      return
     }
-    const reason={expired:'This duel expired or your friend left.',seat:'Open the game in the browser where you joined.',
+    const reason={expired:'This duel expired or your opponent left.',seat:'Open the game in the browser where you joined.',
      full:'Both seats are taken. Ask for a new invite.',invite:'This invite is invalid.',version:'Refresh Pantheon to update the rules.'}
     end(reason[data.error]||'Unable to open this duel. Please create a fresh link.')
     return

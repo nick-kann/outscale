@@ -60,7 +60,7 @@ function rematch(){
  if(r.local){startLocal(...r.decks);return}
  if(r.saved){r.command({type:'again',game:r.game});return}
  r.again=true
- curtain('Rematch','Waiting for your friend…',exitMenu,'Back to lobby')
+ curtain('Rematch','Waiting for opponent…',exitMenu,'Back to lobby')
  $('menuBack').hidden=true
  r.channel.send({type:'again',game:r.game})
  if(r.otherAgain)newOnlineMatch(r)
@@ -79,7 +79,7 @@ function openRoom(join){
  const r=room={local:false,side:join?1:0,game:0}
  const code=join||ticket()
  const link=location.origin+location.pathname+'#duel=v2-'+code
- showSheet('<div class="interlude"><img src="'+assets.robin+'" alt=""><h2>'+(join?'Join duel':'Invite a friend')+'</h2><p id="inviteState">Connecting…</p><div id="inviteActions" hidden><input id="invite" aria-label="Private duel link" readonly><button id="copy">Copy link</button></div><small>Private link · Encrypted relay if needed</small><button id="menuBack">Cancel</button></div>')
+ showSheet('<div class="interlude"><img src="'+assets.robin+'" alt=""><h2>'+(join?'Join duel':'Invite opponent')+'</h2><p id="inviteState">Connecting…</p><div id="inviteActions" hidden><input id="invite" aria-label="Private duel link" readonly><button id="copy">Copy link</button></div><small>Private link · Encrypted relay if needed</small><button id="menuBack">Cancel</button></div>')
  $('menuBack').onclick=exitMenu
  $('invite').value=link
  $('invite').onclick=e=>e.target.select()
@@ -117,7 +117,7 @@ function lockTurn(){
  // A random salt prevents guessing a small set of legal moves from the seal.
  r.secret=JSON.stringify({...key,salt:ticket(),packet})
  mode='waiting';sections()
- story('Orders locked',['<p>Waiting for your friend…</p>'],'Round '+state.round)
+ story('Orders locked',['<p>Waiting for opponent…</p>'],'Round '+state.round)
  waitingControls()
  seal(r.secret).then(hash=>{
   if(r!==room)return

@@ -26,10 +26,10 @@ async function connectDuel(r,code){
  }
  function waiting(){
   if(!live()||r.game)return
-  if(side)status.textContent=other?'Starting duel…':'Joining your friend… Keep both game tabs open.'
+  if(side)status.textContent=other?'Starting duel…':'Joining opponent… Keep both game tabs open.'
   else{
    $('inviteActions').hidden=false
-   status.textContent=other?'Friend found. Starting duel…':'Send this link to one friend. Return here after sharing it.'
+   status.textContent=other?'Opponent found. Starting duel…':'Send this link to your opponent. Return here after sharing it.'
   }
  }
  async function transmit(leaving=false){
@@ -68,7 +68,7 @@ async function connectDuel(r,code){
    if(packet.version!==version||!/^([a-f0-9]{32})$/.test(from))return
    if((other&&from!==other)||(to!==id&&(side||to!==null)))return
    if(packet.leaving){
-    if(from===other)roomError(r,'Your friend left the duel.')
+    if(from===other)roomError(r,'Your opponent left the duel.')
     return
    }
    const first=!other
@@ -175,13 +175,13 @@ async function connectDuel(r,code){
    return
   }
   if(!r.game&&!other&&age>15000&&(side||!$('inviteActions').hidden)){
-   const hint=side?'Still trying… Ask your friend to bring the game back on screen.':'Waiting for your friend to join. Keep this tab on screen.'
+   const hint=side?'Still trying… Ask your opponent to bring the game back on screen.':'Waiting for opponent to join. Keep this tab on screen.'
    if(status.textContent!==hint)status.textContent=hint
   }
   if(age>3500&&(!direct?.open||silent>10000))backup()
   if(r.game&&silent>13000){
    // A phone can pause JS for minutes. Silence never forfeits a live game.
-   const hint=silent>30000?'Waiting for friend · Tap to retry':'Reconnecting… Tap to retry'
+   const hint=silent>30000?'Waiting for opponent · Tap to retry':'Reconnecting… Tap to retry'
    if(badge.textContent!==hint)badge.textContent=hint
    badge.hidden=false
    if(silent>20000&&now-lastRelayStart>30000)recover()

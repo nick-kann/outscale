@@ -172,6 +172,7 @@ def play(browser):
     lock(host, 0)
     assert not host.locator('#hand').is_visible()
     button(host, 'Ready')
+    assert host.inner_text('#theirSide') == 'Opponent'
     assert host.evaluate("hand[0]") == 'zeus'
     lock(host)
     button(host, 'Skip')
@@ -212,6 +213,8 @@ def complete_duel(host, guest):
         print("Link round",i+1,flush=True)
         lock(guest, i)
         mode(guest, 'waiting')
+        assert guest.inner_text('#theirSide') == 'Opponent'
+        assert guest.inner_text('#events') == 'Waiting for opponent…'
         host.wait_for_function('room.theirs')
         assert host.evaluate('room.match.teams[1].hand') == []
         lock(host)
