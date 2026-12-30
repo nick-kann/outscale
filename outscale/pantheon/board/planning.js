@@ -1,8 +1,19 @@
+function showEnergy(count){
+ const meter=$('energy')
+ const gain=state.round<12?Math.min(3,9-count):0
+ const description=state.round>12?'Round '+state.round+' / 20':count+' of 9 energy'+(gain?', plus '+gain+' next round':'')
+ // Keep the pulse running through card selections and board previews.
+ if(meter.getAttribute('aria-label')===description)return
+ meter.setAttribute('role','img')
+ meter.setAttribute('aria-label',description)
+ if(state.round>12)meter.textContent=description
+ else meter.innerHTML='<small>Energy</small>'+Array.from({length:9},(_,i)=>
+  '<i class="'+(i<count?'lit':i<count+gain?'incoming':'')+'"></i>').join('')+'<span>'+count+'/9</span>'
+}
 function dealUI(){
- let count=available()
- $('energy').innerHTML='<small>Energy</small>'+Array.from({length:9},(_,i)=>'<i class="'+(i<count?'lit':'')+'"></i>').join('')+'<span>'+count+'/9</span>'
+ const count=available()
+ showEnergy(count)
  $('summonTitle').textContent=state.round===12?'Last summons':state.round>12?'Battle':'Summon'
- if(state.round>12)$('energy').textContent='Round '+state.round+' / 20'
  for(let el of $('hand').querySelectorAll('.card')){
   let id=el.dataset.card
   el.className='card'+(id===card?' chosen':'')+(used(id)?' placed':'')

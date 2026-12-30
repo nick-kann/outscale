@@ -31,6 +31,11 @@ nav #watch.stop:before{clip-path:none;height:8px}
 #energy small{margin-right:5px}
 #energy i{display:inline-block;transform:rotate(45deg);width:6px;height:6px;margin-right:1px;background:#453542}
 #energy i.lit{background:#fdde93;box-shadow:0 0 6px #ff980e8c}
+#energy i.incoming::after{content:"";position:absolute;inset:0;background:#fdde93;box-shadow:0 0 6px #ff980e8c;opacity:.46}
+@media (prefers-reduced-motion:no-preference){
+ #energy i.incoming::after{animation:energyGain 2.2s ease-in-out infinite}
+}
+@keyframes energyGain{0%,100%{opacity:0}50%{opacity:.52}}
 #energy span{margin-left:5px}
 #hand{position:absolute;display:flex;inset:53px 14px auto;gap:6px}
 .card{position:relative;min-width:0;flex:1;height:117px;color:#ffefcb;touch-action:none;background:#211722;box-shadow:0 3px 5px #070310;isolation:isolate;transition:transform .18s ease,filter .2s}
