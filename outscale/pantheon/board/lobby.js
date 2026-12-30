@@ -127,11 +127,11 @@ function openGuide(){
  if(lift)selectCard(null)
  showSheet('<div class="sheetTop">Field guide <small>7 × 7</small></div>'+
  '<div id="rules"><p><b>Reach the right edge.</b> Get more fighters across than your rival in the same round. Tied runners leave play. A tie after 20 rounds is a draw.</p>'+
- '<p><b>Summon on the left.</b> Drag a card, or tap it and tap a glowing tile twice. Up to five per side. New arrivals act next round. You cannot summon in front of a runner one step from scoring.</p>'+
+ '<p><b>Summon on the left.</b> Drag a card, or select it and choose a glowing tile twice. Up to five per side. New arrivals act next round. You cannot summon in front of a runner one step from scoring.</p>'+
  '<p><b>Build your hand.</b> Start with four cards. Gain 3 energy and draw one each round, up to 9 energy and five cards. Summoning ends after round 12.</p>'+
- '<p><b>Give one order each.</b> Tap a tile twice to confirm. Both sides attack before survivors move. Two fighters going for the same tile stay put. Hold skips your action. Each gold diamond means one signature use.</p></div>'+
+ '<p><b>Give one order each.</b> Select a tile twice to confirm. Both sides attack before survivors move. Two fighters going for the same tile stay put. Hold skips your action. Each gold diamond means one signature use.</p></div>'+
  '<div class="sheetTop small">Line of sight <button id="angle"></button></div>'+
- '<div id="sight"><div id="rayGrid"></div><div><b id="result"></b><p>Tap a tile to add or remove a fighter. Either side blocks a shot. Touching a corner is fine. Reach ignores cover.</p></div></div>'+
+ '<div id="sight"><div id="rayGrid"></div><div><b id="result"></b><p>Select a tile to add or remove a fighter. Either side blocks a shot. Touching a corner is fine. Reach ignores cover.</p></div></div>'+
  '<div class="links tail">'+(mode==='lobby'?'':'<button id="quit">Leave duel</button>')+'<button id="back">'+(mode==='lobby'?'Got it':'Resume')+'</button></div>')
  $('back').onclick=closeSheet
  if(mode==='lobby'&&!playEdition)$('back').insertAdjacentHTML('beforebegin','<a class=labLink href=expert-lab.html>Compare bots</a>')

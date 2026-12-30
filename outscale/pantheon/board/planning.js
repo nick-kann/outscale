@@ -20,24 +20,27 @@ function dealUI(){
   el.classList.toggle('dim',!possible(id));el.classList.toggle('drawn',id===lastDraw&&!used(id));el.setAttribute('aria-pressed',card===id)
   el.querySelector('em').textContent=used(id)?label(summons.find(u=>u.id===id)?.k??orders.odysseus.k):''
  }
- const note=$('detail')
- if(card){
-  let [name,c,h,a,r]=cards[card]
-  note.innerHTML='<strong>'+name+'</strong><small>HP</small>'+h+'<small>ATK</small>'+a+'<small>RNG</small>'+r
- }else note.textContent=state.round>12?'Summoning has ended.':summons.length?'New arrivals act next round.':!canAdd()?'No open positions this round.':!hand.length?'No cards left in hand.':!hand.some(possible)?'Wait a round to bank energy.':'Drag a card to the left edge or tap to choose.'
+ cardDetail(card)
  const buttons=[]
  if(card)buttons.push(['Cancel',()=>selectCard(null),'quiet'])
  else{
   if(summons.length)buttons.push(['Undo',undo,'quiet'])
   buttons.push([roster.length?(summons.length?'Orders':'Skip summon'):summons.length?(playEdition&&room?'Lock in':'Reveal'):state.round>12||!hand.length||count===9?'Pass':'Bank energy',toOrders,'go'])
  }
- if(card)footnote(slot==null?cards[card][5]:'Summon · '+label(slot),slot==null?'Tap a lit square to preview':'Tap again to summon',buttons)
+ if(card)footnote(slot==null?cards[card][5]:'Summon · '+label(slot),slot==null?pressVerb()+' a lit square to preview':pressVerb()+' again to summon',buttons)
  else if(summons.length){
   const last=summons[summons.length-1]
   footnote('Summoned · '+label(last.k),heroName(last.id),buttons)
  }
  else footnote('Round '+state.round+(state.round<=12&&hand.length===5?' · Full hand':''),state.round===1?'Reach the right edge':state.round>12?'Final push':state.round===12?'Last call':(13-state.round)+' summon rounds left',buttons)
  if(!hand.length||state.round>12)$('hand').innerHTML='<div class="emptyHand">'+(state.round>12?'Final push':'Deck exhausted')+'</div>'
+}
+function cardDetail(id){
+ const note=$('detail')
+ if(id){
+  const [name,,h,a,r]=cards[id]
+  note.innerHTML='<strong>'+name+'</strong><small>HP</small>'+h+'<small>ATK</small>'+a+'<small>RNG</small>'+r
+ }else note.textContent=state.round>12?'Summoning has ended.':summons.length?'New arrivals act next round.':!canAdd()?'No open positions this round.':!hand.length?'No cards left in hand.':!hand.some(possible)?'Wait a round to bank energy.':'Drag a card to the left edge or '+pressVerb().toLowerCase()+' to choose.'
 }
 function makeHand(){
  $('hand').replaceChildren()
@@ -53,6 +56,10 @@ function makeHand(){
    if(!possible(id))tell(used(id)?'Already summoned':!canAdd()?'No open positions':short(id)+' needs '+cards[id][1]+' energy')
    else if(!watching&&!grab&&performance.now()>ignoreClickUntil)selectCard(card===id?null:id)
   }
+  el.onpointerenter=e=>{
+   if(wide&&mode==='deal'&&e.pointerType==='mouse'&&!card&&!grab)cardDetail(id)
+  }
+  el.onpointerleave=()=>{if(wide&&mode==='deal'&&!card&&!grab)cardDetail(null)}
   el.onpointerdown=e=>beginDrag(e,id)
   el.oncontextmenu=e=>e.preventDefault()
   el.onlostpointercapture=e=>{if(grab?.pointer===e.pointerId)cancelGrab()}
@@ -227,12 +234,12 @@ function planUI(){
   heimdall:'Choose a home tile to contest',
   hercules:'Strike and push · Line up two for a collision',
   ares:'Mark one or two enemies who may trade blows'
- })[id]||'Choose a gold tile · Tap You for ability details'
+ })[id]||'Choose a gold tile · Select You for ability details'
  let hint=''
  if(pending){
   const o=pending
   desc=orderDetail(id,o)
-  hint='Tap again to '+(o.kind==='hold'?'hold':o.skill?'cast':o.kind==='walk'?'move':'attack')
+  hint=pressVerb()+' again to '+(o.kind==='hold'?'hold':o.skill?'cast':o.kind==='walk'?'move':'attack')
  }
  const count=Object.keys(orders).length
  footnote((orders[id]?'Revise':(count+1)+' / '+roster.length)+' · '+title,desc,hint?[[hint]]:[['Summons',backToDeal,'quiet']])

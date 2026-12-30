@@ -55,11 +55,13 @@ Forward Volley and Shield March use the ranged and melee lists from the [counter
 
 ## Reading the board
 
-The helmet beside **Fighters 3/5** means three of your five battlefield slots are occupied. A wounded fighter still occupies one slot. The bars on individual fighters show health. Tap a team name to inspect its fighters.
+On wide screens, Pantheon Beta keeps the arena on the left and shows your hand, orders or replay controls on the right. Hover over a card to see its stats. Drag it onto the left edge of the arena, or select the card and choose the same home square twice. Smaller and portrait windows keep the controls below the board. You can resize the window while previewing a summon or an order.
+
+The helmet beside **Fighters 3/5** means three of your five battlefield slots are occupied. A wounded fighter still occupies one slot. The bars on individual fighters show health. Select a team name to inspect its fighters. On desktop, **Lost** counts defeated fighters on each side. Reviving a fighter reduces that count.
 
 Cyan corners frame the fighter receiving orders. Its outline and name match the tile. The larger fighter by the controls shows the same idle or wounded pose. The frame stays visible while aiming, including when a move straight up is legal.
 
-Tap a target to preview your order. Tap again to confirm. A small green check appears at the fighter’s feet beside the action icon, and the frame moves to the next fighter. Tap a checked ally to revise that order. Each enemy shows one sword per confirmed attacker. For example, three swords mean three of your fighters are aiming at that enemy. Changing one order updates the count. Checks and swords clear for playback. Reduced motion keeps the checks and skips the brief emphasis on confirmation.
+Select a target to preview your order. Select it again to confirm. A small green check appears at the fighter’s feet beside the action icon, and the frame moves to the next fighter. Select a checked ally to revise that order. Each enemy shows one sword per confirmed attacker. For example, three swords mean three of your fighters are aiming at that enemy. Changing one order updates the count. Checks and swords clear for playback. Reduced motion keeps the checks and skips the brief emphasis on confirmation.
 
 The hand shows bronze for Common, blue for Rare, gold for Legendary and a multicolor foil for Mythic. Count the one to four diamonds above the name or check the tier in the deck builder. [Collection assignments](../roster.md#proposed-collection) are provisional and have no effect on play. Reduced motion keeps the frame and skips the glint and the movement of the corners.
 
@@ -74,6 +76,7 @@ The [effects builder](effect-build.mjs) packages drawing functions and timings f
 - [Roster](roster.cjs) compiles the documented cards. [Engine](engine.js) owns planning, validation and observations. [Additional orders](abilities.js) and [resolution](exchange.js) serve all four levels and playback. [Core](core.cjs) assembles the same engine and planner sources for Node, the worker and the browser fallback. A fast search skips intermediate replay snapshots.
 - [Bot evaluation](bot.js), [search](planners.js) and [levels](tiers.js) handle the three play styles and four difficulties. [Difficulty controls](difficulty.js) send one request per round to the [worker](worker.js), discard stale responses and handle fallback. Hard is the initial selection. The [build](build.mjs) supplies the chosen Expert budget of 672.
 - The [playtest menu](menu.js) selects decks and opponents. [Motion](motion.js) samples the animation study’s manifest and player at the existing replay time, with static fallbacks, reduced motion and separate entrance effects.
+- The [desktop layout](desktop.css) and [command icons](desktop.js) ship in the public build. At 900 × 540 or larger with an aspect ratio of at least 6∶5, the field and panel scale independently. Use the field’s 420-unit coordinates for all board effects, including the card that travels across both columns.
 - [Lobby](lobby.js), [orders](planning.js), [spacing](spacing.js) and [playback](reveal.js) use the same board on all devices. The [summoning controls](summoning.js), [entrances](arrivals.js) and [battle effects](effects.js) share the board canvases. [Storm](storm.js) retains the original lightning reference.
 - [Card frames](frames.js) and [collection styles](collection.css) use [rarities.json](rarities.json). Update that list for any tier changes. [Board markers](pixels.js) draw the active tile separately from the pending target.
 - [Terrain](valley.js) and [ambient animation](falls.js) separate static art from the cached moving scene. [Layers](layers.css) and [layout](app.js) limit unnecessary rendering. Keep the full-area lightning and replay layers.
@@ -93,6 +96,7 @@ For additional checks, run the following from `outscale/pantheon/board/` after b
 node tests/puzzles.cjs
 node tests/tier-games.cjs 672 lookahead 2 288
 python3 tests/play.py
+python3 tests/desktop.py
 python3 tests/legendary.py
 python3 tests/effects.py
 python3 tests/rounds.py

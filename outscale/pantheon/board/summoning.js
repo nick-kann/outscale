@@ -7,7 +7,7 @@ const makeCanvas=(w,h)=>{
  return el
 }
 function handPosition(id){
- const r=preview.getBoundingClientRect(),s=r.width/W,b=handCard(id).getBoundingClientRect()
+ const r=$('field').getBoundingClientRect(),s=r.width/W,b=handCard(id).getBoundingClientRect()
  return [(b.left+b.width/2-r.left)/s,(b.top+b.height/2-r.top)/s]
 }
 function cardTexture(id){
@@ -35,7 +35,7 @@ function clearLift(){
  preview.removeAttribute('data-summoning')
 }
 function localPoint(e){
- const r=preview.getBoundingClientRect(),s=r.width/W
+ const r=$('field').getBoundingClientRect(),s=r.width/W
  return [(e.clientX-r.left)/s,(e.clientY-r.top)/s]
 }
 function squareUnder(x,y){
@@ -133,7 +133,10 @@ function updateTile(s,k){
 }
 function startLift(path,to){
  clearLift()
- const id=card,from=handPosition(id),layer=makeCanvas(W,H)
+ // The moving card crosses from the side panel into the field. Keep its
+ // overlay in field units, including the portion outside the board.
+ const width=wide?round(W*preview.clientWidth/$('arena').clientWidth):W
+ const id=card,from=handPosition(id),layer=makeCanvas(width,H)
  const state={path,id,to,from,cursor:from,k:null,entered:null,began:performance.now(),layer,
   texture:cardTexture(id),cut:makeCanvas(80,124),stamp:serial,fraction:0}
  lift=state
@@ -151,10 +154,10 @@ const shards=Array.from({length:27*42},(_,i)=>{
 })
 function crumble(s,x,y,f,scale=1){
  const c=s.layer.getContext('2d'),m=s.cut.getContext('2d')
- c.clearRect(0,0,W,H)
+ c.clearRect(0,0,s.layer.width,H)
  if(f>=1)return
  const size=(1.04-.19*f)*scale
- const ox=round(max(1,min(W-81*size,x-40*size))),oy=round(y-62*size)
+ const ox=round(max(1,min(s.layer.width-81*size,x-40*size))),oy=round(y-62*size)
  m.clearRect(0,0,80,124);m.drawImage(s.texture,0,0)
  if(f>0)for(let chip of shards){
   const dt=f-chip.at
@@ -181,7 +184,7 @@ function traceLift(s){
  if(s.path!=='drag'){
   const [tx,ty]=mid(s.to),p=sat(age/(s.path==='demo'?790:500)),t=.5-.5*cos(p*PI)
   s.cursor=[mix(s.from[0],tx,t),mix(s.from[1],ty,t)-25*sin(t*PI)]
-  if(s.entered==null&&s.cursor[1]<=view(0,7)[1])s.entered=now
+  if(s.entered==null&&(wide?squareUnder(...s.cursor)!=null:s.cursor[1]<=view(0,7)[1]))s.entered=now
   if(p===1&&s.k!==s.to)updateTile(s,s.to)
  }
  const f=s.entered==null?0:abridge.matches?1:sat((now-s.entered)/610)
@@ -219,7 +222,7 @@ function carryTo(k,demo=false){
  if(abridge.matches&&!demo){clearLift();render();return}
  const s=startLift(demo?'demo':'tap',k)
  clean();$('ghost')?.remove();slot=null;showHand()
- footnote(heroName(card)+' · '+label(k),demo?'Drag to the left edge':'Tap again to summon',demo?[]:[['Cancel',()=>selectCard(null),'quiet']])
+ footnote(heroName(card)+' · '+label(k),demo?'Drag to the left edge':pressVerb()+' again to summon',demo?[]:[['Cancel',()=>selectCard(null),'quiet']])
  return new Promise(resolve=>s.finish=resolve)
 }
 // Release commits the rules immediately. The effect can be interrupted at any point.

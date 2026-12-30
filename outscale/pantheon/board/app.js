@@ -1,16 +1,45 @@
+// All tiles, fighters and effects share one 420px coordinate system. On
+// desktop only the field scales. The controls use the neighboring grid column.
+let wide=false
+const pressVerb=()=>wide&&matchMedia('(pointer:fine)').matches?'Click':'Tap'
 function layout(force=false){
- const w=$('viewport').clientWidth,h=$('viewport').clientHeight
- const scale=min(w/W,h/692),next=min(930,round(h/scale))
- preview.style.height=next+'px'
- preview.style.transform='translate(-50%,-50%) scale('+scale+')'
- if(!force&&next===H&&canvas.width===W)return
+ const viewport=$('viewport'),field=$('field'),arena=$('arena')
+ const desktop=getComputedStyle(viewport).getPropertyValue('--wide').trim()==='1'
+ const changed=wide!==desktop
+ wide=desktop
+ if(changed){
+  preview.style.height=preview.style.transform=field.style.transform=''
+  $('gameMark').hidden=$('vista').hidden=!wide
+ }
+ let next
+ if(wide){
+  const scale=arena.clientWidth/W
+  field.style.transform='scale('+scale+')'
+  // Both arena painters reserve about 300px below the board for mobile.
+  // Leave a short strip of scenery below the last row instead.
+  next=round(arena.clientHeight/scale)+278
+ }else{
+  const w=viewport.clientWidth,h=viewport.clientHeight
+  const scale=min(w/W,h/692)
+  next=min(930,round(h/scale))
+  preview.style.height=next+'px'
+  preview.style.transform='translate(-50%,-50%) scale('+scale+')'
+ }
+ if(!changed&&!force&&next===H&&canvas.width===W)return
  if(grab)cancelGrab()
+ // A resize can interrupt the card flight. Keep the chosen preview tile.
+ if(lift?.path==='tap'){slot=lift.to;hover=null;clearLift()}
  H=next
- preview.classList.toggle('small',H<774)
+ preview.classList.toggle('small',!wide&&H<774)
  for(let c of [ground,ink,air,weather]){
   c.canvas.width=W;c.canvas.height=(c===ground||c===ink)?H-200:H;c.imageSmoothingEnabled=false
  }
  surface()
+ if(wide){
+  const vista=$('vista')
+  vista.width=W;vista.height=round(topY)
+  vista.getContext('2d').drawImage(canvas,0,0)
+ }
  if(mode==='film')paintBeat()
  else if(mode==='end')endRound()
  else if(mode==='waiting'){clean();body(planning())}
@@ -35,6 +64,7 @@ async function init(){
   el.onclick=()=>{if(choices(active,key).length)setAction(key);else explainAction(key)}
   $('commands').append(el)
  }
+ if(playEdition)decorateControls()
  for(let k of cells){
   const el=document.createElement('button');el.dataset.k=k
   el.onclick=()=>{if(!watching&&!grab)chooseCell(k)}

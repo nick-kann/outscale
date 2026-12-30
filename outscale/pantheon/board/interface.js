@@ -89,6 +89,10 @@ function sections(){
  $('theirSide').textContent=playEdition&&room?'Friend':styles[profile].name.slice(4)
  if(!state||mode==='lobby')return
  $('roundNo').textContent=state.round
+ // Keep this round's losses private until the recap.
+ for(const [i,el] of document.querySelectorAll('header .fighters').entries()){
+  el.dataset.lost=(mode==='end'?nextState:state).teams[i].dead?.length||0
+ }
  const reveal=mode==='film'||mode==='end'
  $('leftBank').textContent=(reveal?scene.energy[0]:available())+' energy'
  $('rightBank').textContent=reveal&&scene.horses.some(h=>h.foe)?'Concealed':(reveal?scene.energy[1]:state.teams[1].energy)+' energy'
