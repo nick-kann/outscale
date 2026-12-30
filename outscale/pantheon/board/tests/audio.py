@@ -7,10 +7,12 @@ observe = """
 {
 const names = new WeakMap()
 window.started = []
+window.musicFiles = []
 const bytes = Response.prototype.arrayBuffer
 Response.prototype.arrayBuffer = async function(){
  const data = await bytes.call(this)
  names.set(data, this.url.split('/').pop().split('.')[0])
+ if(this.url.includes('/music/'))musicFiles.push(names.get(data))
  return data
 }
 const decode = AudioContext.prototype.decodeAudioData
@@ -35,6 +37,8 @@ def check(page):
     page.set_default_timeout(6500)
     page.add_init_script(observe)
     errors = []
+    music_requests = []
+    page.on('request', lambda req: music_requests.append(req.url) if '/music/' in req.url else None)
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.goto(base+'play/')
     page.wait_for_selector('[data-mode-choice=bot]')
@@ -44,14 +48,18 @@ def check(page):
           const r=b.getBoundingClientRect()
           return r.left>=0 && r.right<=innerWidth && b.scrollWidth<=b.clientWidth
         })"""), width
-    assert not page.evaluate('started.length')
+    page.wait_for_function("musicFiles.includes('after-hours')")
+    assert page.evaluate("!started.length && musicFiles.length===1")
     page.click('[data-mode-choice=bot]')
     page.click('#tools .go')
     page.wait_for_function("started.some(s=>s.loop&&s.name==='after-hours')")
+    page.wait_for_function("musicFiles.includes('midnight-crossing')")
+    assert page.evaluate("started.length===1 && musicFiles.length===2")
     page.click('#alter')
     page.click('#watch')
     page.click('#begin')
     page.wait_for_function("started.some(s=>s.loop&&s.name==='midnight-crossing')")
+    page.wait_for_function("musicFiles.includes('double-play')")
     assert page.evaluate('started.length') == 2
     page.click('[data-card=mulan]')
     for _ in range(2):
@@ -69,6 +77,8 @@ def check(page):
     page.wait_for_function("started.some(s=>s.loop&&s.name==='double-play')")
     page.get_by_role("button", name="Rematch").click()
     page.wait_for_function("started.at(-1).name==='midnight-crossing'")
+    assert page.evaluate('musicFiles') == ['after-hours', 'midnight-crossing', 'double-play']
+    assert len(music_requests) == 3
     # Exercise the remaining grouped effects, including a repaint, a rescue
     # and a delayed hit whose impact is still hidden.
     page.evaluate('''()=>{
@@ -100,11 +110,25 @@ def check(page):
     page.click('[data-audio=effects]')
     page.evaluate("boardAudio.effect('confirm')")
     page.wait_for_function("started.some(s=>s.name==='confirm')")
-    assert not page.evaluate('started.some(s=>s.loop)')
+    page.click('#tools .go')
+    page.click('#begin')
+    page.wait_for_function("mode==='deal'")
+    assert page.evaluate("!musicFiles.length && !started.some(s=>s.loop)")
+    assert len(music_requests) == 3
     page.click('[data-audio=music]')
-    page.wait_for_function("started.at(-1).name==='after-hours'")
+    page.wait_for_function("started.at(-1).name==='midnight-crossing'")
+    page.wait_for_function("musicFiles.includes('double-play')")
+    assert page.evaluate('musicFiles') == ['midnight-crossing','double-play']
+
+    # A failed preload should leave the lobby usable and retry on demand.
+    page.route('**/music/after-hours.mp3', lambda route: route.abort(), times=1)
+    with page.expect_event('requestfailed', predicate=lambda req: req.url.endswith('after-hours.mp3')):
+        page.reload()
+    page.click('[data-mode-choice=bot]')
+    page.wait_for_function("started.some(s=>s.name==='after-hours')")
+    assert page.evaluate("musicFiles") == ['after-hours']
     assert not errors, errors
-    print('Music, victory, rematch, order lock, summon and separate preferences passed')
+    print('Staged music, fallback, victory, rematch, battle effects and preferences passed')
 
 
 if __name__ == '__main__':

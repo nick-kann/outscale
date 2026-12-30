@@ -66,6 +66,7 @@ function showSheet(html){
   sky.setAttribute('aria-hidden','true')
   el.prepend(sky)
   paintDeckSky()
+  boardAudio.prepareMusic()
  }
 }
 function closeSheet(){

@@ -4,9 +4,9 @@ const boardAudio=(()=>{
  for(const key in settings){
   try{settings[key]=(localStorage.getItem('pantheon.'+key)??localStorage.getItem('outscale:sound'))!=='off'}catch{}
  }
- const clips=new Map(),active=new Set()
+ const clips=new Map(),preloads=new Map(),active=new Set()
  const levels={'lock-orders':.46,summon:.59,arrow:.64,shield:.39,thunderbolt:.37,crossing:.39,confirm:.52,knockout:.48}
- let context,current,requested,playedBeat,effectEpoch=0
+ let context,current,requested,playedBeat,effectEpoch=0,ready=false
 
  function theme(){
   if(!settings.music)return null
@@ -18,12 +18,52 @@ const boardAudio=(()=>{
   }
   return 'midnight-crossing'
  }
+ async function download(path,options){
+  const response=await fetch(path+'.mp3',options)
+  if(!response.ok)throw Error('Audio unavailable')
+  return response.arrayBuffer()
+ }
+ // Keep only compressed bytes until playback. Reuse even an in-flight fetch
+ // and fall back to a normal request if the speculative download failed.
+ function preload(name){
+  const path='music/'+name
+  if(!clips.has(path)&&!preloads.has(path)){
+   const controller=new AbortController()
+   const bytes=download(path,{priority:'low',signal:controller.signal}).catch(()=>null)
+   preloads.set(path,{controller,bytes})
+  }
+ }
+ function prepareMusic(){
+  // A quick start can leave the lobby MP3 competing with the battle track.
+  for(const [path,entry] of preloads){
+   if(!settings.music||(path==='music/after-hours'&&mode!=='lobby')){
+    entry.controller.abort()
+    preloads.delete(path)
+    clips.delete(path)
+   }
+  }
+  if(!ready||!settings.music||document.hidden||!window.AudioContext)return
+  if(mode==='lobby'){
+   preload('after-hours')
+   if($('premades')||$('grid')||$('duelLobby'))preload('midnight-crossing')
+  }else if(theme()==='midnight-crossing'){
+   if(!context)preload('midnight-crossing')
+   else if(current&&requested==='midnight-crossing')preload('double-play')
+  }
+ }
+ async function decode(path){
+  const entry=preloads.get(path)
+  if(entry){
+   const data=await entry.bytes
+   if(entry.controller.signal.aborted)return null
+   preloads.delete(path)
+   if(data)return context.decodeAudioData(data)
+  }
+  return context.decodeAudioData(await download(path))
+ }
  function load(path){
   if(!clips.has(path)){
-   const pending=fetch(path+'.mp3').then(r=>{
-    if(!r.ok)throw Error('Audio unavailable')
-    return r.arrayBuffer()
-   }).then(bytes=>context.decodeAudioData(bytes)).catch(()=>{
+   const pending=decode(path).catch(()=>{
     clips.delete(path)
     return null
    })
@@ -40,6 +80,7 @@ const boardAudio=(()=>{
   return {source,gain}
  }
  async function sync(){
+  prepareMusic()
   if(!context||document.hidden)return
   const name=theme()
   if(requested===name)return
@@ -58,6 +99,7 @@ const boardAudio=(()=>{
   current=connect(buffer,0,true)
   current.gain.gain.linearRampToValueAtTime(.55,context.currentTime+.25)
   current.source.start()
+  if(name==='midnight-crossing')prepareMusic()
  }
  function stopEffects(){
   effectEpoch++
@@ -99,8 +141,8 @@ const boardAudio=(()=>{
   context?.suspend().catch(()=>{})
  }
  function resume(){
-  if(!context||document.hidden)return
-  if(context.state!=='running')context.resume().catch(()=>{})
+  if(document.hidden)return
+  if(context&&context.state!=='running')context.resume().catch(()=>{})
   sync()
  }
  function unlock(){
@@ -159,5 +201,6 @@ const boardAudio=(()=>{
   }
  })
  controls(document.querySelector('nav'))
- return {sync,controls,effect,filmCue,stopEffects,resetCue(){playedBeat=null}}
+ return {sync,controls,effect,filmCue,stopEffects,prepareMusic,
+  ready(){ready=true;prepareMusic()},resetCue(){playedBeat=null}}
 })()

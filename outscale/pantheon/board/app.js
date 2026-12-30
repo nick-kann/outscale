@@ -116,4 +116,5 @@ async function init(){
  const invited=playEdition&&openInvite()
  if(!invited&&params.has('guide'))openGuide()
  new ResizeObserver(()=>layout()).observe($('viewport'))
+ if(playEdition)requestAnimationFrame(boardAudio.ready)
 }

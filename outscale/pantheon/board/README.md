@@ -59,6 +59,8 @@ The music note and speaker in the arena bar and duel lobby control music and eff
 
 The three original jazz loops were made with OpenAI Sound. After Hours plays in the lobby and deck builder. Midnight Crossing carries through planning and replay. Double Play starts only on the viewer’s victory screen. Defeats and draws fade to silence.
 
+Music downloads at low priority. The lobby track loads after the interface is ready, the battle track during deck selection and the victory track once battle music starts. The player keeps the MP3 compressed until playback and reuses a download already in progress. Entering battle cancels an unfinished lobby download. Muting music cancels pending preloads and prevents new ones. A failed preload gets another chance when the track is needed.
+
 [Audio playback](audio.js) uses the shared OUTSCALE card tap for a confirmed move. Seven other Sound clips cover locking orders, summoning, ranged hits, melee clashes, damaging signatures, knockouts and crossings. A simultaneous volley plays one hit. Effects follow the replay clock and stop on pause or skip.
 
 After building, run `python3 outscale/pantheon/board/tests/audio.py` with Playwright and Chromium. Check the two controls in the two-player lobby as well as the main arena.
