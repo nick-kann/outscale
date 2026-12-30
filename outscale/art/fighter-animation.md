@@ -1,6 +1,8 @@
 # Pantheon fighter animation
 
-Start with the fighter’s [playback sprite](sprites/) and the [sprite art standards](README.md#playback-sprites). **The approved motion references are Leonidas’s walk and victory.** Review Robin Hood, Leonidas and Mulan together before expanding to the rest of the roster.
+Start with the fighter’s [playback sprite](sprites/) and the [sprite art standards](README.md#playback-sprites). **The approved motion references are Leonidas’s walk and victory.** Use Robin Hood, Leonidas and Mulan together for a first check of any changes at phone size.
+
+For the standalone study, use the [Pantheon animation skill](../../.agents/skills/pantheon-animation/SKILL.md) and [pose review workflow](../pantheon/motion/WORKFLOW.md). The [revised Perseus](../pantheon/motion/perseus.mjs) shows how to carry the original sandal straps and blade highlights through a change of pose.
 
 ## Read the Leonidas example
 
@@ -24,6 +26,17 @@ For playback from the PNG, read each row left to right in 112 × 96 cells. Skip 
 4. **Put the gesture in the right joint.** For victory, lift the spear with the arm, keep the hand wrapped around the shaft and let the cape follow. Moving the face up independently stretched the neck. Keep the original palette, hard transparency and single pixel grid. Avoid whole-sprite bouncing, stretching or rotation.
 
 When working in code, reuse the original pixel groups and draw the changing contours one row at a time. Export the layers as linked cels. Reopen the export and compare the neutral pose pixel for pixel with the source. Check the palette, foot contact and fixed features in every frame.
+
+## Keep surface details consistent
+
+Treat each boot, cuff, clasp and weapon grip as part of the fighter’s identity. Keep a separate source drawing for each side. Perseus’s nearer sandal has bright toe straps and a short sole. The farther sandal has a longer toe and a different ankle highlight. Replacing both with a common pattern changes the material even when every color comes from the original palette.
+
+- **Planted or still.** Reuse the original pixels at their original coordinates. Key the legs independently of the weapon arm. A sword salute can shift the hips while the straps and soles stay fixed.
+- **Moving without turning.** Translate the same drawing by whole pixels. Bend the limb into the cuff and keep the ankle attached. Check the two leg layers separately where they cross.
+- **Turning or obscured.** Carry the distinctive details around the turn. Redraw only the newly visible surface or the joint that changes shape. Check the complete layer underneath a shield or cloak, then check the visible result.
+- **Check above the sole.** Follow each boot from toe to cuff through both contacts and both passes. The bottom rows can match while a shin guard, strap or trouser fold vanishes. Check the equivalent details from knuckles to sleeve and from grip to blade tip.
+- **Close the join.** When a moving piece uncovers a gap, extend the lining or shadow just beneath the moving edge. Step through both sides of the pose. Preserve intentional openings between limbs and check for stray pixels beside the silhouette.
+- **Verify the export.** Compare idle with the first changed frame, the extreme pose and the return to idle in every clip. At integer zoom, blink between frames with the soles aligned. Test fixed areas pixel for pixel, including their transparent outlines. For a moving part, undo its translation before comparing it with the source. Check curved or foreshortened poses by eye.
 
 ## Review before handoff
 

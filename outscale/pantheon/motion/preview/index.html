@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e101b">
+<link rel="icon" href="data:,">
+<title>Pantheon · Animation Lab</title>
+<link rel="stylesheet" href="lab.css">
+<script type="module" src="lab.js"></script>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1><svg viewBox="0 0 51 36" aria-hidden="true" fill="currentColor"><path d="M24 1h3v4h2v13l-4 5-3-5V5h2zM0 6h11v2h6v3h3v6h-3v-2H9v-2H5v-3H2V8H0zm51 0H40v2h-6v3h-3v6h3v-2h8v-2h4v-3h3V8h2zM8 17h8v2h4v3h-6v-2h-4v-1H8zm35 0h-8v2h-4v3h6v-2h4v-1h2zM15 24h8v-2h5v2h8v4h-4v-2h-5v5h1v3h-5v-3h1v-5h-5v2h-4z"/><path fill="#ffedb5" d="M24 5h1v14h-1zM2 7h8v2H2zm39 0h8v2h-8z"/></svg>Pantheon <small>Animation Lab</small></h1>
+    <nav aria-label="View">
+      <button id="studio" aria-pressed="true" data-icon="person">Studio</button>
+      <button id="battle" aria-pressed="false" data-icon="grid">Battlefield</button>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="viewer" aria-label="Animation preview">
+    <div class="display">
+      <div class="stage">
+        <div class="zoom">
+          <button id="minus" data-icon="minus" title="Zoom out"></button>
+          <output id="scale"></output>
+          <button id="plus" data-icon="plus" title="Zoom in"></button>
+        </div>
+        <div class="tools">
+          <button id="original" aria-pressed="false" title="Compare with original sprite">Original</button>
+          <button id="mirror" data-icon="flip" title="Mirror fighter" aria-pressed="false"></button>
+          <button id="plain" data-icon="landscape" title="Plain background" aria-pressed="false"></button>
+        </div>
+        <div class="shadow"></div><canvas id="hero" width="112" height="96" role="img" aria-label="Enlarged fighter"></canvas>
+      </div>
+      <div class="field" hidden>
+        <div id="board" aria-label="Five against five"></div>
+        <div class="caption"><span id="size"></span><button id="shuffle" title="Change the other nine fighters">Shuffle</button><button id="all" aria-pressed="false">Animate all</button></div>
+      </div>
+      <div class="trim"></div>
+    </div>
+    <div class="controls">
+      <button id="back" title="Previous frame" data-icon="back"></button>
+      <button id="play" title="Pause" data-icon="pause"></button>
+      <button id="next" title="Next frame" data-icon="next"></button>
+      <input id="timeline" type="range" value="0" min="0" max="11" aria-label="Frame">
+      <output id="frame" aria-live="off"></output>
+      <button id="loop" data-icon="loop" title="Loop animation" aria-pressed="true"></button>
+      <select id="speed" aria-label="Playback speed">
+        <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option selected value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+      </select>
+    </div>
+  </section>
+  <section>
+    <div class="label"><h2>Fighter</h2><span id="count"></span></div>
+    <div class="roster">
+      <button id="prevFighter" aria-label="Previous fighter" title="Previous fighter">‹</button>
+      <button id="openRoster" aria-haspopup="dialog">
+        <span class="sprite" id="portrait"></span>
+        <span id="current"></span>
+        <span class="browse">Roster <svg width="13" height="8" viewBox="0 0 13 8" fill="none"><path d="m1 1 5.5 5L12 1" stroke="currentColor" stroke-width="1.7"/></svg></span>
+      </button>
+      <button id="nextFighter" aria-label="Next fighter" title="Next fighter">›</button>
+    </div>
+  </section>
+  <section>
+    <h2>Animation</h2>
+    <div class="actions">
+      <button id="idle">Idle</button>
+      <button id="walk">Walk</button>
+      <button id="attack">Attack</button>
+      <button id="damage">Take hit</button>
+      <button id="wounded">Wounded idle</button>
+      <button id="victory">Victory</button>
+      <button id="defeat">Defeat</button>
+    </div>
+  </section>
+  <p id="error" role="alert"></p>
+</main>
+<dialog id="roster" aria-labelledby="rosterTitle">
+  <div class="dialogTop">
+    <h3 id="rosterTitle">Choose a fighter</h3>
+    <button id="closeRoster" aria-label="Close roster">×</button>
+  </div>
+  <div class="filters">
+    <input id="search" type="search" placeholder="Search roster" aria-label="Search fighters" autocomplete="off">
+    <select id="batch" aria-label="Filter by batch"><option value="0">All batches</option></select>
+  </div>
+  <div id="options"></div>
+  <p id="noMatch" hidden>No fighters found.</p>
+</dialog>
+</body>
+</html>

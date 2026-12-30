@@ -1,0 +1,2536 @@
+{
+  "idle": {
+    "leonidas": [
+      "keep",
+      "The shield rises a little after the measured breath. The helmet stays level during the guard adjustment and both sandals hold."
+    ],
+    "robin": [
+      "keep",
+      "The small bow reset after the blink reads clearly against the green hood. The long pause keeps it casual."
+    ],
+    "mulan": [
+      "keep",
+      "The blade shifts a few degrees and the ponytail follows. The return to the wide stance feels unhurried."
+    ],
+    "arthur": [
+      "revise",
+      "The sword keeps its high salute for the entire loop. Lower the elbow slightly on the long rest so the bright tip settles."
+    ],
+    "achilles": [
+      "keep",
+      "The short blade tips forward over a planted lunge. The turquoise cape gives just enough movement behind it."
+    ],
+    "thor": [
+      "revise",
+      "The hammer and hair twitch above a rigid raised elbow. Let the elbow bear the hammer down a pixel before recovering."
+    ],
+    "spartacus": [
+      "revise",
+      "The chain stays curled above the head while the knife shifts. Let the loose links settle one beat after the wrist."
+    ],
+    "perseus": [
+      "revise",
+      "The mirror shifts beside the cheek but the reflection stays painted in place. Keep the low sword and planted sandals and let a narrow reflection travel as the forearm tips the mirror inward."
+    ],
+    "ares": [
+      "keep",
+      "The shield edges forward while the high red crest stays quiet. The low blade remains clear of the forward foot."
+    ],
+    "beowulf": [
+      "revise",
+      "The raised dark hand nearly merges with the hair. Ease the elbow outward on the pause to preserve a sliver of sky."
+    ],
+    "minotaur": [
+      "keep",
+      "The leading fist tightens inward beneath steady horns. The wide split stance carries the small weight change."
+    ],
+    "hercules": [
+      "keep",
+      "The club head dips a little beyond the hand while the mane settles behind him. The feet stay firm."
+    ],
+    "wukong": [
+      "revise",
+      "The staff nudges while both long plumes look stiff. Delay the far plume tip by a beat on the return."
+    ],
+    "anubis": [
+      "revise",
+      "The crook already lines up with the front sandal and the grip barely moves. Keep the tip fixed and open the free fist once."
+    ],
+    "musashi": [
+      "keep",
+      "The katana tip makes a small readable adjustment above a steady two handed grip. The dark hem stays grounded."
+    ],
+    "holmes": [
+      "keep",
+      "The lens draws close to the eye and pauses. The bent posture and coat tails preserve the searching silhouette."
+    ],
+    "houdini": [
+      "revise",
+      "The two bright cuffs jitter together in front of the shirt. Hold the rear wrist and let one hand test the restraint."
+    ],
+    "alice": [
+      "revise",
+      "The raised hand stays overhead through the long pause. Ease it toward the face once and let the skirt finish settling."
+    ],
+    "tesla": [
+      "revise",
+      "The purple discharge keeps the same fork as the coil moves. Change one outer branch briefly while keeping the tray level."
+    ],
+    "earhart": [
+      "keep",
+      "The hand checks the goggles while the pale scarf trails behind. The feet remain planted through the reset."
+    ],
+    "david": [
+      "revise",
+      "The sling holds a taut airborne curve above the head throughout. Let the pouch sag slightly during the long hold."
+    ],
+    "piper": [
+      "redraw",
+      "The raised knee freezes mid march while the flute shifts at the mouth. Draw a resting stance with the toe down and a quiet fingering change."
+    ],
+    "blackbeard": [
+      "keep",
+      "The pointing arm makes a small deliberate correction above the broad planted boots. The coat follows without covering the hand."
+    ],
+    "napoleon": [
+      "redraw",
+      "The front boot hangs out ahead like a paused stride. Bring it under the coat and let the tucked elbow shift on the breath."
+    ],
+    "billy": [
+      "keep",
+      "The barrel settles below the belt with a restrained wrist adjustment. The hat and bent legs keep a steady profile."
+    ],
+    "lupin": [
+      "revise",
+      "The white glove flicks near the face but misses a clear hat adjustment. Touch the brim then ease the hand away slowly."
+    ],
+    "jekyll": [
+      "keep",
+      "The bright vial draws toward the face and holds. The low claw and hunched stance stay easy to read."
+    ],
+    "einstein": [
+      "revise",
+      "The tiny raised finger barely changes against the hair. Lower the wrist a little before returning to the thoughtful point."
+    ],
+    "nemo": [
+      "revise",
+      "The telescope slides against the eye. Keep the eyepiece seated and tip the far end through a short scanning arc."
+    ],
+    "bunyan": [
+      "revise",
+      "The long axe moves across the shoulders like a loose bar. Keep the neck contact fixed and let the gripping hand rock the handle slightly."
+    ],
+    "joan": [
+      "revise",
+      "The white banner shifts in one piece above a steady stance. Let the free corner catch up after the pole stops."
+    ],
+    "odysseus": [
+      "revise",
+      "The hand shades the eyes through the whole loop and the paddle shifts at ground level. Plant the blade and make one small scanning lean."
+    ],
+    "zorro": [
+      "keep",
+      "The narrow point dips and recovers against a steady low lunge. The red lining stays behind the arm."
+    ],
+    "helsing": [
+      "keep",
+      "The bright cross rises slightly above the extended wrist then holds. The coat settles under a steady shoulder."
+    ],
+    "genghis": [
+      "keep",
+      "The short bow rolls subtly in the hand while the quiver stays against the back. The feet carry the stance well."
+    ],
+    "tin": [
+      "revise",
+      "The rear heel and axe give the impression of a halted step. Settle the heel and keep the axe seated against the shoulder."
+    ],
+    "hannibal": [
+      "revise",
+      "The outstretched point stays at full reach through both pauses. Ease the elbow back before repeating the command."
+    ],
+    "hook": [
+      "keep",
+      "The hook turns inward below the plume. The large hat remains quiet enough for that tiny silver curve to read."
+    ],
+    "ahab": [
+      "revise",
+      "The reaching hand shifts while the long harpoon cuts across the torso. Let the hand settle near the shaft to make the brace clear."
+    ],
+    "gilgamesh": [
+      "keep",
+      "The broad axe rocks slightly across the shoulder. The wide stance and steady head make the weight convincing."
+    ],
+    "heimdall": [
+      "revise",
+      "The raised horn shifts at the mouth. Pin the mouthpiece and let only the bell tip upward on the breath."
+    ],
+    "apollo": [
+      "revise",
+      "The bow shifts while the arrow is already at full draw. Ease the string and nock back together a pixel and hold the aim."
+    ],
+    "puss": [
+      "revise",
+      "The sack follows the hand rigidly. Let its rounded bottom swing back a beat after the knot stops."
+    ],
+    "hermes": [
+      "redraw",
+      "The straight trailing leg and high front knee hold a sprint in midair. Draw a poised toe plant and let the wing tips settle."
+    ],
+    "aladdin": [
+      "revise",
+      "The lamp barely shifts above the raised knee. Keep both slippers planted and tip the lit spout toward his gaze on the pause."
+    ],
+    "medusa": [
+      "revise",
+      "The snakes ride the head as a single mass while the hand reaches. Curl one outer snake tip during the pause."
+    ],
+    "dracula": [
+      "keep",
+      "The curled fingers lift toward the face and the red cape eases behind them. The planted leg holds the silhouette."
+    ],
+    "zeus": [
+      "revise",
+      "The bolt slides above the hair without changing shape. Hold the fist still and shorten one bright fork for a beat."
+    ],
+    "poseidon": [
+      "revise",
+      "The trident shifts against the raised knee. Anchor the lower shaft and let the sea green hair trail the inhale."
+    ],
+    "merlin": [
+      "keep",
+      "The blue flame sits neatly in the cupped hands and lifts a fraction. The dark sleeves settle without obscuring it."
+    ],
+    "midas": [
+      "revise",
+      "The raised gold hand barely separates from the sleeve at small size. Turn the wrist to show a narrow glint on one fingertip."
+    ],
+    "ra": [
+      "revise",
+      "The straight gold staff steps sideways at the floor. Keep the base fixed under the ankh and relax the grip instead."
+    ],
+    "reaper": [
+      "revise",
+      "The scythe and lower robe shift across a broad area together. Pin the shaft at the hem and delay a single ragged fold."
+    ],
+    "sandman": [
+      "redraw",
+      "The curled shoes hang in a walking pose under a steady umbrella. Draw a settled stance and let the canopy tilt gently above it."
+    ],
+    "snowqueen": [
+      "keep",
+      "The snowflake floats a little higher over the palm. The bright skirt keeps a broad stable base through the return."
+    ],
+    "odin": [
+      "revise",
+      "The spear butt moves with the hand beside the boot. Pivot around the planted point and leave the beard free to settle."
+    ],
+    "hades": [
+      "revise",
+      "The lower robe shifts along with the fork while the flame hand stays rigid. Fix the hem and let one flame tongue curl."
+    ],
+    "athena": [
+      "revise",
+      "The cream robe slides along the shield edge while the owl stays stiff. Keep the hem grounded and turn the owl head slightly."
+    ],
+    "nightingale": [
+      "revise",
+      "The lantern stays rigid beside the apron while the empty hand gestures. Give the lantern a delayed swing from its handle."
+    ],
+    "leonardo": [
+      "keep",
+      "The parchment tips up toward the beard for a short reading pause. The pack and planted feet keep the motion small."
+    ],
+    "monster": [
+      "keep",
+      "The stiff reach inches farther past the hunched shoulder. Heavy boots and a slow return suit the lumbering pose."
+    ],
+    "invisible": [
+      "keep",
+      "The raised glove checks the wrapped face and the loose bandage trails the movement. The coat preserves the outline."
+    ],
+    "santa": [
+      "redraw",
+      "The sack bobs over boots split in a running stride. Draw a broad standing pose with the sack settling into one shoulder."
+    ],
+    "gingerbread": [
+      "redraw",
+      "One cookie leg stays kicked back through every pause. Give him a two foot rest and a small curl of the icing smile."
+    ],
+    "shere": [
+      "keep",
+      "The low muzzle draws back a fraction above the extended striped paw. The tail tip echoes the motion while the claws stay down."
+    ],
+    "cerberus": [
+      "revise",
+      "The three open jaws move as a block. Let one outer head sniff a beat later while the chain and paws stay still."
+    ],
+    "cheshire": [
+      "keep",
+      "The striped tail curls over a steady grin and low paws. The small shift at its tip reads without disturbing the crouch."
+    ],
+    "wolf": [
+      "revise",
+      "The white breath puff appears and disappears abruptly at the snout. Taper it through a smaller fading cluster before the rest."
+    ],
+    "werewolf": [
+      "keep",
+      "The lifted claw tightens in front of the muzzle while the torn red fabric trails behind. The crouch stays firm."
+    ],
+    "bigfoot": [
+      "revise",
+      "The back heel hangs high through the slow arm swing. Ease it down so the weight settles into both large feet."
+    ],
+    "mummy": [
+      "keep",
+      "The uneven reaches separate briefly as a loose wrapping trails behind. Thin legs remain planted through the pause."
+    ],
+    "tortoise": [
+      "keep",
+      "The head stretches a little past the shell and the red ties trail back. Low feet and shell keep the movement quiet."
+    ],
+    "mowgli": [
+      "revise",
+      "The small companion shifts along the ground beside the crouching child. Pin its paws and turn just the ears or muzzle."
+    ],
+    "cyclops": [
+      "revise",
+      "The boulder shifts across the raised palms. Keep both contact points aligned and show the strain with a slight elbow bend."
+    ],
+    "loki": [
+      "redraw",
+      "The high knee and long trailing leg stay in a sprint as the snake lifts. Draw a low balanced stance and let the snake taste the air."
+    ],
+    "horseman": [
+      "redraw",
+      "The horse holds a full gallop while the raised flame shifts. Draw a standing mount and let one ear and the flame tip move."
+    ],
+    "mermaid": [
+      "keep",
+      "The fin sweeps under the long diagonal body and the reaching hand leads the return. The slow drift suits a swimmer."
+    ],
+    "peter": [
+      "revise",
+      "The outstretched figure holds a stiff diving line. Bend the trailing knee a little after the hand reaches to suggest a glide."
+    ],
+    "pigs": [
+      "revise",
+      "The brickwork draws the eye away from the tiny hand change. Keep every brick fixed and let the builder glance over the top."
+    ],
+    "michael": [
+      "revise",
+      "The sword moves while the large pale wing stays nearly locked. Relax the outer feathers after the blade settles."
+    ],
+    "suntzu": [
+      "revise",
+      "The scroll tilts as the broad robe shifts under the seated reader. Hold the seat still and let the paper edge uncurl slightly."
+    ],
+    "pegasus": [
+      "revise",
+      "The rearing horse holds both forelegs up as the wings shift. Fold one raised knee a little and settle the feathers in sequence."
+    ],
+    "tinker": [
+      "revise",
+      "The little figure drifts with a fixed wing shape. Close the pale outer wings slightly on the low beat and reopen on the rise."
+    ],
+    "buddha": [
+      "revise",
+      "The seated robe moves across nearly the entire base beneath a raised palm. Lock the crossed legs and let only the chest rise."
+    ],
+    "witch": [
+      "keep",
+      "The hat and cloak trail behind a small lift of the broom. The rider and shaft stay together through the glide."
+    ],
+    "alexander": [
+      "redraw",
+      "The horse stays in a high rear through a long pause. Draw a planted mounted rest and reserve the rear for a stronger action."
+    ],
+    "toothfairy": [
+      "revise",
+      "The bright tooth barely moves against the fixed pink wings. Fold the outer wing tips slightly after the hand rises."
+    ],
+    "frost": [
+      "redraw",
+      "One skate stays lifted far behind the body as the blade shifts. Bring the free foot near the supporting ankle for a balanced rest."
+    ],
+    "baba": [
+      "revise",
+      "The mortar shifts under the pestle stroke. Keep its rim and base fixed and let the hand angle the pestle inside."
+    ],
+    "genie": [
+      "keep",
+      "The green curl changes shape between the folded arms and the fixed lamp. The slow return feels buoyant without distracting flashes."
+    ]
+  },
+  "walk": {
+    "leonidas": [
+      "keep",
+      "The gold greaves trade the long reach at frames 1 and 5. The bent leg clears the planted sandal beneath the cape on both passes. Preserve these keys and their timing."
+    ],
+    "robin": [
+      "redraw",
+      "Even with the green coat lifted the brown boots stay at least 20 pixels apart. Bring the rear knee under the belt and step through past the bow side boot."
+    ],
+    "mulan": [
+      "redraw",
+      "The pale boots start 28 pixels apart and open into a split under the blue skirt. Redraw the knees under the skirt so each boot can take the lead."
+    ],
+    "arthur": [
+      "redraw",
+      "The silver shins nearly close at the seam then stretch into a long diagonal on the cape side. Bend that knee and carry its toe beyond the other greave."
+    ],
+    "achilles": [
+      "redraw",
+      "The rear sandal kicks up behind the spear butt but never comes through under the forward thigh. Shorten the lunge and tuck the heel before extending it in front."
+    ],
+    "thor": [
+      "redraw",
+      "The dark boots stack below the mail at frame 1 and reopen with the same leg leading. Separate their contours and give the returning boot a full forward plant."
+    ],
+    "spartacus": [
+      "redraw",
+      "Both sandal centers meet directly below the red kilt at the first contact. Take one leg past the other before it lands and retain the ankle wraps through the pass."
+    ],
+    "perseus": [
+      "redraw",
+      "The sandal centers spread from 22 to 50 pixels apart with the shield side always ahead. Draw a bent passing leg under the blade and two opposite leads with flat planted soles."
+    ],
+    "ares": [
+      "redraw",
+      "The shield hides the forward knee while the other shin stretches back beneath the sword. Bring that shin through to a clear lead in front of the shield."
+    ],
+    "beowulf": [
+      "redraw",
+      "The dark boots stay wide under the mail even at the tightest crouch. Draw the rear knee crossing under the belt and carry the boot ahead on the next contact."
+    ],
+    "minotaur": [
+      "redraw",
+      "The white cloth opens above a long trailing leg while the same hoof stays forward. Compress the hock under the hips and alternate which hoof catches the weight."
+    ],
+    "hercules": [
+      "redraw",
+      "The wrapped ankles bunch together beneath the pelt then spread with the club side foot still in front. Continue the lifted heel past its partner before landing."
+    ],
+    "wukong": [
+      "redraw",
+      "The high red knee stays out front while the tail side foot lifts well behind it. Reverse the knee heights and let the rear shoe pass under the staff hand."
+    ],
+    "anubis": [
+      "redraw",
+      "The gold toes on the staff side reach beyond the shaft but the other foot never reaches the staff side. Redraw the crossing beneath the white apron with clear ankle bands."
+    ],
+    "musashi": [
+      "redraw",
+      "The navy trouser legs billow apart while the exposed toes remain at least 26 pixels apart. Fold the cloth over a bent passing knee and swap the leading sandal."
+    ],
+    "holmes": [
+      "redraw",
+      "The checked coat trails over a rear shoe that lifts behind a permanently leading bent knee. Bring that shoe forward under the coat to catch his lean."
+    ],
+    "houdini": [
+      "redraw",
+      "The black trousers merge into one column at the seam before stretching wide. Outline the passing knee and extend it to a second distinct lead."
+    ],
+    "alice": [
+      "redraw",
+      "The white stockings alternate lifts but the rightmost slipper stays ahead even as the skirt closes. Swing the trailing slipper through beneath a lifted fold."
+    ],
+    "tesla": [
+      "revise",
+      "The purple trouser legs do cross but merge with the coat tails for much of the return. Separate the lifted shoe from the supporting shin and lengthen the short contact."
+    ],
+    "earhart": [
+      "redraw",
+      "The brown boots nearly touch under the tan breeches and then open with the same boot ahead. Flex the returning knee and carry the sole through to the opposite plant."
+    ],
+    "david": [
+      "redraw",
+      "The sandal under the pointing hand stays ahead while the sling side leg stretches back nearly straight. Bring the heel up under the tunic and reverse the lunge on the next step."
+    ],
+    "piper": [
+      "redraw",
+      "The pointed shoe swings high without ever landing and the supporting boot slides both ways. Keep the high kick but land it and lift the other knee in reply."
+    ],
+    "blackbeard": [
+      "redraw",
+      "The striped boots spread beneath the coat with the pointing side always leading. Draw a folded rear leg passing under the belt before the next heavy plant."
+    ],
+    "napoleon": [
+      "redraw",
+      "The same tall boot projects ahead of the white breeches at both contacts. Give the coat side boot its own forward extension and heel strike."
+    ],
+    "billy": [
+      "redraw",
+      "The boots open into a bowlegged stance below the rifle and close without trading places. Bring one knee across the belt line and reverse the lead boot."
+    ],
+    "lupin": [
+      "redraw",
+      "The high knee stays in front of the green coat while the rear shoe only flicks up behind the tails. Bring the shoe through to land beyond the bent knee."
+    ],
+    "jekyll": [
+      "revise",
+      "The crooked legs switch order briefly but one shoe almost disappears beneath the hunched body at the seam. Widen the shorter contact and separate the raised heel from the shin."
+    ],
+    "einstein": [
+      "revise",
+      "The short brown shoes exchange leads but overlap almost completely under the dark trousers on the return. Show the bent knee and more air under the recovering toe."
+    ],
+    "nemo": [
+      "redraw",
+      "The rear boot appears from under the blue coat but never gets ahead of its partner. Fold the white trousers over a passing knee and land the rear boot forward."
+    ],
+    "bunyan": [
+      "redraw",
+      "The cuffed jeans bunch into a squat then stretch sideways over widely spaced boots. Carry the rear cuff through the middle and plant that boot ahead under the axe load."
+    ],
+    "joan": [
+      "redraw",
+      "The silver boot advances past the banner pole while the other only closes to the back of it. Swing the trailing greave across beneath the red tabard for the opposite step."
+    ],
+    "odysseus": [
+      "redraw",
+      "The paddle side leg stretches back parallel to the oar and never passes the raised knee. Tuck that leg beneath the cream tunic before landing it in front."
+    ],
+    "zorro": [
+      "redraw",
+      "The rapier side knee holds a deep lunge even while the rear boot is airborne. Reverse the bent and extended legs and shorten the spread beneath the sash."
+    ],
+    "helsing": [
+      "redraw",
+      "The coat hides a nearly complete overlap of both boots at the seam. Show the trailing heel passing the support leg and give it a comparably long forward reach."
+    ],
+    "genghis": [
+      "redraw",
+      "The fur trim stays spread over boots that remain 21 pixels apart even at their closest. Close the hem around a vertical support leg and pass the other boot underneath."
+    ],
+    "tin": [
+      "redraw",
+      "The metal ankles bunch together and the rear shin then stretches diagonally back. Rotate the rigid shin plates at the knee to place that foot ahead on the next contact."
+    ],
+    "hannibal": [
+      "redraw",
+      "The gold greaves almost overlap under the red skirt before opening into the same pointing stance. Continue the back greave through and land it ahead with its own toe outline."
+    ],
+    "hook": [
+      "redraw",
+      "The white stockings peek out from opposite edges of the coat without crossing. Swing the back shoe under a raised coat fold and give it the lead."
+    ],
+    "ahab": [
+      "redraw",
+      "The peg tip stays behind the boot and bends as it sweeps back. Pivot a straight peg from the hip, plant its tip forward and vault the boot past it."
+    ],
+    "gilgamesh": [
+      "redraw",
+      "The gold fringe spreads between sandals that rise on separate sides. Draw the fringe wrapping over the passing leg and reverse which sandal leads under the axe."
+    ],
+    "heimdall": [
+      "redraw",
+      "The blue greaves converge to a single ankle under the horn then spread in the original order. Draw the lifted foot clearing that ankle before its opposite reach."
+    ],
+    "apollo": [
+      "redraw",
+      "The gold sandals nearly coincide at frame 1 but only the bow side leg extends forward. Bring the cape side knee past the white tunic and give it the next long plant."
+    ],
+    "puss": [
+      "revise",
+      "The tall boots briefly exchange order but collapse into a single brown shape beneath the tail at the seam. Widen the short step and preserve a gap around the lifted heel."
+    ],
+    "hermes": [
+      "redraw",
+      "One winged sandal skims the baseline throughout while the high knee folds tighter without landing. Draw the high leg driving down and the opposite heel kicking up into a flight phase."
+    ],
+    "aladdin": [
+      "revise",
+      "The cream trousers change sides but the shoes stack beneath the blue coat on the short contact. Extend that stride and outline the bent knee through the overlap."
+    ],
+    "medusa": [
+      "redraw",
+      "The exposed green shin reaches out while the other gold ankle stays behind the purple train. Gather the skirt over the support leg and let the hidden foot take a forward step."
+    ],
+    "dracula": [
+      "redraw",
+      "The red cape opens behind the same long black lunge at each spread. Bring the trailing boot forward through the cape opening and bend the other leg in turn."
+    ],
+    "zeus": [
+      "redraw",
+      "The sandaled feet spread from 28 to 56 pixels apart under the white drape. Pull the rear knee under the cloth and transfer the weight across two shorter opposing reaches."
+    ],
+    "poseidon": [
+      "redraw",
+      "The bare foot under the trident always leads while the back toes lift behind the teal hem. Draw the unseen knee passing under the hem and expose its foot ahead."
+    ],
+    "merlin": [
+      "redraw",
+      "The two dark shoes pop up at opposite edges of the purple robe but never switch sides. Gather the hem around a load bearing ankle and step the other shoe through."
+    ],
+    "midas": [
+      "redraw",
+      "The golden toe and back edge of the purple robe slide together along the floor. Break out separate foot contacts and make the gold trim follow the passing knee."
+    ],
+    "ra": [
+      "revise",
+      "The gold sandals almost perfectly overlap below the white kilt on the short step. Lengthen that lead and show the rear heel clearing the ankle while keeping the staff distinct."
+    ],
+    "reaper": [
+      "keep",
+      "The orange seam sweeps across the dark pooled hem as the torn ends stream behind the scythe. Preserve the continuous spectral glide with no exposed foot strike."
+    ],
+    "sandman": [
+      "redraw",
+      "The curled slippers lift in turn but the same curl always points out in front. Pass the back slipper beneath the bell shaped coat for a short skipping stride."
+    ],
+    "snowqueen": [
+      "keep",
+      "The white train fans sideways beneath a steady upper silhouette and the blue folds carry the sweep across the floor. Retain the uninterrupted glide."
+    ],
+    "odin": [
+      "redraw",
+      "The brown boot beside the spear keeps the lead while its partner lifts behind the blue mantle. Bring the back boot through under the gold border and plant it near the shaft."
+    ],
+    "hades": [
+      "revise",
+      "The black toe at the front of the magenta cloak slides with the entire train. Conceal its sole within the moving shadow to make the glide consistent."
+    ],
+    "athena": [
+      "redraw",
+      "The cream folds shift slightly beside a shield that nearly touches the floor throughout. Raise the shield edge enough to reveal alternating sandals and a knee pushing through the cloth."
+    ],
+    "nightingale": [
+      "redraw",
+      "The apron dips over two widely separated dark shoes that lift at the edges of the skirt. Draw a shorter crossing step and carry the apron folds over the passing shin."
+    ],
+    "leonardo": [
+      "redraw",
+      "The brown shoes collapse into one below the green coat then only the light stocking reaches ahead. Give the shaded leg a full forward step and separate the overlapping cuffs."
+    ],
+    "monster": [
+      "redraw",
+      "The heavy boots almost touch below the torn coat then the rear shoe extends back again. Drag that shoe forward past the support ankle and drop it into a heavy plant."
+    ],
+    "invisible": [
+      "redraw",
+      "The orange coat flares over a trailing boot stuck in a heel up pose. Roll it down to a flat sole ahead of the other leg instead of widening the crouch."
+    ],
+    "santa": [
+      "redraw",
+      "The front boot stays toe up and the rear boot kicks behind the sack even when both touch down. Draw a midstride tuck, a flat support sole and the reverse running reach."
+    ],
+    "gingerbread": [
+      "redraw",
+      "The icing trimmed back foot stays off the ground for the entire loop while the front foot slides. Swap the bent and extended cookie legs on the second bound."
+    ],
+    "shere": [
+      "redraw",
+      "The broad striped forepaw slides outward along the floor while the hind paw lifts. Give the reaching claws a recovery arc and put the far paw down under the shoulder."
+    ],
+    "cerberus": [
+      "redraw",
+      "The front paws separate under the chain but the rear legs travel as a block. Offset the hind paws and alternate diagonal support under the weight of the three heads."
+    ],
+    "cheshire": [
+      "redraw",
+      "The small orange paws paddle under a curled seated body without a visible hind push. Uncoil into a short prowl with a hind plant and alternating forepaw reaches."
+    ],
+    "wolf": [
+      "redraw",
+      "The long foreleg reaches out as the rear paws bunch under the tail, then the middle paw rises with no clear opposite foreleg. Draw the far forepaw taking weight as the near one lifts."
+    ],
+    "werewolf": [
+      "redraw",
+      "The long blue claws meet below the bent knees and reopen with the same hock trailing. Fold that hock under the pelvis and extend the claws past the opposite paw."
+    ],
+    "bigfoot": [
+      "redraw",
+      "The enormous rear sole stays pitched onto its toes even as it closes on the flat front foot. Roll it through a heel strike in front and lift the opposite heel."
+    ],
+    "mummy": [
+      "redraw",
+      "The wrapped shins collapse into one thin line at the seam before the same foot stretches forward. Retain the stiff shuffle but show a distinct trailing toe dragging past the ankle."
+    ],
+    "tortoise": [
+      "revise",
+      "The short legs lift in turn beneath a stable shell but the far feet disappear, leaving a single visible support. Add staggered far toes under the shell during each lift."
+    ],
+    "mowgli": [
+      "redraw",
+      "The crouched legs overlap behind the braced hand while the wolf cub shifts as one shape. Draw a hand to foot weight transfer and a separate paw cycle for the cub."
+    ],
+    "cyclops": [
+      "redraw",
+      "The squat widens under the rock while the front sandal holds its lead by at least 22 pixels. Shift the load onto one bent leg and swing the other under it."
+    ],
+    "loki": [
+      "redraw",
+      "The high boot curls backward under the green coat and never lands. Extend it down for the next stride and let the straight supporting leg fold up in turn."
+    ],
+    "horseman": [
+      "redraw",
+      "The dark horse extends both hind legs behind the saddle while the forehooves paw the air throughout. Draw a forehoof landing, hind collection and push off with the rider following the saddle."
+    ],
+    "mermaid": [
+      "keep",
+      "The turquoise fluke sweeps outward as the reaching body rises and curls back down as she sinks. Preserve the continuous bend from the waist to the fin."
+    ],
+    "peter": [
+      "keep",
+      "The leading hand holds the flight line while the trailing bare leg swings up toward the bent one and drops back. Keep this airborne kick and glide."
+    ],
+    "pigs": [
+      "redraw",
+      "One red boot peeks out beside a stationary brick wall while both hands stay braced on top. Show a full shuffle at the wall with alternating foot support and a visible push."
+    ],
+    "michael": [
+      "redraw",
+      "The white wing opens above gold boots that stay on opposite sides of the blue cloak. Preserve the wing sweep and draw the back greave passing under the cloak to land ahead."
+    ],
+    "suntzu": [
+      "redraw",
+      "The pale leading shoe moves sideways with the dark green train as the scroll dips. Separate the shoe from the hem and reveal the trailing foot overtaking it."
+    ],
+    "pegasus": [
+      "redraw",
+      "The white wings lift while the hind hooves spread and the forelegs stay folded. Complete a takeoff with both hind hooves clearing the floor and a distinct wing driven glide."
+    ],
+    "tinker": [
+      "keep",
+      "The green wings tip upward over a tucked knee as the trailing boot swings back down. Keep the compact flutter and clear boot separation."
+    ],
+    "buddha": [
+      "revise",
+      "The crossed orange knees slide sideways along the floor beneath a nearly stationary torso. Lift the seated pose intact into a low hover and let only the loose robe edge trail."
+    ],
+    "witch": [
+      "keep",
+      "The broom rises with the rider while the hat tip and purple cloak trail behind the grip. Preserve the joined broom and hand through the low point."
+    ],
+    "alexander": [
+      "redraw",
+      "The dark horse trades its hind hoof lead while both gold tipped forehooves stay raised in a prolonged rear. Add a foreleg reach and landing with a forward settle in the saddle."
+    ],
+    "toothfairy": [
+      "keep",
+      "The pink wings sweep upward and back while the pointed trailing shape follows the rise beneath the wand. Keep the airborne arc and clear wand outline."
+    ],
+    "frost": [
+      "revise",
+      "The leading boot stays down as the free foot swings behind, then the boot slides back without another push. Keep the one foot glide and add a recovery stroke from the free leg."
+    ],
+    "baba": [
+      "revise",
+      "The mortar rim stays under the rider while the wooden base bends sideways against the ground. Move the vessel as a rigid flying prop and let hair and staff follow."
+    ],
+    "genie": [
+      "revise",
+      "The smoke bends cleanly back into the spout but the lamp stays grounded throughout. Preserve that connection and lift the lamp slightly so the whole figure reads as travelling."
+    ]
+  },
+  "attack": {
+    "leonidas": [
+      "keep",
+      "The spear pivots from vertical to level and the point clears the shield before recovery. Preserve the hand on the shaft and the planted front boot."
+    ],
+    "robin": [
+      "keep",
+      "The string snaps forward and the arrow visibly clears the bow before the arm settles. Keep the release hand level with the cheek."
+    ],
+    "mulan": [
+      "keep",
+      "The blade rises near the face then sweeps through horizontal and finishes low. Keep the trailing hair and the clear wrist turn."
+    ],
+    "arthur": [
+      "revise",
+      "The raised blade merges with the crown and the extended elbow looks pinched. Offset the high grip from the head and fill the elbow through the cut."
+    ],
+    "achilles": [
+      "revise",
+      "The forward crouch already looks like the jab and the spear still angles up at full reach. Pull the wrist back to the hip then line up the point with the forearm."
+    ],
+    "thor": [
+      "keep",
+      "The hammer rises over the shoulder before dropping past the fist. Preserve the solid hammerhead and low settling pose."
+    ],
+    "spartacus": [
+      "revise",
+      "The raised rear arm stays aloft while the short blade dips toward the knee. Draw the sword elbow back and cut farther across the opponent before dropping the point."
+    ],
+    "perseus": [
+      "redraw",
+      "The mirror shield pushes forward while the curved sword stays across the thighs. Pull the sword hand back, tuck the shield to the ribs and turn the shoulder into a cut past the rim. Finish low and return to guard."
+    ],
+    "ares": [
+      "redraw",
+      "The bronze shield edges forward while the sword points behind the rear leg. Rotate the hips and bring the sword around the shield into a broad forward slash."
+    ],
+    "beowulf": [
+      "revise",
+      "The severed claw covers the face on the backswing and the arms stretch into one broad wedge. Separate the elbows and show both grips as the weapon comes down."
+    ],
+    "minotaur": [
+      "revise",
+      "The lead fist rises only a little past its starting position. Coil the shoulder behind the horns then straighten the elbow into a longer punch and recoil."
+    ],
+    "hercules": [
+      "keep",
+      "The club moves from upright to horizontal and dips below the wrist on follow through. Keep the weight over the bent front leg."
+    ],
+    "wukong": [
+      "revise",
+      "The staff tips forward but the hands stay crowded against the waist. Slide the forward grip out along a level shaft and let the rear hand drive the thrust."
+    ],
+    "anubis": [
+      "revise",
+      "The hooked staff tilts and sparkles close to the tip while the body remains upright. Brace the lower end and send a distinct flash out from the hook."
+    ],
+    "musashi": [
+      "keep",
+      "The katana lifts almost vertically then cuts across the waist and ends below the hands. Preserve the close two handed grip and long edge silhouette."
+    ],
+    "holmes": [
+      "revise",
+      "The magnifier moves from the eye to arm’s length but looks like an inspection. Turn the lens outward and cast a bright focused glint beyond the glass."
+    ],
+    "houdini": [
+      "revise",
+      "The wrists pull in together then one hand rises with a tiny glint. Separate the hands against the shirt and snap the lead wrist outward with a clear break in the chain."
+    ],
+    "alice": [
+      "revise",
+      "The gold key extends diagonally and leaves faint specks above the head. Lower the release toward the target and group the sparks into a readable burst."
+    ],
+    "tesla": [
+      "redraw",
+      "The coil already crackles in the resting pose and barely tilts at contact. Draw the apparatus close to charge then brace both hands and discharge a forked bolt forward."
+    ],
+    "earhart": [
+      "redraw",
+      "The hand leaves the goggles and a shot emerges from an almost bare fingertip. Pull the goggles down and swing the arm into a clear forward signal as the scarf trails."
+    ],
+    "david": [
+      "redraw",
+      "The loaded sling bends over the head and seems to catch in the front hand. Rotate the rear shoulder through the cast, open one cord and show the stone flying free."
+    ],
+    "piper": [
+      "keep",
+      "The pipe stays at the mouth while the notes travel clear of its end. Keep the fingers aligned and the notes visible through the return."
+    ],
+    "blackbeard": [
+      "redraw",
+      "The extended pointing finger produces a horizontal shot with no visible barrel. Raise the hand then chop it down to order a broadside with the flash arriving from behind."
+    ],
+    "napoleon": [
+      "revise",
+      "The command hand emerges from the coat but barely clears the chest at full extension. Raise the elbow and send the whole arm forward into a firm held point."
+    ],
+    "billy": [
+      "keep",
+      "The long gun levels from a low carry, flashes and lifts before settling. Preserve the straight barrel and support hand."
+    ],
+    "lupin": [
+      "redraw",
+      "The empty white glove leaves the hat and scatters sparks while the diamond stays hidden. Whip the blue gem into view and flash it forward before palming it again."
+    ],
+    "jekyll": [
+      "revise",
+      "The yellow vial tilts slightly while the claw hangs low. Tip the vial decisively and spill a bright arc from its mouth before drawing it back."
+    ],
+    "einstein": [
+      "revise",
+      "The fingertip extends toward a few pale dots that disappear at small size. Curl the hand inward then snap out a concentrated flash past the index finger."
+    ],
+    "nemo": [
+      "redraw",
+      "The brass telescope stays against the eye and fires like a rifle. Keep it as a sight and use the free arm to signal a volley with a crisp downward beat."
+    ],
+    "bunyan": [
+      "redraw",
+      "The axe leaves the shoulder and stops upright before returning along the same path. Make that lift the preparation and swing the head down beyond the leading boot."
+    ],
+    "joan": [
+      "revise",
+      "A few flecks above the flag are the main sign of contact. Lean the pole forward with both feet braced and snap the cloth behind the finial."
+    ],
+    "odysseus": [
+      "revise",
+      "The oar sweeps through the legs and ends close to the knee while the other hand shades the eyes. Take the shaft in both hands and finish farther forward."
+    ],
+    "zorro": [
+      "revise",
+      "The rapier starts almost fully extended and drops a little at impact. Bend the sword arm well back then drive the guard and point straight out with the front knee."
+    ],
+    "helsing": [
+      "revise",
+      "The cross comes forward but the pale motes disappear against the ground. Pull it to the chest then present it squarely with a clear radiating flash."
+    ],
+    "genghis": [
+      "redraw",
+      "A short streak appears high above the low recurve grip without a visible draw. Raise the bow, nock the arrow and pull the string to the cheek before releasing."
+    ],
+    "tin": [
+      "revise",
+      "The axe lifts from the shoulder but rebounds while its edge is still above the helmet. Carry the chop down through chest height and let the elbow bend on recovery."
+    ],
+    "hannibal": [
+      "revise",
+      "The pointing arm starts straight out and barely changes angle. Fold it across the breastplate before punching the command outward and holding it."
+    ],
+    "hook": [
+      "keep",
+      "The hook curls close to the cheek then rakes forward and down with the sleeve following. Keep the open curve clear of the cuff."
+    ],
+    "ahab": [
+      "redraw",
+      "The empty hand jabs while the barbed harpoon stays cocked behind it. Draw the throwing elbow back and drive the shaft over the shoulder into a visible release."
+    ],
+    "gilgamesh": [
+      "revise",
+      "The long axe clears the head nicely but turns back high above the target. Turn the waist and continue the arc until the blade passes the leading shoulder."
+    ],
+    "heimdall": [
+      "revise",
+      "The horn tips up with a few pale specks at its mouth. Brace the horn against the lips and push a widening sound wave out of the bell."
+    ],
+    "apollo": [
+      "keep",
+      "The drawn bow relaxes as a distinct arrow flies clear of the grip. Preserve the gap between the arrow tail and string on release."
+    ],
+    "puss": [
+      "revise",
+      "The rabbit sack bobs below an extended paw with little sense of weight. Swing it behind the boot then let it overtake the wrist on a low forward strike."
+    ],
+    "hermes": [
+      "revise",
+      "The winged staff advances slightly in a pose already at full stride. Pull it toward the shoulder then thrust the tip ahead of the knee with a longer trailing streak."
+    ],
+    "aladdin": [
+      "revise",
+      "The lamp tilts a little as a few specks leave the spout. Hold the bowl level on the palm and send a distinct plume from the flame."
+    ],
+    "medusa": [
+      "redraw",
+      "The hand sheds sparks while the face and snakes stay nearly still. Pull the snakes back then flare them forward and send the petrifying flash from the eyes."
+    ],
+    "dracula": [
+      "revise",
+      "The claw dips with a visible arc but the fingertips barely clear the original reach. Fold the elbow against the cape then rake down and out past the front knee."
+    ],
+    "zeus": [
+      "redraw",
+      "The bolt sweeps over the hair and stays in the raised fist. Turn the chest, extend the throwing arm and show the whole zigzag clearing the hand."
+    ],
+    "poseidon": [
+      "revise",
+      "The trident tilts just enough to shower sparks overhead. Shift the grip down the haft and drive all three prongs forward toward chest height."
+    ],
+    "merlin": [
+      "revise",
+      "The blue flame stays cupped in the hands through the cast. Gather it near the beard then separate the palms and let a distinct flame escape."
+    ],
+    "midas": [
+      "revise",
+      "The golden hand moves a short distance and the bright fingertips merge. Spread the fingers and extend the palm beyond the robe for a clear touch."
+    ],
+    "ra": [
+      "revise",
+      "The ankh leans a little with its foot still on the ground. Brace the shaft and send a bright sun disc out through the loop."
+    ],
+    "reaper": [
+      "redraw",
+      "The scythe tip stays behind the hood while the shaft rises in front. Turn the blade around the body so the cutting edge sweeps across the target and finishes low."
+    ],
+    "sandman": [
+      "revise",
+      "The fingers lift and sprinkle a few isolated pixels. Cup the hand close to the chin then sweep a widening fan of sand out under the umbrella."
+    ],
+    "snowqueen": [
+      "revise",
+      "The snowflake stays on the palm and the tiny white glints merge with its edges. Draw the hand inward and release a distinct spinning crystal beyond the fingertips."
+    ],
+    "odin": [
+      "revise",
+      "The spear departs only slightly from vertical and flashes high above the head. Lower the point into a long thrust and keep the hand wrapped around the shaft."
+    ],
+    "hades": [
+      "redraw",
+      "The glow rises toward the face while the fork stays upright. Plant the fork as a brace and open the other arm to cast the glow forward past the tines."
+    ],
+    "athena": [
+      "redraw",
+      "The owl rides a small wrist lift and gives off sparks. Dip the gauntlet then launch the owl with spread wings past the shield and catch it on recovery."
+    ],
+    "nightingale": [
+      "redraw",
+      "The empty hand emits specks while the lantern hangs by the skirt. Lift the lantern by its handle and sweep its light ahead of the free hand."
+    ],
+    "leonardo": [
+      "redraw",
+      "The flying machine barely tips as dots emerge from its nose. Bring the model back on both palms and launch it into a short glide with a clear gap above the hands."
+    ],
+    "monster": [
+      "revise",
+      "The long fingers trace a downward arc but the elbow hardly loads. Hunch the shoulder and draw the hand back before reaching farther into the rake."
+    ],
+    "invisible": [
+      "revise",
+      "The leading glove uncurls from beside the bandages but stops on a bent elbow. Turn the coat shoulder into a straight punch and trail the loose wrap."
+    ],
+    "santa": [
+      "redraw",
+      "The mitten flicks beside the beard while the loaded sack stays on the back. Reach into the sack and send a wrapped parcel tumbling past the leading hand."
+    ],
+    "gingerbread": [
+      "revise",
+      "The raised icing cuff shifts forward but the running silhouette barely changes. Plant the leading foot and swing the opposite fist through a full punch."
+    ],
+    "shere": [
+      "redraw",
+      "A thin slash appears in front of the tiger while the forepaw stays low. Lift the paw under the chin then swipe past the muzzle and land on spread claws."
+    ],
+    "cerberus": [
+      "redraw",
+      "The highest head rises while the jaws remain stacked over the planted paws. Stagger three forward bites with clear neck extension and jaw closure."
+    ],
+    "cheshire": [
+      "redraw",
+      "The cat stays curled around its grin and the paw movement disappears under the face. Uncoil the tail and reach a paw past the whiskers before snapping back."
+    ],
+    "wolf": [
+      "keep",
+      "The puff separates from the muzzle and travels well ahead of the braced paws. Preserve the empty breath intake and the expanding cloud."
+    ],
+    "werewolf": [
+      "revise",
+      "The claw drops neatly but the curled fingers read as a fist. Open the talons against clear space and turn the shoulder farther through the rake."
+    ],
+    "bigfoot": [
+      "revise",
+      "The dangling arm lifts into a bent wrist with little follow through. Swing from the shoulder and let the knuckles rise past the chest in an uppercut."
+    ],
+    "mummy": [
+      "revise",
+      "Both wrapped hands converge into one narrow silhouette. Pull one elbow behind the ribs and reach with the other hand before closing the grasp."
+    ],
+    "tortoise": [
+      "redraw",
+      "The neck dips slightly while the shell stays level over the walking feet. Retract the head, compress the legs and drive the shell forward with a clear rebound."
+    ],
+    "mowgli": [
+      "redraw",
+      "The crouching boy shifts beside the cub without either reaching a target. Have him signal forward as the cub springs from its haunches and lands ahead."
+    ],
+    "cyclops": [
+      "redraw",
+      "The boulder rises a few pixels and returns overhead without a strike. Bend the knees, lift with both hands and bring the stone down in front while keeping the wrists under its edges."
+    ],
+    "loki": [
+      "revise",
+      "The coiled serpent rises and releases faint glints. Tighten the coil near the wrist then extend the snake into a distinct open mouthed bite."
+    ],
+    "horseman": [
+      "redraw",
+      "The flaming pumpkin lowers toward the horse’s ears but stays in the rider’s hand. Cock the arm behind the cape and throw it clear of the mane with a fiery trail."
+    ],
+    "mermaid": [
+      "revise",
+      "The fingertips sparkle while the swimmer keeps the same diagonal reach. Coil the tail then kick into a level surge with a visible ripple leaving the hand."
+    ],
+    "peter": [
+      "revise",
+      "The flying fist is already extended before the jab. Tuck the elbow and knees then straighten into a longer horizontal punch before banking up."
+    ],
+    "pigs": [
+      "revise",
+      "The trowel reaches across the top course but its edge disappears against the bricks. Lift it above the wall and flick a clear arc of mortar off the blade."
+    ],
+    "michael": [
+      "keep",
+      "The fiery sword lifts beside the wing then slices forward to a low finish. Preserve the bright blade outline and the shield of feathers behind the shoulder."
+    ],
+    "suntzu": [
+      "redraw",
+      "The scroll glitters while the strategist stays bent over it. Look up from the bamboo and sweep the free hand from the chin into a decisive command."
+    ],
+    "pegasus": [
+      "redraw",
+      "The rearing horse lifts its bent knees slightly with little change in wing position. Pull the forelegs in then strike out with both hooves on a strong downstroke."
+    ],
+    "tinker": [
+      "redraw",
+      "The brass fitting moves outward while the hammer stays raised. Brace the fitting in one hand and bring the hammer down onto it with sparks exactly at contact."
+    ],
+    "buddha": [
+      "revise",
+      "The blessing palm shifts a few pixels and the glow vanishes against the fingers. Draw it inward then push a broad ring outward while keeping the seated base still."
+    ],
+    "witch": [
+      "redraw",
+      "Flecks appear over the crow while the broom and rider keep their flying pose. Sweep one hand off the shaft to launch the crow with its wings spread."
+    ],
+    "alexander": [
+      "redraw",
+      "The mount nods forward but its forelegs remain curled under the reins. Let the rider lean with the charge as the horse extends its hooves and lands."
+    ],
+    "toothfairy": [
+      "revise",
+      "The tooth glints in place and nearly disappears among pink feathers. Raise the molar into open space and drive a bright pulse from it as the wings beat back."
+    ],
+    "frost": [
+      "revise",
+      "The icicle lowers slightly while the skater holds the same balance. Draw a longer icy slash from the tip and let the scarf lag behind the shoulder turn."
+    ],
+    "baba": [
+      "keep",
+      "The pestle draws nearly upright then sweeps out past the mortar rim. Keep the hands together on the shaft and the low forward finish."
+    ],
+    "genie": [
+      "redraw",
+      "The arms stay visibly folded as stray dots appear near the elbow. Uncross one forearm and cast a curling stream from the palm while keeping the smoke tail anchored."
+    ]
+  },
+  "damage": {
+    "leonidas": [
+      "keep",
+      "The shield goes out first, then drives back toward the helmet. The spear tips with the compressed stance and both feet hold through the measured recovery."
+    ],
+    "robin": [
+      "keep",
+      "The feathered cap jerks back and the eyes close while the bow loses its line. The delayed dip and return to aim sell a hit through a drawn guard."
+    ],
+    "mulan": [
+      "keep",
+      "The blink and backward snap lead the blade up, then the knees sink as the point drops. She recovers with the sword still between her and the threat."
+    ],
+    "arthur": [
+      "revise",
+      "The sword pitches over the crown and back out while the chest stays proud. Tuck the sword elbow into the ribs and sink onto the rear boot before lifting the guard."
+    ],
+    "achilles": [
+      "revise",
+      "The spear checks upward but the runner still leans into the charge. Break the forward lean at the hips and let the cape surge toward the shoulder on impact."
+    ],
+    "thor": [
+      "redraw",
+      "The hammer goes higher like a second salute. Knock the shoulder back, buckle the knees and let the heavy hammer drag the elbow down through recovery."
+    ],
+    "spartacus": [
+      "redraw",
+      "Both blades remain displayed as the high arm sweeps back and the low one comes forward. Fold the near arm over the gut and stagger onto the back leg to interrupt the flourish."
+    ],
+    "perseus": [
+      "revise",
+      "The shield jumps up toward his face then drops near the leading knee, but the chest stays pitched forward. Drive the rim into a bent elbow, rock the winged helmet back over the rear thigh and let the low sword trail clear of both shins."
+    ],
+    "ares": [
+      "revise",
+      "The round shield tucks and dips convincingly but the blade swings out in reply. Keep the sword hand near the hip and drive the plumed head back with the shield shoulder."
+    ],
+    "beowulf": [
+      "revise",
+      "The overhead grip bobs while the crouch barely breaks. Collapse the elbows toward the brow and let the rear knee catch the load before reopening the guard."
+    ],
+    "minotaur": [
+      "revise",
+      "The fist pulls up to the muzzle, then extends like a short punch. Turn the horns down and back and keep the fist tucked through the heavy knee bend."
+    ],
+    "hercules": [
+      "redraw",
+      "The club pumps upright and outward while the chest remains square. Twist the lion skin away from impact and let the club head fall late as the legs catch him."
+    ],
+    "wukong": [
+      "revise",
+      "The staff tips up then flicks out as the body dips. Pull the hands back against the belt, deepen the squat and let the tail and plumes whip forward after the check."
+    ],
+    "anubis": [
+      "revise",
+      "The crook kicks off vertical and the muzzle dips with it. Keep the staff foot planted as a support and fold the shoulder behind it before standing tall."
+    ],
+    "musashi": [
+      "revise",
+      "The blade sweeps from steep to low like a cut from a steady stance. Pull the hilt tight to the belly and turn the chin away before the tip settles."
+    ],
+    "holmes": [
+      "revise",
+      "The lens comes right up to his eye as the coat drops. Snap the chin away and let the glass dangle below the sightline for a beat."
+    ],
+    "houdini": [
+      "revise",
+      "Both fists tuck in and then fall as the knees soften. Push one shoulder back past the hips and delay the return of that fist to make the break in guard unmistakable."
+    ],
+    "alice": [
+      "redraw",
+      "The raised hand stays high as the dress bobs under it. Draw the arm across her face, rock onto the rear shoe and let the skirt swing on."
+    ],
+    "tesla": [
+      "revise",
+      "The coil crowds his face then dips, but the spark keeps his attention. Recoil from the coil with the shoulders and let the elbows buckle under the apparatus."
+    ],
+    "earhart": [
+      "redraw",
+      "She holds the salute through a small dip. Break hand contact with the brow, hunch behind the forearm and carry the scarf forward as she stops."
+    ],
+    "david": [
+      "redraw",
+      "The sling circles over a still extended aiming arm, reading as another windup. Interrupt the circle with a slack cord and draw the pointing hand to the chest as he recoils."
+    ],
+    "piper": [
+      "redraw",
+      "The march continues on one foot with the flute at his lips. Drop the raised knee for balance, pull the flute free and jerk the feathered hat back."
+    ],
+    "blackbeard": [
+      "redraw",
+      "The finger points high then low like a command. Knock the pointing elbow back into the coat and have the broad stance absorb a visible twist."
+    ],
+    "napoleon": [
+      "redraw",
+      "The long stride and tucked hand stay intact as the hat dips. Stop the lead foot, throw the shoulders back and break the formal pose with a balancing arm."
+    ],
+    "billy": [
+      "revise",
+      "The muzzle jumps and drops like rifle recoil. Turn the hat and shoulders away first and let the barrel drag down across the knees after the body stops."
+    ],
+    "lupin": [
+      "revise",
+      "His glove brushes the hat while he keeps the long running pose. Pull the head back over the trailing foot and throw the glove open to catch his balance."
+    ],
+    "jekyll": [
+      "revise",
+      "The vial reaches his lips during the flinch, suggesting a drink. Keep it clear of the face, snap the spine back and let the free hand clutch his chest."
+    ],
+    "einstein": [
+      "redraw",
+      "The pointing hand rises by his hair and drops like another lecture gesture. Break the straight legs into a stagger, tuck the chin and clutch the vest."
+    ],
+    "nemo": [
+      "redraw",
+      "The telescope tilts up then down without leaving the eye. Pull the face away sharply and let the scope hang from a bent elbow as the knees give."
+    ],
+    "bunyan": [
+      "revise",
+      "The axe head rocks on the shoulder over a very small dip. Drop the loaded shoulder into a deeper squat and let the axe settle against it a beat later."
+    ],
+    "joan": [
+      "revise",
+      "The banner swings toward upright as the armored body sinks. Plant the pole, let the hand slide down it and dip the head behind the shoulder before recovering."
+    ],
+    "odysseus": [
+      "redraw",
+      "The lookout hand stays at the brow and the oar follows the same forward lean. Break the gaze with a backward jolt and catch the weight against the planted oar."
+    ],
+    "zorro": [
+      "redraw",
+      "The rapier lifts and thrusts low from the same lunge. Pull the elbow behind the ribs, break the straight line to the target and shift weight to the bent rear leg."
+    ],
+    "helsing": [
+      "revise",
+      "The cross rises over the hat and returns outward like a ward. Fold the wrist toward the collar as the chest recoils and delay the next extension."
+    ],
+    "genghis": [
+      "revise",
+      "The bow turns inward then opens as the fur collar sinks. Drive the chin into the collar and load the back heel before the bow swings loose."
+    ],
+    "tin": [
+      "revise",
+      "The axe levels across the shoulder as the tin body dips. Hinge the torso back at the waist and let the metal knees lock briefly after buckling."
+    ],
+    "hannibal": [
+      "redraw",
+      "The straight arm simply redirects the troops up and down. Bend it suddenly at the elbow and throw the crested helmet behind the hips before the cape catches up."
+    ],
+    "hook": [
+      "revise",
+      "The hook retreats toward the beard and drops well, but the chest stays open. Curl over the coat buttons and let the plume keep swinging as the hook settles."
+    ],
+    "ahab": [
+      "revise",
+      "The reaching hand lifts and falls while the diagonal harpoon and forward stoop persist. Rock back against the peg leg and pull the free hand into the ribs."
+    ],
+    "gilgamesh": [
+      "revise",
+      "The axe wobbles across the shoulders over a nearly vertical skirt. Twist the chest against the belt and sink one knee under the hem before the axe settles."
+    ],
+    "heimdall": [
+      "redraw",
+      "The horn lifts higher and dips at his mouth like a continued blast. Break lip contact, throw the head back and let the horn pull both arms down."
+    ],
+    "apollo": [
+      "revise",
+      "The nocked arrow tilts with the bow like an aim adjustment. Collapse the draw elbow, ease the string and snap the head away while keeping the arrow secured."
+    ],
+    "puss": [
+      "revise",
+      "The dangling bag rises with the hand and comes back down. Pull the muzzle away sharply and let the bag swing past the stopped wrist under its own weight."
+    ],
+    "hermes": [
+      "redraw",
+      "The winged feet stay in a sprint as the hand comes to the face. Interrupt the stride by throwing the chest back and swinging the front foot down to catch him."
+    ],
+    "aladdin": [
+      "revise",
+      "The lamp tips near his face and out again over the forward crouch. Pull the shoulders clear of it and tuck the lamp against his sash during the stumble."
+    ],
+    "medusa": [
+      "redraw",
+      "The reaching hand and snake crown stay aimed forward as the gown dips. Tear the shoulder back, curl the fingers and let the snakes keep reaching a beat longer."
+    ],
+    "dracula": [
+      "revise",
+      "The claw recoils toward his cheek but the open cape still frames an advance. Turn the collar across the jaw and sweep the cape around him after the chest turns."
+    ],
+    "zeus": [
+      "redraw",
+      "The raised lightning bolt keeps cocking for a throw. Interrupt it with a backward bend through the ribs and bring the forward fist down to catch the stagger."
+    ],
+    "poseidon": [
+      "revise",
+      "The trident rocks upright and out as the body sinks. Let the planted shaft take his weight and drop the bearded chin behind the gripping forearm."
+    ],
+    "merlin": [
+      "revise",
+      "The blue glow moves into his beard then back out like a spell pulse. Draw the shoulders away and collapse the hands toward the belt with the light still visible."
+    ],
+    "midas": [
+      "redraw",
+      "His golden hand rises beside the crown and falls as if bestowing a blessing. Jolt the crown backward with the head and clutch the robe at the sternum."
+    ],
+    "ra": [
+      "revise",
+      "The ankh staff tilts at the base while the sun disk stays poised. Fix the butt to the ground and tip the disk and chest back around the planted grip."
+    ],
+    "reaper": [
+      "revise",
+      "The blade tilts down with the hood and reads as the start of a reap. Pull the hood behind the shaft and let the blade overshoot only after the hands stop."
+    ],
+    "sandman": [
+      "redraw",
+      "The cap and raised hand bob through the same jaunty step. Stop the stride, throw the sleeves up defensively and let the long cap swing across the shoulder."
+    ],
+    "snowqueen": [
+      "revise",
+      "The snowflake rises beside her temple then drifts outward. Fold the wrist against the chest and send a separate ripple through the white train as she recoils."
+    ],
+    "odin": [
+      "revise",
+      "The spearhead leans toward the hat and returns as the cloak dips. Brace the shaft at the floor and lower the bearded face against a buckled elbow."
+    ],
+    "hades": [
+      "redraw",
+      "The trident and glowing palm remain spread in a casting pose. Close the palm, twist the chest away and let the robe billow past the stopped legs."
+    ],
+    "athena": [
+      "redraw",
+      "The owl hand bobs above a shield held down at the skirt. Drive the shield shoulder backward and raise the rim across the ribs while the owl steadies itself."
+    ],
+    "nightingale": [
+      "revise",
+      "The free hand snaps up toward the chin but the lantern follows the apron rigidly. Hunch away from the blow and let the lantern swing after the hand stops."
+    ],
+    "leonardo": [
+      "redraw",
+      "The drawing lifts to his beard then lowers like a closer look. Pull the chin and shoulders away and let the sheet crumple toward the chest under a tightening grip."
+    ],
+    "monster": [
+      "revise",
+      "The high claw draws in then reaches back out while the stoop persists. Knock the shoulders behind the hips and let both heavy hands hang before reaching again."
+    ],
+    "invisible": [
+      "revise",
+      "The fist comes up to the wrapped face like a block. Jerk the wrapped head and collar back together and send the loose scarf ends forward as the back knee bends."
+    ],
+    "santa": [
+      "redraw",
+      "The gift sack and beard bob through an uninterrupted running split. Plant the front boot, tip the chest back and let the sack push into his shoulders."
+    ],
+    "gingerbread": [
+      "redraw",
+      "The raised heel and pumping fists still describe a run. Kick the feet forward under a backward tipping torso and catch the stumble with wide arms."
+    ],
+    "shere": [
+      "revise",
+      "The muzzle dips to the outstretched paw as if stalking. Fold the front elbows under the chest and pull the ears and muzzle back while the hindquarters stay high."
+    ],
+    "cerberus": [
+      "redraw",
+      "All three muzzles stay in the same snarling stack as the chain dips. Snap the nearest head back first, stagger the other two and buckle the forelegs under the chain."
+    ],
+    "cheshire": [
+      "revise",
+      "The grin sinks toward the floor under the high curled tail. Flatten the ears, pull the paws in and delay the tail uncurling until the body has stopped."
+    ],
+    "wolf": [
+      "revise",
+      "The puff disappears and the muzzle jerks up before dipping. Pull the chin farther behind the forepaws and let the tail drop late to show the breath was interrupted."
+    ],
+    "werewolf": [
+      "revise",
+      "The front claw folds by the snout and sweeps back out. Round the spine away from the hit and keep the claw at the ribs until the hind legs straighten."
+    ],
+    "bigfoot": [
+      "redraw",
+      "The long arms swing beside a stooped walking silhouette. Throw the shaggy shoulders back, drop into a broad squat and let the knuckles swing through late."
+    ],
+    "mummy": [
+      "revise",
+      "The reaching wrists bunch near the head then extend again. Hinge the spine back, keep one arm folded and send the loose wrappings forward after the stop."
+    ],
+    "tortoise": [
+      "revise",
+      "The neck draws back and the shell sinks, but the head immediately stretches forward low. Hold it under the rim through compression and peek out only after the feet reset."
+    ],
+    "mowgli": [
+      "redraw",
+      "The boy dips alongside the upright pup with his attention still ahead. Rock back onto one hand and let the pup duck a beat later so their reactions stay distinct."
+    ],
+    "cyclops": [
+      "revise",
+      "Both hands keep the stone overhead through the dip. Deepen the knee bend and let the elbows yield a beat after the chest so the boulder bears down on him."
+    ],
+    "loki": [
+      "redraw",
+      "The snake curls toward the face while the lifted knee holds a running stride. Break the stride with a backward twist and let the snake continue forward from the checked wrist."
+    ],
+    "horseman": [
+      "redraw",
+      "The flaming head bobs over an uninterrupted gallop. Check the horse at the forelegs, pitch the rider back in the saddle and carry the flame forward over the hand."
+    ],
+    "mermaid": [
+      "redraw",
+      "The tail flicks but the reaching arm keeps leading a clean ascent. Fold at the waist, pull the hand to the chest and let the flukes coast past before swimming on."
+    ],
+    "peter": [
+      "redraw",
+      "The leading arm tips up and back out with the body still streamlined. Interrupt flight by pulling both knees up and throwing the arms apart as he tumbles back."
+    ],
+    "pigs": [
+      "revise",
+      "The pig ducks over the bricks but keeps working with both hands. Anchor one palm on the wall and jerk the snout away behind the other forearm."
+    ],
+    "michael": [
+      "revise",
+      "The sword lifts then slices down while the wings stay spread. Tuck the sword elbow against the breastplate and flare the wings late to catch the recoil."
+    ],
+    "suntzu": [
+      "revise",
+      "The scroll tilts toward his face then down as if he is reading. Pull his head and chest away first and let one end of the scroll sag across the knee."
+    ],
+    "pegasus": [
+      "redraw",
+      "The forelegs stay raised as the wings lift and settle in a normal rear. Snap the muzzle back, fold the foreknees closer and spread the wings late for balance."
+    ],
+    "tinker": [
+      "revise",
+      "The raised hand draws to the cheek but the bent legs keep flying forward. Curl both knees toward the chest and check the wings before the next beat restores lift."
+    ],
+    "buddha": [
+      "revise",
+      "The raised palm sways inward then outward over the stable crossed legs. Keep the seated base still and let the spine yield sharply before the palm regains its calm position."
+    ],
+    "witch": [
+      "redraw",
+      "The hat and broom keep the same flight angle while the dark shape near her hand bobs. Pitch the rider back against a dipping broom nose and let the hat brim trail."
+    ],
+    "alexander": [
+      "redraw",
+      "Horse and rider dip together in the same rear. Throw his shoulders behind the saddle first and let the horse tuck its muzzle and plant a hoof in response."
+    ],
+    "toothfairy": [
+      "redraw",
+      "The bright wand rises and dips beside steady pink wings like a spell. Fold the wand arm over the chest and let the body fall back before the wings catch it."
+    ],
+    "frost": [
+      "revise",
+      "The icy point lifts and falls over a one-foot glide. Break the glide with an arched torso and swing the free leg forward as a counterweight before resuming."
+    ],
+    "baba": [
+      "revise",
+      "The pestle tips upright then out as she drops into the mortar. Keep her below the rim longer and let the pestle rock past her stopped hands before she peeks up."
+    ],
+    "genie": [
+      "revise",
+      "The folded arms and turban sink toward the lamp together. Bend the smoke sharply backward above the anchored spout and let the arms fly apart before regaining composure."
+    ]
+  },
+  "wounded": {
+    "leonidas": [
+      "revise",
+      "The shield covers his face but his legs still hold parade height. Sink the hips behind the rim and let the spear shoulder heave while the shield stays set."
+    ],
+    "robin": [
+      "revise",
+      "The arrow drops below his eye but the bow stays fully drawn. Relax the string and lower the bow hand to belt height as his chest folds."
+    ],
+    "mulan": [
+      "revise",
+      "The blade dips but the ponytail and shoulders still lead a charge. Buckle one knee and fold the elbows against her ribs while keeping the point ready."
+    ],
+    "arthur": [
+      "redraw",
+      "The crown and sword still rise together in a challenge. Bring the grip in front of his belt and lean both gauntlets on a planted blade."
+    ],
+    "achilles": [
+      "redraw",
+      "The lowered spear and streaming cloak still imply a sprint. Shorten the stride and take weight off the rear heel as he sags onto the shaft."
+    ],
+    "thor": [
+      "redraw",
+      "The hammer stays above shoulder level through every breath. Hang it beside his knee and let its weight pull that shoulder down."
+    ],
+    "spartacus": [
+      "redraw",
+      "The raised chain arm still celebrates while the other blade barely dips. Let the links hang from a low fist and curl his chest over the sword arm."
+    ],
+    "perseus": [
+      "redraw",
+      "The winged helm dips into the mirror shield but the wide stance and low sword match idle. Bend the lead knee deeply, tuck helm and chest behind a planted shield and let the sword tip sag to the ground. Keep the rim fixed through a strained breath."
+    ],
+    "ares": [
+      "revise",
+      "The blade almost touches ground but the tall crest and round shield stay battle ready. Drop his hips until the shield takes weight and pitch the crest over its rim."
+    ],
+    "beowulf": [
+      "redraw",
+      "Both arms still hold the dark claw above his face. Let it drag at one side as the other hand clamps his belly."
+    ],
+    "minotaur": [
+      "revise",
+      "The fist comes up to the muzzle like a boxing guard. Lower the horns over a bent knee and use that fist to support his weight on the thigh."
+    ],
+    "hercules": [
+      "revise",
+      "The club drops but still floats clear of the ground beside a straight torso. Plant its heavy end and buckle his elbow on the exhale."
+    ],
+    "wukong": [
+      "redraw",
+      "The plumes, tail and rising staff keep the same springy outline. Flatten the tail curl and sink into a low crouch supported by the staff."
+    ],
+    "anubis": [
+      "revise",
+      "The staff stays upright but his jackal head barely inclines toward it. Slide the grip down the planted shaft and let his shoulders sink below the crook."
+    ],
+    "musashi": [
+      "revise",
+      "The katana dips a little while the topknot stays high. Fold him over a bent leg and draw the hilt close to his injured side."
+    ],
+    "holmes": [
+      "revise",
+      "The lens drops from his eye but he still leans forward to investigate. Hang the lens below his knee and bring the trailing hand under the coat to his ribs."
+    ],
+    "houdini": [
+      "redraw",
+      "Both fists stay up in a tidy guard. Let one wrist go slack and cup the opposite elbow against his stomach."
+    ],
+    "alice": [
+      "redraw",
+      "The bright object stays aloft and her skirt keeps the same upright bell shape. Bring the hand down to her chest and crumple the skirt over bent knees."
+    ],
+    "tesla": [
+      "revise",
+      "The coil settles but he still studies it with both hands. Lower it to one side, shorten the spark and brace the free palm on his thigh."
+    ],
+    "earhart": [
+      "redraw",
+      "Her hand still shades her gaze and her scarf flies straight back. Bow her goggles into the palm and let the scarf fall over a rounded back."
+    ],
+    "david": [
+      "redraw",
+      "The sling stays taut overhead and the pointing arm stays extended. Hang the pouch beside his shin and fold the free arm across his middle."
+    ],
+    "piper": [
+      "redraw",
+      "The pipe dips while he keeps playing on one high marching step. Put the lifted boot down, take the pipe from his mouth and bend over it."
+    ],
+    "blackbeard": [
+      "revise",
+      "The pointing arm lowers but the finger still gives orders. Curl that hand into the sash and lean onto the low cutlass."
+    ],
+    "napoleon": [
+      "redraw",
+      "The hat stays level and the coat still streams behind a long stride. Stop the step, turn a knee inward and double over the hand inside his coat."
+    ],
+    "billy": [
+      "revise",
+      "The barrel droops toward the ground while his shoulders stay square. Hinge at the waist and prop the gun arm against the bent thigh."
+    ],
+    "lupin": [
+      "redraw",
+      "The white glove still hovers near his face in a running lunge. Plant the trailing toe and press that bright glove into his ribs."
+    ],
+    "jekyll": [
+      "revise",
+      "The vial lowers but his habitual hunch already looks much the same. Rest the long free hand on his knee and let the vial dangle below his waist."
+    ],
+    "einstein": [
+      "redraw",
+      "The raised finger still explains a point above an upright stance. Drop the forearm and cradle his bowed head in the other hand."
+    ],
+    "nemo": [
+      "redraw",
+      "The telescope stays at his eye with barely a downward tilt. Lower it across his belt and brace his free hand against a bent knee."
+    ],
+    "bunyan": [
+      "redraw",
+      "The axe balances easily across broad level shoulders. Slip it off his shoulder and rest the head on the ground as he leans into the handle."
+    ],
+    "joan": [
+      "revise",
+      "The flag lowers slightly but her arm still holds the standard at full reach. Bring the pole against her shoulder and sag down it on one knee."
+    ],
+    "odysseus": [
+      "redraw",
+      "The hand still shades his eyes and the oar trails in the same stride. Cup the brow with a hanging elbow and lean into the grounded oar."
+    ],
+    "zorro": [
+      "redraw",
+      "The point drops a few pixels but the extended arm still thrusts. Fold the elbow, drag the point and bow the brim over his front knee."
+    ],
+    "helsing": [
+      "revise",
+      "The cross dips to eye level but he still presents it at arm’s length. Pull it close to his sternum and hunch his shoulders around it."
+    ],
+    "genghis": [
+      "revise",
+      "The bow sinks beside the knee but his fur collar stays high and broad. Tip the collar over the bow hand and clutch the belt with his free hand."
+    ],
+    "tin": [
+      "redraw",
+      "The axe stays across his shoulders and the metal limbs keep marching. Fold one hinged knee and use the axe as a prop under the low shoulder."
+    ],
+    "hannibal": [
+      "redraw",
+      "His straight arm still points the advance. Bend the elbow back into the cuirass and pitch the red crest forward over a buckling leg."
+    ],
+    "hook": [
+      "revise",
+      "The hook falls below his face but he still displays it proudly. Let the hook hang outside the coat hem and tip the plume over his belly."
+    ],
+    "ahab": [
+      "revise",
+      "The reaching hand comes down but the harpoon and long forward step stay unchanged. Plant the harpoon and hang his weight from it to spare the peg leg."
+    ],
+    "gilgamesh": [
+      "redraw",
+      "He still carries the axe effortlessly behind his head. Rest the haft against a bent leg and bow his beard down over the grip."
+    ],
+    "heimdall": [
+      "redraw",
+      "The horn still sweeps upward from his lips. Break contact, lower the bell toward his knee and fold his chest around the horn."
+    ],
+    "apollo": [
+      "redraw",
+      "He still holds the arrow at full draw with both feet square. Return the string to rest and let the bow tilt down as the draw hand grips his shoulder."
+    ],
+    "puss": [
+      "revise",
+      "The sack hangs lower but the extended arm keeps offering it. Let it settle on the floor beside a bent knee and slump the ears and tail."
+    ],
+    "hermes": [
+      "redraw",
+      "The high knee and raised hand still form a flying sprint. Set the leading foot down, drag the rear toe and clutch the raised thigh."
+    ],
+    "aladdin": [
+      "revise",
+      "The lamp drops but he still looks into it while advancing. Cradle it against his belly with both hands and sink onto the back knee."
+    ],
+    "medusa": [
+      "revise",
+      "The reach drops but her snakes still fan high above a long stride. Drape the outer snakes over a bowed shoulder and gather the reaching hand to her side."
+    ],
+    "dracula": [
+      "redraw",
+      "The claw stays poised and the red cape flares in the same attack stance. Wrap one cape edge tightly over his ribs and let the other arm hang."
+    ],
+    "zeus": [
+      "redraw",
+      "The bolt stays cocked over his head through every breath. Lower the bolt hand below his waist and bend the opposite elbow across his belly."
+    ],
+    "poseidon": [
+      "revise",
+      "The trident tips a little but he still strides past it. Set the butt firmly beside the lead foot and sag from a lower grip with a bent elbow."
+    ],
+    "merlin": [
+      "revise",
+      "The blue flame sinks into his beard but the robe stays upright. Cup it close to the waist and bend the spine over the glow on each exhale."
+    ],
+    "midas": [
+      "revise",
+      "The gold hand dips but he still holds it up for inspection. Clasp that wrist against his chest and bow the crown toward it."
+    ],
+    "ra": [
+      "revise",
+      "The sun disk lowers slightly beside the vertical staff. Shift the disk and beak over the planted ankh and bend the near knee until the grip bears weight."
+    ],
+    "reaper": [
+      "redraw",
+      "The scythe still frames the hood in its usual high arc. Brace both hands low on the shaft and slump the hood below the fists."
+    ],
+    "sandman": [
+      "redraw",
+      "The umbrella stays neatly overhead while his free hand keeps pointing. Tip the canopy off balance and draw that hand to his temple as his knees give."
+    ],
+    "snowqueen": [
+      "revise",
+      "The snowflake dips with her hand but the high crown and flowing train stay regal. Curl her shoulders over a weakening flake held at waist height."
+    ],
+    "odin": [
+      "revise",
+      "The hat brim lowers but the spear remains at comfortable arm’s length. Hunch his beard onto the gripping wrist and brace the spear beside the foot."
+    ],
+    "hades": [
+      "redraw",
+      "The flame and fork still spread wide on either side of his crown. Pull the fire hand against his side and let his weight carry the crown toward the pole."
+    ],
+    "athena": [
+      "revise",
+      "The owl drops toward the shield while her helmet stays high. Settle the owl on the rim and bow her helmet alongside it as she leans into the shield."
+    ],
+    "nightingale": [
+      "revise",
+      "The forward fist dips but her lantern and brisk step barely change. Stop on a bent knee, draw the fist to her apron and let the lantern swing low."
+    ],
+    "leonardo": [
+      "revise",
+      "The page lowers while his beard still leans over it to read. Let the page hang by one corner and support his bent back with a palm on the thigh."
+    ],
+    "monster": [
+      "revise",
+      "The reaching fingers sink but the ragged shoulders keep their usual stoop. Let one arm hang to the knee and clamp the other over his chest."
+    ],
+    "invisible": [
+      "revise",
+      "The glove pulls toward the bandages but the long coat still lunges forward. Press the palm flat to his brow and sink onto the trailing knee."
+    ],
+    "santa": [
+      "redraw",
+      "The sack stays high and both boots keep the running stride. Rest the sack on the ground behind him and fold over one planted boot."
+    ],
+    "gingerbread": [
+      "redraw",
+      "The raised fist crowds the icing smile while he still runs. Set the back foot down and hug the buttoned middle with both arms."
+    ],
+    "shere": [
+      "revise",
+      "The muzzle drops almost to the long paw but the high tail still suggests a pounce. Lower the tail and fold one foreleg under the chest while keeping the paw intact."
+    ],
+    "cerberus": [
+      "redraw",
+      "All three jaws still bark in a neat stack. Let one head hang below the chain and the others droop at different heights as the forelegs buckle."
+    ],
+    "cheshire": [
+      "revise",
+      "The grin sinks between the paws but the large tail curl stays buoyant. Uncoil the tip onto the ground and flatten the ears over a slow shallow breath."
+    ],
+    "wolf": [
+      "revise",
+      "The breath cloud disappears but the raised tail and open jaws still look aggressive. Tuck the tail, bend the forelegs and let a small puff escape a lowered muzzle."
+    ],
+    "werewolf": [
+      "revise",
+      "The forward claw sinks but his long stride still threatens. Clamp the claw over his torn shirt and let the other knuckles support the crouch."
+    ],
+    "bigfoot": [
+      "redraw",
+      "The hanging arms and rounded back already belong to his walk. Stop the trailing foot and lean heavily onto one long arm with the other hugging his side."
+    ],
+    "mummy": [
+      "redraw",
+      "Both bandaged arms still reach forward together. Let one dangle with its wrappings and use the other to hold his middle as one knee folds."
+    ],
+    "tortoise": [
+      "revise",
+      "The shell sinks but the neck keeps stretching forward. Withdraw the head partway and fold the front legs until the shell rests on the ground."
+    ],
+    "mowgli": [
+      "redraw",
+      "His crouch beside the wolf barely changes. Bow his dark head to the animal’s shoulder and prop his torso on a planted palm while the wolf turns toward him."
+    ],
+    "cyclops": [
+      "redraw",
+      "Both arms still support the boulder squarely overhead. Shift it onto one shoulder, keep both palms in contact and drop to the knee beneath its weight."
+    ],
+    "loki": [
+      "redraw",
+      "The snake dips while his leading knee still drives a sprint. Plant that leg and curl his torso around the snake arm with the other hand on his ribs."
+    ],
+    "horseman": [
+      "redraw",
+      "The pumpkin still rides high over a full gallop. Lower it beside the horse’s neck and fold the rider over the saddle as the horse plants its forefeet."
+    ],
+    "mermaid": [
+      "redraw",
+      "The hand still reaches up along a straight rising swim. Curl the tail under her waist and fold the arm across her chest with her head bowed."
+    ],
+    "peter": [
+      "redraw",
+      "His long diagonal flight and pointing hand still look purposeful. Let both legs trail downward and curl the reaching arm around his belly."
+    ],
+    "pigs": [
+      "revise",
+      "The snout dips toward the bricks but his hands still look busy building. Rest both forearms on the wall and let his head sag between them."
+    ],
+    "michael": [
+      "revise",
+      "The sword lowers but the white wing stays high above a confident stride. Fold the wing toward the ground and brace the blade beside a bent knee."
+    ],
+    "suntzu": [
+      "revise",
+      "The scroll lowers but his seated posture still reads as study. Let one edge fall across his lap and support his bowed forehead with his free hand."
+    ],
+    "pegasus": [
+      "redraw",
+      "The wings stay spread and both forelegs keep rearing. Land on three hooves, hold one foreleg tucked and let the wings hang beside the flanks."
+    ],
+    "tinker": [
+      "redraw",
+      "The tool hand dips but the wings and tucked knee still suggest a lively dash. Land on one knee and droop the wings around her bowed shoulders."
+    ],
+    "buddha": [
+      "revise",
+      "The open palm sinks slightly but his spine stays serenely upright. Rest the hand over his heart and bow forward from the hips with the crossed legs fixed."
+    ],
+    "witch": [
+      "redraw",
+      "The broom keeps climbing and the bird remains perched in front. Pitch the broom level and fold her chest onto the handle with her hat tipping over her eyes."
+    ],
+    "alexander": [
+      "redraw",
+      "The rider still sits tall on a rearing horse. Settle the forehooves and drape the rider over the mane with one hand gripping the reins."
+    ],
+    "toothfairy": [
+      "redraw",
+      "The tooth dips but the pink wings still fan out in flight. Cup the tooth against her chest and fold the wings unevenly behind a low hover."
+    ],
+    "frost": [
+      "redraw",
+      "The bright curved weapon stays high while he balances on one foot. Lower the point and bring the trailing foot down to steady a buckling knee."
+    ],
+    "baba": [
+      "redraw",
+      "The pestle stays raised while her hair streams behind the mortar. Sink into the vessel and rest both arms across its rim with the pestle tilted outward."
+    ],
+    "genie": [
+      "revise",
+      "The crossed arms settle but he still floats proudly above the lamp. Uncross one hand to grip his side and let the smoke curl collapse toward the spout."
+    ]
+  },
+  "victory": {
+    "leonidas": [
+      "keep",
+      "The spear rises clear of the crest while the shield stays low. Preserve the linked shoulder and long high salute."
+    ],
+    "robin": [
+      "redraw",
+      "The bow tips up with the arrow still aimed. Lower the bow and raise the loose drawing fist in a jaunty cheer."
+    ],
+    "mulan": [
+      "revise",
+      "The blade comes upright but the hand stays near the chest in guard. Raise the hilt above the shoulder and hold the blade outside the face."
+    ],
+    "arthur": [
+      "keep",
+      "The sword hand clears the crown in a strong diagonal salute. Preserve the bright upright blade and planted feet."
+    ],
+    "achilles": [
+      "revise",
+      "The spear tip rises beside the hair while the low grip and forward lean still suggest a charge. Lift the fist clear of the brow and pull the shaft back."
+    ],
+    "thor": [
+      "keep",
+      "The hammer rises from an already high start to a clear overhead trophy pose. Retain the dip and extended arm."
+    ],
+    "spartacus": [
+      "revise",
+      "The chain arm drops from its triumphant idle while the knife reaches out. Reverse the emphasis with a chain fist pump and a low knife."
+    ],
+    "perseus": [
+      "redraw",
+      "The shield climbs over the cheek as the sword stays low. Drop the shield outside the hip and lift the sword high on the opposite side with a visible bent elbow and proud hold."
+    ],
+    "ares": [
+      "redraw",
+      "The shield comes forward while the sword sweeps back low like a windup. Open the shield side and raise the sword fist above the plume line."
+    ],
+    "beowulf": [
+      "revise",
+      "The axe is overhead even at rest and only rocks closer to the hair. Deepen the dip then extend both grips until daylight shows over the head."
+    ],
+    "minotaur": [
+      "revise",
+      "The leading fist stops beside the horn like a boxing guard. Pump it past the horn and open the other elbow into a flex."
+    ],
+    "hercules": [
+      "revise",
+      "The club straightens but the fist stays near the belt. Lift the heavy club from the shoulder to an unmistakable overhead press."
+    ],
+    "wukong": [
+      "revise",
+      "The staff straightens alongside the head but the crouch stays ready to fight. Raise the grip past eye level and flare the tail on the hold."
+    ],
+    "anubis": [
+      "keep",
+      "The ankh rises above the ears and the shaft lifts off the ground in a dignified salute. Keep the clear hand and staff silhouette."
+    ],
+    "musashi": [
+      "revise",
+      "The sword tilts upright with both hands low in a fighting guard. Lift the paired grips to the shoulder in a formal salute."
+    ],
+    "holmes": [
+      "redraw",
+      "The lens moves to the eye for closer inspection. Lower it and tip the cap with a satisfied flourish."
+    ],
+    "houdini": [
+      "redraw",
+      "One cuff lifts slightly while the hands stay together in front. Spread both wrists high and show the dangling chain in an escape finale."
+    ],
+    "alice": [
+      "revise",
+      "The small gold object is already high in idle. Open the free arm and stretch the raised hand further up for a delighted reveal."
+    ],
+    "tesla": [
+      "revise",
+      "The live coil rises to face height like another experiment. Present it above the head and open the free palm in a showman’s finish."
+    ],
+    "earhart": [
+      "revise",
+      "The hand barely shifts against the goggles. Start below the brow and swing into a crisp pilot salute with a distinct elbow."
+    ],
+    "david": [
+      "redraw",
+      "The sling stays taut over the head and the other arm points at a target. Let the sling hang and thrust the free fist upward."
+    ],
+    "piper": [
+      "revise",
+      "The flute tips up slightly in the same marching pose. End the tune by lifting it away from the lips with a high trailing elbow."
+    ],
+    "blackbeard": [
+      "redraw",
+      "The pointing finger angles higher like a new order. Sweep the hat off in a broad salute with the pointing hand relaxed."
+    ],
+    "napoleon": [
+      "redraw",
+      "A tiny hand emerges beside the face while the marching silhouette holds. Lift the bicorne high enough to expose the head outline."
+    ],
+    "billy": [
+      "redraw",
+      "The gun comes up to aim at the opponent. Keep the muzzle down and tip the hat with the other hand."
+    ],
+    "lupin": [
+      "revise",
+      "The white glove presses into the brim and disappears against the face. Lift the top hat clear in a theatrical acknowledgment."
+    ],
+    "jekyll": [
+      "revise",
+      "The vial moves close to the brow for inspection. Extend it above the hair like a toast and open the hunched shoulders."
+    ],
+    "einstein": [
+      "revise",
+      "The pointing finger rises a little above eye level. Straighten the elbow overhead and spread the other hand in a eureka gesture."
+    ],
+    "nemo": [
+      "redraw",
+      "The telescope tracks upward while still at the eye. Lower it and give a visible naval salute with the free hand."
+    ],
+    "bunyan": [
+      "revise",
+      "The axe head lifts off the shoulder while the grip remains low. Drive the handle and fist up together to show a strongman’s hoist."
+    ],
+    "joan": [
+      "revise",
+      "The banner rises a little but the long pole hides the change in grip. Hoist the fist above the forehead and let the cloth unfurl behind it."
+    ],
+    "odysseus": [
+      "redraw",
+      "The oar swings backward while the free hand keeps scanning the horizon. Stand the oar upright and pump the lookout hand above the helmet."
+    ],
+    "zorro": [
+      "revise",
+      "The rapier angles up but still points forward from a deep lunge. Bring the hilt above the brim and finish with the blade nearly vertical."
+    ],
+    "helsing": [
+      "keep",
+      "The cross clears the hair at the end of a strong diagonal arm extension. Keep the high glint and sustained display."
+    ],
+    "genghis": [
+      "redraw",
+      "The bow barely moves forward from the belt. Drop it at the side and raise the other fist clear of the fur collar."
+    ],
+    "tin": [
+      "revise",
+      "The axe shaft passes close to the face with the fist still at chest height. Extend the elbow to carry the grip up beyond the metal cap."
+    ],
+    "hannibal": [
+      "redraw",
+      "The pointing arm rises a fraction like a command to advance. Fold it across the chest then raise a clenched fist in salute."
+    ],
+    "hook": [
+      "revise",
+      "The hook curls beside the hat at eye height. Push the elbow out and raise the hook above the plume for a swaggering flourish."
+    ],
+    "ahab": [
+      "redraw",
+      "The hand reaches forward as if sighting prey while the harpoon stays ready. Drive the harpoon straight up and draw the free hand to the chest."
+    ],
+    "gilgamesh": [
+      "revise",
+      "The axe tilts off the shoulder with the hand barely lifting. Press the grip upward so the haft clears the hair."
+    ],
+    "heimdall": [
+      "revise",
+      "The horn bell lifts slightly during the same sustained blowing pose. Dip it away from the mouth first then lift both elbows into a final fanfare."
+    ],
+    "apollo": [
+      "redraw",
+      "The arrow remains nocked and aimed higher for a shot. Relax the string and lift the empty drawing hand in a radiant salute."
+    ],
+    "puss": [
+      "revise",
+      "The sack lifts to ear height but overlaps the raised wrist. Extend the arm over the head and let the bag swing outside the elbow like a prize."
+    ],
+    "hermes": [
+      "revise",
+      "The winged staff rises a little while the body still sprints. Stretch the hand above the cap and spread the other arm in a finish line cheer."
+    ],
+    "aladdin": [
+      "revise",
+      "The lamp rises in front of the face like a wish. Extend the elbow and hold the lamp above the turban in a proud display."
+    ],
+    "medusa": [
+      "redraw",
+      "The hand still reaches toward the enemy beneath the snakes. Open both arms in triumph and fan the snakes above the head."
+    ],
+    "dracula": [
+      "redraw",
+      "One claw rises toward a victim while the cape holds still. Draw the hand to the heart and sweep the cape wide in a courtly bow."
+    ],
+    "zeus": [
+      "redraw",
+      "The bolt stays cocked horizontally for a throw. Turn it upright over the crown and raise the other fist in triumph."
+    ],
+    "poseidon": [
+      "revise",
+      "The trident rises but the hand stops beside the hair. Extend the arm above the brow and hold the shaft clear of the knee."
+    ],
+    "merlin": [
+      "redraw",
+      "The blue flame comes into the beard like a spell charge. Lift it high on one palm and open the other sleeve in a grand reveal."
+    ],
+    "midas": [
+      "revise",
+      "The gold hand glints beside the crown. Raise it a full hand above the crown and fan the fingers in a regal wave."
+    ],
+    "ra": [
+      "revise",
+      "The staff lifts off the floor but the ankh remains below the sun disk. Carry it past the disk with a higher elbow."
+    ],
+    "reaper": [
+      "revise",
+      "The scythe rises a short distance over the hood like a guard. Straighten the shaft and lift the top grip clear of the hood."
+    ],
+    "sandman": [
+      "redraw",
+      "The fingers point outward as if casting sleep. Turn the palm up and sweep it above the cap in a stage magician’s finale."
+    ],
+    "snowqueen": [
+      "revise",
+      "The snowflake sits just above the crown in a spell pose. Raise it higher and unfold the opposite sleeve in a royal acknowledgment."
+    ],
+    "odin": [
+      "revise",
+      "The spear lifts beside the hat with little change in the forearm. Raise the grip above the brim and let the cape settle behind it."
+    ],
+    "hades": [
+      "redraw",
+      "Both the flame and fork barely shift in an open spell stance. Plant the fork and thrust the flame hand high above the crown."
+    ],
+    "athena": [
+      "keep",
+      "The owl rises clearly above the eyes while the shield remains low. Keep the steady wrist and proud presentation."
+    ],
+    "nightingale": [
+      "redraw",
+      "A sparkle appears on the forward hand while the lantern remains down. Lift the lantern above the bonnet in a beacon salute."
+    ],
+    "leonardo": [
+      "revise",
+      "The parchment tips toward the eyes as if being read. Turn it outward and raise it above the cap for a triumphant unveiling."
+    ],
+    "monster": [
+      "redraw",
+      "A claw lifts to eye height in the same stalking hunch. Draw both heavy fists up into a lumbering double flex."
+    ],
+    "invisible": [
+      "revise",
+      "The glove tightens against the bandages like a boxing guard. Pump the fist above the head and let the scarf trail."
+    ],
+    "santa": [
+      "redraw",
+      "The mitten comes up against the beard during the same run. Swing it wide into a jolly overhead wave and let the sack settle."
+    ],
+    "gingerbread": [
+      "revise",
+      "The cookie fist touches the cheek while the other arm swings back. Spread both arms into a finish line cheer clear of the icing smile."
+    ],
+    "shere": [
+      "redraw",
+      "The tiger stays low with the muzzle barely lifting from its pounce. Raise the chest on straight forelegs and throw the jaws up in a roar."
+    ],
+    "cerberus": [
+      "redraw",
+      "The top head sinks into the others while all three still snarl forward. Fan the heads apart and lift the middle muzzle into a howl."
+    ],
+    "cheshire": [
+      "redraw",
+      "The grin stays tucked under the curled tail through a tiny head shift. Uncoil the tail high and spread the paws in a smug stretch."
+    ],
+    "wolf": [
+      "revise",
+      "The muzzle tips up briefly between visible puffs. Sustain a much steeper howl with the throat open and no forward breath cloud."
+    ],
+    "werewolf": [
+      "redraw",
+      "The claw moves in front of the muzzle like a guard. Spread both claws away from the face and arch the chest into a howl."
+    ],
+    "bigfoot": [
+      "redraw",
+      "The long arm reaches out at waist height. Swing it up in a big loose wave with a bent elbow and palm above the shaggy head."
+    ],
+    "mummy": [
+      "redraw",
+      "The bandaged arms bunch across the face like a block. Spread the arms in a high V and let the wrappings trail off the wrists."
+    ],
+    "tortoise": [
+      "revise",
+      "The neck lifts slightly over the ribbon but the shell still crawls forward. Extend the chin proudly and raise the leading foot above the tape."
+    ],
+    "mowgli": [
+      "revise",
+      "The hand touches the companion’s back in a quiet pat. Have the animal lift its muzzle toward a raised hand for a shared celebration."
+    ],
+    "cyclops": [
+      "revise",
+      "The rock is already overhead and only shifts a few pixels. Bend both elbows into a deep preload then lock them straight in a powerful press."
+    ],
+    "loki": [
+      "redraw",
+      "The snake curls back across the face like a threat. Present it above the head on an extended arm and sweep the other arm wide."
+    ],
+    "horseman": [
+      "keep",
+      "The flaming pumpkin rises well clear of the horse on an extended arm. Retain the high trophy hold and trailing cape."
+    ],
+    "mermaid": [
+      "revise",
+      "The leading arm reaches a little higher along the same swimming line. Open the trailing arm overhead too and curl the fin in a joyful flourish."
+    ],
+    "peter": [
+      "revise",
+      "The arms spread slightly but the lead hand still steers the flight. Bend both elbows into a playful overhead cheer."
+    ],
+    "pigs": [
+      "redraw",
+      "The hand extends along the wall as if laying another brick. Leave the trowel down and raise a proud fist over the cap."
+    ],
+    "michael": [
+      "revise",
+      "The sword rotates upright with the hand still low and wings folded. Raise the hilt above the head and fan the wings wide."
+    ],
+    "suntzu": [
+      "redraw",
+      "The scroll comes closer to the eyes for study. Lower it and give a deliberate clasped hand salute above the chest."
+    ],
+    "pegasus": [
+      "revise",
+      "The horse is already rearing and the wings rock only slightly. Fold them in on the dip then spread high with both foreknees curled."
+    ],
+    "tinker": [
+      "revise",
+      "The forward hand lifts into the hammer silhouette beside the face. Raise the hammer above the bun and spread the free arm and wings."
+    ],
+    "buddha": [
+      "revise",
+      "The blessing palm inches higher in the seated idle. Draw both hands together in a deliberate gesture of gratitude and hold."
+    ],
+    "witch": [
+      "redraw",
+      "The broom tip and bird tilt up like a steering change. Keep the broom level and lift the bird on an outstretched hand in a triumphant display."
+    ],
+    "alexander": [
+      "redraw",
+      "The horse shifts a hoof while the rider stays tucked against the mane. Keep the rear and raise the rider’s fist well above the helmet."
+    ],
+    "toothfairy": [
+      "revise",
+      "The tooth glints beside the head but stays close to the flight pose. Lift it clear above the wings and spread the other arm."
+    ],
+    "frost": [
+      "revise",
+      "The staff tip glints along the same skating diagonal. Sweep it overhead and open the free arm like a skater taking applause."
+    ],
+    "baba": [
+      "revise",
+      "The pestle tips upright like a stirring stroke. Hoist the lower grip above the face and spread the free sleeve beyond the mortar."
+    ],
+    "genie": [
+      "redraw",
+      "The folded arms and smoke coil barely change. Uncross both arms into a broad double flex above the lamp."
+    ]
+  },
+  "defeat": {
+    "leonidas": [
+      "revise",
+      "Shield reaches the ground but the helmet stays level and the spear still points high. Tip the helm over the shield rim and let the spear hand sag."
+    ],
+    "robin": [
+      "revise",
+      "The bow drops but the drawing hand stays at the cheek. Release the string and sink that shoulder over a folded knee."
+    ],
+    "mulan": [
+      "revise",
+      "The sword tip settles well but the chin and streaming sash still suggest forward motion. Bow the head and settle the cloth over the bent leg."
+    ],
+    "arthur": [
+      "redraw",
+      "The rear shin stretches behind the low hips while the sword still challenges the opponent. Fold the shin under a grounded knee and drop the sword wrist."
+    ],
+    "achilles": [
+      "redraw",
+      "The lowered pose looks like a sprinter pushing off with the blade leading. Buckle the lead knee and land on the free arm with the blade trailing."
+    ],
+    "thor": [
+      "revise",
+      "The hammer drops nicely but both boots spread under a square chest. Ground the hammer head and roll the shoulder down as one knee gives way."
+    ],
+    "spartacus": [
+      "redraw",
+      "The chain fist stays extended and the sword ready above straightening legs. Collapse one knee and spill the chain beside a slack sword hand."
+    ],
+    "perseus": [
+      "redraw",
+      "Both feet slide apart until the hips nearly meet the floor between them. Keep the front sandal planted, fold the rear shin under the thigh, land knee then shield rim and slump the helmet over it as the sword settles flat."
+    ],
+    "ares": [
+      "redraw",
+      "The shield stays presented as the rear leg straightens along the floor. Tuck the rear foot behind a grounded knee and let the shield tilt away from the face."
+    ],
+    "beowulf": [
+      "redraw",
+      "The trophy remains raised above a widening stance. Let its weight pull the arm down and pitch the chest over a collapsed knee."
+    ],
+    "minotaur": [
+      "redraw",
+      "The horns and clenched leading fist still face the opponent over a long low lunge. Drop the knuckles to the floor and bow the horns between the shoulders."
+    ],
+    "hercules": [
+      "redraw",
+      "The club remains angled up in the forward hand with legs spread beneath the pelt. Loosen the grip and let the club head land as the hips roll onto one side."
+    ],
+    "wukong": [
+      "redraw",
+      "The extended staff and high curling tail read as a sweeping attack. Fold a leg under the tunic and settle staff and tail onto the floor."
+    ],
+    "anubis": [
+      "revise",
+      "The skirt touches down but the staff remains upright beside an alert muzzle. Bow the muzzle and slide the hand down the shaft as it tips."
+    ],
+    "musashi": [
+      "redraw",
+      "The swords stay forward and the torso remains upright above a flattened robe. Gather the robe around a bent knee and fold the torso until the blades rest."
+    ],
+    "holmes": [
+      "revise",
+      "The coat pools convincingly but the lens still reaches out for inspection. Turn the glass downward and drop the chin toward the sleeve."
+    ],
+    "houdini": [
+      "redraw",
+      "Both fists remain in a boxing guard while the rear leg stretches back. Land on a knee and let the fists separate and fall below the waist."
+    ],
+    "alice": [
+      "redraw",
+      "The skirt shortens over spread feet and the raised hand becomes a presentation gesture. Seat the hips off center and drape the skirt over tucked ankles with the hand limp."
+    ],
+    "tesla": [
+      "redraw",
+      "The lit coil stays level in both hands while the legs shrink into a squat. Fold one knee, lower the device onto the floor and fade the sparks."
+    ],
+    "earhart": [
+      "redraw",
+      "The hand leaves the goggles but the scarf still flies above a braced stride. Catch the fall on that palm and let the scarf settle down the back."
+    ],
+    "david": [
+      "redraw",
+      "The sling stays arched overhead and both arms extend across a near split. Anchor the front foot, buckle the back knee and spill the sling beside the hand."
+    ],
+    "piper": [
+      "redraw",
+      "The marching foot lands far forward while the flute stays at the lips. Let the heel slip and the player sit back with the flute across the lap."
+    ],
+    "blackbeard": [
+      "redraw",
+      "The pointing arm still commands attention over two braced boots. Fold the legs beneath the coat and let the finger and hat brim dip toward the knee."
+    ],
+    "napoleon": [
+      "redraw",
+      "The coat descends but the straight forward leg still suggests a parade step. Bend the trailing knee to the floor and fold the hat over the lap."
+    ],
+    "billy": [
+      "redraw",
+      "The barrel dips but the hips sink between widely planted boots like a firing stance. Tip onto one hip and rest the gun beside the bent thigh."
+    ],
+    "lupin": [
+      "redraw",
+      "The top hat and white glove stay high in a deep running stride. Stop the forward boot, drop the other knee and catch the torso on the glove."
+    ],
+    "jekyll": [
+      "revise",
+      "The shoulders already hunch but the flask stays offered above a low stride. Ground the trailing knee and tip the wrist until the flask rests."
+    ],
+    "einstein": [
+      "redraw",
+      "The pointing hand and upright white head survive a small squat. Sit the hips to one side and let the head and arm droop together."
+    ],
+    "nemo": [
+      "redraw",
+      "The telescope remains at the eye throughout the descent. Pull it down across the lap and tip the cap over one grounded knee."
+    ],
+    "bunyan": [
+      "redraw",
+      "The axe remains balanced across the shoulder as the boots spread wide. Roll the axe down behind the back and let the body sink onto a hip."
+    ],
+    "joan": [
+      "revise",
+      "The banner tilts but the armored front leg extends stiffly and the head stays high. Fold the shin under the knee and let the helmet bow as the pole settles."
+    ],
+    "odysseus": [
+      "redraw",
+      "The hand still shades the eyes and the oar floats behind a stretched leg. Drop that elbow onto the knee and land the blade of the oar."
+    ],
+    "zorro": [
+      "redraw",
+      "The rapier arm remains extended over a deep fencing lunge. Collapse the back knee and drop the sword point and hat brim to the ground."
+    ],
+    "helsing": [
+      "redraw",
+      "The cross still wards off the opponent as the legs widen. Bend at the waist and let the cross hand rest beside the grounded knee."
+    ],
+    "genghis": [
+      "redraw",
+      "The bow lowers slightly but both boots support a square low stance. Let the weight roll onto one thigh and lay the bow across it."
+    ],
+    "tin": [
+      "redraw",
+      "The axe stays balanced behind the head while the metal legs splay. Hinge one knee sharply under the pelvis and let the axe head hit first."
+    ],
+    "hannibal": [
+      "redraw",
+      "The straight pointing arm and level face still lead a charge. Fold the arm back to the chest and pool the red cape around a dropped hip."
+    ],
+    "hook": [
+      "redraw",
+      "The hook remains extended palm up and the plume stays proud. Roll the hook inward and tip the hat toward the floor over folded legs."
+    ],
+    "ahab": [
+      "redraw",
+      "The peg remains a straight prop under a harpoon held ready. Pivot off the peg onto the fleshed knee and slide the shaft down beside the coat."
+    ],
+    "gilgamesh": [
+      "redraw",
+      "The axe stays across the shoulders while the blue robe simply shortens. Let the axe slip behind and bend the chest over gathered cloth."
+    ],
+    "heimdall": [
+      "redraw",
+      "The horn lowers into a horizontal playing position at the mouth. Release the mouthpiece and let the bell touch ground beside the fallen shoulder."
+    ],
+    "apollo": [
+      "redraw",
+      "The arrow stays nocked and aimed through the squat. Relax the drawing arm, angle the bow down and settle onto a bent thigh."
+    ],
+    "puss": [
+      "revise",
+      "The dangling bundle nearly lands but the cat remains upright on both boots. Let the bundle touch first and lower the head and chest beside it."
+    ],
+    "hermes": [
+      "redraw",
+      "The trailing leg draws a straight line along the floor while the staff still leads a sprint. Tuck that leg and pitch forward onto the forearm with the staff flat."
+    ],
+    "aladdin": [
+      "revise",
+      "The lamp hand lowers but still holds the flame out above a crouch. Rest the lamp beside a folded leg and sag the shoulders over it."
+    ],
+    "medusa": [
+      "redraw",
+      "The green front leg extends rigidly from the pooling skirt and the fingers still reach. Turn the knee inward and drape the reaching arm over it as the snakes droop."
+    ],
+    "dracula": [
+      "revise",
+      "The claw lowers but the long front boot and flared cape keep the lunge active. Buckle the knee and settle the cape around the lowered head."
+    ],
+    "zeus": [
+      "redraw",
+      "The bolt remains cocked overhead as both legs spread nearly flat. Release the throwing arm and land on one hip with a bent knee in front."
+    ],
+    "poseidon": [
+      "redraw",
+      "The trident still points forward above a deeply braced leg. Let its prongs drop to the floor and slump the beard onto the forearm."
+    ],
+    "merlin": [
+      "redraw",
+      "The flame stays cupped at the same distance from the face as the robe shortens. Dim it and bring the hands and beard down over folded knees."
+    ],
+    "midas": [
+      "redraw",
+      "The crowned head stays upright and the gold staff remains flourished. Drop the wrist across the lap and bow the crown over the pooled robe."
+    ],
+    "ra": [
+      "revise",
+      "The staff starts to lean and the cape settles but the sun disk stays upright. Pitch the beak down and slide the hand along the grounded staff."
+    ],
+    "reaper": [
+      "revise",
+      "The scythe lowers with the hood but still arches above a compact crouch. Lay the blade down and let the hood sink into the cloak."
+    ],
+    "sandman": [
+      "redraw",
+      "The umbrella stays aloft while the curled shoes spread into another tiptoe step. Sit back onto tucked legs and lower the canopy beside the shoulder."
+    ],
+    "snowqueen": [
+      "redraw",
+      "The snowflake still shines at arm’s length above an upright gown. Let it fade as the elbow drops and the crown bows over spreading folds."
+    ],
+    "odin": [
+      "redraw",
+      "The spear tilts but the raised fist and level hat still suggest a spell. Lower the fist and rest the beard against the shaft over a bent leg."
+    ],
+    "hades": [
+      "redraw",
+      "The orb hand and fork remain raised on either side of the shortened robe. Lower the orb and let the fork fall sideways with the shoulder."
+    ],
+    "athena": [
+      "revise",
+      "The shield supports the drop but the owl remains presented above its rim. Lower the owl hand onto the rim and bow the helmet behind it."
+    ],
+    "nightingale": [
+      "revise",
+      "The lantern reaches the hem but the free hand still reaches forward. Ground the lantern and catch the body on that palm as the bonnet tips down."
+    ],
+    "leonardo": [
+      "redraw",
+      "The paper stays extended at reading height as the coat contracts. Lower the page to a folded knee and bow the beret and beard over it."
+    ],
+    "monster": [
+      "redraw",
+      "Both clawed hands still reach forward above standing boots. Fold the knees and drop one shoulder until the long sleeve crumples against the floor."
+    ],
+    "invisible": [
+      "redraw",
+      "The hand stays raised in a wide running lunge with the scarf streaming. Plant the hand and fold the rear shin under the coat as the scarf falls."
+    ],
+    "santa": [
+      "redraw",
+      "The lead boot flattens into a thin point while the sack stays on the back. Leave the boot intact and roll the sack to the ground behind seated hips."
+    ],
+    "gingerbread": [
+      "redraw",
+      "The running arms remain bent while the forward foot thins and stretches. Tip the biscuit onto its side with one arm resting along the ground."
+    ],
+    "shere": [
+      "revise",
+      "The chin lowers but the straight hind leg and curled tail suggest a stalking crouch. Fold the hocks, ground the flank and uncurl the tail."
+    ],
+    "cerberus": [
+      "redraw",
+      "All three mouths still snarl high above legs stretched sideways. Fold the forelegs and stagger the heads down over the paws as the chain pools."
+    ],
+    "cheshire": [
+      "redraw",
+      "The face sinks between paws but the tall tail curl and grin still look playful. Let the curl unwind along the ground and close the eyes."
+    ],
+    "wolf": [
+      "revise",
+      "The puff disappears and the chin nearly lands but the tail stays perked over braced haunches. Settle the hip sideways and lower the tail behind it."
+    ],
+    "werewolf": [
+      "redraw",
+      "The forward claw still threatens from a wide lunge. Drop the knuckles beneath the shoulder and bend the trailing hock under the body."
+    ],
+    "bigfoot": [
+      "redraw",
+      "The long arms hang much as before and the trailing foot slides back into a stride. Collapse one knee and take the torso weight on a broad palm."
+    ],
+    "mummy": [
+      "redraw",
+      "Both arms reach ahead of a long backward leg like another shuffling step. Fold the knee and let the wrists and loose wraps drag onto the floor."
+    ],
+    "tortoise": [
+      "revise",
+      "The shell settles but the neck stays extended above flattened feet. Pull the head and legs into the shell and rest its lower edge squarely."
+    ],
+    "mowgli": [
+      "redraw",
+      "The child sinks a little beside the unchanged seated companion. Fold the child onto a forearm and turn the companion’s muzzle down toward the fallen head."
+    ],
+    "cyclops": [
+      "redraw",
+      "The boulder remains held overhead while the legs spread to either side. Let it roll clear to one side and drop the freed arms across bent knees."
+    ],
+    "loki": [
+      "redraw",
+      "The snake stays extended and the back leg stretches flat in a running pose. Tuck that shin and let the coils land before the shoulder."
+    ],
+    "horseman": [
+      "redraw",
+      "The horse still gallops with a long straight hind leg while the flame lowers to its muzzle. Fold the forelegs, settle the haunches and drape the rider over the neck."
+    ],
+    "mermaid": [
+      "redraw",
+      "The tail fin lifts clear of the floor while the reaching swimmer stays airborne. Curl the tail under a grounded hip and lower the shoulder and hand onto it."
+    ],
+    "peter": [
+      "redraw",
+      "The body keeps its flight diagonal and even the trailing toes rise off the ground. Pitch the torso down onto a forearm and draw the knees in on landing."
+    ],
+    "pigs": [
+      "redraw",
+      "The bricks shrink along with the pig and the arms keep building. Preserve the wall height and let the head and hands slide down behind it."
+    ],
+    "michael": [
+      "redraw",
+      "The sword becomes a level thrust above a wide lunge with raised wings. Plant a knee, rest the blade and fold the wings around the bowed torso."
+    ],
+    "suntzu": [
+      "revise",
+      "The scroll lowers but the scholar still reads upright over a shortened robe. Let the scroll unroll to the ground and bend the head over slack wrists."
+    ],
+    "pegasus": [
+      "redraw",
+      "The horse keeps both forehooves raised and the wings open over compressed hind legs. Bring the front knees down, settle the barrel and drape the wings along the flank."
+    ],
+    "tinker": [
+      "redraw",
+      "The hammer stays overhead as the feet lift and the wings remain spread. Land on tucked knees and let the hammer and wings trail onto the floor."
+    ],
+    "buddha": [
+      "revise",
+      "The seated base is stable but the blessing hand remains raised beside an upright head. Lower the palm into the lap and fold forward with eyes closed."
+    ],
+    "witch": [
+      "redraw",
+      "The broom and bird keep their flying angle while the bristles flatten slightly. Ground the shaft and slump the hat and sleeves over it."
+    ],
+    "alexander": [
+      "redraw",
+      "The rearing horse brings its forehooves close to the ground but the rider stays tall. Fold the front knees and let the rider slump into the mane."
+    ],
+    "toothfairy": [
+      "redraw",
+      "The tooth stays offered forward and the pink wings remain open above hovering feet. Set the tooth down, land on one hip and fold the wings over the back."
+    ],
+    "frost": [
+      "redraw",
+      "The blade stays raised over a skating pose with one bent leg airborne. Let the supporting ankle give way and land on the hip with the blade trailing."
+    ],
+    "baba": [
+      "redraw",
+      "The mortar shortens and the pestle remains held out against streaming hair. Keep the vessel solid and fold the rider over its rim with the pestle hanging down."
+    ],
+    "genie": [
+      "redraw",
+      "The crossed arms and turban remain proud as the smoke compresses above the lamp. Unfold the arms and draw the bowed head and smoke back into the spout."
+    ]
+  }
+}

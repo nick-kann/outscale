@@ -2,7 +2,7 @@
 
 **Working design for the next playtest.** Get a fighter to the opponent’s back row. You can rush an open file, bring a group forward together or keep a defender home and counterattack. The important decision is when to leave a fight and run for the line.
 
-[All 90 fighters](playtests/fighter-results.md) · [Pair and deck results](playtests/full-roster.md) · [First 17 signatures](board-abilities.md) · [Board and deck trials](playtests/board-and-decks.md) · [Live beta handoff](README.md) · [Frozen beta rules](pantheon-1.md) · [Product vision](concept.md#playing-alone-and-with-friends)
+[Shared board handoff](PANTHEON-HANDOFF.md) · [All 90 fighters](playtests/fighter-results.md) · [Pair and deck results](playtests/full-roster.md) · [First 17 signatures](board-abilities.md) · [Board and deck trials](playtests/board-and-decks.md) · [Live beta handoff](README.md#agent-handoff) · [Frozen beta rules](pantheon-1.md) · [Product vision](concept.md#playing-alone-and-with-friends)
 
 ## What carries forward
 
@@ -143,7 +143,7 @@ Reveal both plans and summons. Show attacks, lost hearts and knockouts, then sur
 
 Give higher-tier signatures a brief cinematic moment. For Zeus’s Chain Lightning, try dimming the arena, briefly showing his portrait and tracing the bolt from one target to the next. Keep the targets visible and let players see the health changes before anyone moves. When several signatures fire together, try a shared reveal to avoid a string of interruptions. Preserve skip and reduced motion, including a still view of the affected squares and results.
 
-Aim for a duel within ten minutes after learning. Measure thinking and playback time separately. Save individual idle poses, wounded stances, victories and defeats for the [later animation work](../roadmap.md#devlog-and-backlog).
+Aim for a duel within ten minutes after learning. Measure thinking and playback time separately. Develop [fighter motion and battle effects](PANTHEON-HANDOFF.md#art-and-playback) in parallel using replayable examples.
 
 ## What still needs a decision
 
