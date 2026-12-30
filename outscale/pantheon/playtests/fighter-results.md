@@ -2,7 +2,7 @@
 
 [Pair results and counterplay](full-roster.md) · [First 17 signatures](../board-abilities.md) · [Other 73 signatures](../collection-ideas.md) · [Shared board](../board-design.md)
 
-These results predate the [five signature updates](melee-vs-range.md#five-signature-changes). Base stats still apply.
+These results predate the [melee counterplay changes](melee-vs-range.md#five-signature-changes) and [latest signature rules](../board-design.md#signature-timing). The table records the original abilities for Medusa, the Genie, Thor, Odysseus, Tesla, Invisible Man and Buddha. The [Heavenly Palm trials](heavenly-palm.md) use a separate simulator and comparison group. Base stats still apply.
 
 Each fighter was placed in a random slot of a ten-card deck for **9,500 fresh games**. The other nine cards and rival lineup were shuffled independently. The test seat alternated. All figures use the original full-roster trial, with baseline stats and abilities. The 73 new stat lines are provisional. No live prices, rarities or abilities changed.
 

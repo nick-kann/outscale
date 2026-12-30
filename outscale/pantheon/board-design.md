@@ -26,7 +26,7 @@ The [playable beta](https://playoutscale.com/?pantheon=1) still uses `pantheon-1
 | Economy | Start at zero. Add 3 energy at the start of each deployment round, capped immediately at 9. Bank the rest. Only recruitment costs energy in the proposed rules. |
 | Reinforcements | Deploy from hand in rounds 1–12, including the first round. Skip or play several if energy and spaces allow. Each card may enter once. Round 12 is the proposed last call. |
 | Orders | One per fighter already on the board. Move one square, attack one target, use a signature when available, or hold. No order means hold. |
-| Signatures | Try [one charge per fighter](board-abilities.md). The initial 17 include three passives. Across all 90, Hades also triggers automatically. Use the [revised signatures for Hannibal, Anubis, Headless Horseman, Pied Piper and Einstein](playtests/melee-vs-range.md#five-signature-changes). Both players see remaining charges. |
+| Signatures | One charge per fighter. Both players see remaining charges. Use the [first 17 cards](board-abilities.md) and [other 73](collection-ideas.md), including the [latest playtest rules](#signature-timing). |
 | Finish | First side with more crossings in an exchange wins. If both sides cross with the same number, remove those fighters and keep playing. Continue through round 20 at most. |
 
 Five in hand is a proposed interface and draw rule. Each player can also have up to five fighters on the board at once. A side can field more than five different fighters over the duel. In the [deck comparison](playtests/board-and-decks.md#deck-size), ending reinforcements was the main reason large decks produced fewer draws.
@@ -34,12 +34,60 @@ Five in hand is a proposed interface and draw rule. Each player can also have up
 ## One round
 
 1. **Plan privately at the same time.** Mark deployments first, then orders in any sequence. Both players use the board at round start. Edit until lock. Reveal once both are ready. There is one planning window. No player reacts to a hidden plan.
-2. **Deploy on the home row.** Use empty cells, count all existing fighters toward five and reserve the cost. If an enemy is one step from crossing, the cell straight ahead of them is closed to new recruits. An existing ally can still move to contest it. New arrivals block their squares and first act next round. Targeting and sight use the starting board. New recruits cannot take a hit or block a shot until next round.
+2. **Deploy on the home row** unless using [Trojan Horse](#trojan-horse). Use empty cells, count all existing fighters toward five and reserve the cost. If an enemy is one step from crossing, the cell straight ahead of them is closed to new recruits. An existing ally can still move to contest it. New arrivals block their squares and first act next round. Targeting and sight use the starting board. New recruits cannot take a hit or block a shot until next round.
 3. **Resolve attacks together.** Attacking costs that fighter’s move. Pick a target in range and in sight on the starting board. Even a fighter taking lethal damage lands its committed hit unless a skill stops it. Apply [shields, damage and rescues](board-abilities.md#resolution-details) before removing casualties. A fallen fighter cannot finish a move.
 4. **Move survivors.** Step forward, backward, left or right into a square empty at planning. No swaps or following into a square vacated this round. Reserve each friendly destination once. If opponents try to enter the same cell, both stay put. No priority by seat or lock speed.
-5. **Check the far rows.** Resolve any previously marked column before scoring. One crossing beats zero, two beat one. When counts match, remove any fighters who crossed and continue with the others. A wipe alone gives no victory. Draw if neither side has a fighter or possible reinforcement left, or if no side leads after round 20. After round 12 the remaining fighters decide the game.
+5. **Check the far rows.** Resolve traps, the returning hammer, any previously marked column and finally [Heavenly Palm](#heavenly-palm) before scoring. One crossing beats zero, two beat one. When counts match, remove any fighters who crossed and continue with the others. A wipe alone gives no victory. Draw if neither side has a fighter or possible reinforcement left, or if no side leads after round 20. After round 12 the remaining fighters decide the game.
 
-### Range and blocking
+## Signature timing
+
+### Petrification
+
+Check the first two squares straight ahead of Medusa toward the opponent’s home row. She needs clear sight. A fighter or cover in the first square blocks the second. On reveal, the target turns to stone for this round. It stays in place, blocks movement and projectiles, takes no damage and loses its entire order, including a committed signature. Two Medusas looking at each other petrify each other simultaneously.
+
+### Heavenly Palm
+
+**Version A · Once per duel.** Buddha spends his order in rounds 1–19 to summon a golden palm above the entire board. Reveal the warning to both players. Keep it visible throughout the next planning window, with the expected hit on each fighter. Buddha can act normally during that round.
+
+After movement and other delayed hits next round, before scoring, deal **3 damage to every enemy** regardless of distance, cover or invisibility. A fighter who chose **Hold** takes **1** instead. A blocked move does not count as Hold. Apply remaining shields and resistance. Arrivals on the impact round have the usual protection, while arrivals on the warning round face the strike. Remove casualties before counting crossings.
+
+Defeating Buddha before impact cancels the strike, even if Ra returns him. Petrification can prevent the original cast. Once summoned, the palm only requires Buddha to survive. If both palms are due, check survival together and resolve both simultaneously. No strike extends a finished duel.
+
+See the [matched board trials](playtests/heavenly-palm.md) for bracing, shielding and timing comparisons.
+
+### Three Wishes
+
+The Genie spends his only charge on one ally within reach 2. Choose **one** of the three wishes for the whole duel.
+
+- **Life** restores 4 hearts before attacks, up to the ally’s maximum.
+- **Power** adds 2 damage to the ally’s basic attack this round.
+- **Freedom** teleports the ally one square forward, back or sideways after movement. Choose the direction before lock. The landing must be empty, uncontested and off the scoring row.
+
+### Returning hammer
+
+Thor throws Mjölnir one to three squares in a cardinal direction. Deal 2 to each enemy along the path, including the landing square. Leave the hammer visible there so both players can plan around it. It occupies no fighter slot and blocks no square.
+
+After movement next round, before scoring, trace a straight line from the hammer to Thor’s new position. Deal 2 to each enemy on that path, including the starting square. Use the [usual corner rule](#range-and-blocking). Each enemy can be hit once per pass. If Thor has fallen, the hammer disappears.
+
+### Trojan Horse
+
+During recruitment through round 12, spend Odysseus’s order and choose a fighter from hand. Reserve their full recruitment cost and one of the five slots. Place the horse on an empty square sharing an edge with Odysseus, off both goal rows. If opposing horses claim the same square, neither deploys. Keep both cards and their energy.
+
+Reveal only the horse. It occupies its square and follows the usual protection for new arrivals. At the start of the next round, before orders, replace it with the concealed fighter, ready to act. There is no second payment or extra slot.
+
+### Static Trap
+
+Tesla marks one adjacent empty square. Show the square to both players on reveal. The trap is active only during the following round. Deal 2 damage to the first enemy entering it before scoring, then clear it. An ally or a blocked step does not trigger it. An unused trap expires at round end.
+
+### Invisibility
+
+Once per duel, Invisible Man can spend his order to vanish and take one normal step. Choose an adjacent empty square straight ahead, behind or to either side. He cannot attack or enter the opponent’s back row this round.
+
+He vanishes when orders are revealed, before attacks resolve. Enemy orders targeting him directly miss without retargeting. Area attacks still hit him, and he still occupies his square. If he survives, resolve his step with the other moves. A collision leaves both fighters in place.
+
+Hide his movement and destination from the opponent until the round ends. Reveal his final square before either player plans again.
+
+## Range and blocking
 
 Use center-to-center distance. An offset is in range if `dx² + dy² ≤ range²`. Range 3 includes two across and two up, and excludes three across and one up. Another fighter on either side blocks a shot if the segment passes through the interior of their square. A corner touch alone is clear. Highlight obstructed targets separately from targets outside the radius.
 
@@ -77,7 +125,7 @@ Use pixel art for the fighters **and the environment**. Borrow the stepped silho
 
 ### Summoning
 
-Drag a card onto the board or tap the card and then a home square. Lift the portrait out of the hand, dissolve it into pixels and show a translucent fighter with its attack range. As soon as a legal square turns gold, releasing the drag or tapping the square again reserves the square and energy. Finish any remaining dissolve there. Allow another summon, undo or orders immediately. Keep the placement private and reversible until lock. Reveal both sides’ arrivals together.
+Drag a card onto the board or tap the card and then a home square. Lift the portrait out of the hand, dissolve it into pixels and show a translucent fighter with its attack range. As soon as a legal square turns gold, releasing the drag or tapping the square again reserves the square and energy. Finish any remaining dissolve there. Allow another summon, undo or orders immediately. Keep the placement private and reversible until lock. Reveal both sides’ arrivals together. For Trojan Horse, keep the fighter hidden until next round.
 
 Give each fighter a recognizable entrance. Scale its duration and reach with rarity. A Common might spin a sling stone or fire a pistol. A Legendary might raise an olive wreath around a shield or crack the paving stones on landing. A Mythic like Zeus can change the light across the whole arena. Follow the [battle effects and lighting checks](#battle-effects-and-lighting) for every tier.
 
@@ -101,5 +149,5 @@ Aim for a duel within ten minutes after learning. Measure thinking and playback 
 
 1. **Test the last call.** Play the same deal with and without the round-12 cutoff. Can players anticipate the final deployment and explain why they held a fighter back? Check whether a player who loses their last fighter can still see a reason to watch the finish.
 2. **Try different captains and built decks.** The first scripts mostly guaranteed Robin. Compare fast, slow and mixed lineups with both players free to adapt. Record voluntary rematches and whether a player missed a favorite.
-3. **Try the [full-roster findings](playtests/full-roster.md) with people.** All 90 abilities have been simulated. Keep the original base stats and the five signature updates. Try [The Tortoise’s melee lineup against ranged defense](playtests/melee-vs-range.md). Swap sides, then let the ranged player advance earlier. Play Mulan’s contested diagonal, Odin’s marked finish and the Pied Piper’s pull. Show the Pied Piper’s predicted landing cell before lock and the actual landing after movement. Check whether both players can explain the difference.
+3. **Try the [full-roster findings](playtests/full-roster.md) with people.** The simulations used earlier abilities. Keep the original base stats and use the current signatures. Try [The Tortoise’s melee lineup against ranged defense](playtests/melee-vs-range.md). Swap sides, then let the ranged player advance earlier. Play Mulan’s contested diagonal, Odin’s marked finish and the Pied Piper’s pull. Show the Pied Piper’s predicted landing cell before lock and the actual landing after movement. Check whether both players can explain the difference.
 4. **Observe the same position on phone and desktop.** Ask a newcomer to show Robin’s range, order a sidestep, explain a blocked crossing, and find the survivors’ health without opening the log. Record confusion and elapsed time before changing the layout.
