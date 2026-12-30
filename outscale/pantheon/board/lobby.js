@@ -47,13 +47,26 @@ function filterDeck(){
  }
  $('grid').scrollTop=0
 }
+function paintDeckSky(){
+ const sky=$('deckSky')
+ if(!sky)return
+ sky.width=W;sky.height=round(topY)
+ sky.getContext('2d').drawImage(canvas,0,0)
+}
 function showSheet(html){
  const el=$('sheet')
  el.hidden=false;el.innerHTML=html
  abilityDemo.refresh()
  for(const node of [$('dock'),$('hit')])node.inert=true
  $('watch').textContent='Close'
- $('strand').disabled=$('valley').disabled=true
+ arenaNav(false)
+ if(playEdition&&($('premades')||$('grid'))){
+  const sky=document.createElement('canvas')
+  sky.id='deckSky'
+  sky.setAttribute('aria-hidden','true')
+  el.prepend(sky)
+  paintDeckSky()
+ }
 }
 function closeSheet(){
  if(playEdition)setTimeout(fighterMotion.paint,0)

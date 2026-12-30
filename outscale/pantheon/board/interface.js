@@ -84,6 +84,11 @@ function showBank(id,count){
  if(count==null)bank.textContent='Concealed'
  else bank.innerHTML='<b>'+count+'</b> energy<span class="meter" aria-hidden="true">'+energyDiamonds(count)+'</span>'
 }
+function arenaNav(picking){
+ for(const id of ['strand','valley'])$(id).hidden=$(id).disabled=!picking
+ $('arenaName').hidden=picking
+ if(!picking)$('arenaName').textContent=$(valley?'valley':'strand').textContent
+}
 function sections(){
  $('omens').textContent=''
  preview.dataset.mode=mode
@@ -103,7 +108,7 @@ function sections(){
  $('watch').textContent=!$('sheet').hidden?'Close':mode==='lobby'?'How to play':mode==='film'?'Replay log':'Guide'
  $('strand').setAttribute('aria-pressed',!valley)
  $('valley').setAttribute('aria-pressed',valley)
- $('strand').disabled=$('valley').disabled=mode==='film'||!$('sheet').hidden
+ arenaNav(mode==='lobby'&&$('sheet').hidden)
  $('watch').disabled=mode==='ready'
  $('ownSide').disabled=$('theirSide').disabled=!['deal','plan'].includes(mode)
  $('theirSide').textContent=playEdition&&room?'Opponent':styles[profile].name.slice(4)

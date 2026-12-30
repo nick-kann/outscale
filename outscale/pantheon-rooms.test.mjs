@@ -119,3 +119,23 @@ test('private lobby admits two seats, keeps chat bounded and starts the clock on
  assert.ok(!r.lobby&&!service.view(r,1).chat)
  assert.throws(()=>ready(1),/stale/)
 })
+
+test('only the host picks the shared map before play and both seats confirm the new choice',()=>{
+ const r=service.create('host','invite',{lobby:true,map:'valley'},0)
+ const action=(side,cmd)=>service.update(r,side,{game:0,...cmd},100)
+ action(1,{type:'join',lobby:true,token:'guest'})
+ assert.equal(service.view(r,1).map,'valley')
+ const ready=(side,map)=>action(side,{type:'ready',timed:false,ready:true,deck:decks[side],map})
+ const change={type:'map',map:'strand'}
+ assert.throws(()=>action(1,change),/stale/)
+ assert.throws(()=>action(0,{...change,map:'unknown'}),/stale/)
+ ready(1,'valley')
+ action(0,change)
+ assert.deepEqual(service.view(r,1).ready,[false,false])
+ assert.throws(()=>ready(1,'valley'),/stale/)
+ ready(0,'strand')
+ ready(1,'strand')
+ assert.equal(r.game,1)
+ assert.throws(()=>action(0,{game:1,type:'map',map:'valley'}),/action/)
+ for(const side of [0,1])assert.equal(service.view(persist(r),side).map,'strand')
+})

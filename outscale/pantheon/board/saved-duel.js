@@ -30,7 +30,7 @@ function rememberSeat(s){
 function createSavedDuel(join){
  const s={id:join?.id||ticket(),invite:join?.invite||ticket(),token:ticket(),timed:!!join?.timed,lobby:!join||join.lobby,
   expires:Date.now()+600000,guest:!!join}
- s.pending={type:join?'join':'create',lobby:s.lobby,deck:s.lobby?undefined:deck.slice(),invite:s.invite,timed:s.timed}
+ s.pending={map:join?undefined:currentMap(),type:join?'join':'create',lobby:s.lobby,deck:s.lobby?undefined:deck.slice(),invite:s.invite,timed:s.timed}
  if(!rememberSeat(s)){
   curtain('Save unavailable','Allow browser storage to keep your seat, or choose Pass & play.',exitMenu,'Back to lobby')
   $('menuBack').hidden=true
@@ -90,7 +90,10 @@ function startSavedDuel(s){
   const previous=r.game
   r.game=data.game;r.side=data.side;r.finished=data.next?.winner!=null
   deadline=data.deadline?Date.now()+data.deadline-data.now:0
-  if(data.game)r.hall?.remove()
+  if(data.game){
+   r.hall?.remove()
+   if(!previous&&data.map)arena(data.map==='valley')
+  }
   if(!data.game&&r.hall){
    if(!data.ready){end('Update Pantheon to join this lobby.');return}
    r.hall.update(data)

@@ -225,13 +225,23 @@ def lobby(host, guest):
     host.click('#readyUp')
     guest.wait_for_function("$('otherStatus').textContent==='In lobby'")
     guest.click('#browseDeck')
+    host.click('[data-map=valley]')
+    guest.wait_for_function('valley')
+    assert guest.locator('#premades').is_visible()
     guest.click('[data-pick="1"]')
     guest.click('#begin')
+    guest.click('#readyUp')
+    host.wait_for_function("$('otherStatus').textContent==='Ready'")
+    host.click('[data-map=strand]')
+    guest.wait_for_function("!valley && $('ownStatus').textContent==='Deck selected'")
+    host.click('[data-map=valley]')
+    guest.wait_for_function('valley')
     guest.click('#readyUp')
     host.wait_for_function("$('otherStatus').textContent==='Ready'")
     host.click('#readyUp')
     for p in (host, guest):
         mode(p,'deal')
+        assert p.evaluate("valley && $('strand').hidden && $('valley').disabled")
         assert p.locator('#duelLobby').count()==0
     print('Lobby chat, deck selection and mutual readiness passed',flush=True)
 

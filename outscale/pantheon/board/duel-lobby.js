@@ -1,3 +1,4 @@
+const currentMap=()=>valley?'valley':'strand'
 function bindInvite(r,link){
  $('invite').value=link
  $('invite').onclick=e=>e.target.select()
@@ -21,6 +22,11 @@ function mountDuelLobby(r,link,seat={}){
    <h1 id="duelTitle">Duel lobby</h1>
    <label class="timed" hidden><input type="checkbox" id="timed">3-minute turns</label>
    <span id="timeRule"></span>
+  </div>
+  <div class="hallMap" role="group" aria-label="Duel map">
+   <button data-map="strand">Ashen Strand</button>
+   <button data-map="valley">Laurel Falls</button>
+   <span id="guestMap" aria-live="polite"></span>
   </div>
   <div class="matchup" aria-live="polite">
    <div class="seat"><div>You<small id="ownStatus"></small></div><img id="ownChampion" alt=""></div>
@@ -60,9 +66,15 @@ function mountDuelLobby(r,link,seat={}){
  const size=new ResizeObserver(paint)
  size.observe($('viewport'))
  const side=r.side
- let data={ready:[false,false],chat:[],joined:false},connected=false,busy=false
+ let data={map:currentMap(),ready:[false,false],chat:[],joined:false},connected=false,busy=false
  let choice=seat.pick||null,chatKey='',lastDeck=null
  const readyButton=$('readyUp'),sendButton=$('chatForm').querySelector('button')
+ const maps=el.querySelectorAll('[data-map]')
+ for(const btn of maps){
+  btn.hidden=!!side
+  btn.onclick=()=>{if(btn.dataset.map!==data.map)submit({type:'map',map:btn.dataset.map})}
+ }
+ $('guestMap').hidden=!side
  const clock=$('timed'),input=$('chatText')
  for(const id of ['prevDeck','nextDeck'])elementGlyph($(id).firstChild,pointer)
  bindInvite(r,link)
@@ -74,6 +86,12 @@ function mountDuelLobby(r,link,seat={}){
  function render(){
   const ready=data.ready[side],other=data.ready[1-side]
   const locked=ready||busy
+  for(const btn of maps){
+   const active=btn.dataset.map===data.map
+   btn.setAttribute('aria-pressed',active)
+   btn.disabled=busy||!connected
+   if(side&&active)$('guestMap').textContent=btn.textContent
+  }
   $('ownStatus').textContent=ready?'Ready':choice?'Deck selected':'Choosing deck'
   $('otherStatus').textContent=!data.joined?'Waiting to join':other?'Ready':'In lobby'
   $('ownStatus').classList.toggle('confirmed',ready)
@@ -153,7 +171,7 @@ function mountDuelLobby(r,link,seat={}){
  readyButton.onclick=()=>{
   if(!choice){choose(starter);return}
   const ready=!data.ready[side]
-  submit({type:'ready',ready,timed:data.timed,deck:ready?choice:undefined})
+  submit({type:'ready',ready,map:data.map,timed:data.timed,deck:ready?choice:undefined})
  }
  clock.onchange=()=>submit({type:'clock',timed:clock.checked})
  input.oninput=updateSend
@@ -168,6 +186,10 @@ function mountDuelLobby(r,link,seat={}){
  r.hall={
   update(snapshot,ack=true){
    data=snapshot;connected=true
+   if(data.map&&data.map!==currentMap()){
+    arena(data.map==='valley')
+    paint()
+   }
    if(ack)busy=false
    if(snapshot.deck&&snapshot.deck.join()!==choice?.join())choice=seat.pick=snapshot.deck
    render()
@@ -193,16 +215,28 @@ function mountDuelLobby(r,link,seat={}){
 // the existing reliable channel. Decks stay local, including on ready-up.
 function openPeerLobby(r,link){
  mountDuelLobby(r,link)
- const state={joined:false,ready:[false,false],chat:[]}
+ const state={map:currentMap(),joined:false,ready:[false,false],chat:[]}
+ let announced=false
  r.connected=joined=>{
+  if(!r.side&&!announced){
+   r.channel.send({type:'lobby',side:0,select:state.map})
+   announced=true
+  }
   state.joined=joined
   r.hall.update(state,false)
  }
  function apply(event){
   const {side,ready,text}=event
   if(side!==0&&side!==1)throw Error('Unknown player')
-  if(typeof ready==='boolean')state.ready[side]=ready
-  else if(typeof text==='string'&&text.length<=240&&text.trim()){
+  if(event.select!==undefined){
+   if(side!==0||!['strand','valley'].includes(event.select))throw Error('Invalid map')
+   state.map=event.select
+   state.ready.fill(false)
+  }else if(typeof ready==='boolean'){
+   // A guest may have confirmed just before the host changed arenas.
+   if(ready&&event.map!==state.map)event.ready=false
+   state.ready[side]=event.ready
+  }else if(typeof text==='string'&&text.length<=240&&text.trim()){
    state.chat.push({side,text})
    if(state.chat.length>32)state.chat.shift()
   }else throw Error('Invalid lobby event')
@@ -212,7 +246,10 @@ function openPeerLobby(r,link){
  }
  r.command=action=>{
   if(action.ready)deck=action.deck.slice()
-  const event={type:'lobby',side:r.side,ready:action.ready,text:action.text}
+  const event={type:'lobby',side:r.side}
+  if(action.type==='map')event.select=action.map
+  else if(action.type==='ready'){event.ready=action.ready;event.map=action.map}
+  else event.text=action.text
   if(r.side)r.channel.send(event)
   else apply(event)
  }

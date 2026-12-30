@@ -66,16 +66,24 @@ with sync_playwright() as pw:
     page.on('pageerror', lambda exc: errors.append(str(exc)))
     page.set_default_timeout(6000)
     page.goto(base+'play/')
+    page.click('#valley')
     page.click('[data-mode-choice=bot]')
     page.click('#tools .go')
     assert page.evaluate("$('premades').scrollHeight<=$('premades').clientHeight")
+    for control in ['#alter','#back']:
+        sheet = page.locator('#sheet').bounding_box()
+        assert abs(sheet['x'])<1 and abs(sheet['width']-page.viewport_size['width'])<1
+        page.click(control)
     page.click('#begin')
+    assert page.evaluate("valley && $('strand').hidden && $('valley').hidden")
+    assert page.inner_text('#arenaName')=='Laurel Falls'
+    page.evaluate('arena(false)')
+    assert page.evaluate('valley')
     check_ranks(page, [0, 0], [3, 3])
     card = page.locator('[data-card=mulan]')
     card.hover()
     assert 'Mulan' in page.inner_text('#detail')
-    for arena, tile in [('strand', 0), ('valley', 42)]:
-        page.click('#'+arena)
+    for tile in [0,42]:
         check_board(page)
         page.mouse.move(*center(card))
         page.mouse.down()

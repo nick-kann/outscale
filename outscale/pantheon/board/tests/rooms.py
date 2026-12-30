@@ -20,6 +20,8 @@ with sync_playwright() as pw:
     host.wait_for_selector('#inviteActions')
     invite=host.locator('#invite').input_value()
     assert '#duel=v3-' in invite
+    host.click('[data-map=valley]')
+    host.wait_for_function('valley')
     host.click('#browseDeck')
     host.click('[data-pick="0"]')
     host.click('#begin')
@@ -27,6 +29,7 @@ with sync_playwright() as pw:
     host.wait_for_function("$('ownStatus').textContent==='Ready'")
     host.reload()
     host.wait_for_selector('#inviteActions')
+    assert host.evaluate('valley')
     assert host.locator('#selectedName').text_content()=='First Light'
     assert host.locator('#readyUp').text_content()=='Unready'
     host.click('#readyUp')
@@ -35,6 +38,9 @@ with sync_playwright() as pw:
     assert host.locator('#invite').input_value()==invite
     guest.goto(invite)
     guest.wait_for_function("$('inviteState')?.textContent==='2 / 2 players'")
+    assert guest.evaluate('valley')
+    assert guest.locator('[data-map]:visible').count()==0
+    assert guest.inner_text('#guestMap').lower()=='laurel falls'
     guest.fill('#chatText','Ready?')
     guest.press('#chatText','Enter')
     host.wait_for_function("$('messages').textContent.includes('Ready?')")
@@ -50,6 +56,7 @@ with sync_playwright() as pw:
     guest.click('#readyUp')
     for p in (guest,host):
         mode(p,'deal')
+        assert p.evaluate("valley && $('strand').hidden && $('valley').disabled")
         assert p.evaluate('room.saved && room.match.teams[1-room.side].hand.length===0')
     print('Two authenticated seats, host reload while inviting')
     guest.locator('[data-card=mulan]').click()
@@ -69,7 +76,7 @@ with sync_playwright() as pw:
         if i==0:
             guest.reload()
             mode(guest,'waiting')
-            assert guest.evaluate('room.match.round===1')
+            assert guest.evaluate('valley && room.match.round===1')
             print('Reload after locking retained the move')
         if i==1:
             guest.context.set_offline(True)
@@ -111,7 +118,7 @@ with sync_playwright() as pw:
     button(host,'Rematch')
     for p in (host,guest):
         mode(p,'deal')
-        assert p.evaluate('room.game===2&&state.round===1')
+        assert p.evaluate('valley && room.game===2&&state.round===1')
     # Lock without a connection and recover from a reload before the ACK.
     guest.context.set_offline(True)
     lock(guest,0)

@@ -37,6 +37,7 @@ function layout(force=false){
  }
  surface()
  if(wide)paintPanorama(fieldHeight+1)
+ if(playEdition)paintDeckSky()
  if(mode==='film')paintBeat()
  else if(mode==='end')endRound()
  else if(mode==='waiting'){clean();body(planning())}
@@ -44,7 +45,7 @@ function layout(force=false){
  else render()
 }
 function arena(next){
- if(valley===next||mode==='film'||watching||grab)return
+ if(valley===next||mode!=='lobby'||watching||grab)return
  valley=next;layout(true)
  sections()
 }

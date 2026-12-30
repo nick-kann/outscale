@@ -165,6 +165,11 @@
   padding:2.5cqh 2.2cqw;box-shadow:0 0 0 100vmax #07040bc9;
   font-size:clamp(16px,2.9cqh,24px);overflow:auto;scrollbar-color:#8a6c48 transparent;
  }
+ /* The deck screens span the viewport independently of the 7×7 field. */
+ #play #sheet:has(#premades,#grid){
+  inset-inline:calc(50% - 50vw);padding-inline:max(3.4vw,(100vw - 1920px)/2);
+  box-shadow:none;
+ }
  #sheet .sheetTop{font-size:1.65em;flex:none}
  #play #sheet .sheetTop small{font-size:.48em}
  #sheet .links{gap:.65em}

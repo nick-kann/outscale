@@ -24,6 +24,7 @@ export function gameService(core){
  function create(token,invite,cmd,now){
   // Existing v3 invitations already include a deck and use the original handshake.
   if(cmd.lobby===true)return {version:core.rulesVersion,game:0,revision:1,expires:now+inviteLife,
+   map:cmd.map==='valley'?'valley':'strand',
    tokens:[token],invite,decks:[null,null],timed:false,lobby:{ready:[false,false],chat:[]}}
   requireRule(valid(cmd.deck),'deck')
   return {version:core.rulesVersion,game:0,revision:1,expires:now+inviteLife,
@@ -64,7 +65,14 @@ export function gameService(core){
   }else if(r.lobby){
    const {ready,chat}=r.lobby
    requireRule(r.tokens[side]&&cmd.game===0,'stale')
-   if(cmd.type==='ready'){
+   if(cmd.type==='map'){
+    requireRule(side===0&&(cmd.map==='strand'||cmd.map==='valley'),'stale')
+    if(cmd.map===r.map)return false
+    r.map=cmd.map
+    ready.fill(false)
+    r.decks.fill(null)
+   }else if(cmd.type==='ready'){
+    if(cmd.ready)requireRule((cmd.map??'strand')===(r.map??'strand'),'stale')
     requireRule(typeof cmd.ready==='boolean'&&cmd.timed===r.timed,'stale')
     if(cmd.ready)requireRule(valid(cmd.deck),'deck')
     if(ready[side]===cmd.ready)return false
@@ -117,7 +125,7 @@ export function gameService(core){
   return {...s,teams:s.teams.map((t,i)=>({...t,hand:i===side?t.hand:[],pile:[]}))}
  }
  function view(r,side){
-  const out={game:r.game,side,revision:r.revision,timed:r.timed,expires:r.expires,deadline:r.deadline}
+  const out={game:r.game,side,map:r.map??'strand',revision:r.revision,timed:r.timed,expires:r.expires,deadline:r.deadline}
   if(r.lobby)return {...out,joined:r.tokens.length===2,ready:r.lobby.ready.slice(),
    chat:r.lobby.chat.map(({side,text})=>({side,text})),deck:r.decks[side]}
   if(!r.game)return out
