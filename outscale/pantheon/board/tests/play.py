@@ -318,9 +318,18 @@ def check_reactions(host, guest):
         receiver.get_by_role('img', name='Opponent · '+label).wait_for(timeout=1000)
         sender.click('#reactions>button')
         assert sender.locator('#reactionPicker').is_hidden()
+    # The first two-second clip can expire during the other seat's picker
+    # and replay checks. Start a fresh pair together and observe both seats.
     for page in (host, guest):
-        assert page.locator('.reaction i').count() == 2
+        page.click('#reactions>button')
+        page.wait_for_function("!document.querySelector('.reaction i')")
+    host.dispatch_event('[data-reaction=mad]', 'click')
+    guest.dispatch_event('[data-reaction=shock]', 'click')
+    for page in (host, guest):
+        page.wait_for_function("document.querySelectorAll('.reaction i').length===2")
         assert page.evaluate("mode==='deal' && state.round===1 && !summons.length")
+    for page in (host, guest):
+        page.click('#reactions>button')
     print('Both seats see simultaneous Kraken reactions', flush=True)
 
 
