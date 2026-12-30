@@ -94,11 +94,41 @@ This same Tin Raider also scored **65.1 ± 3.1** facing the delayed Buddha and Z
 
 **Replay 702000, seat 0.** On round five Robin on D3 and Blackbeard on A6 combine to remove the enemy Robin on D6. Both Robins fall. Zeus later shoots Napoleon twice, and Werewolf runs along the first file to G1 in round 17 while Zeus shoots Blackbeard. The score comes from a runner after several trades.
 
+### Melee follow-up
+
+**Keep the existing Raider.** A separate check of 432 Hard games found no consistent improvement against advancing Robin. Both melee teams had adjacent basic attacks only. The Werewolf team includes Buddha. The second team used Minotaur, Tin, Invisible Man, Shere Khan, Mulan, Werewolf, Leonidas, Hercules, Tortoise and Aladdin. It could use charges to close distance or strike beyond basic range.
+
+| Melee Raider vs Robin | Current | Close on shooters | Avoid unanswered fire |
+|---|---:|---:|---:|
+| Werewolf vs advancing Raider | 24.0 | 24.0 | 19.8 |
+| Minotaur vs advancing Raider | 6.3 | 4.2 | 16.7 |
+| Werewolf vs Warden | 37.5 | 52.1 | 47.9 |
+| Minotaur vs Warden | 12.5 | 27.1 | 10.4 |
+
+Robin’s Raider advanced in every game. The second adjustment reduced early ranged attack events from 175 to 137 against Minotaur, but the team still lost heavily. The Warden results come from just 12 pairs per cell. Neither change justified tuning the game around this opponent. The mixed Tin result above is a useful comparison for players.
+
+**Try deal 901000, seat 0.** In round six Robin and Napoleon leave Musashi at one heart. Bigfoot finishes Robin in round seven, but Bigfoot, Musashi and Werewolf all fall that round. Nemo and Sun Tzu cross together in round 14. Try protecting the approach or threatening the other side before committing to the trade.
+
+<details>
+<summary>Trial setup and replay</summary>
+
+Start at [9d87fba](https://github.com/nick-kann/outscale/commit/9d87fba3f2072b762c135e37cfcd75c3c16542a3). Use the runner's `run` function with `lookahead`, start 901000, variant `new` and 24 pairs for `column/rush/range/liveRush`. Use the first 12 pairs for `column/rush/range/ward`, loading the same 9d87fba bot and planner as the frozen Warden in `dist/pre-counter`. Repeat with the Minotaur list in place of `column`. The Raider mirror uses the bot under test on both sides. The scores are exploratory and reuse deals across columns.
+
+Both trials gave the Raider eight extra points in `orderWeight` for each advanced range-three enemy adjacent to a proposed melee destination. The first also added five times the fighter's basic attack in `positionScore` when a melee flanker ended adjacent to an advanced shooter. The second replaced that bonus with a penalty of five times potential incoming basic damage capped at remaining hearts, for melee flankers without a target before the penultimate file. No production weights changed.
+
+After the [standard setup](#reproduce), replay the original match from the board directory.
+
+```sh
+node ../playtests/counterplay.cjs lookahead 901000 1 new column/rush/range/liveRush 0
+```
+
+</details>
+
 ### What to test with players
 
 - Give one player the mixed Tin lineup and let the other choose delayed Buddha or the advancing Robin deck. Swap sides and ask which pieces they felt forced to recruit. Try removing the longest-range covering fire in a second set. The adjacent Werewolf deck includes Buddha but still struggles badly here.
 - Check whether a player recognizes a safe arrival on impact, a fatal Hold at one heart and a protected crossing. In particular, see whether the warning feels like an interesting decision when the caster is out of reach. Distinguish frustration with a lost turn from a lack of ways to win the match.
-- Repeat against other ranged captains and with longer search before generalizing. These are selected lineups and bot policies. The games do not establish a human win rate or prove that any one recruit is required.
+- Use player feedback to decide whether to revisit this matchup. The games do not establish a human win rate or prove that any one recruit is required.
 
 ## Trial design
 
