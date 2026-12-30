@@ -247,6 +247,7 @@ def play(browser):
     button(guest, 'Back to lobby')
     guest.goto(host.locator('#invite').input_value())
     lobby(host,guest)
+    check_reactions(host,guest)
     complete_duel(host, guest)
     assert not errors, errors
 
@@ -298,6 +299,29 @@ def lobby(host, guest):
         assert p.evaluate("valley && $('strand').hidden && $('valley').disabled")
         assert p.locator('#duelLobby').count()==0
     print('Lobby chat, deck selection and mutual readiness passed',flush=True)
+
+
+def check_reactions(host, guest):
+    # Reactions can overlap while both players are still drafting.
+    for page in (host, guest):
+        page.evaluate("reactions.receive(room,'react:42:mad');reactions.receive(room,'react:1:unknown')")
+        assert not page.locator('.reaction i').count()
+    for sender, receiver, name, label in [(host, guest, 'mad', 'Angry'), (guest, host, 'shock', 'Shocked')]:
+        sender.click('#reactions>button')
+        sender.click('[data-reaction='+name+']')
+        sender.get_by_role('img', name='You · '+label).wait_for()
+        receiver.get_by_role('img', name='Opponent · '+label).wait_for(timeout=3000)
+        assert sender.locator('#reactionPicker').is_visible()
+        receiver.evaluate("window.previousIcon=document.querySelector('.reaction.foe i')")
+        sender.click('[data-reaction='+name+']')
+        receiver.wait_for_function("!previousIcon.isConnected", timeout=1000)
+        receiver.get_by_role('img', name='Opponent · '+label).wait_for(timeout=1000)
+        sender.click('#reactions>button')
+        assert sender.locator('#reactionPicker').is_hidden()
+    for page in (host, guest):
+        assert page.locator('.reaction i').count() == 2
+        assert page.evaluate("mode==='deal' && state.round===1 && !summons.length")
+    print('Both seats see simultaneous Kraken reactions', flush=True)
 
 
 def complete_duel(host, guest):

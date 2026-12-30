@@ -120,6 +120,31 @@ def check(page):
     page.wait_for_function("musicFiles.includes('double-play')")
     assert page.evaluate('musicFiles') == ['midnight-crossing','double-play']
 
+    toggle = page.locator('#reactions>button')
+    toggle.click()
+    assert page.locator('#reactionPicker button:visible').count() == 4
+    before = page.evaluate('ended')
+    page.click('[data-reaction=mad]')
+    page.wait_for_function("started.at(-1).name==='mad'")
+    for name in ['mad', 'cry', 'laugh', 'shock']:
+        page.click('[data-reaction='+name+']')
+        page.wait_for_function('name=>started.at(-1).name===name', arg=name)
+        if name == 'mad':
+            page.wait_for_function("started.filter(s=>s.name==='mad').length===2")
+            page.wait_for_function("n=>ended===n+1", arg=before, timeout=900)
+        page.wait_for_function("document.querySelector('.reaction i').style.getPropertyValue('--frame')==='4'")
+        page.wait_for_selector('.reaction i', state='detached')
+    page.emulate_media(reduced_motion='reduce')
+    page.click('[data-audio=effects]')
+    count = page.evaluate('started.length')
+    assert page.locator('#reactionPicker').is_visible()
+    page.click('[data-reaction=cry]')
+    assert page.evaluate("document.querySelector('.reaction i').style.getPropertyValue('--frame')==='5'")
+    page.wait_for_selector('.reaction i', state='detached')
+    assert page.evaluate('started.length') == count
+    toggle.click()
+    assert page.locator('#reactionPicker').is_hidden()
+
     # A failed preload should leave the lobby usable and retry on demand.
     page.route('**/music/after-hours.mp3', lambda route: route.abort(), times=1)
     with page.expect_event('requestfailed', predicate=lambda req: req.url.endswith('after-hours.mp3')):

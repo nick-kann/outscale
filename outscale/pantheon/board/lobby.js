@@ -56,6 +56,7 @@ function paintDeckSky(){
 function showSheet(html){
  const el=$('sheet')
  el.hidden=false;el.innerHTML=html
+ if(playEdition)reactions.sync()
  abilityDemo.refresh()
  for(const node of [$('dock'),$('hit')])node.inert=true
  $('watch').textContent='Close'

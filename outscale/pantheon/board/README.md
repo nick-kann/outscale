@@ -69,6 +69,12 @@ Music downloads at low priority. The lobby track loads after the interface is re
 
 After building, run `python3 outscale/pantheon/board/tests/audio.py` with Playwright and Chromium. Check the two controls in the two-player lobby as well as the main arena.
 
+## Kraken reactions
+
+During a battle, tap the gold Kraken beside the music note. Pick angry, crying, laughing or shocked. Tap again to restart the two-second animation and sound immediately. The picker stays open until you tap the Kraken again. The speaker controls all four OpenAI Sound effects. Your Kraken appears below your name. In online duels your opponent sees it below **Opponent**. Both can play at once. Reduced motion shows a single expressive pose.
+
+The [pixel drawings](../motion/kraken-reactions.mjs) use a 48 × 48 grid and [shared frame timing](assets/reactions.json). With the motion dependencies installed, run `node ../motion/kraken-reactions.mjs` from this directory to regenerate both the [layered Aseprite file](../motion/kraken-reactions.aseprite) and [game sheet](assets/reactions.png). Build the board again to publish the sheet locally.
+
 ## Reading the board
 
 On wide screens the arena extends under your hand, orders and replay controls. The playable tiles stay on the left. The same gold arrow marks your current action on desktop and mobile. Hover over a card to see its stats. Drag it onto the left edge of the arena, or select the card and choose the same home square twice. Smaller and portrait windows keep the controls below the board. You can resize the window while previewing a summon or an order.

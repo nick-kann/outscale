@@ -5,7 +5,8 @@ const boardAudio=(()=>{
   try{settings[key]=(localStorage.getItem('pantheon.'+key)??localStorage.getItem('outscale:sound'))!=='off'}catch{}
  }
  const clips=new Map(),preloads=new Map(),active=new Set()
- const levels={'lock-orders':.46,summon:.59,arrow:.64,shield:.39,thunderbolt:.37,crossing:.39,confirm:.52,knockout:.48}
+ const levels={'lock-orders':.46,summon:.59,arrow:.64,shield:.39,thunderbolt:.37,crossing:.39,confirm:.52,knockout:.48,
+  mad:.32,cry:.6,laugh:.29,shock:.19}
  let context,current,requested,playedBeat,effectEpoch=0,ready=false
 
  function theme(){
@@ -106,14 +107,25 @@ const boardAudio=(()=>{
   for(const source of active)source.stop()
   active.clear()
  }
- async function effect(name){
+ async function effect(name,signal){
   if(!context||!settings.effects||document.hidden)return
   const start=performance.now(),epoch=effectEpoch
   const buffer=await load('sounds/'+name)
-  if(!buffer||!settings.effects||document.hidden||epoch!==effectEpoch||performance.now()-start>120)return
-  const {source}=connect(buffer,levels[name],false)
+  if(!buffer||signal?.aborted||!settings.effects||document.hidden||epoch!==effectEpoch||performance.now()-start>120)return
+  const {source,gain}=connect(buffer,levels[name],false)
+  // Restart one player's reaction without cutting off combat or the other seat.
+  function cancel(){
+   const now=context.currentTime
+   gain.gain.setValueAtTime(gain.gain.value,now)
+   gain.gain.linearRampToValueAtTime(0,now+.008)
+   source.stop(now+.008)
+  }
   active.add(source)
-  source.onended=()=>active.delete(source)
+  signal?.addEventListener('abort',cancel,{once:true})
+  source.onended=()=>{
+   active.delete(source)
+   signal?.removeEventListener('abort',cancel)
+  }
   source.start()
  }
  // Use the film clock, not timers. Resizes repaint the same beat and
