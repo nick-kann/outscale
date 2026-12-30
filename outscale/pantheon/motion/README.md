@@ -2,6 +2,12 @@
 
 This [fighter personalities study](../../roadmap.md) covers 90 fighters in [six batches of 15](groups.mjs). Each fighter has idle, walk, attack, take hit, wounded idle, victory and defeat. The studio uses the original [64 × 72 sprites](../../art/sprites/) and the exact [approved Leonidas walk and salute](../../art/fighter-animation.md). The game and beta load none of these assets.
 
+## Specialist review
+
+Open [the comparison](http://localhost:3000/review.html) after starting the server below. It shows the original and revised Perseus side by side, with frame stepping, silhouette and tile-size views. Select a state and fighter to read the first-pass verdict. Other fighters compare their original sprite to the initial animation.
+
+The [workflow and tool comparison](WORKFLOW.md) explains how to use the [repo skill](../../../.agents/skills/pantheon-animation/SKILL.md). Run `node inspect.mjs leonidas perseus` to inspect opposing contacts from exported leg layers. [Perseus](perseus.mjs) now has a dedicated seven-state timeline. The remaining 89 retain their previous animations.
+
 ## Review a fighter
 
 Serve the [preview](preview/) as a static directory. From this directory run `python3 -m http.server 3000 --directory preview` and open [the lab](http://localhost:3000/). Playback needs no build tools.

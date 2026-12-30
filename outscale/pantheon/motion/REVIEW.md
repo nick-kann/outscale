@@ -1,5 +1,27 @@
 # Animation review
 
+## Seven specialist reviews
+
+Seven Astra reviewers each inspected one state across all 90 fighters from the first pass at `6efa153`. The [630 observations](preview/audit/first-pass.json) are a frozen record. Each reviewer applied a visual judgment to the original sheets. Counts are recommendations for that version.
+
+| State | Redraw | Revise | Keep |
+| --- | ---: | ---: | ---: |
+| Idle | 10 | 48 | 32 |
+| Walk | 70 | 12 | 8 |
+| Attack | 32 | 45 | 13 |
+| Take hit | 36 | 51 | 3 |
+| Wounded | 48 | 42 | 0 |
+| Victory | 36 | 47 | 7 |
+| Defeat | 70 | 20 | 0 |
+| **Total** | **302** | **265** | **63** |
+
+Perseus is the first fighter reworked after the specialist reviews. The seven specialists checked revised poses. The walk now changes lead, the sword clears the mirror on attack, and the victory raises the blade. Wounded keeps a lowered shield planted and defeat folds the rear knee. Follow-up edits smoothed the rear sandal transition, sword recovery, mirror glint and final grip. These poses await user review. The other 89 have their original first-pass clips.
+
+The current atlas has 3,807 drawings across 5,043 timed keys. Run `node inspect.mjs --all` to triage foot contacts. A missing or positive signal needs visual interpretation for nonhuman gaits, robe hems and occluded legs.
+
+## Original batch review
+
+
 Astra reviewed all six batches and checked the revised sheets. The [batch list](groups.mjs) gives row order. The three overview sheets per batch show five fighters apiece. Read each row from the source through held idle, two passing steps, attack, hit, wounded, victory and defeat. The seven state sheets include every key at full frame size.
 
 | Batch | Focus | Changes from review and follow-up |
@@ -11,7 +33,7 @@ Astra reviewed all six batches and checked the revised sheets. The [batch list](
 | 5 | Brawlers and beasts | Kept Wolf's whole paw in the same moving part and hinged Loki's raised shin at the knee. Corrected Cerberus and Mowgli overlaps. Reduced the forward travel of Cyclops's boulder to keep his wrists aligned. |
 | 6 | Riders and flight | Adjusted Pegasus and Michael and protected the faces of airborne fighters from wing and prop motion. Kept flight and swimming separate from the planted walk. |
 
-## Verification
+## Original batch verification
 
 - All 630 clips contain at least four distinct drawings. The sheets store 3,799 drawings for 5,038 timed keys. All 90 idle durations differ, ranging from 2.787 to 5.427 seconds. The battlefield also staggers starting phases and rates.
 - Automated checks cover source matches, palettes, hard alpha, margins, ground contact, named tags, timings, clip boundaries and stills. Mermaid, Peter, Tinker, Witch and Tooth Fairy have airborne or swimming keys. The original trio has additional torso and shin checks. The approved walk and salute match every reference pixel and hold.

@@ -9,6 +9,7 @@ import { makePainter, blank, flatten, W, H } from './paint.mjs'
 import { encode, decode, leonidas } from './ase.mjs'
 import { trio } from './trio.mjs'
 import { clips } from './poses.mjs'
+import { makePerseus, perseusClips } from './perseus.mjs'
 import { score } from './timing.mjs'
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const roster = Object.values(JSON.parse(readFileSync('../../roster-v8.json')))
@@ -53,8 +54,8 @@ function generate(id) {
   grid.forEach((v, i) => (neutral[(24 + (i >> 6)) * W + (i % 64) + 24] = v))
   const original = trio(id, grid)
   const approved = id === 'leonidas' ? leonidas(palette) : null
-  const paint = rigs[id] ? makePainter(rigs[id], grid, palette) : null
-  const states = original ? clips[id] : score(rigs[id], ids.indexOf(id) + 1)
+  const paint = id === 'perseus' ? makePerseus(grid) : rigs[id] ? makePainter(rigs[id], grid, palette) : null
+  const states = id === 'perseus' ? perseusClips : original ? clips[id] : score(rigs[id], ids.indexOf(id) + 1)
   const frames = [],
     unique = [],
     index = new Map(),

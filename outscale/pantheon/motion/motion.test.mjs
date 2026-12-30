@@ -4,6 +4,7 @@ import { PNG } from 'pngjs'
 import Aseprite from 'ase-parser'
 import { readFileSync } from 'node:fs'
 import { sample } from './preview/player.js'
+import { measure, contacts, switchesLead } from './inspect.mjs'
 import { clips } from './poses.mjs'
 
 const local = (name) => new URL(name, import.meta.url)
@@ -182,4 +183,69 @@ test('every pixel and hold matches the approved Leonidas walk and victory', () =
         )
       }
   }
+})
+
+test('each first-pass specialist reviewed the same 90 fighters', () => {
+  const audit = JSON.parse(readFileSync(local('preview/audit/first-pass.json')))
+  assert.deepEqual(Object.keys(audit), Object.keys(fighters.perseus))
+  for (const row of Object.values(audit)) {
+    assert.deepEqual(Object.keys(row), atlas.groups.flat())
+    for (const [verdict, note] of Object.values(row)) {
+      assert.ok(['redraw', 'revise', 'keep'].includes(verdict))
+      assert.ok(note.trim().length > 0)
+    }
+  }
+})
+
+// Opt in one reworked biped at a time. A robe, horse or floating figure
+// has a different motion problem and needs a different acceptance test.
+for (const id of ['leonidas', 'perseus']) {
+  test(id + ' exchanges leads and lifts each passing foot over a supporting foot', () => {
+    const steps = contacts(measure(id).Walk)
+    assert.ok(switchesLead(steps))
+    assert.ok(steps[0].lead * steps[4].lead < 0)
+    assert.ok(steps.every(({ nearLift, farLift }) => Math.min(nearLift, farLift) === 0))
+    for (const i of [2, 6]) {
+      assert.ok(Math.abs(steps[i].lead) <= 4)
+      assert.ok(Math.max(steps[i].nearLift, steps[i].farLift) >= 3)
+    }
+    assert.ok(steps[2].nearLift !== steps[6].nearLift)
+    for (const [i, step] of steps.entries()) {
+      const next = steps[(i + 1) % steps.length]
+      for (const foot of ['near', 'far']) assert.ok(Math.abs(next[foot] - step[foot]) <= 11)
+    }
+  })
+}
+const study = measure('perseus')
+test('Perseus strikes with his sword past the rim, then finishes low', () => {
+  const impact = study.Attack[fighters.perseus.attack.still].layers
+  const blade = impact['Curved sword']
+  assert.ok(blade.right - impact['Mirror shield'].right >= 15)
+  assert.ok(blade.right - blade.left > blade.bottom - blade.top)
+  assert.ok(blade.bottom + 12 < study.Attack[6].layers['Curved sword'].bottom)
+})
+test('Perseus raises the blade above his helmet and lowers his mirror for the held salute', () => {
+  const salute = study.Victory[fighters.perseus.victory.still]
+  assert.ok(salute.ms >= 500)
+  const blade = salute.layers['Curved sword'],
+    face = salute.layers['Winged helm and face']
+  assert.ok(face.top - blade.top >= 14)
+  assert.ok(blade.right < face.left)
+  assert.ok(salute.layers['Mirror shield'].top > face.bottom)
+})
+test('Perseus stays low with a planted mirror when wounded and folds onto the rear knee in defeat', () => {
+  const normal = study.Idle[0].layers
+  const weak = study['Wounded idle']
+  for (const { layers } of weak) {
+    assert.deepEqual(layers['Mirror shield'], weak[0].layers['Mirror shield'])
+    assert.equal(layers['Mirror shield'].bottom, height - 1)
+    assert.ok(layers['Winged helm and face'].bottom >= normal['Winged helm and face'].bottom + 8)
+    assert.ok(layers['Curved sword'].bottom >= height - 3)
+  }
+  const fallen = study.Defeat.at(-1).layers
+  const rear = fallen['Near leg']
+  assert.equal(rear.bottom, height - 1)
+  assert.ok(rear.right - rear.left > rear.bottom - rear.top)
+  assert.ok(fallen['Winged helm and face'].bottom > weak[0].layers['Winged helm and face'].bottom + 8)
+  assert.ok(fallen['Curved sword'].bottom === height - 1)
 })

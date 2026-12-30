@@ -2,6 +2,8 @@
 
 Start with the fighter’s [playback sprite](sprites/) and the [sprite art standards](README.md#playback-sprites). **The approved motion references are Leonidas’s walk and victory.** Review Robin Hood, Leonidas and Mulan together before expanding to the rest of the roster.
 
+For the standalone study, use the [Pantheon animation skill](../../.agents/skills/pantheon-animation/SKILL.md) and [pose review workflow](../pantheon/motion/WORKFLOW.md). Leonidas remains the approved reference. The second Perseus is a proposal.
+
 ## Read the Leonidas example
 
 Open the [editable Aseprite file](animation/leonidas.aseprite) or inspect the sheet below. In the [animated comparison](animation/leonidas-comparison.gif), the left column is the [original sprite](sprites/leonidas.png), the middle shows the earlier prototype and the **right column, Linked cels, is approved**. The GIF slows the action for comparison. Use the file’s frame durations for playback.

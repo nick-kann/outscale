@@ -140,7 +140,7 @@ function choose(id, action) {
   else seek(clip().still)
 }
 function extent() {
-  return ['bunyan', 'tin', 'arthur', 'leonidas'].includes(fighter) ? 95 : 84
+  return ['bunyan', 'tin', 'arthur', 'leonidas', 'perseus'].includes(fighter) ? 95 : 84
 }
 function scale(value) {
   zoom = Math.min(maxZoom, Math.max(1, value))

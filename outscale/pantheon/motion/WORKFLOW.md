@@ -1,0 +1,27 @@
+# Choosing a pixel animation workflow
+
+The first pass encoded Perseus as a shield bash with a guard pose for victory. The walk moved both sandals around their original sides of a wide stance. The output passed palette, timing and contact tests. None of those tests established which weapon struck, whether the feet passed each other, or whether a pose looked celebratory.
+
+## Workflow used for the second Perseus
+
+[The project skill](../../../.agents/skills/pantheon-animation/SKILL.md) is a repo-local Codex skill. In a checkout containing that directory, invoke `$pantheon-animation` or follow the file directly. [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills) describes the repository search path. This prototype has no additional runtime dependency.
+
+1. **Block the action.** Choose the support, draw the extreme poses and test them as stills at board size. Raymond Schlitter’s [human walk cycle](https://www.slynyrd.com/blog/2024/5/24/pixelblog-50-human-walk-cycle) describes contact, down, pass and swing on both sides. His [melee tutorial](https://www.slynyrd.com/blog/2018/9/8/pixelblog-9-melee-attacks) and [weapon timing examples](https://www.slynyrd.com/blog/2025/5/23/pixelblog-56-top-down-character-attack-animation) show how anticipation, the striking frame and recovery give different weapons weight.
+2. **Use the existing pixel groups.** Keep a reference layer. Reuse unchanged artwork with [linked cels](https://aseprite.org/docs/linked-cels/) and inspect trajectories with [onion skinning](https://aseprite.org/docs/onion-skinning/). Separate the sword from the mirror. Change the elbow, knee, boot and cloth contours wherever the original pose hides pixels. The code example is [perseus.mjs](perseus.mjs).
+3. **Measure and review.** [inspect.mjs](inspect.mjs) reads exported leg cels. At opposite contacts the new Perseus near foot goes from 24 pixels ahead to 24 behind. The swinging sole lifts six pixels on each pass. In [the review](preview/review.html), compare both versions in motion, at tile size and in silhouette. Test the state without relying on a caption or an effect.
+4. **Expand by movement problem.** Next compare a long coat, two-handed weapon, caster and nonhuman gait. Keep the same inspection procedure and give each one its own keys. Compare another fighter against the approved Leonidas walk only when the gait is comparable.
+
+## Tool choices
+
+| Option | What the documentation offers | Fit for this project |
+| --- | --- | --- |
+| [Aseprite CLI](https://aseprite.org/docs/cli/) and [Lua API](https://aseprite.org/api/) | Batch export, tagged clips, frame data and editor scripting | Best addition for an artist editing by hand. Keep edited masters separate and add an import path before letting them supersede generated cels. The editor is absent from this workspace. |
+| [diivi/aseprite-mcp](https://github.com/diivi/aseprite-mcp) | Contact sheets, loop diagnostics and a foot-sliding check with optional travel compensation | Useful for a workstation with Aseprite and MCP. A foot sliding test alone can miss a shuffle. Check which foot leads as well. |
+| [with-pebbly/aseprite-ai-artist](https://github.com/with-pebbly/aseprite-ai-artist) | Agent workflows for separating parts, posing, drawing, reviewing and fixing sprites | A useful workflow reference. The project skill keeps Pantheon’s own anchors, palette tests and approved sheets. |
+| [PixelLab skeletons](https://www.pixellab.ai/docs/tools/animate-with-skeleton) and [animation transfer](https://www.pixellab.ai/docs/tools/animation-to-animation) | Reusable skeleton poses and motion reference inputs | Potential source of rough timing or alternative poses. Check every generated pixel group for identity drift and weapon choice. This is an external service. |
+
+These are documentation findings. No external tool above was installed or given project art. The actual build used the local indexed sprite writer, an independent Aseprite parser, ImageMagick and browser playback.
+
+## Example direction for a specialist
+
+> Watch the unlabeled sequence at tile size. Describe the action and identify the limb or prop driving it. Then check each contact, the overlap at the passing pose, the planted foot and the return to frame one. Report the first key where the action breaks, what moves incorrectly and the smallest pose change that would fix it. If the action only reads when enlarged, flag it for revision.
