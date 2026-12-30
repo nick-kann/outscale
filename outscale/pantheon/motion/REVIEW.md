@@ -4,7 +4,7 @@
 
 ### Four follow-up clips
 
-The second phone review accepted 39 of 43 revisions. [Compare the four remaining clips](preview/possible.html?batch=four) against `88fc41f`. These revisions await visual approval.
+The second phone review accepted 39 of 43 revisions. [Compare the four further revisions](preview/possible.html?batch=four) against `88fc41f`. Astra checked the new poses. No further phone decisions have been recorded for these four clips.
 
 - **Shere Khan** now rolls the striped shoulder into the chest through the front paw’s reach and return. [Foreleg checks](tiger.test.mjs) cover the join as well as the paws.
 - **Paul Bunyan** has eight individually drawn trouser poses. In the previous walk, dark outlines touched while the blue fabric separated at frame 6. The [denim check](bunyan.test.mjs) follows the fabric from the waist into both legs.

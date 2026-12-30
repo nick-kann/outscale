@@ -2,7 +2,7 @@
 
 This [fighter personalities study](../../roadmap.md) covers 90 fighters in [six batches of 15](groups.mjs). Each fighter has idle, walk, attack, take hit, wounded idle, victory and defeat. The studio uses the original [64 × 72 sprites](../../art/sprites/) and the exact [approved Leonidas walk and salute](../../art/fighter-animation.md). The game and beta load none of these assets.
 
-**Status — standalone study tentatively done.** All 630 clips are available for a trial on the private board. The phone review accepted 38 clips on the first pass and 39 of the 43 revisions on the second. The [four follow-up clips](REVIEW.md#four-follow-up-clips) await visual review. Board integration and testing on a physical phone remain open. See the [board handoff](../PANTHEON-HANDOFF.md#art-and-playback).
+**Status — standalone study tentatively done.** All 630 clips are available for a trial on the private board. The phone review accepted 38 clips on the first pass and 39 of the 43 revisions on the second. Astra reviewed the [four follow-up clips](REVIEW.md#four-follow-up-clips). All three [comparison rounds](#texture-review) remain available. Board integration and testing on a physical phone remain open. See the [board handoff](../PANTHEON-HANDOFF.md#art-and-playback).
 
 ## Specialist review
 
