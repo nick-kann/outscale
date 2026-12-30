@@ -194,14 +194,14 @@ export function dawn(c,unit,t){
   const {x,y}=unit, f=smooth(t,.02,.38)*(1-smooth(t,.63,1))
   const r=random(3733)
   alpha(c,f,()=>{
-    for(let i=0;i<7;i++){
-      const a=x-43+i*12,w=r(21)+14
-      poly(c,i%2?'#ffd35355':'#ffef7b47',[a+22,0,a+w+43,0,a+7,y,a-6,y])
-      rect(c,'#fff7ba',a,y-r(120),1,r(45))
-    }
-    for(let i=0;i<11;i++){
-      let p=smooth(t,i*.026,.33+i*.026),u=36+i*50,v=132+6*sin(i*17)
-      if(p)for(const front of [false,true])flower(c,u,v,.43*p,p,front)
+    // Pollen rises in the draft over the opening flower.
+    for(let i=0;i<41;i++){
+      const q=(t*1.5+r(100)/100)%1
+      const a=x+(r(58)-29)*(1+q)+sin(i+q*6)*12,b=y-6-q*(64+r(114))
+      alpha(c,sin(PI*q),()=>{
+        rect(c,'#ec774b',a-1,b+1,3,2)
+        rect(c,i%3?gold:white,a,b,2,2+r(4))
+      })
     }
     for(let i=0;i<22;i++){
       const u=R((x+36*i+t*140)%550),v=sin(i*39)*49+88-33*t

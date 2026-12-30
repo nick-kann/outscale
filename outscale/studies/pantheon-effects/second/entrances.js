@@ -1,5 +1,5 @@
 import {R,F,sin,cos,PI,min,max,abs,random,layer,rect,line,path,poly,oval,alpha,smooth,ramp,stamp} from './pixels.js'
-import {pose,drawCel,shadow,glint,fragments,arc,tile} from './field.js'
+import {pose,drawCel,shadow,glint,fragments,arc} from './field.js'
 
 const copper='#cd8651', gold='#ffc34c', ivory='#fff4ae', cyan='#69d9fa', green='#baf673'
 const mask=layer(112,96)
@@ -66,19 +66,21 @@ function serpents(c,x,y,t,day){
   }
   glint(c,x+5,y-38,6*sin(PI*ramp(t,.6,.95)),green)
 }
-function induction(c,x,y,t,day,row){
+function induction(c,x,y,t){
   const f=smooth(t,0,.25)*(1-smooth(t,.7,1)),seed=R(t*17)
   shadow(c,x,y,smooth(t,.05,.46))
   alpha(c,f,()=>{
-    tile(c,day,0,row,'#c587d3','#ac60df3b')
-    for(const side of [-1,1]){
-      const u=x+side*20
-      oval(c,'#43223a',u,y-1,5,2)
-      rect(c,copper,u-2,y-5,5,5)
-      rect(c,'#ffe29d',u-2,y-6,4,2)
-      arc(c,u,y-6,x+10,y-38,seed+side*196)
+    // A live filament crawls down one side of the coat, then grounds
+    // in a chipped slab. The two branches never form a pair of legs.
+    const tip=x+6+R(5*sin(seed))
+    arc(c,x+10,y-37,tip+6,y-18,seed,'#9349ce',3)
+    arc(c,tip+6,y-18,tip,y-3,seed+11,'#c272ff',2)
+    arc(c,tip+6,y-18,tip+17,y-15,seed+43,'#9f56c8',1)
+    for(const [a,b,w] of [[-6,-2,5],[4,1,7],[12,-3,4],[18,-5,3],[-15,1,3]]){
+      rect(c,'#542c68',x+a,y+b,w+1,3)
+      rect(c,'#dd95fc',x+a,y+b,w)
+      rect(c,'#ffefca',x+a+1,y+b-1,2)
     }
-    // Contact spark on the raised coil. The circuit closes through both shoes.
     for(let i=0;i<3;i++){
       const a=3.6+i+sin(t*18+i)*.3
       arc(c,x+10,y-37,x+10+cos(a)*14,y-37+sin(a)*14,seed+i,'#b069fc',2)
@@ -188,14 +190,13 @@ function cloudRide(c,x,y,t,day,field){
       const side=i%2?1:-1
       cumulus(c,210+side*(56+31*i+95*t),58+22*sin(i*4)-31*t,.62+.22*sin(2*i),!day)
     }
-    // Sunlit wake on distant water and curling streamers above the valley.
-    for(let j=0;j<3;j++){
-      const q=[]
-      for(let i=0;i<=27;i++){
-        const [u,v]=at(max(.04,t-.016*i))
-        q.push(u,v+sin(i*.4+j)*j*3-j*6)
-      }
-      path(c,j===0?gold:ivory,q,4-j)
+    // Loose flecks shear off the shrinking curls of the cloud.
+    const r=random(87)
+    for(let j=0;j<15;j++){
+      const [a,b]=at(max(.04,t-r(37)*.01))
+      const X=a+r(29)-14,Y=b-r(24)
+      rect(c,gold,X,Y,2+r(6),2)
+      rect(c,ivory,X+2,Y-1,3)
     }
   })
   for(let i=9;i>0;i--){
@@ -231,7 +232,7 @@ export function entrance(c,s,x,y,t,field){
   }
   switch(s.id){
     case 'medusa':serpents(c,x,y,t,s.day);break
-    case 'tesla':induction(c,x,y,t,s.day,s.home);break
+    case 'tesla':induction(c,x,y,t);break
     case 'thor':thunder(c,x,y,t,s.day,field);break
     case 'wukong':return cloudRide(c,x,y,t,s.day,field)
   }

@@ -94,11 +94,13 @@ export function splash(c,x,y,q,r=21,col=ice){
   })
 }
 export function pool(c,x,y,w,f){
-  oval(c,'#142945b5',x,y,w,w*.28)
-  oval(c,'#236789',x,y-1,w*.92,w*.23)
-  for(let j=0;j<7;j++){
-    const a=j*5+f*6
-    rect(c,j%2?ice:'#47a7ae',x+cos(a)*w*.72-3,y+sin(a)*w*.19-1,7,1)
+  const r=random(813)
+  for(let j=0;j<26;j++){
+    const a=x+r(w)-r(w)+sin(j+f*6)*3,b=y-7+r(12)
+    const span=3+r(12)
+    rect(c,'#142945b5',a-2,b,span+3,3)
+    rect(c,j%3?'#236789':'#47a7ae',a,b,span,2)
+    if(j%2)rect(c,ice,a+1,b-1,1+r(5))
   }
 }
 export function frostStar(c,x,y,r){
@@ -155,13 +157,16 @@ export function reflection(c,x,y,w,k,f=1){
 export function plane(c,x,y,t,d=1,z=2){
   c.save();c.translate(R(x),R(y));c.scale(d,1)
   stamp(c,{k:ink,a:'#9d2830',r:'#ed4235',l:'#ff9551',s:'#a4d9f0',w:sun},[
-   '.......kkkkk.........','........kllrk........','.........krrak.......','..kk......kra.kkk....',
-   '.klrk......kkkssk.kk.','.krrlkkkkkkksswkkkkk.','kkalllllllllrrrraawk.','.kkrrrrrrrrraaakkkk..',
-   '...kkkkkkkrrlrrkk....','........krllrrkk.....','......krllrrkk..k....','.....kwwrrkk...kwk...',
-   '....krrakk......k....','....kkkk.............'
-  ],-10*z,-7*z,z)
-  const h=4+R(8*Math.abs(sin(37*t)))
-  rect(c,'#e3e3d4',10*z,-h,1,h*2);rect(c,ink,10*z-1,-2,4,4)
+   '.......kkkkk','........kllrk','.........krrak','..kk......kra..kkkkkk',
+   '.klrk.....krakkswskskk...kk','.krrakkkkkkkkkssssksakkkkkak',
+   'kkalllllllllllllllllrrrlllak','.kkrrrrrrrrrrrrrrrrrraaaaaak',
+   '...kkkkkkkrrlrrrkkkkkkkkkkk','........krllrrkk','......krllrrkk',
+   '.....kwwrrkk','....krrakk','....kkkk'
+  ],-14*z,-7*z,z)
+  const h=R(z*(3+4*Math.abs(sin(37*t))))
+  rect(c,ink,14*z-1,-h,3,h*2)
+  rect(c,'#e3e3d4',14*z,-h,1,h*2)
+  rect(c,ink,14*z-2,-2,6,5);rect(c,gold,14*z,-1,3,2)
   c.restore()
 }
 export function pennon(c,x,y,f,k='#b13b25'){
@@ -256,12 +261,12 @@ export function horse(c,x,y,q,d=1){
   rect(c,ink,-20,-39,26,4);rect(c,gold,-19,-38,25,2)
   c.restore()
 }
-export function shard(c,x,y,w,h,k=ice){
+export function shard(c,x,y,w,h,k=ice,tip=2){
   if(h<2)return
-  poly(c,'#1e3159',[x-w,y,x-w,y-h*.6,x+2,y-h,x+w,y-h*.7,x+w,y])
-  poly(c,'#4287b6',[x-w+2,y-1,x-w+1,y-h*.57,x+1,y-h+3,x+w-1,y-h*.65,x+w-2,y-1])
-  poly(c,k,[x-w+1,y-h*.55,x+1,y-h+3,x+2,y-5])
-  path(c,'#fffded',[x-w+1,y-h*.55,x+1,y-h+3,x+w-2,y-h*.67],2)
+  poly(c,'#1e3159',[x-w,y,x-w,y-h*.6,x+tip,y-h,x+w,y-h*.7,x+w,y])
+  poly(c,'#4287b6',[x-w+2,y-1,x-w+1,y-h*.57,x+tip-1,y-h+3,x+w-1,y-h*.65,x+w-2,y-1])
+  poly(c,k,[x-w+1,y-h*.55,x+tip-1,y-h+3,x+2,y-5])
+  path(c,'#fffded',[x-w+1,y-h*.55,x+tip-1,y-h+3,x+w-2,y-h*.67],2)
   line(c,'#76c5e4',x+w-2,y-h*.44,x+2,y-3)
 }
 export function tune(c,x,y,q,k=gold){
@@ -274,4 +279,14 @@ export function winged(c,x,y,a,u=1,k='#795684'){
     poly(c,k,[x+2*d,y,x+w*d*.54,y-4*u,x+d*w*.88,y-h+1,x+d*w*.64,y+2*u-h*.46,x+6*d,y+3*u])
     line(c,'#c48aad',x+3*d,y,x+w*d*.55,y-4*u)
   }
+}
+
+// Shaded linen rolls over its lower hem and frays at the loose end.
+export function linen(c,points){
+  path(c,'#402234',points,6)
+  path(c,'#c48a55',points,5)
+  path(c,'#ffe6ad',points,3)
+  for(let j=2;j<points.length;j+=6)rect(c,'#ae6c48',points[j]+1,points[j+1],1,3)
+  const x=points.at(-2),y=points.at(-1)
+  rect(c,'#ffe6ad',x+3,y,5);rect(c,'#c48a55',x+4,y+4,3)
 }

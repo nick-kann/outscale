@@ -70,8 +70,7 @@ function forest(c,x,y,t){
 function lantern(c,x,y,t){
   const q=smooth(t,.02,.48)
   alpha(c,sin(PI*t),()=>{
-    light(c,x+4,y-3,28,'#ffba4abc',.34)
-    for(let i=0;i<4;i++)rect(c,'#ffe9a57c',x-4+i*3,y+1+i*2,17-i*3,1)
+    for(let i=0;i<12;i++)rect(c,'#ffe9a57c',x+sin(i*7)*16,y+cos(i*2)*4,3+i%4)
   })
   actor(c,'nightingale',x,y,q,'idle',0,0,-5*(1-q))
   alpha(c,1-smooth(t,.62,.98),()=>{

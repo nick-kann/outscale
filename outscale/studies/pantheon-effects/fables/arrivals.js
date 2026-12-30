@@ -1,7 +1,7 @@
 // Each entrance owns one home tile. Common cues last 620 ms. Rares add a reveal and a response in 830 ms.
 import {R,F,PI,sin,cos,abs,min,max,rect,line,path,poly,oval,stamp,alpha,ramp,smooth,random} from './pixels.js'
 import {shadow,pose,drawCel,fragments} from './field.js'
-import {ink,sun,gold,brass,mint,red,steel,ice,dust,star,leaf,splash,bat,vapor,rivet,flame,pool,fade,pulse,reflection,gleam,plane,pennon,feather,brickwork,wheel,hut,shard,tune} from './detail.js'
+import {linen,ink,sun,gold,brass,mint,red,steel,ice,dust,star,leaf,splash,bat,vapor,rivet,flame,pool,fade,pulse,reflection,gleam,plane,pennon,feather,brickwork,wheel,hut,shard,tune} from './detail.js'
 
 function reveal(c,id,x,y,t,a=.12,b=.52){
   const f=smooth(t,a,b)
@@ -53,14 +53,26 @@ function common(c,id,x,y,t){
     alpha(c,g,()=>{
       const X=x+34*t,Y=y-36-29*sin(PI*q)
       oval(c,'#30223879',X,y+3,20,3)
+      path(c,ink,[X-17,Y+12,X-10,Y+10,X+14,Y-8],4)
+      line(c,brass,X-16,Y+12,X+14,Y-8,2)
+      poly(c,'#af5533',[X-20,Y+5,X-8,Y+8,X-13,Y+17,X-15,Y+11])
       for(const d of [-1,1]){
-        const Z=X+d*23,H=Y-13-6*cos(t*17)
-        poly(c,ink,[X,Y-4,Z,H,Z-d*3,H+9,X,Y+7])
-        poly(c,'#dc8b45',[X,Y-2,Z-d*2,H+2,Z-d*5,H+8,X,Y+5])
-        path(c,'#fff0ae',[X,Y-2,Z-d*2,H+2,X+9*d,Y+3],2)
-        line(c,brass,X+10*d,Y-6,X+12*d,Y+2)
+        const tip=Y-9-10*cos(t*17+d*.6)+d*4
+        const edge=[X,Y,X+d*7,Y-9,X+d*26,tip-3,X+d*33,tip+4]
+        for(let j=3;j>0;j--){
+          const a=X+d*(4+j*7),h=mix(Y,tip,j/4)
+          edge.push(a,h+9,a-d*4,h+6)
+        }
+        poly(c,ink,edge)
+        poly(c,'#f1bb70',edge.map((n,i)=>i%2?n+1:n))
+        path(c,'#804421',edge.slice(0,8),3)
+        for(let j=1;j<4;j++){
+          const a=X+d*(4+j*7),h=mix(Y,tip,j/4)
+          line(c,brass,X+4*d,Y-5,a,h+8,2)
+          rect(c,sun,a,h+7,2)
+        }
       }
-      wheel(c,X,Y+1,4,t*14)
+      rivet(c,X,Y,3)
     })
   }
   if(id==='lupin'){
@@ -69,36 +81,39 @@ function common(c,id,x,y,t){
       const X=x+45*smooth(t,.4,.84),Y=y-22-17*sin(t*6)
       const w=R(3+10*abs(cos(t*11)))
       oval(c,'#21192c86',X-6,y,13,3)
-      rect(c,ink,X-w-1,Y-18,2*w+3,36)
-      rect(c,'#fff1cf',X-w,Y-17,2*w+1,34)
-      rect(c,'#077063',X-w+2,Y-15,w*2-3,30)
-      if(w>6)stamp(c,{w:sun,r:red},['.wwww.','.wwww.','.wwww.','.rrrr.','wwwwww','......','.w..w.','..ww..'],X-6,Y-8,2)
+      const tilt=R(5*sin(t*9))
+      for(let j=-w;j<=w;j++){
+        const h=Y-16+tilt*j/w
+        rect(c,ink,X+j,h,1,32)
+        if(abs(j)<w)rect(c,'#fff1cf',X+j,h+1,1,30)
+        if(abs(j)<w-2)rect(c,'#145958',X+j,h+3,1,26)
+      }
+      if(w>=8)stamp(c,{w:sun,r:red,g:gold},[
+        '.wwwwww.','.wgwwwg.','..gwww..','..rrrr..','wwwwwwww','..g..g..','...ww...'
+      ],X-7,Y-8,2)
     })
     gleam(c,x+10,y-33,6*pulse(t,.47,.78),mint)
   }
   if(id==='mowgli'){
     alpha(c,g,()=>{
-      for(const d of [-1,1])for(let j=0;j<5;j++){
-        const a=x+d*(11+4*j),h=(28-3*j+sin(16*t+j)*4)*g
-        path(c,'#183d33',[a,y,a+d*3,y-h*.54,a+d*9,y-h],3)
-        for(let i=0;i<3;i++)leaf(c,a+2*d*i,y-3-h*i/4,d*(i%2?-1:1),10+i,'#6fba41')
+      for(const [off,h,bend] of [[-14,34,-13],[-19,15,-9],[12,23,16],[19,30,3],[16,11,14]]){
+        const d=Math.sign(off),a=x+off,b=bend+3*sin(t*14+h)
+        const stem=[a,y,a+b*.14,y-h*.5*g,a+b*.6,y-h*.9*g,a+b,y-h*g]
+        path(c,'#193e35',stem,3)
+        for(let i=0;i<4;i++)leaf(c,stem[i*2],stem[i*2+1],i===1?-d:d,(6+(h+i*7)%8)*g,i%2?'#529441':'#a5bc42')
       }
     })
     reveal(c,id,x,y,t)
     alpha(c,g,()=>{for(let i=0;i<4;i++)leaf(c,x-19+i*12,y+1,i%2?-1:1,9*g)})
   }
   if(id==='mummy'){
-    alpha(c,g,()=>reflection(c,x,y-3,26,'#cf9a4c'))
+    const h=y-9-q*18
+    alpha(c,g,()=>linen(c,[x-15,h+2,x-13,h-9,x+8,h-16,x+16,h-12,x+17,h-6]))
     reveal(c,id,x,y,t,.08,.55)
     alpha(c,g,()=>{
-      for(let j=0;j<3;j++){
-        const pts=[]
-        for(let i=0;i<=16;i++){
-          const a=i/16,b=x-22+48*a+q*q*24
-          pts.push(b,y-6-12*j-8*a+sin(a*6+t*14+j*.73)*4)
-        }
-        path(c,'#492635',pts,5);path(c,'#c4874e',pts,4);path(c,'#ffdfa1',pts,2)
-      }
+      const end=x+19+q*27,b=h-16+sin(t*16)*8
+      linen(c,[x-16,h-2,x-9,h+2,x+10,h-3,x+16,h-9,x+13,h-14])
+      linen(c,[x-14,h-10,x-5,h-8,x+11,h-14,end-10,b-5,end,b])
     })
     dust(c,x,y,ramp(t,.31,.9),'#cf9a56')
   }
@@ -161,7 +176,14 @@ function common(c,id,x,y,t){
     alpha(c,g,()=>{
       oval(c,'#2c183998',x+5,y-1,24,5)
       const b=y-13-4*sin(t*6)
-      stamp(c,{a:'#692b5a',b:'#c16887',c:'#f4b6ab',w:sun},['aa..............aa','abaaaaaaaaaaaaaaba','.bccccccccccccccb.','.ccwwwwwwwwwwwccc.','.bccccccccccccccb.','abbbbbbbbbbbbbbbba','aa.aaaaaaaaaaaa.aa'],x-20,b-6,3)
+      stamp(c,{a:'#692b5a',b:'#c16887',c:'#f4b6ab',w:sun},[
+        'aa...aaaaaaaa..aa','acaaacwwwwcccaaca',
+        '.accwwwcccccccca.','.abcccccbcccccca.','.accccbcacbcccba.',
+        'abccccccbcccccba.','aabccbbccccccbaa.','.acbbbcbbbbbbca..',
+        'aa.aaaaaaaaaa.aa.'
+      ],x-19,b-8,3)
+      oval(c,'#924a28',x-6,b-8,6,4);oval(c,gold,x-6,b-9,5,3)
+      gleam(c,x-7,b-11,4,sun)
       stamp(c,{o:'#9d4c68',s:'#e7c7b6',w:sun},['.oo..oo.','owwoowwo','owwwwwwo','oswwwwso','.owwwwo.','.oswwo.','.os..so.','.o....o.'],x+3,b-20,2)
       gleam(c,x+15,b-17,4,gold)
     })
@@ -299,6 +321,8 @@ function rare(c,id,x,y,t){
       for(let i=-2;i<=2;i++){
         const a=X+i*8
         line(c,'#f0b96c',a,Y-4,a-11+5*sin(t*22),Y+14,2);rivet(c,a,Y-5,2)
+        const u=a-11+5*sin(t*22),b=Y+14-4*sin(t*17+i)
+        rect(c,ice,u-4,b,6,2);rect(c,sun,u+2,b-3,2,2)
       }
     })
     reveal(c,id,x,y,t,.36,.65)
@@ -334,15 +358,18 @@ function rare(c,id,x,y,t){
   if(id==='witch'){
     alpha(c,g,()=>{
       oval(c,'#2414349e',x+4,y,23,5)
-      for(let i=0;i<11;i++){
-        const a=x+12+9*sin(i*.38+t*10),b=y-6*i,w=6+2*i+4*sin(i*3+t*21)
-        oval(c,i%2?'#22334a':'#2a5355',a,b,w,6)
-        path(c,'#55a078',[a-w,b-2,a-3,b+2,a+w,b-3],2)
-        rect(c,'#a1d88a',a+w-7,b-4,6)
-        const h=a+R(w*cos(i+t*13))
-        rect(c,'#588b74',h-4,b-3,9,3)
-        rect(c,'#9dc579',h,b-3,6)
-        rect(c,'#19434d',a-w-1,b+2,6,3)
+      // Broken turns share a moving spine, with loose dirt at the rim.
+      for(let i=0;i<39;i++){
+        const u=i/38,a=x+8+12*sin(u*5+t*9),b=y-63*u
+        const w=4+u*u*22+3*sin(13*u+t*16)
+        oval(c,i%3?'#23394a':'#294e50',a,b,w,4)
+      }
+      for(let i=0;i<96;i++){
+        const u=i/95,r=22*u-t*18
+        if(cos(r)<-.35||i%17===0)continue
+        const a=x+8+12*sin(u*5+t*9)+sin(r)*(5+u*u*22),b=y-63*u
+        rect(c,'#427864',a-4,b,7,3)
+        rect(c,i%3?'#69ab79':'#a2d687',a-2,b-1,3+i%5)
       }
       for(let j=0;j<8;j++){
         const a=j*4+t*16,b=y-6-j*9,X=x+13+(j*3+12)*sin(a)

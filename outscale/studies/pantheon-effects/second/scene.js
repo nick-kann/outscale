@@ -1,5 +1,5 @@
 import {R,F,min,max,sin,cos,PI,stamp,rect,line,path,poly,oval,alpha,ramp,smooth,layer} from './pixels.js'
-import {foot,shadow,tile,pose,drawCel,fragments,glint,arc,load} from './field.js'
+import {vertex,foot,shadow,tile,pose,drawCel,fragments,glint,arc,load} from './field.js'
 import {fixture,length} from './events.js'
 import {entrance,hammer} from './entrances.js'
 import {monkeyGround,monkeyArmy,swingStart} from './monkey.js'
@@ -90,7 +90,15 @@ function coils(c,s,view){
   const exit=next?1-smooth(t,s.trial==='enter'?690:1070,s.trial==='enter'?935:1380):1
   if(!power||!exit)return
   alpha(c,power*exit,()=>{
-    tile(c,s.day,...view.trap,'#e29bf9','#aa43d343')
+    // Copper mounting studs leave the trap footprint legible on both banks.
+    const [col,row]=view.trap
+    for(const dx of [.12,.88])for(const dy of [.13,.9]){
+      const [a,b]=vertex(s.day,col+dx,row+dy)
+      rect(c,'#341d3c',a-3,b-2,7,5)
+      rect(c,'#bc7755',a-2,b-2,5,3)
+      rect(c,'#ffdd8c',a-2,b-2,3)
+      rect(c,'#f7bbff',a,b,2,2)
+    }
     for(const sign of [-1,1]){
       const u=x+sign*17,v=y-6
       oval(c,'#26162f',u,v,6,3)
@@ -104,11 +112,11 @@ function coils(c,s,view){
     }
     const q=F(t/95)
     arc(c,x-16,y-20,x+16,y-20,q,violet,2)
-    arc(c,x-16,y-20,x+16,y-20,q+19,'#9851bd',1)
+    arc(c,x+4,y-20,x+10+R(5*sin(q)),y-26,q+19,'#9851bd',1)
     path(c,'#ffe2a7',[x+1,y-15,x-4,y-8,x+2,y-8,x-1,y-3],2)
     if(!next&&t<835){
       const start=foot(s.day,view.caster.x,view.caster.y)
-      for(const d of [-1,1])arc(c,start.x+20,start.y-32,x+17*d,y-20,q+d*78,violet)
+      arc(c,start.x+20,start.y-32,x+(x>start.x?-17:17),y-20,q+78,violet)
     }
   })
 }

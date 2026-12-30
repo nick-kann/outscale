@@ -57,7 +57,11 @@ export function leaf(c,x,y,f=1,d=1,redLeaf=false){
   line(c,hi,x,y-1,b,y-4*f)
 }
 export function lamp(c,x,y,q){
-  light(c,x,y,13+q*9,'#ffad40ab')
+  for(let j=0;j<12;j++){
+    const a=x+sin(j*17)*11,b=y+cos(j*8+q)*9
+    rect(c,'#ffad406e',a,b,3+j%4,2)
+    if(j%3)rect(c,'#ffe486a6',a,b-1,2)
+  }
   rect(c,'#81392d',x-3,y-4,7,9)
   rect(c,'#f79d30',x-2,y-3,5,7)
   rect(c,sun,x-1,y-2,3,5)

@@ -26,9 +26,12 @@ function bevel(c,day,t,center,col){
     const d=Math.hypot(x-center[0],y-center[1])
     const g=max(0,1-abs(d-t*552)/84)
     alpha(c,g,()=>{
-      line(c,col,x,y,u,v,2)
-      rect(c,col,x+4,y+3,9+F((j*3+i*7)%17),1)
-      path(c,col,[x+1,y+3,x,y+14,x+3,y+16])
+      const r=random(431+i*97+j*197)
+      for(let k=0;k<3;k++){
+        const a=x+r(F(u-x)-10),b=y+(k?r(9):0)
+        rect(c,col,a,b,2+r(8))
+        if(!k)rect(c,col,a-2,b+1,4)
+      }
     })
   }
 }
@@ -252,18 +255,19 @@ export function tree(c,s,x,y){
       }
     }
     reflection(c,210,h,118,t,'#94facaad')
-    for(const d of [-1,1])for(let j=0;j<3;j++){
-      const a=d*(21+j*19),k=j*21+d*8
-      const p=[210,h+7,210+a,154+k,210+a*1.45,171+k,
-        210+a*1.35,182+k,210+a*2.05,207+k,210+a*2.32,231+k,
-        210+a*2.1,246+k,210+a*2.7,272+k,210+a*2.62,307+k,210+a*3.3,345+k]
-      alpha(c,.76,()=>bough(c,p,7,ramp(t,.32+j*.044,.63+j*.04)))
-      for(const n of [4,7]){
-        const x=p[2*n],y=p[2*n+1]
-        const q=smooth(t,.32+j*.044+.035*n,.49+j*.04+.035*n)
-        alpha(c,.6,()=>bough(c,[x,y,x-18*d,y+5,x-24*d,y+16,x-34*d,y+19],3,q))
-      }
-    }
+    // Roots cling to the bank and split around stones at different depths.
+    const roots=[
+      [0,0,-18,9,-36,10,-43,19,-76,21,-85,32,-110,38,-119,46],
+      [-43,19,-45,28,-59,37,-56,42,-67,52],
+      [0,0,23,7,39,6,48,13,81,19,110,16,128,24],
+      [48,13,64,31,72,33,75,46,92,50,97,57],
+      [1,1,-4,14,10,24,7,43,15,49,11,62,21,71],
+      [7,43,-4,48,-17,48,-28,58]]
+    roots.forEach((run,i)=>{
+      const delay=i%2?.49:.32
+      const points=run.map((a,j)=>j%2?h+a:210+a)
+      alpha(c,.8,()=>bough(c,points,i%2?4:9,ramp(t,delay,delay+.24)))
+    })
   })
   bevel(c,s.day,ramp(t,.48,.84),[210,h],jade)
 }
@@ -286,9 +290,9 @@ export function eclipse(c,s,x,y,t){
     for(let j=0;j<7;j++)for(let i=0;i<7;i++){
       const [a,b]=vertex(s.day,i+.08,j+.09)
       const n=sin(i*1.18+j*.42-u*11)
-      const w=21+rand(19)
+      const w=3+rand(10)
       alpha(c,.58+.35*n,()=>{
-        rect(c,'#fff19d',a,b,w,1)
+        rect(c,'#fff19d',a+rand(16),b,w,1)
         rect(c,'#ffe084ad',a+3,b+1,w*.72,2)
         for(let k=0;k<4;k++){
           const X=a+rand(34),Y=b+rand(27)
@@ -303,8 +307,10 @@ export function eclipse(c,s,x,y,t){
       poly(c,'#b6442a',[X-7,b,X-5,b-k+10,X,b-k+7,X+1,b])
       line(c,gold,X-d*5,b-k+9,X-d*10,b-2,2)
       poly(c,bone,[X-6,b-k+10,X,b-k,X+7,b-k+10])
-      const shadow=X+d*(57+97*(1-u))
-      poly(c,'#3b1c426b',[X-11,b+16,X+11,b+16,shadow+12,b+231,shadow-12,b+231])
+      for(let n=0;n<8;n++){
+        const off=n*5+rand(6)
+        rect(c,'#3b1c426b',X+d*off-9,b+13+off,5+rand(16),2+rand(4))
+      }
     }
     reflection(c,210,h,130,u,'#fff6c9d5')
   })
@@ -391,9 +397,12 @@ export function summit(c,s,x,y,u,cumulus,draw,pose){
   if(u<.321){
     const v=smooth(u,.01,.318),a=-53+537*v,b=100-47*sin(v*PI)
     const where=q=>[-53+537*q,100-47*sin(q*PI)]
-    const marks=[]
-    for(let i=0;i<=18;i++)marks.push(...where(max(0,v-i*.023)))
-    path(c,'#d47b26',marks,6);path(c,'#ffe488',marks,4);path(c,bone,marks,2)
+    for(let j=1;j<=8;j++){
+      const [X,Y]=where(max(0,v-j*.029))
+      const h=Y+sin(2*j)*7
+      rect(c,'#ffb842',X,h,10-j,2)
+      rect(c,bone,X+2,h-1,3)
+    }
     for(let i=1;i<6;i++)cumulus(c,...where(max(0,v-i*.033)),.77-i*.09,!s.day)
     cumulus(c,a,b,.9,!s.day)
     draw(c,pose('wukong'),a,b-6,false,.76)
@@ -440,12 +449,17 @@ export function sanctuary(c,s,u,flower){
   })
   const front=ramp(u,.284,.9)
   if(front===0||front===1)return
-  for(const d of [-1,1])for(let i=0;i<7;i++){
-    const f=rise(front,.064*i,.064*i+.15,.47+.057*i,.56+.07*i)
-    if(f<=0)continue
-    const X=d<0?22:553,Y=196+54*i
-    oval(c,'#78433296',X,Y,18*f,4)
-    for(const side of [false,true])flower(c,X,Y,.39*f,f,side)
-    rect(c,'#ffdb80b8',X+(d<0?19:-61),Y-1,41*f,2)
+  // Loose petals drift off the far flower, turning as they fall.
+  const r=random(401)
+  for(let j=0;j<37;j++){
+    const q=ramp(front,r(34)*.01,.66+r(35)*.01)
+    const a=r(550)-275,b=90+r(315)
+    const X=288+a*sin(q*1.7)+sin(q*8+j)*17,Y=112+q*b
+    const w=2+4*sin(j+q*8)
+    alpha(c,sin(PI*q),()=>{
+      poly(c,'#ac3d48',[X-w,Y-5,X+w,Y-1,X+w+1,Y+3,X-2,Y+4])
+      poly(c,'#ff9772',[X-w,Y-5,X+w,Y-1,X,Y+2,X-1,Y])
+      rect(c,bone,X-w,Y-5,3,2)
+    })
   }
 }

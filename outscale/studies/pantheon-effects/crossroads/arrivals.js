@@ -188,12 +188,16 @@ function genie(c,x,y,t){
       rect(c,'#92f0ae',X-r*.6,Y-3,r,2)
     }
     for(const d of [-1,1]){
-      const pts=[]
-      for(let j=0;j<28;j++){
-        const q=j/27,a=q*6.9-.65-t*.65,r=(22-18*q)*jet
-        pts.push(x+d*(21-r*cos(a)),y-30-r*sin(a)-12*f)
+      const curl=jet*(d>0?1:1-smooth(t,.25,.64))
+      if(!curl)continue
+      for(let j=0;j<18;j++){
+        const q=j/17,a=q*(d>0?5.8:3.7)-t*2,r=(21-17*q)*curl
+        const X=x+d*(20-r*cos(a)),Y=y-19-r*sin(a)-(d>0?29:8)*f
+        const w=(6-4*q+sin(j*2))*curl
+        oval(c,'#156c67',X,Y,w+1,w)
+        oval(c,'#3ec498',X,Y-1,w,w*.7)
+        if(j%3)rect(c,mint,X-2,Y-w,3)
       }
-      path(c,'#0b4a50',pts,7);path(c,'#28ae87',pts,5);path(c,mint,pts,2)
     }
   })
   // Clip at the lamp neck. Preserve the source aspect ratio as he settles.

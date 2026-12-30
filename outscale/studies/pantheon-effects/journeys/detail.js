@@ -72,6 +72,10 @@ export function linked(c,x,y,X,Y,k=ice){
   const n=max(1,R(Math.hypot(X-x,Y-y)/5))
   for(let i=0;i<=n;i++){
     const u=i/n,a=mix(x,X,u),b=mix(y,Y,u),h=i%2?1:2
+    if(i%2){
+      rect(c,ink,a-3,b-1,7,3);rect(c,k,a-2,b-1,5)
+      continue
+    }
     oval(c,ink,a,b,4,h+1);oval(c,'#73748a',a,b,3,h)
     rect(c,k,a-2,b-h,4,1);rect(c,ink,a-1,b,3)
   }
@@ -85,11 +89,17 @@ export function splash(c,x,y,q,r=21,col=ice){
   if(q<=0||q>=1)return
   alpha(c,sin(PI*q),()=>{
     for(const d of [-1,1]){
-      const a=x+d*(9+q*r),b=y-17*sin(PI*q)
-      poly(c,'#285886',[x+d*4,y,a-7*d,y-6,a,b,a+d*4,b+1,a-2*d,y])
-      path(c,'#65ceef',[x+d*6,y-1,a-5*d,y-8,a,b,a+d*5,b+1],3)
-      path(c,col,[x+d*7,y-1,a-4*d,y-8,a,b,a+d*5,b+1])
-      rect(c,sun,a+5*d,b-4,2,3);rect(c,col,a-2*d,b-8,3,2)
+      const a=x+d*(8+q*r),b=y-(d<0?8:19)*sin(PI*q)
+      for(let j=0;j<8;j++){
+        const u=j/8,X=mix(x,a,u),Y=mix(y,b,u*u)+sin(j*4)*2
+        rect(c,'#285886',X,Y,5,4)
+        rect(c,'#65ceef',X,Y-1,4,2)
+        if(j%3)rect(c,col,X+1,Y-1,2)
+      }
+      for(let j=0;j<(d<0?3:8);j++){
+        const X=a+sin(14*j)*10,Y=b-4-cos(j*6)*8*q
+        rect(c,j%2?sun:col,X,Y,2,j%3+1)
+      }
     }
   })
 }

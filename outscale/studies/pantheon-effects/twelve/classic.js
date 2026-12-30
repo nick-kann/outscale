@@ -1,6 +1,6 @@
 // From board/arrivals.js at the reference revision, via prepare.py.
 import {R as round,PI,max,sat,sin,cos,abs,ramp as phaseAt,rect,line as stroke} from './pixels.js'
-import {mix,light} from './detail.js'
+import {mix,muzzle} from './detail.js'
 const pix=(c,x,y,k,w,h)=>rect(c,k,x,y,w,h)
 const line=(c,x,y,a,b,k,w)=>stroke(c,k,x,y,a,b,w)
 const sqrt=Math.sqrt
@@ -52,7 +52,7 @@ function powderEntry(x,y,t,h,p){
  const z=x+h*.43,v=y-h*.78
  const flare=pulseAt(t,.16,.5)
  if(flare>.01){
-  light(air,z,v,22*flare+2,'#ff8a2bcd')
+  muzzle(air,z,v,flare)
   for(let i=-2;i<=2;i++){
    let dx=(14-abs(i)*3)*flare,dy=i*3*flare
    line(air,z,v,z+dx,v+dy-3,'#fca147',2)

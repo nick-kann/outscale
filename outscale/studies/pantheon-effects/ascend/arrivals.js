@@ -18,17 +18,19 @@ function trick(c,x,y,t){
   const g=span(t,0,.21,.62,.82),snap=smooth(t,.43,.68)
   alpha(c,g,()=>{
     for(const d of [-1,1]){
-      const X=x+26+27*(1-snap),Y=y+d*37*(1-snap)-10
+      const X=x+26+(27+d*11)*(1-snap),Y=y+d*37*(1-snap)-10
       const k=d>0?'#108770':'#25616a'
       poly(c,'#0e1d31b0',[x-10,y-2,X-30,Y+2,X+24,Y+5,x+18,y+2])
       path(c,'#65c784',[x,y,X-8,Y+6,X+26,Y+3],2)
-      const w=25*(1-snap),h=68*(1-snap),tip=Y-h
-      poly(c,'#152035',[X-w,Y-4,X-w,tip+13,X,tip,X+w,tip+13,X+w,Y-4,X,Y+2])
-      poly(c,k,[X-w+3,Y-5,X-w+3,tip+14,X+4,tip+4,X+w-2,tip+16,X+w-2,Y-6])
-      path(c,mint,[X-w,Y-4,X-w,tip+13,X,tip,X+w,tip+13],2)
+      const w=(d<0?16:24)*(1-snap),tip=Y-(64+d*5)*(1-snap)
+      const rim=[X-w,Y-4,X-w+6*d,tip+16,X+7*d,tip,X+w,tip+12,X+w-3*d,Y-9,X,Y]
+      poly(c,k,rim);path(c,'#102032',rim,3)
       if(snap<.89){
         alpha(c,1-snap,()=>drawCel(c,pose('loki','walk',t*821,'#53d79a88'),X,Y-4,d<0))
-        line(c,'#b3ffe68c',X-w+1,Y-9,X+w-2,tip+18,2)
+        path(c,mint,rim.slice(2,8),2)
+        path(c,'#beffdc',[X+7*d,tip,X-3*d,tip+13,X+4*d,tip+17,X+d,tip+25])
+        path(c,'#67bfbf',[X-3*d,tip+13,X+8*d,tip+11,X+12*d,tip+16])
+        rect(c,mint,X-w,Y-13,2,7)
       }
     }
   })
@@ -153,6 +155,19 @@ function fallenLeaves(c,x,y,t){
     })
   }
 }
+// Broad barred flight feathers, two strokes around the same shoulder.
+const owlInk={x:ink,d:'#58353a',b:'#995836',t:'#d49255',f:'#ffe290',w:sun,g:gold}
+const owlLift=[
+ 'xxx','xftxx','.xwttxx','..xbttbxx','xx.xdbbttxxx','xftxxdbttttbxx',
+ '.xwtbbxbtffttbxxx','..xxdbbdxbtfffttbxx','xx..xxbbbdxbtfffttbxx',
+ 'xttxxdddxxddbbtfttttbx','.xftttbbddbbddbbttbbdbx',
+ '..xxxdbbttddddbddbbdxxx','...xtxxdbbttbdddxxxdx',
+ '....xfttdddbbbxx..xx','.....xxdbbbddxx','.......xxxxxx']
+const owlSweep=[
+ '................xxxxx','............xxxxfttbbxx','........xxxxfttfftttbdx',
+ '....xxxxfttffttttbbbddx','xxxxfftttttbbbbddddbxx','xttbbbbbdddxxxtbbxxx',
+ '.xxxxxxdttttbbdxxddx','..xffttttbbxddbbxxx','...xxxdbbbddxtbx',
+ '....xttddxxxtbdx','...xtffxxxtbbdx','....xxx..xxxx']
 function owl(c,x,y,t){
   const q=span(t,.01,.37,.58,.96),z=y-48-35*q
   alpha(c,q,()=>{
@@ -172,13 +187,22 @@ function owl(c,x,y,t){
       path(c,'#684323',p,3);path(c,gold,p)
     }
     // The owl passes over the crown. Lead with its shadow.
-    const X=x+3+64*(1-smooth(t,.04,.36))+74*smooth(t,.55,.92)
+    const X=x+10+64*(1-smooth(t,.04,.36))+74*smooth(t,.55,.92)
     const Y=z-15*sin(PI*ramp(t,.48,.91))
-    poly(c,'#17142780',[X-45,y-2,X-9,y-10,X,y-4,X+52,y-14,X+17,y+3,X-6,y+4])
-    for(const d of [-1,1])wing(c,X+5*d,Y,d,49,13+15*cos(t*14),['#422c32','#925132','#c99852','#fff0aa'])
-    stamp(c,{o:ink,b:'#a96435',y:gold,w:sun},[
-      'o.........o','obooooooobo','oowwwbwwwoo','oboyoboyobo','oboooyooobo','obwwbybwwbo','.obwwwyybo.','..obwywbo..','...obwbo...','....ooo....'
-    ],X-10,Y-11,2)
+    oval(c,'#17142780',X,y-4,17,3)
+    for(const d of [-1,1]){
+      const wing=cos(t*14+d*.76)>0?owlLift:owlSweep
+      c.save();c.translate(R(X),R(Y+d*3));c.scale(-d,1)
+      stamp(c,owlInk,wing,-50,wing===owlLift?-22:-4,2)
+      c.restore()
+    }
+    stamp(c,owlInk,[
+      'x...........x','xbxx.....xxbx','xdttxxxxxttdx',
+      'xbtffftffftbx','xdwxxfdfxxwdx','xbxgfxbxfgxbx','xdwxxfgfxxwdx',
+      '.xdfffgfffdx.','.xbddfffddbx.','.xttffwffttx.',
+      '.xdwbtwtbwdx.','..xbfwfwfbx..','..xdwbtbwdx..','...xtfwftx...',
+      '...xdtttdx...','..xggxdxggx..','..x.xxxx.xx..'
+    ],X-12,Y-14,2)
   })
   fallenLeaves(c,x,y,t)
   hero(c,'athena',x,y,smooth(t,.27,.61))
@@ -316,14 +340,14 @@ function tomb(c,x,y,t){
   const g=span(t,.01,.31,.69,.96),rise=smooth(t,.23,.63),r=random(832)
   alpha(c,g,()=>{
     const b=y-30-49*smooth(t,.09,.52)
-    for(let j=0;j<7;j++){
-      const X=x+10+(j%2)*3,Y=y-7+j*3
-      oval(c,j%2?'#ba6b34':'#e69946',X,Y,47+j*3,5)
-      rect(c,'#ffe595',X+21,Y-3,12+r(22),1)
+    for(let j=0;j<33;j++){
+      const a=x+r(89)-38,v=y+sin(a*.09+t*9)*4+r(9)-5
+      rect(c,'#9c4c2e',a,v,4+r(13),3)
+      rect(c,j%3?'#e69946':'#ffe595',a,v-1,1+r(8))
     }
     for(const d of [-1,1]){
-      const X=x+d*29,h=R(73*g),dx=24+61*(1-rise)
-      poly(c,'#422033a9',[X-8,y,X+6,y-5,X+dx+4,y+8+d*8,X+dx+13,y+15+d*8,X+dx-5,y+15+d*8])
+      const X=x+d*29,h=R(73*g)
+      for(let j=0;j<7;j++)rect(c,'#42203394',X-4+j*2,y-1+r(4),r(12)+4,2)
       part(c,X,y-2,d,1,(fill,edge)=>{
         fill(ink,[-9,0,-6,-h*.86,0,-h,6,-h*.86,9,0])
         fill('#17665d',[-7,-1,-5,-h*.83,1,-h*.83,2,-1])
@@ -341,11 +365,13 @@ function tomb(c,x,y,t){
     glint(c,x-6,b-11,5)
   })
   emerge(c,'anubis',x,y,rise)
-  alpha(c,g,()=>{for(let i=0;i<3;i++){
-    const z=y-6-i*7,a=x-34+22*sin(t*14+i)
-    path(c,'#ae5a28',[a,z,a+19,z+5,a+46,z+6,a+92,z-4],3)
-    path(c,'#ffdf89',[a,z,a+19,z+5,a+46,z+6,a+92,z-4])
-  }})
+  alpha(c,g,()=>{
+    for(let i=0;i<18;i++){
+      const a=x+sin(i+t*7)*r(47),z=y-2-r(15)+4*sin(t*13+i)
+      rect(c,'#ae5a28',a,z,4+r(6),2)
+      rect(c,'#ffdf89',a+1,z-1,1+r(4))
+    }
+  })
 }
 function windowLight(c,x,y,t){
   const g=span(t,.01,.29,.62,.92),drop=smooth(t,.28,.68),w=pulse(t,.21,.82)
@@ -380,27 +406,45 @@ function windowLight(c,x,y,t){
 }
 function codex(c,x,y,t){
   const f=span(t,.005,.25,.7,.96),q=smooth(t,.14,.58),fold=smooth(t,.6,.89)
-  const stars=[[-17,-13],[9,-31],[43,-37],[69,-55],[53,-67],[22,-65],[5,-80],[8,-104],[39,-122],[64,-116],[85,-94],[73,-95],[103,-83],[89,-74],[74,-77],[60,-94],[59,-81],[38,-96],[15,-82]]
   alpha(c,f,()=>{
-    spill(c,x,y,98,'#292450aa','#9589f397',.1)
-    const p=stars.map(([a,b])=>[x+mix(a,16,fold),y+mix(b+3*sin(t*16+a),-40,fold)])
-    const n=min(p.length,2+F(q*p.length))
-    for(let j=1;j<n;j++){
-      const [X,Y]=p[j]
-      if(j%3===0)poly(c,'#7da6ff33',[x-12,y-5,...p[j-1],X,Y,x+14,y-4])
-      path(c,'#261c55',[...p[j-1],X,Y],3)
-      path(c,'#89cbff',[...p[j-1],X,Y],1)
+    spill(c,x,y,85,'#292450aa','#9589f397',.1)
+    // The spine unwinds from the book. Keep a solid silhouette behind
+    // the stars so the muzzle stays legible over the lit parts of the sky.
+    const neck=[]
+    for(let j=0;j<=21;j++){
+      const u=j*q/21
+      const a=x+10+22*sin(7*u)+23*u,b=y-7-89*u+4*sin(u*8+t*9)
+      neck.push(mix(a,x+14,fold),mix(b,y-39,fold))
     }
-    if(n>16){
-      poly(c,'#443586ac',p.slice(7,18).flat())
-      for(const [j,k] of [[7,17],[8,16],[9,15],[9,17],[10,14]])line(c,'#c48cff',...p[j],...p[k])
-      glint(c,...p[12],6,gold)
-    }
-    for(let j=0;j<n;j++)glint(c,...p[j],j%3===0?4:2,sky)
+    const X=neck.at(-2),Y=neck.at(-1)
+    alpha(c,1-fold,()=>{
+      for(let j=2;j<neck.length;j+=2){
+        const a=neck[j],b=neck[j+1],w=3+F(j*.19)
+        oval(c,ink,a,b,w+2,w+2)
+        oval(c,'#4b4293',a,b,w,w)
+        rect(c,sky,a+1,b,w*.7,2)
+        if(j%6===0)poly(c,'#a696f7',[a-w,b+4,a-w-5,b-6,a-3,b-3])
+      }
+      for(let i=3;i<20;i+=5)glint(c,neck[2*i],neck[2*i+1],3,sky)
+      alpha(c,smooth(q,.27,.68),()=>{
+        stamp(c,{k:ink,b:'#374188',p:'#8267cb',h:'#b4bcff',w:sun,g:gold},[
+          'k............kk','khkk.......kkhk','kphhkk...kkhhk','.kbpphkkkhhpk',
+          'kkkbpppppppbkk','.khpphphhphpppkk','..kbpppppppppppbkk',
+          'kkkhpppkkkppppppbhkkkk','.kpppbkgwgkbbpphhhppphkk',
+          '..kbbbbbkkbbbbpppbppkkpk','..kbpbbppppphhhhhhhhhhhk',
+          '.kkpbbbbkkwkkwkkkkkwkkk','.kpbppbbk.k..k.....k',
+          '.kbhppbbbk...kkkkkk','kbhpppbbbhkkkppphhk','kppppbbbbbppphhhkk',
+          'kbpbbkbbbbkkkkkk','kbbbk.kkkk'
+        ],X-18,Y-24,2)
+        glint(c,X-1,Y-8,4,gold)
+      })
+    })
     for(const d of [-1,1]){
       const v=x+d*(17+13*q),z=y-16-31*q+sin(t*14+d)*7
-      rect(c,ink,v-7,z-11,15,22);rect(c,'#f8ca88',v-6,z-10,13,20)
-      for(let j=0;j<4;j++)rect(c,'#904444',v-4,z-6+3*j,7-j%3)
+      poly(c,ink,[v-9,z-9,v+3,z-14,v+10,z-9,v+5,z+9,v-8,z+12,v-5,z])
+      poly(c,'#f8ca88',[v-7,z-8,v+2,z-12,v+8,z-8,v+4,z+7,v-6,z+10,v-3,z])
+      poly(c,sun,[v+2,z-12,v+8,z-8,v+1,z-6])
+      for(let j=0;j<3;j++)line(c,'#904444',v-2,z-3+j*3,v+4-j,z-5+j*3)
     }
   })
   hero(c,'merlin',x,y,smooth(t,.28,.68),10*(1-q))
@@ -433,9 +477,11 @@ function winter(c,x,y,t){
     const Y=y-85
     oval(c,'#31375a',x+15,Y,31,31);oval(c,'#b4d8fc',x+15,Y-1,29,29)
     oval(c,'#fffbd8',x+17,Y-2,26,26)
-    for(let i=0;i<4;i++){
-      const a=x+49+i*16-51*t,b=Y+12+i*4
-      rect(c,'#58628b',a,b,28,4);rect(c,'#dfefff',a,b,23,2)
+    const haze=random(381)
+    for(let i=0;i<21;i++){
+      const a=x+haze(107)-51*t,b=Y+7+haze(22)
+      rect(c,'#58628b96',a,b,8+haze(19),3)
+      rect(c,'#dfefff',a+2,b-1,2+haze(9))
     }
     const X=x-52+211*t,b=Y+7+5*sin(t*11)
     oval(c,'#10132770',X+11,y-14,33,6)
@@ -445,9 +491,12 @@ function winter(c,x,y,t){
     glint(c,X+43,b-12,3,'#ff3639')
     const r=random(151)
     for(let j=0;j<18;j++)rect(c,j%3?sun:sky,x-34+r(128),y-((r(90)+100-t*94)%91),2,2)
-    for(let j=0;j<18;j++){
-      const X=x-31+6*j+q*j*2,Z=y-1+r(7)
-      oval(c,'#586994',X,Z,11,5);oval(c,'#b1dbf2',X,Z-2,10,5);oval(c,'#fffcef',X-1,Z-4,9,4)
+    for(const [dx,w,h] of [[-22,15,5],[-6,13,8],[9,15,4],[31,20,5],[51,9,9],[63,13,7]]){
+      const a=x+dx+q*dx*.19,b=y+2+r(4)
+      oval(c,'#586994',a,b,w+2,h)
+      oval(c,'#b1dbf2',a,b-1,w,h-1)
+      oval(c,'#fffcef',a-2,b-3,w-2,h-2)
+      rect(c,'#feffeb',a+w-1,b-3,r(9)+3,2)
     }
     const X1=x+10+70*smooth(t,.38,.84),y1=y-55+52*smooth(t,.37,.69)-6*pulse(t,.67,.81)
     oval(c,'#25215099',X1,y+3,10,3)

@@ -2,6 +2,12 @@
 import {R,F,PI,sin,cos,rect,line,poly,path,stamp,oval,alpha,random,ramp,smooth,max,min} from './pixels.js'
 export const mix=(a,b,f)=>a+(b-a)*f
 export const ink='#211627',sun='#fffcd7',brass='#9e4829',gold='#ffbf43',mint='#acffe0',red='#ec4440'
+export function muzzle(c,z,v,flare){
+  for(const [a,b,w] of [[0,-2,16],[4,1,7],[8,-5,11],[16,-3,8],[12,3,4]]){
+    rect(c,'#dc5632',z+a*flare,v+b,R(w*flare),3)
+    rect(c,'#ffd963',z+a*flare,v+b,R(w*.7*flare),1)
+  }
+}
 export function light(c,x,y,r,k,flat=1){
   for(const n of [1,.76,.51,.31])alpha(c,.22,()=>oval(c,k,x,y,n*r,n*r*flat))
 }
@@ -82,9 +88,12 @@ export function snake(c,pts,d=1){
   ribbon(c,pts,4,'#147561','#8ddc90')
   const x=pts.at(-2),y=pts.at(-1)
   for(let i=2;i<pts.length;i+=8)rect(c,gold,pts[i]+1,pts[i+1]+1,2,3)
-  oval(c,ink,x,y,7,5)
-  oval(c,'#278859',x,y,6,4)
-  rect(c,gold,x-4,y-3,8,2);rect(c,ink,x+1*d,y-2,3,3);rect(c,sun,x+d,y-2,2,1)
+  c.save();c.translate(R(x),R(y));c.scale(d,1)
+  stamp(c,{k:ink,g:'#278859',m:mint,y:gold,w:sun},[
+    '..kkkkk','kkggmggkk','kgmmyygggkk','kggykymmmmgkk','kgggggggggggk',
+    '.kmgmmkkkkkkk','..kkkkmmgk','......kkkk'
+  ],-6,-4)
+  c.restore()
   path(c,'#cc4248',[x+5*d,y+1,x+9*d,y+1,x+11*d,y-1])
 }
 export function sunDisk(c,x,y,r,t){

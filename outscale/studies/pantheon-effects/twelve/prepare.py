@@ -51,14 +51,18 @@ export {pt}
 """)
 # Keep the original two entrances aligned to their board foot positions.
 art=(board/'arrivals.js').read_text()
+art=art[art.index("const pulseAt"):art.index("function oliveLeaf")].rstrip()
+halo="light(air,z,v,22*flare+2,'#ff8a2bcd')"
+assert art.count(halo)==1, "Check Blackbeard's muzzle flash against the reference"
+art=art.replace(halo,'muzzle(air,z,v,flare)')
 Path('classic.js').write_text("""// From board/arrivals.js at the reference revision, via prepare.py.
 import {R as round,PI,max,sat,sin,cos,abs,ramp as phaseAt,rect,line as stroke} from './pixels.js'
-import {mix,light} from './detail.js'
+import {mix,muzzle} from './detail.js'
 const pix=(c,x,y,k,w,h)=>rect(c,k,x,y,w,h)
 const line=(c,x,y,a,b,k,w)=>stroke(c,k,x,y,a,b,w)
 const sqrt=Math.sqrt
 export function classic(air,id,x,y,t,h){
-"""+art[art.index("const pulseAt"):art.index("function oliveLeaf")]+"""
+"""+art+"""
 const draw={david:slingEntry,blackbeard:powderEntry}
 draw[id](x,y,t,h)
 }

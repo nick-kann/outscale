@@ -24,10 +24,9 @@ function surface(source,day,id){
     const l=(p[i]*2+p[i+1]*3+p[i+2])/6
     let index=F(l/(y<horizon?25:day?28:19))
     if(id==='zeus'&&day)index=max(0,index-2)
-    if(id!=='zeus'&&y>=horizon){
-      const band=(x+F((y-horizon)*.53))%149
-      if(band<40&&index>=3)index++
-    }
+    // Pick out worn patches of the original stone instead of casting stripes.
+    if(id!=='zeus'&&y>=horizon&&index>=3&&l%17>9&&
+       ((x>>4)*31+(y>>3)*23)%19<6)index++
     const tone=palette[min(9,index)]
     p[i]=(tone>>16)*.9+p[i]*.1
     p[i+1]=((tone>>8)&255)*.9+p[i+1]*.1
@@ -49,17 +48,10 @@ export function sky(c,field,s,power,spill,focus=210){
     for(let j=0;j<7;j++)for(let i=0;i<7;i++){
       const [x,y]=vertex(day,i+.04,j),[u]=vertex(day,i+.96,j)
       const w=u-x,a=r(10),b=r(8)
-      if(id==='zeus'){
-        // Broken reflections follow the discharge across the stone.
-        if(abs(x+w/2-focus)>48+r(128))continue
-        const offset=r(26)
-        rect(c,k+'89',x+a+offset,y+1,2+b)
-        rect(c,k+'63',x+offset,y+3+r(6),2+r(5),1+r(2))
-        continue
-      }
-      rect(c,k+'89',x+a,y+1,w-a-b)
-      rect(c,k+'77',x+a+1,y+2,3+r(10))
-      rect(c,k+'63',x+r(24),y+4+r(7),4+r(11))
+      if(abs(x+w/2-focus)>48+r(id==='zeus'?128:220))continue
+      const offset=r(26)
+      rect(c,k+'89',x+a+offset,y+1,2+b)
+      rect(c,k+'63',x+offset,y+3+r(6),2+r(5),1+r(2))
     }
     for(let j=0;j<84;j++){
       const center=j%3?focus:210+(j%2?130:-130)
@@ -219,5 +211,21 @@ export function sunlight(c,x,y,u,v,t){
     const p=(t*1.6+j*.23)%1,a=X(p),b=mix(y,v,p)
     rect(c,gold,a-1,b,4,3)
     rect(c,sun,a,b-2,2,4)
+  }
+}
+
+// Rays emerge through gaps in the cloud bank. The bright edges separate
+// into short strokes and disappear before they reach the skyline.
+export function corona(c,x,y,t){
+  const r=random(471)
+  for(let j=0;j<35;j++){
+    const a=r(628)*.01+t*.13,dx=cos(a),dy=sin(a)
+    const start=30+r(28),span=16+r(82)
+    for(let i=0;i<4;i++){
+      const z=start+span*i/4,len=3+r(14),w=1+r(5-i)
+      const X=x+dx*z,Y=y+dy*z
+      line(c,i?'#ffbc4587':'#ffed94ba',X,Y,X+dx*len,Y+dy*len,w,2)
+      if(w>2)rect(c,'#fff5b6b8',X+1,Y,2+r(4))
+    }
   }
 }

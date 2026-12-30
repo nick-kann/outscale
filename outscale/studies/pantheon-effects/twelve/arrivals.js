@@ -29,10 +29,15 @@ function sea(c,x,y,t){
   actor(c,'ahab',x,y,q,-6*(1-q))
   alpha(c,sin(s*PI),()=>{
     for(const d of [-1,1]){
-      const a=x+d*(8+14*s),b=y-13*sin(PI*s)
-      poly(c,'#2a6385',[x+d*7,y,a-2*d,b+3,a,b,a+3*d,b+1,a+4*d,y+1])
-      path(c,ice,[x+8*d,y-2,a-d,b,a+4*d,b+3],2)
-      rect(c,sun,a+7*d,b-2,2,2)
+      const a=x+d*(9+17*s),b=y-(d>0?19:9)*sin(PI*s)
+      stamp(c,{b:'#245578',w:sun,f:ice,h:'#518fc2'},[
+        '.......ww','....ffw','...fhb..f','..whb','..fhb..w','.fhbhhf','..bhhfb','bbhhb'
+      ],a-4,b)
+      for(let j=0;j<7;j++){
+        const u=mix(x+d*6,a,j/7),v=mix(y,b+4,(j/7)**2)
+        rect(c,'#2a6385',u,v,5,4);rect(c,ice,u,v,3)
+      }
+      if(d>0)for(let i=0;i<5;i++)rect(c,ice,a+sin(i*3)*9,b-3-i%3*4,2,2)
     }
   })
   glint(c,x+17,y-41,4*sin(PI*ramp(t,.34,.74)),ice)
@@ -40,7 +45,11 @@ function sea(c,x,y,t){
 function moon(c,x,y,t){
   const q=smooth(t,.02,.36)*(1-smooth(t,.54,.95)),b=y-24-27*q
   alpha(c,q,()=>{
-    light(c,x-6,b,31,'#90bdff95')
+    for(let i=0;i<24;i++){
+      const a=x-36+((i*17+31*t)%56),v=b+17*sin(i*8)
+      rect(c,'#7589b5a3',a,v,3+i%9,2)
+      if(i%3)rect(c,'#d4e5ffba',a+2,v-1,4)
+    }
     oval(c,'#6677ab',x-6,b,16,16);oval(c,'#a6bbdf',x-6,b-1,15,15)
     oval(c,'#fdf3cf',x-7,b-2,14,14)
     for(const [i,j,w] of [[-15,-7,4],[-9,-10,2],[-14,3,2],[-1,5,3],[2,0,1]])
@@ -76,11 +85,10 @@ function banner(c,x,y,t){
 function maze(c,x,y,t){
   const q=smooth(t,.04,.45)
   alpha(c,1-smooth(t,.54,.97),()=>{
-    light(c,x,y,35,'#fa784888',.43)
-    for(const d of [-1,1]){
-      const a=[x,y+9*d,x+29*d,y+9*d,x+29*d,y-9*d,x+7*d,y-9*d,x+7*d,y-4*d,x+20*d,y-4*d,x+20*d,y+3*d,x,y+3*d]
-      const z=a.slice(0,2*(1+F(7*q)))
-      path(c,ink,z,3);path(c,'#f77527',z,2);path(c,sun,z)
+    for(const run of [[-31,2,-29,-14,-13,-14,-14,-8,-22,-8],[-24,4,-8,4,-6,-10,6,-10],[3,3,22,3,26,-6,15,-6,14,-2],[10,-13,32,-13,31,-9]]){
+      const z=run.slice(0,2+2*F(q*(run.length/2-1))).map((n,i)=>n+(i%2?y:x))
+      path(c,ink,z,4);path(c,'#97563b',z,2)
+      for(let i=2;i<z.length;i+=2)rect(c,'#efb55b',z[i],z[i+1],4)
     }
   })
   const f=smooth(t,.13,.54)

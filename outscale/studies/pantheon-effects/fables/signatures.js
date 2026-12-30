@@ -2,7 +2,7 @@
 import {R,F,abs,sin,cos,PI,min,max,rect,line,path,poly,oval,alpha,random,stamp,ramp,smooth} from './pixels.js'
 import {shadow,foot,tile,glint,fragments} from './field.js'
 import {atCell} from './events.js'
-import {mix,ink,sun,gold,brass,mint,red,steel,ice,amethyst,dust,star,leaf,splash,bat,vapor,rivet,flame,pool,fade,pulse,reflection,gleam,plane,pennon,feather,brickwork,wheel,hut,shard,tune,horse,winged} from './detail.js'
+import {linen,mix,ink,sun,gold,brass,mint,red,steel,ice,amethyst,dust,star,leaf,splash,bat,vapor,rivet,flame,pool,fade,pulse,reflection,gleam,plane,pennon,feather,brickwork,wheel,hut,shard,tune,horse,winged} from './detail.js'
 const cell=(s,k)=>foot(s.day,...atCell(k))
 const mark=(c,s,k,col=gold)=>{if(k!=null)tile(c,s.day,...atCell(k),col,col+'25')}
 const ward='#86e5ff',scarlet='#ff6b52',lime='#98f086'
@@ -63,11 +63,12 @@ function snowbank(c,x,y,g,t){
   if(!g)return
   alpha(c,g,()=>{
     reflection(c,x,y,26,'#8fdcfdba')
-    for(let i=-2;i<=2;i++){
-      const X=x+i*9,h=(40-5*abs(i)+4*sin(i*5))*g
-      shard(c,X,y-5,7,h)
-      rect(c,'#e2fffc',X-6,y-6,12,2)
-      gleam(c,X+1,y-h-5,4*max(0,sin(t*.015+i*2)),ice)
+    const side=sin(x)>.1?1:-1
+    for(const [i,h,w,tilt] of [[-14,28,10,-4],[5,39,10,2],[17,22,7,4],[-5,17,8,-3],[10,14,6,2]]){
+      const X=x+i*side,H=(h+5*sin(i+x))*g
+      shard(c,X,y-5,w,H,ice,tilt*side)
+      rect(c,'#e2fffc',X-4,y-6,3+w*.5,2)
+      gleam(c,X+tilt*side,y-H-5,4*max(0,sin(t*.015+i*2)),ice)
     }
   })
 }
@@ -146,11 +147,12 @@ export function backdrop(c,s,v,at){
   if(id==='hannibal'){
     const z=cell(s,caster.k),to=cell(s,o.to)
     alpha(c,fade(t,31,235,806,1193),()=>{
-      for(let j=0;j<5;j++){
-        const X=z.x+j*25-6,Y=z.y-14,h=(19+(j*17)%25)*sin(PI*(j+1)/6)
-        poly(c,'#293252',[X-22,Y,X-12,Y-h*.43,X,Y-h,X+17,Y-h*.38,X+25,Y])
-        poly(c,'#869fb1',[X-14,Y-h*.35,X,Y-h+1,X+9,Y-h*.58,X+2,Y-h*.61,X-1,Y-h*.28,X-6,Y-h*.41])
-        poly(c,sun,[X-9,Y-h*.62,X,Y-h,X+8,Y-h*.68,X+2,Y-h*.72,X,Y-h*.59,X-4,Y-h*.75])
+      for(const [dx,dy,h,w] of [[39,-9,39,32],[70,-5,25,22],[6,-2,21,25],[28,4,27,26],[57,7,17,23],[86,0,14,18]]){
+        const X=z.x+dx,Y=z.y-16+dy,T=Y-h
+        poly(c,'#293252',[X-w,Y-3,X-w*.56,T+h*.4,X-8,T+9,X-2,T,X+5,T+4,X+9,T+13,X+w*.6,Y-10,X+w,Y,X+6,Y+4])
+        poly(c,'#647790',[X-w,Y-3,X-8,T+10,X-2,T,X+1,T+9,X-6,Y-8,X-17,Y-4])
+        poly(c,'#d1e2e7',[X-11,T+13,X-2,T,X+5,T+4,X+9,T+13,X+3,T+9,X+1,T+14,X-4,T+7])
+        rect(c,sun,X-3,T,4,2)
       }
     })
     dust(c,z.x,z.y,ramp(t,230,701),'#dac399')
@@ -235,18 +237,25 @@ function pack(c,s,v,at){
 function bindings(c,s,v,a,b){
   const t=v.time,f=smooth(t,138,561)
   alpha(c,fade(t,94,288,1107,1404),()=>{
-    for(let j=0;j<3;j++){
-      const p=[]
+    const h=smooth(t,460,875)
+    const endX=b.x-16,endY=b.y-17
+    if(h<1)alpha(c,1-h,()=>{
+      const strip=[]
       for(let i=0;i<=12;i++){
         const u=i*f/12
-        p.push(mix(a.x+14,b.x+12,u),mix(a.y-24,b.y-9-j*10,u)+sin(PI*u)*(5+sin(15*u-t*.013+j)*3)*(1-.8*pulse(t,589,1054)))
+        strip.push(mix(a.x+14,endX,u),mix(a.y-24,endY,u)+sin(PI*u)*sin(u*10-t*.014)*9)
       }
-      path(c,'#402234',p,5);path(c,'#c38348',p,4);path(c,'#fff0bd',p,2)
-    }
-    if(f===1)for(let j=0;j<3;j++){
-      line(c,'#653232',b.x-11,b.y-8-j*10,b.x+14,b.y-18-j*9,4)
-      line(c,'#ffe1a1',b.x-11,b.y-8-j*10,b.x+14,b.y-18-j*9,2)
-    }
+      linen(c,strip)
+    })
+    // The first fold disappears behind the ribs. The other comes
+    // around the hip a beat later and drops a ragged end on the left.
+    const w=20-9*h,x=b.x-2,y=b.y-24
+    alpha(c,h,()=>linen(c,[x-w,y-7,x-6,y-3,x+3,y-2,x+w,y-5,x+w+1,y-9]))
+    const wrap=smooth(t,653,979)
+    alpha(c,wrap,()=>{
+      const hip=y+14-5*wrap
+      linen(c,[x+w,hip-6,x+6,hip-2,x-4,hip,x-w,hip-1,x-w-4,hip+5])
+    })
     gleam(c,b.x-12,b.y-18,pulse(t,677,966)*6)
   })
   const to=v.view.orders[v.target.id]?.to
@@ -274,12 +283,18 @@ function plead(c,v,a,b){
     const X=a.x+5,Y=a.y-53
     for(const d of [-1,1]){
       const x=X+8*d
-      poly(c,ink,[X,Y+8,X+19*d,Y+3,X+18*d,Y-17,X+9*d,Y-11,X,Y-12])
-      poly(c,'#bd6326',[X,Y+6,X+17*d,Y+2,X+16*d,Y-14,X+9*d,Y-9,X,Y-10])
+      poly(c,ink,[X,Y+8,X+19*d,Y+3,X+23*d,Y-11+3*sin(t*.009),X+9*d,Y-11,X,Y-12])
+      poly(c,'#bd6326',[X,Y+6,X+17*d,Y+2,X+20*d,Y-9+3*sin(t*.009),X+9*d,Y-9,X,Y-10])
       oval(c,gold,x,Y,8,9);oval(c,'#121329',x,Y,7,8)
       rect(c,sun,x-3,Y-5,5,4);rect(c,sun,x+3,Y+2,2,2)
     }
-    rect(c,'#c66455',X-2,Y+6,4,3)
+    for(const d of [-1,1]){
+      oval(c,ink,X+d*5,Y+8,7,5)
+      oval(c,'#ffdfab',X+d*5,Y+8,6,4)
+      line(c,sun,X+d*8,Y+7,X+d*19,Y+6)
+      line(c,sun,X+d*8,Y+9,X+d*17,Y+12)
+    }
+    rect(c,'#b34a43',X-2,Y+5,5,3);rect(c,ink,X,Y+8,1,3)
     heart(c,b.x-8,b.y-46,pulse(t,304,901))
   })
   if(v.target.aegis)breakShield(c,b.x-14,b.y-22,v.target.aegis,ramp(t,521,923))
@@ -332,10 +347,16 @@ function blow(c,s,v,a){
     const p=[]
     for(let i=0;i<=15;i++){
       const u=max(0,q-i*.024)
-      p.push(a.x+18+142*u,a.y-19+(j-2)*(2+7*u)+sin(11*u+j)*5)
+      const curl=j===1?max(0,u-.45)*12:0
+      p.push(a.x+18+(j===1?98:142)*u+16*sin(curl),a.y-19+(j-2)*(2+7*u)+sin(11*u+j)*5-13*(1-cos(curl)))
     }
     alpha(c,sin(PI*q),()=>{
-      path(c,'#376a7090',p,4);path(c,j%2?mint:sun,p,2)
+      for(let i=0;i<24-j*3;i+=2){
+        if((i+3*j)%11===0)continue
+        line(c,i<8?mint:'#88b99998',p[i],p[i+1],p[i+2],p[i+3],i<6?2:1)
+      }
+      const x=p[0]+8*sin(q*11+j),y=p[1]+10*cos(j*9)
+      line(c,'#c58b45',x,y,x+7,y+4*sin(q*14),2)
       leaf(c,p[0],p[1],j%2?-1:1,7,'#d5a642')
     })
   }
@@ -406,7 +427,11 @@ function drain(c,v,a,b){
   })
   if(hit.loss)for(let j=0;j<hit.loss;j++){
     flight(c,{x:b.x,y:b.y-26},{x:a.x,y:a.y-22},ramp(t,699+96*j,1160+64*j),'#ca3241',(x,y)=>{
-      oval(c,'#430e2e',x,y,5,6);oval(c,red,x,y-1,4,4);rect(c,'#ffe4a3',x-2,y-4,2,2)
+      const r=y+sin(t*.017+j)*4
+      poly(c,'#430e2e',[x-5,y-3,x+12,r-3,x+3,y+4,x-2,y+5,x-5,y+2])
+      poly(c,red,[x-4,y-2,x+9,r-2,x+2,y+3,x-3,y+2])
+      rect(c,'#ffe4a3',x-3,y-2,3)
+      rect(c,red,x+14,r-3,2,2)
     },17+j*16)
   }
   if(v.gains.length)heart(c,a.x+4,a.y-49,fade(t,1120,1266,1398,1636))
@@ -438,11 +463,11 @@ function monkeys(c,v,a,b){
     const q=ramp(t,116+88*j,975+j*44)
     const leave=ramp(t,997+j*43,1414+j*76)
     if(!q||leave===1)continue
-    const x=mix(a.x+7,b.x+j*7-8,q)+41*leave
-    const y=mix(a.y-36,b.y-26,q)-sin(q*PI)*(49+j*17)-48*leave
+    const x=mix(a.x+7,b.x+(1-j)*14,q)+41*leave+(1-j)*18*sin(q*PI)
+    const y=mix(a.y-36,b.y-26,q)-sin(q*PI)*(37+j*16)+j*6-48*leave
     alpha(c,min(1,4*q,3*(1-leave)),()=>{
       oval(c,'#1413297e',x,mix(a.y,b.y,q)-2,12,3)
-      winged(c,x,y-3,t*.026+j,1,'#7572ad')
+      winged(c,x,y-3,t*(.023+j*.002)+j*1.4,1,'#7572ad')
       const k='#241831'
       path(c,k,[x-3,y+2,x-8,y+8,x-14,y+7,x-15,y+3,x-11,y+2],3)
       oval(c,k,x,y,6,8)

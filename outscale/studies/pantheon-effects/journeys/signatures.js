@@ -301,8 +301,11 @@ function bolt(c,s,v,at){
   if(f>0&&f<1){
     const x=mix(a.x+16,b.x-6,f),y=mix(a.y-35,b.y-21,f)
     if(powered)light(c,x,mix(a.y,b.y,f),24,'#c7dcff9a',.37)
-    stroke(c,[x-21,y-2,x,y],steel,ice,2)
-    for(const d of [-1,1])line(c,powered?gold:ice,x-6,y+4*d,x,y,2)
+    stamp(c,{o:ink,b:'#ad6733',s:steel,w:sun,f:ice},[
+      'ff..................so','offf................wso',
+      '..offfoo...........owwss','..obbbbbbbbbbbbbbboowwwwws',
+      '.offfooooooooooooooowsss','off.................sso','....................so'
+    ],x-23,y-3)
     if(powered)glint(c,x-1,y,6,ice)
   }
 }
@@ -468,8 +471,8 @@ function deduction(c,s,v,at){
 // Dive has no destination-dependent pixels until the public return.
 function dive(c,s,v,at){
   const p=point(s,v.caster.k),b=at(v.caster),t=s.time
-  splash(c,p.x,p.y,ramp(t,71,632),20)
-  if(t>1402)splash(c,b.x,b.y,ramp(t,1402,1841),20)
+  splash(c,p.x,p.y,1-ramp(t,71,632),16)
+  if(t>1402)splash(c,b.x,b.y,ramp(t,1402,1841),27)
   alpha(c,pulse(t,172,1042),()=>{
     for(let j=0;j<7;j++){
       const r=ramp(t,121+j*44,768+j*42)
@@ -494,7 +497,15 @@ function transform(c,s,v,at){
   const f=pulse(t,315,1174)
   if(f>0){
     light(c,a.x,a.y,41*f,'#6cdd54b8',.35)
-    for(let d of [-1,1])vapor(c,a.x+9*d,a.y-8,ramp(t,435,1139),d===1?'#4ea66a':'#698d35',7)
+    for(let j=0;j<25;j++){
+      const q=(t*.0015+j*.137)%1,w=R((1-q)*(3+j%5))
+      const x=a.x+sin(q*7+j*.3)*13+cos(j)*6,y=a.y-4-q*57
+      alpha(c,sin(PI*q)*f,()=>{
+        oval(c,'#325548',x,y,w+2,w+1)
+        oval(c,j%2?'#6cb65b':'#548739',x,y-2,w+1,w)
+        rect(c,'#caf683',x-2,y-w,2+j%4)
+      })
+    }
     alpha(c,f*.35,()=>drawCel(c,pose('jekyll','idle',0,'#97ff7e91'),a.x,a.y,false,1+.37*f))
   }
   if(v.again){
@@ -596,10 +607,9 @@ function windows(c,s,v,at){
       const pts=[x-18,y,x-18,y-h*.72,x-11,y-h*.91,x,y-h,x+11,y-h*.91,x+18,y-h*.72,x+18,y]
       poly(c,'#262c5fa6',pts)
       path(c,'#624fab',pts,4);path(c,'#9cb9ef',pts,2)
-      for(let j=0;j<5;j++){
-        const b=y-h*(.33+.14*sin(j*6+t*.007))
-        rect(c,j%2?'#82dcff70':'#ab83ff8f',x+j*6-12,b-16,3,y-b+12)
-      }
+      const u=x+sin(t*.008+i)*4
+      alpha(c,f*.62,()=>drawCel(c,pose(v.target.name,'walk',t,'#8989ff88'),u,y,v.target.foe,.75))
+      for(let j=0;j<9;j++)rect(c,j%2?ice:'#cfabff',x+sin(j*13)*14,y-h*((j*.31+t*.001)%1),1+j%3,2)
       for(let j of [-1,1])glint(c,x+j*14,y-h*.81,4,ice)
       light(c,x,y,25,'#8698ffb5',.4)
     })

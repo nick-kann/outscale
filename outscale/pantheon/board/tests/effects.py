@@ -20,11 +20,14 @@ sweep = """async ([cases,side])=>{
  // Canvas silently ignores nonfinite coordinates. Check the first storm
  // before its lighting plates are cached, then the sparks on each home tile.
  const ctx=CanvasRenderingContext2D.prototype,fill=ctx.fillRect
- try{
-  ctx.fillRect=function(...args){
-   check(args.every(Number.isFinite),'Invalid Zeus pixel '+args)
-   return fill.apply(this,args)
+ const checked=(id,draw)=>{
+  ctx.fillRect=function(x,y,w,h){
+   if(!Number.isFinite(x+y+w+h))throw Error('Invalid pixel for '+id+' '+[x,y,w,h])
+   return fill.call(this,x,y,w,h)
   }
+  try{draw()}finally{ctx.fillRect=fill}
+ }
+ checked('Zeus',()=>{
   for(let row=0;row<7;row++){
    const k=row*7+(side?6:0),[left,top]=foot(k)
    for(const t of [.22,.48,.54,.68]){
@@ -32,7 +35,7 @@ sweep = """async ([cases,side])=>{
     battleArt.clear()
    }
   }
- }finally{ctx.fillRect=fill}
+ })
  // A solid source pixel must never blend with the next row during projection.
  for(const first of [false,true]){
   air.clearRect(0,0,W,H)
@@ -44,10 +47,10 @@ sweep = """async ([cases,side])=>{
   check(coverage.includes(255)&&coverage.includes(0)&&coverage.every(a=>!a||a===255),'blurred effect')
  }
  air.clearRect(0,0,W,H)
- const sample=(i,t)=>{
+ const sample=(i,t)=>checked(film[i].effects[0]?.key||film[i].data[0]?.id,()=>{
   beat=i;elapsed=0;paintBeat()
   for(const f of t){elapsed=f*film[i].duration;animateBeat(stamp)}
- }
+ })
  const show=(s,plans)=>{
   const result=resolveRound(s,plans)
   state=seats.position(s,side);start=state.board;orders={};summons=[];mode='film';paused=true

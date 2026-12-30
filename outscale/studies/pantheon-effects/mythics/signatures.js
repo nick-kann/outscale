@@ -1,6 +1,6 @@
 import {R,F,min,max,sin,cos,PI,abs,stamp,rect,line,path,poly,oval,alpha,ramp,smooth,layer,random} from './pixels.js'
 import {foot,vertex,tile,glint,fragments} from './field.js'
-import {bolt,sunlight,mix,pulse,sky,haze,northern,raven,wing,disk,litStone,sun,gold,jade,ice,indigo} from './sky.js'
+import {bolt,corona,sunlight,mix,pulse,sky,haze,northern,raven,wing,disk,litStone,sun,gold,jade,ice,indigo} from './sky.js'
 import {timing} from './events.js'
 
 const portrait=new Image()
@@ -155,7 +155,9 @@ function warning(c,s,v,amount){
       for(const [a,d,h] of [[l,r,b],[u,z,w-2]]){
         rect(c,'#694019',a,h-1,d-a,4)
         rect(c,'#fbb448',a,h,d-a,2)
-        rect(c,'#fff3be',a+2,h,d-a-4)
+        const chip=3+(i*17+R(h))%18
+        rect(c,'#fff3be',a+chip,h,5+i%3*3)
+        rect(c,'#ffe18e',d-13,h+1,3+i)
         rect(c,'#aaecff',a+3,h+3,5)
         rect(c,'#aaecff',d-7,h+3,5)
       }
@@ -388,10 +390,7 @@ function rescue(c,s,v,at,field){
         rect(c,'#e79842',u-2,116,12,2)
       }
     }
-    for(let j=0;j<15;j++){
-      const a=j*.43+t*.00013
-      poly(c,'#fff19b64',[210,y,210+cos(a)*219,y+sin(a)*219,210+cos(a+.17)*219,y+sin(a+.17)*219])
-    }
+    corona(c,210,y,t*.001)
     oval(c,'#fa752b',210,y,49,49)
     oval(c,'#ffbc34',210,y,45,45)
     oval(c,'#ffec98',210,y,40,40)

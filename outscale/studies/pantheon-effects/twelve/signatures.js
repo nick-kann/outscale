@@ -142,9 +142,10 @@ function broadside(c,s,v,at){
   }
 }
 const plate=[
-  '...kkkkkkkk...','..kwwwwwwwwk..','.kwmaaaaaamwk.','kwgammssmmagak','kwammssddmmmak',
-  'kwammswwdmmmak','kwammswwdmmmak','kwammswwdmmmak','kwammswwdmmmak','kwammssddmmmak',
-  'kmgammssmmagak','.kmmaaaaaammk.','..kmmmmmmmmk..','...kkkkkkkk...'
+  'kkk........kkk','kwmkkkkkkkkmmk','kwgwmmmmmmagak','kwwmaaaaaammak',
+  'kwwmwwwwwwmmak','kwmwaaaaaammak','kmwmaaaaassmak','kmmaaaagaaassk',
+  'kmgaaaagaaagsk','.kmmaaaaasssk.','.kmmmaaaasssk.','..kmmmaasssk..',
+  '....kkmgsk....','......kk......'
 ]
 function armor(c,s,v,at){
   const t=s.time,a=at(v.caster)
@@ -160,7 +161,11 @@ function armor(c,s,v,at){
       c.restore()
     }
     glint(c,x-9,y-8,7*sin(PI*ramp(t,497,721)),ice)
-    if(t>790)path(c,ink,[x+10,y-13,x+5,y-6,x+9,y-3,x+2,y+4,x+4,y+10],2)
+    if(t>790){
+      oval(c,'#323659',x+6,y-6,4,3)
+      rect(c,ice,x+5,y-4,5,1)
+      path(c,ink,[x+10,y-13,x+5,y-6,x+9,y-3,x+2,y+4,x+4,y+10],2)
+    }
   })
   sparks(c,{x:x+8,y:y+18},t,790,ice)
   vapor(c,x,y,ramp(t,823,1320),'#99a7bd',5)
@@ -284,15 +289,15 @@ function flight(c,s,v,at){
   if(q>0&&q<1){
     const f=sin(q*PI)
     for(const d of [-1,1]){
-      // Overlapping primary feathers fan and fold with two wing beats.
-      const tilt=sin(q*PI*4)
-      for(let j=6;j>=0;j--){
-        const a=(.6+tilt*.6)-j*.17
-        const w=(36-j*2)*f
-        const U=X+d*(7+w*cos(a)),V=Y-w*sin(a)+j
-        poly(c,'#615187',[X+6*d,Y-6,X+5*d,Y+6,U,V+2,U+d*3,V-4])
-        poly(c,j%2?'#d9cbff':sun,[X+8*d,Y-5,X+6*d,Y+5,U,V,U+d*3,V-5])
+      const tilt=sin(q*PI*4+.37*d)
+      const a=X+8*d,b=Y-3,h=b-11*f-tilt*5,k=a+d*14*f
+      for(let j=5;j>=0;j--){
+        const x=k-d*j,y=h+j*2
+        const U=x+d*f*[26,22,23,18,13,10][j],V=y+f*(j*4-11-13*tilt)
+        poly(c,'#615187',[a,b,x,y-4,U,V-2,U-4*d,V+4,x,y+4,a,b+5])
+        poly(c,j%2?'#d9cbff':sun,[a,b,x,y-2,U-d,V,U-6*d,V+2,x,y+2])
       }
+      path(c,'#e3e1ff',[a,b,k,h-2,k+10*d*f,h],3)
       feather(c,X+d*(18+12*q),Y+15+q*15,1,d)
     }
     light(c,p.x,p.y,27,'#a8caff63',.39)
@@ -357,9 +362,13 @@ function arrow(c,s,v,at){
   if(rise>0){
     alpha(c,rise,()=>{
       const x=p.x-2,y=p.y-61
-      light(c,x,y,37,'#ffe651bc')
+      for(let i=0;i<15;i++){
+        const q=(i*.27+t*.001)%1
+        const a=x+sin(i*5)*(9+13*q),h=y+28-31*q
+        rect(c,i%2?gold:sun,a,h,1+i%3,2)
+      }
       sunDisk(c,x,y,12,t*.0007)
-      for(let i=-1;i<=1;i++)line(c,i?gold:sun,x+i*6,y+8,p.x+17,p.y-32,2)
+      feather(c,p.x+10,p.y-31,1)
     })
   }
   const q=ramp(t,575,1042)
@@ -374,7 +383,7 @@ function arrow(c,s,v,at){
       if(i%4===0)rect(c,gold,x-4,y-5,2,2)
     }
     const [x,y]=point(q)
-    light(c,x,y,25,'#ffd240c9')
+    rect(c,sun,x-4,y-1,6,2)
     // Barbed gilded head rides the tangent of the shot.
     const [px,py]=point(q-.075),theta=Math.atan2(y-py,x-px)
     const D=cos(theta),E=sin(theta)
@@ -428,8 +437,8 @@ function exchange(c,s,v,at){
       const z=1-smooth(t,810,1120)
       const a=mix(sourceX,b.x-3,1-z*(1-f)),h=mix(sourceY,b.y-16,1-z*(1-f))
       const r=1-z
-      const coil=f*PI*1.85+t*.0035+d
-      pts.push(a+cos(coil)*r*23,h+sin(PI*f)*d*29*z+sin(coil)*11*r+6*sin(f*15+t*.008)*z)
+      const coil=f*PI*(i?1.28:.91)*collapse+t*.0035+d
+      pts.push(a+cos(coil)*r*(i?26:20),h+sin(PI*f)*d*29*z+sin(coil)*13*r+(f-.5)*d*17*r+6*sin(f*15+t*.008)*z)
     }
     alpha(c,collapse,()=>{
       light(c,b.x,b.y,28,'#62ffac78',.36)

@@ -38,15 +38,14 @@ function rupture(c,s,a,h,t){
   alpha(c,f,()=>{
     const n=smooth(t,530,805)
     const length=(Math.abs(z.x-b.x)+51)*n
-    for(let j=-2;j<=2;j++){
-      const y=b.y+j*5,J=b.x-d*22
-      const pts=[J,y,J+length*d*.29,y+4,J+length*d*.43,y-3,J+length*d*.81,y+j*3,J+length*d,y-1+j*4]
-      path(c,ink,pts,4)
-      path(c,'#b65b36',pts,2)
-      if(j%2===0)path(c,gold,pts)
+    const X=u=>b.x+d*(length*u-22),y=b.y-4
+    for(const pts of [[X(0),y,X(.2),y-4,X(.47),y+1,X(.41),y-4,X(.75),y-6,X(1),y+3],
+      [X(.2),y-4,X(.14),y-12,X(.3),y-17],[X(.75),y-6,X(.82),y-17,X(.9),y-16]]){
+      path(c,ink,pts,4);path(c,'#b65b36',pts,2)
+      rect(c,gold,pts[2],pts[3],4)
     }
     for(let j=0;j<6;j++){
-      const x=b.x-16+j*length/6,y=b.y+(j%2?7:-6),H=pulse(t,596+j*24,1067)*((j%3)*6+7)
+      const x=X([.04,.17,.26,.52,.74,.89][j]),y=b.y+[1,-4,-10,2,-8,-3][j],H=pulse(t,596+j*24,1067)*((j%3)*6+7)
       poly(c,ink,[x-7,y,x-5,y-H,x+4,y-H-4,x+10,y])
       poly(c,'#9c7365',[x-6,y-3,x-4,y-H,x+3,y-H-2,x+6,y-4])
       line(c,'#ffcc84',x-5,y-H,x+3,y-H-3,2)
@@ -59,13 +58,14 @@ function earth(c,s,e,at){
   const b=cell(s,h[0].k)
   const q=ramp(t,465,733)
   if(q&&q<1){
-    for(let j=0;j<4;j++){
-      const p=[]
-      for(let i=0;i<13;i++){
-        const u=max(0,q-i*.047),v=u*PI*.82
-        p.push(mix(a.x-16,b.x-4,u),a.y-24-(48-j*5)*sin(v))
-      }
-      path(c,['#663344','#cf592c','#ffaf38',sun][j],p,5-j)
+    for(let i=0;i<10;i++){
+      const u=q-i*.036
+      if(u<0)break
+      const x=mix(a.x-16,b.x-4,u),y=a.y-24-48*sin(u*PI*.82)
+      const w=9-i*.8
+      rect(c,'#b74a31',x-2,y,w+2,w)
+      rect(c,gold,x-1,y,w,w*.65)
+      if(i%3!==2)rect(c,sun,x,y,w*.65,2)
     }
   }
   for(const [i,hit] of h.entries()){
@@ -131,15 +131,13 @@ function gust(c,s,e,at){
       const a=at[m.id],d=i?1:-1,b=a.y-a.lift
       wing(c,a.x+d*9,b-11,d,37,20+15*sin(t*.019))
       const p=cell(s,m.from)
-      for(let j=0;j<3;j++){
-        const v=d*(j*6+6),w=sin(t*.02+j)
-        const arr=[mix(p.x,a.x,.24)+v,p.y*.76+b*.24-5,mix(p.x,a.x,.55)+v+d*7+w*3,mix(p.y,b,.58),a.x+v,b-4]
-        path(c,'#8f502e9a',arr,4);path(c,j===0?sun:gold,arr,2)
+      for(let j=0;j<8;j++){
+        const q=j/9,X=mix(a.x,p.x,q)+d*13*sin(j*5+t*.009),Y=mix(b,p.y,q)-4
+        const w=d*(7-j*.6)
+        poly(c,gold,[X,Y,X+w,Y-7,X+w-1,Y-2,X+1,Y+2])
+        rect(c,sun,X,Y-1,2)
       }
     }
-    const a=at[steps[0].id],b=at[steps[1].id]
-    path(c,brass,[a.x,a.y-a.lift-4,b.x,b.y-b.lift-4],4)
-    path(c,sun,[a.x,a.y-a.lift-4,b.x,b.y-b.lift-4],2)
   })
   for(const m of steps)if(!m.clash){
     const z=cell(s,m.to)
@@ -162,16 +160,18 @@ function bifrost(c,s,e,t){
       alpha(c,f,()=>{
         for(let i=0;i<6;i++){
           const w=i*4-12
-          poly(c,colors[i],[...pt(u,w),...pt(v,w),...pt(v,w+4),...pt(u,w+4)])
+          if((i*7+j*11)%9<2)continue
+          poly(c,colors[i],[...pt(u,w),...pt(v,w-1),...pt(v,w+3),...pt(u,w+4)])
+          if((j+i)%4===0)rect(c,sun,...pt(u,w),3)
         }
-        for(const w of [-12,12])line(c,sun,...pt(u,w),...pt(v,w))
-        line(c,'#38324c62',mix(a.x,b.x,u)-4,mix(a.y,b.y,u)+2,mix(a.x,b.x,v),mix(a.y,b.y,v)+2,6)
       })
     }
     for(const [i,end] of [a,b].entries()){
-      for(let j=0;j<6;j++){
-        const h=(65+17*cos(t*.014+j))*smooth(t,104+i*220,390+i*220)
-        rect(c,colors[j]+'77',end.x-20+j*7,end.y-h,6,h)
+      for(let j=0;j<27;j++){
+        const h=(j*13+t*.045)%66
+        const x=end.x+16*sin(j*8+h*.07)
+        rect(c,colors[j%6],x,end.y-h,2,1+j%5)
+        if(j%4===0)rect(c,sun,x-1,end.y-h,2)
       }
       for(const d of [-1,1]){
         const x=end.x+d*23,y=end.y

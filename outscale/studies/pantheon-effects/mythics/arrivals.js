@@ -1,6 +1,6 @@
 import {R,F,min,max,sin,cos,abs,PI,stamp,rect,line,path,poly,oval,alpha,ramp,smooth,layer,random} from './pixels.js'
 import {shadow,pose,drawCel,fragments,glint} from './field.js'
-import {sunlight,mix,pulse,sky,haze,northern,raven,wing,disk,litStone,sun,gold,jade,ice} from './sky.js'
+import {corona,sunlight,mix,pulse,sky,haze,northern,raven,wing,disk,litStone,sun,gold,jade,ice} from './sky.js'
 import {createStorm} from './storm.js'
 
 const storms=new WeakMap()
@@ -150,10 +150,7 @@ function horizon(c,s,field,x,y,t){
   sky(c,field,s,f,.88*f)
   alpha(c,f,()=>{
     c.save();c.beginPath();c.rect(0,0,420,s.day?134:120);c.clip()
-    for(let i=0;i<19;i++){
-      const a=PI*2*i/19+.16*t
-      poly(c,i%2?'#fff07844':'#ffb53563',[center,yy,center+cos(a)*290,yy+sin(a)*290,center+cos(a+.13)*290,yy+sin(a+.13)*290])
-    }
+    corona(c,center,yy,t)
     for(const dir of [-1,1])wing(c,center,yy,1,.18+.82*spread,dir)
     disk(c,center,yy,1)
     c.restore()

@@ -240,20 +240,24 @@ function jaws(c,s,v,at){
     const k=v.caster.k+1+d*7
     const b=foot(s.day,...atCell(k))
     const hit=v.hits.some(e=>e.k===k)
-    const reach=smooth(t,587+abs(d)*69,1030)
+    const reach=smooth(t,587+(d+1)*61,987+(d+1)*26)
     const relax=1-smooth(t,1155,1440)
     const start={x:p.x+17-abs(d)*3,y:p.y-25+d*11}
     const a=reach*relax
-    const x=R(mix(start.x,b.x-5,a)),y=R(mix(start.y,b.y-20,a))
+    const x=R(mix(start.x,b.x-5+(d===0?7:d*4),a)),y=R(mix(start.y,b.y-20-d*2,a))
     const gap=R(3+9*reach-12*smooth(t,968,1096))
     alpha(c,a,()=>{
       light(c,b.x,b.y,23,'#f852228c',.4)
       const X=start.x,Y=start.y
-      const mid=mix(X,x,.44)
-      path(c,'#331c33',[X-3,Y-5,mid-6,y-6,x-8,y-9],9,9)
-      path(c,'#984043',[X,Y-5,mid-6,y-5,x-10,y-10],7,4)
-      path(c,'#ff6525',[X-1,Y-5,mid-4,y-6,x-10,y-11],4,2)
-      path(c,gold,[X,Y-6,mid-3,y-5,x-7,y-10])
+      const neck=[]
+      for(let i=0;i<=10;i++){
+        const q=i/10
+        neck.push(mix(X,x-12,q)+d*7*sin(PI*q),mix(Y-4,y-7,q)-9*sin(PI*q)*a)
+      }
+      for(const [k,w] of [['#331c33',10],['#984043',7],['#ff6525',3]]){
+        path(c,k,neck.map(n=>n-F(w/2)),w)
+      }
+      for(let j=2;j<16;j+=6)rect(c,gold,neck[j],neck[j+1]-3,3,2)
       // Hinged jaw. Leave an opening around the fighter until contact.
       const j=y+gap+1
       poly(c,wolf.k,[x-14,y-4,x-4,j-4,x+15,j-3,x+12,j+3,x-5,j+3,x-18,y+1])
@@ -308,15 +312,12 @@ function energy(c,s,v,at){
   const [start,end]=v.energy
   const X=R((a.x+b.x)/2),Y=min(a.y,b.y)-83
   const fill=s.reduced?end:min(end,start+Number(t>=1060)+Number(t>=1230))
-  rect(c,'#21172a',X-44,Y-12,89,23)
-  rect(c,'#b28351',X-43,Y-11,87,21)
-  rect(c,'#29182a',X-42,Y-10,85,19)
-  stamp(c,{g:gold,w:sun},['..gw.','.gw..','ggggg','..wg.','.wg..'],X-38,Y-5,2)
+  stamp(c,{g:gold,w:sun},['..gw.','.gw..','ggggg','..wg.','.wg..'],X-36,Y-3)
   for(let i=0;i<9;i++){
-    const x=X-24+i*7
-    rect(c,i<fill?'#eb9423':'#665360',x,Y-5,5,10)
-    rect(c,i<fill?sun:'#8c6c66',x,Y-5,5,2)
-    if(i<fill)rect(c,gold,x+1,Y-3,3,5)
+    const x=X-22+i*7
+    oval(c,ink,x,Y,3,4)
+    oval(c,i<fill?'#eb9423':'#665360',x,Y,2,3)
+    rect(c,i<fill?sun:'#8c6c66',x-1,Y-2,2,2)
   }
   if(!s.reduced&&end>start)for(let j=0;j<2;j++){
     const i=start+j
@@ -335,6 +336,14 @@ function touch(c,s,v,at){
     path(c,brass,[a.x+15,a.y-32,X,Y],3);path(c,sun,[a.x+15,a.y-32,X,Y],1)
     glint(c,X,Y,8*sin(PI*ramp(t,441,818)))
   }
+  alpha(c,sin(PI*ramp(t,578,1050)),()=>{
+    for(let i=0;i<26;i++){
+      const x=b.x-13+i+sin(i*7)*4,y=b.y-9-(i*11)%26
+      if(i>q*26)break
+      rect(c,brass,x,y,4,3);rect(c,gold,x,y-1,3,2)
+      if(i%3)rect(c,sun,x,y-1,2)
+    }
+  })
   if(gift){
     const f=ramp(t,625,1288)
     if(f>0&&f<1){

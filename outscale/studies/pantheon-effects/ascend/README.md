@@ -27,11 +27,11 @@ The extended Mythic passes use a separate elapsed fraction (`reel`) so the new a
 | Fighter | Original | Extended | New action |
 | --- | ---: | ---: | --- |
 | Zeus | 1.66 s | 2.80 s | A gold eagle banks beneath the score. A single bolt opens short, glowing cracks at Zeus’s feet. |
-| Odin | 1.66 s | 2.90 s | Yggdrasil grows into the aurora. Roots travel over the stone while the two ravens descend. |
+| Odin | 1.66 s | 2.90 s | Yggdrasil grows into the aurora. Roots split around the river stones while the two ravens descend. |
 | Ra | 1.66 s | 2.86 s | A dark disk uncovers the winged sun. Obelisks cast long shadows and daylight reaches the terrace. |
 | Grim Reaper | 1.66 s | 3.10 s | A moving edge of night covers the arena. A scythe rises behind the cowl. Night holds over the full board around 1.0–2.1 s and retreats as he takes shape. The UI sits above the veil. |
 | Sun Wukong | 1.66 s | 2.80 s | His staff extends above a ridge during the first cloud pass. He banks back and sends low clouds out on landing. |
-| Buddha | 2.40 s | 2.95 s | A great lotus opens between temple roofs. Smaller flowers ripple down the banks and the foreground lotus releases Buddha. |
+| Buddha | 2.40 s | 2.95 s | A great lotus opens between temple roofs. Petals scatter across the banks and the foreground lotus releases Buddha. |
 
 The Buddha comparison deliberately keeps the earlier 576 × 576 temple study and its own two arena paintings. Its native aspect ratio is preserved. Both cuts use the same underlying summon art, including the earlier Wukong and Buddha sheets. No Mythic ability has changed.
 

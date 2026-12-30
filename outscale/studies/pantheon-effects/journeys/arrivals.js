@@ -1,7 +1,7 @@
 import {R,F,sin,cos,PI,min,max,rect,stamp,path,line,oval,poly,alpha,smooth,ramp} from './pixels.js'
 import {pose,drawCel,shadow,glint,fragments} from './field.js'
 import {light,dust,vapor,ink,sun,gold,red,brass,mint,ice} from './detail.js'
-import {leaf,rivet,bottle,linked,bat,splash,pool,frostStar,colors,arcway,book,pennant} from './detail.js'
+import {leaf,rivet,bottle,linked,bat,splash,pool,frostStar,colors,book,pennant} from './detail.js'
 const pulse=(t,a=0,b=1)=>sin(PI*ramp(t,a,b))
 function appear(c,id,x,y,t,dx=0,dy=0,walk=false,tint=''){
   const f=smooth(t,.07,.51)
@@ -83,11 +83,14 @@ function bunyan(c,x,y,t){
 function shere(c,x,y,t){
   appear(c,'shere',x,y,t,-12*(1-smooth(t,0,.72)),0,true)
   alpha(c,pulse(t),()=>{
-    for(const d of [-1,1])for(let i=0;i<7;i++){
-      const a=x+d*(3+i*3+12*t),b=y-i%3
-      const h=(1-t*.76)*(19+i*19%15)
-      poly(c,i%2?'#3c7138':'#234732',[a-3,b,a+d*(t*13-6),b-h,a+3,b])
-      line(c,'#d0be53',a,b,a+d*(t*13-6),b-h)
+    for(const off of [-19,-7,11,23]){
+      const d=Math.sign(off),a=x+off+10*d*t
+      for(let i=0;i<5;i++){
+        const h=(1-t*.76)*(10+Math.abs((i*13+off)%19))
+        const b=y-i%3,u=a+d*(t*16+3*i-7)
+        poly(c,i%2?'#3c7138':'#234732',[a-3,b,a-2,b-h*.54,u,b-h,a+3,b-h*.42,a+3,b])
+        line(c,'#c9b855',a,b-h*.47,u,b-h)
+      }
     }
   })
   glint(c,x+14,y-16,3*pulse(t,.49,.78))
@@ -97,7 +100,7 @@ function spartacus(c,x,y,t){
   const f=smooth(t,.27,.71)
   alpha(c,pulse(t,.03,.94),()=>{
     for(const d of [-1,1]){
-      const a=x+d*(3+17*f),b=y-23+21*f*f
+      const q=d<0?f:f*f,a=x+d*(3+17*q),b=y-23+21*q*q
       linked(c,a,b,x+19*d,y-8+6*f)
       rivet(c,a,b,3,'#6a625e')
     }
@@ -118,10 +121,10 @@ function mermaid(c,x,y,t){
   alpha(c,pulse(t),()=>{
     pool(c,x,y,24,t)
     for(let j=-4;j<=4;j++){
-      const a=j*.24*f,X=x+32*sin(a),Y=y-34*cos(a)
+      const a=j*.27*f+.1,X=x+32*sin(a),Y=y-(32+3*sin(j*4))*cos(a)
       line(c,'#704576',x,y-4,X,Y,8)
       line(c,j%2?'#dd8ea7':'#ffddb6',x,y-6,X,Y,5)
-      rect(c,sun,X,Y,4,2)
+      oval(c,'#f6b398',X+2,Y,4,3);rect(c,sun,X,Y-2,4,2)
     }
   })
   appear(c,'mermaid',x,y,t,0,8*(1-f))
@@ -147,9 +150,14 @@ function monster(c,x,y,t){
       const X=x+d*20
       line(c,ink,X,y,X,y-36,4);line(c,'#9996a3',X,y,X,y-35)
       rivet(c,X,y-36,3,'#bbb5b6')
-      const p=[X,y-37,X-d*6,y-29-7*sin(t*38),X-d*10,y-37,x,y-33]
-      path(c,'#5698b0',p,3);path(c,ice,p)
     }
+    const step=F(t*16),j=4*sin(step*12),b=y-36
+    const p=[x-19,b,x-12,b+j,x-7,b-5+j,x-8,b-7,x+4,b+j,x+3,b+j+4,x+12,b+3-j,x+20,b]
+    path(c,'#42689c',p,4);path(c,ice,p,2)
+    path(c,'#fffceb',p.slice(0,10))
+    const a=step%2?1:-1
+    path(c,ice,[x+4,b+j,x+6*a,b-7,x+12*a,b-9,x+10*a,b-16])
+    rect(c,sun,x-10,b-6,4,3)
     light(c,x,y,24,'#87d8ebb0',.36)
   })
   appear(c,'monster',x,y,t,0,0,false,t>.23&&t<.35?'#cafffb91':'')
@@ -173,13 +181,21 @@ function alexander(c,x,y,t){
   const g=smooth(t,.01,.38)*(1-smooth(t,.49,.96)),b=y-41-12*g
   alpha(c,g,()=>{
     light(c,x,y,32,'#ffca768a',.41)
-    for(let i=0;i<16;i++){
-      const a=i*PI/8+g*.46,n=i%2?18:25
-      const pt=(u,r)=>[x+sin(u)*r,b+cos(u)*r]
-      poly(c,i%2?'#ce7824':'#ffcb45',[...pt(a-.22,6),...pt(a,n),...pt(a+.22,6)])
-      line(c,sun,...pt(a,7),...pt(a,n-3))
+    const X=x+15,Y=b-29
+    rect(c,ink,X-1,Y,4,y-Y)
+    rect(c,gold,X,Y,1,y-Y)
+    rivet(c,X,Y,3)
+    for(let j=0;j<29;j++){
+      const v=Y+3+R(2*sin(j*.24-t*10))
+      rect(c,ink,X+j,v,1,21-j%3)
+      rect(c,j<6||j>18?'#8c2034':'#bf3336',X+j,v+1,1,17)
+      rect(c,gold,X+j,v+17,1,2)
     }
-    rivet(c,x,b,7)
+    stamp(c,{a:gold,w:sun},[
+      '......a......','.a....w....a.','..w.a.w.a.w..','...wwwawww...',
+      '..a.awwwa.a..','....wwwww....','aawwawwwawwaa','....wwwww....',
+      '..a.awwwa.a..','...wwwawww...','..w.a.w.a.w..','.a....w....a.','......a......'
+    ],X+8,Y+5+R(2*sin(3-t*10)))
   })
   appear(c,'alexander',x,y,t,-18*(1-smooth(t,.04,.55)),0,true)
   dust(c,x,y,ramp(t,.29,.95),'#c79357')
@@ -188,16 +204,17 @@ function beowulf(c,x,y,t){
   const f=smooth(t,0,.49)
   alpha(c,pulse(t,0,.98),()=>{
     for(const d of [-1,1]){
-      // A pair of broken, tusked jaws opens around the fighter.
-      for(let j=0;j<5;j++){
-        const a=x+d*(4+j*4+f*7),b=y-4-j*4
-        const h=(j%2?10:16)+f*j
-        poly(c,'#473144',[a-4,b,a,b-h-2,a+5,b])
-        poly(c,'#f1d29b',[a-2,b,a,b-h,a+4,b])
-        line(c,sun,a,b-h,a+1,b-2)
+      const hinge=x+d*(21+8*f)
+      for(const [off,z,h] of [[5,2,6],[12,3,11],[17,7,6],[23,13,19]]){
+        const a=x+d*(off+6*f),b=y-z,u=a-4*d
+        poly(c,ink,[a-4,b,u,b-h-3,a+2,b-h*.55,a+4,b])
+        poly(c,'#edbd8a',[a-2,b,u,b-h,a+2,b])
+        line(c,sun,u,b-h,a,b-3)
       }
-      const p=[x+f*d*8,y-1,x+d*18,y-4,x+d*(21+9*f),y-22]
-      path(c,ink,p,7);path(c,'#99423b',p,4)
+      const p=[x+f*d*5,y-2,x+d*16,y-4,hinge,y-12,hinge-d*2,y-20]
+      path(c,ink,p,6);path(c,'#99423b',p,4)
+      oval(c,ink,hinge+2,y-17,5,6)
+      oval(c,'#c8714c',hinge+1,y-18,3,3)
     }
   })
   appear(c,'beowulf',x,y,t,0,-11*(1-f))
@@ -231,7 +248,11 @@ function holmes(c,x,y,t){
     for(let d of [-1,1]){
       const a=x+22*d,b=y-(d<0?52:39)
       line(c,ink,a,y,a,b,4);line(c,'#626155',a,y-1,a,b+2)
-      light(c,a,y-2,16,'#f5bc738e',.4);light(c,a,b,21,'#ffbd6fc4')
+      for(let i=0;i<11;i++){
+        const X=a+sin(i*4+t*3)*15,Y=b+i*3-8
+        rect(c,'#ffbc5966',X-3,Y,3+i%6,2)
+        rect(c,'#ffc4518c',a+cos(i*5)*11,y-i%4,4)
+      }
       poly(c,ink,[a-7,b-8,a,b-14,a+7,b-8,a+4,b+6,a-4,b+6])
       rect(c,'#ffad41',a-4,b-7,9,11);rect(c,sun,a-2,b-7,5,9)
       line(c,'#703c26',a,b-7,a,b+4)
@@ -268,12 +289,12 @@ function jekyll(c,x,y,t){
 function frost(c,x,y,t){
   const f=smooth(t,0,.42),g=f*(1-smooth(t,.5,.94))
   alpha(c,g,()=>{
-    light(c,x,y,35,'#8dd6ffbd',.42)
-    for(let i=-3;i<=3;i++){
-      const X=x+i*8,Y=y-(17+(3-Math.abs(i))*11)*g
-      poly(c,'#3578b0',[X-5,y,X+i*2,Y-6,X+7,y])
-      poly(c,ice,[X-4,y,X+i*2,Y-3,X,y])
-      line(c,sun,X+i*2,Y-3,X,y-6)
+    for(const [off,h,d,w] of [[-21,27,-8,6],[-15,42,3,9],[19,19,10,5],[7,32,6,9],[-2,23,-9,7],[23,13,6,4]]){
+      const a=x+off,b=y-h*g
+      poly(c,'#245485',[a-w,y,a+d-w,b+7,a+d,b,a+d+w,b+4,a+w,y])
+      poly(c,'#5faac9',[a-w,y,a+d-w,b+7,a+d,b,a+1,y-2])
+      poly(c,ice,[a+d-w,b+7,a+d,b,a+d+w,b+4,a+d,b+11])
+      line(c,sun,a+d-w,b+7,a+d,b)
     }
     frostStar(c,x,y-53,17*g)
   })
@@ -287,12 +308,15 @@ function perseus(c,x,y,t){
       const p=[]
       for(let i=0;i<=17;i++){
         const f=i/17
-        p.push(x+d*(9+j*6+4*sin(f*9+t*9)),y-f*(49-6*j)*g)
+        p.push(x+d*(9+j*7+5*sin(f*9+t*9+d*j)),y-f*(53-8*j+d*4)*g)
       }
       path(c,ink,p,6);path(c,t>.44?'#767686':'#31755d',p,4);path(c,t>.44?'#aea9ab':'#7eb676',p)
       const a=p.at(-2),b=p.at(-1)
-      oval(c,ink,a,b,5,4);oval(c,t>.44?'#97949e':'#377356',a,b,4,3)
-      rect(c,t>.44?ice:gold,a-2*d,b-1,2,2)
+      c.save();c.translate(R(a),R(b));c.scale(j===1?-d:d,1)
+      stamp(c,{k:ink,h:t>.44?'#98939b':'#398059',w:t>.44?ice:gold},[
+        '.kkkkk','khhhhkkk','khhwhhhhkk','khhhhhhkhk','.khhkkkkkk','..khhhhk'
+      ],-4,-4)
+      c.restore()
     }
   })
   appear(c,'perseus',x,y,t)
@@ -303,9 +327,11 @@ function perseus(c,x,y,t){
 function heimdall(c,x,y,t){
   const rise=smooth(t,.02,.48),g=rise*(1-smooth(t,.54,.95))
   alpha(c,g,()=>{
-    for(let i=0;i<34;i++){
-      const q=i/34,px=x+R(77*q)-27,h=23+16*sin(t*10+q*5)
-      rect(c,colors[F(q*6)]+'77',px,y-75-h,3,h+13)
+    for(let j=0;j<3;j++)for(let i=0;i<57;i++){
+      const a=x-32+i*2,b=y-83-j*11+9*sin(i*.14+t*5+j)+4*cos(i*.33)
+      const w=3+R(6*(1+sin(i*.31+j+t*9)))
+      rect(c,colors[(j+F(i/13))%6]+'77',a,b-w,2,w)
+      if(i%7)rect(c,'#cdffe7ba',a,b,2)
     }
     for(const d of [-1,1]){
       const a=x+d*23
@@ -315,11 +341,15 @@ function heimdall(c,x,y,t){
       path(c,gold,[a-5,y-56,a,y-72,a+6,y-56],3)
       glint(c,a,y-68,5)
     }
-    arcway(c,(q,j)=>[x+101*(1-q)+j-6,y-97*(1-q)-16*sin(q*PI)],rise)
-    for(let j=0;j<6;j++){
-      const a=x+(j-3)*7
-      light(c,a,y-1,12,colors[j],.36)
-      rect(c,colors[j],a,y+1,6,2)
+    // Shared corners keep the coloured facets connected on the descent.
+    const edge=(u,d)=>[x+101*(1-u)+d*(5+6*u),y-97*(1-u)-20*sin(u*PI)+d*4]
+    for(let j=0;j<18*rise;j++){
+      const u=j/18,v=min(rise,(j+1)/18)
+      const a=edge(u,-1),b=edge(u,1),h=edge(v,-1),k=edge(v,1)
+      poly(c,'#473468',[...a,...b,...k,...h])
+      poly(c,colors[F(j/3)],[...a,...b,...h])
+      alpha(c,.67,()=>poly(c,colors[min(5,F((j+1)/3))],[...h,...k,...b]))
+      if(j%3)rect(c,sun,...edge(u,sin(j*7)*.7),2+j%4)
     }
   })
   const f=smooth(t,.24,.66)

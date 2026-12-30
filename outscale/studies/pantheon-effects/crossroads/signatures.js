@@ -246,6 +246,10 @@ function swords(c,s,v,at){
 }
 function seal(c,x,y){
   rect(c,'#441d32',x-8,y-8,17,17);rect(c,'#f9ce84',x-7,y-7,15,15);rect(c,'#ac2434',x-6,y-6,13,13)
+  for(const [a,b] of [[-6,2],[4,5],[1,-6],[5,-3],[-4,-5]]){
+    rect(c,'#d9804b',x+a,y+b,2,1)
+    rect(c,'#8f2731',x+a,y+b+1,1,2)
+  }
   path(c,'#ffefbd',[x-5,y-4,x+3,y-4,x+3,y+5],2)
   path(c,'#ffefbd',[x-4,y+5,x-4,y,x,y,x,y+4],2)
 }
@@ -254,7 +258,7 @@ function divide(c,s,v,at){
   const q=ramp(t,182,500),pair=!!v.hits.length
   if(t<182||t>1550)return
   // Command ribbons to the units' outside edges keep both faces unobscured.
-  const dots=[b,z].map((p,i)=>[p.x-21,p.y-25])
+  const dots=[b,z].map((p,i)=>[p.x-21,p.y-28+i*7])
   alpha(c,1-smooth(t,912,1034),()=>{
     for(const [x,y] of dots){
       const pts=[]
@@ -267,7 +271,14 @@ function divide(c,s,v,at){
   })
   const f=ramp(t,940,1254)
   alpha(c,smooth(t,321,521)*(1-smooth(t,1147,1435)),()=>{
-    if(pair)trace(c,dots.flat(),'#a51c34',gold,3)
+    if(pair){
+      const cord=[]
+      for(let j=0;j<=12;j++){
+        const u=j/12,h=sin(PI*u)
+        cord.push(mix(dots[0][0],dots[1][0],u)-9*h,mix(dots[0][1],dots[1][1],u)+13*h)
+      }
+      trace(c,cord,'#a51c34',gold,2)
+    }
     for(let i=0;i<2;i++){
       const [x,y]=dots[i]
       if(!pair)seal(c,x-11*f,y+23*f*f)
@@ -440,17 +451,17 @@ function guardian(c,s,v,at){
     alpha(c,r,()=>{
       for(const d of [-1,1]){
         // Close around the protected fighter, then turn the tips outward.
-        const X=b.x+d*19,Y=b.y-22
+        const X=b.x+d*18,Y=b.y-28
         // Fan the primaries upward like two cupped hands, leaving a gap
         // in the middle for the recipient's eyes and weapon.
         for(let j=0;j<7;j++){
           const u=j/6
-          const x=b.x+d*(6+11*u),y=b.y-5-9*u
-          const tip=b.x+d*(7+u*(15+10*spread))
-          const h=b.y-(13+30*u+8*spread)
+          const x=b.x+d*(11+6*u),y=b.y-14-13*u
+          const tip=b.x+d*(22+u*9+spread*(9+5*sin(j*3)))
+          const h=b.y-(8+35*u+6*spread)
           feather(c,x,y,tip,h,4.9,j%2?'#fff5cd':'#fffef4')
         }
-        const p=[b.x,b.y-1,b.x+13*d,b.y-7,X,Y,X+4*d,Y-9]
+        const p=[b.x+d*8,b.y-10,b.x+13*d,b.y-13,X,Y,X+4*d,Y-9]
         trace(c,p,'#b46827',gold,3)
         glint(c,X,Y,4)
       }

@@ -150,14 +150,12 @@ export function pillars(c,x,y,t){
   const m=span(t,.11,.36,.71,1)
   alpha(c,m,()=>{
     spill(c,x,y,98,'#2a162957','#f9a9527e',.14)
-    for(let i=0;i<4;i++){
-      const v=y+6-i*5
-      line(c,'#462834',x-18,v,x+21+push*22,v-3,2)
-      line(c,'#ffbe7433',x-18,v+2,x+21+push*22,v-1)
-    }
-    if(push<1)for(let i=0;i<5;i++){
-      const X=x+(i-2)*10
-      poly(c,'#ffe39288',[X,y,X-5,y-62,X+7,y-77,X+3,y])
+    const r=random(243)
+    for(let i=0;i<30;i++){
+      const u=x-18+r(39),v=z-h+(r(79)+t*153)%79*f
+      rect(c,'#9a6345',u,v,2+r(4),3)
+      rect(c,'#ffdc81',u,v,2)
+      rect(c,'#eaa75171',u+r(18),y-r(9),2+r(6))
     }
   })
   grit(c,x+31,y,ramp(t,.41,.95),35)
