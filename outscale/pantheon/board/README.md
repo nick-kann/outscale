@@ -26,13 +26,28 @@ Open [the playtest](http://127.0.0.1:8000/play/) or one of the three standalone 
 
 ## Play with friends
 
-Open **Pantheon · New board** on the OUTSCALE picker. Both solo and friend play offer six ten-fighter decks and a custom slot. Search by name, filter by rarity or basic range, or inspect **In deck**. Mark a captain to guarantee that fighter in your opening hand. The custom deck saves in this browser. Pass and play edits last for the session only.
+Open **Pantheon · New board** on the OUTSCALE picker. Both solo and friend play offer twelve ten-fighter decks and a custom slot. Search by name, filter by rarity or basic range, or inspect **In deck**. Mark a captain to guarantee that fighter in your opening hand. The custom deck saves in this browser. Pass and play edits last for the session only.
 
 - **Link duel** — Choose a deck, create a link and send it to one friend. Keep the host tab open. Your friend opens the link, picks a deck and joins. Use HTTPS or localhost. The link grants the guest seat to its first visitor who joins. Both players can watch and advance at their own pace. A rematch needs both votes. Refreshing or leaving ends the duel.
 - **Pass & play** — Choose decks separately. Pass the device at each privacy screen. Both players plan toward the right and see their own playback. The second viewer keeps the device to begin the next round.
 - **Play a bot** — Choose Easy, Normal, Hard or Expert, then a rival style. Bot duels and same-device play do not contact the invite service.
 
 [Friends](friends.js) loads [PeerJS 1.5.5](vendor/peerjs.LICENSE) only on Create link or Join duel. The build uses the upstream npm distribution and default public PeerServer and ICE services. WebRTC peers may learn each other's network address. Use with trusted friends. Restricted networks can block the connection. No accounts, recovery after refresh or authoritative server. Both players commit a salted digest before revealing orders. The [seat adapter](duel-views.mjs) rebuilds legal orders in host coordinates, validates both plans and projects the replay for each player. Decks, hands and draw order stay local. Modified clients could misrepresent a draw or inspect revealed secrets, including a horse passenger before playback ends. This is for playtesting.
+
+## New premade decks
+
+The first six choices stay in place. Scroll past Riveted Line to find these decks in bot, link and pass-and-play duels.
+
+| Deck | Captain | Game plan |
+|---|---|---|
+| Forward Volley | Robin Hood | Deploy Robin in the center. Advance two shooters in separate lanes, combine their attacks and run through the opening. |
+| Shield March | The Tortoise | Recruit several durable fighters before advancing together. Save shields for the runner. |
+| Last Rites | Hades | Make trades where a fallen shooter will have a clear shot. Keep the graves empty for Hades. |
+| Floodgate | Poseidon | Push runners away from the edge. Ice a route they could use next round. |
+| Trojan Gambit | Odysseus | Bring the Horse forward with an open slot and enough energy for the hidden recruit. |
+| Winged Rush | Hermes | Keep a runner beside Hermes. Fly them sideways together when a flank opens. |
+
+Forward Volley and Shield March use the ranged and melee lists from the [counterplay trials](../playtests/counterplay.md#what-if-robin-plays-the-actual-raider). The other four are new combinations. There is no head-to-head ranking of all twelve.
 
 ## Reading the board
 

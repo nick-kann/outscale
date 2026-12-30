@@ -65,7 +65,7 @@ node --test outscale/pantheon-legendary.test.mjs outscale/pantheon-friends.test.
 
 | Entry | Use |
 |---|---|
-| [Playtest](board/README.md#play-with-friends) | Run `npm run dev` and open `/pantheon/`. Six presets, custom decks, four bot levels and two ways to play friends share the battle controls. Check a link duel on two real devices. |
+| [Playtest](board/README.md#play-with-friends) | Run `npm run dev` and open `/pantheon/`. [Twelve presets](board/README.md#new-premade-decks), custom decks, four bot levels and two ways to play friends share the battle controls. Check a link duel on two real devices. |
 | [Build and play](board/README.md#build-and-play) | Open the generated `dist/practice.html` for a full duel, `dist/expert-lab.html` for comparisons or `dist/round.html` for the scripted round, five summons and crowded board. |
 | [Engine](board/engine.js) and [core](board/core.cjs) | Use the [shared exchange](board/exchange.js) and [additional signatures](board/abilities.js). The [Palm experiment](playtests/palm-board.mjs) is a separate timing reference. Leave the live beta's `duel.js` and `general.js` intact. |
 | [Search](board/planners.js), [difficulty](board/difficulty.js) and [worker](board/worker.js) | All four levels share the optimized rules. See [simulation and browser checks](board/README.md#regression-and-simulation-checks). |

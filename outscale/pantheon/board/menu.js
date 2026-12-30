@@ -7,7 +7,20 @@ const presets=[
  ['Heavenly Palm','Hold out for Buddha and punish crowded armies.',
   'buddha zeus suntzu blackbeard robin david tin ra werewolf odin'.split(' ')],
  ['Riveted Line','Lead with Tin and clear a path with covering fire.',
-  'tin zeus leonidas apollo david nemo ra robin blackbeard werewolf'.split(' ')]
+  'tin zeus leonidas apollo david nemo ra robin blackbeard werewolf'.split(' ')],
+ // The ranged and melee lists from playtests/counterplay.cjs.
+ ['Forward Volley','Move shooters up. Focus fire to open a lane.',
+  'robin blackbeard napoleon apollo suntzu zeus reaper odin werewolf nemo'.split(' ')],
+ ['Shield March','Build a shield wall and march down two lanes.',
+  'tortoise tin leonidas athena monster werewolf invisible joan nightingale hercules'.split(' ')],
+ ['Last Rites','Let Hades fire from fallen allies’ graves.',
+  'hades david blackbeard helsing nightingale dracula odin reaper robin tin'.split(' ')],
+ ['Floodgate','Block lanes with ice. Push runners back with Poseidon.',
+  'poseidon snowqueen tesla frost heimdall thor piper medusa david napoleon'.split(' ')],
+ ['Trojan Gambit','Hide a recruit in the Horse near the front.',
+  'odysseus wukong gilgamesh aladdin achilles earhart apollo sandman mulan alice'.split(' ')],
+ ['Winged Rush','Fly Hermes and a runner into open lanes.',
+  'hermes mulan gingerbread aladdin peter minotaur invisible tinker werewolf wukong'.split(' ')]
 ]
 let menuStep='home',format='bot',deckPick=0,localFirst=null
 let personal=savedDeck?.slice()||null

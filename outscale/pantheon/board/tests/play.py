@@ -80,12 +80,18 @@ def play(browser):
     guest.set_viewport_size({'width': 375, 'height': 667})
     host.goto(base+'play/')
     host.wait_for_function("document.querySelectorAll('.animated').length===6")
-    assert host.evaluate("presets.every(p=>createMatch([p[2],starter],0))")
+    assert host.evaluate("""()=>presets.length===12&&new Set(presets.map(p=>p[0])).size===12&&
+        presets.every(([,desc,list])=>desc&&createMatch([list,starter],0).teams[0].hand[0]===list[0])""")
     for level in ('easy', 'normal', 'hard', 'expert'):
         host.locator('[data-mode-choice=bot]').click()
         host.locator('[data-level='+level+']').click()
         button(host, 'Choose deck')
         if level == 'easy':
+            for i in range(6,12):
+                host.locator('[data-pick="'+str(i)+'"]').click()
+                assert host.evaluate('''i=>deckPick===i&&$('deckStrip').children.length===10&&
+                    $('deckStrip').firstChild.alt===heroName(presets[i][2][0])''',i)
+            host.locator('[data-pick="0"]').click()
             host.locator('.custom').click()
             assert host.locator('#grid button').count() == 90
             for tier, count in [('Common', 45), ('Rare', 24), ('Legendary', 15), ('Mythic', 6)]:
