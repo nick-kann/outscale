@@ -16,6 +16,8 @@ function mountDuelLobby(r,link,seat={}){
  el.setAttribute('aria-labelledby','duelTitle')
  el.innerHTML=`
  <div class="duelHall">
+  <button id="lineupDismiss" aria-label="Close fighter card" tabindex="-1" hidden></button>
+  <div id="lineupPreview" class="card" aria-live="polite" hidden></div>
   <div class="hallSky"><canvas aria-hidden="true"></canvas></div>
   <div class="hallNav">
    <button id="leaveLobby">Leave lobby</button>
@@ -55,7 +57,10 @@ function mountDuelLobby(r,link,seat={}){
   </div>
  </div>`
  document.body.append(el)
- el.oncancel=e=>e.preventDefault()
+ el.oncancel=e=>{
+  e.preventDefault()
+  $('lineupDismiss').click()
+ }
  const sky=el.querySelector('.hallSky canvas')
  function paint(){
   const h=round(topY*1.32)
@@ -114,9 +119,14 @@ function mountDuelLobby(r,link,seat={}){
    $('deckBlurb').textContent=preset?.[1]||'Captain · '+heroName(list[0])
    $('lineup').replaceChildren(...list.map(id=>{
     const img=document.createElement('img')
-    img.src=portraits[id];img.alt=heroName(id);img.title=img.alt
-    return img
+    img.src=portraits[id];img.alt=heroName(id)
+    const button=document.createElement('button')
+    button.setAttribute('aria-expanded','false')
+    button.setAttribute('aria-controls','lineupPreview')
+    button.append(img)
+    return button
    }))
+   bindFighterPreviews(list,$('lineup').querySelectorAll('button'),$('lineupPreview'),$('lineupDismiss'))
   }
   for(const id of ['prevDeck','nextDeck','browseDeck'])$(id).disabled=locked
   readyButton.textContent=ready?'Unready':choice?'Ready up':'Select '+presets[0][0]
@@ -149,6 +159,7 @@ function mountDuelLobby(r,link,seat={}){
   render()
  }
  function browse(){
+  $('lineupDismiss').click()
   format='hall'
   deckPick=choice?presets.findIndex(p=>p[2].join()===choice.join()):0
   if(deckPick===-1){personal=choice.slice();deckPick=presets.length}

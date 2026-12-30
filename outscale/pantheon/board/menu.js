@@ -87,12 +87,15 @@ function showDeckStrip(list){
  const strip=$('deckStrip'),dismiss=$('deckDismiss')
  strip.innerHTML=list.map(k=>'<button aria-expanded="false" aria-controls="deckPreview"><img src="'+assets[k]+'" alt="'+heroName(k)+'"></button>').join('')+
   '<div id="deckPreview" class="card" aria-live="polite" hidden></div>'
- const buttons=strip.querySelectorAll('button'),preview=$('deckPreview')
+ bindFighterPreviews(list,strip.querySelectorAll('button'),$('deckPreview'),dismiss)
+}
+function bindFighterPreviews(list,buttons,preview,dismiss){
+ preview.hidden=true
  let active=null
- function show(i,tapped=false){
+ function show(i,pinned=false){
   buttons[active]?.setAttribute('aria-expanded',false)
   active=i
-  dismiss.hidden=!tapped
+  dismiss.hidden=!pinned
   preview.hidden=i===null
   if(preview.hidden)return
   const id=list[i]
@@ -109,13 +112,12 @@ function showDeckStrip(list){
  dismiss.hidden=true
  dismiss.onclick=()=>show(null)
  buttons.forEach((button,i)=>{
-  button.onpointerenter=e=>{if(e.pointerType==='mouse')show(i)}
-  button.onpointerleave=e=>{if(e.pointerType==='mouse'&&active===i)show(null)}
+  button.onpointerenter=e=>{if(e.pointerType==='mouse'&&dismiss.hidden)show(i)}
+  button.onpointerleave=e=>{if(e.pointerType==='mouse'&&active===i&&dismiss.hidden)show(null)}
   button.onfocus=()=>{if(button.matches(':focus-visible'))show(i)}
   button.onblur=()=>{if(active===i&&dismiss.hidden)show(null)}
-  button.onclick=e=>{
-   if(e.pointerType==='mouse')return
-   if(active===i)show(null)
+  button.onclick=()=>{
+   if(active===i&&!dismiss.hidden)show(null)
    else show(i,true)
   }
  })

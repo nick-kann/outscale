@@ -41,6 +41,10 @@ with sync_playwright() as pw:
     assert guest.evaluate('valley')
     assert guest.locator('[data-map]:visible').count()==0
     assert guest.inner_text('#guestMap').lower()=='laurel falls'
+    guest.locator('#lineup button').first.tap()
+    assert 'Mulan' in guest.inner_text('#lineupPreview')
+    guest.touchscreen.tap(185,300)
+    assert guest.locator('#lineupPreview').is_hidden()
     guest.fill('#chatText','Ready?')
     guest.press('#chatText','Enter')
     host.wait_for_function("$('messages').textContent.includes('Ready?')")
@@ -52,6 +56,17 @@ with sync_playwright() as pw:
     assert guest.evaluate('!room.game')
     guest.click('#browseDeck')
     guest.click('[data-pick="1"]')
+    guest.locator('#deckStrip button').first.tap()
+    assert 'Mulan' in guest.inner_text('#deckPreview')
+    host.click('[data-map=strand]')
+    guest.wait_for_function('!valley')
+    assert guest.evaluate("deckPick===1 && !$('deckPreview').hidden")
+    guest.locator('#deckStrip button').first.tap()
+    assert guest.locator('#deckPreview').is_hidden()
+    host.click('[data-map=valley]')
+    guest.wait_for_function('valley')
+    host.click('#readyUp')
+    guest.wait_for_function("$('otherStatus').textContent==='Ready'")
     guest.click('#begin')
     guest.click('#readyUp')
     for p in (guest,host):

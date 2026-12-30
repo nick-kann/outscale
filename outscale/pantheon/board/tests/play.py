@@ -256,6 +256,15 @@ def lobby(host, guest):
         p.locator('#inviteState').get_by_text('2 / 2 players').wait_for()
         assert p.evaluate("!room.game && $('duelLobby').open")
         assert p.locator('#readyUp').text_content() == 'Select First Light'
+    portrait = host.locator('#lineup button').first
+    portrait.hover()
+    assert 'Mulan' in host.inner_text('#lineupPreview')
+    portrait.click()
+    host.mouse.move(20,20)
+    assert host.locator('#lineupPreview').is_visible()
+    host.keyboard.press('Escape')
+    host.wait_for_selector('#lineupPreview',state='hidden')
+    assert host.locator('#readyUp').text_content()=='Select First Light'
     host.click('#browseDeck')
     guest.fill('#chatText','<b>Good luck!</b>')
     guest.press('#chatText','Enter')
