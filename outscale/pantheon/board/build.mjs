@@ -89,7 +89,7 @@ for (const [name, page] of Object.entries({practice, 'expert-lab': lab, round}))
 const dest=join(root,'dist/play')
 const copy=(source,target)=>copyFileSync(join(root,source),join(dest,target))
 for(const dir of ['motion','sprites','cards','music','sounds'])mkdirSync(join(dest,dir),{recursive:true})
-for(const name of ['after-hours','midnight-crossing','double-play']){
+for(const name of ['after-hours','midnight-opening','midnight-crossing','double-play']){
   copy('assets/music/'+name+'.mp3','music/'+name+'.mp3')
 }
 const reactions=readJSON('assets/reactions.json')

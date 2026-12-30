@@ -61,9 +61,13 @@ Forward Volley and Shield March use the ranged and melee lists from the [counter
 
 The music note and speaker in the arena bar and duel lobby control music and effects independently. The first interaction unlocks audio. Each setting initially respects a prior OUTSCALE mute, then saves separately in this browser. Hidden pages pause the music and discard any unfinished effects.
 
-The three original jazz loops were made with OpenAI Sound. After Hours plays in the lobby and deck builder. Midnight Crossing carries through planning and replay. Double Play starts only on the viewer’s victory screen. Defeats and draws fade to silence.
+The three original jazz loops were made with OpenAI Sound. After Hours plays in the lobby and deck builder. Midnight Crossing carries through planning and replay. Its 1:50 loop keeps the opening theme, moves into a piano break and a horn and mallet exchange, then returns to bass and hand percussion. Double Play starts only on the viewer’s victory screen. Defeats and draws fade to silence.
 
-Music downloads at low priority. The lobby track loads after the interface is ready, the battle track during deck selection and the victory track once battle music starts. The player keeps the MP3 compressed until playback and reuses a download already in progress. Entering battle cancels an unfinished lobby download. Muting music cancels pending preloads and prevents new ones. A failed preload gets another chance when the track is needed.
+The interface preloads lobby music at low priority, then the first 20 seconds of Midnight Crossing during deck selection. The opening plays while the full loop downloads. Web Audio switches to the same playback position in the full track, then prepares victory music. If the download fails, the opening can loop on its own. Rematches reuse the full track.
+
+Keep the opening and full track aligned. Encode both from the same master at 48 kHz with the same MP3 settings, trimming the opening to 20 seconds before encoding.
+
+Entering battle cancels an unfinished lobby download. Muting music cancels pending preloads and prevents new ones. A failed preload gets another chance when the track is needed.
 
 [Audio playback](audio.js) uses the shared OUTSCALE card tap for a confirmed move. Seven other Sound clips cover locking orders, summoning, ranged hits, melee clashes, damaging signatures, knockouts and crossings. A simultaneous volley plays one hit. Effects follow the replay clock and stop on pause or skip.
 
