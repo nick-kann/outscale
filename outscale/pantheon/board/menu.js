@@ -24,7 +24,18 @@ const presets=[
 ]
 let menuStep='home',format='bot',deckPick=0,localFirst=null
 let personal=savedDeck?.slice()||null
-const guestInvite=()=>/^#duel=([0-9a-f]{32})$/.exec(location.hash)?.[1]
+const guestInvite=()=>/^#duel=v2-([0-9a-f]{32})$/.exec(location.hash)?.[1]
+function openInvite(){
+ if(mode!=='lobby'||room)return false
+ if(guestInvite())chooseDeck('join')
+ else if(/^#duel=[0-9a-f]{32}$/.test(location.hash)){
+  history.replaceState(null,'',location.pathname+location.search)
+  curtain('Invite expired','Ask your friend to refresh Pantheon and send a new link.',exitMenu,'Back to lobby')
+  $('menuBack').hidden=true
+ }else return false
+ return true
+}
+window.addEventListener('hashchange',openInvite)
 function frontDoor(){
  $('levelChoice').hidden=menuStep!=='bot'
  $('lobby').classList.toggle('front',menuStep!=='bot')

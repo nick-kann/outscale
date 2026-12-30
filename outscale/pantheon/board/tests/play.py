@@ -190,9 +190,17 @@ def play(browser):
     host.locator('[data-mode-choice=invite]').click()
     button(host, 'Create link')
     host.wait_for_selector("#inviteActions")
+    guest.goto(base+'play/#duel='+'1'*32)
+    guest.get_by_text('Invite expired', exact=True).wait_for()
+    button(guest, 'Back to lobby')
     guest.goto(host.locator('#invite').input_value())
     guest.locator('[data-pick="1"]').click()
     button(guest, 'Join duel')
+    complete_duel(host, guest)
+    assert not errors, errors
+
+
+def complete_duel(host, guest):
     for i in range(7):
         print("Link round",i+1,flush=True)
         lock(guest, i)
@@ -211,13 +219,13 @@ def play(browser):
     for p in (guest,host):
         mode(p, 'deal')
         assert p.evaluate('room.game===2 && state.round===1')
-    assert not errors,errors
     print("Link protocol, complete duel, win and rematch passed")
 
 
-with sync_playwright() as playwright:
-    browser = launch(playwright)
-    try:
-        play(browser)
-    finally:
-        browser.close()
+if __name__ == '__main__':
+    with sync_playwright() as playwright:
+        browser = launch(playwright)
+        try:
+            play(browser)
+        finally:
+            browser.close()

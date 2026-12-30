@@ -51,3 +51,5 @@
 #play.small #premades button{height:77px}
 .privateTurn #play #sheet{background:#100e18}
 .privateTurn #dock,.privateTurn #bodies,.privateTurn #play header,.privateTurn #omens{visibility:hidden}
+.linkStatus{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:12;white-space:nowrap;background:#261d22;color:#ffdd97;border:1px solid #ce9555;padding:6px 12px;font:18px Book}
+.interlude small{font-size:16px;color:#e3d4c2}

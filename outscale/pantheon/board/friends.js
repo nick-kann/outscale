@@ -1,14 +1,13 @@
 const seats=duelViews({fighters,createMatch,resolveRound,sceneFor,validate,baseId,spawn,legal,boardIndex,optionKey})
-let room=null,peerLibrary
+let room=null
 const randomSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0]
 const hex=buf=>Array.from(new Uint8Array(buf),n=>n.toString(16).padStart(2,'0')).join('')
 const ticket=()=>hex(crypto.getRandomValues(new Uint8Array(16)))
 const seal=async text=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))
 function leaveRoom(){
  const r=room
+ r?.disconnect?.()
  room=null
- clearTimeout(r?.timeout)
- r?.peer?.destroy()
  if(r)document.body.classList.remove('privateTurn')
 }
 function roomError(r,message){
@@ -71,57 +70,22 @@ function newOnlineMatch(r){
  enterRound(seats.position(r.match,r.side))
 }
 function openRoom(join){
- if(!crypto.subtle||!window.RTCPeerConnection){
-  curtain('Link unavailable','Use a secure browser with WebRTC, or choose Pass & play.',exitMenu,'Back to lobby')
+ if(!crypto.subtle){
+  curtain('Link unavailable','Use a secure browser, or choose Pass & play.',exitMenu,'Back to lobby')
   return
  }
  const r=room={local:false,side:join?1:0,game:0}
  const code=join||ticket()
- const address='outscale-'+code
- const link=location.origin+location.pathname+'#duel='+code
- showSheet('<div class="interlude"><img src="'+assets.robin+'" alt=""><h2>'+(join?'Join duel':'Invite a friend')+'</h2><p id="inviteState">Connecting…</p><div id="inviteActions" hidden><input id="invite" aria-label="Private duel link" readonly><button id="copy">Copy link</button></div><button id="menuBack">Cancel</button></div>')
+ const link=location.origin+location.pathname+'#duel=v2-'+code
+ showSheet('<div class="interlude"><img src="'+assets.robin+'" alt=""><h2>'+(join?'Join duel':'Invite a friend')+'</h2><p id="inviteState">Connecting…</p><div id="inviteActions" hidden><input id="invite" aria-label="Private duel link" readonly><button id="copy">Copy link</button></div><small>Private link · Encrypted relay if needed</small><button id="menuBack">Cancel</button></div>')
  $('menuBack').onclick=exitMenu
- const fail=()=>roomError(r,'Couldn’t connect. Keep both tabs open, try a new link, or use Pass & play.')
- r.timeout=setTimeout(fail,25000)
- peerLibrary??=import('./peerjs-1.5.5.min.js')
- peerLibrary.then(()=>{
-  if(r!==room)return
-  const peer=r.peer=new window.Peer(join?'guest-'+ticket():address)
-  const checkConnection=()=>{if(!r.channel?.open)fail()}
-  peer.on('error',checkConnection)
-  peer.on('disconnected',checkConnection)
-  peer.on('open',()=>{
-   if(r!==room)return
-   if(join){attach(peer.connect(address,{serialization:'json',reliable:true}));return}
-   clearTimeout(r.timeout)
-   $('inviteState').textContent='Send this link to one friend. Keep this tab open while they choose a deck.'
-   $('inviteActions').hidden=false
-   $('invite').value=link
-   $('invite').onclick=e=>e.target.select()
-   $('copy').onclick=async()=>{
-    try{await navigator.clipboard.writeText(link);if(r===room&&$('copy'))$('copy').textContent='Link copied'}
-    catch{$('invite')?.select();tell('Select and copy the link')}
-   }
-  })
-  peer.on('connection',c=>{
-   if(join||r.channel||r!==room)c.close()
-   else attach(c)
-  })
-  function attach(c){
-   r.channel=c
-   clearTimeout(r.timeout)
-   r.timeout=setTimeout(fail,25000)
-   c.on('open',()=>{
-    if(room===r)c.send({type:'hello',version:rulesVersion+'-link1'})
-   })
-   c.on('data',msg=>{
-    if(room!==r)return
-    r.inbox=(r.inbox||Promise.resolve()).then(()=>{if(room===r)return receiveTurn(r,msg)}).catch(()=>roomError(r,'A turn could not be verified. Start a fresh duel.'))
-   })
-   c.on('close',()=>roomError(r,'Your friend left or the connection ended.'))
-   c.on('error',fail)
-  }
- }).catch(()=>{peerLibrary=null;fail()})
+ $('invite').value=link
+ $('invite').onclick=e=>e.target.select()
+ $('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(link);if(r===room&&$('copy'))$('copy').textContent='Link copied'}
+  catch{$('invite')?.select();tell('Select and copy the link')}
+ }
+ connectDuel(r,code).catch(()=>roomError(r,'Could not prepare this invite. Reload the game and try again.'))
 }
 function lockTurn(){
  const r=room
@@ -161,11 +125,6 @@ function sendTurn(r){
  r.channel.send({type:'turn',game:r.game,round:r.match.round,text:r.secret})
 }
 async function receiveTurn(r,msg){
- if(msg.type==='hello'&&!r.game&&msg.version===rulesVersion+'-link1'){
-  clearTimeout(r.timeout)
-  newOnlineMatch(r)
-  return
- }
  if(!r.game||msg.game!==r.game)throw Error('Duel mismatch')
  if(msg.type==='again'&&r.match.winner!==null){
   r.otherAgain=true

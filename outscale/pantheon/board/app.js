@@ -75,7 +75,7 @@ async function init(){
   }
  })
  layout(true)
- if(playEdition&&guestInvite())chooseDeck('join')
- else if(params.has('guide'))openGuide()
+ const invited=playEdition&&openInvite()
+ if(!invited&&params.has('guide'))openGuide()
  new ResizeObserver(()=>layout()).observe($('viewport'))
 }

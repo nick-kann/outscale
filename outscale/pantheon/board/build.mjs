@@ -98,11 +98,11 @@ for(const id of ids){
   urls[id]='cards/'+id+'.webp'
 }
 for(const file of ['serif.ttf','serif.license','shore.png'])copy('assets/'+file,file)
-for(const file of ['peerjs-1.5.5.min.js','peerjs.LICENSE'])copy('vendor/'+file,file)
+for(const file of ['peerjs-1.5.5.min.js','peerjs.LICENSE','mqtt-5.14.1.js','mqtt.LICENSE'])copy('vendor/'+file,file)
 const motion=read('motion.js').replace('MOTION_ATLAS',()=>js(atlas))
  .replace('MOTION_PLAYER',()=>read('../motion/preview/player.js').replaceAll('export function','function'))
 const playProgram=[program,motion,
- read('menu.js'),read('friends.js'),'init()'].join('\n')
+ read('menu.js'),read('link.js'),read('friends.js'),'init()'].join('\n')
 const play=read('practice.html')
  .replace('<html lang="en">','<html lang="en" data-play>')
  .replace('<title>Pantheon · Bot Trial</title>','<meta name="robots" content="noindex"><title>Pantheon · OUTSCALE</title>')
