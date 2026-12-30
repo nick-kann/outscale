@@ -6,6 +6,8 @@ import { readFileSync } from 'node:fs'
 import { sample } from './preview/player.js'
 import { measure, contacts, switchesLead } from './inspect.mjs'
 import { decode } from './ase.mjs'
+import { prepare } from './choreography.mjs'
+import { reviseIdle } from './idle.mjs'
 import { clips } from './poses.mjs'
 
 const local = (name) => new URL(name, import.meta.url)
@@ -98,6 +100,35 @@ for (const id of Object.keys(fighters)) {
   })
 }
 
+test('idles change frequently and keep their supporting feet, paws or base planted', () => {
+  // First invariant row in the 64 × 72 source, including the surrounding transparent pixels.
+  const fixed = { leonidas: 60, robin: 61, mulan: 58, shere: 59, genie: 57, baba: 42, buddha: 56, pigs: 54 }
+  for (const id of Object.keys(fighters)) {
+    const top = airborne.has(id) ? 72 : fixed[id] ?? 69
+    const sheet = rgba('preview/art/' + id + '.png')
+    const { sequence, still } = fighters[id].idle
+    assert.equal(sequence[still][0], 0)
+    const distinct = new Set(sequence.map(([frame]) => frame))
+    assert.ok(distinct.size >= (id in fixed ? 14 : 13), id + ' idle poses')
+    for (const [frame, ms] of sequence) {
+      assert.ok(ms <= 350, id + ' holds a pose too long')
+      const offset = 4 * width * ((frame % columns) + Math.floor(frame / columns) * height * columns)
+      for (let row = height - 72 + top; row < height; row++) {
+        const start = 4 * row * columns * width
+        // The Piper taps his raised foot. Check the supporting boot on the left.
+        const end = start + 4 * (id === 'piper' ? 24 + 38 : width)
+        assert.deepEqual(sheet.subarray(start + offset, end + offset), sheet.subarray(start, end), id + ' frame ' + frame)
+      }
+      if (id === 'shere') {
+        // The ruff slides across the shoulder. The opening under the jaw starts below this box.
+        for (let y = 38; y <= 46; y++)
+          for (let x = 40; x <= 50; x++)
+            assert.equal(sheet[offset + 4 * ((24 + y) * columns * width + 24 + x) + 3], 255, 'neck gap on frame ' + frame)
+      }
+    }
+  }
+})
+
 // Coverage is measured relative to the shoulders, so moving the torso
 // cannot conceal a missing neck or the holes exposed by a moving hand.
 const coverage = {
@@ -123,12 +154,14 @@ for (const [id, boxes] of Object.entries(coverage)) {
     return sheet[(row * columns * width + col) * 4 + 3] === 255
   }
   test(id + ' keeps the torso covered under moving layers', () => {
+    const idle = prepare(id).action('idle', reviseIdle)
     for (const [name, clip] of Object.entries(fighters[id])) {
       for (const [key, [frame]] of clip.sequence.entries()) {
         // The shield uncovers a pixel at (39,31) on the approved salute's
         // second key. Compare that clip to the entire approved sheet below.
         if (id === 'leonidas' && name === 'victory') continue
-        const { x = 0, y = 0 } = name === 'walk' ? { y: [0, 1, 0, -1][key % 4] } : clips[id][name].keys[key][1]
+        const poses = name === 'idle' ? idle : clips[id][name]
+        const { x = 0, y = 0 } = name === 'walk' ? { y: [0, 1, 0, -1][key % 4] } : poses.keys[key][1]
         for (const [l, t, r, b] of boxes) {
           for (let v = t; v <= b; v++)
             for (let u = l; u <= r; u++) {

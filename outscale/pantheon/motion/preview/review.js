@@ -49,17 +49,16 @@ function tick() {
   if (playing) time += speed * (now - origin)
   origin = now
   let wait = Infinity
-  // Play at the actual durations, and hold the shorter take until both
-  // finish. Step through the right-hand clip using its frame boundaries.
+  // Loop idles independently. Hold the shorter take for one-shot comparisons.
   const lengths = keys.map((c) => c.sequence.reduce((v, [, ms]) => v + ms, 0))
-  const end = Math.max(...lengths)
+  const end = state === 'idle' ? Infinity : Math.max(...lengths)
   time %= end
   keys.forEach((clip, i) => {
     const ctx = canvases[i].getContext('2d')
     const pose =
       showStills && clip.still != null
         ? { frame: clip.sequence[clip.still][0], index: clip.still }
-        : sample(clip, time, false)
+        : sample(clip, time, state === 'idle' && clip.sequence.length > 1)
     const n = pose.frame
     if (canvases[i].dataset.frame !== String(n)) {
       ctx.clearRect(0, 0, 112, 96)
@@ -79,7 +78,7 @@ function jump(d) {
   showStills = false
   setPlay(false)
   const seq = keys[1].sequence
-  const k = (sample(keys[1], time, false).index + d + seq.length) % seq.length
+  const k = (sample(keys[1], time, state === 'idle').index + d + seq.length) % seq.length
   time = seq.slice(0, k).reduce((t, [, ms]) => t + ms, 0)
   tick()
 }
@@ -149,7 +148,8 @@ function compare() {
   $('b').textContent = source ? 'Current' : (first ? changed : updated) ? 'Revised' : 'Retained'
   $('left').setAttribute('aria-label', atlas.names[id] + ' ' + picker.selectedOptions[0].textContent)
   $('right').setAttribute('aria-label', atlas.names[id] + ' ' + $('b').textContent)
-  images = sheets ? [sheets[choice], sheets.source] : null
+  const left = state === 'idle' && choice === 'previous' ? 'idle' : choice
+  images = sheets ? [sheets[left], sheets.source] : null
   delete $('left').dataset.frame
 }
 
@@ -187,9 +187,9 @@ async function select(next, action) {
     $('error').textContent = ''
     try {
       const path = id === 'perseus' ? 'audit/perseus.png' : 'audit/before/' + id + '.png'
-      const loaded = await Promise.all([sheet(path), current, sheet('audit/previous/' + id + '.png')])
+      const loaded = await Promise.all([sheet(path), current, sheet('audit/previous/' + id + '.png'), sheet('audit/idles/' + id + '.png')])
       if (token !== request) return
-      sheets = { first: loaded[0], source: loaded[1], previous: loaded[2] }
+      sheets = { first: loaded[0], source: loaded[1], previous: loaded[2], idle: loaded[3] }
     } catch {
       if (token === request) $('error').textContent = 'Could not load this sheet. Tap the state again to retry.'
       return
@@ -202,18 +202,20 @@ async function select(next, action) {
   tick()
 }
 async function init() {
-  let prior
-  ;[atlas, old, notes, work, prior, previous] = await Promise.all(
+  let prior, idles
+  ;[atlas, old, notes, work, prior, previous, idles] = await Promise.all(
     [
       'art/motion.json',
       'audit/before/clips.json',
       'audit/first-pass.json',
       'audit/current.json',
       'audit/perseus.json',
-      'audit/previous/clips.json'
+      'audit/previous/clips.json',
+      'audit/idles/clips.json'
     ].map(read)
   )
   old.perseus = prior
+  for (const [key, sequence] of Object.entries(idles)) previous[key].idle = { still: 0, sequence }
   $('compare').onchange = (e) => {
     comparison = e.target.value
     if (!sheets) return
