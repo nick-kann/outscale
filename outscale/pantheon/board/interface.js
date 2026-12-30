@@ -65,6 +65,17 @@ const available=(except=null)=>state.teams[0].energy-summons.reduce((n,u)=>n+car
 const slotsLeft=except=>5-roster.length-summons.length-Object.entries(orders).filter(([id,o])=>id!==except&&(o.passenger||o.revive)).length
 const canAdd=()=>state.round<=12&&slotsLeft()>0&&home().length>0
 const possible=id=>canAdd()&&hand.includes(id)&&!used(id)&&available()>=cards[id][1]
+// Both seats plan with home on the left. Only flag a real opportunity to
+// recruit before a runner can close this tile with one ordinary step.
+function runnerWarnings(legal=home()){
+ if(mode!=='deal'||state.round>12||slotsLeft()<=0||
+    !hand.some(id=>!used(id)&&cards[id][1]<=available()))return []
+ const {tiles,walls}=planIndex()
+ return legal.filter(k=>{
+  const runner=tiles[k+2]
+  return runner?.foe&&!runner.frozen&&!tiles[k+1]&&!walls.has(k+1)
+ })
+}
 const homeReason=k=>k==null||X(k)!==0?'Summon on the left edge':lookup(planning(),k)?'That tile is occupied':lookup(start,k+1)?.foe?'A runner threatens that square':'Reserved or blocked'
 function choices(id,a){
  const options=legal(start,start[id],state.round,planIndex(),hand)

@@ -1,6 +1,25 @@
 // All markers are drawn on the same 420-pixel plane as the environment.
 const gold=['#251521','#764329','#bd7436','#efae49','#ffdf80','#fff4c4']
 const amber=['#29131d','#793125','#bf4529','#eb763d','#ffa961','#ffedab']
+const scarlet=['#280e1a','#75172a','#b52735','#e5323c','#ff7360','#ffedbc']
+const runnerMark=[
+ '....#######....',
+ '...#ggwwwgg#...',
+ '..#gyyygyyyg#..',
+ '.#gyc#####cyg#.',
+ '#gyc##www##cyg#',
+ '#ycbb#www#bbcy#',
+ '#ycbb#gww#bbcy#',
+ '#ycbb#gww#bbcy#',
+ '#ycbb#gww#bbcy#',
+ '#ycbb#ggg#bbcy#',
+ '#ycbcb###bcbcy#',
+ '.#ycb#www#bcy#.',
+ '..#yc#ggg#cy#..',
+ '...#yc###cy#...',
+ '....#ycccy#....',
+ '.....#byb#.....',
+ '......###......']
 const jade=['#101923','#274453','#387573','#70ac98','#a7dfbd','#edfff1']
 const iron=['#0e1821','#162734','#1a4548','#2e6a61','#448974','#86b79b']
 const pigment={'.':null,'#':gold[0],b:gold[1],c:gold[2],y:gold[3],g:gold[4],w:gold[5],n:iron[1],p:iron[2],s:iron[3],t:iron[4],m:iron[5]}
@@ -203,7 +222,7 @@ function inlay(x,y,pal,mode){
   let h=top+v,k=min(v-2,height-3-v),shade=quiet?'2b':high?'56':'3a'
   if(valley){
    // The pale limestone needs deeper verdigris and ochre beneath the markers.
-   const base=pal===jade?'#034c56':pal===gold?'#a34f09':pal===amber?'#8f2022':'#234c6b'
+   const base=pal===jade?'#034c56':pal===gold?'#a34f09':pal===amber||pal===scarlet?'#8f2022':'#234c6b'
    pix(c,a,h,base+(high?'88':quiet?'78':'67'),b-a+1,1)
   }
   pix(c,a,h,pal[3]+shade,b-a+1,1)

@@ -51,17 +51,23 @@ function squareUnder(x,y){
 function showHand(){
  const k=hover??slot,legal=canAdd()?home():[],valid=legal.includes(k)
  $('ghost')?.remove()
- if(card&&!possible(card))return
+ const threats=runnerWarnings(legal),playable=!card||possible(card)
  if(!card&&summons.length){
   const last=summons.at(-1)
   attackRange(last.id,last.k)
   skin(last.k,gold,'set')
-  return
+ }else if(playable){
+  if(valid)skin(k,gold,'set')
+  else for(const p of legal)if(!threats.includes(p))skin(p,jade,'open')
+  if(k!=null&&card)attackRange(card,k)
  }
- if(valid)skin(k,gold,'set')
- else for(const p of legal)skin(p,jade,'open')
- if(k==null||!card)return
- attackRange(card,k)
+ // Keep other threats visible when inspecting a range or placing several
+ // recruits. A targeted square keeps its usual gold confirmation cue.
+ for(const p of threats)if(p!==k){
+  skin(p,scarlet,'set')
+  glyph(ink,runnerMark,...mid(p).map(round),0,scarlet)
+ }
+ if(k==null||!card||!playable)return
  if(!valid)skin(k,amber,'aim')
  const [x,y]=foot(k)
  if(!valid){

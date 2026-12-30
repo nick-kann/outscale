@@ -143,7 +143,7 @@ function openGuide(){
  if(lift)selectCard(null)
  showSheet('<div class="sheetTop">Field guide <small>7 × 7</small></div>'+
  '<div id="rules"><p><b>Reach the right edge.</b> Cross with more fighters than your rival in one round. Tied runners leave play. A tie after round 20 is a draw.</p>'+
- '<p><b>Summon on the left.</b> Drag a card or select it to read its ability, then choose a lit tile twice. Field up to five. New arrivals act next round. You can’t block a runner one step from scoring with a summon.</p>'+
+ '<p><b>Summon on the left.</b> Drag a card or select it to read its ability, then choose a lit tile twice. Field up to five. New arrivals act next round. Red tiles mark runners two steps away. Summon there before they advance. Once a runner is one step away, you need a fighter already in play to block them.</p>'+
  '<p><b>Build your hand.</b> Open with four cards. Gain 3 energy per round and draw one after the first, up to 9 energy and five cards. Summons end after round 12.</p>'+
  '<p><b>One order each.</b> Select a tile twice to confirm. Attacks land before moves. Two moves to one tile cancel. Hold skips your action. Each gold diamond grants one signature use.</p>'+
  (state?.version===previousRulesVersion?'':'<p><b>Follow an ally.</b> Confirm the front fighter’s move first. Choose Move on a neighbor, then select the ally’s tile twice. If the leader stops, the line stops. Changing a move clears the orders behind it.</p>')+

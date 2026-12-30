@@ -4,6 +4,8 @@ The shared board source, optimized bots, two arenas and review demos are here on
 
 **Standalone bot trial.** All 90 fighters are available in Edit deck. Choose Edit rival deck before changing cards to give any bot a custom lineup for this session. Reset in that view restores its preset. Choose secondary options such as a passenger or wish before confirming the tile. [Implementation notes](RULES.md) describe the current rulings, effect events and seat-specific playback. The standalone trial retains its original sprites for comparisons. The new picker entry uses the [90-fighter animation library](../motion/README.md).
 
+**Runner warning** · During summoning, a red tile with an exclamation mark shows where to block a runner two steps away. It turns gold when targeted. The warning only appears if the next step is clear and you can deploy on that tile. Once the runner advances to one step away, that tile closes to new summons.
+
 **Follow an ally** · Confirm a normal move for the front fighter. Choose Move on a neighbor and select the leader’s square twice. The paired arrow marks a follow. On the first tap, use Edit to change the leader’s order instead. Changing a step clears the line behind it. If a fighter fails to move, followers stay put. See [movement timing](../board-design.md#one-round).
 
 **Current rules** · [Six Legendary signatures](../board-design.md#legendary-signatures) are active in the player, worker and friend duels. Use [v3 playback cues](RULES.md#legendary-playback) for effects. The standalone round study and the older beta remain historical references.
@@ -123,6 +125,7 @@ node tests/puzzles.cjs
 node tests/tier-games.cjs 672 lookahead 2 288
 python3 tests/play.py
 python3 tests/follow.py
+python3 tests/runner_warning.py
 python3 tests/desktop.py
 python3 tests/legendary.py
 python3 tests/effects.py

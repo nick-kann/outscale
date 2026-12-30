@@ -13,7 +13,7 @@ Keep the shared board on its own rules version. Publish only `board/dist/play/` 
 
 ## Rules and roster sources
 
-**Follow orders in v4.** Use [movement timing](board-design.md#one-round) and the [planning contract](board/RULES.md#plan-and-event-contract). Confirm the front step before choosing its tile with a teammate. Check that changing the middle step releases the entire tail while the front keeps its order. Run `python3 tests/follow.py` from the built board folder. Existing v3 saved rooms retain their rules. The restriction on summoning directly ahead of a runner stays in force.
+**Follow orders in v4.** Use [movement timing](board-design.md#one-round) and the [planning contract](board/RULES.md#plan-and-event-contract). Confirm the front step before choosing its tile with a teammate. Check that changing the middle step releases the entire tail while the front keeps its order. Run `python3 tests/follow.py` from the built board folder. Existing v3 saved rooms retain their rules. The restriction on summoning directly ahead of a runner stays in force. A red warning marks open home tiles one step earlier during summoning. Check both seat orientations with `python3 tests/runner_warning.py`.
 
 Use `main` in `nick-kann/outscale` as the shared starting point for Pantheon. If you already have work in progress, keep your changes and check for updates on `main` before integrating them. The [seven signature revisions](https://github.com/nick-kann/outscale/commit/5771b0060e7084f4e7c5e347c62ebcb1ead0eb35) are included in the rules below.
 

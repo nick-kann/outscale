@@ -47,6 +47,11 @@ function cardDetail(id){
  if(id){
   const [name,,h,a,r]=cards[id]
   note.innerHTML='<strong>'+name+'</strong><small>HP</small>'+h+'<small>ATK</small>'+a+'<small>RNG</small>'+r
+  return
+ }
+ const threats=runnerWarnings()
+ if(threats.length){
+  note.textContent=(threats.length===1?'Runner':'Runners')+' two steps away · Summon on red'
  }else note.textContent=state.round>12?'Summoning has ended.':summons.length?'New arrivals act next round.':!canAdd()?'No open positions this round.':!hand.length?'No cards left in hand.':!hand.some(possible)?pressVerb()+' a card to read its ability.':pressVerb()+' for abilities or drag to summon.'
 }
 function makeHand(){
@@ -456,6 +461,7 @@ function boardOrders(){
  }
 }
 function placeTargets(board=planning()){
+ const threats=mode==='deal'?runnerWarnings():[]
  for(let el of $('hit').children){
   const k=+el.dataset.k,u=lookup(board,k),[x,y]=mid(k)
   const h=view(0,Y(k)+1)[1]-view(0,Y(k))[1]
@@ -476,6 +482,7 @@ function placeTargets(board=planning()){
   const follow=order&&action==='walk'&&choices(active,'walk').find(o=>o.follow===u.id)
   const count=u?.foe&&$('attacks-'+u.id)?.dataset.count
   el.setAttribute('aria-label',(current&&mode==='plan'?'Commanding ':'')+(on?'Confirm ':'')+(u?(u.foe?'Rival ':'')+heroName(u.id)+' '+u.hp+' HP, ':grave?heroName(grave.id)+' grave, ':'')+label(k)+
+   (threats.includes(k)?', Runner two steps away, summon here to block':'')+
    (follow?', '+describe(active,follow):'')+(order?', Order set, '+describe(u.id,order):'')+(count?', '+count+(count==='1'?' attacker':' attackers')+' confirmed':''))
  }
 }
