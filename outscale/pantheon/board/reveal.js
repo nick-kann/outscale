@@ -46,8 +46,10 @@ function buildFilm(s){
   const lines=list.map(id=>spotlight?'<div class="cut"><img alt="" src="'+assets[id]+'"><div><strong>'+cards[id][5]+'</strong><span>'+(start[id].foe?'Rival · ':'Ally · ')+heroName(id)+'</span></div></div>':eventLine(id,describe(id,s.orders[id])))
   act('Signatures','cast',s.protectedBoard,lines,1350+list.length*185,list)
  })
- for(const phase of ['quick','hit']){
-  const volley=s.attacks.filter(a=>a.phase===phase)
+ // Keep War after the opening exchange without counting it as delayed damage.
+ const attackPhase=a=>a.skill&&baseId(a.id)==='ares'?'war':a.phase
+ for(const phase of ['quick','hit','war']){
+  const volley=s.attacks.filter(a=>attackPhase(a)===phase)
   const actors=[...new Set(volley.map(a=>a.id))]
   if(actors.length)groups(actors,list=>{
    const strikes=volley.filter(a=>list.includes(a.id)).map(a=>{
@@ -56,9 +58,9 @@ function buildFilm(s){
     if(index<0)return {...a,source:a.id}
     return {...a,source:index?path[index-1].victim:a.id,chain:index,count:path.length}
    })
-   act(phase==='quick'?'Quick Draw':'Attacks','attack',s.protectedBoard,list.map(id=>{
+   act(phase==='quick'?'Quick Draw':phase==='war'?'God of War':'Attacks','attack',s.protectedBoard,list.map(id=>{
     const hits=strikes.filter(a=>a.id===id)
-    return eventLine(id,hits.map(a=>short(a.v)+' −'+a.amount).join(' · '))
+    return eventLine(id,hits.map(a=>(a.spirit?short(a.spirit)+' → ':'')+short(a.v)+' −'+a.amount).join(' · '))
    }),1470+list.length*160,strikes)
   })
  }
@@ -86,6 +88,9 @@ function buildFilm(s){
   act(cards[hits[0].id][5],'delayed',to,hits.map(h=>eventLine(h.target,'−'+h.loss+' · '+(h.hp?h.hp+' HP left':'Defeated'))),1500,hits)
   from=to
  }
+ for(const e of s.events)if(e.phase==='relay'&&s.final[e.target]){
+  act('Divine Phalanx','quiet',s.after,[eventLine(e.target,'Shield +2 next round')],1000)
+ }
  if(s.crossings.length)act('Breakthrough','score',s.after,s.crossings.map(u=>eventLine(u.id,'Crosses at '+label(u.k))),1400,s.crossings)
  if(!reel.length)act('Both sides wait','quiet',s.final,['<p>Neither side advanced.</p>'],900)
  return reel
@@ -105,11 +110,14 @@ function paintBeat(){
   glyph(ink,waitMark,...mid(h.k).map(round),0,gold)
  }
  if(b.type==='move')path=passage(b.board,b.data.to,b.data.moves)
- if(b.type==='attack')for(const a of b.data)route(ink,b.board[a.source].k,b.board[a.v].k,a.skill?gold:b.board[a.id].foe?amber:sky)
+ if(b.type==='attack')for(const a of b.data)route(ink,a.origin??b.board[a.source].k,b.board[a.v].k,a.skill?gold:b.board[a.id].foe?amber:sky)
  if(b.type==='cast')for(const id of b.data){
   const o=scene.orders[id]
   if(!b.board[id])continue
   skin(o.k,gold,'set')
+  if(o.kind==='hades')for(const h of o.hits)skin(h.grave,gold,'set')
+  if(o.kind==='ares')for(const t of o.targets)if(b.board[t])skin(b.board[t].k,gold,'set')
+  if(o.link&&o.landing!=null)skin(o.landing,gold,'set')
   if(o.mark!=null)markLanes([{foe:b.board[id].foe,lane:o.mark}])
  }
  if(b.type==='score')for(const u of b.data)skin(u.k,gold,'set')
@@ -164,9 +172,10 @@ function animateBeat(now){
      sparks(v.k,sat((jump-.52)/1.12),gold)
      continue
     }
-    const travel=phaseAt(f,.16,.64)
-    if(distance(u.k,v.k)===1)slash(u.k,v.k,travel,p)
-    else shoot(u.k,v.k,travel,p,a.skill)
+    const travel=phaseAt(f,.16,.64),from=a.origin??u.k
+    if(a.spirit)glyph(air,graveGlyph,...mid(from).map(round),0,gold)
+    if(distance(from,v.k)===1)slash(from,v.k,travel,p)
+    else shoot(from,v.k,travel,p,a.skill)
     sparks(v.k,phaseAt(f,.61,.95),p)
    }
    break
@@ -206,12 +215,12 @@ function endRound(){
  for(const h of scene.horses){
   skin(h.k,gold,'set');glyph(ink,waitMark,...mid(h.k).map(round),0,gold)
  }
- if(!over)markLanes(scene.marks)
+ if(!over)markLanes(scene.marks,scene.final)
  const lines=[]
  if(scene.crossings.length)lines.push(...scene.crossings.map(u=>eventLine(u.id,'Reached the far edge')))
  const fallen=[...scene.fallen,...scene.delayed.filter(id=>!scene.after[id].hp)]
  if(fallen.length)lines.push(...fallen.map(id=>eventLine(id,'Defeated')))
- if(!over)for(const m of scene.marks)lines.push(eventLine(m.id||uid('odin',m.foe),
+ if(!over)for(const m of scene.marks)if(m.kind!=='grave')lines.push(eventLine(m.id||uid('odin',m.foe),
   m.lane!=null?'Lane '+(m.lane+1)+' strikes next round':m.kind==='palm'?'Palm next round · Hold for 1 instead of 3':cards[m.id][5]+(m.k!=null?' · '+label(m.k):'')))
  for(const h of scene.horses)lines.push(eventLine(uid('odysseus',h.foe),'Horse · '+label(h.k)))
  for(const [id,o] of Object.entries(scene.orders))if(o.kind==='vanish'&&scene.final[id])lines.push(eventLine(id,'Revealed at '+label(scene.final[id].k)))

@@ -125,7 +125,7 @@ test('a runner braces for Palm unless it can survive or get help before crossing
     assert.equal(plans()[0].orders[runner.id].kind, 'hold');
     runner.aegis = 1;
     assert.equal(plans()[0].orders[runner.id].to, tile(6, 1));
-    const helped = warned(seat, [['robin', 5, 1, 2], ['athena', 4, 1]]);
+    const helped = warned(seat, [['robin', 5, 1, 2], ['athena', 4, 1], ['tin', 4, 0]]);
     const choices = helped.plans(10);
     assert.ok(choices.some(p => Object.values(p.orders).every(o => o.kind === 'hold')));
     assert.ok(choices.some(p => {
@@ -161,9 +161,9 @@ test('a one-heart fighter takes its last shot even when a cast cannot be cancele
   }
 });
 
-test('a threatened shooter gets an Aegis against an advancing ranged pair', () => {
+test('a threatened shooter gets Divine Phalanx against an advancing ranged pair', () => {
   for (const seat of [0, 1]) {
-    const { state, runner } = raid(seat, [['robin', 2, 3], ['athena', 1, 3]],
+    const { state, runner } = raid(seat, [['robin', 2, 3], ['athena', 1, 3], ['tin', 0, 3]],
       [['robin', 4, 2], ['blackbeard', 4, 4]]);
     const v = core.publicView(state, seat);
     const context = core.tacticalBoard(v, seat);

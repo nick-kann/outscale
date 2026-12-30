@@ -9,8 +9,8 @@ export function duelViews({fighters,createMatch,resolveRound,sceneFor,validate,b
  const records=(v,fn)=>Object.fromEntries(Object.entries(v).map(([key,value])=>[id(key),fn(value)]))
  function flip(v){
   const out={...v}
-  for(const key of ['id','v','target','source','victim','other','link','assist'])if(v[key])out[key]=id(v[key])
-  for(const key of ['k','from','to','landing','preview','second'])if(v[key]!=null)out[key]=cell(v[key])
+  for(const key of ['id','v','target','source','victim','other','link','assist','spirit'])if(v[key])out[key]=id(v[key])
+  for(const key of ['k','from','to','landing','preview','second','grave','origin'])if(v[key]!=null)out[key]=cell(v[key])
   if(v.foe!=null)out.foe=!v.foe
   if(v.hits)out.hits=v.hits.map(flip)
   if(v.order)out.order=flip(v.order)

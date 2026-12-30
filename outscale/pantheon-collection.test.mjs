@@ -174,7 +174,7 @@ test('all 90 charges from both seats, canonical validation, immutable forecast a
   if(type==='werewolf'){
    target.hp=1;args=[shoot(s,id,'')];args[0][id]=opts(s,id).find(o=>!o.skill&&o.victim===target.id)
   }else if(type==='tin'){delete s.board[target.id];args=[shoot(s,key('zeus',true))]}
-  else if(['ra','hades'].includes(type)){
+  else if(type==='ra'){
    ally.hp=1
    args=[shoot(s,key('david',true))]
    args[0][key('david',true)]=opts(s,key('david',true)).find(o=>!o.skill&&o.victim===ally.id)
@@ -188,6 +188,7 @@ test('all 90 charges from both seats, canonical validation, immutable forecast a
    if(type==='apollo')delete s.board[key('david',true)]
    if(type==='apollo')add('mulan','E4',true)
    if(type==='reaper')target.hp=2
+   if(type==='hades')s.marks.push({kind:'grave',id:key('zeus'),foe:side,k:side?48-pos('D1'):pos('D1')})
    if(type==='ares')add('mulan','B2',true)
    if(type==='einstein')delete s.board[key('david',true)]
    if(type==='shere')target.hp=3
@@ -208,7 +209,7 @@ test('all 90 charges from both seats, canonical validation, immutable forecast a
 })
 
 test('Quick Draw interrupts a lethal basic, but a shielded shooter fires and a skill is safe',()=>{
- const s=board(['billy','D4'],['r-robin','E4',2],['r-athena','E3'])
+ const s=board(['billy','D4'],['r-robin','E4',2],['r-athena','E3'],['r-tin','F3'])
  const quick=use(s,'billy','E4'),shot=shoot(s,'r-robin','D4')
  eq(play(s,quick,shot).next.board.billy.hp,3)
  const q=play(s,quick,shot,use(s,'r-athena','E4'))

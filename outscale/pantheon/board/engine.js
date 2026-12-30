@@ -1,11 +1,11 @@
 // Pantheon board playtest. This module contains no rendering or player input.
 // Coordinates rotate the paper rules sideways. A is home for seat 0, G for seat 1.
-const rulesVersion='pantheon-board-90-v2'
+const rulesVersion='pantheon-board-90-v3'
 const baseId=id=>id.startsWith('r-')?id.slice(2):id
 const uid=(type,seat)=>seat?'r-'+type:type
 const cards={...fighters,...Object.fromEntries(Object.entries(fighters).map(([key,val])=>['r-'+key,val]))}
 const heroName=id=>cards[id][0],short=id=>({robin:'Robin',reaper:'Reaper',tin:'Tin',wukong:'Wukong',nightingale:'Florence',monster:'Monster',jekyll:'Jekyll',michael:'Michael',mermaid:'Mermaid',horseman:'Horseman',invisible:'Invisible',pigs:'Pig',gingerbread:'Gingerbread',alexander:'Alexander',witch:'Witch',cyclops:'Cyclops',minotaur:'Minotaur'}[baseId(id)]||heroName(id))
-const passive=id=>['ra','werewolf','tin','hades'].includes(baseId(id))
+const passive=id=>['ra','werewolf','tin'].includes(baseId(id))
 const at=(x,y)=>7*y+x,X=k=>k%7,Y=k=>Math.floor(k/7)
 const label=k=>String.fromCharCode(65+X(k))+(1+Y(k))
 const cells=Array.from({length:49},(_,i)=>i)
@@ -28,7 +28,7 @@ function boardIndex(board,marks=[],teams=[]){
  }
  const walls=new Set(),cover=new Set()
  for(const m of marks){
-  if(m.kind==='wall'||m.kind==='shade')walls.add(m.k)
+  if(m.kind==='wall')walls.add(m.k)
   if(m.kind==='cover')cover.add(m.k)
  }
  tiles.cover=cover
@@ -103,10 +103,14 @@ function legal(board,u,round,index=boardIndex(board),hand=index.teams[+u.foe]?.h
   special('wall',u)
   for(const v of foes)if(distance(k,v.k)===1)attack(v,2,true)
   break
- case 'nightingale':case 'athena':
-  for(const v of friends)if(v.id!==id&&distance(k,v.k)<=4&&(type==='athena'||v.hp<cards[v.id][2]))
-   special(type==='athena'?'shield':'heal',v)
+ case 'nightingale':
+  for(const v of friends)if(v.id!==id&&distance(k,v.k)<=4&&hurt(v))special('heal',v)
   break
+ case 'athena':{
+  const allies=friends.filter(v=>v.id!==id&&distance(k,v.k)<=4)
+  for(const v of allies)for(const w of allies)if(w!==v)special('shield',v,{other:w.id})
+  break
+ }
  case 'blackbeard':
   for(const dir of [-1,1,-7,7]){
    const line=cells.filter(t=>dir===1||dir===-1?Y(t)===Y(k)&&(t-k)*dir>0&&distance(t,k)<=9:X(t)===X(k)&&(t-k)*dir>0&&distance(t,k)<=9)
@@ -131,7 +135,11 @@ function legal(board,u,round,index=boardIndex(board),hand=index.teams[+u.foe]?.h
    if(type==='david'&&d<=9&&cards[v.id][1]>=5)attack(v,3,true)
    if(type==='robin'&&d<=9&&v.hp<cards[v.id][2])attack(v,3,true)
    if(type==='reaper'&&d<=9&&v.hp<=3)attack(v,3,true,{pierce:true})
-   if(type==='hercules'&&d===1)attack(v,5,true)
+   if(type==='hercules'&&d===1){
+    const back=tiles[offset(v.k,v.k-k)]
+    if(back&&back.foe===v.foe)attack(v,4,true,{hits:[hit(v,4),hit(back,1)],other:back.id})
+    else attack(v,3,true)
+   }
    if(d>9||blocker(board,k,v.k,tiles))continue
    if(type==='odin'&&round<20)attack(v,2,true,{mark:Y(v.k)})
    if(type==='zeus'){
@@ -151,7 +159,8 @@ function legal(board,u,round,index=boardIndex(board),hand=index.teams[+u.foe]?.h
  return options
 }
 function optionKey(o){
- return [o.kind,o.k,+!!o.skill,o.victim,o.other,o.choice,o.landing,o.second,o.passenger,o.revive,
+ return [o.kind,o.k,+!!o.skill,o.victim,o.other,
+  o.kind==='hades'?o.hits.map(h=>h.spirit+'>'+h.victim).join('/'):o.choice,o.landing,o.second,o.passenger,o.revive,
   o.link,o.targets?.join('.'),o.assist].join(':')
 }
 const destinations=o=>o.landing==null?(o.to==null?[]:[o.to]):o.to==null?[o.landing]:[o.to,o.landing]

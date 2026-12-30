@@ -75,21 +75,26 @@ function setAction(next){
  pending=next==='hold'?choices(active,next)[0]:null
  render()
 }
+// Either marked enemy can be the first tap. Keep the canonical engine key
+// for validation and remember only the tapped square for confirmation.
+function aimCell(o){return o?.aim??o?.k}
 function chooseCell(k){
  if(mode==='deal'){selectSlot(k);return}
  if(mode!=='plan')return
  let unit=lookup(planning(),k)
- if(pending?.k===k){accept();return}
+ if(aimCell(pending)===k){accept();return}
  if(unit&&roster.includes(unit.id)&&unit.id!==active&&!choices(active,action).some(o=>o.k===k)){selectHero(unit.id);return}
  if(unit&&used(unit.id)){tell(heroName(unit.id)+' acts next round');return}
- const list=choices(active,action).filter(o=>o.k===k)
+ const list=choices(active,action).filter(o=>o.k===k||
+  o.kind==='ares'&&o.targets.includes(unit?.id)||
+  o.kind==='hades'&&o.hits.some(h=>h.victim===unit?.id))
  if(list.length>1){
   showSheet('<div class="sheetTop">'+cards[active][5]+'<small>'+label(k)+'</small></div><p>'+cards[active][6]+'</p><div id="variants"></div><div class="links tail"><button id="back">Back</button></div>')
   $('back').onclick=closeSheet
   for(const o of list){
    const b=document.createElement('button')
    b.textContent=orderDetail(active,o)
-   b.onclick=()=>{closeSheet();pending=o;render()}
+   b.onclick=()=>{closeSheet();pending=o.k===k?o:{...o,aim:k};render()}
    $('variants').append(b)
   }
   return
@@ -123,6 +128,7 @@ function releaseOrder(id){
 function accept(){
  if(mode!=='plan'||!pending)return
  const confirmed=active
+ if(pending.aim!=null){pending={...pending};delete pending.aim}
  releaseOrder(active)
  if(pending.link){
   releaseOrder(pending.link)
@@ -138,6 +144,15 @@ function accept(){
  ],{duration:350,easing:'ease-out'})
 }
 function orderDetail(id,o){
+ const type=baseId(id)
+ if(o.skill){
+  if(type==='hermes')return label(o.to)+' · '+short(o.link)+' to '+label(o.landing)+' · Both orders'
+  if(type==='heimdall')return 'Guard '+label(o.to)+' · Clash stops both'
+  if(type==='athena')return short(o.victim)+' +3 now · '+short(o.other)+' +2 if adjacent'
+  if(type==='hercules')return o.other?short(o.victim)+' −4 · '+short(o.other)+' −1':short(o.victim)+' −3 · Push away'
+  if(type==='ares')return o.targets.map(short).join(' + ')+' · 0, 2 or 3 each'
+  if(type==='hades')return o.hits.map(h=>label(h.grave)+' '+short(h.spirit)+' → '+short(h.victim)+' −'+h.amount).join(' · ')
+ }
  if(o.kind==='hold')return 'Hold position'
  if(o.kind==='palm')return 'Next round · 3 to all enemies, 1 for Hold'
  if(o.kind==='walk')return label(start[id].k)+' → '+label(o.to)+(o.link?' with '+short(o.link):'')
@@ -156,6 +171,7 @@ function orderDetail(id,o){
  return [o.choice,o.victim!==id?short(o.victim):label(o.k),o.landing!=null?'→ '+label(o.landing):'',o.link?'Hold':''].filter(Boolean).join(' ')
 }
 function describe(id,o){
+ if(o.assist&&baseId(o.assist)==='hermes')return 'Fly with Hermes'
  if(o.kind==='hold')return 'Hold position'
  if(o.skill)return cards[id][5]+' · '+orderDetail(id,o)
  return o.kind==='walk'?'Move to '+label(o.to):'Attack '+short(o.victim)
@@ -187,18 +203,25 @@ function planUI(){
  document.querySelector('.stats').innerHTML='<span><small>HP</small>'+u.hp+'/'+hp+'</span><span><small>ATK</small>'+(atk+(u.bonus||0))+'</span><span><small>RNG</small>'+range+'</span>'
  for(const b of $('commands').children){
   const a=b.dataset.action;b.setAttribute('aria-pressed',a===action)
-  if(a==='skill')b.lastChild.textContent=power
+  if(a==='skill')b.lastChild.textContent=id==='hades'?'Underworld':power
   b.classList.toggle('unavailable',choices(id,a).length===0)
   b.setAttribute('aria-label',b.textContent+(b.classList.contains('unavailable')?' unavailable':''))
  }
  let title=action==='skill'?power:action==='hold'?'Hold position':action==='walk'?'Move':'Attack'
  let desc=action==='skill'?info:action==='walk'?choices(id,'walk').length?'Choose a lit square':'No free tiles':'Choose a target'
- if(action==='skill'&&desc.length>72)desc='Choose a gold tile · Tap You for ability details'
+ if(action==='skill'&&desc.length>72)desc=({
+  athena:'Choose the first ally, then their shield partner',
+  hades:'Choose a target, then one or two grave shots',
+  hermes:'Pick a landing · Your ally also spends an order',
+  heimdall:'Choose a home tile to contest',
+  hercules:'Strike and push · Line up two for a collision',
+  ares:'Mark one or two enemies who may trade blows'
+ })[id]||'Choose a gold tile · Tap You for ability details'
  let hint=''
  if(pending){
   const o=pending
   desc=orderDetail(id,o)
-  hint='Tap again to '+(o.kind==='hold'?'hold':o.kind==='walk'?'move':o.skill?'cast':'attack')
+  hint='Tap again to '+(o.kind==='hold'?'hold':o.skill?'cast':o.kind==='walk'?'move':'attack')
  }
  const count=Object.keys(orders).length
  footnote((orders[id]?'Revise':(count+1)+' / '+roster.length)+' · '+title,desc,hint?[[hint]]:[['Summons',backToDeal,'quiet']])
@@ -214,12 +237,17 @@ function explainAction(key){
   $('back').onclick=closeSheet
  }else tell(key==='hit'?'No clear targets in range':'No open tiles')
 }
+function moveFacing(from,to){
+ if(X(from)===X(to))return to>from?2:0
+ return X(to)>X(from)?1:3
+}
 function orderPins(){
  for(const [id,o] of Object.entries(orders)){
   if(mode==='plan'&&id===active)continue
   const [x,y]=foot(start[id].k)
-  const icon=o.kind==='hold'?waitMark:o.kind==='walk'?lead:o.kind==='wall'?waitMark:bladeMark
-  const dir=o.kind==='walk'?o.to===start[id].k+7?2:o.to===start[id].k-7?0:X(o.to)>X(start[id].k)?1:3:0
+  const to=o.assist==='hermes'?orders.hermes.landing:o.to
+  const icon=to!=null?lead:o.kind==='hold'||o.kind==='wall'||o.kind==='shield'?waitMark:bladeMark
+  const dir=to!=null?moveFacing(start[id].k,to):0
   const pin=makeCanvas(28,16),c=pin.getContext('2d')
   pin.className='orderPin';pin.id='order-'+id
   pin.setAttribute('aria-hidden','true')
@@ -227,7 +255,9 @@ function orderPins(){
   glyph(c,orderCheck,8,8,0,jade)
   glyph(c,icon,22,8,dir,o.skill?gold:o.kind==='hit'?amber:sky)
   $('bodies').append(pin)
-  if(o.kind==='walk')skin(o.to,jade,'open')
+  if(to!=null)skin(to,jade,'open')
+  else if(o.kind==='hades')for(const h of o.hits)route(ink,h.grave,start[h.victim].k,gold)
+  else if(o.kind==='ares')for(const t of o.targets)skin(start[t].k,gold,'aim')
   else if(o.victim&&o.victim!==id)route(ink,start[id].k,o.k,o.skill?gold:amber)
  }
 }
@@ -254,6 +284,7 @@ function boardOrders(){
   for(const h of pending.hits){
    const target=start[h.victim].k
    skin(target,amber,'aim')
+   if(h.spirit){skin(h.grave,gold,'set');route(ink,h.grave,target,gold)}
    if(id==='zeus'&&from!==k)route(ink,from,target,gold)
    from=target
   }
@@ -261,18 +292,18 @@ function boardOrders(){
  commandFocus(u)
  orderPins()
  for(const o of new Map(opts.map(o=>[o.k,o])).values()){
-  const lit=pending?.k===o.k
+  const lit=aimCell(pending)===o.k
   if(o.kind==='walk'){
-   let [px,py]=mid(o.to),q=o.to===k+7?2:o.to===k-7?0:X(o.to)>X(k)?1:3
+   let [px,py]=mid(o.to),q=moveFacing(k,o.to)
    skin(o.to,lit?gold:jade,lit?'set':'open')
    let art=step,lift=2
-   if(q===0){
+   if(o.to===k-7){
     const edge=view(X(k),Y(k)-1)[1],free=y-size-6-edge
     if(free<26)art=free<21?smallStep:shortStep
     if(free<21)lift=1.25
     py=min(py,edge+free/2+1)
    }
-   if(q===2)py=max(py,y+17)
+   if(o.to===k+7)py=max(py,y+17)
    if(o.skill&&id==='mulan'){
     const below=Y(o.to)>Y(k)
     if(lit)hoverCue(diagonal,px,py,below?1:0,gold,lift)
@@ -285,7 +316,7 @@ function boardOrders(){
   }else{
    const p=o.skill?gold:amber,[a,b]=foot(o.k)
    skin(o.k,p,lit?'set':'aim')
-   if(lit||opts.length===1)route(ink,k,o.k,p)
+   if((lit||opts.length===1)&&o.kind!=='hades')route(ink,k,o.k,p)
    if(lit){
     baseRing(ground,a,b,22,4,p)
     hoverCue(focus,a,b-unitSize(o.victim)-18,0,p)
@@ -300,7 +331,7 @@ function placeTargets(board=planning()){
   const k=+el.dataset.k,u=lookup(board,k),[x,y]=mid(k)
   const h=view(0,Y(k)+1)[1]-view(0,Y(k))[1]
   const w=view(1,Y(k)+.5)[0]-view(0,Y(k)+.5)[0]
-  const on=mode==='plan'?pending?.k===k:slot===k
+  const on=mode==='plan'?aimCell(pending)===k:slot===k
   let cy=y
   if(mode==='plan'&&k===start[active].k-7)cy-=3
   position(el,round(x),round(cy));el.style.width=round(w)+'px';el.style.height=round(h)+'px'
@@ -310,9 +341,10 @@ function placeTargets(board=planning()){
    el.style.setProperty('--marker-y',($('cue').offsetTop+18-round(cy)+round(h)/2)+'px')
   }
   const current=mode==='plan'&&u?.id===active
+  const grave=!u&&state.marks.find(m=>m.kind==='grave'&&m.k===k&&openGrave(m,board))
   el.setAttribute('aria-current',String(current))
   const order=mode==='plan'&&u&&!current&&orders[u.id]
-  el.setAttribute('aria-label',(current?'Commanding ':'')+(on?'Confirm ':'')+(u?heroName(u.id)+' '+u.hp+' HP, ':'')+label(k)+
+  el.setAttribute('aria-label',(current?'Commanding ':'')+(on?'Confirm ':'')+(u?heroName(u.id)+' '+u.hp+' HP, ':grave?heroName(grave.id)+' grave, ':'')+label(k)+
    (order?', Order set, '+describe(u.id,order):''))
  }
 }

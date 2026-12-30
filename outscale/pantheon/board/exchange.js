@@ -58,7 +58,7 @@ function exchange(state,plans,record=true){
   if(stone.has(id)&&o.kind!=='stone')continue
   const type=typeOf(id),v=o.victim
   casts.push({id,o,type,v,u:board[id]})
-  event('cast',id,{k:o.k,target:v,choice:o.choice,landing:o.landing,other:o.other})
+  event('cast',id,{k:o.k,target:v,choice:o.choice,landing:o.landing,other:o.other,targets:o.targets})
  }
  const direct=v=>!gone.has(v)&&!stone.has(v)
  for(const {id,o,type,v,u} of casts){
@@ -83,7 +83,7 @@ function exchange(state,plans,record=true){
    break
   case 'santa':for(const t of o.targets)heal(t,1);break
   case 'toothfairy':if(holding(v))heal(v,2);break
-  case 'athena':work[v].aegis+=3;fresh[v]=3;break
+  case 'athena':shield(v,3);break
   case 'leonidas':for(const t of original)if(t.foe===u.foe&&distance(u.k,t.k)<=1)shield(t.id,t.id===id?3:2);break
   case 'alexander':
    for(const t of original)if(t.foe===u.foe&&X(t.k)===X(u.k)&&distance(t.k,u.k)===1&&orders[t.id]?.to===t.k+forward(u))shield(t.id,2)
@@ -167,13 +167,16 @@ function exchange(state,plans,record=true){
  }
  const protectedBoard=record?snapshot():null
  const ignored=(v,area)=>stone.has(v)||gone.has(v)&&(!area||typeOf(v)==='nemo')||missed.has(v)&&!area
- const retaliation=new Set()
- function wound(id,v,n,phase,pierce=false,bypass=false){
+ // Only track combat participation for rounds that need a War snapshot.
+ const retaliation=new Set(),launched=new Set()
+ const warActive=casts.some(c=>c.type==='ares')
+ const dealt=warActive&&new Set(),received=warActive&&new Set()
+ function wound(id,v,n,phase,pierce=false,bypass=false,origin,spirit){
   const t=work[v]
   if(!t||stone.has(v)||n<=0)return 0
   let loss=n
   if(!bypass){
-   if(typeOf(v)==='tin'&&t.ready&&distance((work[id]||board[id]||t).k,t.k)>1){
+   if(typeOf(v)==='tin'&&t.ready&&distance(origin??(work[id]||board[id]||t).k,t.k)>1){
     trigger(v);armor[v]=2
    }
    const reduce=Math.min(armor[v]||0,loss)
@@ -193,20 +196,27 @@ function exchange(state,plans,record=true){
   t.hp-=taken
   if(taken){
    t.lost=true
+   if(warActive){dealt.add(id);received.add(v)}
    if(t.sleep)t.sleep=false
    if(!t.hp)ko.add(v)
   }
   if(record){
-   event(phase,id,{target:v,k:t.k,amount:n,loss:taken,hp:t.hp})
+   const hit={target:v,k:t.k,amount:n,loss:taken,hp:t.hp}
+   if(spirit)Object.assign(hit,{origin,spirit})
+   event(phase,id,hit)
    if(phase==='hit'||phase==='quick'){
     damage[v]=(damage[v]||0)+n;blocked[v]=(blocked[v]||0)+n-loss
    }else if(!delayed.includes(v))delayed.push(v)
   }
   return taken
  }
- function strike(id,v,n,special=true,pierce=false,phase='hit'){
-  if(record)attacks.push({id,v,amount:n,skill:special,pierce,phase})
-  return wound(id,v,n,phase,pierce)
+ function strike(id,v,n,special=true,pierce=false,phase='hit',origin,spirit){
+  if(record){
+   const attack={id,v,amount:n,skill:special,pierce,phase}
+   if(spirit)Object.assign(attack,{origin,spirit})
+   attacks.push(attack)
+  }
+  return wound(id,v,n,phase,pierce,false,origin,spirit)
  }
  // Quick Draw is a separate volley. Ordinary hits remain committed on a KO.
  for(const {id,type,v} of casts)if(type==='billy'&&basic(v)&&!ignored(v,false)){
@@ -214,10 +224,11 @@ function exchange(state,plans,record=true){
   if(!work[v].hp)cancel.add(v)
  }
  const volley=[],drain={}
- function queue(id,v,n,special=true,pierce=false,area=false){
-  if(ignored(v,area)||typeOf(v)==='alice'&&skill(v)&&distance(board[id].k,board[v].k)>1)return
+ function queue(id,v,n,special=true,pierce=false,area=false,shade){
+  const origin=shade?.grave??board[id].k
+  if(ignored(v,area)||typeOf(v)==='alice'&&skill(v)&&distance(origin,board[v].k)>1)return
   if(special)n-=weak[id]||0
-  if(n>0)volley.push({id,v,n,special,pierce,area})
+  if(n>0)volley.push({id,v,n,special,pierce,area,origin,spirit:shade?.spirit})
  }
  for(const [id,o] of entries){
   const type=typeOf(id),v=o.victim
@@ -238,26 +249,44 @@ function exchange(state,plans,record=true){
    let n=h.amount
    if(type==='bunyan')n=Math.min(5,2+work[target].aegis+(shields[target]||0))
    if(type==='helsing'&&heals[target])n=4
-   const area=o.area||type==='blackbeard'||type==='zeus'&&i>0||type==='wukong'&&target!==o.victim
-   queue(id,target,n,true,!!o.pierce,area)
+   const area=o.area||type==='hercules'&&i===1||type==='blackbeard'||type==='zeus'&&i>0||type==='wukong'&&target!==o.victim
+   // A new arrival may occupy a chosen grave. Anubis can also retire it this round.
+   if(h.spirit&&(drops.some(t=>t.k===h.grave)||work[h.spirit]))continue
+   queue(id,target,n,true,!!o.pierce,area,h)
   }
  }
  // Deterministic ties, independent of the order players clicked their units.
  volley.sort((a,b)=>Number(b.pierce)-Number(a.pierce)||b.n-a.n||board[a.id].k-board[b.id].k)
  // Riveted Plate applies to the whole volley, piercing first, even if
  // an adjacent hit sorts ahead of the ranged trigger.
- for(const a of volley)if(typeOf(a.v)==='tin'&&work[a.v].ready&&!redirect[a.v]&&distance(board[a.id].k,board[a.v].k)>1){
+ for(const a of volley)if(typeOf(a.v)==='tin'&&work[a.v].ready&&!redirect[a.v]&&distance(a.origin,board[a.v].k)>1){
   trigger(a.v);armor[a.v]=2
  }
  for(const a of volley){
+  // A dodged or redirected punch cannot also hit the fighter behind its target.
+  if(a.area&&typeOf(a.id)==='hercules'&&!launched.has(a.id))continue
   if(!a.area&&decoy.delete(a.v)){a.miss=true;continue}
   if(!a.area&&redirect[a.v]){
    const r=redirect[a.v];delete redirect[a.v];a.v=r
   }
-  const n=strike(a.id,a.v,a.n,a.special,a.pierce)
+  const n=strike(a.id,a.v,a.n,a.special,a.pierce,'hit',a.spirit?a.origin:undefined,a.spirit)
+  if(a.special&&typeOf(a.id)==='hercules'&&a.v===orders[a.id].victim)launched.add(a.id)
   if(typeOf(a.id)==='dracula'&&a.special&&n)drain[a.id]=n
  }
  for(const id of retaliation)for(const v of original)if(v.foe!==board[id].foe&&distance(v.k,board[id].k)===1)strike(id,v.id,1)
+ // Snapshot both sides before the first retaliation so two Ares cannot trigger one another.
+ const war=[]
+ for(const {type,id,o} of casts)if(type==='ares')for(const v of o.targets){
+  if(ignored(v,false)||!work[v].hp||typeOf(v)==='alice'&&skill(v)&&distance(board[id].k,board[v].k)>1)continue
+  const n=Number(dealt.has(v))+Number(received.has(v))
+  if(n&&n+1>(weak[id]||0))war.push({id,v,amount:n+1-(weak[id]||0)})
+ }
+ for(const {id,v,amount} of war){
+  if(decoy.delete(v))continue
+  const dest=redirect[v]||v
+  delete redirect[v]
+  strike(id,dest,amount)
+ }
  for(const {id,type} of casts)if(type==='dracula'&&work[id].hp&&drain[id])heal(id,drain[id])
  for(const {id,foe,k} of original)if(typeOf(id)==='ra'&&active(id)&&work[id].ready&&work[id].hp){
   const ally=mine(work,+foe).filter(v=>!v.hp&&distance(k,v.k)<=4)
@@ -276,13 +305,14 @@ function exchange(state,plans,record=true){
  const claims=[],clashes=new Set()
  for(const [id,o] of entries)if(o.to!=null&&canMove(id)&&!(o.skill&&typeOf(id)==='houdini')&&!missed.has(id)){
   if(o.landing!=null&&!canMove(o.victim))continue
+  if(typeOf(id)==='hermes'&&missed.has(o.victim))continue
   claims.push({id,to:o.to,source:id})
   if(o.landing!=null)claims.push({id:o.victim,to:o.landing,source:id})
  }
  for(const a of claims)if(occupied(a.to)||claims.some(b=>b!==a&&a.to===b.to))clashes.add(a.source)
  for(const a of claims)move(a.id,a.to,a.source,'step',clashes.has(a.source))
  const pushed=[]
- const blockedCell=k=>state.marks.some(m=>(m.kind==='wall'||m.kind==='shade')&&m.k===k)
+ const blockedCell=k=>state.marks.some(m=>m.kind==='wall'&&m.k===k)
  function push(id,to,source,swap=false){
   if(!canMove(id)||to==null||goalFor(work[id],to)||blockedCell(to)||!swap&&occupied(to))return false
   pushed.push({id,to,source,swap})
@@ -310,6 +340,9 @@ function exchange(state,plans,record=true){
   case 'leonardo':case 'peter':if(holding(v))push(v,o.landing,id);break
   case 'pegasus':push(v,o.landing,id);break
   case 'mermaid':if(basic(v)&&!cancel.has(v))push(v,o.landing,id);break
+  case 'hercules':
+   if(!o.other&&launched.has(id))push(v,offset(t.k,board[v].k-u.k),id)
+   break
   case 'spartacus':if(!t.hp)push(id,o.k,id);break
   case 'ahab':if(direct(v)&&!missed.has(v))push(v,offset(t.k,toward(t.k,u.k)),id);break
   case 'hook':if(direct(v))push(v,o.landing,id);break
@@ -377,11 +410,17 @@ function exchange(state,plans,record=true){
   v.aegis=Math.min(v.aegis,fresh[a.id]||0)
   if(v.hp)continue
   dead[+v.foe].push(typeOf(v.id))
-  const h=uid('hades',v.foe)
-  if(h!==v.id&&board[h]&&work[h].ready&&active(h)&&work[h].hp){
-   trigger(h);mark(h,'shade',{k:v.k})
+  // Record deaths before Hades enters play too. A grave never occupies a tile.
+  mark(v.id,'grave',{k:v.k})
+ }
+ for(const {type,id,v,o} of casts)if(type==='athena'){
+  const a=work[v],b=work[o.other]
+  if(a.hp&&b.hp&&distance(a.k,b.k)===1&&progressOf(a)<6&&progressOf(b)<6&&round<20){
+   b.aegis+=2;event('relay',id,{target:b.id,amount:2,k:b.k})
   }
  }
+ // A revival consumes the grave. A later defeat may leave a new one.
+ if(round<20)for(const g of state.marks)if(g.kind==='grave'&&!work[g.id])marks.push(g)
  const after=record?snapshot():null
  if(record)for(const id of fallen)delete after[id]
  const final=work,score=[0,0],crossings=[]

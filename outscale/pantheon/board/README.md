@@ -4,6 +4,8 @@ The shared board source, optimized bots, two arenas and review demos are here on
 
 **Standalone bot trial.** All 90 fighters are available in Edit deck. Choose Edit rival deck before changing cards to give any bot a custom lineup for this session. Reset in that view restores its preset. Choose secondary options such as a passenger or wish before confirming the tile. [Implementation notes](RULES.md) describe the current rulings, effect events and seat-specific playback. The standalone trial retains its original sprites for comparisons. The new picker entry uses the [90-fighter animation library](../motion/README.md).
 
+**Current rules** · [Six Legendary signatures](../board-design.md#legendary-signatures) are active in the player, worker and friend duels. Use [v3 playback cues](RULES.md#legendary-playback) for effects. The standalone round study and the older beta remain historical references.
+
 ## Build and play
 
 From the repository root, use Node 22 or later. Building requires no packages, external downloads or earlier build artifacts.
@@ -55,7 +57,7 @@ The hand shows bronze for Common, blue for Rare, gold for Legendary and a multic
 From the repository root, run the focused board, Palm and live beta tests. The board tests cover 2,401 sight lines, the baseline abilities, hidden hands and forecast agreement with full playback.
 
 ```sh
-node --test outscale/pantheon-friends.test.mjs outscale/pantheon-collection.test.mjs outscale/pantheon-board.test.mjs outscale/pantheon-palm.test.mjs outscale/pantheon.test.mjs
+node --test outscale/pantheon-legendary.test.mjs outscale/pantheon-friends.test.mjs outscale/pantheon-collection.test.mjs outscale/pantheon-board.test.mjs outscale/pantheon-palm.test.mjs outscale/pantheon.test.mjs
 ```
 
 For additional checks, run the following from `outscale/pantheon/board/` after building. The browser scripts use Python 3, Playwright and Chromium. They start temporary loopback servers. Set `CHROMIUM` to override the browser path. The [playtest flow](tests/play.py) substitutes a local channel for the PeerJS network layer. Separately test a real invite on two devices, including a rematch and leaving.
@@ -64,6 +66,7 @@ For additional checks, run the following from `outscale/pantheon/board/` after b
 node tests/puzzles.cjs
 node tests/tier-games.cjs 672 lookahead 2 288
 python3 tests/play.py
+python3 tests/legendary.py
 python3 tests/rounds.py
 python3 tests/raider.py
 python3 tests/test_ui.py

@@ -271,6 +271,20 @@ function signatureValue(u,o,board,index){
  const inFront=t=>t.k+forward(t)
  const shooting=t=>us.some(a=>distance(a.k,t.k)<=cards[t.id][4]**2)
  switch(type){
+ case 'hercules':return o.other?6:runner(v)?12:4
+ case 'athena':return (distance(board[o.other].k,v.k)===1?3:0)+(danger(board[o.other])?2:0)
+ case 'hermes':{
+   const open=t=>!them.some(e=>Y(t)===Y(e.k)&&(e.k-t)*f>0)
+   const lanes=Number(open(o.to))+Number(open(o.landing))-Number(open(k))-Number(open(v.k))
+   if(runner(v)&&open(v.k))return -50
+   return 7*lanes+(tiles[k+f]||tiles[v.k+f]?5:0)+(progressOf(u)>=2?2:-4)
+  }
+ case 'heimdall':return them.some(t=>runner(t)&&Y(t.k)===Y(o.to))?15:-16
+ case 'ares':return o.targets.reduce((n,t)=>{
+   const e=board[t],shoots=shooting(e),hit=us.some(a=>a!==u&&distance(a.k,e.k)<=cards[a.id][4]**2&&!blocker(board,a.k,e.k,tiles))
+   return n+(shoots&&hit?10:shoots||hit?7:0)
+  },0)
+ case 'hades':return o.hits.length===2?5:1
  case 'buddha':return them.length*3+them.filter(t=>t.hp<=3).length*2
  case 'medusa':return runner(v)?210:shooting(v)?9:4
  case 'invisible':case 'cheshire':case 'alice':case 'tortoise':return danger(u)?9:-7
@@ -308,7 +322,7 @@ function signatureValue(u,o,board,index){
  case 'cerberus':return them.filter(t=>Math.abs(Y(t.k)-Y(k))<=1&&[1,2].includes((X(t.k)-X(k))*f)).length*6
  case 'jekyll':return !danger(u)&&progressOf(u)>=1&&progressOf(u)<4&&them.some(t=>distance(t.k,k)<=9)?9:-8
  case 'dracula':return hurt(u)?6:0
- case 'gingerbread':case 'hermes':case 'heimdall':return tiles[k+f]&&!them.some(t=>Y(t.k)===Y(o.to))?9:0
+ case 'gingerbread':return tiles[k+f]&&!them.some(t=>Y(t.k)===Y(o.to))?9:0
  case 'horseman':return runner(v)&&v.hp<=3?110:shooting(v)?3:10
  case 'frost':return tiles[k+f]?.foe!==u.foe&&tiles[k+f]&&u.hp<=2?16:0
  case 'leonardo':case 'pegasus':case 'peter':return gain(o.landing)*5+(danger(v)?6:1)

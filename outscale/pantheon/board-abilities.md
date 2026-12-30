@@ -4,7 +4,7 @@
 
 **Give every fighter one moment per duel.** Ten distinct cards each. Five living fighters per side. One 7×7 board on phone and desktop. Energy buys fighters. An active signature uses that fighter’s order and its single charge. A passive spends its charge automatically. Both players can see which charges are left.
 
-The cards below are a playtest draft for the 17 fighters in practice. Prices and stats come from the [earlier board study](playtests/board-and-decks.md#simulation-cards) with two changes. Blackbeard’s basic range rises to 3. Ra’s falls to 2. The [full-roster comparison](playtests/full-roster.md#individual-experiments) retested these ranges against all 90 fighters. The published beta still uses its original rules.
+These 17 cards and the other 73 compile into shared board v3. See the [Legendary orders and counters](board-design.md#legendary-signatures). Prices and stats come from the [earlier board study](playtests/board-and-decks.md#simulation-cards) with two changes. Blackbeard’s basic range rises to 3. Ra’s falls to 2. The [full-roster comparison](playtests/full-roster.md#individual-experiments) retested these ranges against all 90 fighters. The separate Pantheon Beta still uses its original rules.
 
 ## How to read a card
 
@@ -19,7 +19,7 @@ The cards below are a playtest draft for the 17 fighters in practice. Prices and
 | Mulan | 2 | 4 | 2 | 1 | **Flank.** Step one square diagonally forward. It can win the duel. | Cover both landing squares or move a defender into her chosen square to cause a collision. |
 | David | 1 | 3 | 1 | 2 | **Giant Slayer.** Deal 3 to a fighter costing 5 or more. Reach 3. | Lead with a cheap fighter. Approach David with your expensive one after he spends the stone. |
 | Robin Hood | 3 | 3 | 2 | 3 | **Thread the Needle.** Deal 3 to a wounded enemy. Reach 3. | Keep a wounded runner four squares away or shield them. A guard alone cannot stop this arrow. |
-| Hercules | 5 | 7 | 3 | 1 | **Lion’s Blow.** Deal 5 to an adjacent enemy. | Keep a gap. If he is already next to you, brace before trying to move. |
+| Hercules | 5 | 7 | 3 | 1 | **Earthshaker.** Hit an adjacent enemy for 3 and push them one square away after movement. If an enemy starts directly behind them, deal 4 and 1 instead. | Stagger your front line. A blocked push leaves the target in place. |
 | Werewolf | 2 | 5 | 2 | 1 | **Blood Hunt · passive.** After his basic hits an enemy who falls, heal him for 2 if he survived the hits. This spends the charge even at full health. | Make him spend it at full health or protect his target. |
 | Grim Reaper | 5 | 5 | 3 | 2 | **Last Hour.** Deal 3 through shields to an enemy with at most 3 hearts. Reach 3. | Heal above three before damage. Tin’s armor can help even when a shield cannot. |
 
@@ -30,7 +30,7 @@ The cards below are a playtest draft for the 17 fighters in practice. Prices and
 | Leonidas | 3 | 6 | 2 | 1 | **Shield Wall.** Shield himself for 3 and each adjacent ally for 2. He may also strike one adjacent enemy for 2 as part of this order. | Shoot outside the wall or use the exchange to pass around it. |
 | Tin Woodman | 4 | 7 | 2 | 1 | **Riveted Plate · passive.** The first round a hit comes from farther than one square away, reduce total direct damage by 2. | Spend a small ranged hit first, or fight him up close. |
 | Florence Nightingale | 1 | 3 | 1 | 1 | **Field Dressing.** Heal another wounded ally for 3 before hits land. Reach 2. | Switch targets. Florence cannot treat herself. |
-| Athena | 3 | 5 | 2 | 1 | **Aegis.** Give another ally a shield of 3. Unused protection follows them through next round. Reach 2. | Threaten two files or let the shield expire. |
+| Athena | 3 | 5 | 2 | 1 | **Divine Phalanx.** Pick two allies within reach 2. Shield the first for 3 this round. If they finish side by side, shield the second for 2 next round. | Separate them or attack the second fighter before the shield passes. |
 | Ra | 4 | 5 | 2 | 2 | **Sunrise · passive.** If Ra survives, return one ally felled within reach 2 to 3 hearts in place. They lose their step. | Strike Ra too, or separate the runner from him. |
 
 ## Change the shape of a fight
@@ -56,10 +56,10 @@ You defend row 7 and score on row 1. Omit every unlisted fighter. Play the rival
 
 1. Queue orders from the starting position. New deployments, including the fighter inside a [Trojan Horse](board-design.md#trojan-horse), wait until next round to act or become targets. Two teammates cannot reserve the same destination. Mulan follows the usual collision rules.
 2. Reveal both plans. Resolve Petrification before the target acts. A petrified fighter loses its order entirely. Show new Palm warnings. Apply healing and shields.
-3. Land hits together, including committed attacks from fighters taking lethal damage. Tin reduces piercing damage first. Aegis absorbs ordinary damage before Shield Wall. Last Hour bypasses both shields. Heals happen before damage, so a valid Last Hour can hit without killing.
-4. Resolve Sunrise before Blood Hunt. If several allies fall, rescue the one closest to scoring, then the leftmost on the fixed A–G board. Revival uses the same cell and roster slot. No charge resets. Blood Hunt requires a surviving attacker and a target still down.
+3. Land hits together, including committed attacks from fighters taking lethal damage. Tin reduces piercing damage first. Carried shields absorb ordinary damage before this round’s shields. Last Hour bypasses both. Heals happen before damage, so a valid Last Hour can hit without killing.
+4. Resolve God of War from the opening damage snapshot, then Sunrise before Blood Hunt. If several allies fall, rescue the one closest to scoring, then the leftmost on the fixed A–G board. Revival uses the same cell and roster slot. No charge resets. Blood Hunt requires a surviving attacker and a target still down.
 5. Move survivors and resolve collisions. Check [Static Trap](board-design.md#static-trap) on entry and [Mjölnir’s return](board-design.md#returning-hammer) after movement. Resolve the previous Gungnir warning against fighters already in play at the start of the round, including ones stepping onto the finish. This delayed hit bypasses ordinary shields, armor and rescue. The mark persists if Odin falls. Resolve Heavenly Palm last, using remaining protection. A petrified fighter is safe from both. Neither warning can start in the final round.
-6. Check crossings as usual. Clones are hit effects and occupy no cells. Each lightning path visits a fighter at most once. Each clone looks at exactly one file, left or right, and picks the eligible enemy closest to their own home edge. No effect creates a sixth fighter or extends the match.
+6. Resolve Divine Phalanx for surviving fielded allies, then check crossings. Defeats leave nonblocking graves for Hades. Clones are hit effects and occupy no cells. Each lightning path visits a fighter at most once. Each clone looks at exactly one file, left or right, and picks the eligible enemy closest to their own home edge. No effect creates a sixth fighter or extends the match.
 
 ## Showing it on a phone
 

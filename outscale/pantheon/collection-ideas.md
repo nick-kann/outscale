@@ -2,7 +2,7 @@
 
 [All 90 stat lines](playtests/fighter-results.md) · [Pair and deck tests](playtests/full-roster.md) · [First 17 fighters](board-abilities.md) · [Board design](board-design.md) · [Collection proposal](roster.md)
 
-These 73 sketches complete the [90-recruit collection](../roster-v8.json). The first versions of all 73 were simulated with the first 17 on the shared board. Each gets one charge per duel. Hades triggers automatically. See the [test assumptions](playtests/full-roster.md#assumptions-and-limitations) and the [earlier ability trials](playtests/board-abilities.md). No rarity or pack changes follow from these ideas.
+These 73 sketches complete the [90-recruit collection](../roster-v8.json). The first versions of all 73 were simulated with the first 17 on the shared board. Each gets one charge per duel. The [six Legendary reworks](board-design.md#legendary-signatures) include an active order for Hades. See the [test assumptions](playtests/full-roster.md#assumptions-and-limitations) and the [earlier ability trials](playtests/board-abilities.md). No rarity or pack changes follow from these ideas.
 
 **Try Cerberus, Gingerbread Man and Sun Tzu next.** Cerberus challenges a last-turn dash, Gingerbread Man can switch files without rushing the goal, and Sun Tzu makes a formation decide whether to split. Each can be explained by highlighting a few squares.
 
@@ -21,7 +21,7 @@ For the next paper tests, keep all five slots occupied by living or temporarily 
 | Anubis | Weigh the Heart | During recruitment, spend his order to return one fallen ally with 3 hearts to a legal home square. Use an open slot. The ally acts next round with its charge spent. |
 | Apollo | Sunshaft | Shoot along an unobstructed diagonal for 3, up to four diagonal steps. |
 | Archangel Michael | Guardian Wings | Shield an adjacent ally for 2. If the shield absorbs a hit, deal 1 to each adjacent enemy. |
-| Ares | Battle Frenzy | Hit every adjacent enemy for 1, plus 1 more to each if at least two are adjacent. |
+| Ares | God of War | Mark up to two enemies within reach 2. After attacks, each takes 2 if they dealt or lost hearts, 3 if both, or 0 if neither. |
 | Arsène Lupin | The Heist | Steal up to 3 existing shield from an enemy within two squares before damage. |
 | Baba Yaga | Walking Hut | Swap places with an adjacent ally who chose Hold. Give that ally a shield of 1. |
 | Beowulf | Grapple | Lock himself and an adjacent enemy in place. Deal 2 to the enemy if it tried to move. |
@@ -40,12 +40,12 @@ For the next paper tests, keep all five slots occupied by living or temporarily 
 | Genghis Khan | Encircle | Hit an adjacent fighter for 4 if an ally stands on its opposite side. Otherwise deal 1. |
 | Gilgamesh | Stand Alone | If no ally is in his column, hit the nearest enemy in that column for 3 and shield himself for 1. |
 | Gingerbread Man | Catch Me | Move up to two squares sideways through open cells. Show both possible landing spots to the rival while ready. |
-| Hades | Shade | A fallen ally leaves a shade for the next movement phase. Its square blocks entry for both teams and then clears. |
+| Hades | Army of the Underworld | Call up to two shades from different empty allied graves. Each fires once using its original range and sight, for up to 2 damage. |
 | Hannibal Barca | Over the Alps | In file A, B, F or G, jump forward over one adjacent fighter from either team into the empty square beyond. Stop short of the goal. |
 | Harry Houdini | Escape Act | Return to an empty legal home square before attacks. Shots aimed at his old position miss. |
 | Headless Horseman | Pursuit | Name a wounded enemy within three. Deal 3 after movement if it ends on a different square in any direction. A blocked move or a return to the start misses. |
-| Heimdall | Bifröst | Move up to two columns sideways to contest a crossing on his own home row. |
-| Hermes | Winged Sandals | Step sideways into the empty square beside an ally up to three columns away. Remain on the same row. |
+| Heimdall | Bifröst | Teleport from anywhere to an empty square on your home edge. If a runner contests it, both stay put. |
+| Hermes | Wings of Olympus | Fly up to three lanes sideways with an adjacent ally. Both spend their orders. If either landing is contested, neither moves. |
 | Invisible Man | [Invisibility](board-design.md#invisibility) | Once per duel, vanish for one round and secretly step one square. Enemies can’t target you directly. You can’t attack or cross the finish line. Area attacks and collisions still affect you. |
 | Jack Frost | Ice Trail | Step backward, icing his old square. The first enemy to enter it cannot move on the following round. |
 | Joan of Arc | Rally | Give each wounded ally within two squares a shield of 1, plus 1 if they are ahead of her. |

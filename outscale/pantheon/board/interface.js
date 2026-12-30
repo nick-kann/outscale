@@ -96,8 +96,29 @@ function sections(){
  $('leftBank').textContent=(reveal?scene.energy[0]:available())+' energy'
  $('rightBank').textContent=reveal&&scene.horses.some(h=>h.foe)?'Concealed':(reveal?scene.energy[1]:state.teams[1].energy)+' energy'
 }
-function markLanes(marks){
- for(const m of marks)if(m.k!=null)skin(m.k,m.foe?amber:sky,'aim')
+// Death sites are never terrain. Show open graves for each ready Hades.
+const graveGlyph=[
+ '...#####...',
+ '..#wgggy#..',
+ '.#ggyycyb#.',
+ '.#yycbccb#.',
+ '.#ycbwbyb#.',
+ '.#ybgwgbb#.',
+ '.#ycbwbyb#.',
+ '.#yccbccb#.',
+ '#ggyyyyycc#',
+ '#cbbbcccbb#',
+ '.#########.']
+function openGrave(m,board){
+ return board[uid('hades',m.foe)]?.ready&&!lookup(board,m.k)
+}
+function markLanes(marks,board=start){
+ for(const m of marks)if(m.k!=null){
+  if(m.kind==='grave'){
+   if(openGrave(m,board)&&!summons.some(u=>u.k===m.k))
+    glyph(ink,graveGlyph,...mid(m.k).map(round),0,m.foe?amber:sky)
+  }else skin(m.k,m.foe?amber:sky,'aim')
+ }
  for(const m of marks)if(m.lane!=null)for(let x=0;x<7;x++){
   skin(at(x,m.lane),m.foe?amber:sky,'aim')
  }
@@ -129,6 +150,6 @@ function warnings(marks){
    $('u-'+u.id)?.insertAdjacentHTML('beforeend','<span class="palm">−'+n+'</span>')
   }
  }
- for(const m of marks)if(m.k!=null)signals.push(m.kind+' '+label(m.k))
+ for(const m of marks)if(m.k!=null&&m.kind!=='grave')signals.push(m.kind+' '+label(m.k))
  $('omens').textContent=signals.join(' · ')
 }

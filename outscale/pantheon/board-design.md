@@ -41,6 +41,19 @@ Five in hand is a proposed interface and draw rule. Each player can also have up
 
 ## Signature timing
 
+### Legendary signatures
+
+**Adopted in shared board v3.** Each costs the fighter’s order and one charge for the duel. Keep all base stats and Mythics. See the [382,068-game study](playtests/legendary/README.md) and [replay examples](playtests/effect-fixtures.json). An adjacent square shares an edge. Reach 2 uses circular distance. Sideways means changing lanes without moving closer to either finish.
+
+| Fighter | Order and timing | Counterplay |
+|---|---|---|
+| Hercules · Earthshaker | Choose an adjacent enemy. If another enemy begins immediately behind them along the punch, hit for 4 and 1 with no push. Otherwise hit for 3 and push the survivor one cell in the punch direction from their post-move position, before traps and scoring. A blocked push fails. | Stagger defenders. Dodging or redirecting the punch also prevents the collision hit. |
+| Athena · Divine Phalanx | Choose two distinct teammates within reach 2 of Athena. The first gains 3 shield for this round only. After movement and delayed damage, if both remain alive on the field and orthogonally adjacent, the second gets 2 shield for the following round. | Disrupt their formation or attack the second ally before the handoff. |
+| Hermes · Wings of Olympus | Choose an adjacent teammate. Move the pair one to three lanes sideways, jumping intervening cells and preserving their relative positions. Both spend their orders. The passenger keeps their charge and cannot attack. Both destinations must be empty at planning. A clash on either, or either fighter becoming unable to move, cancels the entire flight. | Contest one landing or take out the passenger before movement. |
+| Heimdall · Bifröst | Teleport from any lane to one empty tile on your home edge during movement. An existing defender can contest a threatened tile where a new summon is forbidden. An opposing claim leaves both in place. A missed guess still sends him home. | Split two runners or hold back to draw him out of position. |
+| Ares · God of War | Mark one or two enemies within reach 2. After the opening hits and Guardian Wings, check actual hearts dealt and lost. Each surviving mark takes 0 for neither, 2 for one, 3 for both. Resolve both teams’ marks from one snapshot before rescues. Shielded damage, the War hits themselves and later hazards cannot start another trigger. | Shield the marked fight or disengage. |
+| Hades · Army of the Underworld | Actual deaths leave graves, even before Hades arrives. Choose up to two different open allied grave tiles. Each shade attacks once during the volley, using the original basic range, line of sight from the grave and printed damage capped at 2. Both can hit one enemy. They occupy no fighter slot, cannot cross and disappear immediately. No passive block remains. | Stand on the grave or block the shot. A deployment on that grave or reviving its owner cancels that shade. Tied crossings and successful rescues leave no grave. |
+
 ### Petrification
 
 Check the first two squares straight ahead of Medusa toward the opponent’s home row. She needs clear sight. A fighter or cover in the first square blocks the second. On reveal, the target turns to stone for this round. It stays in place, blocks movement and projectiles, takes no damage and loses its entire order, including a committed signature. Two Medusas looking at each other petrify each other simultaneously.

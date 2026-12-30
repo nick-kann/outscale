@@ -1,6 +1,6 @@
 # Pantheon shared board handoff
 
-**Shared board v2** — [All 90 fighters](board/README.md) are playable from [Pantheon · New board](https://playoutscale.com/pantheon/) on the OUTSCALE picker. See [the tournament](playtests/board-90.md), [the Raider follow-up](playtests/raider.md), [Palm and ranged counterplay](playtests/counterplay.md) and [implementation assumptions and replay contract](board/RULES.md). Next, review counterplay and the draft rulings with people. The game loads the finished fighter clips. Keep the summon and ability effects study separate until integration review.
+**Shared board v3** — [All 90 fighters](board/README.md) are playable from [Pantheon · New board](https://playoutscale.com/pantheon/) on the OUTSCALE picker. See [the tournament](playtests/board-90.md), [the Raider follow-up](playtests/raider.md), [Palm and ranged counterplay](playtests/counterplay.md) and [implementation assumptions and replay contract](board/RULES.md). Next, review counterplay and the draft rulings with people. The game loads the finished fighter clips. Keep the summon and ability effects study separate until integration review.
 
 | If you are working on… | Start here |
 |---|---|
@@ -23,7 +23,13 @@ Use `main` in `nick-kann/outscale` as the shared starting point for Pantheon. If
 | What does each charge do? | [First 17 cards and resolution order](board-abilities.md) plus [the other 73](collection-ideas.md). The 73 are playtest drafts. Record any timing assumptions alongside tests. Keep [the five adopted changes](playtests/melee-vs-range.md#five-signature-changes) for Hannibal, Anubis, Headless Horseman, Pied Piper and Einstein. |
 | What is still provisional? | [Rarity assignments](roster.md#proposed-collection), most tuning values, the recruitment deadline and remaining human tests. Rarity gives no automatic stat bonus, captain bonus or deck limit. |
 
-### Seven cases to test first
+### Six accepted Legendary reworks
+
+Use [Legendary signatures](board-design.md#legendary-signatures) for the six adopted abilities and [Legendary playback](board/RULES.md#legendary-playback) for the animation contract. [Sample scenes](playtests/effect-fixtures.json) include both Hercules outcomes, the shield relay, linked flight, contested crossing, War and two graves. Keep the separate effects branch in sync with v3. Summon entrances are unchanged.
+
+The [balance study](playtests/legendary/README.md) supports keeping all six without pair nerfs. Hermes spends both orders and grants no free attack. Check his timing and Athena’s adjacency requirement with players. Other card stats, the four bot difficulties and the 672 Expert budget stay unchanged.
+
+### Seven earlier cases to keep testing
 
 The [collection regression suite](../pantheon-collection.test.mjs) exercises the revisions below and all 90 charges from each seat. Keep these checks when integrating effects.
 
@@ -54,7 +60,7 @@ The [playable board, optimized bots and visual studies](board/README.md) are in 
 
 ```sh
 node outscale/pantheon/board/build.mjs
-node --test outscale/pantheon-friends.test.mjs outscale/pantheon-collection.test.mjs outscale/pantheon-board.test.mjs outscale/pantheon-palm.test.mjs outscale/pantheon.test.mjs
+node --test outscale/pantheon-legendary.test.mjs outscale/pantheon-friends.test.mjs outscale/pantheon-collection.test.mjs outscale/pantheon-board.test.mjs outscale/pantheon-palm.test.mjs outscale/pantheon.test.mjs
 ```
 
 | Entry | Use |

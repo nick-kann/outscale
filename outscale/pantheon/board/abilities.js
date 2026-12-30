@@ -33,6 +33,13 @@ function additionalOrders(out,u,board,index,round,hand){
   return a
  }
  switch(type){
+ case 'hermes':
+  for(const v of allies)if(adj(v)&&!v.frozen)
+   for(const t of sideSteps(k,3,true)){
+    const landing=v.k+t-k
+    if(landing>=0&&landing<49&&vacant(landing))walk(t,{victim:v.id,landing,...hold(v)})
+   }
+  break
  case 'invisible':for(const t of empty)walk(t);break
  case 'genie':
   for(const v of allies)if(distance(v.k,k)<=4){
@@ -47,6 +54,20 @@ function additionalOrders(out,u,board,index,round,hand){
    cast(u,{k:t,hits:them.filter(v=>path.includes(v.k)).map(v=>hit(v,2)),area:true})
   }
   break
+ case 'hades':{
+  const shots=[]
+  for(const g of index.marks)if(g.kind==='grave'&&g.foe===foe&&clear(g.k)){
+   const [,,,power,reach]=cards[g.id]
+   for(const t of them)if(distance(g.k,t.k)<=reach*reach&&!blocker(board,g.k,t.k,tiles))
+    shots.push({...hit(t,Math.min(2,power)),grave:g.k,spirit:g.id})
+  }
+  const summon=hits=>cast(board[hits[0].victim],{hits})
+  for(const [i,h] of shots.entries()){
+   summon([h])
+   for(const b of shots.slice(i+1))if(h.grave!==b.grave)summon([h,b])
+  }
+  break
+ }
  case 'tesla':case 'pigs':
   if(round<20)for(const t of empty)cast(u,{k:t})
   break
@@ -88,15 +109,25 @@ function additionalOrders(out,u,board,index,round,hand){
    }else cast(v)
   }
   break
- case 'joan':case 'arthur':case 'ares':{
-  const group=(type==='ares'?them:allies).filter(v=>type==='joan'?hurt(v)&&distance(k,v.k)<=4:distance(k,v.k)<=(type==='arthur'?2:1))
-  if(group.length>(type==='arthur'?1:0))cast(u,type==='ares'?{hits:group.map(v=>hit(v,group.length>1?2:1)),area:true}:{targets:group.map(v=>v.id)})
+ case 'ares':{
+  const nearby=them.filter(v=>distance(k,v.k)<=4)
+  for(const [i,v] of nearby.entries()){
+   cast(v,{targets:[v.id]})
+   for(const w of nearby.slice(i+1))cast(v,{targets:[v.id,w.id]})
+  }
   break
  }
- case 'nemo':case 'cheshire':case 'gingerbread':case 'heimdall':case 'hermes':
-  if(type==='heimdall'&&progressOf(u)!==0)break
-  for(const t of sideSteps(k,type==='hermes'?3:type==='cheshire'?1:2,type!=='gingerbread'))
-   if(type!=='hermes'||allies.some(v=>distance(t,v.k)===1))walk(t)
+ case 'joan':case 'arthur':{
+  const group=allies.filter(v=>type==='joan'?hurt(v)&&distance(k,v.k)<=4:distance(k,v.k)<=2)
+  if(group.length>(type==='arthur'?1:0))cast(u,{targets:group.map(v=>v.id)})
+  break
+ }
+ case 'heimdall':
+  // A contested goal is a legal interception, even when deployment there is forbidden.
+  for(let t=s?6:0;t<49;t+=7)walk(t)
+  break
+ case 'nemo':case 'cheshire':case 'gingerbread':
+  for(const t of sideSteps(k,type==='cheshire'?1:2,type!=='gingerbread'))walk(t)
   break
  case 'houdini':for(const t of freeHomes(board,s,index))walk(t);break
  case 'gilgamesh':{
