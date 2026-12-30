@@ -17,6 +17,22 @@ sweep = """async ([cases,side])=>{
  check(ids.length===90 && cases.length===90,'incomplete roster')
  await Promise.all(ids.map(id=>fighterMotion.cel(id,'idle',0).image.decode()))
  arena(!!side)
+ // Canvas silently ignores nonfinite coordinates. Check the first storm
+ // before its lighting plates are cached, then the sparks on each home tile.
+ const ctx=CanvasRenderingContext2D.prototype,fill=ctx.fillRect
+ try{
+  ctx.fillRect=function(...args){
+   check(args.every(Number.isFinite),'Invalid Zeus pixel '+args)
+   return fill.apply(this,args)
+  }
+  for(let row=0;row<7;row++){
+   const k=row*7+(side?6:0),[left,top]=foot(k)
+   for(const t of [.22,.48,.54,.68]){
+    battleArt.arrive(uid('zeus',side),k,t,{style:{left,top}})
+    battleArt.clear()
+   }
+  }
+ }finally{ctx.fillRect=fill}
  // A solid source pixel must never blend with the next row during projection.
  for(const first of [false,true]){
   air.clearRect(0,0,W,H)

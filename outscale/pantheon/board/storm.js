@@ -11,7 +11,8 @@ function stormRandom(seed){
 }
 // Relight the painted skyline, reflected water and stone, preserving their texture.
 // Compute these two palette swaps once per arena size, never once per frame.
-function stormSurfaces(){
+function stormSurfaces(k){
+ const [strikeX,strikeY]=foot(k)
  const height=round(btm)+7,water=round(valley?horizon:topY*.839)
  const src=canvas.getContext('2d').getImageData(0,0,W,height).data
  const shades=['141222','1f192f','292039','322845','413450','514061','65506c','785a71','936974','b68178','b89a89','d4ae8d']
@@ -27,10 +28,11 @@ function stormSurfaces(){
     const v=floorTile?(l-15)/(valley?22:14.5):l/21.5
     let m=floor(v)
     if(bright&&floorTile&&v>=2){
-     // Hard-edged pools of skylight pick out the worn, raised slabs.
-     const lane=valley?x-(y-topY)*.45:x+(y-topY)*.51+floor((y-topY)/13)*2
-     if(lane>124&&lane<202||lane>329&&lane<376||lane>469&&lane<497)m++
-     if(lane>151&&lane<174||lane>331&&lane<345)m++
+     // Uneven pools catch the grain of the lit slabs nearest the strike.
+     const dx=x-strikeX,dy=(y-strikeY)*1.8
+     const rim=dx*dx+dy*dy
+     if(rim<8500+((x>>3)*71+(y>>2)*113)%3700&&v%1>.22)m++
+     if(rim<1800&&v%1>.47)m++
     }
     const color=tone[min(11,max(0,m))]
     for(let j=0;j<3;j++)dst[i+j]=round(color[j]*.82+src[i+j]*.18)
@@ -43,12 +45,12 @@ function stormSurfaces(){
    // Edge glints break at chipped corners, leaving the dark grout visible.
    for(let k of cells){
     const [x,y]=view(X(k),Y(k)),end=view(X(k)+1,Y(k))[0]
-    let u=x+3+n(7)
+    let u=x+3+n(18)
     while(u<end-6){
-     const w=min(end-u-2,4+n(16))
+     const w=min(end-u-2,2+n(10))
      pix(c,u,y+1,n(3)?'#edd3ab99':'#fff2b89c',round(w))
      if(w>10)pix(c,u+1,y+2,'#c6adbe70',round(w*.5))
-     u+=w+3+n(10)
+     u+=w+7+n(16)
     }
     for(let j=0;j<4;j++)pix(c,x+3+n(32),y+3+n(9),'#e4d9ce51',2+n(7))
    }
@@ -193,58 +195,28 @@ function earthBolt(k,base,scale){
  return main
 }
 function stormSheet(k){
- const name=[H,valley].join('-')
+ const name=[H,valley,k].join('-')
  if(!stormArt||stormArt.name!==name){
-  const surfaces=stormSurfaces()
-  stormArt={...surfaces,...skyForks(surfaces.water),cloud:thunderClouds(surfaces.water),name}
- }
- if(stormArt.k!==k){
-  stormArt.bolt=earthBolt(k,stormArt.base,stormArt.scale)
-  stormArt.k=k
+  const surfaces=stormSurfaces(k),forks=skyForks(surfaces.water)
+  stormArt={...surfaces,...forks,cloud:thunderClouds(surfaces.water),name,
+   bolt:earthBolt(k,forks.base,forks.scale)}
  }
  return stormArt
 }
 
-
-// A chipped seal and thrown fragments keep the point of contact unambiguous.
-function thunderSeal(x,y,t){
- const s=phaseAt(t,.02,.33),hit=phaseAt(t,.39,.85),life=1-phaseAt(t,.69,.94)
- if(life<=0)return
- air.save()
- air.globalAlpha=life
- for(let j=0;j<8;j++){
-  const a=j*PI/4-PI/2,b=min(a+PI*.219,-PI/2+s*PI*2)
-  if(b<=a)break
-  ringArc(x,y+1,25,7,a,b,'#572e35')
-  ringArc(x,y,25,7,a,b,'#efb053')
-  ringArc(x,y,24,6,a,b,'#fff1ae')
-  const u=x+cos(a)*25,v=y+sin(a)*7
-  pix(air,u-1,v-1,'#874631',3,3)
-  pix(air,u-1,v,'#ffcd64',3,1)
-  pix(air,u,v-1,'#fff7ca',1,3)
- }
- if(hit>0&&hit<1){
-  const flare=1-phaseAt(hit,.04,.31)
-  if(flare>0)for(let j=0;j<11;j++){
-   const dir=j%2?1:-1,side=dir*round((7+(j*7)%26)*flare)
-   const u=x+dir*(4+j%4),v=y-1+j%3,h=round((j*19%16)*flare)
-   line(air,u,v,u+side,v-h,'#e88f3e',2)
-   line(air,u,v-1,u+side,v-h-1,'#fff5b8')
-  }
-  air.globalAlpha=life*(1-hit)
-  for(let j=0;j<4;j++){
-   const a=j*PI*.5+.15
-   ringArc(x,y,22+hit*20,6+hit*6,a,a+1.2,'#ffdb87')
-  }
- }
- air.restore()
- const rise=phaseAt(t,.39,1)
+// Stagger the chips of hot stone. Give the leading edge a warm face and
+// keep the trailing shadow visible against the pale tiles at Laurel Falls.
+function thunderSparks(x,y,t){
+ const rise=phaseAt(t,.39,.89)
  if(rise<=0||rise>=1)return
  air.save()
- for(let j=0;j<19;j++){
-  const q=sat(rise*(1+j%5*.12)),d=j%2?-1:1
-  const u=x+d*((j*31%13)+(j*29%24+7)*sqrt(q)),v=y-(12+j*47%49)*4*q*(1-q)-q*9
-  air.globalAlpha=sat((1-q)*4)
+ const n=stormRandom(382)
+ for(let j=0;j<17;j++){
+  const q=phaseAt(rise,n(15)*.01,.54+n(47)*.01)
+  const side=n(3)?1:-1,reach=5+n(21),height=6+n(26)
+  const u=x+side*reach*sqrt(q),v=y-4*height*q*(1-q)-q*4
+  if(!q||q>=1)continue
+  air.globalAlpha=1-phaseAt(q,.57,1)
   pix(air,u,v+1,'#904b39',2,2)
   pix(air,u,v,j%3?'#ffca66':'#fff7bc',2,1+j%2)
   if(!(j%4))pix(air,u-1,v+1,'#ffe888',4,1)
@@ -276,5 +248,5 @@ function stormEntry(x,y,t,h,info,k){
   c.drawImage(plate.bolt,0,0,W,h,0,0,W,h)
  }
  c.restore()
- thunderSeal(x,y,t)
+ thunderSparks(x,y,t)
 }

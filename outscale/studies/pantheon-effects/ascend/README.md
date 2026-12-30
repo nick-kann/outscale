@@ -26,7 +26,7 @@ The extended Mythic passes use a separate elapsed fraction (`reel`) so the new a
 
 | Fighter | Original | Extended | New action |
 | --- | ---: | ---: | --- |
-| Zeus | 1.66 s | 2.80 s | A storm eagle catches lightning across both wings. The strike travels to the chosen tile and runs through its seams. |
+| Zeus | 1.66 s | 2.80 s | A gold eagle banks beneath the score. A single bolt opens short, glowing cracks at Zeus’s feet. |
 | Odin | 1.66 s | 2.90 s | Yggdrasil grows into the aurora. Roots travel over the stone while the two ravens descend. |
 | Ra | 1.66 s | 2.86 s | A dark disk uncovers the winged sun. Obelisks cast long shadows and daylight reaches the terrace. |
 | Grim Reaper | 1.66 s | 3.10 s | A moving edge of night covers the arena. A scythe rises behind the cowl. Night holds over the full board around 1.0–2.1 s and retreats as he takes shape. The UI sits above the veil. |

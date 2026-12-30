@@ -10,72 +10,105 @@ export async function preload(){
 }
 let stripe
 function thunderhead(c,t,power){
+  if(!power)return
   if(!stripe){
-    const art=layer(206,60)
-    art.drawImage(portrait,0,29,portrait.width,portrait.width*.4,0,0,206,60)
-    const data=art.getImageData(0,0,206,60),p=data.data
+    // The study and the live card have different resolutions. Keep the
+    // brow and eyes at the centre of the same crop in both.
+    const art=layer(144,28),unit=portrait.width/240
+    art.drawImage(portrait,7*unit,26*unit,144*unit,28*unit,0,0,144,28)
+    const data=art.getImageData(0,0,144,28),p=data.data
     const palette=[0x17152d,0x20204e,0x343397,0x3b53cb,0x6c80ed,0xa2b8fc,0xd3e9ff,0xffffe9]
+    const amber=[0x2b1b36,0x663638,0x94422a,0xc7622c,0xeb9c40,0xffc65d,0xffde97,0xffedcc]
     for(let i=0;i<p.length;i+=4){
       const index=F((p[i]*3+p[i+1]*4+p[i+2])/256)
-      const col=p[i]>p[i+2]+32?[0x2b1b36,0x663638,0x94422a,0xc7622c,0xeb9c40,0xffc65d,0xffde97,0xffedcc][index]:palette[index]
+      const col=(p[i]>p[i+2]+32?amber:palette)[index]
       p[i]=col>>16;p[i+1]=(col>>8)&255;p[i+2]=col&255
     }
     art.putImageData(data,0,0)
     stripe=art.canvas
   }
-  const width=R(smooth(t,52,291)*206)
-  if(!width)return
   alpha(c,power,()=>{
-    const r=random(125)
-    const drift=R((1-power)*7)
-    for(let i=0;i<206;i+=2){
-      const a=i*2+4
-      if(i>width)break
-      const notch=R(sin(i*.2)*1.5)+r(5)
-      const y=R(24-i*.063)+notch
-      const h=R(79-abs(i-103)*.27)+r(5)
-      rect(c,'#1e1c54',a,y-4,4,h+8)
-      rect(c,'#afcfff',a,y-2,4,2)
-      rect(c,i%6?'#ffe1a2':'#ada3e2',a,y+h,4,2)
-      c.drawImage(stripe,i,F((60-h/2)*.5)+drift,2,F(h/2),a,y,4,h)
+    const r=random(125),width=R(smooth(t,52,291)*144)
+    for(let i=0;i<width;i+=2){
+      const a=i*2+66,edge=max(0,abs(i-72)-35)
+      const top=F(edge*.27)+r(3),h=28-top-F(edge*.32)-r(3)
+      const y=71+top*2
+      // Chip only the silhouette. Shifting whole columns breaks up the eyes.
+      rect(c,'#1e1c54',a,y-2,4,h*2+4)
+      c.drawImage(stripe,i,top,2,h,a,y,4,h*2)
+      if(r(3)===0)rect(c,'#afcfff',a,y+h*2,4,2)
     }
-    bolt(c,0,76,121,22,ramp(t,127,329),928,3)
-    bolt(c,420,14,305,59,ramp(t,205,414),18,3)
+    bolt(c,0,83,132,106,ramp(t,127,329),928,3)
+    bolt(c,420,112,264,90,ramp(t,205,414),18,3)
   })
 }
+const discharge=567
+function contact(i,count){
+  return discharge+(timing.zeus-discharge)*(i+1)/count
+}
 function chainGround(c,s,v,at,field){
-  const t=s.time
-  const focus=pulse(t,0,264,1080,1580)
-  sky(c,field,s,focus*.93,pulse(t,526,873,1060,1460)*.68,304)
+  const t=s.time,focus=pulse(t,0,264,1080,1580)
+  const hits=v.chain
+  let x=at(v.caster).x
+  for(const [i,u] of hits.entries()){
+    x=mix(x,at(u).x,ramp(t,contact(i-1,hits.length),contact(i,hits.length)))
+  }
+  sky(c,field,s,focus*.93,pulse(t,526,873,1060,1460)*.68,x)
   thunderhead(c,t,pulse(t,44,235,551,875))
-  for(const [i,u] of v.chain.entries()){
-    const p=at(u),g=pulse(t,560+i*147,746+i*147,1080,1480)
-    litStone(c,p.x,p.y,g,ice)
-    if(g>0)alpha(c,g,()=>tile(c,s.day,u.x,u.y,ice+'91','#9bcaf52c'))
+  for(const [i,u] of hits.entries()){
+    const p=at(u),age=t-contact(i,hits.length)
+    alpha(c,pulse(age,-85,0,45,289),()=>{
+      const r=random(781+i*17)
+      for(let j=0;j<24;j++){
+        const a=p.x+r(20)-r(20),b=p.y-r(11)
+        rect(c,'#758cef89',a-2,b,5+r(6),2)
+        if(j%3)rect(c,j%2?ice:'#bedcff',a,b,1+r(5))
+      }
+    })
   }
 }
+const sparkColors={v:'#6658ae',b:'#95c8ff',c:ice,w:'#fffedf'}
+const spark=[
+  '.............b',
+  '..........b.bc',
+  '..........ccw',
+  '...c....vcwc',
+  '...bw..vbwc',
+  '....cwvcww..bc',
+  '....bwwwwcccw',
+  '..vcwwwccvv',
+  'bccv.bwc',
+  'c....cv..b',
+  '....v.....c']
 function chain(c,s,v,at){
   const t=s.time,a=at(v.caster)
   glint(c,a.x-6,a.y-45,12*pulse(t,241,463,488,617),gold)
   const hits=v.chain
-  const start=567,span=(timing.zeus-start)/hits.length
-  for(let i=0;i<hits.length;i++){
-    const src=i?at(hits[i-1]):a,dest=at(hits[i])
-    const q=ramp(t,start+i*span,start+(i+1)*span)
-    if(!q||t>1410)continue
+  for(const [i,u] of hits.entries()){
+    const end=contact(i,hits.length),age=t-end
+    const q=ramp(t,contact(i-1,hits.length),end)
+    if(!q||age>=245)continue
+    const src=i?at(hits[i-1]):a,dest=at(u)
     const x=src.x+(i?0:22),y=src.y-(i?29:32)
-    alpha(c,1-smooth(t,1118,1410),()=>{
+    alpha(c,1-smooth(age,0,203),()=>{
       bolt(c,x,y,dest.x,dest.y-29,q,781+i*63,6-i)
-      glint(c,mix(x,dest.x,q),mix(y,dest.y-29,q),q<1?6:9-i,ice)
     })
-    const j=ramp(t,1060,1390)
-    if(j>0&&j<1)alpha(c,1-j,()=>{
-      const r=random(12)
-      for(let side of [-1,1]){
-        const b=dest.x+side*(14+r(10))
-        bolt(c,dest.x,dest.y-22,b,dest.y,1,455+i*48+side,3)
+    if(age<0)continue
+    // One hot flake breaks away from the strike, then cools to blue motes.
+    const dir=i%2?-1:1
+    c.save()
+    c.translate(R(dest.x),R(dest.y)-29)
+    c.scale(dir,1)
+    alpha(c,1-smooth(age,35,136),()=>stamp(c,sparkColors,spark,-12,-12,2))
+    alpha(c,1-smooth(age,92,245),()=>{
+      const r=random(56+i),f=age/245
+      for(let j=0;j<8;j++){
+        const a=(r(24)-6)*f,b=(r(23)-19)*f+8*f*f
+        rect(c,'#7468c9',a,b,3,2)
+        rect(c,j%3?ice:sun,a,b-1,2)
       }
     })
+    c.restore()
   }
 }
 // Etched head and bindings, drawn on the direction of travel.

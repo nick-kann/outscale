@@ -32,7 +32,7 @@ const extra='const extra=api.heavens\n'
 modules.pixels=read('second/pixels')
 modules.heavens=read('ascend/heavens')
 modules['mythics/arrivals']=extra+patch(read('mythics/arrivals'),
- ['storms.get(field)(c,x,y,t,s.home*7)','storms.get(field)(c,x,y,t,s.home*7)\n  extra.tempest(c,s,x,y,t)'],
+ ['storms.get(field)(c,x,y,t,s.home*7)','storms.get(field)(c,x,y,t,s.home*7)\n  extra.tempest(c,s,x,y)'],
  ['alpha(c,smooth(t,0,.14)*','alpha(c,smooth(t,.306,.419)*'],
  ['// Huginn','extra.tree(c,s,x,y)\n  // Huginn'],
  ['alpha(c,face,()=>cowl','extra.winterNight(c,s,x,y,t)\n  alpha(c,face,()=>cowl'],

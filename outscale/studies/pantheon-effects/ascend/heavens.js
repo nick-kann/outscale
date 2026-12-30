@@ -5,7 +5,7 @@ import {vertex} from 'mythics/field'
 import {bolt} from 'mythics/sky'
 const mix=(a,b,u)=>a+(b-a)*u
 const rise=(t,a,b,d,e)=>smooth(t,a,b)*(1-smooth(t,d,e))
-const ink='#11112a',bone='#fff9c9',gold='#ffb438',jade='#6bf5ce',lilac='#bdc6ff'
+const ink='#11112a',bone='#fff9c9',gold='#ffb438',jade='#6bf5ce'
 function ray(c,x,y,r,col){
   if(r<1)return
   poly(c,col,[x-r*1.4,y,x-2,y-2,x,y-r,x+2,y-2,x+r*1.4,y,x+2,y+2,x,y+r,x-2,y+2])
@@ -32,72 +32,167 @@ function bevel(c,day,t,center,col){
     })
   }
 }
-function eagle(c,x,y,f,t){
-  c.save();c.translate(R(x),R(y))
-  // Outer pinions unfold first. Each stepped vane has a separate dark tip.
-  for(const d of [-1,1]){
-    c.save();c.scale(d,1)
-    for(let j=0;j<10;j++){
-      const X=(130-j*11)*f+9,Y=-54+9*j+(1-f)*57+8*cos(t*12+j*.28)
-      const x0=5+j*.4
-      poly(c,ink,[x0,0,32*f,-18,X,Y-3,X-9*f,Y+10,X-21*f,Y+15,13,18])
-      poly(c,'#935133',[x0,0,32*f,-15,X-3*f,Y,X-16*f,Y+11,12,16])
-      poly(c,'#f99b36',[x0,0,33*f,-13,X-5*f,Y+1,X-17*f,Y+7,14,12])
-      path(c,bone,[x0,0,31*f,-12+2*j,X-5*f,Y+1],2)
-    }
-    poly(c,'#592e35',[1,-8,27,-12,41,-7,30,9,15,17,9,37,0,30])
-    path(c,gold,[1,-9,25,-12,40,-7,26,-6,9,21],4)
-    for(let i=0;i<3;i++)path(c,'#ffda69',[4,1+i*6,10,5+i*6,17,1+i*5],2)
+// Three wing cels share a shoulder. Offset the two strokes as the eagle
+// banks, with the far wing passing behind the white head and the tail.
+const plumage={
+  x:'#21152e',d:'#50253a',b:'#903f2a',r:'#cf6026',o:'#f6942d',
+  g:'#ffca4e',h:'#fff0a1',w:'#fffce4',s:'#d6b59b',v:'#84607a'
+}
+const lift=[
+ '....xx',
+ '....xgxx',
+ '.....xhgxx',
+ '......xhhgxx',
+ '.xxx...xwhhgxx',
+ '..xgxxx.xhggggxx',
+ '...xhggxxggooogggxx',
+ '....xhhgggxroooogggxxx',
+ 'xx...xxhgggxbroooggghhxxxx',
+ '.xgxx..xxgggoxbroogggghhhgxxxx',
+ '..xgoxxxxgggooxbrrooggggghhhhggxxx',
+ '...xhhgggggxorooxbrrooggggghhhhhhgxx',
+ '....xxhggggoxbroooxbooggghgggghhhhggxx',
+ '...xxdxxxxgooxbrroooxooggghhgggghhggogxx',
+ '....xggggggxxrobbbrrooobroggghhggggoggggxx',
+ '.....xxhhggoooxxbrddbbbroobrroggghhgooggooxx',
+ '.......xxgggorooxdddbbbrroobbroogggoggggoogxx',
+ '.......xdxxggoorbbxdddbbbrroobbrooggggoorrooox',
+ '........xggxxbbrroobddxxddbbrobrrooroogggooobxx',
+ '.........xxgggxxbbrbbxdddxdbbrrobbrroooborrobxx',
+ '...........xxggrooxdbbbxxddxdbbrroobbbrrbbbdxxx',
+ '.............xxxxbbbrxxdbbxdxxddbbrrobbddxxx',
+ '................xgggxxdbbbxxdddxddbbbbdxx',
+ '.................xxxxxggxxxxdddbxxddxxx',
+ '......................xxx...xxxx..xx']
+const glide=[
+ 'xx',
+ '.xgxxx',
+ 'x.xhhgxxxx',
+ '.xxxxggghgxxxxx..................xxxxxx',
+ '..xggxxroogggghhxxxxxxxxxxxxxxxxxggghhgxxx',
+ '...xxhggxxbroooogggggggggghhhhhhhhhhhhhhhgxx',
+ 'xx...xxhgggxxxxbbrooooggggggggghhhgggghhggogxx',
+ '.xggxxxgggggoooxxbrroogoogghhgggghhgggggggoohgx',
+ '..xxhhggggggggrooxxbbbrrooogghhggggoggoohggoogxx',
+ '....xxxgggoooorrrbbxxxbbbbrrooggghhgooogggooobox',
+ '.....xgxxxxxxxxxrrrbbbdxxbbroobrooggoogggoorrbxx',
+ '......xxgggggggoooxxddddxxbbbroobroooggoorrbrrxx',
+ '........xxxgggoorrbbxxdbbxxdbbroobbrroobbrbdbdx',
+ '..........xdxxxxbbrrrbbxxddxxdbbrroobbbrbbddxx',
+ '...........xggggxxdbbbrbbxxdbxxdbbbrrbddbxxx',
+ '............xxxxgggxxxddxbbxxddxddbbbbdxx',
+ '................xxxgggxxdxxbbxxxdddxxx',
+ '...................xxxx...xxxx..xxx']
+const sweep=[
+ '...................................xxxx',
+ '..............................xxxxxggggxxx',
+ '...........................xxxghhhhhhghhhgxxx',
+ '......................xxxxxghhhhhggggggghhgogxx',
+ '.................xxxxxggghhhgggooggghhgggggoohgx',
+ '..........xxxxxxxgggggggggooggoorrooggghggggoggx',
+ '....xxxxxxgggghhgggggggoorroorobbrroogggoggoorox',
+ '.xxxggghhhhhggggggooroorrbbbbrrobbrrooogoorrbbxx',
+ 'xggggggggooooorrrrbbbbbbrddbbrroobbrooobbrbddx',
+ 'xxxxxxrrrrbbxxxxxxxdddddddxxbbbrobbbrbbbddxxx',
+ '....xxxxxxxxoogggooxxxddxxddxxxbbbddddxxx',
+ '..xxggghhhhhggggoooorbbxxbbxddxxxxxx',
+ '.xggggggggoorrrbbxxxbbrrbxxbbxx',
+ '..xxxxxxxxxxxxxxggooxxxbbrrrbbxx',
+ '.....xxgghhhgggggoorrrbxxxxbbbx',
+ '...xxgggggooorrrbbbxxxxggggxxx',
+ '..xxxxxxxxxxxxxxxgggggoorbbx',
+ '........xxggggggooorbbxxxxx',
+ '.......xxxxxxxxxxxxxxx']
+const eagleBody=[
+ '.........................xxxxxx',
+ '......................xxxwhwwwwxx',
+ '....................xxwwwwwwwwwwwx',
+ '...................xwwwhhhwwwhhhhhx',
+ '...............xxxxwwwwwwwsxxxggggxx',
+ '............xxxogxwwwwwwssdxwgxdxhhgxx',
+ '..........xxoghhxwwwwwsswwsxxxxggggoogx',
+ '........xxrggggxwhwwswwwssvssxggooxxxgx',
+ '......xxrogoorxwwswwwwssvvssvxxxxxxx.ox',
+ '....xxggoorbbxwsswwwssvssvsvx........xx',
+ '..xxrroobbrbxsvswwssvssvsvsx',
+ 'xxroobrrbbrbxvswwsvssvsvxvx',
+ 'xrbrrbrrbbbbxswvxssvxsvxxdx',
+ '.xdbbbdbrrbbxvvxovxxovxbxx',
+ '..xdddbbdbrrbxxgooggorobx',
+ '...xxxddbbbrrbborogrorbx',
+ '......xxxddbbbrrbrobbdx',
+ '.........xxxddbbbbddxx',
+ '............xxddxxxx',
+ '...........xogx.xgox',
+ '..........xgggx.xghgx',
+ '..........xoxgx..xoxgx',
+ '...........x.xx...x.xx']
+const tail=[
+ '...........xxxxxx',
+ '.......xxxxwwwhhx',
+ '....xxxwwwhhsssvx',
+ '..xxwwwhhssvvvxxx',
+ '.xwwhhssvxxwwwsx',
+ 'xwhssvxxwwwssvx',
+ 'xxxxxxwwssvxxx',
+ '...xwhssxxxwsx',
+ '..xwsxxxwwsvx',
+ '..xxx.xwsvxx',
+ '.....xsvxx',
+ '.....xxx']
+function eagle(c,u){
+  const [near,far,dy]=u<.13?[sweep,glide,4]:u<.19?[glide,lift,2]:
+    u<.28?[lift,glide,0]:u<.35?[glide,sweep,-3]:[sweep,glide,1]
+  const x=R(156+121*smooth(u,.035,.47)),y=104+dy+R(12*smooth(u,.29,.45))
+  c.save();c.translate(x,y)
+  c.scale(-1,1)
+  stamp(c,plumage,far,-100,10-far.length*2,2)
+  c.scale(-1,1)
+  stamp(c,plumage,tail,-64,6,2)
+  stamp(c,plumage,near,-109,13-near.length*2,2)
+  stamp(c,plumage,eagleBody,-36,-19,2)
+  c.restore()
+  return [x,y]
+}
+
+// Individual fissures open from the contact point, fork and cool in place.
+// The low relief keeps even the bottom row clear of the grass.
+const cracks=[
+  [0,0,.425,.67,[0,0,7,-2,12,-1,10,-3,18,-6,21,-5,28,-9,32,-9]],
+  [17,-6,.47,.61,[0,0,1,-3,6,-5,4,-6,9,-8]],
+  [-3,0,.438,.76,[0,0,-8,1,-12,-2,-10,-3,-17,-4,-20,-8]],
+  [2,1,.46,.71,[0,0,6,1,11,0,15,2,19,1]],
+  [-9,0,.49,.63,[0,0,-4,-5,-3,-8,-7,-11]]
+]
+function impact(c,x,y,u){
+  for(const [a,b,start,end,points] of cracks){
+    if(u<=start||u>=end)continue
+    const reach=2+2*F(smooth(u,start,start+.082)*(points.length/2-1))
+    const hot=u<end-.08
+    c.save();c.translate(R(x)+a,R(y)+b)
+    alpha(c,1-smooth(u,end-.089,end),()=>{
+      const p=points.slice(0,reach)
+      path(c,'#382744',p,2)
+      path(c,hot?'#ffbc54':'#a96039',p)
+      for(let i=2;i<p.length;i+=4){
+        rect(c,hot?bone:gold,p[i]-1,p[i+1]-1,hot?3:1)
+        if(hot)rect(c,'#fffde4',p[i],p[i+1],2)
+      }
+    })
     c.restore()
   }
-  stamp(c,{x:ink,a:'#ac6740',b:bone,y:gold,w:'#ffffff'},[
-    '....xxxxxxx....','..xxbbbbbbbxx..','.xbbwwwwbbbbbxx','.xbbbbbbbxxxxxx','xbbbbbabbyxxxyx','xbbbbbaaaxxyyyx',
-    'xbbbbbbaaayxyyx','xbbabbbaax..xyx','xbaabbbax....xx','.xabbbax.......','..xabbx........','...xax.........'
-  ],-10,-22,2)
-  c.restore()
 }
-export function tempest(c,s,x,y,t){
+export function tempest(c,s,x,y){
   const u=s.reel,bank=s.day?134:119
-  const f=rise(u,.055,.232,.323,.49)
+  const f=rise(u,.055,.19,.34,.459)
   alpha(c,f,()=>{
-    const Y=74+12*sin(u*12)
-    eagle(c,211,Y,smooth(u,.045,.27),u)
-    reflection(c,210,bank,92,u,'#ffd06a98')
-    if(u>.202){
-      for(const d of [-1,1]){
-        const end=210+d*mix(130,14,smooth(u,.22,.37))
-        bolt(c,210+d*215,9,end,Y-15,1,12+d,5)
-      }
-      ray(c,209,Y+22,15*f,lilac)
-    }
+    const [X,Y]=eagle(c,u)
+    reflection(c,X,bank,92,u,'#ffd06a98')
+    bolt(c,0,66,X-85,Y-21,ramp(u,.151,.24),11,4)
+    bolt(c,420,40,X+75,Y-14,ramp(u,.21,.29),13,4)
   })
-  const front=ramp(u,.431,.782)
-  bevel(c,s.day,front,[x,y],bone)
-  alpha(c,rise(u,.43,.49,.58,.8),()=>{
-    // Fork along the nearest stone joints. The cracks stay rooted as the
-    // current runs outwards, then burn down to flecks of warm light.
-    const q=smooth(u,.426,.618),row=s.home
-    const joint=(i,j)=>vertex(s.day,i,j)
-    const runs=[
-      [joint(1,row+1),joint(2,row+1),joint(2,row+.65)],
-      [joint(1,row),joint(1.72,row)],
-      [joint(.12,row),joint(0,row+.42)]
-    ]
-    for(const [i,run] of runs.entries()){
-      let [a,b]=[x,y]
-      for(const [j,[m,n]] of run.entries()){
-        const f=ramp(q*run.length,j,j+1)
-        if(f<=0)break
-        bolt(c,a,b,m,n,f,94+i*17+j,5-j)
-        if(f===1){
-          rect(c,'#ffab4b',m-3,n,8,2)
-          rect(c,bone,m-1,n-2,3,4)
-        }
-        a=m;b=n
-      }
-    }
-    reflection(c,210,bank,183,u,'#fffadcbd')
-  })
+  impact(c,x,y,u)
+  alpha(c,rise(u,.43,.49,.58,.8),()=>reflection(c,210,bank,183,u,'#fffadcbd'))
 }
 // A frozen trunk opens into the aurora. Draw wood from root towards tip
 // and chase the new growth with a single edge of light.
