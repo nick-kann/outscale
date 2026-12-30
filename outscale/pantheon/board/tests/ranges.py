@@ -1,0 +1,126 @@
+"""Check printed abilities against the board, including tap-only inspection."""
+from playwright.sync_api import sync_playwright
+from preview import base, launch
+
+
+def check(browser, phone):
+    size = dict(width=375, height=667) if phone else dict(width=1280, height=800)
+    page = browser.new_page(viewport=size, has_touch=phone, is_mobile=phone, reduced_motion='reduce')
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.set_default_timeout(6500)
+    page.goto(base+'play/')
+    page.wait_for_function("document.querySelectorAll('#hit button').length===49")
+    press = page.tap if phone else page.click
+
+    def tile(k):
+        press(f'#hit [data-k="{k}"]')
+
+    def marked(label):
+        return page.locator(f'#hit [aria-label*=", {label}"]').evaluate_all(
+            'tiles=>tiles.map(t=>Number(t.dataset.k))')
+
+    def setup(rows, round_no=7):
+        page.evaluate("""([rows,n,phone])=>{
+            clearMenu()
+            arena(!phone)
+            const s=createMatch([starter,starter],42)
+            s.round=n
+            s.teams[0].energy=9
+            s.teams[0].hand=['nightingale','zeus','athena','david']
+            for(const [id,k,foe,hp] of rows){
+                const u=spawn(id,k,foe,hp)
+                s.board[u.id]=u
+            }
+            enterRound(s);cancelLab()
+        }""", [rows, round_no, phone])
+
+    # Compare the UI geometry against independent legal orders on an open
+    # board. Use one wounded ally or one wounded 7-energy enemy per trial.
+    page.evaluate("""()=>{
+        const support=new Set(['nightingale','genie','pegasus','joan','athena'])
+        for(const [id,p] of Object.entries(skillPatterns)){
+            if(id==='ra')continue // passive, no targeted orders
+            for(const from of [8,24,40])for(const k of cells){
+                if(k===from)continue
+                const caster=spawn(id,from),v=spawn('buddha',k,!support.has(id),1)
+                const board={[id]:caster,[v.id]:v}
+                if(id==='athena'){
+                    const other=neighbors[from].find(t=>t!==k)
+                    board.tin=spawn('tin',other)
+                }
+                const canUse=legal(board,caster,7).some(o=>o.skill&&(o.k===k||o.targets?.includes(v.id)))
+                if(canUse!==withinPattern(p,X(k)-X(from),Y(k)-Y(from)))throw Error([id,from,k])
+            }
+        }
+    }""")
+
+    setup([])
+    press('[data-card=nightingale]')
+    tile(21)
+    assert marked('Attack range') == [14, 22, 28]
+    assert marked('Field Dressing range') == [7, 14, 15, 22, 23, 28, 29, 35]
+    assert page.evaluate("!summons.length && slot===21")
+    tile(21)
+    assert page.evaluate("summons.length===1 && summons[0].k===21")
+    tile(21)
+    assert not marked('Field Dressing range')
+    tile(21)
+    assert 'Skill range · 2 tiles' in page.inner_text('#desc')
+    assert len(marked('Field Dressing range')) == 8 and not marked('Attack range')
+    tile(21)
+    assert marked('Attack range') == [14, 22, 28]
+    tile(24)
+    assert page.evaluate("mode==='deal' && summons.length===1 && available()===8")
+
+    # No target is required to see the entire pattern. The second tap only
+    # toggles the currently inspected fighter. Switching fighters resets it.
+    setup([['zeus', 24], ['medusa', 13, True], ['athena', 47]])
+    tile(24)
+    tile(24)
+    assert len(marked('Chain Lightning range')) == 28
+    tile(13)
+    assert not marked('Petrification range')
+    tile(13)
+    assert marked('Petrification range') == [11, 12]
+    tile(24)
+    assert len(marked('Attack range')) == 28
+    press('#tools .go')
+    assert page.evaluate("!inspectSkill && inspectIds[inspecting]==='athena'")
+
+    setup([['zeus', 21]], 13)
+    press('#commands .skill')
+    assert 'No eligible target' in page.inner_text('#desc')
+    assert marked('Chain Lightning range') == [0, 7, 8, 9, 14, 15, 16, 22, 23, 24, 28, 29, 30, 35, 36, 37, 42]
+    tile(21)
+    assert page.evaluate("action!=='skill' && !pending && !orders.zeus")
+
+    setup([['zeus', 21], ['tin', 22], ['mulan', 23, True], ['david', 9, True]], 13)
+    press('#commands .skill')
+    assert marked('Chain Lightning target') == [9]
+    assert 23 not in marked('Chain Lightning range')
+    tile(9)
+    assert page.evaluate("pending?.skill && !orders.zeus")
+    tile(9)
+    assert page.evaluate("orders.zeus?.victim==='r-david'")
+
+    # Healing crosses an intervening fighter, excludes full health allies and
+    # reaches both the rear and the near diagonal.
+    setup([['nightingale',24], ['mulan',23], ['david',22,False,1], ['robin',32,False,1]], 13)
+    press('#commands .skill')
+    assert marked('Field Dressing target') == [22,32]
+    assert 'target with an arrow' in page.inner_text('#desc')
+    assert len(marked('Field Dressing range')) == 10
+    tile(22)
+    tile(22)
+    assert page.evaluate("orders.nightingale?.kind==='heal' && orders.nightingale.victim==='david'")
+    assert not errors, errors
+    page.close()
+    print('Range previews passed',size,flush=True)
+
+
+with sync_playwright() as p:
+    browser = launch(p)
+    check(browser, True)
+    check(browser, False)
+    browser.close()

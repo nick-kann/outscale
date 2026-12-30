@@ -129,7 +129,7 @@ def play(browser):
             assert preview.locator('img').get_attribute('src') == host.evaluate('portraits.mulan')
             assert host.evaluate("""()=>{
                 const [name,c,hp,atk,rng,skill,info]=cards.mulan, text=$('deckPreview').innerText
-                return [name,c+' energy',hp+' HP',atk+' ATK',rng+' RNG',skill,info].every(s=>text.includes(s))
+                return [name,c+' energy',hp+' HP',atk+' ATK','Range '+rng,skill,info].every(s=>text.includes(s))
             }""")
             host.locator('#alter').hover()
             assert preview.is_hidden()

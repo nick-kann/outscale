@@ -105,7 +105,7 @@ function bindFighterPreviews(list,buttons,preview,dismiss){
   const [name,cost,hp,atk,rng,skill,info]=cards[id]
   preview.innerHTML='<img src="'+portraits[id]+'" alt=""><canvas></canvas><b aria-hidden="true">'+cost+'</b>'+
    '<small>'+rarity[id]+'</small><div><strong>'+name+'</strong>'+
-   '<div class="attributes">'+cost+' energy · '+hp+' HP · '+atk+' ATK · '+rng+' RNG</div>'+
+   '<div class="attributes">'+cost+' energy · '+hp+' HP · '+atk+' ATK · Range '+rng+'</div>'+
    '<h3>'+skill+'</h3><p class="'+(info.length>165?'dense':'')+'">'+info+'</p></div>'
   drawCardFrame(preview.querySelector('canvas'),rarity[id],116,178,76)
  }
