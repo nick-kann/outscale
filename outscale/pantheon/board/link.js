@@ -12,13 +12,18 @@ async function connectDuel(r,code){
  const created=Date.now(),queue=[]
  let peer,direct,relay,subscribed=false,opening=false,other=null,lastSeen=0,lastSent=0
  let sent=0,received=0,stopped=false,inbox=Promise.resolve(),route=''
+ let lastRelayStart=0,relayUntil=0
  const status=$('inviteState')
  const live=()=>!stopped&&room===r
  const badge=document.createElement('button')
  badge.className='linkStatus'
  badge.hidden=true
  preview.append(badge)
- badge.onclick=()=>{if(live()){backup();transmit()}}
+ badge.onclick=()=>{
+  if(!live())return
+  badge.textContent='Reconnecting…'
+  recover()
+ }
  function waiting(){
   if(!live()||r.game)return
   if(side)status.textContent=other?'Starting duel…':'Joining your friend… Keep both game tabs open.'
@@ -30,7 +35,10 @@ async function connectDuel(r,code){
  async function transmit(leaving=false){
   if(!live()||(!side&&!other))return
   const msg=queue[0]
-  const packet={version,from:id,to:other,ack:received,seq:msg?.seq||0,data:msg?.data,leaving}
+  // An RTC channel can stay open in just one direction after an app
+  // switch. Ask the peer still hearing us to also send via the relay.
+  const retry=!!r.game&&Date.now()-lastSeen>10000
+  const packet={version,from:id,to:other,ack:received,seq:msg?.seq||0,data:msg?.data,leaving,retry}
   const iv=crypto.getRandomValues(new Uint8Array(12))
   const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:auth(side)},key,encoder.encode(JSON.stringify(packet)))
   if(!leaving&&!live())return
@@ -41,7 +49,7 @@ async function connectDuel(r,code){
   }
   // Use one transport once the other seat has acknowledged it. Duplicate
   // packets during handover are harmless, including a retransmitted reveal.
-  if(subscribed&&(!direct?.open||route!=='direct'||lastSent-lastSeen>10000)){
+  if(subscribed&&(!direct?.open||route!=='direct'||retry||lastSent<relayUntil)){
    relay.publish(topic(side),box,{qos:0,retain:false})
   }
  }
@@ -65,6 +73,11 @@ async function connectDuel(r,code){
    }
    const first=!other
    other=from;lastSeen=Date.now();route=path
+   if(packet.retry){
+    relayUntil=lastSeen+15000
+    if(path==='direct'&&lastSeen-lastRelayStart>30000)recover()
+    else backup()
+   }
    badge.hidden=true
    if(to===null){waiting();transmit();return}
    if(!r.game)newOnlineMatch(r)
@@ -115,20 +128,39 @@ async function connectDuel(r,code){
   try{
    const {default:mqtt}=await import('./mqtt-5.14.1.js')
    if(!live())return
-   relay=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{
+   lastRelayStart=Date.now()
+   const client=relay=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{
     clean:true,connectTimeout:8000,reconnectPeriod:2500,keepalive:15,
     queueQoSZero:false,resubscribe:false
    })
-   relay.on('connect',()=>relay.subscribe(topic(1-side),{qos:0},(error,granted)=>{
-    if(!live()||error||granted?.[0]?.qos!==0)return
-    subscribed=true
-    waiting();transmit()
-   }))
-   relay.on('message',(t,box)=>{if(t===topic(1-side)&&box.length<=24000)incoming(box.toString(),'relay')})
-   relay.on('close',()=>{subscribed=false})
-   relay.on('error',()=>{subscribed=false})
+   // Ignore late events from a socket replaced on resume.
+   const current=()=>live()&&client===relay
+   client.on('connect',()=>{
+    if(!current())return
+    client.subscribe(topic(1-side),{qos:0},(error,granted)=>{
+     if(!current()||error||granted?.[0]?.qos!==0)return
+     subscribed=true
+     waiting();transmit()
+    })
+   })
+   client.on('message',(t,box)=>{if(current()&&t===topic(1-side)&&box.length<=24000)incoming(box.toString(),'relay')})
+   client.on('close',()=>{if(current())subscribed=false})
+   client.on('error',()=>{if(current())subscribed=false})
   }catch{if(live()&&!r.game)status.textContent='Reconnecting…'}
   finally{opening=false}
+ }
+ // Keep the seat, pending orders and acknowledgement counters intact.
+ // A suspended WebSocket can report connected long after it stopped working.
+ function recover(){
+  const now=Date.now()
+  relayUntil=now+15000
+  if(relay&&now-lastRelayStart>3000){
+   const stale=relay
+   relay=null;subscribed=false
+   stale.end(true)
+  }
+  backup()
+  transmit()
  }
  let resumed=0
  function check(){
@@ -138,8 +170,8 @@ async function connectDuel(r,code){
   if(!r.game&&!side&&!other){
    if(age>600000){roomError(r,'This unused invite expired. Create a new link.');return}
    if(age>32000&&$('inviteActions').hidden){roomError(r,'Could not reach the invite service. Try a different network.');return}
-  }else if(silent>(r.game?75000:45000)){
-   roomError(r,r.game?'Your friend stopped responding. Start a new duel.':'Couldn’t reach the other player. Open a fresh invite with both game tabs in the foreground.')
+  }else if(!r.game&&silent>45000){
+   roomError(r,'Couldn’t reach the other player. Open a fresh invite with both game tabs in the foreground.')
    return
   }
   if(!r.game&&!other&&age>15000&&(side||!$('inviteActions').hidden)){
@@ -148,16 +180,19 @@ async function connectDuel(r,code){
   }
   if(age>3500&&(!direct?.open||silent>10000))backup()
   if(r.game&&silent>13000){
-   badge.textContent='Reconnecting… Tap to retry'
+   // A phone can pause JS for minutes. Silence never forfeits a live game.
+   const hint=silent>30000?'Waiting for friend · Tap to retry':'Reconnecting… Tap to retry'
+   if(badge.textContent!==hint)badge.textContent=hint
    badge.hidden=false
+   if(silent>20000&&now-lastRelayStart>30000)recover()
   }
   if(now-lastSent>=(queue.length||!r.game?1800:5000))transmit()
  }
  function resume(){
   if(!live()||document.hidden)return
   resumed=Date.now()
-  if(!direct?.open||resumed-lastSeen>10000)backup()
-  if(relay&&!relay.connected&&!relay.reconnecting)relay.reconnect()
+  if(r.game&&resumed-lastSeen>10000){recover();return}
+  if(!direct?.open)backup()
   transmit()
  }
  const timer=setInterval(check,1000)

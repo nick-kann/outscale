@@ -112,13 +112,20 @@ function lockTurn(){
  r.secret=JSON.stringify({...key,salt:ticket(),packet})
  mode='waiting';sections()
  story('Orders locked',['<p>Waiting for your friend…</p>'],'Round '+state.round)
- footnote('Link duel','Orders are private',[['Leave',returnLobby,'quiet']])
+ waitingControls()
  seal(r.secret).then(hash=>{
   if(r!==room)return
   r.sealed=true
   r.channel.send({...key,type:'lock',hash})
   if(r.theirs)sendTurn(r)
  }).catch(()=>roomError(r,'Connection lost.'))
+}
+function waitingControls(){
+ // Leave occupies the same spot as Lock in. A second tap must not
+ // accidentally end the duel for both players.
+ footnote('Link duel','Orders are private',[['Leave',()=>{
+  footnote('Leave duel?','Ends the game for both players',[['Exit',returnLobby,'quiet'],['Stay',waitingControls,'quiet']])
+ },'quiet']])
 }
 function sendTurn(r){
  r.sent=true
