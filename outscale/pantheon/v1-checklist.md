@@ -22,7 +22,7 @@
 - [x] Freeze [`pantheon-1`](pantheon-1.md) with all 17 cards and [worked checks](pantheon-1.md#referee-checks). Keep [Gungnir](playtests/odin-v1.md) at 2 energy for 4 damage. Resolve target ties, empty columns, missing targets, energy overflow, simultaneous deaths, seals, revival, delayed strikes and closing damage. Use Monkey Army in the current set and keep Stone Copy in historical replays.
 - [x] Draft [three contrasting eight-card presets](playtests/table-session.md#optional-rematch-presets), their default captains and a short explanation of the main combo for each. The team without Mythics can win A by targeting Wukong after Sunrise.
 - [x] Play each preset against both others with fresh draws. In [six agent games with reversed seats](playtests/presets-v1.md), Giant killers went 3–1, Six Mythics 2–2 and Hold the line 1–3. Giant killers won game 4 without deploying David. The [referee corrected game 6](playtests/presets-v1.md#referee-corrections) with both pilots.
-- [x] Start with bot practice and a flagged preview. Private rooms and a public launch remain separate decisions.
+- [x] Release bot practice as a public beta. Private friend rooms are planned for V1.
 
 ## 2. Build the shared battle engine
 
@@ -41,7 +41,8 @@
 - [x] Add a bot that commits using only its own hand and public information. Verify that invisible opponent choices cannot affect its move. Keep the interface responsive.
 - [x] Show grouped attacks, damage, prevented damage, deaths, victory or draw, a readable recap and one-tap rematch. Provide reduced motion and sound controls.
 - [x] Address portrait playtest feedback about unpredictable targets. In round two, put Leonidas and Werewolf in center against Athena left and Leonidas right. Check both center attacks point right, both opponents aim at the front defender and each tap explains one target. Repeat on the result screen after Aegis absorbs 3 of 4 damage.
-- [ ] Have someone finish a match unaided, predict an attack, explain a knockout and try a different plan on rematch.
+- [x] Show the opening deal and mark the new draw in rounds 2–5, including with reduced motion. Keep the current action beside or below the board and put the full exchange in **Battle log**.
+- [ ] Run the [newcomer playtest](README.md#resume-here) on a physical phone. Check that the player spots the new card, predicts an attack, explains a knockout and can rematch unaided.
 
 **First playable exit test.** A new player can complete and replay a full bot duel without a facilitator, server or account.
 
@@ -73,7 +74,8 @@ The [first comparison](playtests/general-v1.md) covers the three presets and two
 
 ## 7. Release a shareable V1
 
-- [ ] Add the mode entry, invitation route and guest instructions. Verify direct links, refresh, asset loading and separate versioned saves. Check rights for included art and audio.
+- [x] Link [Pantheon Beta](https://playoutscale.com/?pantheon=1) from the homepage through the existing practice flag.
+- [ ] Add the invitation route and guest instructions. Verify direct links, refresh, asset loading and separate versioned saves. Check rights for included art and audio.
 - [x] Include Pantheon practice in syntax checks, automated tests and the public packaging workflow. Exclude private service files, credentials, design notes and simulation tools.
 - [ ] Run `npm run check` and `npm test`. Check the packaged site and verify Team Draft, Gauntlet, legacy routes, challenges and saves still work.
 - [ ] Test room load, expiry and cost limits. Add privacy-conscious error reporting and a way to report a broken match without recording private hands, orders or invite credentials.
@@ -83,7 +85,7 @@ The [first comparison](playtests/general-v1.md) covers the three presets and two
 
 ## Rewrite Fate
 
-Future PvE sharing experiment, separate from the live friend rooms. After a run, offer **Can you do better with my deck?**
+Future PvE sharing experiment, separate from the planned friend rooms. After a run, offer **Can you do better with my deck?**
 
 - [ ] Open the link directly into a guest attempt from the start of the encounter. Lend the sender’s exact deck and captain for the run. Require no account, collection, unlocks or deck setup.
 - [ ] Preserve the encounter, difficulty, rules version, opening hand and draw order. Let the opponent respond to the guest's decisions. Keep the sender’s moves and outcome hidden until the attempt ends.
