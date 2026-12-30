@@ -276,3 +276,47 @@ button:disabled {
   padding: 0;
   margin: 0;
 }
+
+#split #reference {
+  padding-top: 3px;
+}
+#reference select {
+  padding: 3px 7px;
+  font-size: 13px;
+  min-height: 30px;
+  height: 30px;
+  letter-spacing: normal;
+  background: #303449;
+  border-color: #9596ad;
+}
+#static {
+  line-height: 30px;
+}
+#split figcaption {
+  height: 37px;
+}
+#compare[hidden] {
+  display: none;
+}
+#original-finding {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+#original-finding summary {
+  cursor: pointer;
+  padding: 4px 0;
+}
+#caution {
+  color: var(--gold);
+  font-size: 13px;
+}
+#caution:empty {
+  display: none;
+}
+.clear {
+  color: #9de6c2;
+}
+.tag.none {
+  color: var(--muted);
+}

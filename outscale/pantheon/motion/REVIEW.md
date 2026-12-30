@@ -1,5 +1,26 @@
 # Animation review
 
+## Texture repairs
+
+Astra reviewed five actions for all 90 fighters. The [original findings](preview/audit/textures.json) refer to the art at `196fcc6`. The [texture viewer](preview/textures.html#medusa/walk) pairs each of the 91 clear findings with its revision. The [repair notes](preview/audit/repairs/notes.json) describe what changed and any remaining overlap.
+
+| Action | Detail restored | Gap closed | Revised | Possible, unchanged | No issue spotted |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Idle](preview/textures.html#perseus/idle) | 0 | 7 | 7 | 13 | 70 |
+| [Walk](preview/textures.html#santa/walk) | 34 | 1 | 35 | 25 | 30 |
+| [Attack](preview/textures.html#shere/attack) | 21 | 1 | 22 | 12 | 56 |
+| [Take hit](preview/textures.html#robin/damage) | 10 | 8 | 18 | 14 | 58 |
+| [Wounded idle](preview/textures.html#perseus/wounded) | 9 | 0 | 9 | 17 | 64 |
+| **Total** | **74** | **17** | **91** | **81** | **278** |
+
+The revised clips span 59 fighters. Look for the hem above Medusa’s green calf and gold sandal, the cream underside of Shere Khan’s swiping paw, Robin’s bracer under the arrow and the reflections on Perseus’s lowered sword. Some views remain partly obscured. Medusa’s train covers most of the rear sandal, Santa’s rear boot turns to a different angle and Odin’s cloak moves with his torso during the attack.
+
+### Checks on the revised export
+
+- Compared all 5,017 timed keys with the earlier sheets using the visible pixels in each cell. The 91 revised clips contain 718 keys. Of those, 577 changed, including every cited key. All 539 other clips retained their pixels, including every victory and defeat. Durations, loop settings and still positions stayed identical across all 630 clips.
+- Checked the 718 archived keys against the earlier export. In Chromium, stepped through all 3,485 keys in the five-action viewer and compared both canvases with the sheets. Checked control widths from 320 to 1,200 CSS pixels. This was phone emulation.
+- Run `npm test` in the motion directory. The [walk](walk-surfaces.test.mjs), [hit](hit-ink.test.mjs) and [cross-action checks](repairs.test.mjs) cover details including leg trim, wrist shading, fabric seams and sword reflections. A changed frame alone cannot establish that the new pose reads well. Use the [workflow](WORKFLOW.md#checking-a-texture-repair) for visual review.
+
 ## Victory and defeat follow-up
 
 Astra reviewed both actions for all 90 fighters, including Perseus. In the [comparison viewer](preview/review.html#robin/victory), **Previous** shows the version from `5a38dc7`. Choose **Source sprite** to check the original costume. The notes below each clip record any remaining visual concern.
@@ -11,7 +32,7 @@ Astra reviewed both actions for all 90 fighters, including Perseus. In the [comp
 
 Robin's raised fist carries the rolled cuff and leather bracer. Santa's mitten carries the fur trim. Their planted legs keep the original pixels throughout victory. In defeat the boots turn with the lower legs, with separate motion for the cloak or coat. Robin's cape covers most of the tucked leg. Check this overlap at tile size.
 
-The [tests](motion.test.mjs) check planted soles, robe hems and costume details on moving limbs. Comparing exports against `5a38dc7` confirmed that all 450 other clips kept their pixels, timing, loop settings and still frames.
+The [tests](motion.test.mjs) check planted soles, robe hems and costume details on moving limbs. For that pass, the comparison of `196fcc6` with `5a38dc7` confirmed all 450 other clips kept their pixels, timing, loop settings and still frames. The subsequent texture repairs are counted separately above.
 
 ## Roster comparison against the first pass
 
@@ -24,15 +45,15 @@ The seven Astra specialists each reviewed one state for the 89 fighters followin
 | Attack | 78 | 11 | Ares brings his blade past the shield. The first three keep their attack choreography, with boot corrections for Leonidas and Mulan. |
 | Take hit | 89 | 0 | A brief recoil, then a return to the opening pose. The first three keep their reactions with corrected footwear. |
 | Wounded | 89 | 0 | A sustained low stance. Robin lowers the bow, Leonidas covers his face, and Mulan keeps her blade ready. |
-| Victory | 84 | 5 | Robin pumps his fist, Holmes holds the lens aloft and Leonidas retains the approved salute. |
+| Victory | 85 | 4 | Robin pumps his fist, Holmes holds the lens aloft and Leonidas retains the approved salute. |
 | Defeat | 89 | 0 | A knee, paw or wing takes the weight. The spear dips for Leonidas. Gingerbread trips and lands on his side. |
-| **Total** | **606** | **17** | **623 clips reviewed after Perseus** |
+| **Total** | **607** | **16** | **623 clips reviewed after Perseus** |
 
 [The report](report.mjs) compares the actual visible pixels and hold lengths with the previous clips. A changed clip can be a new pose, a timing change or a small correction. A retained clip is identical to its earlier version. The first-pass verdicts below describe the historical version alone.
 
 ### Verification
 
-- The current export has 4,039 drawings and 5,017 timed keys. All 90 idle cycles have different lengths, from 2.37 to 7.487 seconds.
+- The current export has 4,040 drawings and 5,017 timed keys. All 90 idle cycles have different lengths, from 2.37 to 7.487 seconds.
 - The [motion tests](motion.test.mjs) check the 70 alternating walks for opposite leads, two lifted passes and ground contact. They also compare travelling shoe pixels before compositing. Where both the shoe and its original are visible in their own layers, they must match. The approved Leonidas walk and victory are compared separately, pixel by pixel and hold by hold. The other 20 travel clips include swimming, riding, skating, quadrupeds, floating and flight.
 - The builder reopens every editable Aseprite file and compares the flattened keys and times. The headless Chromium comparison check stepped through all 630 clips, read both versions of every sheet and checked page widths from 320 to 1,280 CSS pixels. Both the hosted and self-contained copies displayed all 630 first-pass notes.
 - In one eight-second run at 390 × 844 CSS pixels and 3× device scale, the ten-fighter scene recorded 139 idle draws. A second eight-second run recorded 804 walking draws. Pausing produced no draws for 850 ms. These are emulated browser measurements. A physical phone is needed to assess sustained frame pacing and battery use.

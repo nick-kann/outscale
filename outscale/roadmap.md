@@ -123,8 +123,10 @@ The default [`relics-5` calendar](balance/relics-v5.json) uses [proposal 8](rost
   - [ ] **Fighter personalities (later)** — After the board and playback are readable, try distinctive idle motions, wounded stances, victory celebrations and defeat animations on a few contrasting fighters. For example, Leonidas could brace behind his shield when wounded while Robin Hood lowers his bow. Check that the poses remain recognizable at phone size and respect reduced motion. Expand in batches across the roster. The first playable board can use shared animations.
     - [x] Document the [fighter animation workflow](art/fighter-animation.md) with the approved Leonidas walk and victory.
     - [x] Build and [review six batches](pantheon/motion/REVIEW.md) of 15 fighters in the [standalone animation study](pantheon/motion/README.md). All 90 have seven states and editable Aseprite files.
-    - [x] Review the first pass by state with [seven specialist audits](pantheon/motion/REVIEW.md#seven-specialist-reviews) and rework Perseus as an example.
-    - [ ] Compare the revised Perseus at phone size before working through the remaining first-pass recommendations. Test different gaits and weapon types independently.
+    - [x] Review the first pass by state with [seven specialist audits](pantheon/motion/REVIEW.md#first-pass-findings) and rework Perseus as an example.
+    - [x] Use the revised Perseus as a reference and review the remaining 89 fighters in [18 batches](pantheon/motion/REVIEW.md#roster-comparison-against-the-first-pass). Check [victory and defeat](pantheon/motion/REVIEW.md#victory-and-defeat-follow-up) separately.
+    - [x] Correct [91 clear texture findings](pantheon/motion/REVIEW.md#texture-repairs) across idle, walk, attack, take hit and wounded idle.
+    - [ ] Review the 81 remaining possible changes in the [texture viewer](pantheon/motion/README.md#texture-review) at tile size before deciding which need edits.
     - [ ] Check wound and victory silhouettes, ten staggered idles, reduced motion and sustained performance on a physical phone before board integration.
 - [ ] **Future recruits (deferred)** — Keep the current 90 and the Pantheon paper decks unchanged. For a future expansion, check recognition, draft appeal and commercial rights for each candidate.
   - **[16 shortlisted recruits](roster-shortlist.md)** — At the proposed prices, adding all 16 would bring the roster to 53 cheap, 31 mid-tier and 22 top-tier recruits. Test weekly rotation before adopting any picks.

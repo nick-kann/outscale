@@ -34,6 +34,8 @@ Treat each boot, cuff, clasp and weapon grip as part of the fighter’s identity
 - **Planted or still.** Reuse the original pixels at their original coordinates. Key the legs independently of the weapon arm. A sword salute can shift the hips while the straps and soles stay fixed.
 - **Moving without turning.** Translate the same drawing by whole pixels. Bend the limb into the cuff and keep the ankle attached. Check the two leg layers separately where they cross.
 - **Turning or obscured.** Carry the distinctive details around the turn. Redraw only the newly visible surface or the joint that changes shape. Check the complete layer underneath a shield or cloak, then check the visible result.
+- **Check above the sole.** Follow each boot from toe to cuff through both contacts and both passes. The bottom rows can match while a shin guard, strap or trouser fold vanishes. Check the equivalent details from knuckles to sleeve and from grip to blade tip.
+- **Close the join.** When a moving piece uncovers a gap, extend the lining or shadow just beneath the moving edge. Step through both sides of the pose. Preserve intentional openings between limbs and check for stray pixels beside the silhouette.
 - **Verify the export.** Compare idle with the first changed frame, the extreme pose and the return to idle in every clip. At integer zoom, blink between frames with the soles aligned. Test fixed areas pixel for pixel, including their transparent outlines. For a moving part, undo its translation before comparing it with the source. Check curved or foreshortened poses by eye.
 
 ## Review before handoff

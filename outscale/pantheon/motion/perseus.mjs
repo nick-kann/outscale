@@ -4,7 +4,15 @@
 import { blank, W } from './paint.mjs'
 const { round, abs, hypot, cos, sin, PI, max, min } = Math
 const clip = (still, ...keys) => ({ still, keys })
-const pose = (x, y, hand, shield, wind = 0, extra = {}) => ({ x, y, hand, shield, wind, stance: 'brace', ...extra })
+const pose = (x, y, hand, shield, wind = 0, extra = {}) => ({
+  x,
+  y,
+  hand,
+  shield,
+  wind,
+  stance: 'brace',
+  ...extra
+})
 const rest = {}
 const high = pose(0, -2, [14, 17, 12, 7, -127], [4, 8, 14], -3)
 const hurt = pose(-3, 6, [19, 43, 14, 50, 18], [1, 14, 19], 2, { bow: 22, lean: 5, stance: 'hurt' })
@@ -106,6 +114,12 @@ export const perseusClips = {
     [1500, { ...kneel, hand: [24, 54, 17, 66, -24] }]
   )
 }
+// The sword passes through the same low pose in defeat. Mark a copy of
+// each key so that editing these two clips never mutates that shared pose.
+for (const state of ['attack', 'wounded']) {
+  for (const key of perseusClips[state].keys) if (key[1].hand) key[1] = { ...key[1], steel: true }
+}
+for (const key of perseusClips.idle.keys) if (key[1] !== rest) key[1] = { ...key[1], lining: true }
 const ink = (c) => parseInt(c, 16)
 const pos = (x, y) => (24 + y) * W + x + 24
 function dot(out, x, y, c) {
@@ -145,8 +159,8 @@ function separate(src) {
     ])
   )
   const rim = [
-    47, 46, 45, 44, 43, 43, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 43, 43, 44, 44, 45, 45, 46,
-    47, 48, 49, 50, 51, 52
+    47, 46, 45, 44, 43, 43, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 43, 43, 44, 44, 45,
+    45, 46, 47, 48, 49, 50, 51, 52
   ]
   const blade = [
     [18, 21],
@@ -189,7 +203,8 @@ function separate(src) {
     )
       part = 'cape'
     else if (y >= 51 && x >= 36) part = 'far'
-    else if ((y >= 45 && x >= [41, 40, 39, 38, 37, 36, 36, 38, 39][y - 45]) || (y >= 54 && x >= 42)) part = 'far'
+    else if ((y >= 45 && x >= [41, 40, 39, 38, 37, 36, 36, 38, 39][y - 45]) || (y >= 54 && x >= 42))
+      part = 'far'
     else if ((y >= 51 && x <= 23) || (y >= 47 && y <= 50 && x <= 29 && x > r)) part = 'near'
     else if (y >= 52) part = 'cape'
     else part = 'body'
@@ -278,7 +293,15 @@ function legs(p, near, far, pieces) {
       joint(near, 26, kneeY, knee)
     } else {
       dot(near, 13, 68, 1)
-      joint(near, 26, kneeY, [' 177781 ', '17899981', '18999871', '17888741', '1477741', ' 145541', ' 11111 '])
+      joint(near, 26, kneeY, [
+        ' 177781 ',
+        '17899981',
+        '18999871',
+        '17888741',
+        '1477741',
+        ' 145541',
+        ' 11111 '
+      ])
     }
     leg(far, [52, 71, 47, 54])
     return
@@ -330,7 +353,45 @@ function swordArm(out, shoulder, [ex, ey, hx, hy]) {
   joint(out, ex, ey, [' 7871', '178871', '178841', '157741', ' 1741'])
   joint(out, hx, hy, [' 1411 ', '178871', '189981', '189971', '148751', ' 1111 '])
 }
+// Trace the silver and blue facets directly from the reference. Leave out the
+// green cape and bare thigh showing through the guard. Complete the back
+// edge that overlaps the tunic in the original stance.
+function steelCel(src) {
+  const cel = new Int8Array(64 * 72).fill(-1)
+  const edges = [
+    [18, 21],
+    [18, 20],
+    [17, 22],
+    [16, 24],
+    [16, 25],
+    [17, 27],
+    [17, 29],
+    [22, 31],
+    [24, 32],
+    [26, 34],
+    [28, 36],
+    [30, 39],
+    [32, 41],
+    [34, 39]
+  ]
+  edges.forEach(([a, b], j) => {
+    const v = j + 45
+    for (let u = a; u <= b; u++) {
+      const c = src[v * 64 + u]
+      cel[v * 64 + u] = c === 2 ? 3 : c
+    }
+  })
+  // Exposed grip and guard where the reference fist covered the hilt.
+  const guard = ['  1', ' 11', '177', '147', ' 01', '  17', '   14111']
+  guard.forEach((row, j) =>
+    [...row].forEach((c, i) => {
+      if (c !== ' ') cel[(46 + j) * 64 + 15 + i] = ink(c)
+    })
+  )
+  return cel
+}
 export function makePerseus(src) {
+  const steel = steelCel(src)
   const pieces = separate(src)
   return (key) => {
     const p = { x: 0, y: 0, lean: 0, wind: 0, bow: 0, breath: 0, shield: [0, 0, 0], ...key }
@@ -399,7 +460,14 @@ export function makePerseus(src) {
       for (let j = 0; j < 15; j++) {
         const mv = round((wind * j) / 22)
         line(cloth, 11 + x + lean, 38 + y + j + mv, 26 + x, 38 + y + j + mv, 0)
-        line(cloth, 17 + x + lean - round(j * 0.25), 38 + y + j + mv, 21 + x - round(j * 0.28), 38 + y + j + mv, 2)
+        line(
+          cloth,
+          17 + x + lean - round(j * 0.25),
+          38 + y + j + mv,
+          21 + x - round(j * 0.28),
+          38 + y + j + mv,
+          2
+        )
       }
     }
     // Sample the cloak in its own coordinates so the wind cannot pull
@@ -410,6 +478,12 @@ export function makePerseus(src) {
         const trail = min(1, max(0, (24 - u) / 21))
         const v = row - round(wind * trail * (0.45 + 0.55 * t))
         if (hand && v >= 52 && u >= 18) continue
+        // The shadow underneath the parked blade belongs to the hem.
+        if (p.lining && u >= 18 && (v >= 52 || row >= 52)) {
+          const c = pieces.cape[row * 64 + u]
+          if (c >= 0) dot(cloth, u, row, c)
+          continue
+        }
         const c = pieces.cape[v * 64 + u]
         if (c >= 0) dot(cloth, u + torsoX - round((lean * 0.7 + wind * 0.45) * t), row + torsoY, c)
       }
@@ -420,6 +494,23 @@ export function makePerseus(src) {
       }
     }
     copy('body', body, bend)
+    if (breath) {
+      // The lifted collar meets a stationary belt. The top half of row
+      // 33 rises with the chest, leaving its source row as the overlap.
+      for (let u = 25; u <= 41; u++) dot(body, u, 33, pieces.body[33 * 64 + u])
+      for (let u = 24; u <= 30; u++) dot(cloth, u, 22, src[22 * 64 + u])
+    }
+    if (p.lining) {
+      // The raised shoulder and shield uncover narrow slivers beside
+      // the tunic. Keep the inside edge of the cloak behind both.
+      for (let v = 23; v <= 51; v++) {
+        const start = v < 32 ? 15 : v < 42 ? 12 : 9
+        for (let u = start; u <= 47; u++) {
+          const c = src[v * 64 + u]
+          if (c >= 0 && cloth[pos(u, v)] < 0 && (u < 42 || v >= 37)) dot(cloth, u, v, u >= 42 ? 0 : c)
+        }
+      }
+    }
     pin(head, pieces.head, 34, 21, 34 + torsoX, 21 + torsoY, p.bow)
     if (p.bow || lean || breath) {
       rows(body, 32 + torsoX, 19 + torsoY, ['  078851', ' 1789841', ' 078881', ' 178741', ' 14441'])
@@ -441,12 +532,17 @@ export function makePerseus(src) {
       for (const [c, ...pts] of bladeStrokes) {
         const vs = pts.map(([u, v]) => point(u, v))
         for (let j = 1; j < vs.length; j++) line(blade, ...vs[j - 1], ...vs[j], c)
-        for (let v = max(-23, min(...vs.map((pt) => pt[1]))); v <= min(71, max(...vs.map((pt) => pt[1]))); v++) {
+        for (
+          let v = max(-23, min(...vs.map((pt) => pt[1])));
+          v <= min(71, max(...vs.map((pt) => pt[1])));
+          v++
+        ) {
           const edges = []
           for (let i = 1; i < vs.length; i++) {
             const [x0, y0] = vs[i - 1],
               [x1, y1] = vs[i]
-            if (v >= min(y0, y1) && v < max(y0, y1)) edges.push(round(x0 + ((x1 - x0) * (v - y0)) / (y1 - y0)))
+            if (v >= min(y0, y1) && v < max(y0, y1))
+              edges.push(round(x0 + ((x1 - x0) * (v - y0)) / (y1 - y0)))
           }
           edges.sort((a, b) => a - b)
           for (let i = 0; i + 1 < edges.length; i += 2) line(blade, edges[i], v, edges[i + 1], v, c)
@@ -460,6 +556,18 @@ export function makePerseus(src) {
       ])
         line(blade, ...point(d + 2, -2), ...point(d - 1, 6), k)
       dot(blade, ...point(5, -2), 11)
+      if (p.steel) {
+        // Keep the continuous edge at all angles. Take the blade facets
+        // and the gold of the guard from the original, in grip coordinates.
+        const facets = blank()
+        pin(facets, steel, 15, 46, gripX, gripY, turn)
+        blade.forEach((color, i) => {
+          if (color <= 0) return
+          const c = facets[i]
+          if ([3, 6, 10].includes(c) && [3, 6, 10].includes(color)) blade[i] = c
+          else if ([4, 7].includes(color) && [1, 4, 7, 8, 9, 11].includes(c)) blade[i] = c
+        })
+      }
     }
     if (p.arc) {
       const [, , hx, hy] = hand

@@ -2,7 +2,7 @@ import { draw, sample } from './player.js'
 
 const $ = (id) => document.getElementById(id)
 const states = { idle: 'Idle', walk: 'Walk', attack: 'Attack', damage: 'Take hit', wounded: 'Wounded idle' }
-const labels = { clear: 'Clear', possible: 'Possible', none: 'No issue spotted' }
+const labels = { clear: 'Revised', possible: 'Possible', none: 'No issue spotted' }
 const canvases = [$('source'), $('motion')]
 const list = $('list')
 let atlas,
@@ -10,6 +10,7 @@ let atlas,
   current,
   selected,
   sheet,
+  priorSheet,
   key,
   token = 0,
   queue = [],
@@ -24,6 +25,13 @@ const data = async (path) => {
   return res.json()
 }
 const imageFor = (id) => 'art/' + id + '.png'
+const previousImage = (id) => 'audit/repairs/' + id + '.png'
+async function loadImage(path) {
+  const image = new Image()
+  image.src = path
+  await image.decode()
+  return image
+}
 const urlOf = (r) => '#' + r.id + '/' + r.state
 const norm = (s) =>
   s
@@ -91,16 +99,18 @@ function layout() {
     })
   }
 }
-function paint(canvas, n) {
+function paint(canvas, n, image = sheet) {
   const ctx = canvas.getContext('2d')
   ctx.clearRect(0, 0, canvas.width, canvas.height)
-  if (sheet) draw(ctx, sheet, atlas, n, ...atlas.anchor)
+  if (image) draw(ctx, image, atlas, n, ...atlas.anchor)
 }
 function show(i) {
   key = i
   const seq = current.clip.sequence
+  if (current.before && $('compare').value === 'before') paint(canvases[0], current.before[i][0], priorSheet)
+  else paint(canvases[0], 0)
   paint(canvases[1], seq[i][0])
-  $('frame').textContent = 'Frame ' + pad(i + 1)
+  $('frame').textContent = (current.before ? 'Revised · ' : '') + 'Frame ' + pad(i + 1)
   $('count').textContent = pad(i + 1) + ' / ' + pad(seq.length)
 }
 function pause() {
@@ -154,31 +164,53 @@ async function openClip(r) {
   position()
   $('name').textContent = atlas.names[r.id]
   $('state').textContent = states[r.state] + ' · Texture review'
-  $('level').textContent =
-    labels[r.level] + (r.note ? (r.category === 'gap' ? ' gap' : ' detail change') : '')
+  $('level').textContent = r.change
+    ? r.category === 'gap'
+      ? 'Gap repaired'
+      : 'Detail restored'
+    : labels[r.level] + (r.note ? (r.category === 'gap' ? ' gap' : ' detail change') : '')
   $('level').className = r.level
+  $('compare').hidden = !r.before
+  $('static').hidden = !!r.before
+  $('source').setAttribute(
+    'aria-label',
+    r.before && $('compare').value === 'before' ? 'Before fix' : 'Original sprite'
+  )
+  $('original-finding').hidden = !r.before
+  $('original-finding').open = false
+  $('prior').textContent = r.before ? r.note : ''
+  $('caution').textContent = r.change?.[1] || ''
   $('observation').textContent =
-    r.note || 'No texture change stood out against the original sprite in this clip.'
+    r.change?.[0] || r.note || 'No texture change stood out against the original sprite in this clip.'
   $('reset').textContent = (r.note ? 'Flagged' : 'Still') + ' frame ' + pad(r.at + 1)
   $('studio').href = './' + urlOf(r)
   document.title = atlas.names[r.id] + ' · ' + states[r.state] + ' · Pantheon'
   history.replaceState(null, '', urlOf(r))
   $('error').textContent = ''
   canvases[1].removeAttribute('data-ready')
-  sheet = null
-  paint(canvases[0], 0)
+  sheet = priorSheet = null
   show(r.at)
-  const img = new Image()
-  img.src = imageFor(r.id)
   try {
-    await img.decode()
+    const [img, old] = await Promise.all([
+      loadImage(imageFor(r.id)),
+      r.before ? loadImage(previousImage(r.id)) : null
+    ])
     if (job !== token) return
     sheet = img
-    canvases[1].dataset.ready = urlOf(r)
-    r.box ??= bounds(img, r.clip)
+    priorSheet = old
+    if (!r.box) {
+      const box = bounds(img, r.clip)
+      if (old) {
+        const prior = bounds(old, { sequence: r.before })
+        box.left = Math.min(box.left, prior.left)
+        box.right = Math.max(box.right, prior.right)
+        box.top = Math.min(box.top, prior.top)
+      }
+      r.box = box
+    }
     layout()
-    paint(canvases[0], 0)
     show(r.at)
+    canvases[1].dataset.ready = urlOf(r)
   } catch {
     if (job === token) $('error').textContent = 'The sprite could not load. Select the clip again to retry.'
   }
@@ -215,7 +247,7 @@ function route() {
   }
   openClip(r)
 }
-function init(report) {
+function init(report, previous, changes) {
   records = []
   for (const [id, clips] of Object.entries(atlas.fighters)) {
     for (const state in states) {
@@ -229,6 +261,8 @@ function init(report) {
         level,
         note,
         category,
+        before: previous[state]?.[id],
+        change: changes[state]?.[id],
         at: frame - 1,
         row,
         lookup: norm(atlas.names[id] + ' ' + id)
@@ -238,7 +272,7 @@ function init(report) {
       row.append(
         text('span', atlas.names[id]),
         text('span', states[state]),
-        text('span', { clear: 'Clear', possible: 'Possible', none: '—' }[level], 'tag ' + level)
+        text('span', { clear: 'Revised', possible: 'Possible', none: '—' }[level], 'tag ' + level)
       )
       row.addEventListener('click', (e) => {
         if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
@@ -268,12 +302,12 @@ function init(report) {
   const count = (status) =>
     records.filter((r) => r.level === status || (r.level === 'clear' && r.category === status)).length
   const total = count('clear') + count('possible')
-  $('totals').textContent = count('clear') + ' clear · ' + count('possible') + ' possible'
+  $('totals').textContent = count('clear') + ' revised · ' + count('possible') + ' possible'
   for (const [value, label] of Object.entries({
-    flagged: 'Flagged',
-    clear: 'Clear',
-    detail: 'Clear details',
-    gap: 'Clear gaps',
+    clear: 'Revised',
+    detail: 'Detail fixes',
+    gap: 'Gap fixes',
+    flagged: 'All flagged',
     possible: 'Possible',
     none: 'No issue',
     all: 'All clips'
@@ -288,6 +322,10 @@ function init(report) {
     if (queue.length && !queue.includes(current)) openClip(queue[0])
   }
   $('search').oninput = filter
+  $('compare').onchange = () => {
+    $('source').setAttribute('aria-label', $('compare').value === 'before' ? 'Before fix' : 'Original sprite')
+    show(key)
+  }
   $('play').onclick = () => (playing ? pause() : play())
   $('prev').onclick = () => step(-1)
   $('next').onclick = () => step(1)
@@ -338,10 +376,15 @@ function init(report) {
   filter()
   route()
 }
-Promise.all([data('art/motion.json'), data('audit/textures.json')])
-  .then(([art, report]) => {
+Promise.all([
+  data('art/motion.json'),
+  data('audit/textures.json'),
+  data('audit/repairs/clips.json'),
+  data('audit/repairs/notes.json')
+])
+  .then(([art, report, previous, changes]) => {
     atlas = art
-    init(report)
+    init(report, previous, changes)
   })
   .catch(() => {
     $('error').textContent = 'Could not read the review. Please reload.'

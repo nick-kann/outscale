@@ -4,6 +4,7 @@
 // The third value per fighter is the wrist's last swing on the way up.
 import { incline, place, pos } from './posture.mjs'
 
+import { drawnHand, damagePainter, finishDamage } from './hit-ink.mjs'
 import { makePainter } from './paint.mjs'
 
 const reactions = {
@@ -134,6 +135,7 @@ const hinge = {
 
 // Hold the original shoulder-to-weapon join in the hand drawn trio.
 export function reviseDamage({ id, rig, clip, paint, src, palette }) {
+  if (id === 'robin') return drawnHand(clip)
   const beats = reactions[id]
   if (!beats) return clip
   // The fairy wing includes a final row of pale edging. On Pegasus
@@ -144,6 +146,8 @@ export function reviseDamage({ id, rig, clip, paint, src, palette }) {
     else edge.splice(-4, 4, 29, 38, 20, 39)
     paint = makePainter({ ...rig, trail: { ...rig.trail, edge } }, src, palette)
   }
+  paint = damagePainter(rig, src, palette, paint)
+  const original = paint({})
   const [peak, low, settle] = beats
   const [pivot, base] = hinge[id] || [typeof rig.legs[1] === 'number' ? rig.legs[1] : 32, rig.legs[0]]
   const { round } = Math
@@ -203,8 +207,7 @@ export function reviseDamage({ id, rig, clip, paint, src, palette }) {
           if (x >= 0 && x < 64) ground[index] = src[y * 64 + x]
         }
     }
-    if (!p.degrees) return parts
-    return incline(parts, {
+    incline(parts, {
       pivot: pivot + p.x,
       base: base + p.y,
       degrees: p.degrees,
@@ -213,6 +216,7 @@ export function reviseDamage({ id, rig, clip, paint, src, palette }) {
         (['anubis', 'odin', 'ra', 'david', 'tesla', 'joan'].includes(id) && name === 'Hand and weapon') ||
         (id === 'mowgli' && name === 'Secondary motion')
     })
+    return finishDamage(id, parts, original, p, i)
   }
   return { still: 2, keys, render }
 }

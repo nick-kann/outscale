@@ -33,10 +33,16 @@
           <button id="forward" aria-label="Next clip">›</button>
         </nav>
       </div>
-      <section class="viewer" aria-label="Compare with the original sprite">
+      <section class="viewer" aria-label="Compare the two versions">
         <div id="split">
           <figure>
-            <figcaption>Original sprite</figcaption>
+            <figcaption id="reference">
+              <select id="compare" aria-label="Reference for comparison">
+                <option value="before">Before fix</option>
+                <option value="source">Original sprite</option>
+              </select>
+              <span id="static" hidden>Original sprite</span>
+            </figcaption>
             <div class="stage">
               <canvas width="112" height="96" id="source" role="img" aria-label="Original"></canvas>
             </div>
@@ -67,6 +73,11 @@
         <div class="finding">
           <div><strong id="level"></strong><button id="reset"></button></div>
           <p id="observation"></p>
+          <p id="caution"></p>
+          <details id="original-finding">
+            <summary>Original finding</summary>
+            <p id="prior"></p>
+          </details>
         </div>
       </section>
       <p id="helper">Tap either sprite to zoom in on a detail. Tap again to zoom out.</p>
@@ -91,11 +102,11 @@
         <div id="list" aria-label="Clips"></div>
       </section>
       <footer>
-        <p>Review of <code>196fcc6</code> · 90 fighters · 5 actions</p>
+        <p>Compared with <code>196fcc6</code> · 90 fighters · 5 actions</p>
         <p>
-          Clear findings are grouped by the main issue in the frame. Look for a changed surface detail or a
-          gap where the background shows through. A possible change might be explained by the pose or an
-          overlap. Each flagged clip opens on a frame chosen for comparison. Playback starts at half speed.
+          The 91 revised clips start on the frame Astra flagged. Both sides play in sync. Select Original
+          sprite above the left image to check the source artwork. Possible issues are unchanged and may
+          reflect the pose or an overlap. Playback starts at half speed.
         </p>
       </footer>
     </main>

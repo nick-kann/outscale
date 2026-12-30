@@ -2,6 +2,7 @@
 // Pelvis x, half stride, heel lift, original near and far knee x, original
 // ankle x at the cuff, passing knee advance. Measure each side independently.
 import { makePainter, blank, W } from './paint.mjs'
+import { fabric, clothing, trimLeg, liftHem, gaiter } from './walk-surfaces.mjs'
 const steps = {
   piper: [33, 12, 8, 26, 46, 22, 49, 7],
   hermes: [28, 15, 8, 15, 41, 4, 37, 9],
@@ -87,7 +88,6 @@ const drape = {
   minotaur: (x, y) => (x <= 10 && y <= 53) || (x <= 6 && y < 59) || (y >= 52 && x >= 22 && x <= 33),
   anubis: (x, y) => y >= 57 && x >= 21 && x <= 34,
   tesla: (x, y) => y < 60 && x < 17,
-  blackbeard: (x, y) => y >= 60 && x > 24 && x < 34,
   napoleon: (x, y) => x < 20 && y < 63,
   joan: (x, y) => (x > 22 && x < 39) || (x < 17 && y < 55),
   puss: (x, y) => x < 19,
@@ -106,8 +106,7 @@ const returns = {
   hermes: [0, [' 04440', ' 04a470', ' 0447740', ' 077447740', ' 000000000']],
   loki: [1, ['  04110', '  05440', '  044410', ' 004554110', ' 000000000']],
   santa: [0, [' 01222110', ' 012221110', ' 01222221100', ' 011112222110', ' 000000000000']],
-  gingerbread: [0, [' 081bb410', ' 044444410', ' 0444444440', ' 0111111110', '  00000000']],
-  medusa: [0, ['  07170', '  04440', '  0477770', '  077447770', '  000000000']]
+  gingerbread: [0, [' 081bb410', ' 044444410', ' 0444444440', ' 0111111110', '  00000000']]
 }
 const cutAbove = {
   robin: [45, 32, 14],
@@ -142,6 +141,8 @@ function tailor(args) {
   const [top, split, edge = 0] = entry
   const legs = [top, split, rig.legs[2], edge]
   const cut = { ...rig, legs, highStep: false }
+
+  if (id === 'hermes') cut.keep = (x, y) => x > 28 && y <= 41
   if (id === 'piper') cut.keep = (x, y) => (y < 51 && x < 40) || (x < 22 && y <= 57)
   if (id === 'loki') cut.keep = (x, y) => y < 49 && x < 23
   if (edge) {
@@ -169,6 +170,14 @@ function extract({ id, rig, src, palette }) {
         if (id === 'ra' && ((!j && x > 30 && y >= 67) || (j && x >= 51 && y === 66))) continue
         if (id === 'musashi' && y >= 66 && x >= 13 && x <= 42) continue
         if (id === 'robin' && y >= 67 && x >= 11 && x < 20) continue
+        if (id === 'piper' && x >= 42 && y < 51) continue
+        if (id === 'hermes' && x >= 31 && y >= 42 && y <= 49) continue
+        if (id === 'cyclops' && x >= 38 && y >= 48 && y < 55) continue
+        if (id === 'medusa' && x >= 37 && y >= 45 && y < 53) continue
+        if (id === 'poseidon' && x >= 38 && y >= 44 && y < 49) continue
+        if (id === 'santa' && x >= 37 && y >= 50 && y < 55) continue
+        if (id === 'zeus' && x >= 45 && y >= 46 && y < 50) continue
+        if (id === 'zeus' && x >= 13 && x <= 23 && y >= 54 && y <= 63) continue
         if (drape[id]?.(x, y)) skirt.push([x, y, c])
         else if (y < fit[id][0]) {
           const cx = steps[id][0]
@@ -195,6 +204,7 @@ function extract({ id, rig, src, palette }) {
   if (id === 'tesla') {
     for (let y = 69; y <= 71; y++) legs[1][y].unshift([23, src[y * 64 + 23]])
   }
+  fabric(id, src, legs)
   return { legs, skirt }
 }
 function path([center, reach, lift, , , , , bend], phase) {
@@ -400,9 +410,11 @@ export function reviseWalk(args) {
       out.fill(-1)
       const target = path(spec, (i + 4 * j) % 8)
       articulate(id, out, legs[j], top, knee, spec[j + 3], spec[j + 5], target, p.y, j)
+      trimLeg(id, j, args.src, out, target, p.y)
       connect(out)
     }
     for (const [x, y, c] of skirt) dot(parts['Head, neck and chest'], x, y + p.y, c)
+    clothing(id, args.src, parts, p)
     return parts
   }
   return { ...clip, render }
@@ -432,14 +444,14 @@ function covered({ id, clip, rig, src, palette }) {
       const trim = blank()
       // Lift the edge above the passing ankle. Keep a continuous dark piped hem.
       const wave = [0, 1, 2, 1, 0, -1, -2, -1][i]
-      for (let x = -4; x < 68; x++) {
-        if (id === 'suntzu' && x < 11 && abs(wave) === 2) continue
-        const edge = hem + p.y + round(1.4 * Math.sin((x + 2 * wave) / 5)) - abs(wave)
-        for (let y = rig.legs[0] - 1; y <= edge; y++) {
-          const c = folds[at(x, y)]
-          if (c >= 0) dot(trim, x, y, y === edge ? (id === 'athena' || id === 'merlin' ? 1 : 0) : c)
+      if (!liftHem(id, folds, trim, rig.legs[0], p.y, wave))
+        for (let x = -4; x < 68; x++) {
+          const edge = hem + p.y + round(1.4 * Math.sin((x + 2 * wave) / 5)) - abs(wave)
+          for (let y = rig.legs[0] - 1; y <= edge; y++) {
+            const c = folds[at(x, y)]
+            if (c >= 0) dot(trim, x, y, y === edge ? 0 : c)
+          }
         }
-      }
       const layers = {}
       for (const [key, layer] of Object.entries(parts)) {
         layers[key] = layer
@@ -457,6 +469,7 @@ function covered({ id, clip, rig, src, palette }) {
           const xx = mix(cx + round((x - cx) * 0.5), x, (y - hem + 7) / (bottom - hem + 4))
           for (let dx = -2; dx <= 2; dx++) dot(leg, xx + dx, y, ink)
         }
+        gaiter(id, j, src, leg, x, bottom)
         if (id === 'athena') {
           const pattern = j
             ? ['  14491', '  14991', ' 14999491', ' 11111111']
@@ -624,7 +637,14 @@ function animal({ id, rig, src, palette, clip }) {
         const shoe = min(3, base - 1, bottom - top - 1)
         for (let y = top; y <= bottom; y++) {
           const u = min(1, (y - top) / max(1, bottom - top - shoe))
-          const from = y >= bottom - shoe ? base + y - bottom : round((base - shoe) * u)
+          // The rearing horse has only one row of dark fetlock above
+          // the gold hoof. Extend the leg above it and stamp the hoof once.
+          const from =
+            y >= bottom - shoe
+              ? base + y - bottom
+              : id === 'alexander' && j >= 2
+                ? Math.round(Math.max(0, base - shoe - 1) * u)
+                : round((base - shoe) * u)
           const flex = round(
             Math.sin(Math.PI * u) * (id === 'alexander' && j >= 2 ? 5 : t >= 5 ? (j < 2 ? 2 : -2) : 0)
           )
@@ -644,6 +664,7 @@ function push({ clip, paint, src }) {
     ...clip,
     render(p, i) {
       const parts = paint(p)
+      clothing('pigs', src, parts, p)
       const leg = parts['Near leg']
       leg.fill(-1)
       for (let j = 0; j < 2; j++) {

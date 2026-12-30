@@ -2,6 +2,7 @@
 // throughout the breath. Set the wrist and the hunch separately per fighter.
 // [pelvis x, drop, collar x, lean, wrist turn, hand x, hand y, cloth sag]
 import { incline, place, each, pos, put } from './posture.mjs'
+import { flatten, W } from './paint.mjs'
 const rest = {
   arthur: [-2, 8, 31, 20, 74, -3, 6, 4],
   achilles: [-4, 7, 30, 18, 53, -2, 3, 5],
@@ -171,6 +172,168 @@ function turn(cel, x, y, u, v, angle) {
   })
   return out
 }
+// The katana is only two or three pixels wide. A second rotation samples
+// its outline into the silver core. Trace one uninterrupted edge from the
+// moving guard to the tip instead, using the colors of the original blade.
+function sword(cel, u, v, angle) {
+  const a = (angle * Math.PI) / 180
+  const at = (x, y) => [
+    u + Math.round((x - 34) * Math.cos(a) - (y - 36) * Math.sin(a)),
+    v + Math.round((x - 34) * Math.sin(a) + (y - 36) * Math.cos(a))
+  ]
+  const [left, top] = at(38, 41),
+    [end, bottom] = at(59, 13)
+  each(cel, (x, y) => {
+    if (x >= left - 1) cel[pos(x, y)] = -1
+  })
+  for (let x = left - 1; x <= end; x++) {
+    const t = (x - left) / (end - left)
+    const y = Math.round(top + (bottom - top) * t + 8 * t * (1 - t) - Math.max(0, (t - 0.85) * 7))
+    put(cel, x, y - 1, x === end ? 0 : t < 0.4 ? 4 : 3)
+    put(cel, x, y, x === end ? 6 : t < 0.1 ? 6 : t < 0.35 || t > 0.82 ? 12 : 7)
+    if (x < end) put(cel, x, y + 1, t < 0.62 ? 6 : 2)
+    if (t < 0.57) put(cel, x, y + 2, 0)
+  }
+  for (let i = -2; i <= 3; i++) put(cel, left - Math.round(i / 2), top + i, i === -2 ? 9 : i === 3 ? 0 : 5)
+}
+
+// Match a few exposed rows at the moving shoulder, where a broad fill
+// between the old and new arm had covered the original muscle shadows.
+function stitch(cel, x, y, rows) {
+  rows.forEach((row, v) =>
+    [...row].forEach((ch, u) => {
+      if (ch !== ' ') put(cel, x + u, y + v, parseInt(ch, 16))
+    })
+  )
+}
+// A few source-mask tips (the talon, hair and scythe) can leave isolated
+// outline pixels when the ribcage and wrist bend away from each other.
+// None of these five wounded poses has a particle effect.
+function trimTips(parts) {
+  const ink = flatten(parts)
+  each(ink, (x, y) => {
+    const stack = [pos(x, y)],
+      group = []
+    while (stack.length) {
+      const k = stack.pop()
+      if (ink[k] === undefined || ink[k] < 0) continue
+      group.push(k)
+      ink[k] = -1
+      for (const d of [-W - 1, -W, -W + 1, -1, 1, W - 1, W, W + 1]) if (ink[k + d] >= 0) stack.push(k + d)
+    }
+    if (group.length <= 4) for (const c of Object.values(parts)) for (const k of group) c[k] = -1
+  })
+}
+function details(id, parts, original, p) {
+  const body = parts['Head, neck and chest']
+  const under = parts.Underpainting
+  if (id === 'beowulf') {
+    const x = 42 + Math.round((p.lean - 23) / 4),
+      y = 30 + p.y
+    stitch(body, x, y, [
+      '   110',
+      '   7710',
+      '  7bb71',
+      '  bbbb71',
+      ' 7bb8bb7',
+      '7bb8bbb71',
+      '777bbb871',
+      '00177bb71',
+      ' 0177bb70',
+      '   17bb70',
+      '    17770'
+    ])
+    if (p.y === 8) stitch(body, 45, 47, [' 7bb7', '77b71'])
+  }
+  if (id === 'zeus') {
+    const x = 22 + Math.round((p.lean - 22) / 3),
+      y = 24 + p.y
+    // Retire the upraised elbow outline, then overlap the forearm with
+    // the short shadow below the shoulder as the bolt hangs behind him.
+    for (const part of [body, under])
+      each(part, (i, j, c) => {
+        if (i >= x - 2 && i <= x + 7 && j >= y - 4 && j < y + 6 && j - y < 4 - (i - x) / 2)
+          part[pos(i, j)] = -1
+      })
+    stitch(body, x, y + 2, [
+      '     11577',
+      '   1577aaa7',
+      '  17aaaaa7a',
+      ' 177aaaa77a',
+      ' 17aaa7775',
+      ' 17777755',
+      '  175511',
+      '  151'
+    ])
+  }
+  if (id === 'bunyan') {
+    const wrist = parts['Trailing detail']
+    const dx = 7 + Math.round((p.lean - 27) / 3),
+      dy = 20 + p.y - 10 + Math.round((p.lean - 27) / 2)
+    // The clenched hand and square end of the handle move as one piece.
+    each(under, (i, j) => {
+      if (i >= 48) under[pos(i, j)] = -1
+    })
+    each(wrist, (i, j) => {
+      if (j <= dy + 20) wrist[pos(i, j)] = -1
+    })
+    for (let x = 48; x < 51 + dx; x++) {
+      const y = 15 + dy + Math.round((x - 49) * 0.16)
+      ;[0, 7, 4, 4, 0].forEach((c, j) => put(under, x, y + j, c))
+    }
+    stitch(wrist, 49 + dx, 20 + dy, ['  2a77774', ' 2abbbba2', '7abbbba72', 'baaa772', '777720', '2220'])
+    for (let j = 12; j <= 22; j++)
+      for (let i = 48; i <= 63; i++) {
+        const c = original['Trailing detail'][pos(i, j)]
+        const end = original['Behind figure'][pos(i, j)]
+        const core = original['Head, neck and chest'][pos(i, j)]
+        const ink = c >= 0 ? c : end >= 0 ? end : i >= 49 && j <= 20 ? core : -1
+        put(wrist, i + dx, j + dy, ink)
+      }
+  }
+  if (id === 'reaper') {
+    // The lit trim wraps back over the dark fold at the shoulder.
+    const x = 14 + Math.round((p.lean - 24) / 3)
+    stitch(body, x, 23 + p.y, [
+      '   1188aa87',
+      '  18855a7887',
+      ' 111150015a78',
+      ' 1001110157aaa',
+      '  110001101aaa',
+      '  11110011aa81',
+      '   111111aa51',
+      '   11011aa51'
+    ])
+  }
+  if (id === 'shere') {
+    const leg = parts['Near leg']
+    leg.fill(-1)
+    // Keep the five toe rows intact. Fold the hock above the paw, and
+    // let the short stripes overlap the lowered hindquarters.
+    each(original['Near leg'], (x, y, c) => {
+      const offset = Math.max(0, 63 - y)
+      put(leg, x + 1 + Math.round(offset * 0.13), y + 4 + Math.round((offset * (p.y - 4)) / 9), c)
+    })
+  }
+  if (id === 'witch') {
+    const bird = parts[hand]
+    bird.fill(-1)
+    const dx = 18 + Math.round((p.lean - 31) / 3)
+    const dy = p.lean < 29 ? 6 : 7
+    // The bird balances upright on the broom. Its eye is one pixel.
+    for (let i = 54; i < 56 + dx; i++) {
+      const h = dy + Math.round((59 - i) * 0.11)
+      put(bird, i, 39 + h, 3)
+      put(bird, i, 40 + h, 8)
+      put(bird, i, 41 + h, 1)
+    }
+    each(original[hand], (i, j, c) => put(bird, i + dx, j + dy - 1, c))
+    for (let y = 39; y <= 41; y++)
+      for (let x = 53; x <= 61; x++)
+        put(bird, x + dx, y + dy - 1, original['Head, neck and chest'][pos(x, y)])
+  }
+}
+
 export function reviseWounded({ id, rig, clip, paint }) {
   if (!rest[id])
     return {
@@ -243,9 +406,17 @@ export function reviseWounded({ id, rig, clip, paint }) {
     for (let j = 8; j <= 42; j++) if (j < 24 || j > 28) put(bow, 43, j, 2)
   }
   const [x, y, pivot, lean, a, gx, gy, s] = rest[id]
-  const planted = ['anubis', 'ares', 'ra', 'odin', 'joan', 'athena', 'poseidon', 'odysseus', 'mowgli'].includes(
-    id
-  )
+  const planted = [
+    'anubis',
+    'ares',
+    'ra',
+    'odin',
+    'joan',
+    'athena',
+    'poseidon',
+    'odysseus',
+    'mowgli'
+  ].includes(id)
   const keys = clip.keys.map(([ms], i) => {
     const breath = [0, 0, -1, 0, 0, 1, 0][i]
     const drag = [0, -1, -1, -1, 0, 1, 1][i]
@@ -257,7 +428,7 @@ export function reviseWounded({ id, rig, clip, paint }) {
         gx,
         gy: gy + (planted ? -breath : drag),
         a: a + (planted ? 0 : breath * 2),
-        s: s + drag,
+        s: id === 'reaper' ? 0 : s + drag,
         lean: lean + [0, -1, -3, -1, 0, 3, 1][i]
       }
     ]
@@ -294,7 +465,11 @@ export function reviseWounded({ id, rig, clip, paint }) {
         base,
         degrees: p.lean,
         reach: 16,
-        exclude: (n) => n.endsWith('leg') || n === 'Ground detail' || ((rigid.has(id) || planted) && n === hand)
+        exclude: (n) =>
+          (id === 'mowgli' && n === 'Secondary motion') ||
+          n.endsWith('leg') ||
+          n === 'Ground detail' ||
+          ((rigid.has(id) || planted) && n === hand)
       })
       if (rigid.has(id)) {
         const { x: i, y: j } = rig.arm
@@ -304,6 +479,7 @@ export function reviseWounded({ id, rig, clip, paint }) {
           j + p.y + p.gy + Math.round((i - pivot) * Math.sin((p.lean * Math.PI) / 180) * Math.min(1, dy / 16))
         const angle = p.a + p.lean
         parts[hand] = turn(original[hand], i, j, u, v, angle)
+        if (id === 'musashi') sword(parts[hand], u, v, angle)
         if (id === 'david') {
           // The pouch hangs under the fist when the throwing arm drops.
           const arm = original[hand].slice(),
@@ -332,6 +508,8 @@ export function reviseWounded({ id, rig, clip, paint }) {
           }
         }
       }
+      details(id, parts, original, p)
+      if (['beowulf', 'musashi', 'zeus', 'reaper', 'mowgli'].includes(id)) trimTips(parts)
       if (id === 'frost') parts['Near leg'] = place(original['Near leg'], 24, 50, 24 + x + 2, 50 + p.y, -8)
       if (id === 'piper') parts['Far leg'] = place(original['Far leg'], 41, 41, 41 + x, 41 + p.y, 26, true)
       return parts

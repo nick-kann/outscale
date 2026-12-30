@@ -1,6 +1,6 @@
 // Each beat starts from the unmodified source cels. Small arcs use a
 // character-specific hinge so the shoulder, ankle or prop contact stays put.
-import { blank, W } from './paint.mjs'
+import { blank, flatten, W } from './paint.mjs'
 import { each, pos } from './posture.mjs'
 
 const hand = 'Hand and weapon',
@@ -216,6 +216,39 @@ function seams(parts, source) {
   })
 }
 
+// The cloth hinge separates by more than a pixel at the hem. Follow the
+// actual cut through the sprite. Keep an overlap behind it wide enough
+// for the largest swing without copying the free edge or pinning the tip.
+// [first row, last row, seam x at top, seam x at bottom, overlap]
+const linings = {
+  lupin: [[44, 58, 22, 12, 2]],
+  dracula: [
+    [36, 41, 22, 13, 2],
+    [42, 62, 13, 8, 2]
+  ],
+  merlin: [
+    [45, 62, 20, 10, 2],
+    [34, 54, 43, 45, 4]
+  ],
+  ra: [[50, 65, 21, 13, 2]],
+  odin: [
+    [46, 62, 22, 9, 3],
+    [61, 64, 6, 6, 6]
+  ],
+  witch: [[40, 52, 26, 10, 3]]
+}
+function lineFold(under, original, bands) {
+  for (const [top, bottom, start, end, width] of bands) {
+    for (let y = top; y <= bottom; y++) {
+      const x = round(start + ((end - start) * (y - top)) / (bottom - top))
+      for (let u = x - width; u <= x + width; u++) {
+        const i = pos(u, y)
+        if (original[i] >= 0) under[i] = original[i]
+      }
+    }
+  }
+}
+
 // Redraw the high fork in two steps, starting at the same coil terminal.
 function spark(parts, t) {
   if (!t) return
@@ -291,6 +324,7 @@ export function reviseIdle({ id, clip, paint }) {
   }
   keys.push(key(beat * 1.25, 0, 0.5), key(rest * 0.4))
   const source = paint({})
+  const lining = linings[id] && flatten(source)
   return {
     still: 0,
     keys,
@@ -298,7 +332,10 @@ export function reviseIdle({ id, clip, paint }) {
       const parts = paint({})
       lead(parts, a)
       follow(parts, b)
-      if (a || b) seams(parts, source)
+      if (a || b) {
+        seams(parts, source)
+        if (lining) lineFold(parts.Underpainting, lining, linings[id])
+      }
       return parts
     }
   }

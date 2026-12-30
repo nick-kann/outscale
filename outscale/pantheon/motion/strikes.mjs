@@ -142,14 +142,40 @@ export function reviseAttack({ id, rig, src, palette, clip, paint }) {
       extra: { ...rig.extra, motion: (p) => [[0, -1, -1, 1, 5, 3, 1, 0, 0][p.phase || 0], p.s >> 1, p.s * 2] }
     }
   if (id === 'cyclops') custom = { tune: null }
-  if (id === 'odin') custom = { arm: { ...rig.arm, limit: [63, 0, 63, 38, 56, 39, 56, 66, 58, 67, 58, 71] } }
+  // Carry the gold hem with the cloak so its two halves never separate.
+  if (id === 'odin')
+    custom = { wave: () => [0, 0, 0], arm: { ...rig.arm, limit: [63, 0, 63, 38, 56, 39, 56, 66, 58, 67, 58, 71] } }
   if (id === 'nemo') custom = { trail: { ...rig.trail, seam: (u, v) => v > 42 } }
   if (id === 'ahab') custom = { trail: { ...rig.trail, test: (u, v) => u < 10 && v >= 39 && v <= 60 } }
   if (id === 'ares')
     custom = { trail: { ...rig.trail, test: () => false }, keep: (u, v) => v >= 54 && v <= 62 && u <= 8 }
   if (id === 'bunyan' || id === 'gilgamesh' || id === 'odysseus' || id === 'joan') custom = { tune: null }
-  if (id === 'tesla') custom = { tune: null }
+  if (id === 'tesla')
+    custom = {
+      tune: null,
+      arm: {
+        ...rig.arm,
+        edge: [34, 0, 34, 15, 35, 16, 35, 22, 37, 26, 32, 27, 31, 28, 32, 35, 32, 38],
+        seam: () => false
+      }
+    }
+  if (id === 'mummy')
+    custom = {
+      arm: { ...rig.arm, edge: [48, 9, 43, 17, 36, 18, 34, 19, 34, 21, 37, 23], seam: () => false },
+      extra: { ...rig.extra, seam: () => false }
+    }
   if (Object.keys(custom).length) paint = makePainter({ ...rig, ...custom }, src, palette)
+  // Free the buried half of the spear from the leg before the knee bends.
+  const rest = paint
+  if (id === 'achilles') {
+    const cut = src.slice()
+    for (let v = 56; v <= 66; v++) {
+      const u = 83 - v
+      cut.fill(-1, v * 64 + u, v * 64 + u + (v === 59 ? 3 : 2))
+    }
+    for (let v = 44; v <= 45; v++) cut.fill(-1, v * 64 + 42, v * 64 + 45)
+    paint = makePainter(rig, cut, palette)
+  }
   const [wind, lead, hit, end, back] = direction[id]
   const poses = [
     {},
@@ -186,7 +212,7 @@ export function reviseAttack({ id, rig, src, palette, clip, paint }) {
     still: 4,
     keys,
     render(p, i) {
-      if (i === 0 || i === 8) return paint({})
+      if (i === 0 || i === 8) return rest({})
       const parts = paint({ ...p, phase: i })
       finish(id, parts, p, i, rig, palette, src)
       return parts
@@ -228,13 +254,7 @@ function finish(id, parts, p, i, rig, palette, src) {
           t = pts[k + 1]
         const n = Math.max(1, Math.abs(h - u), Math.abs(t - v))
         for (let m = 0; m <= n; m++)
-          brush(
-            layer,
-            u + round(((h - u) * m) / n),
-            v + round(((t - v) * m) / n) - (j === 2 ? 1 : 0),
-            width,
-            inks[j]
-          )
+          brush(layer, u + round(((h - u) * m) / n), v + round(((t - v) * m) / n) - (j === 2 ? 1 : 0), width, inks[j])
       }
     }
   }
@@ -249,6 +269,38 @@ function finish(id, parts, p, i, rig, palette, src) {
         if (c !== ' ') dot(layer, u + k, v + j, parseInt(c, 16))
       })
     )
+  }
+  // Paint the cross sections of a bent limb in its own coordinates.
+  // Sample the length only. The outline, knuckle shadows and folds retain
+  // their drawn thickness when the hand travels through a short arc.
+  function panel(layer, A, B, rows) {
+    const [u, v] = A,
+      [h, k] = B
+    const len = Math.hypot(h - u, k - v)
+    if (!len) return
+    const c = (h - u) / len,
+      s = (k - v) / len
+    const r = rows.length >> 1,
+      width = rows[0].length
+    for (let b = Math.min(v, k) - r - 1; b <= Math.max(v, k) + r + 1; b++)
+      for (let a = Math.min(u, h) - r - 1; a <= Math.max(u, h) + r + 1; a++) {
+        const along = (a - u) * c + (b - v) * s
+        if (along < -0.6 || along > len + 0.6) continue
+        const row = round((b - v) * c - (a - u) * s) + r
+        const col = Math.max(0, Math.min(width - 1, round((along * (width - 1)) / len)))
+        const tone = rows[row]?.[col]
+        if (tone && tone !== ' ') dot(layer, a, b, parseInt(tone, 16))
+      }
+  }
+  // Keep small features pixel-perfect by cutting each row between its
+  // left and right edges, then aligning source (a, b) with (u, v).
+  function patch(layer, u, v, a, b, ranges) {
+    ranges.forEach(([left, right], j) => {
+      for (let z = left; z <= right; z++) {
+        const tone = src[(b + j) * 64 + z]
+        if (tone >= 0) dot(layer, u + z - a, v + j, tone)
+      }
+    })
   }
   const body = parts['Head, neck and chest']
   const [tipX, tipY] = warp(rig.arm.u, rig.arm.v)
@@ -277,6 +329,9 @@ function finish(id, parts, p, i, rig, palette, src) {
       return v >= 31 && u <= (v < 41 ? 20 : v < 49 ? 17 : 13)
     })
 
+    // The shield rim drops away from its last stationary pixel during the swing.
+    if (i >= 4 && i <= 6) dot(body, x + 46, y + 29, -1)
+
     // Iron guard and blade swing in front of the round shield.
     const [el, ey, h, k, dx, dy] = [
       [],
@@ -290,19 +345,41 @@ function finish(id, parts, p, i, rig, palette, src) {
     ][i]
     const X = x + h,
       Y = y + k
-    links(hand, [x + 22, y + 34, x + el, y + ey, X, Y], [0, 5, 9], 3)
-    brush(hand, x + el, y + ey, 3, 0)
-    brush(hand, x + el, y + ey, 2, 7)
-    links(hand, [X, Y, X + dx, Y + dy], [0, 4, 12], 2)
-    line(hand, X + dx, Y + dy, X + dx + Math.sign(dx), Y + dy + Math.sign(dy), 0)
+    const E = [x + el, y + ey],
+      palm = [X, Y]
+    links(hand, [x + 22, y + 34, ...E, ...palm], [0, 5], 3)
+    panel(hand, [x + 22, y + 34], E, [
+      '0000000000',
+      '5999999520',
+      '9999999995',
+      '9559959999',
+      '5995259995',
+      '2555112552',
+      '0000000000'
+    ])
+    panel(hand, E, palm, [
+      '000000000000',
+      '9c205bc02191',
+      '990ab7750cc0',
+      '550a97751107',
+      '250277052c15',
+      '511055121109',
+      '000000000000'
+    ])
+    sprite(hand, E[0] - 2, E[1] - 2, [' 9995', '95995', '99525', '55512', ' 212 '])
+    panel(
+      hand,
+      palm,
+      [X + dx, Y + dy],
+      ['000000000000  ', '004ccccccccc00', '0044444c4444c0', '0044444444400 ', '00000000000   ']
+    )
     const A = X + round(dx * 0.2),
       B = Y + round(dy * 0.2),
       U = round(-dy * 0.23),
       V = round(dx * 0.23)
     links(hand, [A - U, B - V, A + U, B + V], [0, 10], 1)
-    brush(hand, X, Y, 3, 0)
-    brush(hand, X, Y, 2, 9)
-    line(hand, X - 1, Y - 1, X + 1, Y - 1, 11)
+    line(hand, A - U, B - V, A, B, 11)
+    sprite(hand, X - 3, Y - 3, ['  0000 ', ' 299950', '0999590', '1599590', ' 519700', ' 02050 ', '  00   '])
   }
   if (id === 'wukong' || id === 'achilles') {
     const monkey = id === 'wukong'
@@ -333,6 +410,23 @@ function finish(id, parts, p, i, rig, palette, src) {
     }
     line(fx, u, v - 4, u, v + 4, shade)
   }
+  if (id === 'achilles') {
+    const [u, v] = warp(49, 36),
+      [h, k] = warp(18, 66)
+    line(parts['Behind figure'], u, v, h, k, 4)
+    line(parts['Behind figure'], u, v + 1, h, k + 1, 6)
+  }
+  if (id === 'tesla') {
+    const [u, v] = warp(32, 35)
+    links(under, [x + 28, y + 35, u, v], [0, 1], 2)
+    sprite(under, u - 5, v - 2, [' 01220', '122330', '113220', ' 01110'])
+  }
+  if (id === 'mummy') {
+    const [u, v] = warp(35, 20)
+    links(under, [x + 33, y + 19, u, v], [2, 8], 2)
+    sprite(under, x + 33, y + 18, ['225852', '89a982', '225925', '  282'])
+    if (strike) sprite(under, x + 37, y + 19, [' 2822', '8a852', '92a82', '2552 '])
+  }
   if (id === 'tesla' && strike) {
     const [u, v] = warp(44, 15)
     const bolt = (s, t, h, k) => {
@@ -347,13 +441,22 @@ function finish(id, parts, p, i, rig, palette, src) {
   if (id === 'david' && i >= 4 && i <= 6) {
     erase(hand, (u, v) => v < y + 17 || u > x + 19)
     const [u, v] = warp(12, 15)
-    links(hand, [x + 17, y + 28, x + 12, y + 21, u, v], [0, 7, 9], 2)
+    links(hand, [x + 17, y + 28, x + 12, y + 21, u, v], [0, 5], 2)
+    panel(hand, [x + 17, y + 28], [x + 12, y + 21], ['00000000', '54433246', '99999995', '99999999', '00669220'])
+    panel(hand, [x + 12, y + 21], [u, v], ['00200000', '56995552', '99999997', '99977795', '02000320'])
     const h = i === 4 ? 55 : i === 5 ? 51 : 38,
       k = i === 4 ? 10 : i === 5 ? 16 : 5
     line(hand, u, v, h, k, 0)
     line(hand, u, v + 1, h, k + 1, 7)
     line(hand, u, v, u + 16, v - 5, 0)
     line(hand, u + 16, v - 5, u + 31, v - 4, 7)
+    patch(hand, u, v, 13, 13, [
+      [12, 17],
+      [11, 17],
+      [11, 16],
+      [11, 16],
+      [11, 15]
+    ])
     if (strike) {
       const z = i === 4 ? 63 : 81
       brush(hand, z, 10, 3, 0)
@@ -370,13 +473,58 @@ function finish(id, parts, p, i, rig, palette, src) {
       erase(parts['Trailing detail'], (a, b) => b - y <= 41 && a - x < 24)
       links(under, [x + 23, y + 27, x + 23, y + 40], [1, 3], 3)
     }
-    links(hand, [u, v, u + 8, v + 4, u + dx, v + dy], admiral ? [1, 3, 4] : [0, 6, 4], admiral ? 3 : 2)
-    if (admiral) line(hand, u + dx - 4, v + dy - 2, u + dx - 3, v + dy + 2, 11)
     const H = u + dx,
-      K = v + dy
-    brush(hand, H, K, 2, ink)
-    brush(hand, H, K, 1, admiral ? 10 : 9)
-    line(hand, H, K, H + 4, K - 1, admiral ? 11 : 9)
+      K = v + dy,
+      E = [u + 8, v + 4]
+    links(hand, [u, v, ...E, H, K], admiral ? [1, 3] : [0, 4], 3)
+    if (admiral) {
+      panel(hand, [u, v], E, [
+        '111111111',
+        '133313331',
+        '333333331',
+        '330333133',
+        '333111113',
+        '113311133',
+        '111111111'
+      ])
+      panel(
+        hand,
+        E,
+        [H, K],
+        ['111111111111', '3314317b3611', '334435b56b31', '313315b77b3b', '31111685b3bb', '111116193bb3', '111111111111']
+      )
+      sprite(hand, E[0] - 3, E[1] - 2, ['413333', '341134', '334443', '133331', ' 11111'])
+      sprite(hand, H - 7, K - 4, [
+        ' 1551  ',
+        '175b31 ',
+        '5b56b31',
+        'b77b3b5',
+        '85b3bb0',
+        '193bb31',
+        '1655b33',
+        ' 13611 ',
+        '  11   '
+      ])
+      sprite(hand, H - 2, K - 3, [
+        '  651    ',
+        ' 7aaa1551',
+        '1aaaaaaa1',
+        '9aaaa111 ',
+        'aaaa61   ',
+        ' 8891    ',
+        '  61     '
+      ])
+    } else {
+      panel(hand, [u, v], E, ['00000000', '04666552', '46566554', '66666424', '66652001', '66442004', '00000000'])
+      panel(
+        hand,
+        E,
+        [H, K],
+        ['000000000000', '456652404660', '666524666654', '661046666264', '514666641666', '246664224454', '000000000000']
+      )
+      sprite(hand, E[0] - 2, E[1] - 2, [' 5666', '46665', '26666', '02244', ' 0000'])
+      sprite(hand, H - 2, K - 3, [' 00000   ', '049990000', '449999999', '204990000', '409990   ', ' 0000    '])
+    }
   }
   if (id === 'lupin' && strike) {
     sprite(hand, tipX - 3, tipY - 5, ['  0000 ', ' 085550', '058c850', ' 02220 ', '  050  ', '   0   '])
@@ -406,8 +554,7 @@ function finish(id, parts, p, i, rig, palette, src) {
     brush(fx, h, tipY, 2, light)
   }
   function ring(u, v, rx, ry, c = light) {
-    for (let n = 0; n < 96; n++)
-      dot(fx, u + round(rx * cos((n * PI) / 48)), v + round(ry * sin((n * PI) / 48)), c)
+    for (let n = 0; n < 96; n++) dot(fx, u + round(rx * cos((n * PI) / 48)), v + round(ry * sin((n * PI) / 48)), c)
   }
   if (id === 'helsing' && strike) {
     const [u, v] = warp(53, 7)
@@ -433,21 +580,68 @@ function finish(id, parts, p, i, rig, palette, src) {
         if (c >= 0) dot(body, x + a, y + b, c)
       }
     }
-    links(hand, [x + 41, y + 34, h - 1, k], [0, 3, 6], 3)
-    const bow = [h - 3, k - 21, h + 2, k - 16, h + 4, k - 8, h, k, h + 4, k + 8, h + 2, k + 16, h - 3, k + 21]
-    links(hand, bow, [0, 6], 1)
+    links(hand, [x + 41, y + 34, h - 1, k], [0, 3], 3)
+    panel(
+      hand,
+      [x + 41, y + 34],
+      [h - 1, k],
+      [
+        '000000000000000',
+        '55aaa9221079a61',
+        '1aaa99123387770',
+        'aaa960136747718',
+        '996233176477179',
+        '881231081347371',
+        '011000000000000'
+      ]
+    )
+    // The bow flexes on both sides of the grip. Follow the recurved
+    // wood with separate highlights on its tips and inner limbs.
+    for (const side of [-1, 1]) {
+      const V = (d) => k + side * d
+      links(hand, [h - 3, V(21), h + 1, V(18), h + 2, V(13), h + 4, V(8), h + 3, V(5), h, k], [0, 4], 1)
+      line(hand, h - 2, V(21), h + 1, V(18), 7)
+      line(hand, h + 2, V(14), h + 3, V(11), 6)
+      line(hand, h + 4, V(9), h + 3, V(6), 7)
+      line(hand, h + 3, V(5), h + 1, V(3), 6)
+      dot(hand, h + 3, V(6), 8)
+      dot(hand, h - 3, V(21), 1)
+    }
     const n = [0, 15, 21, 25, 3, 3, 3][i]
     line(hand, h - 3, k - 21, h - n, k, 2)
     line(hand, h - 3, k + 21, h - n, k, 2)
     const X = x + 21
     const anchor = i > 3 ? x + 33 : Math.min(x + 35, h - n - 2)
-    links(hand, [X, y + 32, X - 4, y + 28, anchor, k], [0, 3, 6], 3)
-    line(hand, anchor - 5, k - 2, anchor - 4, k + 3, 0)
-    line(hand, anchor - 4, k - 2, anchor - 3, k + 3, 10)
-    brush(hand, anchor, k, 2, 8)
-    line(hand, anchor - 1, k, anchor + 1, k, 9)
-    brush(hand, h, k, 3, 0)
-    brush(hand, h, k, 2, 8)
+    links(hand, [X, y + 32, X - 4, y + 28, anchor, k], [0, 3], 4)
+    panel(
+      hand,
+      [X - 4, y + 28],
+      [anchor, k],
+      [
+        '0000000000000000',
+        '16aaaaa8201079a6',
+        '8aaaaaaa33123388',
+        'aaa8668a91367477',
+        'a820110881747717',
+        '8811336311082878',
+        '3801337301108717',
+        '0201132100138673',
+        '0000000000000000'
+      ]
+    )
+    sprite(hand, X - 6, y + 25, [
+      ' 16aaaaa8',
+      '08aaaaaaa',
+      '8aaa8668a',
+      '9a8201108',
+      '881133631',
+      '380133730',
+      '020113210',
+      ' 00110000'
+    ])
+    for (const u of [anchor, h]) {
+      sprite(hand, u - 3, k - 3, ['1880110', '9383800', '7067770', '2868801', '6468731', '038760 ', ' 1060  '])
+    }
     if (i <= 5) {
       const t = i < 4 ? h - n + 31 : i === 4 ? 77 : 86
       const tail = i < 4 ? h - n : t - 18
@@ -488,18 +682,66 @@ function finish(id, parts, p, i, rig, palette, src) {
       [34, 32, 67, 22],
       [25, 36, 58, 9]
     ][i]
-    links(hand, [x + 21, y + 28, x + (i >= 3 && i <= 6 ? 29 : 16), y + 32, x + u, y + v], [0, 2, 3], 3)
-    links(hand, [x + round(u - (h - u) * 0.55), y + round(v - (k - v) * 0.55), x + h, y + k], [0, 7], 1)
-    const b = Math.atan2(k - v, h - u)
-    for (const d of [-0.48, 0.48]) {
-      const t = x + h - round(9 * cos(b + d)),
-        l = y + k - round(9 * sin(b + d))
-      links(hand, [x + h, y + k, t, l], [0, 6], 1)
-      line(hand, x + h, y + k, t, l, 9)
-    }
-    brush(hand, x + u, y + v, 3, 0)
-    brush(hand, x + u, y + v, 2, 8)
-    line(hand, x + u - 1, y + v - 1, x + u + 1, y + v - 1, 11)
+    const E = [x + (i >= 3 && i <= 6 ? 29 : 16), y + 32],
+      H = [x + u, y + v],
+      T = [x + h, y + k]
+    links(hand, [x + 21, y + 28, ...E, ...H], [0, 2], 3)
+    panel(hand, [x + 21, y + 28], E, [
+      '0000000000',
+      '3312320030',
+      '3100003331',
+      '3333101003',
+      '3100033100',
+      '3300002000',
+      '0000000000'
+    ])
+    panel(hand, E, H, [
+      '00000000000000',
+      '03123200301661',
+      '31000033339039',
+      '33331010031403',
+      '31000331010333',
+      '33000020001903',
+      '00000000000000'
+    ])
+    sprite(hand, E[0] - 2, E[1] - 2, [' 3100', '02133', '13232', '31003', ' 2100', '  00 '])
+    const shaft = [x + round(u - (h - u) * 0.55), y + round(v - (k - v) * 0.55)]
+    links(hand, [...shaft, ...T], [0, 5], 1)
+    line(hand, ...shaft, ...H, 7)
+    panel(hand, H, T, [
+      '                                  ',
+      '                       000        ',
+      '                        0300      ',
+      '                         09600    ',
+      '                         036c610  ',
+      '                   00100039966300 ',
+      '000000000000000000036999966c669300',
+      '5577545557457554755966c6666666900 ',
+      '0000000000000000000100000663300   ',
+      '                         3600     ',
+      '                        490       ',
+      '                       190        ',
+      '                       0          '
+    ])
+    sprite(hand, x + u - 6, y + v - 4, [
+      ' 016664',
+      '1903339',
+      '9140333',
+      '070030b',
+      ' 0130b7',
+      ' 030b7b',
+      ' 020bbb',
+      '  004b7',
+      '    040'
+    ])
+    patch(hand, x + u, y + v, 23, 38, [
+      [22, 24],
+      [21, 25],
+      [20, 25],
+      [20, 25],
+      [21, 24],
+      [21, 24]
+    ])
   }
   if (id === 'aladdin' && strike) {
     for (let j = 0; j < 20; j++) {
@@ -536,8 +778,7 @@ function finish(id, parts, p, i, rig, palette, src) {
   }
   if (['dracula', 'monster', 'werewolf'].includes(id) && strike) {
     for (let j = 0; j < 3; j++)
-      for (let d = 0; d < 11; d++)
-        dot(fx, tipX + 1 + j * 2 - round((d * d) / 36), tipY - d - j, d < 4 ? light : shade)
+      for (let d = 0; d < 11; d++) dot(fx, tipX + 1 + j * 2 - round((d * d) / 36), tipY - d - j, d < 4 ? light : shade)
   }
   if (id === 'zeus' && i >= 4 && i <= 6) {
     hand.fill(-1)
@@ -545,9 +786,40 @@ function finish(id, parts, p, i, rig, palette, src) {
     erase(body, (a, b) => a - x < 26 && b - y < 18)
     const u = i === 4 ? 49 : i === 5 ? 44 : 26,
       v = i === 4 ? 30 : i === 5 ? 35 : 29
-    links(hand, [x + 26, y + 26, x + u - 10, y + v + 3, x + u, y + v], [1, 7, 10], 3)
-    brush(hand, x + u, y + v, 4, 1)
-    brush(hand, x + u, y + v, 3, 10)
+    const E = [x + u - 10, y + v + 3],
+      H = [x + u, y + v]
+    links(hand, [x + 26, y + 26, ...E, ...H], [1, 7], 4)
+    panel(hand, [x + 26, y + 26], E, [
+      '11111111111',
+      '7757aaaa771',
+      '7aaaaaaaa77',
+      'aa7aaaaaaa7',
+      'aaaa7aaa7aa',
+      '7757aa77aa7',
+      '15777755777',
+      '11577771551',
+      '11111111111'
+    ])
+    panel(hand, E, H, [
+      '11111111111',
+      '77aa7159971',
+      'aaaa7799997',
+      'aa7aa799997',
+      '77aaa759997',
+      '57777717551',
+      '11111111111'
+    ])
+    sprite(hand, E[0] - 3, E[1] - 2, ['7aaaa7', 'a77aaa', '77aaaa', '177aa7', ' 15777', '  1111'])
+    sprite(hand, H[0] - 2, H[1] - 4, [
+      '  111 11 ',
+      ' 1aa71aa1',
+      '1a7a7aa51',
+      '1aa5a511 ',
+      '7a757aa71',
+      '157a5511 ',
+      ' 1757a71 ',
+      '  11111  '
+    ])
     if (strike) {
       const start = i === 4 ? 58 : 68
       links(hand, [start, 30, start + 10, 24, start + 7, 30, 84, 21], [9, 11], 2)
@@ -576,12 +848,26 @@ function finish(id, parts, p, i, rig, palette, src) {
   if (id === 'reaper' && i >= 3 && i <= 6) {
     // Foreshorten the crescent as its cutting face turns toward the target.
     parts['Behind figure'].fill(-1)
+    dot(body, x + 19, y + 9, -1)
     under.fill(-1)
     const [u, v, h, k] = [[], [], [], [49, 25, 61, 4], [54, 34, 69, 19], [53, 41, 68, 36], [48, 32, 59, 15]][i]
     links(hand, [x + 30, y + 49, x + u, y + v, x + h, y + k], [1, 7], 2)
-    links(hand, [x + 40, y + 34, x + u, y + v], [1, 3, 6], 3)
-    brush(hand, x + u, y + v, 3, 1)
-    brush(hand, x + u, y + v, 2, 9)
+    panel(
+      hand,
+      [x + 40, y + 34],
+      [x + u, y + v],
+      ['111111111111', '144411132111', '244441143211', '211144241511', '111112413111', '110111411114', '111111111111']
+    )
+    patch(hand, x + u, y + v, 53, 26, [
+      [50, 55],
+      [50, 56],
+      [50, 56],
+      [50, 56],
+      [50, 55],
+      [50, 55],
+      [51, 54]
+    ])
+    sprite(hand, x + h - 3, y + k - 2, ['111511', '17a871', '169511', '785431', '188511', '17751 '])
     for (let d = 0; d < 27; d++) {
       const width = d < 10 ? 4 : d < 18 ? 3 : d < 23 ? 2 : 1
       const U = x + h + round(8 * sin((d * PI) / 22)),
@@ -594,7 +880,11 @@ function finish(id, parts, p, i, rig, palette, src) {
         V = y + k + d
       line(hand, U - width + 1, V, U + width - 1, V, 6)
       line(hand, U - width + 1, V, U, V, 9)
-      dot(hand, U - width + 1, V, 11)
+      dot(hand, U - width + 1, V, d < 12 ? 11 : d < 21 ? 9 : 6)
+      if (d < 8) line(hand, U - 1, V, U + 1, V, d < 4 ? 11 : 9)
+      if (d < 6) dot(hand, U + width - 1, V, 9)
+      if (d >= 12 && d < 20) dot(hand, U + width - 1, V, 3)
+      if (d === 10 || d === 11) dot(hand, U, V, 6)
     }
   }
   if (id === 'sandman' && strike) {
@@ -611,7 +901,24 @@ function finish(id, parts, p, i, rig, palette, src) {
     hand.fill(-1)
     links(under, [x + 15, y + 38, x + 20, y + 30], [0, 2, 4], 4)
     const [u, v] = [[], [], [], [22, 16], [49, 33], [47, 40], [31, 28]][i]
-    links(hand, [x + 20, y + 30, x + round((20 + u) / 2), y + 36, x + u, y + v], [0, 5, 7], 3)
+    const E = [x + round((20 + u) / 2), y + 36]
+    links(hand, [x + 20, y + 30, ...E, x + u, y + v], [0, 3], 3)
+    panel(hand, [x + 20, y + 30], E, [
+      '0000000000',
+      '3557033551',
+      '5503557750',
+      '1250175503',
+      '0137350153',
+      '0055512331',
+      '0000000000'
+    ])
+    panel(
+      hand,
+      E,
+      [x + u, y + v],
+      ['00000000000', '33abbbbb731', '4aabbbbbaaa', '3aaabbbaabb', '1355aaaaaab', '0133557212a', '00011111000']
+    )
+    sprite(hand, E[0] - 2, E[1] - 2, [' 5aab', '53aab', '03aaa', ' 134a', '  011'])
     for (let a = 3; a < 18; a++)
       for (let b = 15; b <= 28; b++) {
         const c = src[b * 64 + a]
@@ -653,13 +960,56 @@ function finish(id, parts, p, i, rig, palette, src) {
       'bcccbbbb7777',
       'cccbbb77744b'
     ])
-    links(hand, [x + 29, y + 35, x + 30 + u, y + 37 + v, x + 36 + u, y + 36 + v], [0, 1, 2], 3)
-    links(hand, [x + 33 + u, y + 36 + v, x + 36 + u, y + 36 + v], [0, 8, 9], 2)
-    for (let a = 31; a <= 42; a++)
-      for (let b = 35; b <= 52; b++) {
-        const c = src[b * 64 + a]
-        if (c >= 0) dot(hand, x + a + u, y + b + v, c)
-      }
+    // Separate the loop and lamp from the white apron behind the glass.
+    sprite(body, x + 29, y + 30, [
+      '0220011b7111',
+      '111102117b10',
+      '011102211771',
+      '001111012110',
+      '001011110111',
+      '100011111000',
+      '410001111000',
+      '421000111101',
+      '742000011111',
+      '142200001111'
+    ])
+    const H = x + 35 + u,
+      K = y + 35 + v
+    links(hand, [x + 26, y + 34, x + 29, y + 35, H, K], [0, 1], 3)
+    panel(
+      hand,
+      [x + 28, y + 35],
+      [H, K],
+      ['000000000000', '111102200111', '001111102211', '011110111111', '011111010011', '000000111001', '000000000000']
+    )
+    patch(hand, H, K, 35, 35, [
+      [33, 40],
+      [33, 40],
+      [32, 40],
+      [32, 40],
+      [33, 40],
+      [32, 41],
+      [32, 41],
+      [32, 41],
+      [32, 41],
+      [32, 41],
+      [32, 41],
+      [32, 41],
+      [32, 41],
+      [32, 41],
+      [32, 41],
+      [32, 41],
+      [32, 41],
+      [33, 40]
+    ])
+    patch(hand, H, K, 35, 30, [
+      [34, 39],
+      [29, 39],
+      [28, 39],
+      [28, 39],
+      [28, 39],
+      [28, 32]
+    ])
     if (strike) for (let n = -1; n <= 1; n++) line(fx, x + 43 + u, y + 46 + v, 84, y + 46 + v + 7 * n, 11)
   }
   if (id === 'leonardo' && i >= 4 && i <= 6) {
@@ -684,24 +1034,80 @@ function finish(id, parts, p, i, rig, palette, src) {
     const [u, v] = [[], [], [44, 60], [57, 57], [71, 55], [66, 61], [53, 64]][i]
     erase(parts['Far leg'], (a, b) => a > 34 && b >= 57)
     // Keep the far foreleg down while the nearer paw comes off the ground.
-    links(under, [x + 32, y + 52, 36, 64, 39, 68], [0, 5, 6], 4)
-    sprite(under, 34, 65, [
-      '0000000000',
-      '066667aa760',
-      '067aaaaaa70',
-      '07a7a7a7a70',
-      '06a0a0a0a60',
-      '07007007070',
-      ' 00 00 00 0'
+    links(under, [x + 32, y + 52, 36, 64, 39, 68], [0, 5], 3)
+    panel(
+      under,
+      [x + 32, y + 52],
+      [36, 66],
+      [
+        '00000000000000',
+        '01555522155211',
+        '55552115525512',
+        '55011555512555',
+        '51125552001555',
+        '01255500125552',
+        '00000000000000'
+      ]
+    )
+    sprite(under, 33, 63, [
+      ' 0255520  ',
+      ' 155255121',
+      ' 1255677761',
+      ' 0577637363',
+      ' 1666171430',
+      ' 0677a6a4a0',
+      ' 0aa1a7a3a0',
+      ' 17a1a3a370',
+      '  00010000 '
     ])
     const X = x + 37,
-      Y = y + 52
-    links(hand, [X, Y, x + 43, y + 55, u, v], [0, 8, 11], 5)
-    for (let j = 0; j < 3; j++) {
-      const H = round(x + 43 + (u - x - 43) * (0.12 + j * 0.25)),
-        K = round(y + 55 + (v - y - 55) * (0.12 + j * 0.25))
-      line(hand, H - 2, K - 4, H + 1, K, 0)
-    }
+      Y = y + 52,
+      E = [x + 43, y + 55]
+    links(hand, [X, Y, ...E, u, v], [0, 8], 5)
+    panel(hand, [X, Y], E, [
+      '0000000000',
+      '012bbb2028',
+      '80bbb105bb',
+      '5bb802bbb2',
+      'bb10bbb008',
+      '3a612bb10b',
+      '3aa12bb08b',
+      '0aaa3682bb',
+      '03aa2a68bb',
+      '1040aa7bb2',
+      '0113aaab2b'
+    ])
+    panel(
+      hand,
+      E,
+      [u, v],
+      [
+        '000000000000000000000000',
+        'bb1028bbb1028bbb1028bbb8',
+        'b205bbbb205bbbb205bbbbbb',
+        'b008bbbb008bbbb008bbbbbb',
+        '10bbbb810bbbb810bbbb8155',
+        '08bbbb208bbbb208bbbb25bb',
+        '2bbbb1bbbbbb1bbbbbb1bbbb',
+        '6bbb55bbbb85bbbb85158587',
+        'aa6aa6aaa6aa6aa6aaaaa7aa',
+        '34aaaaaaaaaaaaaa7aaaaa73',
+        '001130000001130000000000'
+      ]
+    )
+    sprite(hand, E[0] - 4, E[1] - 4, [
+      'b205bbbb2',
+      'b105bbbb1',
+      '802bbb201',
+      '10bbb008b',
+      '12bb10bbb',
+      '12bb08bbb',
+      '3682bbbb1',
+      'a2a68bb12',
+      '0aa7aa6aa',
+      ' 13aaaaaa',
+      '  0001130'
+    ])
     for (let a = 42; a <= 58; a++)
       for (let b = 61; b <= 71; b++) {
         const c = src[b * 64 + a]
@@ -712,17 +1118,37 @@ function finish(id, parts, p, i, rig, palette, src) {
     const u = [0, 0, 0, 55, 69, 65, 55][i],
       v = [0, 0, 0, 56, 52, 62, 65][i]
     erase(parts['Far leg'], (a, b) => a > 37 && b > 63)
-    links(under, [x + 34, y + 61, u, v], [0, 6, 9], 4)
-    for (let j = 0; j < 3; j++) {
-      const A = u - 7 - 5 * j,
-        B = v + round(((61 - v) * (7 + 5 * j)) / (u - x - 34))
-      line(under, A - 2, B - 2, A, B + 2, 0)
-    }
-    for (let j = -1; j <= 1; j++) {
-      brush(hand, u, v + 3 * j, 2, ink)
-      brush(hand, u, v + 3 * j, 1, light)
-      line(hand, u + 2, v + 3 * j, u + 5, v + 3 * j - 1, light)
-    }
+    links(under, [x + 34, y + 61, u, v], [0, 6], 4)
+    panel(
+      under,
+      [x + 34, y + 61],
+      [u, v],
+      [
+        '000000000000000000',
+        '990199991019999101',
+        '999109999119999901',
+        '999519999319999931',
+        '699936999959999951',
+        '569996699956999969',
+        '356665556663566655',
+        '135553135551355531',
+        '000000000000000000'
+      ]
+    )
+    // Preserve the orange toe pads with just a sliver of ivory claw.
+    sprite(hand, u - 6, v - 5, [
+      '   00000   ',
+      ' 06999510  ',
+      ' 399999550 ',
+      '06999994160',
+      '5999999911 ',
+      '9959999300 ',
+      '939a09900  ',
+      '509939300  ',
+      '10300300   ',
+      '  01000    '
+    ])
+    for (const j of [-3, 0, 3]) line(hand, u + 3, v + j, u + 5, v + j - 1, 8)
   }
   if (id === 'mummy' && i >= 3 && i <= 6) {
     const h = i === 4 ? 82 : i === 5 ? 77 : 62
@@ -742,13 +1168,48 @@ function finish(id, parts, p, i, rig, palette, src) {
       K = i === 4 ? -7 : i === 5 ? -13 : -5
     const U = i === 4 ? 36 : i === 5 ? 43 : 27,
       V = i === 4 ? 9 : i === 5 ? 13 : 11
-    links(under, [x + 48, y + 32, x + 60, y + 25, 66, V], [1, 8, 11], 4)
-    links(hand, [x + 20, y + 31, x + 21, y + 23, U, V], [1, 8, 11], 4)
+    for (const [layer, A, E, H] of [
+      [under, [x + 48, y + 32], [x + 60, y + 25], [66, V]],
+      [hand, [x + 20, y + 31], [x + 21, y + 23], [U, V]]
+    ]) {
+      links(layer, [...A, ...E, ...H], [1, 8], 4)
+      panel(layer, A, E, [
+        '1111111111',
+        '188abbbba8',
+        '8aaabbbbb8',
+        '8abbabbbba',
+        'abbbbbba88',
+        'bbbbbbb881',
+        'bbbbbb8811',
+        '17bb888381',
+        '1111111111'
+      ])
+      panel(layer, E, H, [
+        '111111111111',
+        '888888abbb71',
+        'aabbbbbbbba8',
+        'bbbbbbbba8ab',
+        'bbbbbbb888ab',
+        'abbbbb88abbb',
+        '88abb888abb6',
+        '18888818a861',
+        '111111111111'
+      ])
+      sprite(layer, E[0] - 3, E[1] - 3, [' 188bb8', ' 8abbba', '8bbbbba', '8bbb888', '8a888a8', '1888bb8', ' 138881'])
+    }
     for (const [u, v] of [
       [U, V],
       [66, V]
     ]) {
-      sprite(hand, u - 4, v - 3, ['  11 11  ', ' 1bb1bb1 ', '1bb7bbb71', '1bbab7bb1', ' 17bbb71 ', '  8bbb8  '])
+      sprite(hand, u - 4, v - 3, [
+        ' 11 11 1 ',
+        '1b13131b1',
+        '1b67bb1b1',
+        '1bbb1bb71',
+        '1b71bbb1 ',
+        ' 7b6ab61 ',
+        '  6bb41  '
+      ])
     }
     for (let b = 5; b <= 16; b++) {
       const d = b > 13 ? b - 13 : 0
@@ -766,19 +1227,71 @@ function finish(id, parts, p, i, rig, palette, src) {
     const winged = id === 'pegasus'
     const fore = parts['Secondary motion']
     fore.fill(-1)
-    const coat = winged ? [0, 7, 10] : [0, 5, 1]
-    const foot = winged ? [0, 2] : [0, 6]
     const X = x + (winged ? 44 : 41),
       Y = y + (winged ? 36 : 42)
     const d = i === 4 ? -7 : 10
     for (let side = 1; side >= 0; side--) {
       const u = X + 25 - 4 * side,
         v = Y + d + 8 * side
-      const colors = side && winged ? [0, 5, 7] : coat
-      links(fore, [X, Y + side * 3, X + 11, Y - 6 + side * 8, u, v], colors, 3)
-      links(fore, [u - 1, v, u + 3, v + 1], foot, 2)
+      const A = [X, Y + side * 3],
+        E = [X + 11, Y - 6 + side * 8]
+      links(fore, [...A, ...E, u, v], winged ? [0, 7] : [0, 1], 2)
+      if (winged) {
+        panel(
+          fore,
+          A,
+          E,
+          side
+            ? [
+                '000000000000',
+                '778885aaa820',
+                '9aaaaa87a720',
+                'aaaaaaa88aa1',
+                'aaaaaaa4aa49',
+                '7779aa94a727',
+                '000000000000'
+              ]
+            : [
+                '000000000000',
+                '8aa9aaaaaa8a',
+                'aaaaa989708a',
+                'aa778982009a',
+                'a9a9401000a8',
+                '1aa8001000a2',
+                '000000000000'
+              ]
+        )
+        panel(
+          fore,
+          E,
+          [u, v],
+          side
+            ? ['00000000000000', '429aa81159aa82', 'a777aaaaaa9aa2', 'aa840188aa2892', '00000000000000']
+            : ['00000000000000', '977a8aa8aaaa81', 'aaaa9aaaaaa780', 'a8752028aa8100', '00000000000000']
+        )
+        sprite(fore, E[0] - 2, E[1] - 2, [' 8aa8', '9aaaa4', 'a777a5', '84029a', ' 0015 '])
+        sprite(fore, u - 2, v - 2, [' 08a40 ', '01aa400', ' 241a00', '  2400 ', '  010  '])
+      } else {
+        panel(fore, A, E, [
+          '000000000000',
+          '025550000510',
+          '555500025552',
+          '501504155113',
+          '000500155100',
+          '000000330000',
+          '000000000000'
+        ])
+        panel(
+          fore,
+          E,
+          [u, v],
+          ['00000000000000', '15555100000151', '55555555511551', '00001353555550', '00000000000000']
+        )
+        sprite(fore, E[0] - 2, E[1] - 2, [' 0510 ', '255520', '511330', '100020', '  010 '])
+        sprite(fore, u - 2, v - 2, ['011510 ', '0635000', '0a6aa70', '0aa760 ', ' 7600  '])
+      }
     }
-    links(under, [X - 4, Y + 1, X + 3, Y - 2], coat, 6)
+    links(under, [X - 4, Y + 1, X + 3, Y - 2], winged ? [0, 7, 10] : [0, 5, 1], 6)
   }
   if (id === 'loki' && (i === 4 || i === 6)) {
     const [u, v] = i === 4 ? [69, 33] : [67, 29]
@@ -804,26 +1317,53 @@ function finish(id, parts, p, i, rig, palette, src) {
   }
   if (id === 'suntzu') {
     const [u, v] = [[], [37, 33], [39, 26], [46, 22], [61, 27], [60, 32], [52, 36], [42, 36]][i]
-    links(hand, [x + 27, y + 31, x + 36, y + 37, u + x, v + y], [ink, 2, 5], 3)
-    const s = round((u + 36) / 2),
-      t = round((v + 37) / 2)
-    line(hand, x + 36, y + 37, x + s, y + t, 6)
-    line(hand, x + u - 4, y + v - 2, x + u - 2, y + v + 3, 9)
-    line(hand, x + u - 6, y + v - 2, x + u - 4, y + v + 3, 3)
-    brush(hand, u + x, v + y, 2, ink)
-    brush(hand, u + x, v + y, 1, light)
-    line(hand, u + x, v + y, u + x + 5, v + y - 1, light)
+    const E = [x + 36, y + 37],
+      H = x + u,
+      K = y + v
+    links(hand, [x + 27, y + 31, ...E, H, K], [0, 2], 4)
+    panel(hand, [x + 27, y + 31], E, [
+      '0000000000',
+      '0455542275',
+      '1555542275',
+      '0444455319',
+      '2200015507',
+      '0110054274',
+      '0254201507',
+      '1110011100',
+      '0000000000'
+    ])
+    panel(
+      hand,
+      E,
+      [H, K],
+      [
+        '00000000000000',
+        '02221022415920',
+        '134555402006b2',
+        '014210224159bb',
+        '04255553562b9b',
+        '24442106657b59',
+        '2211007552bb29',
+        '1100275541bb29',
+        '00000000000000'
+      ]
+    )
+    sprite(hand, E[0] - 3, E[1] - 2, ['2020755', '4201516', '5500100', '5210025', '1125555', ' 011100', '  0000 '])
+    sprite(hand, H - 4, K - 3, [
+      '29000000  ',
+      '5b19aaa100',
+      'bb79aabbb9',
+      'b91aaa2000',
+      'b24a841   ',
+      '901711    ',
+      ' 0000     '
+    ])
   }
   if (id === 'tinker') {
     // Remove the hammer held over the brow before drawing it at the new key.
     erase(body, (a, b) => a - x >= 38 && b - y <= 24)
     const [u, v] = [[], [44, 21], [45, 16], [51, 22], [54, 31], [54, 33], [48, 24], [43, 22]][i]
-    links(
-      strike ? hand : under,
-      [x + 33, y + 36, x + 39, y + (strike ? 39 : 32), x + u - 4, y + v + 2],
-      [0, 7, 10],
-      2
-    )
+    links(strike ? hand : under, [x + 33, y + 36, x + 39, y + (strike ? 39 : 32), x + u - 4, y + v + 2], [0, 7, 10], 2)
     links(strike ? hand : under, [x + u - 6, y + v + 6, x + u, y + v], [0, 4], 1)
     sprite(hand, x + u - 3, y + v - 3, ['  0000 ', ' 036c60', ' 036660', '  03330', '   000 '])
     if (strike) for (let j = -1; j <= 1; j++) line(fx, x + u + 2, y + v + j * 2, x + u + 10, y + v + j * 7, light)
@@ -865,9 +1405,24 @@ function finish(id, parts, p, i, rig, palette, src) {
   }
   if (id === 'genie' && i >= 2 && i <= 6) {
     const [u, v] = [[], [], [41, 17], [48, 15], [62, 22], [60, 28], [49, 31]][i]
-    links(hand, [x + 40, y + 24, x + 44, y + 31, x + u, y + v], [2, 0, 3], 4)
-    line(hand, x + 44, y + 30, x + u, y + v - 1, 6)
-    line(hand, x + 44, y + 31, x + u, y + v, 5)
+    links(hand, [x + 40, y + 24, x + 44, y + 31, x + u, y + v], [2, 0], 4)
+    panel(
+      hand,
+      [x + 44, y + 31],
+      [x + u, y + v],
+      [
+        '22222222222222',
+        '00003666665300',
+        '00366666666653',
+        '03666530100562',
+        '16651000000352',
+        '00000111650022',
+        '00126665002200',
+        '22220000000022',
+        '    22222222  '
+      ]
+    )
+    sprite(hand, x + 40, y + 29, ['026665', '266666', '165531', '100010', ' 51116', '  2666', '   222'])
     line(hand, x + 37, y + 27, x + 43, y + 24, 4)
     line(hand, x + 38, y + 28, x + 44, y + 25, 10)
     line(hand, x + 39, y + 29, x + 45, y + 26, 11)
