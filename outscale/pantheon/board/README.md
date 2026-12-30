@@ -1,6 +1,6 @@
 # Pantheon board prototype
 
-The shared board source, optimized bots, two arenas and review demos are here on `main`. The [handoff](../PANTHEON-HANDOFF.md) tracks gameplay decisions and [tournament results](../playtests/board-90.md). See the [Raider trials](../playtests/raider.md) and [Heavenly Palm and advancing ranged armies](../playtests/counterplay.md) for bot decisions, matchups, seeds and replay commands. The [live beta](../README.md#agent-handoff) runs separate code. Pages publishes only `dist/play/` from this directory, under `/pantheon/`.
+The shared board source, optimized bots, two arenas and review demos are here on `main`. The [handoff](../PANTHEON-HANDOFF.md) tracks gameplay decisions and [tournament results](../playtests/board-90.md). See the [Raider trials](../playtests/raider.md) and [Heavenly Palm and advancing ranged armies](../playtests/counterplay.md) for bot decisions, matchups, seeds and replay commands. The [retired eight-card game](../README.md#agent-handoff) stays local. Pages publishes only `dist/play/` from this directory, under `/pantheon/`.
 
 **Standalone bot trial.** All 90 fighters are available in Edit deck. Choose Edit rival deck before changing cards to give any bot a custom lineup for this session. Reset in that view restores its preset. Choose secondary options such as a passenger or wish before confirming the tile. [Implementation notes](RULES.md) describe the current rulings, effect events and seat-specific playback. The standalone trial retains its original sprites for comparisons. The new picker entry uses the [90-fighter animation library](../motion/README.md).
 
@@ -26,7 +26,7 @@ Open [the playtest](http://127.0.0.1:8000/play/) or one of the three standalone 
 
 ## Play with friends
 
-Open **Pantheon · New board** on the OUTSCALE picker. Both solo and friend play offer twelve ten-fighter decks and a custom slot. Search by name, filter by rarity or basic range, or inspect **In deck**. Mark a captain to guarantee that fighter in your opening hand. The custom deck saves in this browser. Pass and play edits last for the session only.
+Open **Pantheon Beta** on the OUTSCALE picker. Both solo and friend play offer twelve ten-fighter decks and a custom slot. Search by name, filter by rarity or basic range, or inspect **In deck**. Mark a captain to guarantee that fighter in your opening hand. The custom deck saves in this browser. Pass and play edits last for the session only.
 
 - **Link duel** — Choose a deck, create a link and send it to one friend. Return to the host tab after sharing. Keep both game tabs visible. Unused invites expire after ten minutes. Both players should refresh and use a fresh link after the link v2 update. Your friend opens the link, picks a deck and joins. Use HTTPS or localhost. The link grants the guest seat to its first visitor who joins. Both players can watch and advance at their own pace. A rematch needs both votes. Refreshing or leaving ends the duel.
 - **Pass & play** — Choose decks separately. Pass the device at each privacy screen. Both players plan toward the right and see their own playback. The second viewer keeps the device to begin the next round.
@@ -79,7 +79,7 @@ The [effects builder](effect-build.mjs) packages drawing functions and timings f
 
 ## Regression and simulation checks
 
-From the repository root, run the focused board, Palm and live beta tests. The board tests cover 2,401 sight lines, the baseline abilities, hidden hands and forecast agreement with full playback.
+From the repository root, run the focused board, Palm and archived practice tests. The board tests cover 2,401 sight lines, the baseline abilities, hidden hands and forecast agreement with full playback.
 
 ```sh
 node --test outscale/pantheon-legendary.test.mjs outscale/pantheon-friends.test.mjs outscale/pantheon-collection.test.mjs outscale/pantheon-board.test.mjs outscale/pantheon-palm.test.mjs outscale/pantheon.test.mjs

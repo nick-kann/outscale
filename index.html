@@ -15,7 +15,7 @@
       const search = prototype ? (query.size ? '?' + query : '') : location.search;
       location.replace('./team-draft' + search + location.hash);
     } else if (query.get('pantheon') === '1') {
-      location.replace('./outscale/pantheon/?pantheon=1');
+      location.replace('./pantheon/');
     }
   </script>
   <meta name="theme-color" content="#0c1120">
@@ -41,7 +41,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="./src/shared/styles.css?v=31">
   <link rel="stylesheet" href="./outscale/brand/crest.css?v=2">
-  <link rel="stylesheet" href="./outscale/brand/home.css?v=6">
+  <link rel="stylesheet" href="./outscale/brand/home.css?v=7">
   <link rel="preload" href="./outscale/brand/sprites.webp" as="image" fetchpriority="low">
   <script type="module" src="./outscale/brand/float.js?v=2"></script>
 </head>
@@ -92,20 +92,13 @@
       </div>
       <section><h2>Gauntlet</h2><p>Pick two of five legends to start. Build a team of seven and take down five bosses.</p><span class="play">Play Gauntlet <b aria-hidden="true">→</b></span></section>
     </a>
-    <a class="game pantheon board-duel" href="./pantheon/">
+    <a class="game pantheon" href="./?pantheon=1">
       <div class="duel" aria-hidden="true">
         <img src="./outscale/art/sprites/mulan.png" width="64" height="72" alt="">
         <img src="./outscale/art/sprites/zeus.png" width="64" height="72" alt="">
       </div>
-      <h2>Pantheon <small>New board</small></h2>
-      <span class="play">Play <b aria-hidden="true">→</b></span>
-    </a>
-    <a class="game pantheon" href="./?pantheon=1">
-      <div class="duel" aria-hidden="true">
-        <img src="./outscale/art/sprites/leonidas.png" width="64" height="72" alt="">
-        <img src="./outscale/art/sprites/wukong.png" width="64" height="72" alt="">
-      </div>
       <h2>Pantheon <small>Beta</small></h2>
+      <img class="new-stamp" src="./outscale/brand/new.svg" width="108" height="76" alt="NEW">
       <span class="play">Play <b aria-hidden="true">→</b></span>
     </a>
   </nav>

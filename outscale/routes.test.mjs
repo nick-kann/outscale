@@ -44,12 +44,12 @@ test('The picker stays at the root and challenge links open Team Draft', () => {
   assert.equal(route('index.html', redirect), root + 'team-draft?v=harbor-2&team=1a-b-c#draft-game');
 });
 
-test('Pantheon practice requires the explicit preview flag and keeps existing routes first', () => {
+test('The Pantheon Beta link and old practice bookmarks open the shared board after challenge routes', () => {
   const root = 'https://playoutscale.com/';
   const practice = root + 'outscale/pantheon/';
   const flag = '?pantheon=1';
-  assert.equal(route('index.html', root + flag), practice + flag);
-  assert.equal(route('outscale/pantheon/index.html', practice + flag), practice + flag);
+  assert.equal(route('index.html', root + flag), root + 'pantheon/');
+  assert.equal(route('outscale/pantheon/index.html', practice + flag), root + 'pantheon/');
   for (const off of ['', '?pantheon', '?pantheon=0', '?other=1']) {
     assert.equal(route('index.html', root + off), root + off);
     assert.equal(route('outscale/pantheon/index.html', practice + off), root);
@@ -59,6 +59,7 @@ test('Pantheon practice requires the explicit preview flag and keeps existing ro
   }
   const html = readFileSync(new URL('pantheon/index.html', import.meta.url), 'utf8');
   assert.match(html, /<meta name="robots" content="noindex">/);
+  assert.doesNotMatch(html, /practice\.js/);
 });
 
 test('Original game links resolve to the OG page and keep the root flag after refresh', () => {
@@ -83,11 +84,13 @@ test('Only the picker and the two commercial games are advertised for search and
     assert.match(html, /href="\.\/team-draft"/);
     assert.match(html, /href="\.\/gauntlet"/);
     if (url === root) {
-      assert.match(html, /<a class="game pantheon board-duel" href="\.\/pantheon\/">/);
+      assert.equal(html.match(/<a class="game\b/g).length, 3);
       const beta = html.match(/<a class="game pantheon" href="([^"]+)">([\s\S]*?)<\/a>/);
-      assert.match(beta[2], /Pantheon[\s\S]*Beta[\s\S]*Play/);
+      assert.match(beta[2], /Pantheon <small>Beta<\/small>[\s\S]*alt="NEW"[\s\S]*Play/);
+      const stamp = beta[2].match(/<img [^>]*src="([^"]+)"[^>]*alt="NEW"/)[1];
+      assert.match(read('../' + stamp), /<svg\b/);
       assert.equal(new URL(beta[1],root).href, root + '?pantheon=1');
-      assert.equal(route('index.html', new URL(beta[1],root).href), root + 'outscale/pantheon/?pantheon=1');
+      assert.equal(route('index.html', new URL(beta[1],root).href), root + 'pantheon/');
     } else {
       assert.doesNotMatch(html, /pantheon/i);
     }

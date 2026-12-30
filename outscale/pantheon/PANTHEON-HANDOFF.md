@@ -1,15 +1,15 @@
 # Pantheon shared board handoff
 
-**Shared board v3** — [All 90 fighters](board/README.md) are playable from [Pantheon · New board](https://playoutscale.com/pantheon/) on the OUTSCALE picker. See [the tournament](playtests/board-90.md), [the Raider follow-up](playtests/raider.md), [Palm and ranged counterplay](playtests/counterplay.md) and [implementation assumptions and replay contract](board/RULES.md). Next, review counterplay and the draft rulings with people. The game loads the finished fighter clips. Keep the summon and ability effects study separate until integration review.
+**Shared board v3** — [All 90 fighters](board/README.md) are playable from [Pantheon Beta](https://playoutscale.com/pantheon/) on the OUTSCALE picker. See [the tournament](playtests/board-90.md), [the Raider follow-up](playtests/raider.md), [Palm and ranged counterplay](playtests/counterplay.md) and [implementation assumptions and replay contract](board/RULES.md). Next, review counterplay and the draft rulings with people. The game loads the finished fighter clips. Keep the summon and ability effects study separate until integration review.
 
 | If you are working on… | Start here |
 |---|---|
 | Gameplay, bots or balance | [Rules and roster sources](#rules-and-roster-sources) → [Implementation and tournament plan](#implementation-and-tournament-plan) |
 | A working build or a new checkout | [Finding the prototype](#finding-the-prototype) |
 | Character motion or battle effects | [Art and playback](#art-and-playback) |
-| The shipped Pantheon Beta | [Live practice handoff](README.md#agent-handoff) and [frozen rules](pantheon-1.md) |
+| The retired eight-card game | [Local practice handoff](README.md#agent-handoff) and [frozen rules](pantheon-1.md) |
 
-Keep the shared board on its own rules version. Publish only `board/dist/play/` at `/pantheon/`. Preserve the separate Pantheon Beta homepage button, `?pantheon=1`, the beta's eight-card lane game, its replays and the [Pages file list](../../.github/workflows/pages.yml). Team Draft and Gauntlet remain independent.
+Keep the shared board on its own rules version. Publish only `board/dist/play/` at `/pantheon/`. The homepage Beta button and old practice bookmarks with `?pantheon=1` lead to the shared board. Keep the eight-card game and its replays local. See the [Pages file list](../../.github/workflows/pages.yml). Team Draft and Gauntlet remain independent.
 
 ## Rules and roster sources
 
@@ -68,7 +68,7 @@ node --test outscale/pantheon-legendary.test.mjs outscale/pantheon-friends.test.
 | [Playtest](board/README.md#play-with-friends) | Run `npm run dev` and open `/pantheon/`. [Twelve presets](board/README.md#new-premade-decks), custom decks, four bot levels and two ways to play friends share the battle controls. Use fresh v2 links. [Link duels](board/link.js) retry over an encrypted EMQX relay when WebRTC fails. Run the [network check](board/tests/link.py) and check Wi-Fi against cellular on real phones. |
 | [Summon energy](board/planning.js) | Bank the first round to see 6/9 with three incoming diamonds. They [pulse together](board/round.css) every 2.2 seconds at up to 52% opacity or stay dim with reduced motion. Reserving a summon updates the preview. It stops at 9 energy or on round 12. |
 | [Build and play](board/README.md#build-and-play) | Open the generated `dist/practice.html` for a full duel, `dist/expert-lab.html` for comparisons or `dist/round.html` for the scripted round, five summons and crowded board. |
-| [Engine](board/engine.js) and [core](board/core.cjs) | Use the [shared exchange](board/exchange.js) and [additional signatures](board/abilities.js). The [Palm experiment](playtests/palm-board.mjs) is a separate timing reference. Leave the live beta's `duel.js` and `general.js` intact. |
+| [Engine](board/engine.js) and [core](board/core.cjs) | Use the [shared exchange](board/exchange.js) and [additional signatures](board/abilities.js). The [Palm experiment](playtests/palm-board.mjs) is a separate timing reference. Leave the original game's `duel.js` and `general.js` intact. |
 | [Search](board/planners.js), [difficulty](board/difficulty.js) and [worker](board/worker.js) | All four levels share the optimized rules. See [simulation and browser checks](board/README.md#regression-and-simulation-checks). |
 | [Board source map](board/README.md#where-to-make-changes) | Edit the source files and rebuild. The fixed study preserves earlier visuals. The duel includes optimized scenery and replay layers. |
 
