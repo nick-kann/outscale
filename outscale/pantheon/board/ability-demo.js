@@ -228,12 +228,20 @@ const abilityDemo=(()=>{
   if(!kind||!still&&(age<-.55||age>.36))return
   const from=position(ex,e.from,at-.55),to=position(ex,e.unit,at)
   const dir=to.x>from.x?1:-1
-  const tint=kind==='shade'?purple:kind==='bolt'||kind==='wave'||kind==='magic'?blue:cream
+  const tint=kind==='shade'?purple:kind==='wave'||kind==='magic'?blue:cream
   let x=from.x+dir*11,y=from.y-22
   const tx=to.x-dir*5,ty=to.y-20
   const p=still ? .74 : ramp(1+age/.55)
   const px=round(x+(tx-x)*p),py=round(y+(ty-y)*p-(kind==='rock'?20*sin(PI*p):0))
-  if(kind==='sky'||kind==='bolt'||kind==='sun'){
+  if(kind==='bolt'){
+   battleArt.art['mythics/sky'].bolt(c,x,y,tx,ty,still?1:p,781+tx,3)
+   if(age>=0||still){
+    dust(c,tx,ty,blue)
+    dust(c,tx-dir*5,ty-4,cream)
+   }
+   return
+  }
+  if(kind==='sky'||kind==='sun'){
    if(kind==='sky'){x=tx-10;y=ty-17}
    const n=kind==='sun'?1:6
    for(let i=1;i<=n;i++){

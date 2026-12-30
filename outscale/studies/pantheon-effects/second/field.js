@@ -16,11 +16,7 @@ export function tile(c,day,x,y,k,fill){
   if(fill)poly(c,fill,q)
   path(c,k,q,2)
 }
-export function terrain(day,shore){
-  const c=layer(W,H)
-  const falls=day?buildFalls():null
-  if(day)falls(c,0)
-  else c.drawImage(shore,0,0,420,496)
+export function lighting(c,day){
   // Cache two lighting passes from the actual skyline, water and tile luminance.
   const original=c.getImageData(0,0,W,H)
   const plates=['warm','storm'].map(mode=>{
@@ -43,23 +39,7 @@ export function terrain(day,shore){
     return ctx.canvas
   })
   const water=day?134:120
-  function base(ctx,t){
-    if(day)falls(ctx,t/1000)
-    else{
-      ctx.drawImage(c.canvas,0,0)
-      const r=random(951)
-      for(let i=0;i<41;i++){
-        const x=R(170+r(125)),y=120+r(22)
-        if(sin(i*7+t*.004)>0)rect(ctx,'#fff1ae87',x,y,2+r(12))
-        else r(12)
-      }
-    }
-    for(let y=0;y<7;y++)for(const x of [0,7]){
-      const [a,b]=vertex(day,x,y+.06),[u,v]=vertex(day,x,y+.95)
-      line(ctx,x?'#ff8467':'#5bdadd',a,b,u,v,2)
-    }
-  }
-  function light(ctx,amount,mode,source,radius){
+  return function light(ctx,amount,mode,source,radius){
     if(amount<=0)return
     const warm=mode==='warm',r=random(44)
     alpha(ctx,amount,()=>{
@@ -76,7 +56,29 @@ export function terrain(day,shore){
       }
     })
   }
-  return {base,light}
+}
+export function terrain(day,shore){
+  const c=layer(W,H)
+  const falls=day?buildFalls():null
+  if(day)falls(c,0)
+  else c.drawImage(shore,0,0,420,496)
+  function base(ctx,t){
+    if(day)falls(ctx,t/1000)
+    else{
+      ctx.drawImage(c.canvas,0,0)
+      const r=random(951)
+      for(let i=0;i<41;i++){
+        const x=R(170+r(125)),y=120+r(22)
+        if(sin(i*7+t*.004)>0)rect(ctx,'#fff1ae87',x,y,2+r(12))
+        else r(12)
+      }
+    }
+    for(let y=0;y<7;y++)for(const x of [0,7]){
+      const [a,b]=vertex(day,x,y+.06),[u,v]=vertex(day,x,y+.95)
+      line(ctx,x?'#ff8467':'#5bdadd',a,b,u,v,2)
+    }
+  }
+  return {base,light:lighting(c,day)}
 }
 const table=new Map()
 export async function load(){

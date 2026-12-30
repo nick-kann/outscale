@@ -71,6 +71,8 @@ After building, run `python3 outscale/pantheon/board/tests/audio.py` with Playwr
 
 ## Reading the board
 
+Checkered flags briefly mark the seven tiles on the right when the duel starts. Move a fighter there and survive the round. If both teams cross, the side with more crossings that round wins. A ribbon above the board shows the result, and a crown marks each winning crossing. Equal crossings keep the duel going unless the game ends in a draw. Reduced motion keeps the flags and result still.
+
 On wide screens the arena extends under your hand, orders and replay controls. The playable tiles stay on the left. The same gold arrow marks your current action on desktop and mobile. Hover over a card to see its stats. Drag it onto the left edge of the arena, or select the card and choose the same home square twice. Smaller and portrait windows keep the controls below the board. You can resize the window while previewing a summon or an order.
 
 The battle header lights one helmet per occupied battlefield slot. Three lit helmets and **3/5** mean you have room for two more fighters. Gold diamonds show how much energy each side has available, up to nine. If your opponent uses the Trojan Horse, their energy stays hidden until the next round.
@@ -126,6 +128,7 @@ node tests/tier-games.cjs 672 lookahead 2 288
 python3 tests/play.py
 python3 tests/follow.py
 python3 tests/runner_warning.py
+python3 tests/finish.py
 python3 tests/desktop.py
 python3 tests/legendary.py
 python3 tests/effects.py

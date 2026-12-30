@@ -17,6 +17,17 @@ sweep = """async ([cases,side])=>{
  check(ids.length===90 && cases.length===90,'incomplete roster')
  await Promise.all(ids.map(id=>fighterMotion.cel(id,'idle',0).image.decode()))
  arena(!!side)
+ // A solid source pixel must never blend with the next row during projection.
+ for(const first of [false,true]){
+  air.clearRect(0,0,W,H)
+  battleArt.layer(air,side,c=>{
+   for(let row=0;row<90;row+=2)c.fillRect(0,row,20,1)
+  },first)
+  const stripe=air.getImageData(side?W-8:7,0,1,60).data
+  const coverage=stripe.filter((v,i)=>i%4===3)
+  check(coverage.includes(255)&&coverage.includes(0)&&coverage.every(a=>!a||a===255),'blurred effect')
+ }
+ air.clearRect(0,0,W,H)
  const sample=(i,t)=>{
   beat=i;elapsed=0;paintBeat()
   for(const f of t){elapsed=f*film[i].duration;animateBeat(stamp)}

@@ -2,6 +2,7 @@
 // Painting is stateless so scrubbing and interruption are instantaneous.
 import {R,F,min,max,sin,cos,PI,abs,rect,line,path,oval,poly,alpha,smooth,ramp,random,stamp} from 'mythics/pixels'
 import {vertex} from 'mythics/field'
+import {bolt} from 'mythics/sky'
 const mix=(a,b,u)=>a+(b-a)*u
 const rise=(t,a,b,d,e)=>smooth(t,a,b)*(1-smooth(t,d,e))
 const ink='#11112a',bone='#fff9c9',gold='#ffb438',jade='#6bf5ce',lilac='#bdc6ff'
@@ -29,18 +30,6 @@ function bevel(c,day,t,center,col){
       rect(c,col,x+4,y+3,9+F((j*3+i*7)%17),1)
       path(c,col,[x+1,y+3,x,y+14,x+3,y+16])
     })
-  }
-}
-function bolt(c,A,B,seed,k){
-  const rand=random(seed),p=[]
-  for(let i=0;i<=16;i++){
-    const u=i/16,r=sin(PI*u)
-    p.push(mix(A[0],B[0],u)+r*(rand(22)-11),mix(A[1],B[1],u)+r*(rand(23)-11))
-  }
-  path(c,'#35387e',p,5);path(c,k,p,3);path(c,'#fffbe6',p)
-  for(let j=3;j<15;j+=5){
-    const x=p[2*j],y=p[2*j+1],d=j%2?1:-1
-    path(c,k,[x,y,x+d*13,y-6,x+d*21,y-4,x+d*27,y-8])
   }
 }
 function eagle(c,x,y,f,t){
@@ -77,7 +66,7 @@ export function tempest(c,s,x,y,t){
     if(u>.202){
       for(const d of [-1,1]){
         const end=210+d*mix(130,14,smooth(u,.22,.37))
-        bolt(c,[210+d*215,9],[end,Y-15],12+d+F(u*26),'#b2cbff')
+        bolt(c,210+d*215,9,end,Y-15,1,12+d,5)
       }
       ray(c,209,Y+22,15*f,lilac)
     }
@@ -85,11 +74,27 @@ export function tempest(c,s,x,y,t){
   const front=ramp(u,.431,.782)
   bevel(c,s.day,front,[x,y],bone)
   alpha(c,rise(u,.43,.49,.58,.8),()=>{
-    const seed=random(17)
-    for(let j=0;j<8;j++){
-      const b=j*PI/4,d=(28+seed(80))*smooth(u,.424,.67)
-      const p=[x,y,x+cos(b)*d*.48,y+sin(b)*d*.27,x+cos(b+.36)*d*.62,y+sin(b+.36)*d*.32,x+cos(b)*d,y+sin(b)*d*.48]
-      path(c,ink,p,3);path(c,gold,p,2);path(c,bone,p)
+    // Fork along the nearest stone joints. The cracks stay rooted as the
+    // current runs outwards, then burn down to flecks of warm light.
+    const q=smooth(u,.426,.618),row=s.home
+    const joint=(i,j)=>vertex(s.day,i,j)
+    const runs=[
+      [joint(1,row+1),joint(2,row+1),joint(2,row+.65)],
+      [joint(1,row),joint(1.72,row)],
+      [joint(.12,row),joint(0,row+.42)]
+    ]
+    for(const [i,run] of runs.entries()){
+      let [a,b]=[x,y]
+      for(const [j,[m,n]] of run.entries()){
+        const f=ramp(q*run.length,j,j+1)
+        if(f<=0)break
+        bolt(c,a,b,m,n,f,94+i*17+j,5-j)
+        if(f===1){
+          rect(c,'#ffab4b',m-3,n,8,2)
+          rect(c,bone,m-1,n-2,3,4)
+        }
+        a=m;b=n
+      }
     }
     reflection(c,210,bank,183,u,'#fffadcbd')
   })

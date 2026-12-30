@@ -154,3 +154,62 @@ export function disk(c,x,y,size){
     rect(c,j%2?gold:sun,x+dir*cos(a)*size*30,y-sin(a)*size*30,3,2)
   }
 }
+
+// Lay down fixed forks, then reveal them along their length. The bright
+// core breaks up at the tip, leaving small violet and blue afterimages.
+export function bolt(c,x,y,u,v,f,seed,size=4){
+  if(f<=0)return
+  const rand=random(seed),length=max(1,Math.hypot(u-x,v-y))
+  const dx=(u-x)/length,dy=(v-y)/length
+  const n=max(3,R(length/8)),spread=min(8,length*.13)
+  const point=(d,h)=>[R(x+dx*d-dy*h),R(y+dy*d+dx*h)]
+  const trace=[]
+  for(let i=0;i<=n;i++){
+    const h=i&&i<n?(rand(17)-8)*spread/8:0
+    const d=length*i/n
+    trace.push(point(d,h))
+    if(i&&i<n&&abs(h)>spread*.58)trace.push(point(d-2,h*.36))
+  }
+  const reach=f*(trace.length-1)
+  for(let i=1;i<trace.length-1;i+=4){
+    const [a,b]=trace[i],side=rand(2)?1:-1,w=min(9+rand(11),length*.31)
+    if(i>reach)break
+    const branch=[a,b]
+    for(const [along,out] of [[.25,.4],[.12,.5],[.64,.68],[.91,1]]){
+      branch.push(a+w*(dx*along-dy*out*side),b+w*(dy*along+dx*out*side))
+    }
+    path(c,'#6861a1',branch,2)
+    path(c,'#c0ecff',branch)
+  }
+  // Each run has its own shoulder and notch. Keep the dark edge behind
+  // all the hot pixels, even at a tight switchback.
+  const runs=[],notch=random(seed+79)
+  for(let i=0;i<reach;i++){
+    const [a,b]=trace[i],[endX,endY]=trace[i+1],q=min(1,reach-i)
+    const w=max(1,R(size*(1-.58*i/trace.length))-notch(3))
+    runs.push([a,b,mix(a,endX,q),mix(b,endY,q),w])
+  }
+  for(const [color,pad] of [['#352752',2],['#8075ce',1],['#c3edff',0],['#fffbd6',-2]]){
+    for(const [a,b,endX,endY,w] of runs){
+      const width=w+pad,off=F(width/2)
+      if(width>0)line(c,color,a-off,b-off,endX-off,endY-off,width)
+    }
+  }
+}
+
+// Broken shafts of sunlight with a few flecks of gold travelling down them.
+export function sunlight(c,x,y,u,v,t){
+  const rng=random(315)
+  for(let j=0;j<13;j++){
+    const offset=rng(53)-26
+    const color=j%3?'#ffc34d72':'#fff5bfa3'
+    const X=f=>mix(x,u,f)+offset*(1-.48*f)
+    for(let i=0;i<9;i++){
+      const p=(i+rng(10)*.05)/9,q=min(1,p+.035+rng(9)*.01)
+      if(rng(5))line(c,color,X(p),mix(y,v,p),X(q),mix(y,v,q),1+rng(4),2)
+    }
+    const p=(t*1.6+j*.23)%1,a=X(p),b=mix(y,v,p)
+    rect(c,gold,a-1,b,4,3)
+    rect(c,sun,a,b-2,2,4)
+  }
+}

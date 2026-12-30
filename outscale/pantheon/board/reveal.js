@@ -20,6 +20,7 @@ function enterRound(s){
  start=state.board;roster=mine(start,0).map(u=>u.id);hand=state.round<=12?state.teams[0].hand:[]
  if(!playEdition||!room)requestLab()
  mode='deal';makeHand();render()
+ if(s.round===1)openingGoals()
  if(!hand.some(possible)&&roster.length)toOrders()
  if(horses.length)battleArt.uncover(horses.map(h=>lookup(start,h.k)).filter(Boolean),true)
 }
@@ -149,7 +150,10 @@ function paintBeat(){
   if(o.link&&o.landing!=null)skin(o.landing,gold,'set')
   if(o.mark!=null)markLanes([{foe:b.board[id].foe,lane:o.mark}])
  }
- if(b.type==='score')for(const u of b.data)skin(u.k,gold,'set')
+ if(b.type==='score'){
+  for(const u of b.data)skin(u.k,gold,'set')
+  showVerdict(scene.winner)
+ }
  if(b.type==='delayed')markLanes(state.marks)
  if(b.warning)battleArt.warning(ground)
  filmControls()
@@ -240,7 +244,12 @@ function animateBeat(now){
    for(const m of b.data.moves)if(m.clash)sparks(m.to,phaseAt(f,.45,.9),amber)
    break
   }
-  case 'score':for(const u of b.data)baseRing(air,...foot(u.k),25,6,gold)
+  case 'score':
+   for(const u of b.data){
+    baseRing(air,...foot(u.k),25,6,gold)
+    if(+u.foe===scene.winner)crossingBurst(u,f)
+   }
+   break
  }
  if(!abridge.matches)paintEffects(b)
  if(paused)return
@@ -259,7 +268,10 @@ function endRound(){
  $('time').style.transform='scaleX(0)'
  const w=nextState.winner,over=w!==null
  body(scene.crossings.length&&over?{...scene.final,...Object.fromEntries(scene.crossings.map(u=>[u.id,u]))}:scene.final)
- if(over)for(const u of scene.crossings)skin(u.k,gold,'set')
+ if(over){
+  for(const u of scene.crossings)skin(u.k,gold,'set')
+  showVerdict(w)
+ }
  for(const h of scene.horses){
   skin(h.k,gold,'set');glyph(ink,waitMark,...mid(h.k).map(round),0,gold)
  }

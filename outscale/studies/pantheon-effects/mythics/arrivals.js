@@ -1,6 +1,6 @@
 import {R,F,min,max,sin,cos,abs,PI,stamp,rect,line,path,poly,oval,alpha,ramp,smooth,layer,random} from './pixels.js'
 import {shadow,pose,drawCel,fragments,glint} from './field.js'
-import {mix,pulse,sky,haze,northern,raven,wing,disk,litStone,sun,gold,jade,ice} from './sky.js'
+import {sunlight,mix,pulse,sky,haze,northern,raven,wing,disk,litStone,sun,gold,jade,ice} from './sky.js'
 import {createStorm} from './storm.js'
 
 const storms=new WeakMap()
@@ -161,14 +161,7 @@ function horizon(c,s,field,x,y,t){
   })
   const shine=pulse(t,.29,.53,.6,.85)
   alpha(c,shine,()=>{
-    for(const w of [34,19,5]){
-      const u=210-w,h=yy+14
-      poly(c,w>20?'#ff9e2548':w>6?'#ffcd558a':'#fffaca',[u,h,210+w,h,x+w*.58,y,x-w*.58,y])
-    }
-    for(let i=0;i<9;i++){
-      const q=(t*2+i*.11)%1
-      rect(c,sun,mix(210,x,q)+sin(i*5)*13,mix(yy+10,y,q),3,6)
-    }
+    sunlight(c,210,yy+14,x,y,t)
   })
   litStone(c,x,y,shine,gold,38)
   shadow(c,x,y,smooth(t,.42,.78))

@@ -82,7 +82,7 @@ export function effectProgram(ids){
    const group=key.split('/')[0]
    const src=(modules[key]??read(key)).replace(/^import \{([^}]+)\} from '([^']+)'/gm,(_,spec,path)=>{
     const file=path.split('/').at(-1).replace('.js','')
-    const dep=['field','pixels'].includes(file)?file:group+'/'+file
+    const dep=['field','pixels'].includes(file)?file:path.startsWith('./')?group+'/'+file:path
     include(dep,spec.split(',').map(name=>name.trim().split(' ')[0]))
     return 'const {'+spec.replaceAll(' as ',':')+'}=api["'+dep+'"]'
    }).replace(/^export /gm,'')
@@ -90,7 +90,7 @@ export function effectProgram(ids){
   }
   for(const name of names)used.get(key).add(name)
  }
- include('field',['pose','drawCel','foot','glint'])
+ include('field',['lighting','pose','drawCel','foot','glint'])
  include('heavens',['tempest','tree','eclipse','winterNight','veil','summit','sanctuary'])
  include('first/effects',['entrance','lotus','dawn','unweave'])
  include('first/palm',['warning','stoneHand','cracks','debris'])

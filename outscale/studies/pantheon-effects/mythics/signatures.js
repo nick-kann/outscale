@@ -1,38 +1,12 @@
 import {R,F,min,max,sin,cos,PI,abs,stamp,rect,line,path,poly,oval,alpha,ramp,smooth,layer,random} from './pixels.js'
 import {foot,vertex,tile,glint,fragments} from './field.js'
-import {mix,pulse,sky,haze,northern,raven,wing,disk,litStone,sun,gold,jade,ice,indigo} from './sky.js'
+import {bolt,sunlight,mix,pulse,sky,haze,northern,raven,wing,disk,litStone,sun,gold,jade,ice,indigo} from './sky.js'
 import {timing} from './events.js'
 
 const portrait=new Image()
 export async function preload(){
   portrait.src='assets/scene-zeus.webp'
   await portrait.decode()
-}
-// Lightning unwinds along the public path. Bright splits stay in place when
-// the player pauses or rewinds, even while their leading tips advance.
-function bolt(c,x,y,u,v,f,seed,size=4){
-  if(f<=0)return
-  const r=random(seed),n=max(5,R(Math.hypot(u-x,v-y)/7))
-  const a=Math.atan2(v-y,u-x),dx=-sin(a),dy=cos(a)
-  const points=[x,y]
-  const forks=[]
-  for(let i=1;i<=n;i++){
-    const b=min(f,i/n),j=b===1?0:r(13)-6
-    const X=R(mix(x,u,b)+j*dx),Y=R(mix(y,v,b)+j*dy)
-    points.push(X,Y)
-    if(i%4===2&&b<1){
-      const side=r(2)?1:-1
-      forks.push([X,Y,X+dx*side*9,Y+dy*side*9,X+dx*side*7-dy*6,Y+dy*side*7+dx*6,X+dx*side*19-dy*11,Y+dy*side*19+dx*11])
-    }
-    if(b===f)break
-  }
-  for(const twig of forks){
-    path(c,'#6b67cf',twig,2)
-    path(c,'#d9eaff',twig)
-  }
-  for(const [k,w] of [['#321f59',size+3],['#7d7bfc',size+1],['#acf5ff',size-1],['#fffbe0',1]]){
-    path(c,k,points.map(p=>p-F(w/2)),w)
-  }
 }
 let stripe
 function thunderhead(c,t,power){
@@ -402,10 +376,7 @@ function rescue(c,s,v,at,field){
   })
   alpha(c,q,()=>{
     const {x,y}=target
-    for(const w of [28,16,7]){
-      const b=R(108-12*open)
-      poly(c,w>20?'#fda93457':w>10?'#ffe77566':'#fff1b38f',[210,b-12,210+w,b+11,x+w*.71,y,x-w*.71,y,210-w,b+11])
-    }
+    sunlight(c,210,108-12*open,x,y,t*.001)
     ankh(c,x,y-77+R((1-open)*52),.78)
   })
   litStone(c,target.x,target.y,q,gold)

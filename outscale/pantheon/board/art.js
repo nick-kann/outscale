@@ -35,15 +35,11 @@ const battleArt=(()=>{
    c.imageSmoothingEnabled=false
    if(foe){c.translate(W,0);c.scale(-1,1)}
    c.drawImage(canvas,0,0,W,btm+16,0,0,W,468)
-   fields[i]={source,light(ctx,amount,key,x,r){
-    if(amount<=0)return
-    const glow=ctx.createRadialGradient(x,95,0,x,95,r*2)
-    glow.addColorStop(0,key==='storm'?'#9eccff':'#ffb044')
-    glow.addColorStop(1,'transparent')
-    ctx.save()
-    ctx.globalAlpha*=amount
-    ctx.fillStyle=glow;ctx.fillRect(0,0,W,468)
-    ctx.restore()
+   // Reuse the study's palette swaps and reflection strips for Thor and Wukong.
+   let illuminate
+   fields[i]={source,light(...args){
+    illuminate??=art.field.lighting(c,valley)
+    illuminate(...args)
    }}
   }
   return fields[i]
@@ -54,12 +50,18 @@ const battleArt=(()=>{
   if(dirty)weather.clearRect(0,0,W,H)
   dirty=false
  }
+ // Compose on the source grid. Scaling individual strokes to the live
+ // camera blends adjacent rows even with image smoothing switched off.
+ const sheets=[makeCanvas(W,468),makeCanvas(576,576)]
  function layer(ctx,foe,fn,first=false){
   if(ctx===weather)dirty=true
-  ctx.save()
-  if(foe){ctx.translate(W,0);ctx.scale(-1,1)}
-  ctx.scale(first?W/576:1,scale()*(first?468/576:1))
-  try{fn(ctx)}finally{ctx.restore()}
+  const sheet=sheets[+first],c=sheet.getContext('2d')
+  c.clearRect(0,0,sheet.width,sheet.height)
+  c.save()
+  c.imageSmoothingEnabled=false
+  if(foe){c.translate(sheet.width,0);c.scale(-1,1)}
+  try{fn(c)}finally{c.restore()}
+  ctx.drawImage(sheet,0,0,W,round(btm)+16)
  }
  function unit(id,x,y){
   return {frame:{image:art.field.pose(id),w:112,h:96,ax:56,ay:96},facing:1,x:x*576/W,y:y*576/468}
