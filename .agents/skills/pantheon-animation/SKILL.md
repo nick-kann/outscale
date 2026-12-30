@@ -13,6 +13,7 @@ Read the repo’s AGENTS.md and [animation guide](../../../outscale/art/fighter-
 2. Name the supporting foot or contact surface, the active hand and weapon, the other hand, and what moves last. For a fighter carrying two items, identify the attacking item from the fighter’s design. Resolve ambiguous choices against the fighter description.
 3. Write a one-line direction with an observable outcome. For Perseus the sword clears the mirror at impact, the mirror braces him when hurt, and the sword rises above his winged helmet in victory.
 4. Draw the two or three most informative poses first. Compare them with idle, including as silhouettes at about 44 × 50 pixels. A reviewer should be able to identify the intended action with the label hidden. Revise ambiguous poses before spacing the motion.
+5. [Preserve surface details](../../../outscale/art/fighter-animation.md#keep-surface-details-consistent). Mark which parts stay fixed, translate or turn. Keep each side’s original straps, soles, cuffs and highlights. Moving a hand must never switch the artwork on a stationary foot.
 
 ## Choose the action
 
@@ -40,6 +41,7 @@ npm test
 ```
 
 - Open the generated sheet, step every key, check the loop seam and watch the timed clip at normal speed. Compare the silhouette, the detailed sprite and the 10-unit field. Inspect the approved motion anchors in `motion.test.mjs`.
+- Blink between idle, the first changed key, the peak and recovery. Compare fixed regions pixel for pixel with the source. Align translating parts by their anchors and check each cel separately under overlaps. Add a regression test for any unintended texture change. Review the joints and any turned surfaces at integer zoom.
 - For a normal biped, `inspect.mjs` reports each sole center and lift. Check opposite signs of the lead at double contact, a lifted passing foot on each half-cycle, and no unsupported frame. The heuristic uses the bottom row of each leg cel. Inspect occluded feet, large robes and unusual gaits manually.
 - When the user requests specialist review, organize the review by state. Give the reviewer the original sprite, action sheets and timing. Ask them to describe the motion they see before giving them the desired action. Record the exact key, the defect and a concrete correction. Recheck the changed keys and nearby transitions.
 - Keep runtime playback on the prebuilt sheets. Record visual findings separately from automated checks. Reserve “approved” for user-approved references.

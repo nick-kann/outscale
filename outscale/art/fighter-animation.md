@@ -27,6 +27,15 @@ For playback from the PNG, read each row left to right in 112 × 96 cells. Skip 
 
 When working in code, reuse the original pixel groups and draw the changing contours one row at a time. Export the layers as linked cels. Reopen the export and compare the neutral pose pixel for pixel with the source. Check the palette, foot contact and fixed features in every frame.
 
+## Keep surface details consistent
+
+Treat each boot, cuff, clasp and weapon grip as part of the fighter’s identity. Keep a separate source drawing for each side. Perseus’s nearer sandal has bright toe straps and a short sole. The farther sandal has a longer toe and a different ankle highlight. Replacing both with a common pattern changes the material even when every color comes from the original palette.
+
+- **Planted or still.** Reuse the original pixels at their original coordinates. Key the legs independently of the weapon arm. A sword salute can shift the hips while the straps and soles stay fixed.
+- **Moving without turning.** Translate the same drawing by whole pixels. Bend the limb into the cuff and keep the ankle attached. Check the two leg layers separately where they cross.
+- **Turning or obscured.** Carry the distinctive details around the turn. Redraw only the newly visible surface or the joint that changes shape. Check the complete layer underneath a shield or cloak, then check the visible result.
+- **Verify the export.** Compare idle with the first changed frame, the extreme pose and the return to idle in every clip. At integer zoom, blink between frames with the soles aligned. Test fixed areas pixel for pixel, including their transparent outlines. For a moving part, undo its translation before comparing it with the source. Check curved or foreshortened poses by eye.
+
 ## Review before handoff
 
 - Step through each pose with the previous frame faintly visible. Toggle the original on and off. Check the jaw against the collar, the grips, the leg silhouettes and the supporting foot through the loop seam. An unbroken outline can still hide a longer neck.

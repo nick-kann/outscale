@@ -5,6 +5,7 @@ import Aseprite from 'ase-parser'
 import { readFileSync } from 'node:fs'
 import { sample } from './preview/player.js'
 import { measure, contacts, switchesLead } from './inspect.mjs'
+import { decode } from './ase.mjs'
 import { clips } from './poses.mjs'
 
 const local = (name) => new URL(name, import.meta.url)
@@ -216,6 +217,78 @@ for (const id of ['leonidas', 'perseus']) {
     }
   })
 }
+test('Perseus keeps his original sandals and greaves throughout the salute', () => {
+  const sprite = rgba('../../art/sprites/perseus.png')
+  const sheet = rgba('preview/art/perseus.png')
+  for (const [i, [frame]] of fighters.perseus.victory.sequence.entries()) {
+    const ox = (frame % columns) * width + anchor[0] - 32
+    const oy = Math.floor(frame / columns) * height + anchor[1] - 72
+    for (let y = 60; y < 72; y++)
+      for (let x = 0; x < 64; x++) {
+        // The sword tip can pass between the two greaves.
+        if (x >= 18 && x < 43) continue
+        const actual = sheet.readUInt32BE(4 * ((oy + y) * width * columns + ox + x))
+        const src = sprite.readUInt32BE(4 * (y * 64 + x))
+        assert.equal(actual & 255 ? actual : 0, src & 255 ? src : 0, 'victory key ' + (i + 1) + ' at ' + [x, y])
+      }
+  }
+})
+
+test('Perseus retains each sandal through weight shifts, lifts and overlaps', () => {
+  // Read each exported layer even where the blade, shield or other leg covers it.
+  const source = rgba('../../art/sprites/perseus.png')
+  const pixels = Array.from({ length: 64 * 72 }, (_, i) => source.readUInt32BE(4 * i))
+  const palette = [...new Set(pixels.filter((p) => p & 255))].sort((a, b) => a - b)
+  const frames = decode(readFileSync(local('source/perseus.aseprite')), palette)
+  const stride = [[44, 71], [38, 71], [32, 71], [26, 71], [20, 71], [21, 68], [29, 65], [39, 67]]
+  let cursor = 0
+  for (const [state, { sequence }] of Object.entries(fighters.perseus)) {
+    for (let i = 0; i < sequence.length; i++) {
+      const { parts } = frames[cursor++]
+      function check(side, [cx, ground]) {
+        const leg = parts[side + ' leg']
+        const center = side === 'Near' ? 10 : 54
+        const base = side === 'Near' ? 71 : 70
+        for (let y = 64; y <= base; y++)
+          for (let dx = -7; dx <= 7; dx++) {
+            const expected = palette.indexOf(pixels[y * 64 + center + dx])
+            const x = anchor[0] - 32 + cx + dx
+            const row = anchor[1] - 72 + ground + y - base
+            assert.equal(leg[row * width + x], expected, [state, i + 1, side, dx, y].join(' '))
+          }
+      }
+      if (state === 'walk') {
+        check('Near', stride[i])
+        check('Far', stride[(i + 4) % 8])
+      } else if (state === 'wounded' || (state === 'defeat' && i === 2)) {
+        check('Near', [16, 71])
+        check('Far', [47, 71])
+      } else if (state === 'defeat' && i >= 3) {
+        if (i === 3) check('Near', [11, 71])
+        // After the toe roll, the rear straps face down the screen.
+        if (i >= 5) {
+          for (let y = 64; y < 72; y++)
+            for (let x = 5; x <= 15; x++) {
+              const pixel = pixels[y * 64 + x]
+              if (!(pixel & 255)) continue
+              const u = anchor[0] - 32 + 8 + (71 - y)
+              const v = anchor[1] - 72 + 61 + (x - 5)
+              assert.equal(
+                parts['Near leg'][v * width + u],
+                palette.indexOf(pixel),
+                'folded sandal ' + [x, y, u - 24, v - 24]
+              )
+            }
+        }
+        check('Far', [52, 71])
+      } else {
+        check('Near', [10, 71])
+        check('Far', [state === 'attack' && i >= 4 && i <= 6 ? 58 : 54, 70])
+      }
+    }
+  }
+})
+
 const study = measure('perseus')
 test('Perseus strikes with his sword past the rim, then finishes low', () => {
   const impact = study.Attack[fighters.perseus.attack.still].layers

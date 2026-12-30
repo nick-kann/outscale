@@ -4,7 +4,7 @@
 import { blank, W } from './paint.mjs'
 const { round, abs, hypot, cos, sin, PI, max, min } = Math
 const clip = (still, ...keys) => ({ still, keys })
-const pose = (x, y, hand, shield, wind = 0, extra = {}) => ({ x, y, hand, shield, wind, ...extra })
+const pose = (x, y, hand, shield, wind = 0, extra = {}) => ({ x, y, hand, shield, wind, stance: 'brace', ...extra })
 const rest = {}
 const high = pose(0, -2, [14, 17, 12, 7, -127], [4, 8, 14], -3)
 const hurt = pose(-3, 6, [19, 43, 14, 50, 18], [1, 14, 19], 2, { bow: 22, lean: 5, stance: 'hurt' })
@@ -12,16 +12,16 @@ const kneel = pose(-2, 16, [24, 52, 18, 63, -14], [3, 19, 29], 5, { bow: 31, lea
 // Explicit left/right sandal contacts. The same foot crosses under the hips,
 // then the bent passing knee leads it into the next contact.
 const stride = [
-  [42, 71, 38, 55],
-  [36, 71, 37, 56],
-  [30, 71, 32, 55],
-  [24, 71, 29, 55],
-  [18, 71, 24, 56],
-  [19, 68, 28, 58],
-  [27, 65, 36, 54],
-  [37, 67, 41, 52]
+  [44, 71, 38, 55],
+  [38, 71, 37, 56],
+  [32, 71, 32, 55],
+  [26, 71, 29, 55],
+  [20, 71, 24, 56],
+  [21, 68, 28, 58],
+  [29, 65, 36, 54],
+  [39, 67, 41, 52]
 ]
-const step = (i, y, hand, shield, wind) => [105, pose(0, y, hand, shield, wind, { step: i })]
+const step = (i, y, hand, shield, wind) => [105, pose(0, y, hand, shield, wind, { stance: 'walk', step: i })]
 export const perseusClips = {
   idle: clip(
     0,
@@ -159,8 +159,8 @@ function separate(src) {
     [17, 30],
     [21, 31],
     [23, 33],
-    [25, 35],
-    [27, 36],
+    [25, 36],
+    [27, 41],
     [29, 41],
     [31, 41],
     [34, 39]
@@ -228,80 +228,83 @@ function joint(out, x, y, pattern) {
 const thigh = ['178888771', '1788999871', '1788999871', '178999871', '17899871', '1488871']
 const shin = ['1477851', '15b951', '159851', '175741', '15451', '14551', '15871', '14881']
 const shinFar = ['145541', '15771', '14751', '15471', '14541', '14871', '14571']
-const sole = ['  188810', ' 157448841', ' 48544595740', ' 798847748885', ' 111111111111']
-const soleFar = ['  177710', ' 145448741', ' 47544585440', ' 758747747774', ' 111111111111']
 const knee = [' 14441 ', '1479851', '17b5481', '1457811', ' 15741 ']
 const kneeFar = [' 11441 ', '1458741', '1594471', '1445711', ' 14541 ']
-function leg(out, hip, [ax, ground, kx, ky], far) {
-  const ankle = [ax, ground - 5],
-    bend = [kx, ky]
-  band(out, hip, bend, thigh, far)
-  band(out, bend, ankle, far ? shinFar : shin)
-  joint(out, kx, ky, far ? kneeFar : knee)
-  rows(out, ax - 4, ground - 4, far ? soleFar : sole)
-}
-function legs(p, near, far) {
+// A foot target is the center of the sole, then the knee. The original
+// sandals have different shapes, ankle offsets and even different baselines.
+function legs(p, near, far, pieces) {
   const { x, y, step, stance } = p
-  const hips = [
-    [x + 26, 46 + y],
-    [x + 35, 46 + y]
-  ]
-  if (step != null) {
-    leg(near, hips[0], stride[step], false)
-    leg(far, hips[1], stride[(step + 4) % 8], true)
+  function leg(out, [cx, ground, kx, ky]) {
+    const back = out === far
+    const original = back ? pieces.far : pieces.near
+    const dx = cx - (back ? 54 : 10)
+    const dy = ground - (back ? 70 : 71)
+    const hip = [x + (back ? 35 : 26), 46 + y]
+    const bend = [kx, ky]
+    const planted = stance === 'brace'
+    band(out, hip, bend, thigh, back)
+    if (!planted) {
+      const ankle = [cx - (back ? 4 : 0), 64 + dy]
+      band(out, bend, ankle, back ? shinFar : shin)
+      joint(out, kx, ky, back ? kneeFar : knee)
+    }
+    // Clip the changing contours at the cuff. Reuse the whole greave when
+    // the knee stays put, otherwise carry the straps and sole with the ankle.
+    const top = planted ? 55 : 64
+    out.fill(-1, pos(-24, top + dy))
+    for (let v = top; v <= 71; v++)
+      for (let u = 0; u < 64; u++) {
+        const color = original[v * 64 + u]
+        if (color >= 0) dot(out, u + dx, v + dy, color)
+      }
+  }
+  if (stance === 'walk') {
+    leg(near, stride[step])
+    leg(far, stride[(step + 4) % 8])
     return
   }
-  if (stance === 'fold') {
-    // Roll the rear sandal onto its toe before the knee meets the floor.
-    band(near, hips[0], [26, 65], thigh)
-    band(near, [26, 65], [12, 67], shin)
-    rows(near, 8, 64, ['  1111', ' 178871', ' 148874', ' 147741', ' 4745751', ' 1558851', '  1488741', '   111111'])
-    joint(near, 26, 65, knee)
-    leg(far, hips[1], [48, 71, 47, 54], false)
-    return
-  }
-  if (stance === 'knee') {
-    // Rear knee takes weight. A folded greave and upturned sandal trail behind.
-    band(near, hips[0], [28, 68], thigh)
-    rows(near, 8, 61, [
-      ' 1111',
-      '158741',
-      '175781',
-      '1489741',
-      '147557411111111111111',
-      ' 1585414547847758478811',
-      '  1455898755487758578711',
-      '  174447545477455488881',
-      '   11114444444444445551',
-      '      1111111111111111',
-      '          1111111111'
-    ])
-    joint(near, 28, 68, [' 177781 ', '17899981', '18999871', '17888741', '14557541', ' 111111 '])
-    leg(far, hips[1], [48, 71, 47, 54], false)
+  if (stance === 'fold' || stance === 'knee') {
+    // Roll the rear sandal onto its toe, then tuck the shin behind the knee.
+    const folding = stance === 'fold'
+    const kneeY = folding ? 65 : 68
+    band(near, [x + 26, 46 + y], [26, kneeY], thigh)
+    band(near, [26, kneeY], [14, 65], shin)
+    const sandal = pieces.near.slice()
+    sandal.fill(-1, 0, 64 * 64)
+    pin(near, sandal, 10, 67, 12, folding ? 65 : 66, folding ? 45 : 90)
+    if (folding) {
+      // Close the heel outline where the diagonal meets the cuff.
+      dot(near, 11, 61, 1)
+      joint(near, 26, kneeY, knee)
+    } else {
+      dot(near, 13, 68, 1)
+      joint(near, 26, kneeY, [' 177781 ', '17899981', '18999871', '17888741', '1477741', ' 145541', ' 11111 '])
+    }
+    leg(far, [52, 71, 47, 54])
     return
   }
   const targets = {
     hurt: [
       [16, 71, 21, 58],
-      [43, 71, 45, 54]
+      [47, 71, 45, 54]
     ],
     drop: [
       [11, 71, 23, 63],
-      [48, 71, 48, 54]
+      [52, 71, 48, 54]
     ],
     recoil: [
       [10, 71, 15, 60],
-      [50, 71, 39, 56]
+      [54, 70, 39, 56]
     ],
     strike: [
       [10, 71, 23, 55],
-      [54, 71, 54, 54]
+      [58, 70, 54, 54]
     ],
     brace: [
       [10, 71, 15, 56],
-      [50, 71, 45, 55]
+      [54, 70, 46, 55]
     ]
-  }[stance || 'brace']
+  }[stance]
   if (stance === 'hurt') {
     // Raise the bent lead knee above the folded thigh.
     rows(far, 35, 50, [
@@ -314,8 +317,8 @@ function legs(p, near, far) {
       '  1111'
     ])
   }
-  leg(near, hips[0], targets[0], false)
-  leg(far, hips[1], targets[1], true)
+  leg(near, targets[0])
+  leg(far, targets[1])
 }
 function swordArm(out, shoulder, [ex, ey, hx, hy]) {
   const elbow = [ex, ey]
@@ -361,14 +364,15 @@ export function makePerseus(src) {
       const f = min(1, max(0, (42 - v) / 16))
       return [u + x + lean * f, v + y + (slouch - breath) * f]
     }
-    const unchanged = !hand
-    if (unchanged) {
+    if (p.stance) legs(p, near, far, pieces)
+    else {
       copy('near', near, at)
       copy('far', far, at)
+    }
+    if (!hand) {
       copy('arm', arm, at)
       copy('blade', blade, at)
     } else {
-      legs(p, near, far)
       // Reconstruct the cloak under the vacated arm and the waist hidden
       // by the sword, using only colors found on the adjacent fabric.
       for (let v = 23; v <= 45; v++) {
@@ -392,8 +396,6 @@ export function makePerseus(src) {
         [48 + x + sx, 35 + y + sy],
         ['047870', '047870', '045870', '0578740', '045870']
       )
-    }
-    if (!unchanged) {
       for (let j = 0; j < 15; j++) {
         const mv = round((wind * j) / 22)
         line(cloth, 11 + x + lean, 38 + y + j + mv, 26 + x, 38 + y + j + mv, 0)
@@ -407,12 +409,12 @@ export function makePerseus(src) {
       for (let u = 0; u < 41; u++) {
         const trail = min(1, max(0, (24 - u) / 21))
         const v = row - round(wind * trail * (0.45 + 0.55 * t))
-        if (!unchanged && v >= 52 && u >= 18) continue
+        if (hand && v >= 52 && u >= 18) continue
         const c = pieces.cape[v * 64 + u]
         if (c >= 0) dot(cloth, u + torsoX - round((lean * 0.7 + wind * 0.45) * t), row + torsoY, c)
       }
     }
-    if (!unchanged) {
+    if (hand) {
       for (let j = 0; j < 6; j++) {
         line(cloth, 17 + x - j, 51 + y + j, 24 + x - j * 2, 51 + y + j, j === 5 ? 0 : 2)
       }
