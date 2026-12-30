@@ -71,7 +71,7 @@ After building, run `python3 outscale/pantheon/board/tests/audio.py` with Playwr
 
 ## Kraken reactions
 
-During a battle, tap the gold Kraken beside the music note. Pick angry, crying, laughing or shocked. Tap again to restart the two-second animation and sound immediately. The picker stays open until you tap the Kraken again. The speaker controls all four OpenAI Sound effects. Your Kraken appears below your name. In online duels your opponent sees it below **Opponent**. Both can play at once. Reduced motion shows a single expressive pose.
+During a battle, tap the gold Kraken beside the music note. Pick angry, crying, laughing or shocked. Tap again to restart the two-second animation and sound immediately. The picker stays open until you tap the Kraken again. On phones and tablets the reactions take the place of the arena name, keeping the board and your hand in place. The speaker controls all four OpenAI Sound effects. Your Kraken appears below your name. In online duels your opponent sees it below **Opponent**. Both can play at once. Reduced motion shows a single expressive pose.
 
 The [pixel drawings](../motion/kraken-reactions.mjs) use a 48 × 48 grid and [shared frame timing](assets/reactions.json). With the motion dependencies installed, run `node ../motion/kraken-reactions.mjs` from this directory to regenerate both the [layered Aseprite file](../motion/kraken-reactions.aseprite) and [game sheet](assets/reactions.png). Build the board again to publish the sheet locally.
 

@@ -93,7 +93,37 @@ def check_touch_preview(browser):
     box = preview.bounding_box()
     phone.touchscreen.tap(box['x'] + box['width']/2, box['y'] + box['height']/2)
     assert preview.is_hidden() and phone.evaluate('deckPick===10')
+    phone.tap('#begin')
+    mode(phone, 'deal')
+    check_pinned_picker(phone)
     phone.close()
+
+
+def check_pinned_picker(phone):
+    # Wait for the board's ResizeObserver after rotating or toggling the picker.
+    def positions():
+        return phone.evaluate("""async()=>{
+            await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))
+            const root=document.scrollingElement
+            if(scrollX||scrollY||root.scrollHeight>innerHeight||root.scrollWidth>innerWidth)
+                throw Error('The battle page must fit without scrolling')
+            return [...document.querySelectorAll(
+                'nav,#watch,#reactions>button,.audioControls,#field,#hit button,#dock,#hand,footer'
+            )].map(el=>el.getBoundingClientRect().toJSON())
+        }""")
+
+    for w,h in [(320,568),(390,844),(844,390),(768,1024),(1024,768)]:
+        phone.set_viewport_size(dict(width=w, height=h))
+        before = positions()
+        phone.tap('#reactions>button')
+        assert positions() == before, (w, h, 'open')
+        for reaction in ['mad', 'cry', 'laugh', 'shock']:
+            phone.tap('[data-reaction='+reaction+']')
+            assert positions() == before, (w, h, reaction)
+        assert phone.locator('#reactionPicker').is_visible()
+        phone.tap('#reactions>button')
+        assert positions() == before, (w, h, 'close')
+    print('Pinned reactions keep the board and hand fixed on touch screens', flush=True)
 
 
 def play(browser):

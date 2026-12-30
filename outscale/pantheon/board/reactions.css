@@ -21,15 +21,25 @@ nav{z-index:1}
 }
 .reaction.foe{left:auto;right:14px;filter:drop-shadow(0 2px 0 #130c1a) drop-shadow(0 0 5px #ffa248c9)}
 #play:has(.duelClock:not([hidden])) .reaction.foe{right:60px}
-@media(max-width:480px){
- nav:has(#reactions:not([hidden])){gap:0}
- nav #arenaName{font-size:15px;padding-right:.65em;white-space:nowrap}
- nav:has(#reactions:not([hidden])) #watch{min-width:0;padding-inline:7px}
-}
-/* A pinned picker must leave the ranks, clock and all tiles uncovered. */
+/* Share the arena label's space so pinning reactions never resizes the field. */
 @media(max-width:1040px){
- nav:has(#reactions:not([hidden])>button[aria-expanded=true]){height:100px;padding-bottom:58px}
- #reactions{position:static}
- #reactionPicker{padding:3px;top:auto;bottom:3px;left:50%;transform:translateX(-50%)}
- #reactionPicker button{--cell:46px;height:46px;width:54px}
+ nav:has(#reactions:not([hidden])){
+  display:grid;grid-template-columns:min(18%,96px) minmax(0,200px) 40px 80px;
+  grid-template-rows:100%;gap:0
+ }
+ nav:has(#reactions:not([hidden])) #watch{
+  grid-area:1/1;min-width:0;padding:0;white-space:normal;line-height:1.05
+ }
+ nav:has(#reactions:not([hidden])) #arenaName{
+  grid-area:1/2;text-align:center;padding:0;border:0;border-inline:1px solid #a6754a75;
+  font-size:clamp(15px,4vw,19px)
+ }
+ nav:has(#reactions:not([hidden])>button[aria-expanded=true]) #arenaName{visibility:hidden}
+ #reactions{display:contents}
+ #reactions>button{grid-area:1/3}
+ #reactionPicker{
+  grid-area:1/2;position:static;transform:none;gap:1px;padding:0;border-block:0;
+  box-shadow:none
+ }
+ #reactionPicker button{flex:1;min-width:0;width:auto;--cell:clamp(30px,9vw,36px)}
 }
