@@ -1,8 +1,8 @@
 # OUTSCALE · Pantheon board redesign
 
-**Working design for the next playtest.** Get a fighter to the opponent’s back row. You can rush an open file, bring a group forward together or keep a defender home and counterattack. The important decision is when to leave a fight and run for the line.
+**Working design for the next playtest.** Get a fighter to the opponent’s home edge. You can rush an open row, bring a group forward together or keep a defender home and counterattack. The important decision is when to leave a fight and run for the line.
 
-[Shared board handoff](PANTHEON-HANDOFF.md) · [All 90 fighters](playtests/fighter-results.md) · [Pair and deck results](playtests/full-roster.md) · [First 17 signatures](board-abilities.md) · [Board and deck trials](playtests/board-and-decks.md) · [Live beta handoff](README.md#agent-handoff) · [Frozen beta rules](pantheon-1.md) · [Product vision](concept.md#playing-alone-and-with-friends)
+[Shared board handoff](PANTHEON-HANDOFF.md) · [All 90 fighters](playtests/fighter-results.md) · [Pair and deck results](playtests/full-roster.md) · [First 17 signatures](board-abilities.md) · [Board and deck trials](playtests/board-and-decks.md) · [Earlier practice handoff](README.md#agent-handoff) · [Frozen beta rules](pantheon-1.md) · [Product vision](concept.md#playing-alone-and-with-friends)
 
 ## What carries forward
 
@@ -13,7 +13,7 @@
 - **Readable consequences.** In the current beta, attacks can happen too fast to follow and remaining health is hard to read. Keep the attack, the health change and the resulting opening visible long enough to connect them.
 - **Same product goals.** Keep instant practice and friend duels, followed by solo progression and later competitive play. The [collection and pack ideas](concept.md#collection-packs-and-progression) and [Rewrite Fate](v1-checklist.md#rewrite-fate) remain relevant. Daily Team Draft and Gauntlet stay independent of ownership.
 
-The [playable beta](https://playoutscale.com/?pantheon=1) still uses `pantheon-1`. Preserve its cards, preset logs, tests and route. Give any board implementation a separate rules version. Ten cards each is the chosen deck size. The other numbers below are trial settings.
+The [playable beta](https://playoutscale.com/?pantheon=1) uses [shared board v3](board/RULES.md). The earlier eight-card game keeps its original `pantheon-1` rules. Ten cards each is the chosen deck size. The other numbers below are trial settings.
 
 ## First rules to try
 
@@ -34,10 +34,10 @@ Five in hand is a proposed interface and draw rule. Each player can also have up
 ## One round
 
 1. **Plan privately at the same time.** Mark deployments first, then orders in any sequence. Both players use the board at round start. Edit until lock. Reveal once both are ready. There is one planning window. No player reacts to a hidden plan.
-2. **Deploy on the home row** unless using [Trojan Horse](#trojan-horse). Use empty cells, count all existing fighters toward five and reserve the cost. If an enemy is one step from crossing, the cell straight ahead of them is closed to new recruits. An existing ally can still move to contest it. New arrivals block their squares and first act next round. Targeting and sight use the starting board. New recruits cannot take a hit or block a shot until next round.
+2. **Deploy on the home edge** unless using [Trojan Horse](#trojan-horse). Use empty cells, count all existing fighters toward five and reserve the cost. If an enemy is one step from crossing, the cell straight ahead of them is closed to new recruits. An existing ally can still move to contest it. New arrivals block their squares and first act next round. Targeting and sight use the starting board. New recruits cannot take a hit or block a shot until next round.
 3. **Resolve attacks together.** Attacking costs that fighter’s move. Pick a target in range and in sight on the starting board. Even a fighter taking lethal damage lands its committed hit unless a skill stops it. Apply [shields, damage and rescues](board-abilities.md#resolution-details) before removing casualties. A fallen fighter cannot finish a move.
-4. **Move survivors.** Step forward, backward, left or right into a square empty at planning. No swaps or following into a square vacated this round. Reserve each friendly destination once. If opponents try to enter the same cell, both stay put. No priority by seat or lock speed.
-5. **Check the far rows.** Resolve traps, the returning hammer, any previously marked column and finally [Heavenly Palm](#heavenly-palm) before scoring. One crossing beats zero, two beat one. When counts match, remove any fighters who crossed and continue with the others. A wipe alone gives no victory. Draw if neither side has a fighter or possible reinforcement left, or if no side leads after round 20. After round 12 the remaining fighters decide the game.
+4. **Move survivors.** Step one square horizontally or vertically into a square empty at planning. No swaps or following into a square vacated this round. Reserve each friendly destination once. If opponents try to enter the same cell, both stay put. No priority by seat or lock speed.
+5. **Check the goal edges.** Resolve traps, the returning hammer, Odin’s previously marked row and finally [Heavenly Palm](#heavenly-palm) before scoring. One crossing beats zero, two beat one. When counts match, remove any fighters who crossed and continue with the others. A wipe alone gives no victory. Draw if neither side has a fighter or possible reinforcement left, or if no side leads after round 20. After round 12 the remaining fighters decide the game.
 
 ## Signature timing
 
@@ -56,7 +56,7 @@ Five in hand is a proposed interface and draw rule. Each player can also have up
 
 ### Petrification
 
-Check the first two squares straight ahead of Medusa toward the opponent’s home row. She needs clear sight. A fighter or cover in the first square blocks the second. On reveal, the target turns to stone for this round. It stays in place, blocks movement and projectiles, takes no damage and loses its entire order, including a committed signature. Two Medusas looking at each other petrify each other simultaneously.
+Check the first two squares straight ahead of Medusa toward the opponent’s home edge. She needs clear sight. A fighter or cover in the first square blocks the second. On reveal, the target turns to stone for this round. It stays in place, blocks movement and projectiles, takes no damage and loses its entire order, including a committed signature. Two Medusas looking at each other petrify each other simultaneously.
 
 ### Heavenly Palm
 
@@ -74,7 +74,7 @@ The Genie spends his only charge on one ally within reach 2. Choose **one** of t
 
 - **Life** restores 4 hearts before attacks, up to the ally’s maximum.
 - **Power** adds 2 damage to the ally’s basic attack this round.
-- **Freedom** teleports the ally one square forward, back or sideways after movement. Choose the direction before lock. The landing must be empty, uncontested and off the scoring row.
+- **Freedom** teleports the ally one square forward, back or sideways after movement. Choose the direction before lock. The landing must be empty, uncontested and off the scoring edge.
 
 ### Returning hammer
 
@@ -84,7 +84,7 @@ After movement next round, before scoring, trace a straight line from the hammer
 
 ### Trojan Horse
 
-During recruitment through round 12, spend Odysseus’s order and choose a fighter from hand. Reserve their full recruitment cost and one of the five slots. Place the horse on an empty square sharing an edge with Odysseus, off both goal rows. If opposing horses claim the same square, neither deploys. Keep both cards and their energy.
+During recruitment through round 12, spend Odysseus’s order and choose a fighter from hand. Reserve their full recruitment cost and one of the five slots. Place the horse on an empty square sharing an edge with Odysseus, outside columns A and G. If opposing horses claim the same square, neither deploys. Keep both cards and their energy.
 
 Reveal only the horse. It occupies its square and follows the usual protection for new arrivals. At the start of the next round, before orders, replace it with the concealed fighter, ready to act. There is no second payment or extra slot.
 
@@ -94,7 +94,7 @@ Tesla marks one adjacent empty square. Show the square to both players on reveal
 
 ### Invisibility
 
-Once per duel, Invisible Man can spend his order to vanish and take one normal step. Choose an adjacent empty square straight ahead, behind or to either side. He cannot attack or enter the opponent’s back row this round.
+Once per duel, Invisible Man can spend his order to vanish and take one normal step. Choose an adjacent empty square straight ahead, behind or to either side. He cannot attack or enter the opponent’s home edge this round.
 
 He vanishes when orders are revealed, before attacks resolve. Enemy orders targeting him directly miss without retargeting. Area attacks still hit him, and he still occupies his square. If he survives, resolve his step with the other moves. A collision leaves both fighters in place.
 
@@ -108,11 +108,11 @@ Tap a playable card and a home square to preview its reach. Hover offers the sam
 
 ### One position to put on the table
 
-Label columns A–G and rows 1–7. You defend row 7. Your Mulan is on E2, Robin on D4 and Leonidas on A7. Their wounded Tin is on D1 with 2 hearts. Their Werewolf is on B6. The opponent has privately ordered Tin to E1 and Werewolf to B7.
+Label columns A–G and rows 1–7. You defend column A. Your Mulan is on F5, Robin on D4 and Leonidas on A1. Their wounded Tin is on G4 with 2 hearts. Their Werewolf is on B2. The opponent has privately ordered Tin to G5 and Werewolf to A2.
 
-- Mulan moves to E1. Tin wants the same cell, so Mulan needs help.
-- Robin can shoot Tin for 2 along the empty D file. Tin falls before moving. Robin gives up his own advance.
-- If Leonidas holds, both runners cross and play continues. If he steps sideways into B7, Werewolf and Leonidas both stay put. Mulan wins.
+- Mulan moves to G5. Tin wants the same cell, so Mulan needs help.
+- Robin can shoot Tin for 2 along row 4. Tin falls before moving. Robin gives up his own advance.
+- If Leonidas holds, both runners cross and play continues. If he steps sideways into A2, Werewolf and Leonidas both stay put. Mulan wins.
 
 Let the players choose without showing the rival’s orders. Replay with a different defense. This constructed example explains why a sideways move can matter more than another attack.
 
@@ -122,7 +122,7 @@ Use pixel art for the fighters **and the environment**. Borrow the stepped silho
 
 **Make the grid part of the ground.** All 49 squares should be traceable even with nothing selected. In a dark coliseum, torchlight can catch the bevels between paving stones. In a bright valley, thin strips of exposed earth and changes in the grass can mark the same boundaries. Strengthen the outlines for legal moves and targets during planning. Keep both goal edges recognizable in either setting.
 
-**First layout to try.** Show the armies facing left and right on both phone and desktop. Keep the full field in view from a slightly elevated angle. Check the existing side-facing sprites with five fighters per team before commissioning new poses. Rotation affects only the view. Keep the same board coordinates, legal moves and replay positions as in the paper examples.
+**First layout to try.** Show the armies facing left and right on both phone and desktop. Keep the full field in view from a slightly elevated angle. Check the existing side-facing sprites with five fighters per team before commissioning new poses. When using older paper examples, rotate positions and directions together so the home edges are columns A and G.
 
 ### Battle effects and lighting
 
@@ -132,7 +132,7 @@ Use pixel art for the fighters **and the environment**. Borrow the stepped silho
 
 **Zeus’s summon shows the intended scale.** Forks travel across the sky from one edge to the other. The water reflects the strike in broken streaks and the stone edges catch light across both halves of the board. One main bolt lands on Zeus’s square. Keep other fighters clear of hit markers and damage reactions. His [Chain Lightning attack](#combat-playback) is a separate action with visible targets.
 
-**Check the whole effect before calling it done.** Watch at normal speed on a populated board, then inspect the buildup, impact and recovery at actual phone and desktop size. Try both a bright and a dark arena and place the fighter near each end of the home row. Can you tell where it landed, what changed on the opposite side and who took damage? Confirm that undo, skip and replay leave no stray lighting behind.
+**Check the whole effect before calling it done.** Watch at normal speed on a populated board, then inspect the buildup, impact and recovery at actual phone and desktop size. Try both a bright and a dark arena and place the fighter near each end of the home edge. Can you tell where it landed, what changed on the opposite side and who took damage? Confirm that undo, skip and replay leave no stray lighting behind.
 
 ## Controls and playback
 

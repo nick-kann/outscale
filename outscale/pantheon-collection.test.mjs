@@ -80,6 +80,19 @@ test('Invisible Man vanishes before direct orders, still collides and takes area
  s.board.invisible.k=pos('F4')
  assert.ok(!opts(s,'invisible').some(o=>o.skill&&o.k===pos('G4')))
 })
+test('Gungnir hits the marked row after movement, including new occupants and shielded enemies',()=>{
+ assert.match(c.fighters.odin[6],/\brow\b/i)
+ assert.doesNotMatch(c.fighters.odin[6],/\bcolumn\b/i)
+ const s=board(['odin','B4'],['r-leonidas','E4'],['r-mulan','F3'],['r-tin','G4'],['r-robin','E2'])
+ const warned=play(s,use(s,'odin','E4')).next
+ eq(warned.marks[0].lane,c.Y(pos('E4')))
+ eq(warned.board['r-leonidas'].hp,4)
+ const {next}=play(warned,use(warned,'r-leonidas'),walk(warned,'r-mulan','F4'),walk(warned,'r-tin','G5'))
+ eq(next.board['r-leonidas'].hp,1)
+ eq(next.board['r-mulan'].hp,1)
+ eq(next.board['r-tin'].hp,7)
+ eq(next.board['r-robin'].hp,3)
+})
 test('Palm uses actual Hold, survives petrification after cast, and checks both casters together',()=>{
  let s=board(['buddha','B4'],['r-buddha','E4'],['r-david','D3'],['robin','B3'],['r-medusa','D4'])
  s=play(s,use(s,'buddha'),use(s,'r-buddha')).next

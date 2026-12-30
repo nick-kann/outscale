@@ -265,7 +265,7 @@ function endRound(){
  const fallen=[...scene.fallen,...scene.delayed.filter(id=>!scene.after[id].hp)]
  if(fallen.length)lines.push(...fallen.map(id=>eventLine(id,'Defeated')))
  if(!over)for(const m of scene.marks)if(m.kind!=='grave')lines.push(eventLine(m.id||uid('odin',m.foe),
-  m.lane!=null?'Lane '+(m.lane+1)+' strikes next round':m.kind==='palm'?'Palm next round · Hold for 1 instead of 3':cards[m.id][5]+(m.k!=null?' · '+label(m.k):'')))
+  m.lane!=null?'Gungnir hits row '+(m.lane+1)+' next round':m.kind==='palm'?'Palm next round · Hold for 1 instead of 3':cards[m.id][5]+(m.k!=null?' · '+label(m.k):'')))
  for(const h of scene.horses)lines.push(eventLine(uid('odysseus',h.foe),'Horse · '+label(h.k)))
  for(const [id,o] of Object.entries(scene.orders))if(o.kind==='vanish'&&scene.final[id])lines.push(eventLine(id,'Revealed at '+label(scene.final[id].k)))
  if(!lines.length){
