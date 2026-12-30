@@ -4,13 +4,22 @@ function pawn(u,ghost=false,board){
  const cells=Array.from({length:cards[id][2]},(_,i)=>'<b class="'+(i<hp?'':'lost')+'"></b>').join('')
  return '<div id="u-'+id+'" class="pawn'+(foe?' foe':'')+state+(!hp?' doomed':'')+'" style="--cast:'+round(valley?25+(a-210)*.047:Math.atan((a-261)/(b-topY+95))*180/PI)+'deg;width:'+size+'px;height:'+size+'px;top:'+round(b)+'px;left:'+round(a)+'px;z-index:'+b+'"><img class="cast" src="'+assets[id]+'" alt=""><div class="foot"></div><img class="sprite" alt="'+heroName(id)+'" src="'+assets[id]+'"><span class="charge '+(u.ready?'lit':'')+'"></span>'+(u.aegis?'<span class="ward">'+u.aegis+'</span>':'')+'<i aria-label="'+hp+' of '+cards[id][2]+' health">'+cells+'</i></div>'
 }
+function showRanks(id,count){
+ const label=$(id)
+ if(label.textContent===String(count))return
+ label.textContent=count
+ const helmets=label.closest('.fighters').querySelectorAll('canvas')
+ helmets.forEach((el,i)=>el.classList.toggle('lit',i<count))
+}
 function body(board){
  $('bodies').innerHTML=units(board).map(u=>pawn(u,false,board)).join('')
  for(const u of units(board))fitBar($('u-'+u.id),pose(u,board))
  if(playEdition)fighterMotion.mount(board)
  else installIdle()
- $('leftCount').textContent=units(board).filter(u=>u.hp>0&&!u.foe).length
- $('rightCount').textContent=units(board).filter(u=>u.hp>0&&u.foe).length
+ const living=units(board).filter(u=>u.hp>0)
+ const rivals=living.filter(u=>u.foe).length
+ showRanks('leftCount',living.length-rivals)
+ showRanks('rightCount',rivals)
 }
 function clean(){
  battleArt.stopReveal()
@@ -69,6 +78,12 @@ function choices(id,a){
   &&(!(o.passenger||o.revive)||slotsLeft(id)>0)
   &&(!o.passenger||!summons.some(u=>u.id===o.passenger)&&cards[o.passenger][1]<=available(id)))
 }
+function showBank(id,count){
+ const bank=$(id)
+ if(bank.textContent===count+' energy')return
+ if(count==null)bank.textContent='Concealed'
+ else bank.innerHTML='<b>'+count+'</b> energy<span class="meter" aria-hidden="true">'+energyDiamonds(count)+'</span>'
+}
 function sections(){
  $('omens').textContent=''
  preview.dataset.mode=mode
@@ -91,19 +106,21 @@ function sections(){
  $('strand').disabled=$('valley').disabled=mode==='film'||!$('sheet').hidden
  $('watch').disabled=mode==='ready'
  $('ownSide').disabled=$('theirSide').disabled=!['deal','plan'].includes(mode)
- $('theirSide').textContent=playEdition&&room?'Friend':styles[profile].name.slice(4)
+ $('theirSide').textContent=playEdition&&room?'Opponent':styles[profile].name.slice(4)
  $('ownSide').setAttribute('aria-label','You · Inspect allies')
  $('theirSide').setAttribute('aria-label',$('theirSide').textContent+' · Inspect rivals')
  if(!state||mode==='lobby')return
  $('roundNo').textContent=state.round
+ $('roundNo').classList.toggle('double',state.round>=10)
  // Saved duels withhold the next position until the viewer advances.
  // The projected replay already has each side's final list of fallen fighters.
  const lost=i=>teamLosses(state.teams[i],mode==='end'?scene.dead[i]:null)
  $('leftLost').textContent=lost(0)
  $('rightLost').textContent=lost(1)
  const reveal=mode==='film'||mode==='end'
- $('leftBank').textContent=(reveal?scene.energy[0]:available())+' energy'
- $('rightBank').textContent=reveal&&scene.horses.some(h=>h.foe)?'Concealed':(reveal?scene.energy[1]:state.teams[1].energy)+' energy'
+ showBank('leftBank',reveal?scene.energy[0]:available())
+ const concealed=reveal&&scene.horses.some(h=>h.foe)
+ showBank('rightBank',concealed?null:reveal?scene.energy[1]:state.teams[1].energy)
 }
 // Death sites are never terrain. Show open graves for each ready Hades.
 const graveGlyph=[

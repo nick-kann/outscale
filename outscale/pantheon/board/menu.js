@@ -33,7 +33,7 @@ function openInvite(){
  else if(guestInvite())chooseDeck('join')
  else if(/^#(duel|resume)=/.test(location.hash)){
   history.replaceState(null,'',location.pathname+location.search)
-  curtain('Invite expired','Ask your friend to refresh Pantheon and send a new link.',exitMenu,'Back to lobby')
+  curtain('Invite expired','Ask your opponent to refresh Pantheon and send a new link.',exitMenu,'Back to lobby')
   $('menuBack').hidden=true
  }else return false
  return true
@@ -43,13 +43,13 @@ function frontDoor(){
  $('levelChoice').hidden=menuStep!=='bot'
  $('lobby').classList.toggle('front',menuStep!=='bot')
  if(menuStep==='bot'){levelSelect(rivalLevel);return false}
- $('lobby').querySelector('h2').textContent=menuStep==='friends'?'Duel a friend':'Choose your game'
+ $('lobby').querySelector('h2').textContent=menuStep==='friends'?'Two players':'Choose your game'
  const choices=menuStep==='friends'?[
-  ['Link duel','Invite a friend on another device.','robin','invite'],
+  ['Link duel','Play on separate devices.','robin','invite'],
   ['Pass & play','Take turns privately on this device.','mulan','local']
  ]:[
   ['Play a bot','Choose a rival and difficulty.','odin','bot'],
-  ['Duel a friend','Play by link or share a device.','leonidas','friends']
+  ['Two players','Invite an opponent or share a device.','leonidas','friends']
  ]
  $('profiles').innerHTML=choices.map(([title,desc,id,value])=>
   '<button data-mode-choice="'+value+'"><img src="'+assets[id]+'" alt=""><span>'+title+'<small>'+desc+'</small></span></button>').join('')
@@ -60,7 +60,7 @@ function frontDoor(){
  }
  $('tools').replaceChildren()
  $('desc').textContent=''
- if(menuStep==='friends')footnote('Friend duel','Both pick a deck',[['Back',()=>{menuStep='home';render()},'quiet']])
+ if(menuStep==='friends')footnote('Two-player duel','Both pick a deck',[['Back',()=>{menuStep='home';render()},'quiet']])
  else{
   $('tools').innerHTML='<a class="homeLink" href="/">Back to OUTSCALE</a>'
   const saved=latestDuel()
@@ -81,7 +81,7 @@ function chooseDeck(type){
  showDeckMenu()
 }
 function showDeckMenu(){
- const label=format==='local'?localFirst?'Player two':'Player one':format==='bot'?rivalLevel+' · '+styles[profile].name:format==='join'?(serverInvite()?.timed?'3-minute turns':'Friend duel'):'Invite a friend'
+ const label=format==='local'?localFirst?'Player two':'Player one':format==='bot'?rivalLevel+' · '+styles[profile].name:format==='join'?(serverInvite()?.timed?'3-minute turns':'Two-player duel'):'Invite opponent'
  const clock=roomOrigin&&format==='invite'?'<label class="timed"><input type="checkbox" id="timed">3-minute turns</label>':''
  const entries=presets.map(([name,desc,list],i)=>{
   return '<button class="preset" data-pick="'+i+'"><img src="'+portraits[list[0]]+'" alt=""><span>'+name+'<small>'+desc+'</small></span></button>'

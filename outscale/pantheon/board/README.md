@@ -55,7 +55,11 @@ Forward Volley and Shield March use the ranged and melee lists from the [counter
 
 ## Reading the board
 
-The helmet beside **Fighters 3/5** means three of your five battlefield slots are occupied. A wounded fighter still occupies one slot. The bars on individual fighters show health. **Lost** counts each side’s defeats through the last completed round. A crossing or a rescue by Ra adds nothing. Anubis can return a fallen fighter, but the earlier loss still counts.
+On wide screens the arena extends under your hand, orders and replay controls. The playable tiles stay on the left. The same gold arrow marks your current action on desktop and mobile. Hover over a card to see its stats. Drag it onto the left edge of the arena, or select the card and choose the same home square twice. Smaller and portrait windows keep the controls below the board. You can resize the window while previewing a summon or an order.
+
+The battle header lights one helmet per occupied battlefield slot. Three lit helmets and **3/5** mean you have room for two more fighters. Gold diamonds show how much energy each side has available, up to nine. If your opponent uses the Trojan Horse, their energy stays hidden until the next round.
+
+A wounded fighter still occupies one slot. The bars on individual fighters show health. **Lost** counts each side’s defeats through the last completed round. A crossing or a rescue by Ra adds nothing. Anubis can return a fallen fighter, but the earlier loss still counts.
 
 Tap a hand card to see its ability, stats and cost, even if you lack the energy to summon it. Choose a lit home tile to preview its range and tap again to reserve the summon. **‹ Hand** cancels the preview. Dragging a card straight to a tile still works.
 
@@ -67,7 +71,7 @@ Cyan corners frame the fighter receiving orders. Its outline and name match the 
 
 Blue tiles show the latest summon’s range and return when you select **Attack**, even without a target. Orange reticles mark legal attack targets. A cross marks a blocked shot. Sight uses the starting board, so new arrivals only block shots next round.
 
-Tap the ability name beside the circled **i** to read its full description below the board. Tap a highlighted tile to preview the effect and tap again to confirm. **‹ Orders** or Escape returns to the previous action and target. You can also read a passive or spent ability this way.
+Tap the ability name beside the circled **i** to read its full description in the controls. Tap a highlighted tile to preview the effect and tap again to confirm. **‹ Orders** or Escape returns to the previous action and target. You can also read a passive or spent ability this way.
 
 Tap a target to preview your order. Tap again to confirm. A small green check appears at the fighter’s feet beside the action icon, and the frame moves to the next fighter. Tap a checked ally to revise that order. Each enemy shows one sword per confirmed attacker. For example, three swords mean three of your fighters are aiming at that enemy. Changing one order updates the count. Checks and swords clear for playback. Reduced motion keeps the checks and skips the brief emphasis on confirmation.
 
@@ -84,6 +88,7 @@ The [effects builder](effect-build.mjs) packages drawing functions and timings f
 - [Roster](roster.cjs) compiles the documented cards. [Engine](engine.js) owns planning, validation and observations. [Additional orders](abilities.js) and [resolution](exchange.js) serve all four levels and playback. [Core](core.cjs) assembles the same engine and planner sources for Node, the worker and the browser fallback. A fast search skips intermediate replay snapshots.
 - [Bot evaluation](bot.js), [search](planners.js) and [levels](tiers.js) handle the three play styles and four difficulties. [Difficulty controls](difficulty.js) send one request per round to the [worker](worker.js), discard stale responses and handle fallback. Hard is the initial selection. The [build](build.mjs) supplies the chosen Expert budget of 672.
 - The [playtest menu](menu.js) selects decks and opponents. [Motion](motion.js) samples the animation study’s manifest and player at the existing replay time, with static fallbacks, reduced motion and separate entrance effects.
+- The [desktop layout](desktop.css) and [panoramic scenery](desktop.js) ship in the public build. Keep the mobile command markup, selection arrow and ability info marker on both layouts. At 900 × 540 or larger with an aspect ratio of at least 6∶5, the battlefield and controls scale independently. Use the field’s 420-unit coordinates for all board effects, including the card that travels across both columns.
 - [Lobby](lobby.js), [orders](planning.js), [spacing](spacing.js) and [playback](reveal.js) use the same board on all devices. The [summoning controls](summoning.js), [entrances](arrivals.js) and [battle effects](effects.js) share the board canvases. [Storm](storm.js) retains the original lightning reference.
 - [Card frames](frames.js) and [collection styles](collection.css) use [rarities.json](rarities.json). Update that list for any tier changes. [Board markers](pixels.js) draw the active tile separately from the pending target.
 - [Terrain](valley.js) and [ambient animation](falls.js) separate static art from the cached moving scene. [Layers](layers.css) and [layout](app.js) limit unnecessary rendering. Keep the full-area lightning and replay layers.
@@ -103,6 +108,7 @@ For additional checks, run the following from `outscale/pantheon/board/` after b
 node tests/puzzles.cjs
 node tests/tier-games.cjs 672 lookahead 2 288
 python3 tests/play.py
+python3 tests/desktop.py
 python3 tests/legendary.py
 python3 tests/effects.py
 python3 tests/rounds.py

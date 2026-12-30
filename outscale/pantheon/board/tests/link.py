@@ -74,7 +74,7 @@ with sync_playwright() as engine:
         assert page.evaluate('room.game===2 && state.round===2')
     print('Suspended tab recovered the same locked round after two simulated minutes')
     guest.evaluate('returnLobby()')
-    host.get_by_text('Your friend left the duel.', exact=True).wait_for()
+    host.get_by_text('Your opponent left the duel.', exact=True).wait_for()
     assert not errors, errors
     print('Reconnect, rematch and exit passed')
     browser.close()

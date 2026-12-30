@@ -84,9 +84,9 @@ with sync_playwright() as pw:
     assert host.evaluate('nextState.winner')==1
     assert guest.evaluate('nextState.winner')==0
     button(guest,'Rematch')
-    guest.get_by_text('Waiting for your friend…',exact=True).wait_for()
+    guest.get_by_text('Waiting for opponent…',exact=True).wait_for()
     guest.reload()
-    guest.get_by_text('Waiting for your friend…',exact=True).wait_for()
+    guest.get_by_text('Waiting for opponent…',exact=True).wait_for()
     button(host,'Rematch')
     for p in (host,guest):
         mode(p,'deal')
@@ -102,7 +102,7 @@ with sync_playwright() as pw:
     mode(host,'film')
     assert host.evaluate("nextState.round===2 && scene.final['r-mulan'].k===27")
     guest.evaluate('returnLobby()')
-    host.get_by_text('This duel expired or your friend left.',exact=True).wait_for()
+    host.get_by_text('This duel expired or your opponent left.',exact=True).wait_for()
     assert not errors,errors
     print('App return, closed tab, replay recovery, win, rematch and explicit exit passed')
     browser.close()

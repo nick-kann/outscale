@@ -29,7 +29,9 @@ function drawCard(el){
  canvas.width=w;canvas.height=h
  // The game font has loaded at startup. Leave room for both beveled edges.
  c.font='500 16px Book'
- name.style.fontSize=min(16,16*(w-12)/c.measureText(name.textContent).width)+'px'
+ const size=min(16,16*(w-12)/c.measureText(name.textContent).width)
+ name.style.setProperty('--name-size',size/w*100+'cqw')
+ name.style.setProperty('--mobile-size',size+'px')
  const metal=c.createLinearGradient(0,0,w,h*.65)
  foil.forEach((color,i)=>metal.addColorStop(i/(foil.length-1),color))
  const wash=c.createLinearGradient(0,0,0,h)

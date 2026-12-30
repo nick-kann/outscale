@@ -274,6 +274,6 @@ function endRound(){
  }
  if(!lines.length)lines.push('<p>Both sides saved their energy.</p>')
  story(over?['Victory','Defeat'][w]||'Draw':'Round '+state.round+' complete',lines,over?'Round '+state.round:nextState.round>12?'Final push':nextState.teams[0].energy+' energy next')
- footnote(over?'Duel finished':'Round '+state.round,over?(playEdition&&room?'Friend duel':styles[profile].name):scene.crossings.length?'Tied crossing':'Review the turn',
+ footnote(over?'Duel finished':'Round '+state.round,over?(playEdition&&room?'Two-player duel':styles[profile].name):scene.crossings.length?'Tied crossing':'Review the turn',
   [['Log',showLog,'quiet'],['Replay',replay,'quiet'],...(playEdition&&room?duelControls(over):over?[['Lobby',returnLobby,'quiet'],['Rematch',startDuel,'go']]:[['Next round',()=>enterRound(nextState),'go']])])
 }

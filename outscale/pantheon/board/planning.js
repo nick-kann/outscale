@@ -1,3 +1,7 @@
+function energyDiamonds(count,gain=0){
+ return Array.from({length:9},(_,i)=>
+  '<i class="'+(i<count?'lit':i<count+gain?'incoming':'')+'"></i>').join('')
+}
 function showEnergy(count){
  const meter=$('energy')
  const gain=state.round<12?Math.min(3,9-count):0
@@ -7,8 +11,7 @@ function showEnergy(count){
  meter.setAttribute('role','img')
  meter.setAttribute('aria-label',description)
  if(state.round>12)meter.textContent=description
- else meter.innerHTML='<small>Energy</small>'+Array.from({length:9},(_,i)=>
-  '<i class="'+(i<count?'lit':i<count+gain?'incoming':'')+'"></i>').join('')+'<span>'+count+'/9</span>'
+ else meter.innerHTML='<small>Energy</small>'+energyDiamonds(count,gain)+'<span>'+count+'/9</span>'
 }
 function dealUI(){
  const count=available()
@@ -24,11 +27,11 @@ function dealUI(){
   const cost=cards[card][1]
   abilityDetails(card)
   const hint=used(card)?'Already summoned':!canAdd()?'No open positions':cost>count?'Not enough energy':
-   slot==null?'Tap a lit tile to preview':'Tap '+label(slot)+' again to summon'
+   slot==null?pressVerb()+' a lit tile to preview':pressVerb()+' '+label(slot)+' again to summon'
   footnote('Cost '+cost+' · '+count+' available',hint,[['‹ Hand',()=>selectCard(null),'backOrders']])
   return
  }
- $('detail').textContent=state.round>12?'Summoning has ended.':summons.length?'New arrivals act next round.':!canAdd()?'No open positions this round.':!hand.length?'No cards left in hand.':!hand.some(possible)?'Tap a card to read its ability.':'Tap for abilities or drag to summon.'
+ cardDetail(null)
  const buttons=[]
  if(summons.length)buttons.push(['Undo',undo,'quiet'])
  buttons.push([roster.length?(summons.length?'Orders':'Skip summon'):summons.length?(playEdition&&room?'Lock in':'Reveal'):state.round>12||!hand.length||count===9?'Pass':'Bank energy',toOrders,'go'])
@@ -38,6 +41,13 @@ function dealUI(){
  }
  else footnote('Round '+state.round+(state.round<=12&&hand.length===5?' · Full hand':''),state.round===1?'Reach the right edge':state.round>12?'Final push':state.round===12?'Last call':(13-state.round)+' summon rounds left',buttons)
  if(!hand.length||state.round>12)$('hand').innerHTML='<div class="emptyHand">'+(state.round>12?'Final push':'Deck exhausted')+'</div>'
+}
+function cardDetail(id){
+ const note=$('detail')
+ if(id){
+  const [name,,h,a,r]=cards[id]
+  note.innerHTML='<strong>'+name+'</strong><small>HP</small>'+h+'<small>ATK</small>'+a+'<small>RNG</small>'+r
+ }else note.textContent=state.round>12?'Summoning has ended.':summons.length?'New arrivals act next round.':!canAdd()?'No open positions this round.':!hand.length?'No cards left in hand.':!hand.some(possible)?pressVerb()+' a card to read its ability.':pressVerb()+' for abilities or drag to summon.'
 }
 function makeHand(){
  $('hand').replaceChildren()
@@ -52,6 +62,10 @@ function makeHand(){
    if(performance.now()<ignoreClickUntil)return
    if(!watching&&!grab)selectCard(card===id?null:id)
   }
+  el.onpointerenter=e=>{
+   if(wide&&mode==='deal'&&e.pointerType==='mouse'&&!card&&!grab)cardDetail(id)
+  }
+  el.onpointerleave=()=>{if(wide&&mode==='deal'&&!card&&!grab)cardDetail(null)}
   el.onpointerdown=e=>beginDrag(e,id)
   el.oncontextmenu=e=>e.preventDefault()
   el.onlostpointercapture=e=>{if(grab?.pointer===e.pointerId)cancelGrab()}
@@ -233,7 +247,7 @@ function planUI(){
  if(action==='hit'&&pending){
   const enemy=start[pending.victim]
   abilityDetails(enemy.id,enemy)
-  footnote(plateName(id)+' · Tap again to attack',fighterStats(enemy),[['‹ Orders',()=>setAction('hit'),'backOrders']])
+  footnote(plateName(id)+' · '+pressVerb()+' again to attack',fighterStats(enemy),[['‹ Orders',()=>setAction('hit'),'backOrders']])
   return
  }
  $('actor').src=assets[id]
@@ -253,7 +267,7 @@ function planUI(){
  if(pending){
   const o=pending
   desc=orderDetail(id,o)
-  hint='Tap again to '+(o.kind==='hold'?'hold':o.kind==='walk'?'move':'attack')
+  hint=pressVerb()+' again to '+(o.kind==='hold'?'hold':o.kind==='walk'?'move':'attack')
  }
  const count=Object.keys(orders).length
  footnote((orders[id]?'Revise':(count+1)+' / '+roster.length)+' · '+title,desc,hint?[[hint]]:[['Summons',backToDeal,'quiet']])
@@ -288,12 +302,12 @@ function showSignature(id,u){
   heimdall:'Choose a home tile to contest',
   hercules:'Strike and push · Line up two for a collision',
   ares:'Mark one or two enemies who may trade blows'
- })[id]||(options.every(o=>o.k===u.k)?'Tap '+short(id)+' to preview':'Tap a lit tile to preview')
+ })[id]||(options.every(o=>o.k===u.k)?pressVerb()+' '+short(id)+' to preview':pressVerb()+' a lit tile to preview')
  if(!options.length){
   title='Signature'
   desc=!u.ready?'Already used':passive(id)?'Triggers automatically':'No eligible target'
  }else if(pending){
-  title='Tap again to cast'
+  title=pressVerb()+' again to cast'
   desc=orderDetail(id,pending)
  }
  footnote(title,desc,[['‹ Orders',backToOrders,'backOrders']])

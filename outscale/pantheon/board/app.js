@@ -1,16 +1,42 @@
+// All tiles, fighters and effects share one 420px coordinate system. On
+// desktop only the field scales. The controls use the neighboring grid column.
+let wide=false
+const pressVerb=()=>wide&&matchMedia('(pointer:fine)').matches?'Click':'Tap'
 function layout(force=false){
- const w=$('viewport').clientWidth,h=$('viewport').clientHeight
- const scale=min(w/W,h/692),next=min(930,round(h/scale))
- preview.style.height=next+'px'
- preview.style.transform='translate(-50%,-50%) scale('+scale+')'
- if(!force&&next===H&&canvas.width===W)return
+ const viewport=$('viewport'),field=$('field'),arena=$('arena')
+ const desktop=getComputedStyle(viewport).getPropertyValue('--wide').trim()==='1'
+ const changed=wide!==desktop
+ wide=desktop
+ if(changed){
+  preview.style.height=preview.style.transform=field.style.transform=''
+  $('vista').hidden=!wide
+ }
+ let next,fieldHeight
+ if(wide){
+  const scale=arena.clientWidth/W
+  field.style.transform='scale('+scale+')'
+  // Both arena painters reserve about 300px below the board for mobile.
+  // Leave a short strip of scenery below the last row instead.
+  fieldHeight=round(arena.clientHeight/scale)
+  next=fieldHeight+278
+ }else{
+  const w=viewport.clientWidth,h=viewport.clientHeight
+  const scale=min(w/W,h/692)
+  next=min(930,round(h/scale))
+  preview.style.height=next+'px'
+  preview.style.transform='translate(-50%,-50%) scale('+scale+')'
+ }
+ if(!changed&&!force&&next===H&&canvas.width===W)return
  if(grab)cancelGrab()
+ // A resize can interrupt the card flight. Keep the chosen preview tile.
+ if(lift?.path==='tap'){slot=lift.to;hover=null;clearLift()}
  H=next
- preview.classList.toggle('small',H<774)
+ preview.classList.toggle('small',!wide&&H<774)
  for(let c of [ground,ink,air,weather]){
   c.canvas.width=W;c.canvas.height=(c===ground||c===ink)?H-200:H;c.imageSmoothingEnabled=false
  }
  surface()
+ if(wide)paintPanorama(fieldHeight+1)
  if(mode==='film')paintBeat()
  else if(mode==='end')endRound()
  else if(mode==='waiting'){clean();body(planning())}
@@ -25,8 +51,14 @@ function arena(next){
 async function init(){
  await Promise.all([shore.decode(),document.fonts.load('500 22px Book'),playEdition?null:prepareIdle()])
  grass()
- for(const icon of document.querySelectorAll('header .fighters canvas')){
-  elementGlyph(icon,helmet,icon.closest('.foe')?amber:sky)
+ drawRankTrim()
+ for(const ranks of document.querySelectorAll('header .ranks')){
+  const palette=ranks.closest('.foe')?amber:sky
+  for(let i=0;i<5;i++){
+   const icon=document.createElement('canvas')
+   elementGlyph(icon,helmet,palette)
+   ranks.append(icon)
+  }
  }
  for(const [key,name] of [['hit','Attack'],['walk','Move'],['hold','Hold Position'],['skill','Signature']]){
   const el=document.createElement('button')
