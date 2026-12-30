@@ -13,7 +13,11 @@ nav #watch.stop:before{clip-path:none;height:8px}
 .pawn.preview img.sprite{opacity:.72;filter:drop-shadow(0 0 5px #ffdc7e) brightness(1.5)}
 .pawn.target img.sprite{filter:drop-shadow(0 0 3px #ff9c65) brightness(1.14)}
 .pawn i{bottom:100%}
-.pawn i b{transition:background .3s}
+/* Film time drives the pale trailing edge, including when paused or seeking. */
+.pawn i b.draining{position:relative}
+.pawn i b.draining:after{content:"";position:absolute;inset:0;background:#fff3c4;transform-origin:left;transform:scaleX(var(--left))}
+.pawn.stacked i b.draining:after{transform-origin:bottom;transform:scaleY(var(--left))}
+.pawn.struck .poseSheet,.pawn.struck img.sprite{filter:brightness(1.65) saturate(.65)}
 .pawn i b.lost{background:#423043}
 .pawn.doomed .sprite{opacity:.67;filter:grayscale(.6)}
 #commands button:disabled{color:#ae9c90!important;opacity:.65}

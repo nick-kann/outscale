@@ -90,6 +90,7 @@ export function effectProgram(ids){
   }
   for(const name of names)used.get(key).add(name)
  }
+ for(const group of groups)include(group+'/events',['times'])
  include('field',['pose','drawCel','foot','glint'])
  include('heavens',['tempest','tree','eclipse','winterNight','veil','summit','sanctuary'])
  include('first/effects',['entrance','lotus','dawn','unweave'])

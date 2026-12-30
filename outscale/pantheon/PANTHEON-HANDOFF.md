@@ -131,6 +131,8 @@ Once a range-three opponent advances, all three personalities consider combined 
 
 ## Art and playback
 
+**Damage on contact.** [Impact timing](board/impacts.js) uses projected loss events and the existing film clock. Keep projectile endpoints, signature timing and HP changes together. After building, run `python3 tests/impacts.py` from the board folder for both viewpoints, pause, rewind, skip, reduced motion, Quick Draw, Chain Lightning and delayed damage. For Kraken reactions, [the duel test](board/tests/play.py) opens both pickers before checking overlap. Each clip lasts two seconds, so waiting through both replay checks can miss a valid overlap.
+
 **Keep the approved interaction direction.** Use the side-facing board and compact lower controls from the round study. Keep all 49 cells and both goals readable at 320 × 568 and 390 × 844 as well as desktop. Reflow controls to avoid scrolling during a turn. Stagger crowded ranks, layer by foot height and move health bars aside. Preserve fighter size through a flank and facing through vertical steps.
 
 Drag or tap a card. Lift the portrait, dissolve it into pixels and show the translucent fighter and range. Accept a legal gold square immediately, even mid-dissolve. Keep reservations private and reversible. Reveal both sides together. Choose targets manually. Float the pending gold pixel marker gently and tap the same target again to confirm. Advance focus individually and allow corrections. Keep Hold distinct from a shield. Avoid an extra Advance All button. Show hits, lost hearts, rescues, movement and crossings in readable beats with a recap, replay, skip and reduced motion.

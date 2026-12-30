@@ -43,7 +43,7 @@ for (const [tier, count] of Object.entries({Common:45, Rare:24, Legendary:15, My
 }
 const styles = ['round', 'duel', 'tiers', 'layers', 'collection'].map(name => read(name + '.css')).join('')
 const ui = ['valley', 'falls', 'stage', 'pixels', 'spacing', 'effects', 'summoning',
-  'arrivals', 'frames', 'interface', 'lobby', 'ranges', 'planning', 'reveal', 'art', 'signatures', 'ability-demo', 'app']
+  'arrivals', 'frames', 'interface', 'lobby', 'ranges', 'planning', 'impacts', 'reveal', 'art', 'signatures', 'ability-demo', 'app']
 const worker = core.source + '\n' + read('worker.js')
 const difficulty = read('difficulty.js')
   .replace('EXPERT_BUDGET', budget)

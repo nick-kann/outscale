@@ -105,6 +105,8 @@ The hand shows bronze for Common, blue for Rare, gold for Legendary and a multic
 
 The [effects builder](effect-build.mjs) packages drawing functions and timings from the [effects studies](../../studies/pantheon-effects/README.md). Keep the original studies available at build time. Preview pages, recorded battles and alternate landscapes stay out of the game. Ascend supplies six extended Mythic arrivals, twelve revised Legendary arrivals and six revised signatures. The seven deferred Rare entrances keep their animation timing independently of the card border.
 
+[Hit feedback](impacts.js) follows the film clock. Each impact uses the HP loss visible to the viewer. The target recoils, the number appears and lost segments flash pale for 60 ms before draining by 250 ms. Hits on the same target within one frame share a number. A full block shows Guard. Chain Lightning updates each target as the bolt arrives. Reduced motion shows a still result. The short recap covers defeats, rescues and triggered passives.
+
 [Board art](art.js) supplies the current camera, cached terrain, mirrored drawing and fighter cels. [Signature playback](signatures.js) joins cues to the viewer's projected events by fighter instance. Use the existing film clock for animation. The resolver still owns damage, shield transfers, contested landings, scoring and survival. A Hercules collision recoils and returns to its original cell. The hand strikes at 1,320 ms on the Palm resolution beat. Skip, interruption and reduced motion must always settle on the same public board.
 
 ## Where to make changes
@@ -144,6 +146,7 @@ python3 tests/test_ui.py
 node tests/performance.cjs
 python3 tests/collection.py
 python3 tests/playback.py
+python3 tests/impacts.py
 python3 tests/ambient.py
 ```
 
