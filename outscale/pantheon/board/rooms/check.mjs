@@ -12,12 +12,15 @@ async function send(token,type,extra={},status=200){
  assert.equal(res.status,status,type+' returned '+res.status)
  return res.json()
 }
-await send(host,'create',{invite,deck:core.starter})
+await send(host,'create',{invite,lobby:true})
 await send(id(),'join',{invite:id(),deck:core.starter},403)
-const joined=await send(guest,'join',{invite,deck:core.starter})
+const joined=await send(guest,'join',{invite,lobby:true})
 assert.equal(joined.side,1)
-await send(id(),'join',{invite,deck:core.starter},409)
+await send(id(),'join',{invite,lobby:true},409)
 await send(id(),'sync',{},403)
+assert.equal(joined.game,0)
+assert.equal((await send(host,'ready',{game:0,ready:true,timed:false,deck:core.starter})).game,0)
+assert.equal((await send(guest,'ready',{game:0,ready:true,timed:false,deck:core.starter})).game,1)
 const command={game:1,round:1,packet:{orders:[],drops:[['mulan',21]]}}
 const [a,b]=await Promise.all([send(host,'lock',command),send(host,'lock',command)])
 assert.equal(a.revision,b.revision)

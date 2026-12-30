@@ -13,6 +13,7 @@ export function gameService(core){
    deck.every(id=>typeof id==='string'&&Object.hasOwn(core.fighters,id))
  }
  function start(r,now){
+  delete r.lobby
   r.game++
   r.match=core.createMatch(r.decks,crypto.getRandomValues(new Uint32Array(1))[0])
   r.review=null
@@ -21,6 +22,9 @@ export function gameService(core){
   r.deadline=r.timed?now+turnLife:null
  }
  function create(token,invite,cmd,now){
+  // Existing v3 invitations already include a deck and use the original handshake.
+  if(cmd.lobby===true)return {version:core.rulesVersion,game:0,revision:1,expires:now+inviteLife,
+   tokens:[token],invite,decks:[null,null],timed:false,lobby:{ready:[false,false],chat:[]}}
   requireRule(valid(cmd.deck),'deck')
   return {version:core.rulesVersion,game:0,revision:1,expires:now+inviteLife,
    tokens:[token],invite,decks:[cmd.deck],timed:cmd.timed===true}
@@ -48,11 +52,35 @@ export function gameService(core){
  }
  function update(r,side,cmd,now){
   if(cmd.type==='join'){
-   requireRule(!r.game&&valid(cmd.deck),'deck')
+   requireRule(!r.game&&r.tokens.length===1&&side===1,'full')
+   if(r.lobby)requireRule(cmd.lobby===true,'version')
+   else requireRule(valid(cmd.deck),'deck')
    r.tokens.push(cmd.token)
-   r.decks.push(cmd.deck)
    r.invite=null
-   start(r,now)
+   if(!r.lobby){
+    r.decks.push(cmd.deck)
+    start(r,now)
+   }
+  }else if(r.lobby){
+   const {ready,chat}=r.lobby
+   requireRule(r.tokens[side]&&cmd.game===0,'stale')
+   if(cmd.type==='ready'){
+    requireRule(typeof cmd.ready==='boolean'&&cmd.timed===r.timed,'stale')
+    if(cmd.ready)requireRule(valid(cmd.deck),'deck')
+    if(ready[side]===cmd.ready)return false
+    r.decks[side]=cmd.ready?cmd.deck:null
+    ready[side]=cmd.ready
+    if(ready.every(Boolean))start(r,now)
+   }else if(cmd.type==='clock'){
+    requireRule(!side&&!ready.some(Boolean)&&typeof cmd.timed==='boolean','stale')
+    r.timed=cmd.timed
+   }else if(cmd.type==='chat'){
+    requireRule(typeof cmd.text==='string'&&cmd.text.trim()&&cmd.text.length<=240&&
+     typeof cmd.id==='string'&&/^[a-f0-9]{32}$/.test(cmd.id),'chat')
+    if(chat.some(m=>m.side===side&&m.id===cmd.id))return false
+    chat.push({id:cmd.id,side,text:cmd.text.trim()})
+    if(chat.length>32)chat.shift()
+   }else throw new Rejected('stale')
   }else{
    requireRule(r.game&&r.game===cmd.game,'stale')
    const m=r.match,review=r.review
@@ -82,7 +110,7 @@ export function gameService(core){
    }else throw new Rejected('action')
   }
   r.revision++
-  r.expires=now+matchLife
+  if(r.tokens.length===2)r.expires=now+matchLife
   return true
  }
  function position(s,side){
@@ -90,6 +118,8 @@ export function gameService(core){
  }
  function view(r,side){
   const out={game:r.game,side,revision:r.revision,timed:r.timed,expires:r.expires,deadline:r.deadline}
+  if(r.lobby)return {...out,joined:r.tokens.length===2,ready:r.lobby.ready.slice(),
+   chat:r.lobby.chat.map(({side,text})=>({side,text})),deck:r.decks[side]}
   if(!r.game)return out
   const review=r.review
   if(review&&!review.ready[side]){

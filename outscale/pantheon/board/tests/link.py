@@ -2,7 +2,7 @@
 import sys
 from playwright.sync_api import sync_playwright
 from preview import base, launch
-from play import button, complete_duel, lock, mode
+from play import button, lobby, complete_duel, lock, mode
 
 with sync_playwright() as engine:
     browser = launch(engine)
@@ -30,11 +30,9 @@ with sync_playwright() as engine:
     host.goto(sys.argv[1] if len(sys.argv)>1 else base+'play/')
     host.locator('[data-mode-choice=friends]').click()
     host.locator('[data-mode-choice=invite]').click()
-    button(host, 'Create link')
     host.wait_for_selector('#inviteActions')
     guest.goto(host.locator('#invite').input_value())
-    guest.locator('[data-pick="1"]').click()
-    button(guest, 'Join duel')
+    lobby(host,guest)
     for page in (guest, host):
         mode(page, 'deal')
     print('Joined with WebRTC blocked')

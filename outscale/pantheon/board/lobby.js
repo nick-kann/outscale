@@ -174,6 +174,7 @@ function drawSight(){
 function dismissSheet(){
  if(playEdition){
   if($('searchFighter')){showDeckMenu();return}
+  if(room?.hall){room.hall.back();return}
   if($('menuBack')){exitMenu();return}
  }
  closeSheet()

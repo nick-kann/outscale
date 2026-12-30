@@ -196,16 +196,44 @@ def play(browser):
     host.reload()
     host.locator('[data-mode-choice=friends]').click()
     host.locator('[data-mode-choice=invite]').click()
-    button(host, 'Create link')
     host.wait_for_selector("#inviteActions")
     guest.goto(base+'play/#duel='+'1'*32)
     guest.get_by_text('Invite expired', exact=True).wait_for()
     button(guest, 'Back to lobby')
     guest.goto(host.locator('#invite').input_value())
-    guest.locator('[data-pick="1"]').click()
-    button(guest, 'Join duel')
+    lobby(host,guest)
     complete_duel(host, guest)
     assert not errors, errors
+
+
+def lobby(host, guest):
+    for p in (host,guest):
+        p.locator('#inviteState').get_by_text('2 / 2 players').wait_for()
+        assert p.evaluate("!room.game && $('duelLobby').open")
+        assert p.locator('#readyUp').text_content() == 'Select First Light'
+    host.click('#browseDeck')
+    guest.fill('#chatText','<b>Good luck!</b>')
+    guest.press('#chatText','Enter')
+    host.wait_for_function("""$('messages').textContent.includes('<b>Good luck!</b>')""")
+    assert host.locator('#messages b').count()==1
+    assert host.locator('#premades').is_visible()
+    host.click('[data-pick="0"]')
+    host.click('#begin')
+    host.click('#readyUp')
+    guest.wait_for_function("$('otherStatus').textContent==='Ready'")
+    assert guest.evaluate('!room.game')
+    host.click('#readyUp')
+    guest.wait_for_function("$('otherStatus').textContent==='In lobby'")
+    guest.click('#browseDeck')
+    guest.click('[data-pick="1"]')
+    guest.click('#begin')
+    guest.click('#readyUp')
+    host.wait_for_function("$('otherStatus').textContent==='Ready'")
+    host.click('#readyUp')
+    for p in (host, guest):
+        mode(p,'deal')
+        assert p.locator('#duelLobby').count()==0
+    print('Lobby chat, deck selection and mutual readiness passed',flush=True)
 
 
 def complete_duel(host, guest):

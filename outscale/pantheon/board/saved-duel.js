@@ -3,8 +3,8 @@
 const savedKey=id=>'pantheon.duel.3.'+id
 const validTicket=s=>typeof s==='string'&&/^[a-f0-9]{32}$/.test(s)
 function serverInvite(){
- const m=/^#duel=v3-([a-f0-9]{32})-([a-f0-9]{32})(-timed)?$/.exec(location.hash)
- return m&&{id:m[1],invite:m[2],timed:!!m[3]}
+ const m=/^#duel=v3-([a-f0-9]{32})-([a-f0-9]{32})(-timed|-lobby)?$/.exec(location.hash)
+ return m&&{id:m[1],invite:m[2],timed:m[3]==='-timed',lobby:m[3]==='-lobby'}
 }
 function savedSeat(id){
  if(!roomOrigin||!validTicket(id))return
@@ -27,10 +27,10 @@ function rememberSeat(s){
   return true
  }catch{return false}
 }
-function createSavedDuel(join,timed){
- const s={id:join?.id||ticket(),invite:join?.invite||ticket(),token:ticket(),timed:join?join.timed:timed,
+function createSavedDuel(join){
+ const s={id:join?.id||ticket(),invite:join?.invite||ticket(),token:ticket(),timed:!!join?.timed,lobby:!join||join.lobby,
   expires:Date.now()+600000,guest:!!join}
- s.pending={type:join?'join':'create',deck:deck.slice(),invite:s.invite,timed:s.timed}
+ s.pending={type:join?'join':'create',lobby:s.lobby,deck:s.lobby?undefined:deck.slice(),invite:s.invite,timed:s.timed}
  if(!rememberSeat(s)){
   curtain('Save unavailable','Allow browser storage to keep your seat, or choose Pass & play.',exitMenu,'Back to lobby')
   $('menuBack').hidden=true
@@ -42,7 +42,7 @@ function startSavedDuel(s){
  if(room)return
  const r=room={local:false,saved:true,game:0,side:+s.guest}
  const url=roomOrigin+'/v3/'+s.id
- const link=location.origin+location.pathname+'#duel=v3-'+s.id+'-'+s.invite+(s.timed?'-timed':'')
+ const link=location.origin+location.pathname+'#duel=v3-'+s.id+'-'+s.invite+(s.lobby?'-lobby':s.timed?'-timed':'')
  history.replaceState(null,'',location.pathname+location.search+'#resume='+s.id)
  const live=()=>room===r&&!stopped
  let stopped=false,keepSeat=false,forget=false,revision=0,phase='',seen=0,busy=false,queued=false
@@ -52,16 +52,12 @@ function startSavedDuel(s){
  badge.hidden=clock.hidden=true
  preview.append(badge,clock)
  badge.onclick=()=>sync()
- showSheet('<div class="interlude"><img src="'+assets.robin+'" alt=""><h2>'+
-  (s.pending?.type==='create'?'Invite opponent':s.pending?.type==='join'?'Join duel':'Resume duel')+
-  '</h2><p id="inviteState">Connecting…</p><div id="inviteActions" hidden><input id="invite" aria-label="Private duel link" readonly><button id="copy">Copy link</button></div><small>Saved for 24 hours after your last move</small><button id="menuBack">Cancel</button></div>')
  const resuming=!['create','join'].includes(s.pending?.type)
- $('menuBack').onclick=exitMenu
- $('invite').value=link
- $('invite').onclick=e=>e.target.select()
- $('copy').onclick=async()=>{
-  try{await navigator.clipboard.writeText(link);if(live()&&$('copy'))$('copy').textContent='Link copied'}
-  catch{$('invite')?.select();tell('Select and copy the link')}
+ if(s.lobby)mountDuelLobby(r,link,s)
+ else{
+  showSheet('<div class="interlude"><img src="'+assets.robin+'" alt=""><h2>Connecting…</h2><p id="inviteState"></p><div id="inviteActions" hidden><input id="invite" aria-label="Private duel link" readonly><button id="copy">Copy link</button></div><button id="menuBack">Cancel</button></div>')
+  $('menuBack').onclick=exitMenu
+  bindInvite(r,link)
  }
  function watch(){
   if(!live()||socket||document.hidden)return
@@ -94,6 +90,12 @@ function startSavedDuel(s){
   const previous=r.game
   r.game=data.game;r.side=data.side;r.finished=data.next?.winner!=null
   deadline=data.deadline?Date.now()+data.deadline-data.now:0
+  if(data.game)r.hall?.remove()
+  if(!data.game&&r.hall){
+   if(!data.ready){end('Update Pantheon to join this lobby.');return}
+   r.hall.update(data)
+   return
+  }
   if(!data.game){
    $('inviteActions').hidden=false
    $('inviteState').textContent='Send this link to your opponent. They have 10 minutes to join.'
@@ -183,7 +185,7 @@ function startSavedDuel(s){
    if(action===s.pending)delete s.pending
    revision=data.revision
    s.expires=Date.now()+data.expires-data.now
-   if(data.game)delete s.invite
+   if(data.game){delete s.invite;delete s.lobby;delete s.pick}
    if(data.scene||data.locked||data.game!==s.draft?.game||data.position?.round!==s.draft?.round)delete s.draft
    if(!rememberSeat(s))tell('Keep this tab open · Browser storage unavailable')
    watch()
@@ -200,7 +202,8 @@ function startSavedDuel(s){
    failures++
    nextTry=Date.now()+Math.min(30000,1000*2**Math.min(failures,5))
    badge.hidden=false;badge.textContent='Reconnecting… Tap to retry'
-   if($('inviteState'))$('inviteState').textContent='Reconnecting… Keep this tab open.'
+   if(r.hall)r.hall.retry()
+   else if($('inviteState'))$('inviteState').textContent='Reconnecting… Keep this tab open.'
   }finally{
    clearTimeout(timeout)
    lastCheck=Date.now();busy=false

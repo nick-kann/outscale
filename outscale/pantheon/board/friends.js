@@ -6,6 +6,7 @@ const ticket=()=>hex(crypto.getRandomValues(new Uint8Array(16)))
 const seal=async text=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))
 function leaveRoom(){
  const r=room
+ r?.hall?.remove()
  r?.disconnect?.()
  room=null
  if(r)document.body.classList.remove('privateTurn')
@@ -66,12 +67,13 @@ function rematch(){
  if(r.otherAgain)newOnlineMatch(r)
 }
 function newOnlineMatch(r){
+ r.hall?.remove()
  closeSheet()
  r.game++;r.again=r.otherAgain=false
  r.match=seats.initial(deck,randomSeed(),r.side)
  enterRound(seats.position(r.match,r.side))
 }
-function openRoom(join){
+function openRoom(join,lobby=false){
  if(!crypto.subtle){
   curtain('Link unavailable','Use a secure browser, or choose Pass & play.',exitMenu,'Back to lobby')
   return
@@ -79,13 +81,10 @@ function openRoom(join){
  const r=room={local:false,side:join?1:0,game:0}
  const code=join||ticket()
  const link=location.origin+location.pathname+'#duel=v2-'+code
- showSheet('<div class="interlude"><img src="'+assets.robin+'" alt=""><h2>'+(join?'Join duel':'Invite opponent')+'</h2><p id="inviteState">Connecting…</p><div id="inviteActions" hidden><input id="invite" aria-label="Private duel link" readonly><button id="copy">Copy link</button></div><small>Private link · Encrypted relay if needed</small><button id="menuBack">Cancel</button></div>')
- $('menuBack').onclick=exitMenu
- $('invite').value=link
- $('invite').onclick=e=>e.target.select()
- $('copy').onclick=async()=>{
-  try{await navigator.clipboard.writeText(link);if(r===room&&$('copy'))$('copy').textContent='Link copied'}
-  catch{$('invite')?.select();tell('Select and copy the link')}
+ if(lobby)openPeerLobby(r,link+'-lobby')
+ else{
+  showSheet('<div class="interlude"><img src="'+assets.robin+'" alt=""><h2>Join duel</h2><p id="inviteState">Connecting…</p><button id="menuBack">Cancel</button></div>')
+  $('menuBack').onclick=exitMenu
  }
  connectDuel(r,code).catch(()=>roomError(r,'Could not prepare this invite. Reload the game and try again.'))
 }

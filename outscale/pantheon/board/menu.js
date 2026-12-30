@@ -27,9 +27,11 @@ let personal=savedDeck?.slice()||null
 const guestInvite=()=>/^#duel=v2-([0-9a-f]{32})$/.exec(location.hash)?.[1]
 function openInvite(){
  if(mode!=='lobby'||room)return false
- const saved=resumeLink()
+ const saved=resumeLink(),peerLobby=/^#duel=v2-([0-9a-f]{32})-lobby$/.exec(location.hash)
  if(saved)startSavedDuel(saved)
+ else if(serverInvite()?.lobby&&roomOrigin)createSavedDuel(serverInvite())
  else if(serverInvite()&&roomOrigin)chooseDeck('join')
+ else if(peerLobby)openRoom(peerLobby[1],true)
  else if(guestInvite())chooseDeck('join')
  else if(/^#(duel|resume)=/.test(location.hash)){
   history.replaceState(null,'',location.pathname+location.search)
@@ -45,7 +47,7 @@ function frontDoor(){
  if(menuStep==='bot'){levelSelect(rivalLevel);return false}
  $('lobby').querySelector('h2').textContent=menuStep==='friends'?'Two players':'Choose your game'
  const choices=menuStep==='friends'?[
-  ['Link duel','Play on separate devices.','robin','invite'],
+  ['Create lobby','Invite an opponent by link.','robin','invite'],
   ['Pass & play','Take turns privately on this device.','mulan','local']
  ]:[
   ['Play a bot','Choose a rival and difficulty.','odin','bot'],
@@ -56,6 +58,7 @@ function frontDoor(){
  for(const b of $('profiles').children)b.onclick=()=>{
   const choice=b.dataset.modeChoice
   if(choice==='bot'||choice==='friends'){menuStep=choice;render()}
+  else if(choice==='invite'){if(roomOrigin)createSavedDuel();else openRoom(null,true)}
   else chooseDeck(choice)
  }
  $('tools').replaceChildren()
@@ -81,13 +84,15 @@ function chooseDeck(type){
  showDeckMenu()
 }
 function showDeckMenu(){
- const label=format==='local'?localFirst?'Player two':'Player one':format==='bot'?rivalLevel+' · '+styles[profile].name:format==='join'?(serverInvite()?.timed?'3-minute turns':'Two-player duel'):'Invite opponent'
- const clock=roomOrigin&&format==='invite'?'<label class="timed"><input type="checkbox" id="timed">3-minute turns</label>':''
+ const label={
+  hall:'Duel lobby',local:localFirst?'Player two':'Player one',
+  bot:rivalLevel+' · '+styles[profile].name,join:serverInvite()?.timed?'3-minute turns':'Two-player duel'
+ }[format]
  const entries=presets.map(([name,desc,list],i)=>{
   return '<button class="preset" data-pick="'+i+'"><img src="'+portraits[list[0]]+'" alt=""><span>'+name+'<small>'+desc+'</small></span></button>'
  })
  entries.push('<button class="preset custom" data-pick="'+presets.length+'">'+(personal?'<img src="'+portraits[personal[0]]+'" alt="">':'<span class="addDeck">+</span>')+'<span>'+(personal?'My deck':'Build your own')+'<small>'+(personal?'Captain · '+heroName(personal[0]):'Pick ten. Your captain starts in hand.')+'</small></span></button>')
- showSheet('<div class="sheetTop">Choose a deck '+(clock||'<small>'+label+'</small>')+'</div><div id="premades">'+entries.join('')+'</div><div id="deckStrip"></div><div class="links tail"><button id="menuBack">Back</button><button id="alter"></button><button id="begin"></button></div>')
+ showSheet('<div class="sheetTop">Choose a deck <small>'+label+'</small></div><div id="premades">'+entries.join('')+'</div><div id="deckStrip"></div><div class="links tail"><button id="menuBack">Back</button><button id="alter"></button><button id="begin"></button></div>')
  function select(i){
   if(i===presets.length&&!personal){editPreset([]);return}
   deckPick=i
@@ -96,9 +101,9 @@ function showDeckMenu(){
   $('deckStrip').innerHTML=list.map(k=>'<img src="'+assets[k]+'" title="'+heroName(k)+'" alt="'+heroName(k)+'">').join('')
   $('alter').textContent=i===presets.length?'Edit deck':'Customize'
   $('alter').onclick=()=>editPreset(list)
-  $('begin').textContent=({invite:'Create link',join:'Join duel',local:localFirst?'Start duel':'Next player',bot:'Start duel'})[format]
+  $('begin').textContent=({hall:'Select deck',join:'Join duel',local:localFirst?'Start duel':'Next player',bot:'Start duel'})[format]
   $('begin').onclick=()=>{
-   const timed=!!$('timed')?.checked
+   if(format==='hall'){room.hall.back(list);return}
    closeSheet()
    deck=list.slice()
    if(format==='bot'){startDuel();return}
@@ -109,12 +114,12 @@ function showDeckMenu(){
      personal=null
      curtain('Player two','Pick your deck in private.',()=>chooseDeck('local'),'Choose deck')
     }else startLocal(localFirst,deck)
-   }else if(roomOrigin&&!guestInvite())createSavedDuel(format==='join'?serverInvite():null,timed)
+   }else if(roomOrigin&&!guestInvite())createSavedDuel(serverInvite())
    else openRoom(format==='join'?guestInvite():null)
   }
  }
  for(const b of $('premades').children)b.onclick=()=>select(+b.dataset.pick)
- $('menuBack').onclick=exitMenu
+ $('menuBack').onclick=format==='hall'?()=>room.hall.back():exitMenu
  select(deckPick)
  $('premades').querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest'})
 }

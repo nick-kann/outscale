@@ -106,11 +106,11 @@ const roomOrigin=process.env.PANTHEON_ROOMS||''
 if(roomOrigin&&!/^https:\/\/outscale-pantheon-rooms\.[a-z0-9-]+\.workers\.dev$|^http:\/\/(127\.0\.0\.1|localhost):[0-9]+$/.test(roomOrigin))throw Error('Invalid Pantheon service origin')
 const playProgram=[program,motion,'const roomOrigin='+js(roomOrigin),read('saved-duel.js'),
  read('desktop.js'),
- read('menu.js'),read('link.js'),read('friends.js'),'init()'].join('\n')
+ read('menu.js'),read('duel-lobby.js'),read('link.js'),read('friends.js'),'init()'].join('\n')
 const play=read('practice.html')
  .replace('<html lang="en">','<html lang="en" data-play>')
  .replace('<title>Pantheon · Bot Trial</title>','<meta name="robots" content="noindex"><title>Pantheon Beta · OUTSCALE</title>')
- .replace('/*BOARD_STYLES*/',()=>styles+read('play.css')+read('desktop.css'))
+ .replace('/*BOARD_STYLES*/',()=>styles+read('play.css')+read('desktop.css')+read('duel-lobby.css'))
  .replace('ASSETS',()=>js(Object.fromEntries(ids.map(id=>[id,'sprites/'+id+'.png']))))
  .replace('PORTRAITS',()=>js(urls))
  .replace('BOARD_PROGRAM',()=>playProgram)

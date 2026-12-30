@@ -94,7 +94,7 @@ export class DuelRoom extends DurableObject {
   let side=r.tokens.indexOf(cmd.token)
   if(side===-1){
    if(cmd.type!=='join')return fail('seat',403)
-   if(r.game)return fail('full',409)
+   if(r.tokens.length===2)return fail('full',409)
    if(r.invite!==cmd.invite)return fail('invite',403)
    side=1
    changed=service.update(r,side,cmd,now)

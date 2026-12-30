@@ -2,11 +2,17 @@
 
 ## How to play
 
-Choose **Two players → Link duel**. Choose a deck and create a link. Only the first guest can claim the second seat. Invites expire after ten minutes. A room with two players lasts 24 hours from the last accepted move, round advance or rematch vote. Returning from another app or reloading the same tab fetches the current phase. After closing a tab, open Pantheon in the same browser profile and choose **Resume duel**. During planning you can also use **Guide → Save & exit**. Confirming **Leave duel** ends an active game for both players.
+Choose **Two players → Create lobby**. Use **Copy link** to invite an opponent. The first guest to open the link takes the second seat. Unclaimed invites expire after ten minutes.
 
-- **Relaxed** is the default. Neither player forfeits for going offline. A clock is optional. With **3-minute turns**, the first countdown starts on joining and subsequent countdowns start when both players advance. A missed lock holds all fighters and skips summons. The players can still resume.
+Use the arrows to select a preset, or open **Browse decks** for the full list and custom deck editor. Both players can choose before or after the guest joins. Your opponent sees your ready status and chat messages. Your deck stays private. Choose **Ready up** to confirm, or **Unready** to change your deck before the other player confirms. The duel begins as soon as both players are ready.
+
+A room with two players lasts 24 hours from the last accepted action. Returning from another app or reloading the same tab fetches the current phase. After closing a tab, open Pantheon in the same browser profile and choose **Resume duel**. During planning you can also use **Guide → Save & exit**. Confirming **Leave duel** ends an active game for both players.
+
+- **Relaxed** is the default. Neither player forfeits for going offline. A clock is optional. With **3-minute turns**, the host can set the clock while neither player is ready. The first countdown starts when both players are ready and subsequent countdowns start when both players advance. A missed lock holds all fighters and skips summons. The players can still resume.
 - **Orders locked** means the server has saved the move. **Saving orders** means this browser will retry the same submission. Unsent drafts are local to the player. Use the same phone and browser. Private windows, clearing site data or changing browsers can lose the private key. Closing a tab does not end a match.
 - A saved room has a `#duel=v3-` invite. Existing `v2` invitations use the earlier peer protocol. Those matches require both original tabs. An old match has no server snapshot to import.
+
+The saved lobby keeps the latest 32 messages, each up to 240 characters. Messages disappear when the duel begins or the room is deleted. Keep the link private. Leaving the lobby closes it for both players.
 
 ## Authority and recovery
 

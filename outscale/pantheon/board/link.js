@@ -6,7 +6,7 @@ async function connectDuel(r,code){
  const key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['encrypt','decrypt'])
  const name=await seal('pantheon-link2-'+code)
  if(room!==r)return
- const id=ticket(),side=r.side,version=rulesVersion+'-link2'
+ const id=ticket(),side=r.side,version=rulesVersion+(r.hall?'-lobby2':'-link2')
  const topic=n=>'outscale/pantheon/v2/'+name+'/'+n
  const auth=n=>encoder.encode(topic(n))
  const created=Date.now(),queue=[]
@@ -26,6 +26,7 @@ async function connectDuel(r,code){
  }
  function waiting(){
   if(!live()||r.game)return
+  if(r.hall){if(!side||other)r.connected(!!other);return}
   if(side)status.textContent=other?'Starting duel…':'Joining opponent… Keep both game tabs open.'
   else{
    $('inviteActions').hidden=false
@@ -80,12 +81,14 @@ async function connectDuel(r,code){
    }
    badge.hidden=true
    if(to===null){waiting();transmit();return}
-   if(!r.game)newOnlineMatch(r)
+   if(!r.game&&r.hall){if(first)waiting()}
+   else if(!r.game)newOnlineMatch(r)
    if(!Number.isSafeInteger(ack)||ack>sent||!Number.isSafeInteger(seq))throw Error('Bad sequence')
    const advanced=queue.length&&queue[0].seq===ack
    if(advanced)queue.shift()
    if(seq===received+1){
-    await receiveTurn(r,data)
+    if(data?.type==='lobby'&&r.lobbyEvent)r.lobbyEvent(data)
+    else await receiveTurn(r,data)
     received=seq
    }
    if(first||seq||advanced&&queue.length)transmit()
