@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 76">
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#fff897"/>
+      <stop offset=".55" stop-color="#ffdc38"/>
+      <stop offset="1" stop-color="#ff9425"/>
+    </linearGradient>
+    <pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r=".9" fill="#e55010"/>
+    </pattern>
+    <path id="burst" d="M4 15 26 20 22 6 41 15 51 3 59 15 80 5 76 19 104 12 94 29 105 36 91 44 100 58 76 55 79 70 61 61 49 73 42 61 20 70 25 55 3 59 14 44 3 37 15 30Z"/>
+  </defs>
+  <g stroke-linejoin="round">
+    <use href="#burst" stroke="#fff6df" stroke-width="5"/>
+    <use href="#burst" fill="url(#gold)" stroke="#331423" stroke-width="2.5"/>
+    <use href="#burst" fill="url(#dots)" opacity=".36"/>
+    <g fill="#311426" stroke="#fff5c0" stroke-width="2" paint-order="stroke">
+      <path d="M17 51 23 25H30L33 38 36 25H43L37 51H30L27 38 24 51Z
+               M40 51 46 25H63L61 31H52L51 35H59L58 41H50L49 45H59L57 51Z
+               M64 51 65 25H72L70 40 77 25H83L81 40 87 25H95L82 51H74L76 39 71 51Z"/>
+    </g>
+  </g>
+</svg>

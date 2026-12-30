@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script>
+    const practicePreview = new URLSearchParams(location.search).get('pantheon') === '1';
+    if (!practicePreview) location.replace('../../');
+  </script>
+  <meta name="theme-color" content="#10151e">
+  <title>Pantheon Beta · OUTSCALE</title>
+  <link rel="icon" href="../brand/kraken.png">
+  <link rel="stylesheet" href="../brand/crest.css">
+  <link rel="stylesheet" href="practice.css">
+</head>
+<body>
+  <header>
+    <a href="../../" aria-label="OUTSCALE home"><img src="../brand/wordmark.svg" width="154" height="37" alt="OUTSCALE"></a>
+    <div id="turn"></div>
+    <nav>
+      <button class="sound-toggle" aria-label="Sound effects"></button>
+      <button id="history" aria-label="Battle log" title="Battle log" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M5 9l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1"/></svg>
+        <span>Battle log</span>
+      </button>
+      <button id="help" aria-label="How to play" title="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.2Q12 12 12 14m0 3v.1"/></svg>
+        <span>How to play</span>
+      </button>
+    </nav>
+  </header>
+  <main id="app"></main>
+  <dialog aria-labelledby="dialog-title">
+    <form method="dialog"><button aria-label="Close" class="close">×</button></form>
+    <div id="content"></div>
+  </dialog>
+  <script type="module">
+    if (practicePreview) import('./practice.js');
+  </script>
+</body>
+</html>

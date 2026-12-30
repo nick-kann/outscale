@@ -1,10 +1,10 @@
 # OUTSCALE · Pantheon
 
-**Pantheon is OUTSCALE’s 1v1 card battle.** Choose **Pantheon · New board** on the [homepage](https://playoutscale.com/) for the [90-fighter playtest](https://playoutscale.com/pantheon/). Choose **Pantheon Beta** on the homepage or [open practice](https://playoutscale.com/?pantheon=1) to play against the General.
+**Pantheon is OUTSCALE’s 1v1 card battle.** Choose **Pantheon Beta** on the [homepage](https://playoutscale.com/) to play the [90-fighter shared board](https://playoutscale.com/pantheon/).
 
 ## Board redesign
 
-**Start with the [shared board handoff](PANTHEON-HANDOFF.md)** for current roster sources and the next balance tournament. The [90-fighter board and optimized bots](board/README.md) build directly from this checkout. The sections from [Agent handoff](#agent-handoff) onward cover the live `pantheon-1` beta.
+**Start with the [shared board handoff](PANTHEON-HANDOFF.md)** for current roster sources and the next balance tournament. The [90-fighter board and optimized bots](board/README.md) build directly from this checkout. The sections from [Agent handoff](#agent-handoff) onward cover the retired `pantheon-1` practice game.
 
 In the [board rules](board-design.md), get more fighters than your opponent to the far row in the same exchange. Both players bring exactly ten different fighters and can field up to five at once. Phone and desktop share one 7×7 board. See the [board and deck results](playtests/board-and-decks.md) and [melee counterplay revisions](playtests/melee-vs-range.md).
 
@@ -14,15 +14,13 @@ For all 630 fighter clips, see the [standalone animation study](motion/README.md
 
 ## Agent handoff
 
-**Live beta playtesting.** Use the player's phone feedback to reproduce layout, touch or combat issues first. Record the device, browser, orientation, round, both presets and what the player expected. Ask for a screenshot of **Battle log** before they rematch if a knockout looks wrong. The app keeps the duel and log in memory. Reloading ends the match and rematching deals fresh hands. Only the shared sound preference persists.
+**Local eight-card practice.** Use the player's phone feedback to reproduce layout, touch or combat issues first. Record the device, browser, orientation, round, both presets and what the player expected. Ask for a screenshot of **Battle log** before they rematch if a knockout looks wrong. The app keeps the duel and log in memory. Reloading ends the match and rematching deals fresh hands. Only the shared sound preference persists.
 
-Run `npm run dev` from the repository root and open [the same flag locally](http://127.0.0.1:4173/?pantheon=1). Pick a preset for each side and start an untimed duel. **How to play** includes an optional one-turn rescue. There is one normal bot, no account, deck editor, room service or remote save.
+Run `npm run dev` from the repository root and open [the archived game](http://127.0.0.1:4173/outscale/pantheon/practice.html?pantheon=1). Pick a preset for each side and start an untimed duel. **How to play** includes an optional one-turn rescue. There is one normal bot, no account, deck editor, room service or remote save.
 
-### Preview routing and deployment
+### Routing and deployment
 
-- [The picker](../../index.html) checks existing challenge and original game routes first, then redirects `/?pantheon=1` to `/outscale/pantheon/?pantheon=1`. [The practice entry](index.html) checks the flag again before importing the game. Missing or incorrect flags return to the picker. The flag is per URL and anyone with it can play. Keep practice out of the sitemap.
-- Changes pushed to `main` trigger the [Cloudflare Pages workflow](../../.github/workflows/pages.yml). Add any new browser assets to its explicit Pantheon copy list. Keep design notes, playtest records, tests and `trial.mjs` out of the deployed files. The practice page uses OUTSCALE’s shared art, brand and sounds.
-- Run `node --test outscale/routes.test.mjs outscale/pantheon.test.mjs` for a quick check, then `npm run check` and `npm test`. Test a mobile duel through rematch, including draws, slide, inspection, orders, skip and rotation. Check the normal homepage, an unflagged direct URL and the flagged URL after a deployment. To withdraw the preview, remove the homepage button, picker redirect and Pantheon copy step together.
+[The picker](../../index.html) checks existing challenge and original game routes first. Both `/?pantheon=1` and [old practice bookmarks](index.html) with that flag open `/pantheon/`. The [Pages workflow](../../.github/workflows/pages.yml) ships the shared board and the redirect. The [practice entry](practice.html), its scripts and the frozen rules stay local.
 
 ### Board and combat
 

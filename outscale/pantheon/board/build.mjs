@@ -105,7 +105,7 @@ const playProgram=[program,motion,
  read('menu.js'),read('link.js'),read('friends.js'),'init()'].join('\n')
 const play=read('practice.html')
  .replace('<html lang="en">','<html lang="en" data-play>')
- .replace('<title>Pantheon · Bot Trial</title>','<meta name="robots" content="noindex"><title>Pantheon · OUTSCALE</title>')
+ .replace('<title>Pantheon · Bot Trial</title>','<meta name="robots" content="noindex"><title>Pantheon Beta · OUTSCALE</title>')
  .replace('/*BOARD_STYLES*/',()=>styles+read('play.css'))
  .replace('ASSETS',()=>js(Object.fromEntries(ids.map(id=>[id,'sprites/'+id+'.png']))))
  .replace('PORTRAITS',()=>js(urls))
