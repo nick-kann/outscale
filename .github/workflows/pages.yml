@@ -33,7 +33,7 @@ jobs:
         id: deploy
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.PANTHEON_WORKERS_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
         run: bash outscale/pantheon/board/rooms/deploy.sh
   publish:
     needs: rooms

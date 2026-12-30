@@ -53,3 +53,7 @@
 .privateTurn #dock,.privateTurn #bodies,.privateTurn #play header,.privateTurn #omens{visibility:hidden}
 .linkStatus{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:12;white-space:nowrap;background:#261d22;color:#ffdd97;border:1px solid #ce9555;padding:6px 12px;font:18px Book}
 .interlude small{font-size:16px;color:#e3d4c2}
+.timed{display:flex;align-items:center;gap:5px;font:17px Book;letter-spacing:0;color:#ffe1a0}
+.timed input{width:19px;height:19px;accent-color:#ac7438}
+.duelClock{position:absolute;top:69px;right:13px;color:#ffeca8;z-index:11;background:#201b24db;padding:3px 7px;font:17px Book;pointer-events:none}
+#tools #resumeDuel{margin-left:8px;color:#ffe1a0}

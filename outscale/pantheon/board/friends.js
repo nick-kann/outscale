@@ -31,6 +31,7 @@ function startLocal(first,second){
 }
 function nextDuelRound(){
  const r=room
+ if(r.saved){r.command({type:'advance',game:r.game,round:r.match.round});return}
  if(!r.local){enterRound(nextState);return}
  // The player who watched the second replay keeps the device.
  r.result=null
@@ -57,6 +58,7 @@ function duelControls(over){
 function rematch(){
  const r=room
  if(r.local){startLocal(...r.decks);return}
+ if(r.saved){r.command({type:'again',game:r.game});return}
  r.again=true
  curtain('Rematch','Waiting for your friend…',exitMenu,'Back to lobby')
  $('menuBack').hidden=true
@@ -104,6 +106,10 @@ function lockTurn(){
    r.match=r.result.next;r.shared=false;r.first=null
    showResult(r.result,r.side)
   }
+  return
+ }
+ if(r.saved){
+  r.command({type:'lock',game:r.game,round:r.match.round,packet})
   return
  }
  if(r.secret)return

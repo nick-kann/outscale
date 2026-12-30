@@ -135,6 +135,10 @@ function openGuide(){
  '<div class="links tail">'+(mode==='lobby'?'':'<button id="quit">Leave duel</button>')+'<button id="back">'+(mode==='lobby'?'Got it':'Resume')+'</button></div>')
  $('back').onclick=closeSheet
  if(mode==='lobby'&&!playEdition)$('back').insertAdjacentHTML('beforebegin','<a class=labLink href=expert-lab.html>Compare bots</a>')
+ if($('quit')&&playEdition&&room?.saved){
+  $('back').insertAdjacentHTML('beforebegin','<button id="saveExit">Save &amp; exit</button>')
+  $('saveExit').onclick=room.saveAndExit
+ }
  if($('quit'))$('quit').onclick=()=>{
   $('quit').textContent='Confirm exit'
   $('quit').onclick=()=>{closeSheet();returnLobby()}

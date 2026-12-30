@@ -1,0 +1,107 @@
+"""Private server rooms. Start local Wrangler first or pass the deployed board URL."""
+import sys
+from playwright.sync_api import sync_playwright
+from preview import base,launch
+from play import button,mode,lock
+
+url=sys.argv[1] if len(sys.argv)>1 else base+'play/'
+with sync_playwright() as pw:
+    browser=launch(pw)
+    errors=[]
+    def player():
+        page=browser.new_context(viewport={'width':375,'height':667},has_touch=True,is_mobile=True).new_page()
+        page.set_default_timeout(18000)
+        page.on('pageerror',lambda e:(errors.append(str(e)),print(e)))
+        return page
+    host,guest=player(),player()
+    host.goto(url)
+    host.locator('[data-mode-choice=friends]').click()
+    host.locator('[data-mode-choice=invite]').click()
+    button(host,'Create link')
+    host.wait_for_selector('#inviteActions')
+    invite=host.locator('#invite').input_value()
+    assert '#duel=v3-' in invite
+    host.reload()
+    host.wait_for_selector('#inviteActions')
+    assert host.locator('#invite').input_value()==invite
+    guest.goto(invite)
+    guest.locator('[data-pick="1"]').click()
+    button(guest,'Join duel')
+    for p in (guest,host):
+        mode(p,'deal')
+        assert p.evaluate('room.saved && room.match.teams[1-room.side].hand.length===0')
+    print('Two authenticated seats, host reload while inviting')
+    guest.locator('[data-card=mulan]').click()
+    for _ in range(2):
+        guest.locator('#hit [data-k="21"]').click()
+    guest.wait_for_function('summons.length===1')
+    guest.locator('#watch').click()
+    guest.locator('#saveExit').click()
+    guest.locator('#resumeDuel').click()
+    mode(guest,'deal')
+    assert guest.evaluate("summons[0].id==='mulan' && summons[0].k===21")
+    button(guest,'Undo')
+    print('Save and exit restored the private draft')
+    for i in range(7):
+        lock(guest,i)
+        guest.wait_for_function("mode==='waiting' && $('chapter').innerText.includes('Orders locked')")
+        if i==0:
+            guest.reload()
+            mode(guest,'waiting')
+            assert guest.evaluate('room.match.round===1')
+            print('Reload after locking retained the move')
+        if i==1:
+            guest.context.set_offline(True)
+        if i==2:
+            # Close the page completely, preserving only the browser profile.
+            ctx=guest.context
+            spare=ctx.new_page()
+            guest.close()
+            guest=spare
+            guest.on('pageerror',lambda e:errors.append(str(e)))
+        lock(host)
+        mode(host,'film')
+        button(host,'Pause')
+        if i==1:
+            guest.context.set_offline(False)
+            guest.evaluate("window.dispatchEvent(new Event('online'))")
+        if i==2:
+            guest.goto(url)
+            guest.locator('#resumeDuel').click()
+        if i==3:
+            mode(guest,'film')
+            button(guest,'Pause')
+            host.reload()
+        for p in (guest,host):
+            mode(p,'film')
+            button(p,'Skip')
+            if i<6:
+                button(p,'Next round')
+                mode(p,'deal')
+                assert p.evaluate('state.round')==i+2
+        print('Round',i+1,'passed')
+    assert host.evaluate('nextState.winner')==1
+    assert guest.evaluate('nextState.winner')==0
+    button(guest,'Rematch')
+    guest.get_by_text('Waiting for your friend…',exact=True).wait_for()
+    guest.reload()
+    guest.get_by_text('Waiting for your friend…',exact=True).wait_for()
+    button(host,'Rematch')
+    for p in (host,guest):
+        mode(p,'deal')
+        assert p.evaluate('room.game===2&&state.round===1')
+    # Lock without a connection and recover from a reload before the ACK.
+    guest.context.set_offline(True)
+    lock(guest,0)
+    mode(guest,'waiting')
+    guest.context.set_offline(False)
+    guest.reload()
+    guest.wait_for_function("mode==='waiting' && $('chapter').innerText.includes('Orders locked')")
+    lock(host)
+    mode(host,'film')
+    assert host.evaluate("nextState.round===2 && scene.final['r-mulan'].k===27")
+    guest.evaluate('returnLobby()')
+    host.get_by_text('This duel expired or your friend left.',exact=True).wait_for()
+    assert not errors,errors
+    print('App return, closed tab, replay recovery, win, rematch and explicit exit passed')
+    browser.close()

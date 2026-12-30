@@ -1,29 +1,44 @@
-# Keeping a friend duel alive
+# Saved friend duels
 
-## Current playtest
+## How to play
 
-The two browser tabs hold the match. [Link v2](link.js) uses PeerJS and WebRTC with an encrypted EMQX fallback. Once both seats join, a connection gap no longer closes the match. Returning from another app retries pending messages with the same seat and sequence numbers. If the browser discards either page, its private hand, match and pending orders are lost. A fresh link cannot reconstruct them.
+Choose **Duel a friend → Link duel**. Choose a deck and create a link. Only the first guest can claim the second seat. Invites expire after ten minutes. A room with two players lasts 24 hours from the last accepted move, round advance or rematch vote. Returning from another app or reloading the same tab fetches the current phase. After closing a tab, open Pantheon in the same browser profile and choose **Resume duel**. During planning you can also use **Guide → Save & exit**. Confirming **Leave duel** ends an active game for both players.
 
-## Options for production
+- **Relaxed** is the default. Neither player forfeits for going offline. A clock is optional. With **3-minute turns**, the first countdown starts on joining and subsequent countdowns start when both players advance. A missed lock holds all fighters and skips summons. The players can still resume.
+- **Orders locked** means the server has saved the move. **Saving orders** means this browser will retry the same submission. Unsent drafts are local to the player. Use the same phone and browser. Private windows, clearing site data or changing browsers can lose the private key. Closing a tab does not end a match.
+- A saved room has a `#duel=v3-` invite. Existing `v2` invitations use the earlier peer protocol. Those matches require both original tabs. An old match has no server snapshot to import.
 
-| Approach | Survives a lost tab? | Tradeoff |
-| --- | --- | --- |
-| Keep v2, add browser checkpoints | Sometimes, on the same browser | Cheapest bridge. Recovery depends on both clients retaining consistent private state, including any sealed orders and pending acknowledgments. |
-| Replace public services with managed TURN or a dedicated WebSocket relay | No, for a relay alone | More control over connectivity. Neither option saves game state. TURN still requires signaling and WebRTC. |
-| Save one match per Cloudflare Durable Object | Yes, given a valid seat credential | A small service owns both seats, validates orders, resolves turns once and restores each player's private view. Requires a Worker deployment and trusted server access to private data. |
-| Persist games in a managed database such as Supabase | Yes, with a trusted resolver and seat authentication | Useful if accounts, history and rankings are imminent. Requires transactional round resolution, private access rules and a separate way to notify clients. |
+## Authority and recovery
 
-## Recommendation for the next multiplayer milestone
+The [original architecture](../design-review.md#technology) uses a Worker and one SQLite-backed Durable Object per duel. [The Worker](rooms/worker.mjs) accepts HTTPS actions from the production origin. A hibernating WebSocket sends revision numbers. Clients fetch the latest private snapshot when the revision changes, on returning to the game and periodically if a notification is lost. WebSocket loss never advances the simulation. Bots, same-device play and animation run locally.
 
-Keep the static site and current invite flow. Test a separate Worker with one SQLite-backed Durable Object per match. Pantheon needs two submissions per round. All movement and effects already run locally. Start with HTTPS for actions and reconnects. Use a hibernating WebSocket for notifications or poll only while waiting. A missing notification must never lose a move.
+[Room rules](rooms/game.mjs) validate both decks, shuffle on the server and verify compact orders with the shared [engine](engine.js) and [seat adapter](duel-views.mjs). Game, round and seat identify each lock. A repeated identical lock is safe. Stale or changed locks are rejected. The room serializes operations, persists before acknowledging and resolves once. The server retains the last replay until both players have advanced. The [client](saved-duel.js) receives its own hand, public state and projected replay. Neither draw pile, the rival hand, a hidden passenger during replay nor the rival's pending orders are returned.
 
-1. Exchange a one-use guest invite for a seat-specific resume credential. Keep the host credential separate. The shared link must never grant access to a claimed seat. No accounts required. Offer **Resume duel** on the same browser until inactivity expiry.
-2. Validate deck submissions and shuffle on the server. Reuse the [engine](engine.js) and [seat projection](duel-views.mjs). Return only public board data, the caller's hand and their own locked status. Filter opponent hands, piles, hidden passengers, private plans and delayed reveals on the server. Keep the server's shuffle seed private.
-3. Record each lock durably before acknowledging it. Key a submission by match, game, round and seat. Accept identical retries, reject conflicting submissions and stale rounds. Commit the second lock, resolution and resulting position together. Keep the last replay until both seats have advanced. Pin active rooms to their rules version.
-4. Resume by fetching the current revision after any interruption. Let a reconnected player finish watching the previous round at their own pace. End only on gameplay results, confirmed exit or a stated inactivity limit. Expire abandoned rooms and delete credentials and state. Limit room creation and avoid logging invite tokens, decks or orders.
+Each browser generates a private random credential and keeps it in local storage. The server stores only its digest. The invite and seat credentials differ. Reopening an invite cannot reclaim another person's seat. The service sees private game data, so do not log request bodies, invites, credentials or raw snapshots. One alarm per room handles deadlines and cleanup. Published rules changes need version compatibility for in-progress games.
 
-## Rollout and cost
+## Deployment and cost
 
-Test behind a separate invite version. Keep existing v2 games on their original path. Check one or both phones switching apps, a discarded tab, Wi-Fi to cellular, duplicate locks, dropped acknowledgments, simultaneous submissions, rematches and attempted seat reuse. Compare public state after every round and verify opponents never receive private fields. Record join failures and time to resume without storing game contents.
+[GitHub Actions](../../../.github/workflows/pages.yml) runs the Pantheon tests, builds the server module outside the static site, deploys and verifies a disposable room, then supplies the tested Worker origin to the Pages build. No new DNS zone, paid service or player account is required. Use **Workers Free** with a registered workers.dev subdomain, the existing `CLOUDFLARE_ACCOUNT_ID` variable, Pages token `CLOUDFLARE_API_TOKEN` and an account-scoped `PANTHEON_WORKERS_TOKEN` secret with Workers Scripts Edit. A single existing token can provide both permissions. Re-run the Pages workflow on main after granting access. A first-time upload rejected for missing access can publish the v2 lobby if the account confirms no room service exists. An existing service must pass verification before publishing another build.
 
-Cloudflare requires a [separate Durable Object Worker](https://developers.cloudflare.com/pages/functions/bindings/#durable-objects). The repository currently deploys Pages. Verify Worker permissions before rollout. The [free plan](https://developers.cloudflare.com/durable-objects/platform/pricing/) includes 100,000 Durable Object requests, 100,000 SQLite rows written and 13,000 GB-s per day. For 100 full 20-round games, two locks per round give 4,000 submissions per day before retries, joins and other operations. Actual storage writes, duration and account-wide use still matter. Avoid constant polling or per-second server timers. [Hibernation](https://developers.cloudflare.com/durable-objects/best-practices/websockets/) lets idle rooms sleep.
+The [Workers Free allowances](https://developers.cloudflare.com/durable-objects/platform/pricing/) include 100,000 Durable Object requests, 100,000 SQLite rows written and 13,000 GB-s per day. The free plan may stop serving requests after a quota is exhausted. Monitor actual Worker and Durable Object totals, especially activity during long waits. Per-isolate burst controls are best effort. The project does not subscribe to paid plans.
+
+## Local verification
+
+From this folder, install the same Wrangler version as the workflow in a temporary directory and run a local Worker.
+
+```sh
+npm install --prefix /tmp/pantheon-cloud --no-save wrangler@4.177.0
+node rooms/build.mjs
+/tmp/pantheon-cloud/node_modules/.bin/wrangler dev --config rooms/wrangler.jsonc --local --port 8792 --var LOCAL:yes
+```
+
+In another terminal in this folder run the following checks.
+
+```sh
+node --test ../../pantheon-rooms.test.mjs ../../pantheon-friends.test.mjs
+node rooms/check.mjs http://127.0.0.1:8792
+PANTHEON_ROOMS=http://127.0.0.1:8792 node build.mjs
+python3 tests/rooms.py
+```
+
+The [mobile browser test](tests/rooms.py) uses isolated profiles, restores a draft, reloads after locking, takes a seat offline, closes its tab, returns from the lobby, reloads during replay and rematch, and retries a submission lost offline. After a successful Worker deployment, run `python3 tests/rooms.py https://playoutscale.com/pantheon/`. Check real phone sleep, app switching and Wi-Fi to cellular separately. A build without `PANTHEON_ROOMS` runs the peer tests offline.

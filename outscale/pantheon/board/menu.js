@@ -27,8 +27,11 @@ let personal=savedDeck?.slice()||null
 const guestInvite=()=>/^#duel=v2-([0-9a-f]{32})$/.exec(location.hash)?.[1]
 function openInvite(){
  if(mode!=='lobby'||room)return false
- if(guestInvite())chooseDeck('join')
- else if(/^#duel=[0-9a-f]{32}$/.test(location.hash)){
+ const saved=resumeLink()
+ if(saved)startSavedDuel(saved)
+ else if(serverInvite()&&roomOrigin)chooseDeck('join')
+ else if(guestInvite())chooseDeck('join')
+ else if(/^#(duel|resume)=/.test(location.hash)){
   history.replaceState(null,'',location.pathname+location.search)
   curtain('Invite expired','Ask your friend to refresh Pantheon and send a new link.',exitMenu,'Back to lobby')
   $('menuBack').hidden=true
@@ -58,7 +61,16 @@ function frontDoor(){
  $('tools').replaceChildren()
  $('desc').textContent=''
  if(menuStep==='friends')footnote('Friend duel','Both pick a deck',[['Back',()=>{menuStep='home';render()},'quiet']])
- else $('tools').innerHTML='<a class="homeLink" href="/">Back to OUTSCALE</a>'
+ else{
+  $('tools').innerHTML='<a class="homeLink" href="/">Back to OUTSCALE</a>'
+  const saved=latestDuel()
+  if(saved){
+   const btn=document.createElement('button')
+   btn.id='resumeDuel';btn.textContent='Resume duel'
+   btn.onclick=()=>startSavedDuel(saved)
+   $('tools').append(btn)
+  }
+ }
  return true
 }
 function showBotMenu(){
@@ -69,12 +81,13 @@ function chooseDeck(type){
  showDeckMenu()
 }
 function showDeckMenu(){
- const label=format==='local'?localFirst?'Player two':'Player one':format==='bot'?rivalLevel+' · '+styles[profile].name:format==='join'?'Friend duel':'Invite a friend'
+ const label=format==='local'?localFirst?'Player two':'Player one':format==='bot'?rivalLevel+' · '+styles[profile].name:format==='join'?(serverInvite()?.timed?'3-minute turns':'Friend duel'):'Invite a friend'
+ const clock=roomOrigin&&format==='invite'?'<label class="timed"><input type="checkbox" id="timed">3-minute turns</label>':''
  const entries=presets.map(([name,desc,list],i)=>{
   return '<button class="preset" data-pick="'+i+'"><img src="'+portraits[list[0]]+'" alt=""><span>'+name+'<small>'+desc+'</small></span></button>'
  })
  entries.push('<button class="preset custom" data-pick="'+presets.length+'">'+(personal?'<img src="'+portraits[personal[0]]+'" alt="">':'<span class="addDeck">+</span>')+'<span>'+(personal?'My deck':'Build your own')+'<small>'+(personal?'Captain · '+heroName(personal[0]):'Pick ten. Your captain starts in hand.')+'</small></span></button>')
- showSheet('<div class="sheetTop">Choose a deck <small>'+label+'</small></div><div id="premades">'+entries.join('')+'</div><div id="deckStrip"></div><div class="links tail"><button id="menuBack">Back</button><button id="alter"></button><button id="begin"></button></div>')
+ showSheet('<div class="sheetTop">Choose a deck '+(clock||'<small>'+label+'</small>')+'</div><div id="premades">'+entries.join('')+'</div><div id="deckStrip"></div><div class="links tail"><button id="menuBack">Back</button><button id="alter"></button><button id="begin"></button></div>')
  function select(i){
   if(i===presets.length&&!personal){editPreset([]);return}
   deckPick=i
@@ -85,6 +98,7 @@ function showDeckMenu(){
   $('alter').onclick=()=>editPreset(list)
   $('begin').textContent=({invite:'Create link',join:'Join duel',local:localFirst?'Start duel':'Next player',bot:'Start duel'})[format]
   $('begin').onclick=()=>{
+   const timed=!!$('timed')?.checked
    closeSheet()
    deck=list.slice()
    if(format==='bot'){startDuel();return}
@@ -95,7 +109,8 @@ function showDeckMenu(){
      personal=null
      curtain('Player two','Pick your deck in private.',()=>chooseDeck('local'),'Choose deck')
     }else startLocal(localFirst,deck)
-   }else openRoom(format==='join'?guestInvite():null)
+   }else if(roomOrigin&&!guestInvite())createSavedDuel(format==='join'?serverInvite():null,timed)
+   else openRoom(format==='join'?guestInvite():null)
   }
  }
  for(const b of $('premades').children)b.onclick=()=>select(+b.dataset.pick)
@@ -115,7 +130,7 @@ function exitMenu(){
  render()
 }
 function clearMenu(){
- if(guestInvite())history.replaceState(null,'',location.pathname+location.search)
+ if(/^#(duel|resume)=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)
  menuStep='home';format='bot';localFirst=null;deckPick=0
  deck=(savedDeck||starter).slice()
  personal=savedDeck?.slice()||null

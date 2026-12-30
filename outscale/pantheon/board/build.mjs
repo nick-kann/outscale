@@ -101,7 +101,9 @@ for(const file of ['serif.ttf','serif.license','shore.png'])copy('assets/'+file,
 for(const file of ['peerjs-1.5.5.min.js','peerjs.LICENSE','mqtt-5.14.1.js','mqtt.LICENSE'])copy('vendor/'+file,file)
 const motion=read('motion.js').replace('MOTION_ATLAS',()=>js(atlas))
  .replace('MOTION_PLAYER',()=>read('../motion/preview/player.js').replaceAll('export function','function'))
-const playProgram=[program,motion,
+const roomOrigin=process.env.PANTHEON_ROOMS||''
+if(roomOrigin&&!/^https:\/\/outscale-pantheon-rooms\.[a-z0-9-]+\.workers\.dev$|^http:\/\/(127\.0\.0\.1|localhost):[0-9]+$/.test(roomOrigin))throw Error('Invalid Pantheon service origin')
+const playProgram=[program,motion,'const roomOrigin='+js(roomOrigin),read('saved-duel.js'),
  read('menu.js'),read('link.js'),read('friends.js'),'init()'].join('\n')
 const play=read('practice.html')
  .replace('<html lang="en">','<html lang="en" data-play>')
