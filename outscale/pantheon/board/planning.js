@@ -122,6 +122,7 @@ function releaseOrder(id){
 }
 function accept(){
  if(mode!=='plan'||!pending)return
+ const confirmed=active
  releaseOrder(active)
  if(pending.link){
   releaseOrder(pending.link)
@@ -131,6 +132,10 @@ function accept(){
  const next=roster.find(id=>!orders[id])
  if(next)selectHero(next)
  else ready()
+ // The marker stays until revised. Only a new confirmation gets the accent.
+ if(!abridge.matches)$('order-'+confirmed).animate([
+  {transform:'scale(1.32)',filter:'brightness(1.7)'},{transform:'scale(1)',filter:'brightness(1)'}
+ ],{duration:350,easing:'ease-out'})
 }
 function orderDetail(id,o){
  if(o.kind==='hold')return 'Hold position'
@@ -215,7 +220,13 @@ function orderPins(){
   const [x,y]=foot(start[id].k)
   const icon=o.kind==='hold'?waitMark:o.kind==='walk'?lead:o.kind==='wall'?waitMark:bladeMark
   const dir=o.kind==='walk'?o.to===start[id].k+7?2:o.to===start[id].k-7?0:X(o.to)>X(start[id].k)?1:3:0
-  glyph(ink,icon,round(x-18),round(y-5),dir,o.skill?gold:o.kind==='hit'?amber:sky)
+  const pin=makeCanvas(28,16),c=pin.getContext('2d')
+  pin.className='orderPin';pin.id='order-'+id
+  pin.setAttribute('aria-hidden','true')
+  position(pin,round(x-25),round(y-12))
+  glyph(c,orderCheck,8,8,0,jade)
+  glyph(c,icon,22,8,dir,o.skill?gold:o.kind==='hit'?amber:sky)
+  $('bodies').append(pin)
   if(o.kind==='walk')skin(o.to,jade,'open')
   else if(o.victim&&o.victim!==id)route(ink,start[id].k,o.k,o.skill?gold:amber)
  }
@@ -300,7 +311,9 @@ function placeTargets(board=planning()){
   }
   const current=mode==='plan'&&u?.id===active
   el.setAttribute('aria-current',String(current))
-  el.setAttribute('aria-label',(current?'Commanding ':'')+(on?'Confirm ':'')+(u?heroName(u.id)+' '+u.hp+' HP, ':'')+label(k))
+  const order=mode==='plan'&&u&&!current&&orders[u.id]
+  el.setAttribute('aria-label',(current?'Commanding ':'')+(on?'Confirm ':'')+(u?heroName(u.id)+' '+u.hp+' HP, ':'')+label(k)+
+   (order?', Order set, '+describe(u.id,order):''))
  }
 }
 

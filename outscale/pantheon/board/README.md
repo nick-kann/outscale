@@ -34,7 +34,9 @@ Open **Pantheon · New board** on the OUTSCALE picker. Both solo and friend play
 
 ## Reading the board
 
-Cyan corners frame the fighter receiving orders. Its outline and name match the tile. Confirm a gold target to move the frame to the next fighter, or tap another ally to change the order. The frame stays visible while aiming, including when a move straight up is legal.
+Cyan corners frame the fighter receiving orders. Its outline and name match the tile. The larger fighter by the controls shows the same idle or wounded pose. The frame stays visible while aiming, including when a move straight up is legal.
+
+Tap a target to preview your order. Tap again to confirm. A small green check appears at the fighter’s feet beside the action icon, and the frame moves to the next fighter. Tap a checked ally to revise that order. The checks clear for playback. Reduced motion keeps the checks and skips the brief emphasis on confirmation.
 
 The hand shows bronze for Common, blue for Rare, gold for Legendary and a multicolor foil for Mythic. Count the one to four diamonds above the name or check the tier in the deck builder. [Collection assignments](../roster.md#proposed-collection) are provisional and have no effect on play. Reduced motion keeps the frame and skips the glint and the movement of the corners.
 

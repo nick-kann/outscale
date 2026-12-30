@@ -1,3 +1,5 @@
+/* The command portrait fits the same 72px source height as #actor. */
+#heroBox #actorPose{width:155.556%;height:133.333%;bottom:0;z-index:0;filter:drop-shadow(0 2px 1px #090610) drop-shadow(0 0 8px #ffa94024)}
 /* Match the original 64 × 72 sprite within the wider sheet cell.
    The image remains the effect target during its entrance. */
 .pawn .poseSheet{position:absolute;bottom:0;left:-37.5%;width:175%;height:133.3333%;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 1px 1px #20101a66);display:none}

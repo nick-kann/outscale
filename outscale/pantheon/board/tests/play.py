@@ -66,6 +66,7 @@ def lock(page, step=None):
             page.locator(f'#hit [data-k="{21+step}"]').click()
         mode(page, 'ready')
         assert page.locator('#focusMark').is_hidden()
+        assert page.locator('#order-mulan').is_visible()
         button(page, 'Lock in')
 
 
@@ -114,6 +115,29 @@ def play(browser):
         button(host, 'Leave duel')
         button(host, 'Confirm exit')
     print("All difficulties and deck builder passed",flush=True)
+    # A preview leaves the attacker active. Confirming marks only that
+    # fighter, and reselecting it for revision removes its check.
+    host.evaluate("""()=>{
+        const s=createMatch([starter,starter],42)
+        s.round=13
+        for(const u of [spawn('leonidas',23),spawn('robin',36,false,1),spawn('tin',24,true)])s.board[u.id]=u
+        enterRound(s);cancelLab()
+    }""")
+    target = host.locator('#hit [data-k="24"]')
+    target.click()
+    assert host.locator('.orderPin').count() == 0
+    target.click()
+    assert host.locator('#order-leonidas').is_visible()
+    assert 'Order set' in host.locator('#hit [data-k="23"]').get_attribute('aria-label')
+    host.wait_for_selector('#actorPose:visible')
+    assert host.evaluate("""()=>{
+        const tile=$('u-robin').querySelector('.poseSheet')
+        return active==='robin' && tile.dataset.pose==='wounded' && tile.toDataURL()===$('actorPose').toDataURL()
+    }""")
+    host.locator('#hit [data-k="23"]').click()
+    assert host.locator('.orderPin').count() == 0
+    host.evaluate("returnLobby()")
+    print("Order confirmation, portrait and revision passed", flush=True)
     host.locator('[data-mode-choice=friends]').click()
     host.locator('[data-mode-choice=local]').click()
     button(host, 'Next player')

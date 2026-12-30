@@ -50,6 +50,7 @@ with sync_playwright() as pw:
             page.locator('#hit [data-k="17"]').tap()
             assert page.evaluate("""()=>orders.genie.choice==='Life' && $('omens').textContent.includes('Palm')
               && active==='robin' && $('focusMark').dataset.fighter===active
+              && $('order-genie').getAnimations().length===0
               && document.querySelectorAll('.palm').length===5 && $('hit').children.length===49 &&
               document.documentElement.scrollWidth===innerWidth && [...$('hit').children,$('tools')].every(el=>{
               const b=el.getBoundingClientRect()

@@ -208,6 +208,23 @@ function arrowhead(c,x,y,dx,dy,pal,mag=1){
  for(let [u,v,k] of fill)pix(c,u,v,pal[k])
 }
 
+const orderCheck=[
+ '....########....',
+ '..##tttttttt##..',
+ '.#ttpppppppptt#.',
+ '.#tppppppppppt#.',
+ '#tppppppppwwwpt#',
+ '#tpppppppwwwppt#',
+ '#tppppppwwwpppt#',
+ '#tpwwppwwwppppt#',
+ '#tpwwwwwwpppppt#',
+ '#tppwwwwppppppt#',
+ '#tpppwwpppppppt#',
+ '#spppppppppppps#',
+ '.#spppppppppps#.',
+ '.#ssppppppppss#.',
+ '..##ssssssss##..',
+ '....########....']
 const bladeMark=[
  '........###',
  '.......#wg#',
