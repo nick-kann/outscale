@@ -1,0 +1,6 @@
+/* Keep the storm available throughout a summon or replay. Preserve the
+   flight layer, which also controls how Chromium blends the dock. */
+#play:not(.laurel) #breeze,
+#play:not([data-mode="film"]):not([data-summoning]) #weather{display:none}
+#play.laurel #breeze{height:auto;bottom:auto}
+#board,#aim{height:auto;bottom:auto}

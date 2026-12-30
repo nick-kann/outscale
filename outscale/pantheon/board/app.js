@@ -1,0 +1,76 @@
+function layout(force=false){
+ const w=$('viewport').clientWidth,h=$('viewport').clientHeight
+ const scale=min(w/W,h/692),next=min(930,round(h/scale))
+ preview.style.height=next+'px'
+ preview.style.transform='translate(-50%,-50%) scale('+scale+')'
+ if(!force&&next===H&&canvas.width===W)return
+ if(grab)cancelGrab()
+ H=next
+ preview.classList.toggle('small',H<774)
+ for(let c of [ground,ink,air,weather]){
+  c.canvas.width=W;c.canvas.height=(c===ground||c===ink)?H-200:H;c.imageSmoothingEnabled=false
+ }
+ surface()
+ if(mode==='film')paintBeat()
+ else if(mode==='end')endRound()
+ else if(mode==='ready'){clean();body(planning());orderPins()}
+ else render()
+}
+function arena(next){
+ if(valley===next||mode==='film'||watching||grab)return
+ valley=next;layout(true)
+ sections()
+}
+async function init(){
+ await Promise.all([shore.decode(),document.fonts.load('500 22px Book'),prepareIdle()])
+ grass();elementGlyph($('focusMark'),focus)
+ for(const [key,name] of [['hit','Attack'],['walk','Move'],['hold','Hold Position'],['skill','Signature']]){
+  const el=document.createElement('button')
+  el.className=key;el.dataset.action=key;el.innerHTML='<canvas class="glyph"></canvas>'+name
+  elementGlyph(el.firstChild,pointer)
+  el.onclick=()=>{if(choices(active,key).length)setAction(key);else explainAction(key)}
+  $('commands').append(el)
+ }
+ for(let k of cells){
+  const el=document.createElement('button');el.dataset.k=k
+  el.onclick=()=>{if(!watching&&!grab)chooseCell(k)}
+  el.onpointerenter=e=>{
+   if(mode==='deal'&&card&&!watching&&!grab&&!lift&&slot==null&&e.pointerType==='mouse'&&home().includes(k)){
+    hover=k;clean();markLanes(state.marks);showHand()
+   }
+  }
+  el.onpointerleave=e=>{
+   if(mode==='deal'&&hover!=null&&!lift&&!grab&&e.pointerType==='mouse'){hover=null;clean();markLanes(state.marks);showHand()}
+  }
+  $('hit').append(el)
+ }
+ // Keep the browser from interpreting a fast drag as a fling and eating the next tap.
+ $('hand').addEventListener('touchmove',e=>{if(grab?.live&&e.cancelable)e.preventDefault()},{passive:false})
+ document.addEventListener('pointermove',drag)
+ document.addEventListener('pointerup',release)
+ document.addEventListener('pointercancel',release)
+ window.addEventListener('blur',cancelGrab)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelGrab()})
+ $('watch').onclick=openGuide
+ $('ownSide').onclick=()=>inspectSide(0)
+ $('theirSide').onclick=()=>inspectSide(1)
+ $('strand').onclick=()=>arena(false);$('valley').onclick=()=>arena(true)
+ window.addEventListener('keydown',e=>{
+  if(e.repeat)return
+  if(e.key==='Escape'){
+   if(!$('sheet').hidden)closeSheet()
+   else if(grab)cancelGrab()
+   else if(mode==='deal')selectCard(null)
+   else if(mode==='inspect')closeThreat()
+   else if(mode==='ready')edit()
+   else if(mode==='plan')backToDeal()
+  }
+  if($('sheet').hidden&&mode==='plan'){
+   const dir={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key]
+   if(dir&&neighbors[start[active].k].includes(start[active].k+dir)){e.preventDefault();chooseCell(start[active].k+dir)}
+  }
+ })
+ layout(true)
+ if(params.has('guide'))openGuide()
+ new ResizeObserver(()=>layout()).observe($('viewport'))
+}

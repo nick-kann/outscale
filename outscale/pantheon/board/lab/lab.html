@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100e17"><title>Pantheon · Expert trials</title>
+<style>
+@font-face{font-family:Book;src:url(@@FONT@@);font-weight:400 800;font-display:swap}
+:root{color-scheme:dark;--parchment:#ffe6b4;--dim:#bdaea0;--stroke:linear-gradient(to right,#c38c4411,#cf9c64b8,#c38c4411) 1}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#090910;color:#fff4db;font:18px/1.16 Book,Georgia,serif;text-rendering:optimizeLegibility}
+main{width:min(100%,520px);margin:auto;min-height:100dvh;background:linear-gradient(#1b1319,#110f18 55%,#0d0d15);padding-bottom:max(12px,env(safe-area-inset-bottom))}
+header{height:clamp(110px,22dvh,180px);position:relative;display:grid;place-content:center;text-align:center;isolation:isolate;text-shadow:0 2px 3px #20121e,0 1px 5px #1f141c;padding-top:env(safe-area-inset-top)}
+header:before,header:after{content:'';position:absolute;inset:0;z-index:-1}
+header:before{background:url(@@SHORE@@) center 6%/100% auto;image-rendering:pixelated}
+header:after{background:linear-gradient(#100919a8,#11091d54 45%,#1a131a)}
+header span,h2,.colhead,label{font:500 13px/1.12 Book,Georgia,serif;text-transform:uppercase;letter-spacing:1.55px;color:var(--parchment)}
+h1{font:500 clamp(38px,10vw,50px)/1.07 Book,Georgia,serif;letter-spacing:.7px;margin:2px 0}
+header span{letter-spacing:4.8px;font-size:14px}
+header small{font-size:17px}
+section{margin:0 5%}
+nav,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+nav{height:42px}
+button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none;background:none;border:0;padding:0;touch-action:manipulation}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,a:focus-visible{outline:2px solid #ffdc8d}
+nav button{padding:9px 5px;font:500 17px Book;color:var(--dim);position:relative}
+nav button[aria-pressed=true]{color:var(--parchment)}
+nav button[aria-pressed=true]:after{content:'';position:absolute;bottom:2px;inset-inline:0;border-bottom:1px solid;border-image:var(--stroke)}
+h2{font-size:12px;letter-spacing:1.25px}
+.colhead,.line{display:grid;align-items:center;grid-template-columns:42% 20% 19% 19%;width:100%;text-align:right;font-variant-numeric:lining-nums tabular-nums}
+.colhead{text-transform:none;letter-spacing:.25px;color:#dabb8d;font-size:15px;min-height:33px;border-block:1px solid;border-image:var(--stroke)}
+.colhead span:first-child{text-align:left}
+.line{position:relative;min-height:clamp(45px,6.8dvh,63px);color:#e8e1d6;font-size:19px;border-bottom:1px solid #70553d4a}
+.line[aria-pressed=true]{color:#ffe2a0;background:linear-gradient(90deg,transparent,#9d673e37 22%,#bb874027 77%,transparent);border-image:var(--stroke)}
+.line span:first-child{display:flex;align-items:center;gap:6px;white-space:nowrap;text-align:left;color:#fff1d2}
+.line img{width:clamp(28px,9vw,42px);height:40px;object-fit:contain;image-rendering:pixelated}
+.line[aria-pressed=true]:before,.play:before{content:"";background:#ffcf77;clip-path:polygon(0 0,40% 0,40% 15%,65% 15%,65% 32%,86% 32%,86% 42%,100% 42%,100% 58%,86% 58%,86% 68%,65% 68%,65% 85%,40% 85%,40% 100%,0 100%,0 80%,15% 80%,15% 20%,0 20%);width:10px;height:12px;display:inline-block}
+.line[aria-pressed=true]:before{position:absolute;left:-12px}
+.line span:nth-child(2){color:#9fe0dd}
+.line[aria-pressed=true] span{color:#ffe4a0}
+#what{margin:13px 0 10px;font-size:17px;line-height:1.17;color:#e5d6c0;min-height:2.4em}
+#what strong{font-weight:500;color:var(--parchment)}
+footer{margin-top:12px;min-height:57px;border-block:1px solid;border-image:var(--stroke)}
+footer>*{min-height:45px;display:flex;align-items:center;justify-content:center;flex:1}
+footer a.play{color:#ffe4aa;gap:9px;font-size:20px;white-space:nowrap}
+footer button{font-size:18px}
+#progress{height:3px;background:#423038}
+#bar{transform-origin:left;transform:scaleX(0);background:#edbd6c;height:100%}
+p{margin:10px 0 0;color:#c5b7a9;font-size:16px;line-height:1.21}
+#note{min-height:2.4em}
+details{margin-top:14px;padding-bottom:14px}
+summary{font-size:17px;cursor:pointer;color:#ecd1a3}
+@media(min-width:700px){body{background:radial-gradient(ellipse at center,#241920,#090910 75%)}main{box-shadow:0 0 35px #03030680}}
+@media(max-width:365px){.line{font-size:16px}.line span:first-child{gap:4px}nav button{font-size:15px;padding-inline:3px}.colhead{font-size:13px}footer button{font-size:16px}footer a.play{font-size:17px}p,#what{font-size:15px}header{height:95px}}
+header{height:clamp(92px,17dvh,153px)}
+#tabs{display:flex;justify-content:center;gap:26px;height:40px;border-bottom:1px solid;border-image:var(--stroke)}
+#tabs button{font-size:18px}
+#tabs button[aria-pressed=true]:after{background:#ffcf77}
+.subtle{color:#ffdc95}
+#scene{display:block;position:relative;width:min(100%,360px);height:auto;max-height:42dvh;object-fit:contain;image-rendering:pixelated;margin:9px auto}
+#buttons button{font-size:19px;min-width:80px;text-align:center;padding:11px 8px}
+#buttons{justify-content:center;gap:14px}
+#caption{font-size:19px;color:#eddfca;margin:8px 0;min-height:3.5em}
+#outcome{font-weight:500;font-size:23px;margin:12px 0 0;color:var(--parchment)}
+footer button.play{font-size:20px;gap:10px;color:var(--parchment)}
+footer button.play:before{display:inline-block}
+#bars .line span:first-child{font-size:18px}
+[hidden]{display:none!important}
+#test:disabled{opacity:.6}
+#test.testing{color:#ffc99a}
+details{margin-top:8px}
+@media(max-height:700px){#scene{max-height:34dvh}#outcome{font-size:20px}#caption{font-size:17px}p{margin-top:6px}header{height:90px}#what{margin-block:6px}footer{min-height:48px;margin-top:8px}#buttons{height:38px}}
+</style></head>
+<body><main>
+<header><span>Pantheon</span><h1>Expert trials</h1><small>3,168 duels &nbsp; ◆ &nbsp; 144 paired deals</small></header>
+<nav id="tabs"><button id="testTab">Bot comparison</button><button id="moveTab">Mulan’s move</button></nav>
+<section id="compare">
+<nav id="speed"><h2>CPU slowdown</h2><button data-rate="1">1×</button><button data-rate="4">4×</button><button data-rate="6">6×</button><button data-rate="local" disabled>This device</button></nav>
+<div class="colhead"><span>Choose a bot</span><span>vs Hard</span><span>Typical</span><span>95th</span></div>
+<div id="table"></div>
+<div id="progress"><div id="bar"></div></div>
+<div id="what"></div>
+<footer><button id="test">Test this device</button><a id="play" class="play">Play Expert</a></footer>
+<p id="note" role="status"></p>
+<p>Times in milliseconds per decision. The last column shows how long 95% of decisions took or less.</p>
+<details><summary>How much CPU did we save?</summary><p>COST_FINDING</p></details>
+<details><summary>How the trials work</summary><p>Each Expert setting played 288 games against Hard. The same deals were played from both sides. A win earns one point and a draw earns half. Scores stay fixed when you test your device.</p><p>The number beside Expert limits how many possible futures it simulates per turn. All versions see the same public information. They sample possible hands without seeing your hidden cards.</p><p>Each desktop setting uses 96 timed decisions per bot. The device test runs 24 positions per bot in a background worker, after warming up. It excludes drawing the game and starting the worker.</p></details>
+</section>
+<section id="study" hidden>
+<nav id="buttons"><button id="normalPath">Normal</button><button id="hardPath">Hard</button></nav>
+<canvas id="scene" width="270" height="256" role="img"></canvas>
+<h3 id="outcome"></h3>
+<div id="caption" aria-live="polite"></div>
+<footer><button id="prev">Back</button><button id="next" class="play">Next turn</button></footer>
+<p>From a two-round test with 2 HP left. Switch between Normal and Hard to compare moves. The gold column is the goal.</p>
+</section>
+</main>
+<script>
+const benchCode=BENCH_SOURCE,pairs=MATCH_POINTS,profiles=CPU_SAMPLES
+const byId=id=>document.getElementById(id)
+const data={
+ lookahead:['Hard','@@ROBIN_IMG@@'],
+ 84:['Expert · 84','@@DAVID_IMG@@'],
+ 168:['Expert · 168','@@MULAN_IMG@@'],
+ 336:['Expert · 336','@@ATHENA_IMG@@'],
+ 672:['Expert · 672','@@ZEUS_IMG@@']
+}
+const recommendation=EXPERT_BUDGET
+const keys=['lookahead','84','168','336','672']
+let pick=String(recommendation),mode='4',runner=null
+const fmt=x=>x<.1?'<0.1':x.toFixed(1)
+try{const saved=JSON.parse(sessionStorage.getItem('pantheon.expert.v2'));if(saved){profiles.local=saved;mode='local'}}catch{}
+function refresh(){
+ for(const el of document.querySelectorAll('#speed button')){
+  el.setAttribute('aria-pressed',el.dataset.rate===mode)
+  el.disabled=!!runner||el.dataset.rate==='local'&&!profiles.local
+  el.onclick=()=>{mode=el.dataset.rate;refresh()}
+ }
+ for(const key of keys){
+  const [name,img]=data[key],el=byId('row-'+key),numbers=profiles[mode][key]
+  const score=key==='lookahead'?'—':pairs[key+' vs lookahead'].points[0].toFixed(1)+'%'
+  el.setAttribute('aria-pressed',pick===key)
+  el.innerHTML='<span><img src="'+img+'" alt="">'+name+'</span><span>'+score+'</span><span>'+fmt(numbers.median)+'</span><span>'+fmt(numbers.p95)+'</span>'
+ }
+ const isHard=pick==='lookahead'
+ const entry=pairs[pick+' vs lookahead']
+ byId('what').textContent=isHard?'Hard checks a second round near the goal or when Odin threatens a lane. See Mulan’s move above.':
+  (pick===String(recommendation)?'Expert default. ':'')+pick+' simulations per turn. Against Hard, '+entry.wdl[0]+' wins, '+entry.wdl[1]+' draws and '+entry.wdl[2]+' losses.'
+ byId('play').href='practice.html?valley&level='+(isHard?'hard':'expert&budget='+pick)
+ byId('play').textContent=isHard?'Play Hard':'Play Expert'
+ if(!runner)byId('note').textContent=mode==='local'?'Measured on this device. Results stay in this tab.':mode==='1'?'Desktop Chromium at normal speed. Run the test to see your phone’s timings.':'Desktop Chromium slowed '+mode+'×. Run the test to see your phone’s timings.'
+}
+for(const key of keys){
+ const el=document.createElement('button')
+ el.id='row-'+key;el.className='line'
+ el.onclick=()=>{pick=key;refresh()}
+ byId('table').append(el)
+}
+function endTest(message){
+ runner?.terminate();runner=null
+ byId('test').classList.remove('testing')
+ byId('test').textContent=profiles.local?'Test again':'Test this device'
+ byId('bar').style.transform='scaleX(0)'
+ refresh()
+ if(message)byId('note').textContent=message
+}
+byId('test').onclick=()=>{
+ if(runner){endTest('Test canceled.');return}
+ let url
+ const failed=()=>endTest('The browser could not start a worker. Desktop timings are still available.')
+ try{
+  url=URL.createObjectURL(new Blob([benchCode],{type:'text/javascript'}))
+  runner=new Worker(url)
+  byId('test').classList.add('testing');byId('test').textContent='Cancel test'
+  refresh()
+  byId('note').textContent='Warming up the bots. Keep this tab open.'
+  runner.onmessage=e=>{
+   const d=e.data
+   if(d.error)return failed()
+   if(d.scores){
+    profiles.local=d.scores;mode='local'
+    try{sessionStorage.setItem('pantheon.expert.v2',JSON.stringify(profiles.local))}catch{}
+    endTest()
+   }else{
+    byId('note').textContent='Testing position '+d.progress+' of '+d.total+' on this device…'
+    byId('bar').style.transform='scaleX('+(d.progress/d.total)+')'
+   }
+  }
+  runner.onerror=failed;runner.postMessage('start')
+ }catch{failed()}
+ finally{if(url)URL.revokeObjectURL(url)}
+}
+refresh()
+
+
+// Illustrate the exact two-round fixture in example.cjs. Show only D–G
+// and rows 2–5 so a phone can display both endpoints without zooming.
+const board=byId('scene'),ctx=board.getContext('2d')
+const mulan=new Image(),leon=new Image()
+mulan.src='@@MULAN_IMG@@';leon.src='@@LEONIDAS_IMG@@'
+let hard=true,turn=0
+function draw(){
+ const c=ctx
+ let seed=127
+ const rnd=n=>Math.floor((seed=(seed*16807)%2147483647)/2147483647*n)
+ const paint=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h)}
+ const pt=(x,y)=>[29+60*x,25+56*y]
+ c.clearRect(0,0,270,256);c.imageSmoothingEnabled=false
+ c.font='500 16px Book';c.textAlign='center'
+ for(let i=0;i<4;i++){
+  c.fillStyle=i===3?'#ffe89a':'#d7c2a8'
+  c.fillText('DEFG'[i],59+i*60,17)
+  c.fillStyle='#d7c2a8';c.fillText(String(i+2),14,58+i*56)
+ }
+ for(let y=0;y<4;y++)for(let x=0;x<4;x++){
+  const [u,v]=pt(x,y),goal=x===3
+  const base=goal?'#75553d':['#403542','#433a49','#453845','#493945'][rnd(4)]
+  paint(u,v,60,56,'#211926');paint(u+1,v+1,58,54,base)
+  paint(u+2,v+1,55,1,goal?'#e1ac55':'#8c6b6d')
+  paint(u+1,v+2,1,51,goal?'#aa7346':'#816065')
+  paint(u+4,v+53,53,2,'#241c2a77')
+  for(let i=0;i<88;i++){
+   paint(u+2+rnd(51),v+3+rnd(48),rnd(6)+1,1+rnd(2),['#34223838','#ffdaa512','#ffa0800c','#31172326'][rnd(4)])
+  }
+  if(goal)for(let k=0;k<4;k++)paint(u+55,v+1+k*14,2,8,'#ffcb71')
+ }
+ function hilite(x,y,tint,edge){
+  const [a,b]=pt(x,y)
+  paint(a+2,b+2,56,52,tint)
+  for(const i of [0,1])for(const j of [0,1]){
+   paint(a+3+i*42,b+3+j*48,12,2,edge)
+   paint(a+3+i*52,b+3+j*38,2,12,edge)
+  }
+ }
+ function arrow(x,y,x1,y1,tone){
+  const [a,b]=pt(x,y),[u,v]=pt(x1,y1)
+  for(let i=3;i<9;i++){
+   const k=a+30+(u-a)*i/10,l=b+28+(v-b)*i/10
+   paint(k-2,l-2,5,4,'#291729');paint(k-1,l-1,3,2,tone)
+  }
+  for(let i=-5;i<=5;i++){
+   const d=6-Math.abs(i)
+   const xx=u+30+(x===x1?i:-4),yy=v+28+(x===x1?-4:i)
+   paint(xx-1,yy-1,x===x1?3:d+2,x===x1?d+2:3,'#201626')
+   paint(xx,yy,x===x1?1:d,x===x1?d:1,tone)
+  }
+ }
+ function hero(img,x,y,foe,hp,total){
+  if(!img.complete||!img.naturalWidth)return
+  const [a,b]=pt(x,y)
+  paint(a+11,b+47,39,5,'#120b1988');paint(a+17,b+45,26,8,'#130d1c55')
+  c.save();c.translate(a+30,b+51);if(foe)c.scale(-1,1)
+  c.drawImage(img,-23,-45,46,46);c.restore()
+  paint(a+11,b+1,37,6,'#160d1e')
+  for(let i=0;i<total;i++)paint(a+12+Math.round(i*36/total),b+2,36/total-1,4,i<hp?foe?'#ff9468':'#87e1fa':'#553849')
+ }
+ if(turn===0){
+  hilite(2,1,'#e765422f','#ff9970');arrow(2,0,2,1,'#ff9d75')
+  hilite(2,hard?3:2,'#ffbf452e','#ffe29e')
+  arrow(1,2,2,hard?3:2,'#ffdc86')
+ }else if(turn===1){
+  hilite(3,hard?3:2,'#ffca3f30','#ffe488')
+  arrow(2,hard?3:2,3,hard?3:2,'#ffdc86')
+  if(!hard)hilite(2,2,'#fc542f52','#ff855b')
+ }else if(hard)hilite(3,3,'#ffcc4040','#ffda7c')
+ else{
+  hilite(2,2,'#ff464336','#ff9260')
+  const [u,v]=pt(2,2)
+  c.fillStyle='#ffe2c0';c.font='500 23px Book';c.fillText('−2',u+30,v+36)
+ }
+ hero(leon,2,turn?1:0,true,6,6)
+ if(turn<2||hard)hero(mulan,1+turn,hard&&turn?3:2,false,2,4)
+ const words=hard?[
+  ['Hard · Flank','Mulan looks one turn further. She flanks to F5 so Leonidas can’t reach her when she needs to cross.'],
+  ['One square out of reach','Leonidas moved to F3. From there he can hit F4 but can’t reach Mulan on F5. Her path to G5 is clear.'],
+  ['Mulan wins','She reaches G5 safely. This route worked against all six legal first orders Leonidas could give in this position.']
+ ]:[
+  ['Normal · Move','Mulan heads straight for F4. Leonidas moves to F3 on the same turn. Both moves are legal.'],
+  ['The danger appears','Mulan needs just one more step. Leonidas is now next to her and can deal 2 damage before she moves.'],
+  ['The crossing fails','Leonidas hits first. Mulan loses her last 2 HP before reaching G4. Round 20 ends in a draw.']
+ ]
+ byId('normalPath').setAttribute('aria-pressed',!hard);byId('hardPath').setAttribute('aria-pressed',hard)
+ byId('outcome').textContent=words[turn][0]
+ byId('caption').textContent=words[turn][1]
+ board.setAttribute('aria-label',words[turn][1])
+ byId('prev').textContent=turn?'Back':'Bot trials'
+ byId('next').textContent=['See orders','See outcome','Replay'][turn]
+}
+function selectTab(study){
+ byId('compare').hidden=study;byId('study').hidden=!study
+ byId('testTab').setAttribute('aria-pressed',!study);byId('moveTab').setAttribute('aria-pressed',study)
+ if(study)draw()
+}
+byId('next').onclick=()=>{turn=(turn+1)%3;draw()}
+byId('prev').onclick=()=>{if(turn){turn--;draw()}else selectTab(false)}
+byId('normalPath').onclick=()=>{hard=false;draw()}
+byId('hardPath').onclick=()=>{hard=true;draw()}
+byId('testTab').onclick=()=>selectTab(false)
+byId('moveTab').onclick=()=>selectTab(true)
+selectTab(new URLSearchParams(location.search).has('mulan'))
+Promise.all([document.fonts.ready,mulan.decode(),leon.decode()]).then(draw)
+</script></body></html>

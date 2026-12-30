@@ -1,0 +1,194 @@
+let lastDraw=null,film=[],beat=0,paused=false,elapsed=0,frameId,stamp=0,path
+function returnLobby(){
+ cancelLab()
+ stopTimer();cancelAnimationFrame(frameId);serial++;clearLift();finishEntrance()
+ mode='lobby';state=nextState=scene=pending=active=card=slot=hover=null
+ $('message').hidden=true;$('time').style.transform='scaleX(0)'
+ render()
+}
+function startDuel(){
+ seed=crypto.getRandomValues(new Uint32Array(1))[0]
+ enterRound(createMatch([deck,styles[profile].deck],seed))
+}
+function enterRound(s){
+ lastDraw=state&&s.round>1?s.teams[0].hand.find(k=>!state.teams[0].hand.includes(k)):null
+ state=s;ignoreClickUntil=0;serial++;stopTimer();cancelAnimationFrame(frameId)
+ orders={};summons=[];scene=nextState=active=pending=card=slot=hover=null
+ $('message').hidden=true
+ start=state.board;roster=mine(start,0).map(u=>u.id);hand=state.round<=12?state.teams[0].hand:[]
+ requestLab()
+ mode='deal';makeHand();render()
+ if(!hand.some(possible)&&roster.length)toOrders()
+}
+function reveal(){
+ if(mode!=='ready'&&mode!=='deal')return
+ if(awaitLab())return
+ stopTimer();finishEntrance();clearLift()
+ const result=resolveRound(state,[{orders,drops:summons},botPlan])
+ scene=result.scene;nextState=result.next
+ film=buildFilm(scene)
+ replay()
+}
+function buildFilm(s){
+ const reel=[],act=(name,type,board,lines,duration,data=[])=>reel.push({name,type,board,lines,duration,data})
+ const cast=Object.keys(s.orders).filter(id=>s.orders[id].skill)
+ const guards=s.fired.filter(id=>passive(id))
+ const groups=(items,fn)=>{for(let i=0;i<items.length;i+=4)fn(items.slice(i,i+4))}
+ const entrants=s.drops.filter(u=>u.id!=='zeus'||!s.drops.some(v=>v.id==='r-zeus'))
+ if(s.drops.length)act('Summons','drop',s.opening,s.drops.map(u=>eventLine(u.id,'Arrives at '+label(u.k))),max(980,...entrants.map(u=>entranceInfo(u.id).duration+330)),entrants)
+ if(cast.length)groups(cast,list=>{
+  const spotlight=list.length===1&&cards[list[0]][1]>=5
+  const lines=list.map(id=>spotlight?'<div class="cut"><img alt="" src="'+assets[id]+'"><div><strong>'+cards[id][5]+'</strong><span>'+(s.opening[id].foe?'Rival · ':'Ally · ')+heroName(id)+'</span></div></div>':eventLine(id,describe(id,s.orders[id])))
+  act('Signatures','cast',s.protectedBoard,lines,1350+list.length*185,list)
+ })
+ const actors=[...new Set(s.attacks.map(a=>a.id))]
+ if(actors.length)groups(actors,list=>{
+  const strikes=s.attacks.filter(a=>list.includes(a.id)).map(a=>{
+   if(!a.skill||baseId(a.id)!=='zeus')return {...a,source:a.id}
+   const path=s.orders[a.id].hits,index=path.findIndex(h=>h.victim===a.v)
+   return {...a,source:index?path[index-1].victim:a.id,chain:index,count:path.length}
+  })
+  act('Attacks','attack',s.protectedBoard,list.map(id=>{
+   const hits=strikes.filter(a=>a.id===id)
+   return eventLine(id,hits.map(a=>short(a.v)+' −'+a.amount).join(' · '))
+  }),1470+list.length*160,strikes)
+ })
+ const targets=[...new Set([...Object.keys(s.damage),...guards,...s.saved])]
+ const stopped=s.notes.filter(note=>note.includes('canceled')||note.includes('sealed'))
+ if(stopped.length)act('Interrupted','quiet',s.protectedBoard,stopped.map(note=>'<p>'+note+'</p>'),1350)
+ if(targets.length)groups(targets,list=>act('After the clash','damage',s.hits,list.map(id=>{
+  const u=s.hits[id],n=s.blocked[id]||0
+  return eventLine(id,(s.saved.includes(id)?'Revived · ':n?n+' blocked · ':'')+(u.hp?u.hp+' HP left':'Defeated'))
+ }),1200+list.length*180,list))
+ if(s.steps.length)act('Movement','move',s.alive,s.steps.map(m=>eventLine(m.id,m.clash?'Clash on '+label(m.to)+' · stays':label(m.from)+' → '+label(m.to))),1540)
+ if(s.delayed.length)act('Gungnir','delayed',s.after,s.delayed.map(id=>eventLine(id,s.after[id].hp?'−3 · '+s.after[id].hp+' HP left':'Defeated')),1500,s.delayed)
+ if(s.crossings.length)act('Breakthrough','score',s.after,s.crossings.map(u=>eventLine(u.id,'Crosses at '+label(u.k))),1400,s.crossings)
+ if(!reel.length)act('Both sides wait','quiet',s.final,['<p>Neither side advanced.</p>'],900)
+ return reel
+}
+function replay(){
+ $('message').hidden=true
+ mode='film';paused=false;beat=elapsed=0;serial++
+ sections();paintBeat()
+}
+function paintBeat(){
+ cancelAnimationFrame(frameId)
+ const b=film[beat]
+ clean();body(b.board)
+ story(b.name,b.lines,(beat+1)+' / '+film.length)
+ if(b.type==='move')path=passage(scene.alive,scene.moved,scene.steps)
+ if(b.type==='attack')for(const a of b.data)route(ink,b.board[a.source].k,b.board[a.v].k,a.skill?gold:b.board[a.id].foe?amber:sky)
+ if(b.type==='cast')for(const id of b.data){
+  const o=scene.orders[id]
+  skin(o.k,gold,'set')
+  if(o.mark!=null)markLanes([{foe:b.board[id].foe,lane:o.mark}])
+ }
+ if(b.type==='score')for(const u of b.data)skin(u.k,gold,'set')
+ if(b.type==='delayed')markLanes(state.marks)
+ filmControls()
+ stamp=performance.now();animateBeat(stamp)
+}
+function filmControls(){
+ footnote('Round '+state.round,paused?'Paused':'Both sides',paused?[
+  ['Back',()=>changeBeat(-1),'quiet'],['Play',pauseFilm,'go'],['Next',()=>changeBeat(1)],['Skip',endRound,'quiet']
+ ]:[['Pause',pauseFilm],['Skip',endRound,'quiet']])
+}
+function pauseFilm(){
+ paused=!paused
+ filmControls();cancelAnimationFrame(frameId)
+ if(!paused){stamp=performance.now();animateBeat(stamp)}
+}
+function changeBeat(n){
+ beat=max(0,beat+n);elapsed=0
+ if(beat===film.length)endRound()
+ else paintBeat()
+}
+function animateBeat(now){
+ if(mode!=='film')return
+ elapsed+=min(80,now-stamp);stamp=now
+ const b=film[beat],t=sat(elapsed/b.duration)
+ $('time').style.transform='scaleX('+t+')'
+ air.clearRect(0,0,W,H);$('damage').replaceChildren()
+ const f=abridge.matches?1:t
+ switch(b.type){
+  case 'drop':
+   for(const u of b.data)drawEntrance(u.id,u.k,sat(elapsed/entranceInfo(u.id).duration),$('u-'+u.id),true)
+   break
+  case 'cast':
+   for(const id of b.data){
+    const u=b.board[id],o=scene.orders[id]
+    baseRing(air,...foot(u.k),24,6,gold)
+    if(o.kind==='heal'||o.kind==='shield'||o.kind==='seal'||o.kind==='wall'){
+     sparks(o.k,f,jade)
+     flyText(o.k,o.kind==='heal'?'+'+scene.heals[o.victim]:o.kind==='seal'?'Sealed':'Guard',f,true)
+    }
+   }
+   break
+  case 'attack':
+   for(const a of b.data){
+    const u=b.board[a.source],v=b.board[a.v],p=a.skill?gold:u.foe?amber:sky
+    if(a.chain!==undefined){
+     const jump=(f-.09)/.68*a.count-a.chain
+     if(jump>0&&jump<1.33)chainArc(u.k,v.k,jump)
+     sparks(v.k,sat((jump-.52)/1.12),gold)
+     continue
+    }
+    const travel=phaseAt(f,.16,.64)
+    if(distance(u.k,v.k)===1)slash(u.k,v.k,travel,p)
+    else shoot(u.k,v.k,travel,p,a.skill)
+    sparks(v.k,phaseAt(f,.61,.95),p)
+   }
+   break
+  case 'damage':case 'delayed':
+   for(const id of b.data){
+    const u=b.board[id],n=b.type==='delayed'?3:(scene.damage[id]||0)-(scene.blocked[id]||0)
+    const msg=b.type==='delayed'?'−3':scene.saved.includes(id)?'Revived':n?'−'+n:scene.damage[id]?'Guard':cards[id][5]
+    flyText(u.k,msg,f,!n||scene.saved.includes(id))
+    if(!u.hp)$('u-'+id).style.opacity=1-.83*phaseAt(f,.55,.96)
+   }
+   break
+  case 'move':{
+   const move=phaseAt(f,.17,.81)
+   followRanks(path,(1-cos(PI*move))/2,move)
+   for(const m of scene.steps)if(m.clash)sparks(m.to,phaseAt(f,.45,.9),amber)
+   break
+  }
+  case 'score':for(const u of b.data)baseRing(air,...foot(u.k),25,6,gold)
+ }
+ if(paused)return
+ if(t>=1){changeBeat(1);return}
+ frameId=requestAnimationFrame(animateBeat)
+}
+function showLog(){
+ if(mode==='film'&&!paused)pauseFilm()
+ showSheet('<div class="sheetTop">Round '+state.round+'<small>Battle log</small></div><div class="log">'+film.map(b=>'<h3>'+b.name+'</h3>'+b.lines.join('')).join('')+
+ scene.notes.filter(msg=>!msg.includes('canceled')&&!msg.includes('sealed')).map(msg=>'<p>'+msg+'</p>').join('')+'</div><div class="links tail"><button id="back">Back</button></div>')
+ $('back').onclick=closeSheet
+}
+function endRound(){
+ cancelAnimationFrame(frameId);mode='end';clean();sections()
+ $('time').style.transform='scaleX(0)'
+ const w=nextState.winner,over=w!==null
+ body(scene.crossings.length&&over?scene.after:scene.final)
+ if(over)for(const u of scene.crossings)skin(u.k,gold,'set')
+ if(!over)markLanes(nextState.marks)
+ const lines=[]
+ if(scene.crossings.length)lines.push(...scene.crossings.map(u=>eventLine(u.id,'Reached the far edge')))
+ const fallen=[...scene.fallen,...scene.delayed.filter(id=>!scene.after[id].hp)]
+ if(fallen.length)lines.push(...fallen.map(id=>eventLine(id,'Defeated')))
+ for(const m of scene.marks)lines.push(eventLine(uid('odin',m.foe),'Lane '+(m.lane+1)+' strikes next round'))
+ if(!lines.length){
+  const arrivals=scene.drops.map(u=>eventLine(u.id,'Summoned · '+label(u.k)))
+  const clash=scene.steps.filter(m=>m.clash).map(m=>eventLine(m.id,'Blocked at '+label(m.to)))
+  lines.push(...arrivals,...clash)
+  if(!lines.length){
+   for(const u of [0,1].map(seat=>mine(scene.final,seat).sort((a,b)=>progressOf(b)-progressOf(a))[0]).filter(Boolean)){
+    const n=6-progressOf(u);lines.push(eventLine(u.id,n+' step'+(n===1?'':'s')+' from the edge'))
+   }
+  }
+ }
+ if(!lines.length)lines.push('<p>Both sides saved their energy.</p>')
+ story(over?['Victory','Defeat'][w]||'Draw':'Round '+state.round+' complete',lines,over?'Round '+state.round:nextState.round>12?'Final push':nextState.teams[0].energy+' energy next')
+ footnote(over?'Duel finished':'Round '+state.round,over?styles[profile].name:scene.crossings.length?'Tied crossing':'Review the turn',
+  [['Log',showLog,'quiet'],['Replay',replay,'quiet'],...(over?[['Lobby',returnLobby,'quiet'],['Rematch',startDuel,'go']]:[['Next round',()=>enterRound(nextState),'go']])])
+}

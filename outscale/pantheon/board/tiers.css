@@ -1,0 +1,10 @@
+#play #levelChoice{position:relative;z-index:6;display:flex;align-items:center;justify-content:center;gap:2px;margin:9px auto 0;width:98%;background:linear-gradient(90deg,transparent,#130f1ad6 10%,#130f1ad9 90%,transparent);border-block:1px solid;border-image:var(--line) 1}
+#levelChoice button{position:relative;min-width:89px;min-height:44px;font:500 19px Book;display:flex;align-items:center;justify-content:center;color:#e3cdb3}
+#levelChoice button .glyph{width:13px;margin:0 6px 0 -7px;display:none}
+#levelChoice button[aria-pressed=true]{color:#ffebaf;background:linear-gradient(90deg,transparent,#bc783635,transparent)}
+#levelChoice button[aria-pressed=true] .glyph{display:block}
+#levelChoice button[aria-pressed=true]:after{content:'';position:absolute;inset:auto 0 0;height:2px;background:var(--line)}
+#play.small #levelChoice{margin-top:4px}
+#play.small #levelChoice button{min-height:41px}
+#play .labLink{font:500 19px Book;color:var(--gold);text-decoration:none;padding-block:12px}
+#play #lobby h2:before,#play #lobby h2:after{width:60px}

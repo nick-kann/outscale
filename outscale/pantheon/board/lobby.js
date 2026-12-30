@@ -1,0 +1,105 @@
+const storeKey='outscale.board-duel.deck.v1'
+try{
+ const saved=JSON.parse(localStorage.getItem(storeKey))
+ if(Array.isArray(saved)){createMatch([saved,starter],0);deck=saved}
+}catch{}
+function showLobby(){
+ const duel={}
+ for(const [side,list] of [deck,styles[profile].deck].entries()){
+  for(const [i,k] of (side?[25,19,33]:[23,15,29]).entries()){
+   const u=spawn(list[i],k,!!side);duel[u.id]=u
+  }
+ }
+ body(duel)
+ for(const k of [23,25])baseRing(ground,...foot(k),22,5,k===23?gold:amber)
+ $('profiles').innerHTML=Object.entries(styles).map(([key,d])=>
+  '<button data-style="'+key+'" aria-pressed="'+(key===profile)+'"><canvas class="glyph"></canvas><img src="'+assets[d.deck[0]]+'" alt=""><span>'+d.title+'<small>'+d.line+'</small></span></button>').join('')
+ for(const el of $('profiles').children){
+  elementGlyph(el.firstChild,pointer)
+  el.onclick=()=>{profile=el.dataset.style;render()}
+ }
+ footnote('Your captain',heroName(deck[0]),[['Edit deck',openDeck,'quiet'],['Start duel',startDuel,'go']])
+}
+let draft,detailId
+function showSheet(html){
+ const el=$('sheet')
+ el.hidden=false;el.innerHTML=html
+ for(const node of [$('dock'),$('hit')])node.inert=true
+ $('watch').textContent='Close'
+ $('strand').disabled=$('valley').disabled=true
+}
+function closeSheet(){
+ $('sheet').hidden=true;$('sheet').replaceChildren()
+ for(const node of [$('dock'),$('hit')])node.inert=false
+ sections()
+}
+function openDeck(){
+ draft=deck.slice();detailId=draft[0];drawDeck()
+}
+function drawDeck(){
+ const id=detailId,[name,c,hp,atk,rng,skill,info]=cards[id],owned=draft.includes(id),captain=draft[0]===id
+ const slots=Object.keys(fighters).map(k=>'<button data-unit="'+k+'" class="'+(id===k?'selected ':'')+(draft.includes(k)?'inDeck':'')+'" aria-label="'+heroName(k)+'" aria-pressed="'+draft.includes(k)+'"><img src="'+assets[k]+'" alt=""><span>'+short(k)+'</span><b>'+cards[k][1]+'</b><em>'+(draft[0]===k?'★':draft.includes(k)?'◆':'')+'</em></button>').join('')
+ showSheet('<div class="sheetTop">Your deck <small>'+draft.length+' / 10</small></div><div class="sub">Your captain always starts in hand.</div><div id="grid">'+slots+
+ '</div><div id="inspect"><div><img src="'+assets[id]+'" alt=""><span>'+name+'<small>'+c+' energy &nbsp; · &nbsp; '+hp+' HP &nbsp; · &nbsp; '+atk+' ATK &nbsp; · &nbsp; '+rng+' RNG</small></span></div><b>'+skill+'</b>'+info+
+ '</div><div class="links"><button id="toggle">'+(owned?'Remove':'Add to deck')+'</button><button id="captain" '+(captain||!owned?'disabled':'')+'>'+(captain?'★ Captain':'Make captain')+'</button><button id="resetDeck">Reset</button></div>'+
+ '<div class="links tail"><button id="back">Cancel</button><button id="save" '+(draft.length===10?'':'disabled')+'>'+(draft.length===10?'Save deck':'Choose '+(10-draft.length)+' more')+'</button></div>')
+ $('back').onclick=closeSheet
+ $('resetDeck').onclick=()=>{draft=starter.slice();detailId=draft[0];drawDeck()}
+ $('save').onclick=()=>{
+  deck=draft.slice()
+  try{localStorage.setItem(storeKey,JSON.stringify(deck))}catch{}
+  closeSheet();render()
+ }
+ $('toggle').onclick=()=>{
+  if(owned)draft=draft.filter(k=>k!==id)
+  else if(draft.length===10){tell('Remove one fighter to make room');return}
+  else draft.push(id)
+  drawDeck()
+ }
+ $('captain').onclick=()=>{draft=[id,...draft.filter(k=>k!==id)];drawDeck()}
+ for(const el of $('grid').children)el.onclick=()=>{detailId=el.dataset.unit;drawDeck()}
+}
+let obstacles=new Set([16]),sightEnd=24
+function openGuide(){
+ if(!$('sheet').hidden){closeSheet();return}
+ if(mode==='film'){showLog();return}
+ if(grab||mode==='ready')return
+ if(lift)selectCard(null)
+ showSheet('<div class="sheetTop">Field guide <small>7 × 7</small></div>'+
+ '<div id="rules"><p><b>Reach the right edge.</b> Get more fighters across than your rival in the same round. Tied runners leave play. A tie after 20 rounds is a draw.</p>'+
+ '<p><b>Summon on the left.</b> Drag a card, or tap it and tap a glowing tile twice. Up to five per side. New arrivals act next round. You cannot summon in front of a runner one step from scoring.</p>'+
+ '<p><b>Build your hand.</b> Start with four cards. Gain 3 energy and draw one each round, up to 9 energy and five cards. Summoning ends after round 12.</p>'+
+ '<p><b>Give one order each.</b> Tap a tile twice to confirm. Both sides attack before survivors move. Two fighters going for the same tile stay put. Hold skips your action. Each gold diamond means one signature use.</p></div>'+
+ '<div class="sheetTop small">Line of sight <button id="angle"></button></div>'+
+ '<div id="sight"><div id="rayGrid"></div><div><b id="result"></b><p>Tap a tile to add or remove a fighter. Either side blocks a shot. Touching a corner is fine. Reach ignores cover.</p></div></div>'+
+ '<div class="links tail">'+(mode==='lobby'?'':'<button id="quit">Leave duel</button>')+'<button id="back">'+(mode==='lobby'?'Got it':'Resume')+'</button></div>')
+ $('back').onclick=closeSheet
+ if(mode==='lobby')$('back').insertAdjacentHTML('beforebegin','<a class=labLink href=expert-lab.html>Compare bots</a>')
+ if($('quit'))$('quit').onclick=()=>{
+  $('quit').textContent='Confirm exit'
+  $('quit').onclick=()=>{closeSheet();returnLobby()}
+ }
+ drawSight()
+}
+function drawSight(){
+ const tiles=$('rayGrid'),board={}
+ const swap=sightEnd===24?17:24
+ $('angle').textContent='Try B2 → '+label(swap)
+ $('angle').onclick=()=>{sightEnd=swap;obstacles.delete(swap);drawSight()}
+ tiles.classList.toggle('shallow',sightEnd===17)
+ tiles.replaceChildren()
+ for(let j=0;j<4;j++)for(let i=0;i<4;i++){
+  const k=at(i,j),button=document.createElement('button'),obj=obstacles.has(k)
+  if(obj)board[k]={k}
+  button.disabled=k===8||k===sightEnd
+  button.className=button.disabled?'fixed':obj?'obstacle':''
+  button.setAttribute('aria-pressed',obj)
+  button.setAttribute('aria-label',label(k))
+  button.textContent=label(k)
+  button.onclick=()=>{if(obj)obstacles.delete(k);else obstacles.add(k);drawSight()}
+  tiles.append(button)
+ }
+ const hit=blocker(board,8,sightEnd)
+ $('result').textContent=hit?'Blocked by '+label(hit.k):'B2 → '+label(sightEnd)+' is clear'
+ tiles.classList.toggle('clear',!hit)
+}

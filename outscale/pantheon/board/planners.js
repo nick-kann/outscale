@@ -1,0 +1,349 @@
+// Experimental board planners. They work entirely from publicView, the
+// player's own original deck list (unordered), and an independent search seed.
+const policies=['current','tactics','lookahead','mcts']
+const botNames={current:'Current',tactics:'Tactics',lookahead:'Lookahead',mcts:'Tree search'}
+const personas=Object.values(styles)
+const bestIndex=arr=>arr.reduce((i,x,j)=>x>arr[i]?j:i,0)
+const leftOf=g=>g.foe?6:0
+function tacticalBoard(v,s,index=boardIndex(v.board)){
+ const {board,marks,round}=v,us=index.sides[s],them=index.sides[1-s]
+ const goals=new Set()
+ for(const u of them)if(progressOf(u)===5)
+  for(const a of legal(board,u,round,index))if(a.to!==undefined&&X(a.to)===6-leftOf(u))goals.add(a.to)
+ const lanes=round<=12&&us.length<5?freeHomes(board,s,index):[]
+ const all=us.map(u=>legal(board,u,round,index))
+ const marked=k=>marks.some(m=>Number(m.foe)!==s&&m.lane===Y(k))
+ const memo=new Map()
+ function options(style){
+  if(memo.has(style))return memo.get(style)
+  const list=us.map((u,i)=>all[i].map((o,ordinal)=>{
+   const k=o.to??u.k,goal=X(k)===6-leftOf(u),stop=goals.has(k)
+   const dodge=u.hp<=3&&marked(u.k)&&!marked(k)
+   const bad=u.hp<=3&&marked(k)
+   let w=orderWeight(u,o,board,style,round,marks,index)
+   // Resolve the previous Gungnir before claiming a crossing. Preserve
+   // shots by a doomed unit, because they land before the delayed strike.
+   if(bad&&o.kind==='walk')w=stop?98:-55
+   if(dodge)w+=24
+   if(stop&&!bad)w+=110
+   if(o.kind==='heal'&&board[o.victim].hp<=3&&marked(o.k))w+=36
+   if(o.kind==='walk'&&!goal&&(u.foe?6-X(k):X(k))===5)w+=4
+   if(o.cancel&&cards[o.victim][3]>=2)w+=3
+   const target=o.victim&&board[o.victim]
+   if(target&&target.foe!==u.foe&&progressOf(target)===5&&o.hits)w+=3
+   return {o,w,ordinal,priority:goal&&!bad?5:stop?4:dodge?3:
+    o.kind==='seal'&&target&&progressOf(target)===5?4:0}
+  }))
+  memo.set(style,list)
+  return list
+ }
+ const lanesByY=[]
+ for(const home of lanes){
+  const y=Y(home)
+  let danger=-1
+  for(const u of them)if(Y(u.k)===y)danger=Math.max(danger,progressOf(u))
+  lanesByY[y]={danger,friend:us.some(u=>Y(u.k)===y),near:us.some(u=>distance(u.k,home)<=2)}
+ }
+ return {board,round,energy:v.teams[s].energy,s,us,them,lanes,options,lanesByY}
+}
+function dropKey(drops){
+ return drops.map(u=>u.id+':'+u.k).sort().join(',')
+}
+function moveKey(plan){
+ return Object.keys(plan.orders).sort().map(id=>{
+  const a=plan.orders[id];return id+':'+a.kind+a.k+(a.skill?'*':'')
+ }).join(',')+'|'+dropKey(plan.drops)
+}
+// Seed with coordinated replies as well as local orders. For each hand, try
+// several personalities on that same hand. A repeat signature never takes
+// two slots just because a different fighter was enumerated first.
+function tacticalPlans(ctx,hand,style,rand,limit,mixed=false,light=false){
+ const {board,round,energy,s,us,them,lanes,options,lanesByY}=ctx
+ const pool=lanes.length?hand.filter(id=>cards[id][1]<=energy):[]
+ const canSave=!light&&round<12&&pool.length&&hand.some(t=>cards[t][1]>energy)
+ const seeds=[{}],special=[],seen=new Set(),out=[]
+ const start=options(style)
+ const indices=us.map((u,i)=>i)
+ if(!light){
+  for(const [i,actions] of start.entries()){
+   for(const a of actions)if(a.priority)special.push({i,forced:a,prio:a.priority})
+  }
+  special.sort((a,b)=>b.prio-a.prio)
+  for(const t of them.slice().sort((a,b)=>progressOf(b)-progressOf(a))){
+   const hitters=start.filter(actions=>actions.some(a=>a.o.hits?.some(h=>h.victim===t.id)))
+   if(hitters.length>=2)seeds.push({focus:t.id})
+  }
+  if(canSave)seeds.push({save:true})
+  seeds.push(...special)
+ }
+ const attempts=light?limit+1:Math.max(14,limit*3,seeds.length+4)
+ // Below the root, keys are local to one board. Fighters and legal choices
+ // stay in fixed order, even while we shuffle who gets first choice.
+ const choicesByFighter=[],reserved=[]
+ for(let i=0;i<attempts;i++){
+  const rule=seeds[i]||{}
+  const which=mixed?personas[(i+personas.indexOf(style))%3]:style,opts=options(which)
+  const incoming={},orders={},drops=[]
+  const ids=i?sample(indices,indices.length,rand):indices
+  if(rule.forced){ids.splice(ids.indexOf(rule.i),1);ids.unshift(rule.i)}
+  let value=0,left=energy
+  for(const j of ids){
+   let best=-Infinity,chosen,raw=0
+   for(const a of opts[j]){
+    const o=a.o
+    if(o.to!=null&&reserved[o.to]===i)continue
+    let val=a.w
+    if(j===rule.i&&rule.forced.o===o)val+=2000
+    for(const hit of o.hits||[]){
+     const prev=incoming[hit.victim]||0,hp=board[hit.victim].hp
+     if(prev>=hp)val-=310
+     else if(rule.focus===hit.victim)val+=440
+     else if(prev&&prev+hit.amount>=hp)val+=26
+    }
+    const rank=val+(i===0?0:rand()*(i<seeds.length?2:i%3===0?5:12))
+    if(rank>best){best=rank;chosen=o;raw=a.w;choicesByFighter[j]=a.ordinal}
+   }
+   orders[us[j].id]=chosen
+   if(chosen.to!=null)reserved[chosen.to]=i
+   for(const h of chosen.hits||[])incoming[h.victim]=(incoming[h.victim]||0)+h.amount
+   value+=raw
+  }
+  const save=rule.save||(!light&&i>=seeds.length&&i%8===7)
+  const used=pool.length?new Set():null
+  while(!save&&pool.length&&us.length+drops.length<5){
+   let best=-Infinity,id,k
+   for(const type of pool){
+    const [,cost,hp,atk,r]=cards[type]
+    if(cost>left||used.has(type))continue
+    for(const home of lanes){
+     if(reserved[home]===i)continue
+     const {danger,friend,near}=lanesByY[Y(home)]
+     let rank=hp+atk+r+rand()*(i?8:2)-(friend?2:0)
+     if(which===styles.rush)rank+=(danger<0?5:0)-2*cost
+     if(which===styles.defense)rank+=2*r+1.8*danger
+     if(which===styles.build)rank+=1.3*cost+(near?2:0)
+     if(danger>=4)rank+=12*which.guard
+     if(rank>best){best=rank;id=type;k=home}
+    }
+   }
+   if(!id)break
+   used.add(id);reserved[k]=i;drops.push(spawn(id,k,!!s));left-=cards[id][1];value+=best
+   if(i>=seeds.length&&i%4===2)break
+  }
+  const key=light?choicesByFighter.join(',')+'|'+dropKey(drops):moveKey({orders,drops})
+  if(seen.has(key))continue
+  seen.add(key)
+  // Light rollouts stop at the limit. They never enter the diversity shortlist.
+  if(light){
+   out.push({orders,drops,key})
+   if(out.length>=limit)break
+   continue
+  }
+  const tag=indices.map(j=>{
+   const o=orders[us[j].id]
+   return o.hits?o.victim||'multi':o.kind==='walk'?(X(o.to)-X(us[j].k))+'/'+(Y(o.to)-Y(us[j].k)):o.kind
+  }).join(';')+'|'+drops.map(u=>u.id).join(',')
+  out.push({orders,drops,key,tag,value,keep:i<seeds.length||i===0})
+ }
+ if(out.length<=limit)return out
+ const pinned=out.filter(a=>a.keep).slice(0,limit)
+ return pinned.concat(shortlist(out.filter(a=>!a.keep),limit-pinned.length,p=>p.value,p=>p.tag)).slice(0,limit)
+}
+function rootChoices(view,style,random){
+ const s=view.seat
+ const ours=tacticalPlans(tacticalBoard(view,s),view.hand,style,random,10)
+ const groups=[]
+ if(ours.length>1){
+  const rival=tacticalBoard(view,1-s)
+  for(let i=0;i<3;i++){
+   const hand=sampleRival(view.teams[1-s],random)
+   const plans=tacticalPlans(rival,hand,personas[i],random,5,true)
+   groups.push({hand,plans})
+  }
+ }
+ return {ours,groups}
+}
+function forecast(view,s,own,other){
+ return exchange(view,s?[other,own]:[own,other],false)
+}
+// A deck is never received in draw order. Generate mock private draws
+// without replacement. Only each player's own sampled cards feed its moves.
+function futureHand(team,hand,plan,deck,round,rand){
+ const deployed=plan.drops.map(u=>baseId(u.id))
+ const left=hand.filter(id=>!deployed.includes(id))
+ const played=team.played.concat(deployed)
+ if(round<12&&left.length<5&&left.length+played.length<10){
+  const pool=deck.filter(id=>!played.includes(id)&&!left.includes(id))
+  if(pool.length)left.push(pool[Math.floor(rand()*pool.length)])
+ }
+ return {hand:left,team:{energy:Math.min(9,team.energy-plan.drops.reduce((sum,d)=>sum+cards[d.id][1],0)+(round<12?3:0)),count:left.length,captain:team.captain,played}}
+}
+const unknownPool=Object.keys(fighters)
+function nextPosition(v,boardResult,ownHand,otherHand,a,b,deck,rand){
+ const s=v.seat
+ const us=futureHand(v.teams[s],ownHand,a,deck,v.round,rand)
+ const enemy=futureHand(v.teams[1-s],otherHand,b,unknownPool,v.round,rand)
+ return {round:v.round+1,board:boardResult.final,marks:boardResult.marks,seat:s,
+  hand:us.hand,rival:enemy.hand,teams:s?[enemy.team,us.team]:[us.team,enemy.team]}
+}
+function sampleIndex(probs,r){
+ let q=r()
+ for(let i=0;i<probs.length;i++)if((q-=probs[i])<=0)return i
+ return probs.length-1
+}
+function pairTable(v,style,root){
+ const size=Math.max(...root.groups.map(g=>g.plans.length))
+ const cols=root.groups.flatMap((g,gi)=>Array.from({length:size},(_,j)=>({plan:g.plans[j%g.plans.length],gi,hand:g.hand})))
+ const all=root.ours.map(a=>{
+  const seen=new Map()
+  return cols.map(({plan:b})=>{
+   if(!seen.has(b.key)){
+    const scene=forecast(v,v.seat,a,b)
+    const value=positionScore(scene,v,v.seat,style,a)
+    seen.set(b.key,{value,scene})
+   }
+   return seen.get(b.key)
+  })
+ })
+ return {all,cols,size,matrix:all.map(row=>row.map(cell=>cell.value))}
+}
+function scoreNext(v,entry,style,own,other,hand,deck,rand){
+ const n=nextPosition(v,entry.scene,v.hand,hand,own,other,deck,rand)
+ const ownPlans=tacticalPlans(tacticalBoard(n,n.seat),n.hand,style,rand,2,false,true)
+ const rival=tacticalPlans(tacticalBoard(n,1-n.seat),n.rival,styles.rush,rand,2,false,true)
+ const matrix=ownPlans.map(a=>rival.map(b=>{
+  const result=forecast(n,n.seat,a,b)
+  if(result.winner!==null)return result.winner===-1?0:result.winner===n.seat?420:-420
+  return positionScore(result,n,n.seat,style,a)
+ }))
+ return equilibrium(matrix,10,1).value
+}
+// A selective two-round extension. Solve a small simultaneous game in the
+// most dangerous reply per sampled hand, only at consequential positions.
+function extend(v,root,table,style,deck,rand,stats){
+ if(v.round>=20||(!v.marks.length&&!units(v.board).some(u=>progressOf(u)>=3||baseId(u.id)==='odin'&&u.ready)))return
+ const {all,matrix,cols,size}=table
+ const initial=equilibrium(matrix,20,3)
+ const ranked=initial.mix.map((p,i)=>({i,p,mean:matrix[i].reduce((x,y)=>x+y,0)/matrix[i].length}))
+ ranked.sort((a,b)=>b.p-a.p||b.mean-a.mean)
+ const candidates=ranked.slice(0,4)
+ for(const {i} of candidates){
+  const seen=new Map()
+  for(let g=0;g<3;g++){
+   const lo=g*size,hi=lo+size
+   let j=lo
+   for(let h=lo+1;h<hi;h++)if(matrix[i][h]<matrix[i][j])j=h
+   const {scene,value}=all[i][j]
+   if(scene.winner!==null||!scene.marks.length&&!units(scene.final).some(u=>progressOf(u)>=4))continue
+   const code=cols[j].plan.key+(v.round>=12?'':'/'+g)
+   if(!seen.has(code)){
+    const deeper=scoreNext(v,all[i][j],style,root.ours[i],cols[j].plan,cols[j].hand,deck,rand)
+    seen.set(code,(deeper-value)*.58)
+    if(stats)stats.extensions=(stats.extensions||0)+1
+   }
+   const shift=seen.get(code)
+   for(let h=lo;h<hi;h++)if(all[i][h].scene.winner===null)matrix[i][h]+=shift
+  }
+ }
+}
+
+
+// Decoupled UCT. A node is a history of public joint actions. Its own-side
+// and rival bandits are indexed separately by their private hands. Root
+// decisions pool all sampled rival hands. No player sees the other's
+// simultaneous choice. A new edge is evaluated before growing deeper.
+function band(plans){
+ return {plans,visits:0,counts:new Uint32Array(plans.length),reward:new Float64Array(plans.length)}
+}
+function pullBandit(b,r){
+ const boost=.72*Math.log(1+b.visits)
+ let idx=0,best=-Infinity
+ for(let i=0;i<b.plans.length;i++){
+  const n=b.counts[i]
+  const value=n?b.reward[i]/n+Math.sqrt(boost/n)+r()*1e-5:100+r()
+  if(value>best){best=value;idx=i}
+ }
+ return idx
+}
+function bandUpdate(b,i,reward){b.visits++;b.counts[i]++;b.reward[i]+=reward}
+function treeNode(){return {sides:[new Map(),new Map()],children:new Map(),tactics:[],index:null}}
+function treePlan(v,root,style,deck,rand,stats,iterations=672){
+ const s=v.seat,node=treeNode(),self=band(root.ours),enemies=new Map()
+ const guesses=root.groups.map(({hand,plans})=>{
+  const id=hand.slice().sort().join(',')
+  if(!enemies.has(id))enemies.set(id,band(plans))
+  return {hand,opponent:enemies.get(id)}
+ })
+ function childBand(h,p,side,hand){
+  const key=p.round<=12?hand.slice().sort().join(','):''
+  const arms=h.sides[side]
+  if(!arms.has(key)){
+   // A history fixes the board, marks and energy. Cache their legal choices
+   // locally, keeping sampled hands and bandit rewards separate.
+   h.index??=boardIndex(p.board)
+   h.tactics[side]??=tacticalBoard(p,side,h.index)
+   const plans=tacticalPlans(h.tactics[side],hand,side===s?style:styles.rush,rand,3,false,true)
+   arms.set(key,band(plans))
+  }
+  return arms.get(key)
+ }
+ function visit(h,p,own,rival,otherHand,depth){
+  if(stats)stats.depth[depth-1]++
+  const i=pullBandit(own,rand),j=pullBandit(rival,rand)
+  const a=own.plans[i],b=rival.plans[j]
+  const code=a.key+'@'+b.key
+  let edge=h.children.get(code)
+  const expand=!edge
+  if(!edge){
+   const scene=forecast(p,s,a,b)
+   edge={scene,node:null,score:null}
+   h.children.set(code,edge)
+   if(stats)stats.unique++
+  }
+  const scene=edge.scene
+  let value
+  if(scene.winner!==null)value=scene.winner===-1?0:scene.winner===s?1:-1
+  else{
+   // The build style checks the private draw for an energy bonus. Below
+   // the root it can differ on every visit to the same public history.
+   if(edge.score===null){
+    value=.8*Math.tanh(positionScore(scene,p,s,style,a)/55)
+    if(depth===1||style!==styles.build||p.round>=12)edge.score=value
+   }else value=edge.score
+   if(!expand&&depth<3){
+    edge.node??=treeNode()
+    const future=nextPosition(p,scene,p.hand,otherHand,a,b,deck,rand)
+    const nextUs=childBand(edge.node,future,s,future.hand)
+    const nextThem=childBand(edge.node,future,1-s,future.rival)
+    const continuation=visit(edge.node,future,nextUs,nextThem,future.rival,depth+1)
+    value=.28*value+.72*continuation
+   }
+  }
+  bandUpdate(own,i,value);bandUpdate(rival,j,-value)
+  return value
+ }
+ if(stats){stats.depth=[0,0,0];stats.unique=0}
+ const offset=Math.floor(rand()*guesses.length)
+ for(let t=0;t<iterations;t++){
+  const sampled=guesses[(offset+t)%guesses.length]
+  visit(node,v,self,sampled.opponent,sampled.hand,1)
+ }
+ return root.ours[bestIndex(Array.from(self.counts,(n,i)=>n+.2*self.reward[i]/Math.max(n,1)))]
+}
+function runBot(method,view,profile,seed,ownDeck,stats,limit){
+ if(method==='current')return chooseBot(view,profile,seed)
+ if(!policies.includes(method))throw Error('Unknown policy')
+ const style=styles[profile],rand=randomStream(seed)
+ const root=rootChoices(view,style,rand),deck=ownDeck.slice().sort()
+ let plan=root.ours[0]
+ if(root.ours.length>1){
+  if(method==='mcts')plan=treePlan(view,root,style,deck,rand,stats,limit)
+  else{
+   const table=pairTable(view,style,root)
+   if(method==='lookahead')extend(view,root,table,style,deck,rand,stats)
+   const {mix}=equilibrium(table.matrix,32,3)
+   plan=root.ours[sampleIndex(mix,rand)]
+  }
+ }
+ return {orders:plan.orders,drops:plan.drops}
+}

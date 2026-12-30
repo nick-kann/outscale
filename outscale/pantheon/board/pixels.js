@@ -1,0 +1,258 @@
+// All markers are drawn on the same 420-pixel plane as the environment.
+const gold=['#251521','#764329','#bd7436','#efae49','#ffdf80','#fff4c4']
+const amber=['#29131d','#793125','#bf4529','#eb763d','#ffa961','#ffedab']
+const jade=['#101923','#274453','#387573','#70ac98','#a7dfbd','#edfff1']
+const iron=['#0e1821','#162734','#1a4548','#2e6a61','#448974','#86b79b']
+const pigment={'.':null,'#':gold[0],b:gold[1],c:gold[2],y:gold[3],g:gold[4],w:gold[5],n:iron[1],p:iron[2],s:iron[3],t:iron[4],m:iron[5]}
+const pointer=[
+ '###..................',
+ '#wg##................',
+ '.#wwg###.............',
+ '..#wgwwg###..........',
+ '...#gcyywwg###.......',
+ '...#gycccggwwg###....',
+ '....#gycbygwwwgwg##..',
+ '....#wwgwwwwwwwwwwg##',
+ '....#gggggggyyyyyyc##',
+ '....#ycccbbyyyccbb#..',
+ '...#ycccyyyccbb###...',
+ '...#gcyyycbb###......',
+ '..#gyyycb###.........',
+ '.#gycb###............',
+ '#yc###...............',
+ '###..................']
+const focus=[
+ '###...........###',
+ '#wg###.....###gw#',
+ '#ywwgg#####ggwwy#',
+ '.#ygwwgggggwwgy#.',
+ '..#cygwwwwwgyc#..',
+ '...#bygwwwgyb#...',
+ '....#bygwgyb#....',
+ '.....#bygyb#.....',
+ '......#bgb#......',
+ '.......#y#.......',
+ '........#........']
+const hourglass=[
+ '.#############.',
+ '#wggggggggggyc#',
+ '#yycccccccccbb#',
+ '.##wntttttnb##.',
+ '..#gwgggggyc#..',
+ '..#bywwgggc#...',
+ '...#bygwgy#....',
+ '....#cgwc#.....',
+ '.....#yg#......',
+ '....#cgwc#.....',
+ '...#gtpynb#....',
+ '..#gtppgppb#...',
+ '..#gtpgwypnb#..',
+ '.##wggyygyyb##.',
+ '#wggggggggggyc#',
+ '#yycccccccccbb#',
+ '.#############.']
+const step=[
+ '........#........',
+ '.......#w#.......',
+ '......#gwg#......',
+ '.....#gwwwg#.....',
+ '....#gwwgwwg#....',
+ '...#gwwgygwwg#...',
+ '..#gwggcycyggg#..',
+ '.#ggycbywybcyyg#.',
+ '#wycb#cywyc#bcyw#',
+ '#cb##.#gwg#.##bc#',
+ '##....#gwg#....##',
+ '......#gyy#......',
+ '......#gyy#......',
+ '......#gyy#......',
+ '......#yyc#......',
+ '.....#gcybc#.....',
+ '.....#ybybb#.....',
+ '.....#b#b#b#.....',
+ '.....##.#.##.....']
+const shortStep=[
+ '......#......',
+ '.....#w#.....',
+ '....#gwg#....',
+ '...#gwwwg#...',
+ '..#gwgygwg#..',
+ '.#ggyywyygg#.',
+ '#wycbgwgbcyw#',
+ '#b###gwg###b#',
+ '##..#gyy#..##',
+ '....#gyy#....',
+ '....#ycb#....',
+ '....#b#b#....',
+ '....##.##....']
+const smallStep=[...shortStep.slice(0,9),'....#ycb#....','....#####....']
+const lead=[
+ '.....#.....',
+ '....#w#....',
+ '...#gwg#...',
+ '..#gwywg#..',
+ '.#gyc#cyg#.',
+ '#gc##.##cg#',
+ '###..#..###',
+ '....#g#....',
+ '.....#.....']
+const back=[
+ '....#........',
+ '...#g#.......',
+ '..#gg#.......',
+ '.#ggg######..',
+ '#wwwwwwwwwg#.',
+ '.#ggg####ggg#',
+ '..#yg#...#yg#',
+ '...#g#...#yg#',
+ '....#...#yg#.',
+ '....####yg#..',
+ '...#gyyyg#...',
+ '....#####....']
+function pix(c,x,y,col,w=1,h=1){
+ c.fillStyle=col;c.fillRect(round(x),round(y),w,h)
+}
+function dust(c,x,y,rgb){
+ pix(c,x-2,y,rgb,5);pix(c,x,y-2,rgb,1,5)
+ pix(c,x,y,'#fff6cb')
+}
+function glyph(c,art,x,y,q=0,pal=gold){
+ const a=round(art[0].length/2),b=round(art.length/2)
+ for(let i=0;i<art.length;i++)for(let j=0;j<art[i].length;j++){
+  const color=pigment[art[i][j]]
+  if(!color)continue
+  const v=j-a,u=i-b,f=gold.indexOf(color)
+  const off=[[v,u],[-u,v],[-v,-u],[u,-v]][q]
+  pix(c,x+off[0],y+off[1],f>=0?pal[f]:color)
+ }
+}
+function elementGlyph(el,art){
+ el.width=art[0].length;el.height=art.length
+ glyph(el.getContext('2d'),art,round(el.width/2),round(el.height/2))
+}
+function line(c,x0,y0,x1,y1,col,w=1){
+ let len=max(1,abs(x1-x0),abs(y1-y0))
+ for(let i=0;i<=len;i++)pix(c,x0+(x1-x0)*i/len,y0+(y1-y0)*i/len,col,w,w)
+}
+function light(c,x,y,size,col){
+ let l=c.createRadialGradient(x,y,1,x,y,size)
+ l.addColorStop(0,col);l.addColorStop(1,col.slice(0,7)+'00')
+ pix(c,x-size,y-size,l,2*size,2*size)
+}
+const ground=$('board').getContext('2d'),ink=$('aim').getContext('2d'),air=$('flight').getContext('2d')
+// Cut brass or verdigris corners with a little chipped stone still visible.
+function inlay(x,y,pal,mode){
+ const c=ground,points=[view(x,y),view(x+1,y),view(x+1,y+1),view(x,y+1)]
+ const cx=view(x+.5,y+.5)[0]
+ const high=mode==='set',quiet=mode==='open'
+ const top=round(points[0][1]),height=round(points[3][1])-top
+ const reach=quiet?6:high?12:9
+ for(let v=2;v<height-2;v++){
+  let a=round(points[0][0]+(points[3][0]-points[0][0])*v/height)+2
+  let b=round(points[1][0]+(points[2][0]-points[1][0])*v/height)-3
+  let h=top+v,k=min(v-2,height-3-v),shade=quiet?'2b':high?'56':'3a'
+  if(valley){
+   // The pale limestone needs deeper verdigris and ochre beneath the markers.
+   const base=pal===jade?'#034c56':pal===gold?'#a34f09':pal===amber?'#8f2022':'#234c6b'
+   pix(c,a,h,base+(high?'88':quiet?'78':'67'),b-a+1,1)
+  }
+  pix(c,a,h,pal[3]+shade,b-a+1,1)
+  for(let j=a+2+(v%2)*2;j<b-1;j+=4)if(((j+v*13)%11)<4)pix(c,j,h,pal[4]+'35')
+  for(let [edge,d] of [[a,1],[b,-1]]){
+   if(k===0||k===height-1)pix(c,edge,h,pal[4]+'50',1)
+   else pix(c,edge,h,pal[4]+'66')
+   if(k>reach)continue
+   let span=k===0?reach+2:k===1?reach:k===2?4:k===3?3:2
+   for(let j=0;j<span;j++){
+    let col=k===0||j===0?pal[0]:k===1||j===1?pal[4]:pal[2]
+    if(k===1&&j<5)col=pal[5]
+    if(quiet&&j+k>5)col=pal[3]
+    pix(c,edge+j*d,h,col)
+   }
+  }
+ }
+ if(high)for(let [px,py] of points){
+   light(c,px+(px<cx?3:-3),py+(py<top+height/2?3:-3),8,pal[3]+'70')
+ }
+}
+function baseRing(c,x,y,rw,rh,pal){
+ for(let i=0;i<160;i++){
+  const a=i*PI/80,px=x+rw*cos(a),py=y+rh*sin(a)
+  if((i>7&&i<14)||(i>66&&i<73))continue
+  pix(c,px,py+1,pal[1]);pix(c,px,py,pal[i%40<7?5:4])
+ }
+}
+// Only the order awaiting a second tap floats. The floor and tap area stay fixed.
+function hoverCue(art,x,y,q=0,pal=gold,lift=2){
+ const marker=$('cue'),c=marker.getContext('2d')
+ c.clearRect(0,0,36,36)
+ light(c,18,18,16,pal[3]+'75')
+ glyph(c,art,18,18,q,pal)
+ position(marker,round(x)-18,round(y)-18)
+ marker.style.setProperty('--lift',lift+'px')
+ marker.hidden=false
+ for(const motion of marker.getAnimations())motion.currentTime=0
+}
+// Plot the trajectory with a shaded, notched arrowhead on the native pixel grid.
+function arrowhead(c,x,y,dx,dy,pal,mag=1){
+ // Local coordinates along the shaft and its normal, rasterized after rotation.
+ const fill=[],size=round(16*mag)
+ for(let j=-size;j<=size;j++)for(let i=-size;i<=size;i++){
+  const t=-(i*dx+j*dy)/mag,w=(j*dx-i*dy)/mag,a=abs(w)
+  if(t<0||t>12.5||a>t*.52+.33||t>7.6+a*.84)continue
+  const edge=t*.52-a
+  const shade=t<3||a<.74?5:w<0?(edge<1.1?5:4):edge<1?2:3
+  pix(c,x+i-1,y+j-1,pal[0],3,3)
+  fill.push([x+i,y+j,shade])
+ }
+ for(let [u,v,k] of fill)pix(c,u,v,pal[k])
+}
+
+const bladeMark=[
+ '........###',
+ '.......#wg#',
+ '......#wwy#',
+ '.....#wwy#.',
+ '.#..#wwy#..',
+ '#g##wwy#...',
+ '.#gywy#....',
+ '..#yg#.....',
+ '.#yc#g#....',
+ '#gc#.#....',
+ '.##........']
+const waitMark=[
+ '.####.####.',
+ '.#wg#.#wg#.',
+ '.#gy#.#gy#.',
+ '.#gy#.#gy#.',
+ '.#gy#.#gy#.',
+ '.#gy#.#gy#.',
+ '.#yc#.#yc#.',
+ '.####.####.']
+const bend=[
+ '.#########',
+ '#ggwwwwwg#',
+ '.##cygwyy#',
+ '...#gwgcy#',
+ '..#gwg#cy#',
+ '.#gwg#.#y#',
+ '..#g#..#y#',
+ '...#....##']
+const diagonal=[
+ '........#########',
+ '...#####gwwwwwwg#',
+ '..#wwwwwwwwwwggy#',
+ '...#cyyyygwwggyy#',
+ '....###bgywwgycy#',
+ '......##gwwgybcy#',
+ '......#gwwgy#bcy#',
+ '.....#gwwgy#.#gy#',
+ '....#gwwgy#..#gy#',
+ '...#gwwgy#...#gy#',
+ '..#gwwgy#....#gb#',
+ '..#gwgy#.....#yb#',
+ '.#cygy#.......#b#',
+ '.#yyc#........#b#',
+ '#yyb#..........#.',
+ '.#b#.............',
+ '..#..............']

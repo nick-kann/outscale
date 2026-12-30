@@ -1,0 +1,164 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a0e">
+<title>Pantheon · Bot Trial</title>
+<style>
+@font-face{font-family:Book;font-weight:400 800;src:url(assets/serif.ttf)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;--cream:#fff1d8;--gold:#fada9e;--dim:#be945b;--line:linear-gradient(90deg,transparent,#b395655c 11%,#e7ca8e9c 50%,#b395655c 89%,transparent)}
+html,body{width:100%;height:100%;color:var(--cream);background:#0b0a0e;font:20px Book,Georgia,serif;margin:0;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-text-size-adjust:100%}
+body{height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{border:0;outline:0;background:transparent;cursor:pointer;color:inherit;padding:0;font:inherit;touch-action:manipulation;text-shadow:inherit}
+button:focus-visible{outline:2px solid #ffa;outline-offset:-2px}button:active{opacity:.82}
+[hidden]{display:none!important}
+#viewport{flex:1;min-height:0;position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 22%,#392226,#09080d 67%)}
+#play{width:420px;position:absolute;left:50%;top:50%;transform-origin:50% 50%;isolation:isolate;overflow:hidden;background:#0c0a13;text-shadow:0 2px 4px #0d0710,1px 1px 1px #100a10}
+#world,#board,#aim,#sparks,#bodies,#hit,#flash{position:absolute;inset:0;pointer-events:none}
+#board,#world,#aim{width:100%;height:100%}
+#world,img,.detailArt{image-rendering:pixelated}
+#play header{position:absolute;inset:0 0 auto;height:96px;display:grid;grid-template-columns:1fr 87px 1fr;text-align:center;padding:14px 19px 0;background:linear-gradient(180deg,#060610e3,#0a061062 61%,transparent);font-size:19px}
+header .side{text-align:left}
+header .foe{direction:rtl;text-align:right}
+header .hpText{float:right;font:500 20px Book;text-align:right;direction:ltr}
+header .foe .hpText{float:left}
+header small{font:15px Book;opacity:.85}
+header .meter{clear:both;height:5px;background:#120f19be;margin-top:3px;border-bottom:1px solid #d9bf882f;box-shadow:0 0 4px #0007}
+header .meter i{display:block;width:83.333%;height:4px;background:linear-gradient(90deg,#4388a6,#b4f6ff);transition:width 400ms}
+header .foe i{width:88%;background:linear-gradient(90deg,#ffaf75,#c9473a);margin-left:auto}
+#round{font:500 12px Book;letter-spacing:2px;color:#ffdfaa;text-transform:uppercase}
+#round b{display:block;font:500 32px/.96 Book;color:#fffbe8;letter-spacing:0}
+#round:after{display:block;content:'';background:var(--line);height:1px;width:56px;margin:auto}
+#sparks i{position:absolute;background:#ffd699;box-shadow:0 0 3px #ff9d25;opacity:0;animation:glide 6s linear infinite}
+@keyframes glide{0%{opacity:0}35%{opacity:.7}100%{opacity:0;transform:translate(25px,-64px)}}
+.pawn{position:absolute;transform:translate(-50%,-100%);pointer-events:none;isolation:isolate}
+.pawn img{position:absolute;bottom:0;left:0;width:100%;transform-origin:50% 100%;filter:drop-shadow(0 1px 0 #1b101c) drop-shadow(0 1px 2px #260b163f)}
+.pawn.foe img{transform:scaleX(-1)}
+.pawn .cast{transform:skewX(var(--cast,38deg)) scale(1,-.37);opacity:.35;filter:brightness(0) blur(1px);mix-blend-mode:multiply}
+.pawn.foe .cast{transform:skewX(var(--cast,32deg)) scale(-1,-.38)}
+.pawn .foot{position:absolute;inset:auto -4px -5px;height:11px;background:radial-gradient(ellipse,#181122bc 28%,transparent 70%)}
+.pawn i{position:absolute;bottom:98%;display:flex;height:6px;width:70%;left:15%;border:1px solid #190f1d;gap:1px;background:#1a101c;box-shadow:0 1px 3px #100b19ae}
+.pawn i b{flex:1;background:linear-gradient(#b7faff,#43b7e5)}
+.pawn.foe i b{background:linear-gradient(#ffd095,#fd6048)}
+.pawn i b.lost{background:#473548}
+.pawn.focus img.sprite{filter:drop-shadow(0 0 1px #ffefbe) drop-shadow(0 0 4px #f095399c)}
+
+#dock{position:absolute;inset:auto 0 0;height:280px;isolation:isolate;background:linear-gradient(0deg,#0a0912fc,#0a0913bb 58%,#0b091100);--tint:#e6bd7e}
+#dock:before{content:'';position:absolute;inset:0 0 0;z-index:-1;background:radial-gradient(ellipse 99% 80% at 33% 98%,#25161b4f,transparent)}
+#bio,#commands,#heroBox,.stats,.heroTitle,.role,footer{position:absolute}
+.heroTitle{margin:0;font:500 31px/1.06 Book;white-space:nowrap}
+.stats{display:flex;gap:14px;white-space:nowrap;font-size:19px}
+.stats span{display:flex;align-items:baseline;gap:4px}
+.stats small,.role{font:500 12px Book;letter-spacing:1px;color:var(--gold);text-transform:uppercase}
+.role{letter-spacing:2px}
+#heroBox{pointer-events:none}
+#heroBox img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 1px #090610) drop-shadow(0 0 8px #ffa94024)}
+#heroBox:before{content:'';position:absolute;bottom:-6px;left:-14%;width:134%;height:13%;background:radial-gradient(ellipse,#000c,transparent 74%)}
+#heroBox:after{content:"";position:absolute;inset:-23% -36%;background:radial-gradient(ellipse,#ef9f4730,transparent 67%);z-index:-1}
+#commands{display:grid;align-content:start;gap:0}
+#commands button{display:flex;align-items:center;position:relative;height:46px;gap:10px;text-align:left;white-space:nowrap;font:500 22px/1 Book;isolation:isolate}
+#commands button.skill{font-size:18.8px;color:#ffdb98}
+#commands button:before,#commands button:after{content:'';display:block;position:absolute;pointer-events:none}
+#commands button:before{z-index:-1}
+#commands:not(.locked) button:not([aria-pressed=true]):active{color:#ffe7a1}
+#commands button[aria-pressed=true]{color:#ffedce}
+#desc{font-size:18px;line-height:1.15}
+#desc b{display:block;color:var(--gold);font-weight:500;font-size:20px}
+#desc span{display:block}
+footer{inset:auto 18px 9px;display:flex;align-items:center;justify-content:space-between;height:53px}
+footer:before{content:'';position:absolute;top:-6px;width:100%;height:1px;background:var(--line)}
+
+#commands{left:14px;top:13px;width:214px}
+#commands button{padding-left:30px;height:46px;font-size:22px;letter-spacing:.2px}
+#commands button.skill{font-size:19.5px}
+#commands button[aria-pressed=true]{color:#ffe7a1;text-shadow:0 0 7px #ffac496e,0 1px 4px #321313}
+#commands button[aria-pressed=true]:before{inset:1px 0 2px;background:linear-gradient(90deg,#e8b86c07,#e8b96c33 23%,#df874522 56%,transparent);border-block:1px solid;border-image:linear-gradient(90deg,transparent,#fbd89d 14%,#c19769a8 51%,transparent 95%) 1}
+
+#heroBox{left:250px;top:1px;width:106px;height:106px;}
+#bio{left:207px;top:118px;width:196px;text-align:center}
+.heroTitle{width:100%;top:18px;font-size:30px}
+.role{width:100%;font-size:11px;letter-spacing:2px}
+.stats{width:100%;justify-content:center;top:54px;font-size:18px;gap:11px}
+#desc b{color:#efcf91}
+
+#heroBox canvas{position:absolute;pointer-events:none;bottom:-8px;left:50%;transform:translateX(-50%);width:196px;height:110px;z-index:-1;image-rendering:pixelated}
+#heroBox canvas{bottom:-6px;width:189px;height:106px}
+#heroBox:before{bottom:-4px}
+.role:before,.role:after{content:'';display:inline-block;width:18px;height:1px;margin:0 7px 3px;background:#aa865198}
+
+#cover{position:absolute;inset:0;pointer-events:none;opacity:0;background:#0b0711c4}
+
+#loss{position:absolute;color:#fff7d0;font:700 32px Book;pointer-events:none;text-shadow:0 2px 1px #551d1a,0 1px 7px #e85a2b;transform:translate(-50%,-100%)}
+#impact{position:absolute;pointer-events:none}
+#impact i{position:absolute;width:3px;height:3px;background:#fff9cc;box-shadow:0 0 4px #feac58}
+nav{position:relative;display:flex;align-items:center;justify-content:center;gap:22px;background:#0e0c12;border-bottom:1px solid #a6754a45;flex:none;height:40px;color:#b0a393}
+nav button{display:flex;height:100%;align-items:center;gap:8px;font:500 16px Book;position:relative;padding:0 9px;min-width:95px;justify-content:center}
+nav button[aria-pressed=true]{color:#ffe7b5}
+nav button[aria-pressed=true]:after{content:'';height:1px;position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to right,transparent,#ffd893 34%,#ffd893 66%,transparent)}
+nav .star{width:5px;height:5px;transform:rotate(45deg);background:#ae8553}
+#board,#aim,#flight,.glyph,#focusMark{image-rendering:pixelated}
+#board{z-index:0}
+#bodies{z-index:1}
+#cover{z-index:2}
+#aim,#focusMark{z-index:3}
+#hit{z-index:4}
+#loss,#impact,#flight{z-index:5;pointer-events:none}
+#flight{position:absolute;inset:0;width:100%;height:100%}
+#focusMark,#cue{position:absolute;pointer-events:none;image-rendering:pixelated}
+#cue{z-index:3;--lift:2px;animation:drift 1.18s ease-in-out -.18s infinite alternate}
+@keyframes drift{from{transform:translateY(var(--lift))}to{transform:translateY(calc(-1 * var(--lift)))}}
+#hit button{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);font-size:0}
+#hit .overhead:after{content:"";position:absolute;left:50%;top:var(--marker-y);transform:translate(-50%,-50%);width:34px;height:32px}
+#hit button:focus-visible{outline:2px dashed #ffe2a8;outline-offset:-5px}
+#commands button{padding-left:36px}
+#commands button .glyph{position:absolute;left:4px;top:50%;transform:translateY(-50%);display:none}
+#commands button[aria-pressed=true] .glyph{display:block}
+#commands button:disabled:not([aria-pressed=true]){opacity:.54}
+#hint{font:500 17px/1.12 Book;text-align:right;color:#e1d2bc;max-width:190px;letter-spacing:.1px}
+.armed #hint{color:#ffe4a0}
+#desc b{font-size:12px;text-transform:uppercase;letter-spacing:1.7px;margin:0 0 4px 0}
+#desc {line-height:1.12;font-size:18px}
+#again{display:flex;gap:9px;align-items:center;height:47px;font:500 19px Book;color:#f4d49d}
+#desc .forecast{color:#ffc5a4;display:inline;font-size:18px}
+footer{left:22px;right:22px}
+#play header{pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/*BOARD_STYLES*/
+</style></head>
+<body>
+<nav aria-label="Arena">
+<button id="strand" aria-pressed="true">Ashen Strand</button><button id="watch"></button><button id="valley" aria-pressed="false">Laurel Falls</button>
+</nav>
+<main id="viewport">
+<div id="play">
+<canvas id="world"></canvas><canvas id="breeze" aria-hidden="true"></canvas><canvas id="weather" aria-hidden="true"></canvas><canvas id="board"></canvas><div id="sparks"></div><div id="bodies"></div><div id="cover"></div><canvas id="aim"></canvas><canvas id="focusMark"></canvas><canvas id="cue" width="36" height="36" hidden aria-hidden="true"></canvas><div id="hit"></div>
+<header><div class="side"><button id="ownSide">You</button> <span id="leftCount" class="hpText"></span><div class="meter" id="leftBar"></div><small id="leftBank"></small></div><div id="round">Round<b id="roundNo">1</b></div><div class="side foe"><button id="theirSide">Rival</button> <span class="hpText" id="rightCount"></span><div class="meter" id="rightBar"></div><small id="rightBank"></small></div></header>
+<div id="crest" hidden><small>O U T S C A L E</small><h1>Pantheon</h1><div>Cross the field. Hold your line.</div></div>
+<div id="dock">
+<section id="lobby" hidden><h2>Choose your rival</h2><div id="profiles"></div></section>
+<section id="deal">
+<div id="handTop"><span id="summonTitle">Summon</span><span id="energy"></span></div>
+<div id="hand"></div><div id="detail"></div>
+</section>
+<section id="plan">
+<div id="heroBox"><canvas id="bank" width="196" height="110"></canvas><img alt="" id="actor"></div>
+<div id="bio"><div class="role"></div><h1 class="heroTitle"></h1><div class="stats"></div></div>
+<div id="commands" role="group" aria-label="Orders"></div>
+</section>
+<section id="story"><div id="chapter"></div><div id="events"></div></section>
+<footer aria-live="polite" aria-atomic="true"><div id="desc"></div><div id="tools"></div></footer>
+</div>
+<canvas id="flight"></canvas><div id="impact"></div><div id="fly"></div><div id="damage"></div>
+<div id="sheet" hidden role="dialog" aria-modal="true" aria-label="Duel menu"></div>
+<div id="message" role="status" hidden></div>
+<div id="time"></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),canvas=$('world')
+const assets=ASSETS,portraits=PORTRAITS,shore=new Image(),preview=$('play'),params=new URLSearchParams(location.search)
+let H=840,shoreH=535,valley=params.has('valley')||params.has('dusk'),animation=[]
+const abridge=matchMedia('(prefers-reduced-motion: reduce)')
+shore.src='assets/shore.png'
+for(const id of Object.keys(assets))assets['r-'+id]=assets[id]
+BOARD_PROGRAM
+</script></body></html>

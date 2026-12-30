@@ -1,6 +1,6 @@
 # Pantheon shared board handoff
 
-**Next job — finish the playable 90-fighter roster and run a fresh balance tournament.** The private duel supports 17 fighters. All 90 have proposed stats and signatures, and an older simulator tested all 90. The playable engine and bots still need the expanded roster and revised abilities. No tournament with all the current rules has been recorded.
+**Next job — finish the playable 90-fighter roster and run a fresh balance tournament.** The [playable prototype](board/README.md) supports 17 fighters. All 90 have proposed stats and signatures, and an older simulator tested all 90. The playable engine and bots still need the expanded roster and revised abilities. No tournament with all the current rules has been recorded.
 
 | If you are working on… | Start here |
 |---|---|
@@ -13,7 +13,7 @@ Keep the shared board on its own rules version. Preserve the homepage button, `?
 
 ## Rules and roster sources
 
-Use `main` in `nick-kann/outscale` as the shared starting point for Pantheon. Start new work on a short-lived branch from the latest `main`. If you already have work in progress, keep your changes and check for updates on `main` before integrating them. The [seven signature revisions](https://github.com/nick-kann/outscale/commit/5771b0060e7084f4e7c5e347c62ebcb1ead0eb35) are included in the rules below.
+Use `main` in `nick-kann/outscale` as the shared starting point for Pantheon. If you already have work in progress, keep your changes and check for updates on `main` before integrating them. The [seven signature revisions](https://github.com/nick-kann/outscale/commit/5771b0060e7084f4e7c5e347c62ebcb1ead0eb35) are included in the rules below.
 
 | Question | Source to use |
 |---|---|
@@ -25,7 +25,7 @@ Use `main` in `nick-kann/outscale` as the shared starting point for Pantheon. St
 
 ### Seven cases to test first
 
-The private 17-fighter duel still uses Stone Gaze and Five Elements Mountain. The original 90-fighter study also predates Invisibility. These cases catch stale implementations.
+The 17-fighter prototype still uses Stone Gaze and Five Elements Mountain. The original 90-fighter study also predates Invisibility. These cases catch stale implementations.
 
 | Fighter | Test the current rule |
 |---|---|
@@ -50,30 +50,21 @@ The original practice game made it easy to miss who hit whom and how much health
 
 ## Finding the prototype
 
-The GitHub checkout contains the rules, art, beta and [17-fighter Palm experiment](playtests/palm-board.mjs). The private board prototype and bot experiments were built separately. Look for a sibling `Pantheon/` directory or extract `Pantheon-gameplay-handoff.zip` into a fresh directory. Paths below are relative to that folder. Avoid overwriting someone else's changes with the snapshot.
-
-| Path | Use |
-|---|---|
-| `preview/practice.html` | Latest private 17-fighter build with difficulty selection and optimized scenery. Try `?valley&level=expert`. `preview/expert-lab.html` compares budgets. |
-| `preview/round.html` | Approved interaction study. Try `?watch` for a round, `?showcase` for five entrances, `?showcase=zeus&valley` for a populated arena and `?cluster` for ten fighters. |
-| `board/` | Earlier playable source, tests and art. See `planning.js`, `spacing.js`, `pixels.js`, `summoning.js`, `arrivals.js`, `storm.js` and `reveal.js`. Its build emits `preview/match.html`. |
-| `research/expert/` | Latest `engine.js`, `bot.js`, `planners.js`, `tiers.js`, worker integration in `trial.js` and optimized scenery in `ambient/`. Read both READMEs. `research/arena-ai/` holds the earlier comparison and reference code. |
-| `roster/` | Source notes for the expansion. At handoff this contains no completed roster engine. |
-
-**If only GitHub is available**, start the headless roster, deterministic resolution and tests from the sources above. Use the [Palm tests](../pantheon-palm.test.mjs) for timing examples. Keep the private UI and bot integration pending until the source is available. The beta's `duel.js` and `general.js` implement a different game.
-
-Run these baseline checks from the repository root and then from a **copy** of the private folder. Node 24 and Python 3 were used. The private build scripts regenerate previews and the parity test writes a results file.
+The [playable board, optimized bots and visual studies](board/README.md) are in `outscale/pantheon/board/` on `main`. A fresh checkout has all required source and assets. Build from the repository root with Node 22 or later.
 
 ```sh
-# Repository root
-node --test outscale/pantheon-palm.test.mjs outscale/pantheon.test.mjs
-
-# Private Pantheon/ directory
-(cd board && node tests/rules.cjs && python3 build.py)
-(cd research/expert && node parity.cjs && python3 build.py 672)
+node outscale/pantheon/board/build.mjs
+node --test outscale/pantheon-board.test.mjs outscale/pantheon-palm.test.mjs outscale/pantheon.test.mjs
 ```
 
-The Expert builder patches the original 17-fighter HTML using exact source matches. Preserve that baseline. Build the expanded version separately from source. Paper examples typically defend row 7 and score on row 1. The side-facing duel plays from A toward G for seat zero. Convert positions and directions together before comparing outcomes.
+| Entry | Use |
+|---|---|
+| [Build and play](board/README.md#build-and-play) | Open the generated `dist/practice.html` for a full duel, `dist/expert-lab.html` for comparisons or `dist/round.html` for the scripted round, five summons and crowded board. |
+| [Engine](board/engine.js) and [core](board/core.cjs) | Extend the 17-fighter baseline here. The [Palm experiment](playtests/palm-board.mjs) is a separate timing reference. Leave the live beta's `duel.js` and `general.js` intact. |
+| [Search](board/planners.js), [difficulty](board/difficulty.js) and [worker](board/worker.js) | All four levels share the optimized rules. See [simulation and browser checks](board/README.md#regression-and-simulation-checks). |
+| [Board source map](board/README.md#where-to-make-changes) | Edit the source files and rebuild. The fixed study preserves earlier visuals. The duel includes optimized scenery and replay layers. |
+
+Paper examples typically defend row 7 and score on row 1. The side-facing duel plays from A toward G for seat zero. Convert positions and directions together before comparing outcomes.
 
 ## Bots and performance
 
@@ -121,7 +112,7 @@ Drag or tap a card. Lift the portrait, dissolve it into pixels and show the tran
 | Fighter animation | **Standalone study tentatively done.** All 90 fighters have idle, walk, attack, hit, wounded, victory and defeat clips. Start with the [playback instructions](motion/README.md#use-the-assets), [review findings](motion/REVIEW.md#texture-repairs) and [animation guide](../art/fighter-animation.md). The **right column** of the [Leonidas comparison](../art/animation/leonidas-comparison.gif) remains the approved walk and victory reference. |
 | Summons and ability effects | Use sample events first. Review Invisible Man and Buddha, each with a distinct arrival and signature, before expanding. Coordinate casting poses with the fighter animator. Keep the palm visible through a variable planning window and hide every clue to the invisible step from the rival. |
 
-**Next animation check.** The study is separate from the playable board. In the private prototype, use stable fighter IDs to load the [timing manifest](motion/preview/art/motion.json) and sheets for visible fighters. Leave the editable files and comparison sheets in the study. Check Robin Hood, Leonidas and Mulan first, then ten fighters together on a physical phone. Verify reduced motion, pose readability and sustained frame pacing. The 81 possible texture issues are optional follow-up.
+**Next animation check.** The study is separate from the playable board. In the [board prototype](board/README.md), use stable fighter IDs to load the [timing manifest](motion/preview/art/motion.json) and sheets for visible fighters. Leave the editable files and comparison sheets in the study. Check Robin Hood, Leonidas and Mulan first, then ten fighters together on a physical phone. Verify reduced motion, pose readability and sustained frame pacing. The 81 possible texture issues are optional follow-up.
 
 Follow [battle effects and lighting](board-design.md#battle-effects-and-lighting) and [sprite standards](../art/README.md#playback-sprites). Use crisp stepped contours, limited palettes and light catching actual terrain. Avoid smooth vector arrows, airbrushed halos and generic neon overlays. Test both Ashen Strand and Laurel Falls with ten fighters. The five existing entrances are David's sling stone, Blackbeard's gunpowder, Athena's wreath, Hercules's landing and Zeus's thunderbolt. Scale spectacle with rarity. Zeus lights the sky, water and stone across both halves while landing on one tile. Only his separate attack should show enemy hits.
 

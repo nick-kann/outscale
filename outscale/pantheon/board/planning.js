@@ -1,0 +1,303 @@
+function dealUI(){
+ let count=available()
+ $('energy').innerHTML='<small>Energy</small>'+Array.from({length:9},(_,i)=>'<i class="'+(i<count?'lit':'')+'"></i>').join('')+'<span>'+count+'/9</span>'
+ $('summonTitle').textContent=state.round===12?'Last summons':state.round>12?'Battle':'Summon'
+ if(state.round>12)$('energy').textContent='Round '+state.round+' / 20'
+ for(let el of $('hand').querySelectorAll('.card')){
+  let id=el.dataset.card
+  el.className='card'+(id===card?' chosen':'')+(used(id)?' placed':'')
+  el.classList.toggle('dim',!possible(id));el.classList.toggle('drawn',id===lastDraw&&!used(id));el.setAttribute('aria-pressed',card===id)
+  el.querySelector('em').textContent=used(id)?label(summons.find(u=>u.id===id).k):''
+  drawCard(el.querySelector('canvas'),id===card)
+ }
+ const note=$('detail')
+ if(card){
+  let [name,c,h,a,r]=cards[card]
+  note.innerHTML='<strong>'+name+'</strong><small>HP</small>'+h+'<small>ATK</small>'+a+'<small>RNG</small>'+r
+ }else note.textContent=state.round>12?'Summoning has ended.':summons.length?'New arrivals act next round.':!canAdd()?'No open positions this round.':!hand.length?'No cards left in hand.':!hand.some(possible)?'Wait a round to bank energy.':'Drag a card to the left edge or tap to choose.'
+ const buttons=[]
+ if(card)buttons.push(['Cancel',()=>selectCard(null),'quiet'])
+ else{
+  if(summons.length)buttons.push(['Undo',undo,'quiet'])
+  buttons.push([roster.length?(summons.length?'Orders':'Skip summon'):summons.length?'Reveal':state.round>12||!hand.length||count===9?'Pass':'Bank energy',toOrders,'go'])
+ }
+ if(card)footnote(slot==null?cards[card][5]:'Summon · '+label(slot),slot==null?'Tap a lit square to preview':'Tap again to summon',buttons)
+ else if(summons.length){
+  const last=summons[summons.length-1]
+  footnote('Summoned · '+label(last.k),heroName(last.id),buttons)
+ }
+ else footnote('Round '+state.round+(state.round<=12&&hand.length===5?' · Full hand':''),state.round===1?'Reach the right edge':state.round>12?'Final push':state.round===12?'Last call':(13-state.round)+' summon rounds left',buttons)
+ if(!hand.length||state.round>12)$('hand').innerHTML='<div class="emptyHand">'+(state.round>12?'Final push':'Deck exhausted')+'</div>'
+}
+function makeHand(){
+ $('hand').replaceChildren()
+ for(const id of hand){
+  let el=document.createElement('button')
+  el.className='card';el.dataset.card=id
+  el.setAttribute('aria-label',heroName(id)+', '+cards[id][1]+' energy')
+  el.innerHTML='<img draggable="false" alt="" src="'+portraits[id]+'"><canvas></canvas><b>'+cards[id][1]+'</b><span>'+short(id)+'</span><em></em>'
+  el.onclick=e=>{
+   if(performance.now()<ignoreClickUntil)return
+   if(!possible(id))tell(used(id)?'Already summoned':!canAdd()?'No open positions':short(id)+' needs '+cards[id][1]+' energy')
+   else if(!watching&&!grab&&performance.now()>ignoreClickUntil)selectCard(card===id?null:id)
+  }
+  el.onpointerdown=e=>beginDrag(e,id)
+  el.oncontextmenu=e=>e.preventDefault()
+  el.onlostpointercapture=e=>{if(grab?.pointer===e.pointerId)cancelGrab()}
+  $('hand').append(el)
+ }
+}
+function selectCard(id){
+ if(mode!=='deal'||id&&!possible(id))return
+ clearLift();card=id;slot=null;hover=null;render()
+}
+function undo(){
+ summons.pop();selectCard(null)
+}
+function toOrders(){
+ if(mode!=='deal')return
+ clearLift();finishEntrance();card=slot=hover=null
+ if(!roster.length){reveal();return}
+ mode='plan'
+ selectHero(roster.find(id=>!orders[id])||roster[0])
+}
+function selectHero(id){
+ if(mode!=='plan')return
+ active=id
+ pending=null;action=''
+ setAction(choices(id,'hit').length?'hit':choices(id,'walk').length?'walk':'hold')
+}
+function setAction(next){
+ if(mode!=='plan')return
+ if(next==='hold'&&action==='hold'&&pending){accept();return}
+ action=next
+ pending=next==='hold'?choices(active,next)[0]:null
+ render()
+}
+function chooseCell(k){
+ if(mode==='deal'){selectSlot(k);return}
+ if(mode!=='plan')return
+ let unit=lookup(planning(),k)
+ if(pending?.k===k){accept();return}
+ if(unit&&roster.includes(unit.id)&&unit.id!==active&&!choices(active,action).some(o=>o.k===k)){selectHero(unit.id);return}
+ if(unit&&used(unit.id)){tell(heroName(unit.id)+' acts next round');return}
+ let option=choices(active,action).find(o=>o.k===k)
+ if(!option){
+  let alternate=unit?.foe?'hit':unit?.id===active?'hold':'walk'
+  option=choices(active,alternate).find(o=>o.k===k)
+  if(option)action=alternate
+ }
+ if(!option){
+  if(unit?.foe){
+   const a=start[active].k,b=blocker(start,a,k)
+   if(distance(a,k)>cards[active][4]**2)tell(short(unit.id)+' · '+unit.hp+' HP · Out of range')
+   else if(b){
+    render();skin(b.k,amber,'set');tell('Blocked by '+short(b.id)+' on '+label(b.k))
+   }
+  }
+  else if(Object.values(orders).some(o=>o.to===k))tell('An ally has reserved that square')
+  else {pending=null;if(action==='hold'){action='walk'}render()}
+  return
+ }
+ pending=option;render()
+}
+function accept(){
+ if(mode!=='plan'||!pending)return
+ orders[active]=pending;pending=null
+ const next=roster.find(id=>!orders[id])
+ if(next)selectHero(next)
+ else ready()
+}
+function describe(id,o){
+ if(o.kind==='hold')return 'Hold position'
+ if(o.kind==='walk')return (o.skill?'Flank to ':'Move to ')+label(o.to)
+ if(o.skill)return cards[id][5]+(o.victim===id?'':' · '+short(o.victim))
+ return 'Attack '+short(o.victim)
+}
+function ready(){
+ mode='ready';clean();sections();body(planning());orderPins()
+ story('Orders ready',roster.map(id=>eventLine(id,describe(id,orders[id]))),roster.length+' / '+roster.length)
+ footnote('Round '+state.round,'Revealing both sides…',[['Edit',edit,'quiet'],['Reveal',reveal,'go']])
+ $('time').getAnimations().forEach(a=>a.cancel())
+ if(!abridge.matches)$('time').animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],3100)
+ editTimer=setTimeout(reveal,3100)
+}
+function stopTimer(){
+ clearTimeout(editTimer);$('time').getAnimations().forEach(a=>a.cancel())
+}
+function edit(){
+ stopTimer();mode='plan'
+ delete orders[active];selectHero(active)
+}
+function planUI(){
+ const id=active,u=start[id],[name,cost,hp,atk,range,power,info]=cards[id]
+ $('actor').src=assets[id]
+ document.querySelector('.heroTitle').textContent=name
+ document.querySelector('.role').textContent=label(u.k)+' · '+(u.ready?passive(id)?'Passive':'Ready':'Spent')+(u.aegis?' · '+u.aegis:'')
+ document.querySelector('.stats').innerHTML='<span><small>HP</small>'+u.hp+'/'+hp+'</span><span><small>ATK</small>'+atk+'</span><span><small>RNG</small>'+range+'</span>'
+ for(const b of $('commands').children){
+  const a=b.dataset.action;b.setAttribute('aria-pressed',a===action)
+  if(a==='skill')b.lastChild.textContent=id==='buddha'?'Five Elements':power
+  b.classList.toggle('unavailable',choices(id,a).length===0)
+  b.setAttribute('aria-label',b.textContent+(b.classList.contains('unavailable')?' unavailable':''))
+ }
+ let title=action==='skill'?power:action==='hold'?'Hold position':action==='walk'?'Move':'Attack'
+ let desc=action==='skill'?info:action==='walk'?choices(id,'walk').length?'Choose a lit square':'No free tiles':'Choose a target'
+ let hint=''
+ if(pending){
+  const o=pending
+  desc=o.kind==='hold'?'No move or attack':o.kind==='walk'?label(u.k)+' → '+label(o.to):
+   o.kind==='wall'?'Shield self and allies':o.kind==='heal'?'Heal '+short(o.victim)+' up to 3':o.kind==='shield'?'Shield '+short(o.victim)+' for 3':
+   o.kind==='seal'?'Seal '+short(o.victim):o.hits.length>1?o.hits.length+' targets · '+o.hits.map(h=>h.amount).join(' + '):
+   short(o.victim)+' · '+o.hits[0].amount+' damage'
+  hint='Tap again to '+(o.kind==='hold'?'hold':o.kind==='walk'?'move':o.skill?'cast':'attack')
+ }
+ const count=Object.keys(orders).length
+ footnote((orders[id]?'Revise':(count+1)+' / '+roster.length)+' · '+title,desc,hint?[[hint]]:[['Summons',backToDeal,'quiet']])
+ $('desc').classList.toggle('compact',desc.length>53)
+}
+function backToDeal(){
+ pending=active=null;mode='deal';render()
+}
+function explainAction(key){
+ const id=active
+ if(key==='skill'){
+  showSheet('<div class="sheetTop">'+heroName(id)+'<small>'+label(start[id].k)+'</small></div><div class="ability"><img src="'+assets[id]+'" alt=""><h2>'+cards[id][5]+'</h2><p>'+cards[id][6]+'</p><b>'+(!start[id].ready?'Already used':passive(id)?'Triggers automatically':'No eligible target')+'</b></div><div class="links tail"><button id="back">Back to orders</button></div>')
+  $('back').onclick=closeSheet
+ }else tell(key==='hit'?'No clear targets in range':'No open tiles')
+}
+function orderPins(){
+ for(const [id,o] of Object.entries(orders)){
+  if(mode==='plan'&&id===active)continue
+  const [x,y]=foot(start[id].k)
+  const icon=o.kind==='hold'?waitMark:o.kind==='walk'?lead:o.kind==='wall'?waitMark:bladeMark
+  const dir=o.kind==='walk'?o.to===start[id].k+7?2:o.to===start[id].k-7?0:X(o.to)>X(start[id].k)?1:3:0
+  glyph(ink,icon,round(x-18),round(y-5),dir,o.skill?gold:o.kind==='hit'?amber:sky)
+  if(o.kind==='walk')skin(o.to,jade,'open')
+  else if(o.victim&&o.victim!==id)route(ink,start[id].k,o.k,o.skill?gold:amber)
+ }
+}
+function boardOrders(){
+ const id=active,u=start[id],k=u.k,[x,y]=foot(k),size=unitSize(id)
+ const opts=choices(active,action)
+ if(action==='hit'||!choices(id,'hit').length){
+  for(const v of mine(start,1)){
+   if(distance(k,v.k)<=cards[id][4]**2&&blocker(start,k,v.k)&&!opts.some(o=>o.k===v.k))blockedMark(v.k)
+  }
+ }
+ if(pending?.mark!=null)markLanes([{lane:pending.mark,foe:false}])
+ if(pending?.hits){
+  let from=k
+  for(const h of pending.hits){
+   const target=start[h.victim].k
+   skin(target,amber,'aim')
+   if(id==='zeus'&&from!==k)route(ink,from,target,gold)
+   from=target
+  }
+ }
+ skin(k,gold,pending?.k===k?'set':'focus')
+ baseRing(ground,x,y,round(size*.5),5,gold)
+ if(pending?.k!==k&&!opts.some(o=>o.to===k-7)){
+  $('focusMark').hidden=false;position($('focusMark'),round(x)-8,round(y-size)-22)
+ }
+ orderPins()
+ for(const o of opts){
+  const lit=pending?.k===o.k
+  if(o.kind==='walk'){
+   let [px,py]=mid(o.to),q=o.to===k+7?2:o.to===k-7?0:X(o.to)>X(k)?1:3
+   skin(o.to,lit?gold:jade,lit?'set':'open')
+   let art=step,lift=2
+   if(q===0){
+    const edge=view(X(k),Y(k)-1)[1],free=y-size-6-edge
+    if(free<26)art=free<21?smallStep:shortStep
+    if(free<21)lift=1.25
+    py=min(py,edge+free/2+1)
+   }
+   if(q===2)py=max(py,y+17)
+   if(o.skill){
+    const below=Y(o.to)>Y(k)
+    if(lit)hoverCue(diagonal,px,py,below?1:0,gold,lift)
+    else glyph(ink,bend,round(px),round(py),below?1:0,jade)
+   }else if(lit)hoverCue(art,px,py,q,gold,lift)
+   else glyph(ink,lead,round(px),round(py),q,jade)
+  }else if(o.kind==='hold'||o.kind==='wall'||o.kind==='clones'){
+   if(lit)hoverCue(o.kind==='hold'?hourglass:focus,x,y-size-19)
+   else glyph(ink,focus,round(x),round(y-size-19),0,gold)
+  }else{
+   const p=o.skill?gold:amber,[a,b]=foot(o.k)
+   skin(o.k,p,lit?'set':'aim')
+   if(lit||opts.length===1)route(ink,k,o.k,p)
+   if(lit){
+    baseRing(ground,a,b,22,4,p)
+    hoverCue(focus,a,b-unitSize(o.victim)-18,0,p)
+   }else{
+    glyph(ink,focus,round(a),round(b-unitSize(o.victim)-15),0,p)
+   }
+  }
+ }
+}
+function placeTargets(board=planning()){
+ for(let el of $('hit').children){
+  const k=+el.dataset.k,u=lookup(board,k),[x,y]=mid(k)
+  const h=view(0,Y(k)+1)[1]-view(0,Y(k))[1]
+  const w=view(1,Y(k)+.5)[0]-view(0,Y(k)+.5)[0]
+  const on=mode==='plan'?pending?.k===k:slot===k
+  let cy=y
+  if(mode==='plan'&&k===start[active].k-7)cy-=3
+  position(el,round(x),round(cy));el.style.width=round(w)+'px';el.style.height=round(h)+'px'
+  el.className=on?'previewCell':''
+  if(on&&(u||mode==='deal')&&!lookup(board,k-7)){
+   el.classList.add('overhead')
+   el.style.setProperty('--marker-y',($('cue').offsetTop+18-round(cy)+round(h)/2)+'px')
+  }
+  el.setAttribute('aria-label',(on?'Confirm ':'')+(u?heroName(u.id)+' '+u.hp+' HP, ':'')+label(k))
+ }
+}
+
+const stopGlyph=[
+ '###.....###',
+ '#wg#...#wg#',
+ '#gyg#.#gyg#',
+ '.#gyg#gyg#.',
+ '..#gyyyg#..',
+ '...#gyg#...',
+ '..#gyyyg#..',
+ '.#gyg#gyg#.',
+ '#gyg#.#gyg#',
+ '#yc#...#yc#',
+ '###.....###']
+function blockedMark(k){
+ const [x,y]=foot(k)
+ glyph(ink,stopGlyph,round(x+15),round(y-8),0,amber)
+}
+let inspectIds=[],inspecting=0,inspectReturn
+function inspectSide(side,id){
+ if(grab||!['deal','plan'].includes(mode)||!$('sheet').hidden)return
+ inspectIds=mine(start,side).map(u=>u.id)
+ if(!inspectIds.length){tell(side?'No rivals in play yet':'No active allies yet');return}
+ inspecting=max(0,inspectIds.indexOf(id))
+ if(lift)selectCard(null)
+ inspectReturn=mode
+ mode='inspect'
+ render()
+}
+function closeThreat(){
+ mode=inspectReturn;render()
+}
+function showThreat(){
+ const id=inspectIds[inspecting],u=start[id],[name,cost,hp,atk,r,power,info]=cards[id]
+ body(planning())
+ for(const k of cells){
+  if(k===u.k||distance(k,u.k)>r*r)continue
+  if(blocker(start,u.k,k)){
+   if(lookup(start,k))blockedMark(k)
+  }else skin(k,u.foe?amber:jade,'open')
+ }
+ skin(u.k,gold,'set')
+ baseRing(ink,...foot(u.k),21,4,gold)
+ $('chapter').innerHTML=name+'<small>'+label(u.k)+' · '+(u.foe?'Rival':'Ally')+'</small>'
+ $('events').innerHTML='<div class="readout"><img alt="" src="'+assets[id]+'"><div>'+u.hp+'/'+hp+' HP &nbsp; · &nbsp; '+atk+' ATK &nbsp; · &nbsp; '+r+' RNG<br><b>'+power+'</b> · '+(u.ready?passive(id)?'Passive':'Ready':'Spent')+'</div></div><div class="readInfo">'+info+'</div>'
+ const controls=[['Back',closeThreat,'quiet']]
+ if(inspectIds.length>1)controls.push(['Next',()=>{inspecting=(inspecting+1)%inspectIds.length;render()},'go'])
+ footnote('Basic attack','Lit tiles are in sight',controls)
+}
