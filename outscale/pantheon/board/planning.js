@@ -20,15 +20,19 @@ function dealUI(){
   el.classList.toggle('dim',!possible(id));el.classList.toggle('drawn',id===lastDraw&&!used(id));el.setAttribute('aria-pressed',card===id)
   el.querySelector('em').textContent=used(id)?label(summons.find(u=>u.id===id)?.k??orders.odysseus.k):''
  }
- cardDetail(card)
- const buttons=[]
- if(card)buttons.push(['Cancel',()=>selectCard(null),'quiet'])
- else{
-  if(summons.length)buttons.push(['Undo',undo,'quiet'])
-  buttons.push([roster.length?(summons.length?'Orders':'Skip summon'):summons.length?(playEdition&&room?'Lock in':'Reveal'):state.round>12||!hand.length||count===9?'Pass':'Bank energy',toOrders,'go'])
+ if(card&&!grab?.live){
+  const cost=cards[card][1]
+  abilityDetails(card)
+  const hint=used(card)?'Already summoned':!canAdd()?'No open positions':cost>count?'Not enough energy':
+   slot==null?pressVerb()+' a lit tile to preview':pressVerb()+' '+label(slot)+' again to summon'
+  footnote('Cost '+cost+' · '+count+' available',hint,[['‹ Hand',()=>selectCard(null),'backOrders']])
+  return
  }
- if(card)footnote(slot==null?cards[card][5]:'Summon · '+label(slot),slot==null?pressVerb()+' a lit square to preview':pressVerb()+' again to summon',buttons)
- else if(summons.length){
+ cardDetail(null)
+ const buttons=[]
+ if(summons.length)buttons.push(['Undo',undo,'quiet'])
+ buttons.push([roster.length?(summons.length?'Orders':'Skip summon'):summons.length?(playEdition&&room?'Lock in':'Reveal'):state.round>12||!hand.length||count===9?'Pass':'Bank energy',toOrders,'go'])
+ if(summons.length){
   const last=summons[summons.length-1]
   footnote('Summoned · '+label(last.k),heroName(last.id),buttons)
  }
@@ -40,7 +44,7 @@ function cardDetail(id){
  if(id){
   const [name,,h,a,r]=cards[id]
   note.innerHTML='<strong>'+name+'</strong><small>HP</small>'+h+'<small>ATK</small>'+a+'<small>RNG</small>'+r
- }else note.textContent=state.round>12?'Summoning has ended.':summons.length?'New arrivals act next round.':!canAdd()?'No open positions this round.':!hand.length?'No cards left in hand.':!hand.some(possible)?'Wait a round to bank energy.':'Drag a card to the left edge or '+pressVerb().toLowerCase()+' to choose.'
+ }else note.textContent=state.round>12?'Summoning has ended.':summons.length?'New arrivals act next round.':!canAdd()?'No open positions this round.':!hand.length?'No cards left in hand.':!hand.some(possible)?pressVerb()+' a card to read its ability.':pressVerb()+' for abilities or drag to summon.'
 }
 function makeHand(){
  $('hand').replaceChildren()
@@ -48,13 +52,12 @@ function makeHand(){
   let el=document.createElement('button')
   el.className='card';el.dataset.card=id
   el.dataset.rarity=rarity[id]
-  el.setAttribute('aria-label',heroName(id)+', '+rarity[id]+', '+cards[id][1]+' energy')
+  el.setAttribute('aria-label',heroName(id)+', '+rarity[id]+', '+cards[id][1]+' energy, view '+cards[id][5])
   el.innerHTML='<img draggable="false" alt="" src="'+portraits[id]+'"><canvas></canvas><b>'+cards[id][1]+'</b><span>'+plateName(id)+'</span><em></em>'
   drawCard(el)
   el.onclick=e=>{
    if(performance.now()<ignoreClickUntil)return
-   if(!possible(id))tell(used(id)?'Already summoned':!canAdd()?'No open positions':short(id)+' needs '+cards[id][1]+' energy')
-   else if(!watching&&!grab&&performance.now()>ignoreClickUntil)selectCard(card===id?null:id)
+   if(!watching&&!grab)selectCard(card===id?null:id)
   }
   el.onpointerenter=e=>{
    if(wide&&mode==='deal'&&e.pointerType==='mouse'&&!card&&!grab)cardDetail(id)
@@ -67,8 +70,11 @@ function makeHand(){
  }
 }
 function selectCard(id){
- if(mode!=='deal'||id&&!possible(id))return
+ if(mode!=='deal'||id&&!hand.includes(id))return
+ const previous=card
  clearLift();card=id;slot=null;hover=null;render()
+ if(!grab&&id)$('signature').focus({preventScroll:true})
+ else if(!id&&previous)handCard(previous)?.focus({preventScroll:true})
 }
 function undo(){
  summons.pop();selectCard(null)
@@ -86,24 +92,41 @@ function selectHero(id){
  pending=null;action=''
  setAction(choices(id,'hit').length?'hit':choices(id,'walk').length?'walk':'hold')
 }
+let beforeSkill
+function backToOrders(){
+ if(beforeSkill?.id===active){
+  action=beforeSkill.action;pending=beforeSkill.pending;render()
+ }else selectHero(active)
+ $('commands').querySelector('.skill').focus({preventScroll:true})
+}
 function setAction(next){
  if(mode!=='plan')return
  if(next==='hold'&&action==='hold'&&pending){accept();return}
+ if(next==='skill'&&action!=='skill')beforeSkill={id:active,action,pending}
  action=next
  pending=next==='hold'?choices(active,next)[0]:null
  render()
+ if(next==='skill')$('signature').focus({preventScroll:true})
+ else if(next==='hit')$('commands').querySelector('.hit').focus({preventScroll:true})
 }
 // Either marked enemy can be the first tap. Keep the canonical engine key
 // for validation and remember only the tapped square for confirmation.
 function aimCell(o){return o?.aim??o?.k}
 function chooseCell(k){
  if(mode==='deal'){selectSlot(k);return}
+ if(mode==='inspect'){
+  const fighter=lookup(planning(),k)
+  if(fighter)inspectSide(+fighter.foe,fighter.id)
+  else closeThreat()
+  return
+ }
  if(mode!=='plan')return
  let unit=lookup(planning(),k)
  if(aimCell(pending)===k){accept();return}
- if(unit&&roster.includes(unit.id)&&unit.id!==active&&!choices(active,action).some(o=>o.k===k)){selectHero(unit.id);return}
- if(unit&&used(unit.id)){tell(heroName(unit.id)+' acts next round');return}
- const list=choices(active,action).filter(o=>o.k===k||
+ const listForAction=choices(active,action)
+ if(unit&&roster.includes(unit.id)&&unit.id!==active&&!listForAction.some(o=>o.k===k)){selectHero(unit.id);return}
+ if(unit&&used(unit.id)){inspectSide(0,unit.id);return}
+ const list=listForAction.filter(o=>o.k===k||
   o.kind==='ares'&&o.targets.includes(unit?.id)||
   o.kind==='hades'&&o.hits.some(h=>h.victim===unit?.id))
  if(list.length>1){
@@ -118,24 +141,23 @@ function chooseCell(k){
   return
  }
  let option=list[0]
+ if(!option&&unit?.foe){inspectSide(1,unit.id);return}
+ if(!option&&action==='skill'){
+  if(listForAction.length)tell('Choose a highlighted tile')
+  return
+ }
  if(!option){
   let alternate=unit?.foe?'hit':unit?.id===active?'hold':'walk'
   option=choices(active,alternate).find(o=>o.k===k)
   if(option)action=alternate
  }
  if(!option){
-  if(unit?.foe){
-   const a=start[active].k,b=blocker(start,a,k,planIndex().tiles)
-   if(distance(a,k)>cards[active][4]**2)tell(short(unit.id)+' · '+unit.hp+' HP · Out of range')
-   else if(b){
-    render();skin(b.k,amber,'set');tell('Blocked by '+(b.cover?'cover':short(b.id))+' on '+label(b.k))
-   }
-  }
-  else if(Object.values(orders).some(o=>o.to===k))tell('An ally has reserved that square')
+  if(Object.values(orders).some(o=>o.to===k))tell('An ally has reserved that square')
   else {pending=null;if(action==='hold'){action='walk'}render()}
   return
  }
  pending=option;render()
+ if(action==='hit')$('signature').focus({preventScroll:true})
 }
 function releaseOrder(id){
  const parent=orders[id]?.assist
@@ -214,7 +236,17 @@ function edit(){
  releaseOrder(active);selectHero(active)
 }
 function planUI(){
- const id=active,u=start[id],[name,cost,hp,atk,range,power,info]=cards[id]
+ const id=active,u=start[id],[,,hp,atk,range,power]=cards[id]
+ if(action==='skill'){
+  showSignature(id,u)
+  return
+ }
+ if(action==='hit'&&pending){
+  const enemy=start[pending.victim]
+  abilityDetails(enemy.id,enemy)
+  footnote(plateName(id)+' · '+pressVerb()+' again to attack',fighterStats(enemy),[['‹ Orders',()=>setAction('hit'),'backOrders']])
+  return
+ }
  $('actor').src=assets[id]
  document.querySelector('.heroTitle').textContent=short(id)
  document.querySelector('.role').textContent=label(u.k)+' · '+(u.ready?passive(id)?'Passive':'Ready':'Spent')+(u.aegis?' · '+u.aegis:'')
@@ -222,24 +254,17 @@ function planUI(){
  for(const b of $('commands').children){
   const a=b.dataset.action;b.setAttribute('aria-pressed',a===action)
   if(a==='skill')b.lastChild.textContent=id==='hades'?'Underworld':power
-  b.classList.toggle('unavailable',choices(id,a).length===0)
-  b.setAttribute('aria-label',b.textContent+(b.classList.contains('unavailable')?' unavailable':''))
+  const unavailable=a!=='hit'&&choices(id,a).length===0
+  b.classList.toggle('unavailable',unavailable)
+  b.setAttribute('aria-label',(a==='skill'?power+' details':b.textContent)+(unavailable?', unavailable':''))
  }
- let title=action==='skill'?power:action==='hold'?'Hold position':action==='walk'?'Move':'Attack'
- let desc=action==='skill'?info:action==='walk'?choices(id,'walk').length?'Choose a lit square':'No free tiles':'Choose a target'
- if(action==='skill'&&desc.length>72)desc=({
-  athena:'Choose the first ally, then their shield partner',
-  hades:'Choose a target, then one or two grave shots',
-  hermes:'Pick a landing · Your ally also spends an order',
-  heimdall:'Choose a home tile to contest',
-  hercules:'Strike and push · Line up two for a collision',
-  ares:'Mark one or two enemies who may trade blows'
- })[id]||'Choose a gold tile · Select You for ability details'
+ const title=action==='hold'?'Hold position':action==='walk'?'Move':'Attack · Range '+range
+ let desc=action==='walk'?choices(id,'walk').length?'Choose a lit square':'No free tiles':choices(id,'hit').length?'Choose a target':'No clear targets in range'
  let hint=''
  if(pending){
   const o=pending
   desc=orderDetail(id,o)
-  hint=pressVerb()+' again to '+(o.kind==='hold'?'hold':o.skill?'cast':o.kind==='walk'?'move':'attack')
+  hint=pressVerb()+' again to '+(o.kind==='hold'?'hold':o.kind==='walk'?'move':'attack')
  }
  const count=Object.keys(orders).length
  footnote((orders[id]?'Revise':(count+1)+' / '+roster.length)+' · '+title,desc,hint?[[hint]]:[['Summons',backToDeal,'quiet']])
@@ -248,12 +273,42 @@ function planUI(){
 function backToDeal(){
  pending=active=null;mode='deal';render()
 }
-function explainAction(key){
- const id=active
- if(key==='skill'){
-  showSheet('<div class="sheetTop">'+heroName(id)+'<small>'+label(start[id].k)+'</small></div><div class="ability"><img src="'+assets[id]+'" alt=""><h2>'+cards[id][5]+'</h2><p>'+cards[id][6]+'</p><b>'+(!start[id].ready?'Already used':passive(id)?'Triggers automatically':'No eligible target')+'</b></div><div class="links tail"><button id="back">Back to orders</button></div>')
-  $('back').onclick=closeSheet
- }else tell(key==='hit'?'No clear targets in range':'No open tiles')
+function fighterStats(u){
+ const [,,hp,atk,range]=cards[u.id]
+ return 'HP '+u.hp+'/'+hp+' · ATK '+(atk+(u.bonus||0))+' · RNG '+range
+}
+function abilityDetails(id,u){
+ const panel=$('signature'),[,,hp,atk,range,power,info]=cards[id]
+ panel.classList.toggle('rival',!!u?.foe)
+ abilityDemo.show(baseId(id),!!u?.foe)
+ $('powerName').classList.toggle('long',power.length>20)
+ const status=!u?'HP '+hp+' · ATK '+atk+' · RNG '+range:
+  label(u.k)+(u.foe||mode==='inspect'?' · '+(!start[id]?'New':!u.ready?'Spent':passive(id)?'Passive':'Ready'):'')
+ $('identity').textContent=(u?.foe?'Rival · ':'')+plateName(baseId(id))+' · '+status
+ $('powerName').textContent=power
+ $('powerInfo').textContent=info
+ panel.classList.toggle('dense',info.length>165)
+}
+function showSignature(id,u){
+ const options=choices(id,'skill')
+ abilityDetails(id,u)
+ let title='Aim',desc=({
+  athena:'Choose the first ally, then their shield partner',
+  hades:'Choose a target, then one or two grave shots',
+  hermes:'Pick a landing · Your ally also spends an order',
+  heimdall:'Choose a home tile to contest',
+  hercules:'Strike and push · Line up two for a collision',
+  ares:'Mark one or two enemies who may trade blows'
+ })[id]||(options.every(o=>o.k===u.k)?pressVerb()+' '+short(id)+' to preview':pressVerb()+' a lit tile to preview')
+ if(!options.length){
+  title='Signature'
+  desc=!u.ready?'Already used':passive(id)?'Triggers automatically':'No eligible target'
+ }else if(pending){
+  title=pressVerb()+' again to cast'
+  desc=orderDetail(id,pending)
+ }
+ footnote(title,desc,[['‹ Orders',backToOrders,'backOrders']])
+ $('desc').classList.toggle('compact',desc.length>53)
 }
 function moveFacing(from,to){
  if(X(from)===X(to))return to>from?2:0
@@ -294,14 +349,23 @@ function orderPins(){
  }
  for(const [target,count] of incoming)attackPin(start[target],count)
 }
+// Summons don't block shots until the next round. Use the same starting
+// position and sight test as legal(), even while previewing reserved tiles.
+function attackRange(id,k,targets=[]){
+ const r=cards[id][4],index=planIndex()
+ const foe=start[id]?.foe??false
+ for(const tile of cells){
+  if(tile===k||distance(k,tile)>r*r||targets.some(o=>o.k===tile))continue
+  const occupant=index.tiles[tile]
+  if(blocker(start,k,tile,index.tiles)){
+   if(occupant&&occupant.foe!==foe)blockedMark(tile)
+  }else skin(tile,foe?amber:sky,'open')
+ }
+}
 function boardOrders(){
  const id=active,u=start[id],k=u.k,[x,y]=foot(k),size=unitSize(id)
  const opts=choices(active,action)
- if(action==='hit'||!choices(id,'hit').length){
-  for(const v of mine(start,1)){
-   if(distance(k,v.k)<=cards[id][4]**2&&blocker(start,k,v.k,planIndex().tiles)&&!opts.some(o=>o.k===v.k))blockedMark(v.k)
-  }
- }
+ if(action==='hit')attackRange(id,k,opts)
  if(pending?.preview!=null){
   skin(pending.preview,gold,'set')
   route(ink,start[pending.victim].k,pending.preview,gold)
@@ -364,7 +428,7 @@ function placeTargets(board=planning()){
   const k=+el.dataset.k,u=lookup(board,k),[x,y]=mid(k)
   const h=view(0,Y(k)+1)[1]-view(0,Y(k))[1]
   const w=view(1,Y(k)+.5)[0]-view(0,Y(k)+.5)[0]
-  const on=mode==='plan'?aimCell(pending)===k:slot===k
+  const on=mode==='plan'?aimCell(pending)===k:mode==='deal'&&slot===k
   let cy=y
   if(mode==='plan'&&k===start[active].k-7)cy-=3
   position(el,round(x),round(cy));el.style.width=round(w)+'px';el.style.height=round(h)+'px'
@@ -373,12 +437,12 @@ function placeTargets(board=planning()){
    el.classList.add('overhead')
    el.style.setProperty('--marker-y',($('cue').offsetTop+18-round(cy)+round(h)/2)+'px')
   }
-  const current=mode==='plan'&&u?.id===active
+  const current=mode==='plan'&&u?.id===active||mode==='inspect'&&u?.id===inspectIds[inspecting]
   const grave=!u&&state.marks.find(m=>m.kind==='grave'&&m.k===k&&openGrave(m,board))
   el.setAttribute('aria-current',String(current))
   const order=mode==='plan'&&u&&!current&&orders[u.id]
   const count=u?.foe&&$('attacks-'+u.id)?.dataset.count
-  el.setAttribute('aria-label',(current?'Commanding ':'')+(on?'Confirm ':'')+(u?heroName(u.id)+' '+u.hp+' HP, ':grave?heroName(grave.id)+' grave, ':'')+label(k)+
+  el.setAttribute('aria-label',(current&&mode==='plan'?'Commanding ':'')+(on?'Confirm ':'')+(u?(u.foe?'Rival ':'')+heroName(u.id)+' '+u.hp+' HP, ':grave?heroName(grave.id)+' grave, ':'')+label(k)+
    (order?', Order set, '+describe(u.id,order):'')+(count?', '+count+(count==='1'?' attacker':' attackers')+' confirmed':''))
  }
 }
@@ -401,35 +465,37 @@ function blockedMark(k){
 }
 let inspectIds=[],inspecting=0,inspectReturn
 function inspectSide(side,id){
- if(grab||!['deal','plan'].includes(mode)||!$('sheet').hidden)return
- inspectIds=mine(start,side).map(u=>u.id)
+ if(grab||!['deal','plan','inspect'].includes(mode)||!$('sheet').hidden)return
+ inspectIds=mine(planning(),side).map(u=>u.id)
  if(!inspectIds.length){tell(side?'No rivals in play yet':'No active allies yet');return}
  inspecting=max(0,inspectIds.indexOf(id))
  if(lift)selectCard(null)
- inspectReturn=mode
+ if(mode!=='inspect')inspectReturn=mode
  mode='inspect'
  render()
+ $('signature').focus({preventScroll:true})
 }
 function closeThreat(){
  mode=inspectReturn;render()
 }
 function showThreat(){
- const id=inspectIds[inspecting],u=start[id],[name,cost,hp,atk,r,power,info]=cards[id]
- body(planning())
+ const board=planning(),id=inspectIds[inspecting],u=board[id]
+ body(board)
  warnings(state.marks)
  markLanes(state.marks)
- for(const k of cells){
-  if(k===u.k||distance(k,u.k)>r*r)continue
-  if(blocker(start,u.k,k,planIndex().tiles)){
-   if(lookup(start,k))blockedMark(k)
-  }else skin(k,u.foe?amber:jade,'open')
- }
+ attackRange(id,u.k)
  skin(u.k,gold,'set')
  baseRing(ink,...foot(u.k),21,4,gold)
- if(baseId(id)==='gingerbread'&&u.ready)for(const o of legal(start,u,state.round,planIndex()))if(o.skill)skin(o.k,gold,'aim')
- $('chapter').innerHTML=name+'<small>'+label(u.k)+' · '+(u.foe?'Rival':'Ally')+'</small>'
- $('events').innerHTML='<div class="readout"><img alt="" src="'+assets[id]+'"><div>'+u.hp+'/'+hp+' HP &nbsp; · &nbsp; '+(atk+(u.bonus||0))+' ATK &nbsp; · &nbsp; '+r+' RNG<br><b>'+power+'</b> · '+(u.ready?passive(id)?'Passive':'Ready':'Spent')+'</div></div><div class="readInfo">'+info+'</div>'
- const controls=[['Back',closeThreat,'quiet']]
+ if(baseId(id)==='gingerbread'&&u.ready&&start[id])for(const o of legal(start,u,state.round,planIndex()))if(o.skill)skin(o.k,gold,'aim')
+ placeTargets(board)
+ abilityDetails(id,u)
+ const controls=[['‹ Back',closeThreat,'quiet']]
  if(inspectIds.length>1)controls.push(['Next',()=>{inspecting=(inspecting+1)%inspectIds.length;render()},'go'])
- footnote('Basic attack','Lit tiles are in sight',controls)
+ let title=start[id]?'Basic attack range':'Acts next round'
+ if(u.foe&&inspectReturn==='plan'&&action==='hit'){
+  const from=start[active].k,obstacle=blocker(start,from,u.k,planIndex().tiles)
+  if(distance(from,u.k)>cards[active][4]**2)title='Out of range'
+  else if(obstacle)title='Blocked by '+(obstacle.cover?'cover':short(obstacle.id))+' on '+label(obstacle.k)
+ }
+ footnote(title,fighterStats(u),controls)
 }

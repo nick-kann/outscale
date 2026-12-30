@@ -50,6 +50,7 @@ function filterDeck(){
 function showSheet(html){
  const el=$('sheet')
  el.hidden=false;el.innerHTML=html
+ abilityDemo.refresh()
  for(const node of [$('dock'),$('hit')])node.inert=true
  $('watch').textContent='Close'
  $('strand').disabled=$('valley').disabled=true
@@ -59,6 +60,7 @@ function closeSheet(){
  $('sheet').hidden=true;$('sheet').replaceChildren()
  for(const node of [$('dock'),$('hit')])node.inert=false
  sections()
+ abilityDemo.refresh()
 }
 function openDeck(rival=false){
  editingRival=rival
@@ -126,10 +128,11 @@ function openGuide(){
  if(grab||mode==='ready')return
  if(lift)selectCard(null)
  showSheet('<div class="sheetTop">Field guide <small>7 × 7</small></div>'+
- '<div id="rules"><p><b>Reach the right edge.</b> Get more fighters across than your rival in the same round. Tied runners leave play. A tie after 20 rounds is a draw.</p>'+
- '<p><b>Summon on the left.</b> Drag a card, or select it and choose a glowing tile twice. Up to five per side. New arrivals act next round. You cannot summon in front of a runner one step from scoring.</p>'+
- '<p><b>Build your hand.</b> Start with four cards. Gain 3 energy and draw one each round, up to 9 energy and five cards. Summoning ends after round 12.</p>'+
- '<p><b>Give one order each.</b> Select a tile twice to confirm. Both sides attack before survivors move. Two fighters going for the same tile stay put. Hold skips your action. Each gold diamond means one signature use.</p></div>'+
+ '<div id="rules"><p><b>Reach the right edge.</b> Cross with more fighters than your rival in one round. Tied runners leave play. A tie after round 20 is a draw.</p>'+
+ '<p><b>Summon on the left.</b> Drag a card or select it to read its ability, then choose a lit tile twice. Field up to five. New arrivals act next round. You can’t block a runner one step from scoring with a summon.</p>'+
+ '<p><b>Build your hand.</b> Open with four cards. Gain 3 energy per round and draw one after the first, up to 9 energy and five cards. Summons end after round 12.</p>'+
+ '<p><b>One order each.</b> Select a tile twice to confirm. Attacks land before moves. Two moves to one tile cancel. Hold skips your action. Each gold diamond grants one signature use.</p>'+
+ '<p><b>Scout.</b> Select a rival for their ability. Attack shows your range in blue. Lost counts fallen fighters, even after revival.</p></div>'+
  '<div class="sheetTop small">Line of sight <button id="angle"></button></div>'+
  '<div id="sight"><div id="rayGrid"></div><div><b id="result"></b><p>Select a tile to add or remove a fighter. Either side blocks a shot. Touching a corner is fine. Reach ignores cover.</p></div></div>'+
  '<div class="links tail">'+(mode==='lobby'?'':'<button id="quit">Leave duel</button>')+'<button id="back">'+(mode==='lobby'?'Got it':'Resume')+'</button></div>')

@@ -64,7 +64,7 @@ function createMatch(decks,seed){
   if(deck.length!==10||new Set(deck).size!==10||deck.some(id=>!Object.hasOwn(fighters,id)))throw Error('Choose ten distinct fighters')
   const pile=deck.slice(1)
   for(let i=pile.length-1;i>0;i--){let j=Math.floor(rand()*(i+1));[pile[i],pile[j]]=[pile[j],pile[i]]}
-  return {captain:deck[0],pile,played:[],dead:[],hand:[deck[0],...pile.splice(0,3)],energy:3}
+  return {captain:deck[0],pile,played:[],dead:[],losses:0,hand:[deck[0],...pile.splice(0,3)],energy:3}
  })
  return {version:rulesVersion,teams,board:{},round:1,marks:[],winner:null}
 }
@@ -220,13 +220,20 @@ function validate(state,s,plan){
  return {orders,drops:drops.map(u=>spawn(u.id,u.k,!!s))}
 }
 
+// A revival removes a grave without undoing the earlier defeat.
+function teamLosses(team,dead){
+ const prior=team.dead||[],losses=team.losses??prior.length
+ return dead?losses+dead.filter(id=>!prior.includes(id)).length:losses
+}
+
 function resolveRound(state,raw){
  const plans=[0,1].map(s=>validate(state,s,raw[s]))
  const scene=exchange(state,plans)
  const teams=state.teams.map((t,i)=>{
   const pile=t.pile.slice(),hand=t.hand.filter(id=>!scene.spent[i].includes(id))
   const played=t.played.concat(scene.spent[i])
-  return {captain:t.captain,energy:scene.energy[i],played,pile,hand,dead:scene.dead[i]}
+  const dead=scene.dead[i],losses=teamLosses(t,dead)
+  return {captain:t.captain,energy:scene.energy[i],played,pile,hand,dead,losses}
  })
  const {winner}=scene,round=state.round
  if(winner===null&&round<12)for(const t of teams){

@@ -7,13 +7,16 @@ const battleArt=(()=>{
  }
  function cel(id,action,time){
   if(playEdition)return fighterMotion.cel(id,action,time)
+  const image=still(id)
+  return {frame:0,image,paint:c=>c.drawImage(image,24,24,64,72)}
+ }
+ function still(id){
   if(!fallback.has(id)){
    const img=new Image()
    img.src=assets[id]
    fallback.set(id,img)
   }
-  const image=fallback.get(id)
-  return {frame:0,image,paint:c=>c.drawImage(image,24,24,64,72)}
+  return fallback.get(id)
  }
  const atCell=k=>[X(k),Y(k)]
  let fields=[],height,day
@@ -135,5 +138,5 @@ const battleArt=(()=>{
   }
   tick(origin)
  }
- return {uncover,stopReveal,loadStripe,art,mirrored,atCell,clear,arrive,terrain,impact,layer,warning,scale,unit}
+ return {still,uncover,stopReveal,loadStripe,art,mirrored,atCell,clear,arrive,terrain,impact,layer,warning,scale,unit}
 })()

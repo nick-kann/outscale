@@ -75,6 +75,7 @@ with sync_playwright() as pw:
         for p in (guest,host):
             mode(p,'film')
             button(p,'Skip')
+            assert p.evaluate("mode==='end' && $('leftLost').textContent==='0' && $('rightLost').textContent==='0'")
             if i<6:
                 button(p,'Next round')
                 mode(p,'deal')

@@ -54,6 +54,8 @@ def lock(page, step=None):
     mode(page, 'deal')
     if step == 0:
         page.locator('[data-card=mulan]').click()
+        assert page.inner_text('#powerInfo') == page.evaluate('cards.mulan[6]')
+        assert page.evaluate('!summons.length && available()===3')
         for _ in range(2):
             page.locator('#hit [data-k="21"]').click()
         page.wait_for_function('summons.length===1')
@@ -133,6 +135,11 @@ def play(browser):
     assert host.locator('header .fighters').all_text_contents() == ['Fighters 2/5', 'Fighters 1/5']
     target = host.locator('#hit [data-k="24"]')
     swords = host.locator('#attacks-r-tin')
+    target.click()
+    assert host.inner_text('#powerInfo') == host.evaluate('cards.tin[6]')
+    assert host.evaluate("pending.victim==='r-tin' && !orders.leonidas")
+    host.locator('.backOrders').click()
+    assert host.evaluate("action==='hit' && !pending && !orders.leonidas")
     target.click()
     assert host.locator('.orderPin, .attackPin').count() == 0
     target.click()

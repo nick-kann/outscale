@@ -56,7 +56,6 @@ const available=(except=null)=>state.teams[0].energy-summons.reduce((n,u)=>n+car
 const slotsLeft=except=>5-roster.length-summons.length-Object.entries(orders).filter(([id,o])=>id!==except&&(o.passenger||o.revive)).length
 const canAdd=()=>state.round<=12&&slotsLeft()>0&&home().length>0
 const possible=id=>canAdd()&&hand.includes(id)&&!used(id)&&available()>=cards[id][1]
-const clearLine=(k,t)=>!blocker(start,k,t,planIndex().tiles)
 const homeReason=k=>k==null||X(k)!==0?'Summon on the left edge':lookup(planning(),k)?'That tile is occupied':lookup(start,k+1)?.foe?'A runner threatens that square':'Reserved or blocked'
 function choices(id,a){
  const options=legal(start,start[id],state.round,planIndex(),hand)
@@ -76,10 +75,16 @@ function sections(){
  if(mode!=='plan')delete $('focusMark').dataset.fighter
  $('lobby').hidden=$('crest').hidden=mode!=='lobby'
  preview.querySelector('header').hidden=mode==='lobby'
+ const reading=mode==='inspect'||mode==='deal'&&card&&!grab?.live||
+  mode==='plan'&&(action==='skill'||action==='hit'&&pending)
+ $('signature').hidden=!reading
+ if(!reading)abilityDemo.hide()
  $('deal').hidden=mode!=='deal'
- $('plan').hidden=mode!=='plan'
- $('story').hidden=!['ready','film','end','inspect','waiting'].includes(mode)
- $('hit').style.display=mode==='plan'||mode==='deal'?'':'none'
+ // Keep card geometry for the flight from hand to board.
+ $('deal').style.visibility=reading?'hidden':''
+ $('plan').hidden=mode!=='plan'||!!reading
+ $('story').hidden=!['ready','film','end','waiting'].includes(mode)
+ $('hit').style.display=['plan','deal','inspect'].includes(mode)?'':'none'
  $('watch').textContent=!$('sheet').hidden?'Close':mode==='lobby'?'How to play':mode==='film'?'Replay log':'Guide'
  $('strand').setAttribute('aria-pressed',!valley)
  $('valley').setAttribute('aria-pressed',valley)
@@ -87,12 +92,15 @@ function sections(){
  $('watch').disabled=mode==='ready'
  $('ownSide').disabled=$('theirSide').disabled=!['deal','plan'].includes(mode)
  $('theirSide').textContent=playEdition&&room?'Friend':styles[profile].name.slice(4)
+ $('ownSide').setAttribute('aria-label','You · Inspect allies')
+ $('theirSide').setAttribute('aria-label',$('theirSide').textContent+' · Inspect rivals')
  if(!state||mode==='lobby')return
  $('roundNo').textContent=state.round
- // Keep this round's losses private until the recap.
- for(const [i,el] of document.querySelectorAll('header .fighters').entries()){
-  el.dataset.lost=(mode==='end'?nextState:state).teams[i].dead?.length||0
- }
+ // Saved duels withhold the next position until the viewer advances.
+ // The projected replay already has each side's final list of fallen fighters.
+ const lost=i=>teamLosses(state.teams[i],mode==='end'?scene.dead[i]:null)
+ $('leftLost').textContent=lost(0)
+ $('rightLost').textContent=lost(1)
  const reveal=mode==='film'||mode==='end'
  $('leftBank').textContent=(reveal?scene.energy[0]:available())+' energy'
  $('rightBank').textContent=reveal&&scene.horses.some(h=>h.foe)?'Concealed':(reveal?scene.energy[1]:state.teams[1].energy)+' energy'

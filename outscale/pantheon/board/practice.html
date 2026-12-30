@@ -23,9 +23,12 @@ header .side{display:grid;grid-template-columns:max-content max-content;grid-tem
 header .foe{direction:rtl;color:#ffb88b}
 header .side button{color:var(--cream)}
 header .side small{font:16px Book;direction:ltr;color:#f5debb}
-header .fighters{grid-column:1/-1;display:flex;align-items:center;gap:6px;font:17px Book}
-header .fighters span{direction:ltr}
-header .fighters b{font:600 19px Book;font-variant-numeric:lining-nums}
+header .record{grid-column:1/-1;display:flex;align-items:center;gap:7px;white-space:nowrap;font:16px Book}
+header .fighters{display:flex;align-items:center;gap:4px}
+header .record span{direction:ltr}
+header .record b{font:600 18px Book;font-variant-numeric:lining-nums}
+header .losses{color:#ffe5cb;border-inline-start:1px solid #e4be8a59;padding-inline-start:7px}
+header .foe .losses{border-width:0 1px 0 0;border-style:solid;border-color:#e4be8a59;padding:0 7px 0 0}
 header .fighters canvas{image-rendering:pixelated}
 #round{font:500 12px Book;letter-spacing:2px;color:#ffdfaa;text-transform:uppercase}
 #round b{display:block;font:500 32px/.96 Book;color:#fffbe8;letter-spacing:0}
@@ -138,12 +141,12 @@ footer{left:22px;right:22px}
 <header>
  <div class="side">
   <button id="ownSide">You</button><small id="leftBank"></small>
-  <div class="fighters"><canvas aria-hidden="true"></canvas><span>Fighters <b><span id="leftCount"></span>/5</b></span></div>
+  <div class="record"><div class="fighters"><canvas aria-hidden="true"></canvas><span>Fighters <b><span id="leftCount"></span>/5</b></span></div><span class="losses">Lost <b id="leftLost">0</b></span></div>
  </div>
  <div id="round">Round<b id="roundNo">1</b></div>
  <div class="side foe">
   <button id="theirSide">Rival</button><small id="rightBank"></small>
-  <div class="fighters"><canvas aria-hidden="true"></canvas><span>Fighters <b><span id="rightCount"></span>/5</b></span></div>
+  <div class="record"><div class="fighters"><canvas aria-hidden="true"></canvas><span>Fighters <b><span id="rightCount"></span>/5</b></span></div><span class="losses">Lost <b id="rightLost">0</b></span></div>
  </div>
 </header><div id="omens"></div>
 <div id="crest" hidden><small>O U T S C A L E</small><h1>Pantheon</h1><div>Cross the field. Hold your line.</div></div>
@@ -159,6 +162,9 @@ footer{left:22px;right:22px}
 <div id="heroBox"><canvas id="bank" width="196" height="110"></canvas><img alt="" id="actor"></div>
 <div id="bio" aria-live="polite" aria-atomic="true"><div class="role"></div><h1 class="heroTitle"></h1><div class="stats"></div></div>
 <div id="commands" role="group" aria-label="Orders"></div>
+</section>
+<section id="signature" hidden tabindex="-1" aria-labelledby="identity powerName" aria-describedby="powerInfo">
+<canvas id="abilityDemo" width="288" height="164" aria-hidden="true"></canvas><small id="identity"></small><h2 id="powerName"></h2><p id="powerInfo"></p>
 </section>
 <section id="story"><div id="chapter"></div><div id="events"></div></section>
 <footer aria-live="polite" aria-atomic="true"><div id="desc"></div><div id="tools"></div></footer>

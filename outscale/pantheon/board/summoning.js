@@ -51,14 +51,17 @@ function squareUnder(x,y){
 function showHand(){
  const k=hover??slot,legal=canAdd()?home():[],valid=legal.includes(k)
  $('ghost')?.remove()
- for(const p of legal)skin(p,p===k?gold:jade,p===k?'set':'open')
- if(k==null||!card)return
- ground.save()
- for(let p of cells)if(p!==k&&distance(k,p)<=cards[card][4]**2){
-  ground.globalAlpha=clearLine(k,p)?.87:.32
-  skin(p,gold,'open')
+ if(card&&!possible(card))return
+ if(!card&&summons.length){
+  const last=summons.at(-1)
+  attackRange(last.id,last.k)
+  skin(last.k,gold,'set')
+  return
  }
- ground.restore()
+ if(valid)skin(k,gold,'set')
+ else for(const p of legal)skin(p,jade,'open')
+ if(k==null||!card)return
+ attackRange(card,k)
  if(!valid)skin(k,amber,'aim')
  const [x,y]=foot(k)
  if(!valid){
@@ -222,7 +225,7 @@ function carryTo(k,demo=false){
  if(abridge.matches&&!demo){clearLift();render();return}
  const s=startLift(demo?'demo':'tap',k)
  clean();$('ghost')?.remove();slot=null;showHand()
- footnote(heroName(card)+' · '+label(k),demo?'Drag to the left edge':pressVerb()+' again to summon',demo?[]:[['Cancel',()=>selectCard(null),'quiet']])
+ footnote(heroName(card)+' · '+label(k),demo?'Drag to the left edge':pressVerb()+' again to summon',demo?[]:[['‹ Hand',()=>selectCard(null),'backOrders']])
  return new Promise(resolve=>s.finish=resolve)
 }
 // Release commits the rules immediately. The effect can be interrupted at any point.
@@ -239,8 +242,10 @@ function placeNow(id,k){
  beginEntrance(id,k,s)
 }
 function selectSlot(k){
- if(!card&&start[lookup(start,k)?.id]){inspectSide(+lookup(start,k).foe,lookup(start,k).id);return}
- if(!card){tell(used(lookup(planning(),k)?.id)?'Use Undo to change the last summon':'Choose a card first');return}
+ const u=lookup(planning(),k)
+ if(u){inspectSide(+u.foe,u.id);return}
+ if(!card){tell('Choose a card first');return}
+ if(!possible(card))return
  if(!home().includes(k)){tell(homeReason(k));return}
  if(lift?.to===k||slot===k){placeNow(card,k);return}
  carryTo(k)
