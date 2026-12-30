@@ -7,9 +7,5 @@
   "durable_objects": {
     "bindings": [{ "name": "ROOMS", "class_name": "DuelRoom" }]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DuelRoom"] }],
-  "ratelimits": [
-    { "name": "CREATIONS", "namespace_id": "81431", "simple": { "limit": 12, "period": 60 } },
-    { "name": "ACTIONS", "namespace_id": "81432", "simple": { "limit": 180, "period": 60 } }
-  ]
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DuelRoom"] }]
 }

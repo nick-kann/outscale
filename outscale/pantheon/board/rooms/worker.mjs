@@ -13,6 +13,18 @@ function json(data,status=200){
 }
 const fail=(error,status=400)=>json({error},status)
 
+// Best-effort burst limits per Worker isolate. Bound memory and discard IPs
+// after each window. Workers Free supplies the account-wide ceiling.
+const bursts=new Map()
+let windowEnds=0
+function allow(key,max){
+ if(Date.now()>=windowEnds){bursts.clear();windowEnds=Date.now()+60000}
+ if(bursts.size>=4096&&!bursts.has(key))return false
+ const n=(bursts.get(key)||0)+1
+ bursts.set(key,n)
+ return n<=max
+}
+
 export default {
  async fetch(req,env){
   const url=new URL(req.url)
@@ -27,7 +39,7 @@ export default {
   const socket=req.headers.get('Upgrade')?.toLowerCase()==='websocket'
   const ip=req.headers.get('CF-Connecting-IP')||'local'
   const run=async()=>{
-   if(!(await env.ACTIONS.limit({key:ip})).success)return fail('busy',429)
+   if(!allow(ip,180))return fail('busy',429)
    const stub=env.ROOMS.get(env.ROOMS.idFromName(room))
    if(socket)return stub.fetch(req)
    if(req.method!=='POST'||!req.headers.get('Content-Type')?.startsWith('application/json'))return fail('request')
@@ -36,7 +48,7 @@ export default {
    if(!ticket(cmd?.token)||cmd.version!==core.rulesVersion)return fail('version')
    if(cmd.type==='create'||cmd.type==='join'){
     if(!ticket(cmd.invite)||cmd.invite===cmd.token)return fail('invite')
-    if(cmd.type==='create'&&!(await env.CREATIONS.limit({key:ip})).success)return fail('busy',429)
+    if(cmd.type==='create'&&!allow('create/'+ip,12))return fail('busy',429)
     cmd.invite=await digest(cmd.invite)
    }
    cmd.token=await digest(cmd.token)
