@@ -1,7 +1,8 @@
+let savedDeck=null
 const storeKey='outscale.board-duel.deck.v1'
 try{
  const saved=JSON.parse(localStorage.getItem(storeKey))
- if(Array.isArray(saved)){createMatch([saved,starter],0);deck=saved}
+ if(Array.isArray(saved)){createMatch([saved,starter],0);savedDeck=saved;deck=saved.slice()}
 }catch{}
 // An optional practice opponent lets every profile use any ten. Never derive
 // its draw order from the player's hand or send the player deck to search.
@@ -16,15 +17,35 @@ function showLobby(){
  }
  body(duel)
  for(const k of [23,25])baseRing(ground,...foot(k),22,5,k===23?gold:amber)
+ if(playEdition&&frontDoor())return
  $('profiles').innerHTML=Object.entries(styles).map(([key,d])=>
   '<button data-style="'+key+'" aria-pressed="'+(key===profile)+'"><canvas class="glyph"></canvas><img src="'+assets[(customRival||d.deck)[0]]+'" alt=""><span>'+d.title+'<small>'+(customRival?'Custom deck · '+short(customRival[0]):d.line)+'</small></span></button>').join('')
  for(const el of $('profiles').children){
   elementGlyph(el.firstChild,pointer)
   el.onclick=()=>{profile=el.dataset.style;render()}
  }
+ if(playEdition){showBotMenu();return}
  footnote('Your captain',heroName(deck[0]),[['Edit deck',openDeck,'quiet'],['Start duel',startDuel,'go']])
 }
-let draft,detailId
+let draft,detailId,collectionQuery='',collectionRange='all'
+function filterDeck(){
+ for(const b of $('grid').children){
+  const id=b.dataset.unit
+  b.hidden=!heroName(id).toLowerCase().includes(collectionQuery.trim().toLowerCase())||
+   (collectionRange==='chosen'?!draft.includes(id):collectionRange!=='all'&&cards[id][4]!==Number(collectionRange))
+ }
+ const match=$('grid').querySelector('button:not([hidden])')
+ $('grid').classList.toggle('noMatches',!match)
+ const filtered=$('grid').querySelector('.selected').hidden
+ $('inspect').style.visibility=filtered?'hidden':''
+ if(filtered){
+  $('toggle').disabled=$('captain').disabled=true
+ }else{
+  $('toggle').disabled=false
+  $('captain').disabled=draft[0]===detailId||!draft.includes(detailId)
+ }
+ $('grid').scrollTop=0
+}
 function showSheet(html){
  const el=$('sheet')
  el.hidden=false;el.innerHTML=html
@@ -33,6 +54,7 @@ function showSheet(html){
  $('strand').disabled=$('valley').disabled=true
 }
 function closeSheet(){
+ if(playEdition)setTimeout(fighterMotion.paint,0)
  $('sheet').hidden=true;$('sheet').replaceChildren()
  for(const node of [$('dock'),$('hit')])node.inert=false
  sections()
@@ -49,6 +71,26 @@ function drawDeck(){
  '</div><div id="inspect"><div><img src="'+assets[id]+'" alt=""><span>'+name+'<small>'+c+' energy &nbsp; · &nbsp; '+hp+' HP &nbsp; · &nbsp; '+atk+' ATK &nbsp; · &nbsp; '+rng+' RNG</small></span></div><b>'+skill+'</b>'+info+
  '</div><div class="links"><button id="toggle">'+(owned?'Remove':'Add to deck')+'</button><button id="captain" '+(captain||!owned?'disabled':'')+'>'+(captain?'★ Captain':'Make captain')+'</button><button id="resetDeck">Reset</button></div>'+
  '<div class="links tail"><button id="back">Cancel</button><button id="save" '+(draft.length===10?'':'disabled')+'>'+(draft.length===10?'Save deck':'Choose '+(10-draft.length)+' more')+'</button></div>')
+ if(playEdition){
+  const sub=$('sheet').querySelector('.sub')
+  sub.outerHTML='<div class="collection"><input id="searchFighter" type="search" placeholder="Find a fighter" aria-label="Find a fighter"><select id="reachFilter" aria-label="Basic attack range"><option value="all">All fighters</option><option value="chosen">In deck</option><option value="1">Melee · 1</option><option value="2">Range 2</option><option value="3">Range 3</option></select></div>'
+  $('searchFighter').value=collectionQuery
+  $('reachFilter').value=collectionRange
+  $('searchFighter').oninput=e=>{collectionQuery=e.target.value;filterDeck()}
+  $('reachFilter').onchange=e=>{collectionRange=e.target.value;filterDeck()}
+  $('resetDeck').textContent='Clear'
+  $('resetDeck').onclick=()=>{draft=[];collectionRange='all';collectionQuery='';drawDeck()}
+  $('back').onclick=showDeckMenu
+  $('save').onclick=()=>{
+   personal=draft.slice()
+   if(format!=='local'){
+    savedDeck=personal.slice()
+    try{localStorage.setItem(storeKey,JSON.stringify(personal))}catch{}
+   }
+   deckPick=presets.length;showDeckMenu()
+  }
+  filterDeck()
+ }else{
  $('back').onclick=closeSheet
  const edited=()=>draft.join()!==(editingRival?rivalDeck():deck).join()
  $('switchDeck').onclick=()=>{
@@ -65,6 +107,7 @@ function drawDeck(){
   try{localStorage.setItem(storeKey,JSON.stringify(deck))}catch{}
   closeSheet();render()
  }
+ }
  $('toggle').onclick=()=>{
   if(owned)draft=draft.filter(k=>k!==id)
   else if(draft.length===10){tell('Remove one fighter to make room');return}
@@ -77,7 +120,7 @@ function drawDeck(){
 }
 let obstacles=new Set([16]),sightEnd=24
 function openGuide(){
- if(!$('sheet').hidden){closeSheet();return}
+ if(!$('sheet').hidden){dismissSheet();return}
  if(mode==='film'){showLog();return}
  if(grab||mode==='ready')return
  if(lift)selectCard(null)
@@ -90,7 +133,7 @@ function openGuide(){
  '<div id="sight"><div id="rayGrid"></div><div><b id="result"></b><p>Tap a tile to add or remove a fighter. Either side blocks a shot. Touching a corner is fine. Reach ignores cover.</p></div></div>'+
  '<div class="links tail">'+(mode==='lobby'?'':'<button id="quit">Leave duel</button>')+'<button id="back">'+(mode==='lobby'?'Got it':'Resume')+'</button></div>')
  $('back').onclick=closeSheet
- if(mode==='lobby')$('back').insertAdjacentHTML('beforebegin','<a class=labLink href=expert-lab.html>Compare bots</a>')
+ if(mode==='lobby'&&!playEdition)$('back').insertAdjacentHTML('beforebegin','<a class=labLink href=expert-lab.html>Compare bots</a>')
  if($('quit'))$('quit').onclick=()=>{
   $('quit').textContent='Confirm exit'
   $('quit').onclick=()=>{closeSheet();returnLobby()}
@@ -118,4 +161,12 @@ function drawSight(){
  const hit=blocker(board,8,sightEnd)
  $('result').textContent=hit?'Blocked by '+label(hit.k):'B2 → '+label(sightEnd)+' is clear'
  tiles.classList.toggle('clear',!hit)
+}
+
+function dismissSheet(){
+ if(playEdition){
+  if($('searchFighter')){showDeckMenu();return}
+  if($('menuBack')){exitMenu();return}
+ }
+ closeSheet()
 }

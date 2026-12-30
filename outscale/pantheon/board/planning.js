@@ -19,7 +19,7 @@ function dealUI(){
  if(card)buttons.push(['Cancel',()=>selectCard(null),'quiet'])
  else{
   if(summons.length)buttons.push(['Undo',undo,'quiet'])
-  buttons.push([roster.length?(summons.length?'Orders':'Skip summon'):summons.length?'Reveal':state.round>12||!hand.length||count===9?'Pass':'Bank energy',toOrders,'go'])
+  buttons.push([roster.length?(summons.length?'Orders':'Skip summon'):summons.length?(playEdition&&room?'Lock in':'Reveal'):state.round>12||!hand.length||count===9?'Pass':'Bank energy',toOrders,'go'])
  }
  if(card)footnote(slot==null?cards[card][5]:'Summon · '+label(slot),slot==null?'Tap a lit square to preview':'Tap again to summon',buttons)
  else if(summons.length){
@@ -157,6 +157,10 @@ function describe(id,o){
 function ready(){
  mode='ready';clean();sections();body(planning());orderPins()
  story('Orders ready',roster.map(id=>eventLine(id,describe(id,orders[id]))),roster.length+' / '+roster.length)
+ if(playEdition&&room){
+  footnote('Round '+state.round,'Check your orders',[['Edit',edit,'quiet'],['Lock in',reveal,'go']])
+  return
+ }
  footnote('Round '+state.round,'Revealing both sides…',[['Edit',edit,'quiet'],['Reveal',reveal,'go']])
  $('time').getAnimations().forEach(a=>a.cancel())
  if(!abridge.matches)$('time').animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],3100)

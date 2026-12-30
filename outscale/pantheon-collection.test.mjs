@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import c from './pantheon/board/core.cjs'
+import {duelViews} from './pantheon/board/duel-views.mjs'
 
+const seats=duelViews(c)
 const eq=assert.deepEqual
 const pos=str=>c.at(str.charCodeAt(0)-65,+str[1]-1)
 const board=(...rows)=>{
@@ -27,6 +29,11 @@ function play(s,...args){
  const plans=raw.map((p,i)=>c.validate(s,i,p))
  const before=structuredClone(s)
  const {next,scene}=c.resolveRound(s,raw)
+ // The guest gives orders on a reflected field. The wire format must
+ // preserve every signature, including conditional and linked orders.
+ const packets=plans.map((plan,i)=>seats.pack(s,i,seats.plan(plan,i)))
+ eq(seats.resolve(s,packets),{next,scene})
+ eq(seats.playback(scene,1).winner,seats.position(next,1).winner)
  const quick=c.exchange(s,plans,false)
  for(const k of Object.keys(quick))eq(quick[k],scene[k])
  eq(before,s)

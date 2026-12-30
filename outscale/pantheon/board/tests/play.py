@@ -1,0 +1,174 @@
+"""Check dist/play in Chromium. No external signaling service needed.
+
+Only the PeerJS transport is substituted. Each page runs the real menu, engine,
+seal/verify handshake, private draw, ticket flow, playback and rematch code.
+"""
+from playwright.sync_api import sync_playwright
+from preview import base, launch
+
+transport = """
+class Events extends EventTarget {
+ on(type,f){this.addEventListener(type,e=>f(e.detail))}
+ emit(type,detail){this.dispatchEvent(new CustomEvent(type,{detail}))}
+}
+class Channel extends Events {
+ constructor(id,guest){
+  super()
+  this.pipe=new BroadcastChannel(id)
+  this.pipe.onmessage=({data})=>{
+   if(data==='ready'){this.open=true;this.emit('open')}
+   else this.emit('data',data)
+  }
+  if(!guest)queueMicrotask(()=>{this.send('ready');this.open=true;this.emit('open')})
+ }
+ send(msg){this.pipe.postMessage(msg)}
+}
+window.Peer=class extends Events {
+ constructor(id){
+  super()
+  this.incoming=new BroadcastChannel('signal-'+id)
+  this.incoming.onmessage=()=>this.emit('connection',this.channel=new Channel(id,false))
+  queueMicrotask(()=>this.emit('open'))
+ }
+ connect(id){
+  this.outgoing=new BroadcastChannel('signal-'+id)
+  this.channel=new Channel(id,true)
+  this.outgoing.postMessage('join')
+  return this.channel
+ }
+ destroy(){this.incoming.close();this.outgoing?.close();this.channel?.pipe.close()}
+}
+"""
+
+
+def button(page, text):
+    el = page.locator("button:visible").and_(page.get_by_text(text, exact=True))
+    el.dispatch_event('click')
+
+
+def mode(page, state):
+    page.wait_for_function("mode==='" + state + "' && $('sheet').hidden")
+
+
+def lock(page, step=None):
+    mode(page, 'deal')
+    if step == 0:
+        page.locator('[data-card=mulan]').click()
+        for _ in range(2):
+            page.locator('#hit [data-k="21"]').click()
+        page.wait_for_function('summons.length===1')
+    page.locator('#tools .go').click()
+    if step:
+        mode(page, 'plan')
+        for _ in range(2):
+            page.locator(f'#hit [data-k="{21+step}"]').click()
+        mode(page, 'ready')
+        button(page, 'Lock in')
+
+
+def play(browser):
+    errors = []
+    ctx = browser.new_context()
+    host, guest = ctx.new_page(), ctx.new_page()
+    for p in (host, guest):
+        p.on('pageerror', lambda e: (errors.append(str(e)), print(e, flush=True)))
+        p.set_default_timeout(5500)
+    guest.set_viewport_size({'width': 375, 'height': 667})
+    host.goto(base+'play/')
+    host.wait_for_function("document.querySelectorAll('.animated').length===6")
+    assert host.evaluate("presets.every(p=>createMatch([p[2],starter],0))")
+    for level in ('easy', 'normal', 'hard', 'expert'):
+        host.locator('[data-mode-choice=bot]').click()
+        host.locator('[data-level='+level+']').click()
+        button(host, 'Choose deck')
+        if level == 'easy':
+            host.locator('.custom').click()
+            assert host.locator('#grid button').count() == 90
+            host.locator('#reachFilter').select_option('1')
+            host.locator('#searchFighter').fill('mulan')
+            assert host.locator('#grid button:visible').count() == 1
+            button(host, 'Cancel')
+            button(host, 'Customize')
+            host.locator('[data-unit=robin]').click()
+            button(host, 'Make captain')
+            button(host, 'Save deck')
+        button(host, 'Start duel')
+        mode(host, 'deal')
+        assert host.evaluate("rivalLevel") == level
+        if level == 'easy':
+            assert host.evaluate("hand[0]") == 'robin'
+        if level == 'expert':
+            assert host.evaluate('labBudget') == 672
+        host.locator('#tools .go').click()
+        button(host, 'Skip')
+        button(host, 'Next round')
+        button(host, 'Guide')
+        button(host, 'Leave duel')
+        button(host, 'Confirm exit')
+    print("All difficulties and deck builder passed",flush=True)
+    host.locator('[data-mode-choice=friends]').click()
+    host.locator('[data-mode-choice=local]').click()
+    button(host, 'Next player')
+    button(host, 'Choose deck')
+    host.locator('[data-pick="2"]').click()
+    button(host, 'Start duel')
+    button(host, 'Ready')
+    lock(host, 0)
+    assert not host.locator('#hand').is_visible()
+    button(host, 'Ready')
+    assert host.evaluate("hand[0]") == 'zeus'
+    lock(host)
+    button(host, 'Skip')
+    assert host.evaluate("scene.final['r-mulan'].k") == 27
+    button(host, 'Pass device')
+    button(host, 'Watch round')
+    button(host, 'Skip')
+    button(host, 'Next round')
+    assert host.evaluate("state.board.mulan.k") == 21
+    lock(host, 1)
+    button(host, 'Ready')
+    lock(host)
+    button(host, 'Skip')
+    button(host, 'Pass device')
+    button(host, 'Watch round')
+    button(host, 'Skip')
+    assert host.evaluate("scene.final.mulan.k") == 22
+    print("Private pass and play passed",flush=True)
+    ctx.route("**/peerjs-1.5.5.min.js", lambda route: route.fulfill(
+        content_type='application/javascript', body=transport))
+    host.reload()
+    host.locator('[data-mode-choice=friends]').click()
+    host.locator('[data-mode-choice=invite]').click()
+    button(host, 'Create link')
+    host.wait_for_selector("#inviteActions")
+    guest.goto(host.locator('#invite').input_value())
+    guest.locator('[data-pick="1"]').click()
+    button(guest, 'Join duel')
+    for i in range(7):
+        print("Link round",i+1,flush=True)
+        lock(guest, i)
+        mode(guest, 'waiting')
+        host.wait_for_function('room.theirs')
+        assert host.evaluate('room.match.teams[1].hand') == []
+        lock(host)
+        for p in (guest, host):
+            button(p, 'Skip')
+            if i < 6:
+                button(p, 'Next round')
+    assert host.evaluate('nextState.winner') == 1
+    assert guest.evaluate('nextState.winner') == 0
+    for p in (guest,host):
+        button(p, 'Rematch')
+    for p in (guest,host):
+        mode(p, 'deal')
+        assert p.evaluate('room.game===2 && state.round===1')
+    assert not errors,errors
+    print("Link protocol, complete duel, win and rematch passed")
+
+
+with sync_playwright() as playwright:
+    browser = launch(playwright)
+    try:
+        play(browser)
+    finally:
+        browser.close()

@@ -1,0 +1,52 @@
+/* Match the original 64 × 72 sprite within the wider sheet cell.
+   The image remains the effect target during its entrance. */
+.pawn .poseSheet{position:absolute;bottom:0;left:-37.5%;width:175%;height:133.3333%;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 1px 1px #20101a66);display:none}
+.pawn.animated:not(.entering)>.sprite{visibility:hidden}
+.pawn.animated:not(.entering)>.poseSheet{display:block}
+.pawn.inspected .poseSheet{filter:drop-shadow(1px 0 #fff8cc) drop-shadow(-1px 0 #ffdc72) drop-shadow(0 -1px #ffea9d)}
+.pawn.target .poseSheet{filter:drop-shadow(0 0 3px #ff9c65) brightness(1.14)}
+#play[data-mode=lobby] #crest{background:linear-gradient(#060510dc,#0a07124d 67%,transparent)}
+#play[data-mode=lobby] #crest h1{letter-spacing:3px;color:#ffebc4}
+#play[data-mode=lobby]:has(.front) #crest h1{font-size:57px;margin-top:6px}
+#play[data-mode=lobby]:has(.front) #crest small{font-size:15px;letter-spacing:5px}
+#play #lobby.front h2{margin-top:0;margin-bottom:9px;letter-spacing:2.5px}
+#lobby.front #profiles{display:grid;gap:11px;margin:0 25px}
+#lobby.front #profiles button,#premades button{border:1px solid #96714b8f;background:linear-gradient(102deg,#49312bba,#281a1fcc 72%,#140e15e6);box-shadow:inset 0 0 0 3px #120d19,0 3px 7px #07040977}
+#lobby.front #profiles button{height:77px;font-size:27px;color:#ffdda2;gap:16px;padding:0 19px}
+#lobby.front #profiles button:nth-child(2){background:linear-gradient(110deg,#11303b,#11151d);border-color:#74939296}
+#lobby.front #profiles img{width:64px;height:70px;filter:drop-shadow(1px 3px 1px #060612)}
+#lobby.front #profiles button:hover,#premades button:hover{border-color:#e1ac6f}
+#lobby.front #profiles small{font-size:18px}
+#play:has(.front):has(#tools .homeLink) #tools{margin:auto}
+.homeLink{display:block;color:#e1cba9;text-decoration:none;font:500 18px Book;padding:10px 12px}
+#play #premades{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;min-height:0;display:grid;align-content:start;gap:8px;flex:1;padding-block:12px;scrollbar-width:thin}
+#premades button{display:flex;align-items:center;text-align:left;gap:14px;padding-right:10px;color:#f9e1b7;font-size:23px;line-height:1.07;height:84px;overflow:hidden}
+#premades button[aria-pressed=true]{border-color:#ffdd97;box-shadow:inset 0 0 0 2px #865136;background:linear-gradient(105deg,#81533391,#231a20)}
+#premades button img,.addDeck{width:76px;height:100%;flex-shrink:0;object-fit:cover;object-position:50% 19%;image-rendering:auto;mask-image:linear-gradient(90deg,#000 65%,transparent)}
+#premades small{display:block;color:#e3d4c2;font-size:17px;margin-top:3px;line-height:1.05}
+#premades .custom{grid-row:1;background:linear-gradient(95deg,#234047,#111a22)}
+.addDeck{display:grid;place-items:center;font:36px Book;color:var(--gold)}
+#deckStrip{display:grid;grid-template-columns:repeat(10,1fr);padding:7px 0 15px;align-items:end}
+#deckStrip img{width:100%;max-height:45px;object-fit:contain}
+#deckStrip img:first-child{filter:drop-shadow(0 0 3px #ffbc45)}
+#play #sheet{background:linear-gradient(165deg,#19121dfa,#110d17fb 52%,#100e18)}
+#play #sheet .sheetTop small{letter-spacing:1.2px;font-size:14px;text-align:right}
+.interlude{margin:auto 7px;text-align:center;font-size:21px}
+.interlude img{height:114px}
+.interlude h2{font:500 37px Book;color:#ffe2af;margin:12px 0}
+.interlude p{margin:12px auto 24px;line-height:1.3}
+.interlude button{display:block;color:#eed8b4;margin:10px auto;padding:10px 25px}
+.interlude #proceed,.interlude #copy{background:#513025;border:1px solid #ce9555;color:#ffecbf;min-width:185px}
+.interlude input{user-select:text;-webkit-user-select:text;width:100%;padding:9px;border:1px solid #835e40;font:16px Book;color:#fff;background:#100e16}
+.collection{display:flex;gap:8px;align-items:center;margin:8px 0}
+.collection input,.collection select{font:18px Book;padding:6px 9px;border:1px solid #846343;background:#211821;color:#fff4dd;min-width:0}
+.collection input{flex:1;user-select:text;-webkit-user-select:text}
+.collection select{width:39%}
+#play .collection~#grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:87px}
+#play #grid.noMatches:before{content:'No fighters match these filters.';grid-column:1/-1;text-align:center;color:#dbc9af;padding-top:22px}
+#play .collection~#grid span{font-size:15px}
+#play .links #begin{font-size:21px}
+#play .links #alter{font-size:17px}
+#play.small #premades button{height:77px}
+.privateTurn #play #sheet{background:#100e18}
+.privateTurn #dock,.privateTurn #bodies,.privateTurn #play header,.privateTurn #omens{visibility:hidden}

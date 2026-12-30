@@ -185,6 +185,7 @@ function lionEntry(x,y,t,h,p){
 }
 function drawEntrance(id,k,t,el,playback=false){
  const sprite=el.querySelector('.sprite')
+ if(playEdition)el.classList.toggle('entering',t<1)
  const p=entranceInfo(id),[x,y]=foot(k),h=Number.parseInt(el.style.height)
  id=baseId(id)
  const mythic=p.tier==='Mythic',heavy=id==='hercules'
@@ -229,6 +230,7 @@ function finishEntrance(){
  air.clearRect(0,0,W,H)
  $('cover').style.opacity=0
  s.el.style.opacity=''
+ if(playEdition)s.el.classList.remove('entering')
  const sprite=s.el.querySelector('.sprite')
  sprite.style.filter='';sprite.style.bottom='';sprite.style.opacity=''
  s.el.querySelector('i').style.opacity=''

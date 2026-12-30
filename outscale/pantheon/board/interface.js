@@ -11,7 +11,8 @@ function pawn(u,ghost=false,board){
 function body(board){
  $('bodies').innerHTML=units(board).map(u=>pawn(u,false,board)).join('')
  for(const u of units(board))fitBar($('u-'+u.id),pose(u,board))
- installIdle()
+ if(playEdition)fighterMotion.mount(board)
+ else installIdle()
  meter('left',units(board).filter(u=>u.hp>0&&!u.foe).length)
  meter('right',units(board).filter(u=>u.hp>0&&u.foe).length)
 }
@@ -99,15 +100,15 @@ function sections(){
  preview.querySelector('header').hidden=mode==='lobby'
  $('deal').hidden=mode!=='deal'
  $('plan').hidden=mode!=='plan'
- $('story').hidden=!['ready','film','end','inspect'].includes(mode)
+ $('story').hidden=!['ready','film','end','inspect','waiting'].includes(mode)
  $('hit').style.display=mode==='plan'||mode==='deal'?'':'none'
- $('watch').textContent=mode==='lobby'?'How to play':mode==='film'?'Replay log':'Guide'
+ $('watch').textContent=!$('sheet').hidden?'Close':mode==='lobby'?'How to play':mode==='film'?'Replay log':'Guide'
  $('strand').setAttribute('aria-pressed',!valley)
  $('valley').setAttribute('aria-pressed',valley)
  $('strand').disabled=$('valley').disabled=mode==='film'||!$('sheet').hidden
  $('watch').disabled=mode==='ready'
  $('ownSide').disabled=$('theirSide').disabled=!['deal','plan'].includes(mode)
- $('theirSide').textContent=styles[profile].name.slice(4)
+ $('theirSide').textContent=playEdition&&room?'Friend':styles[profile].name.slice(4)
  if(!state||mode==='lobby')return
  $('roundNo').textContent=state.round
  const reveal=mode==='film'||mode==='end'

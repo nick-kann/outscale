@@ -1,0 +1,103 @@
+// The battle and four difficulty selectors are shared with practice.html.
+const presets=[
+ ['First Light','Learn the field with Mulan, Robin Hood and Athena.',starter],
+ ['Wild Hunt','Rush the flanks while Robin covers your runners.',styles.rush.deck],
+ ['Thunderhead','Bank energy for Zeus, then advance together.',styles.build.deck],
+ ['Iron Guard','Block a crossing and counterattack with Leonidas.',styles.defense.deck],
+ ['Heavenly Palm','Hold out for Buddha and punish crowded armies.',
+  'buddha zeus suntzu blackbeard robin david tin ra werewolf odin'.split(' ')],
+ ['Riveted Line','Lead with Tin and clear a path with covering fire.',
+  'tin zeus leonidas apollo david nemo ra robin blackbeard werewolf'.split(' ')]
+]
+let menuStep='home',format='bot',deckPick=0,localFirst=null
+let personal=savedDeck?.slice()||null
+const guestInvite=()=>/^#duel=([0-9a-f]{32})$/.exec(location.hash)?.[1]
+function frontDoor(){
+ $('levelChoice').hidden=menuStep!=='bot'
+ $('lobby').classList.toggle('front',menuStep!=='bot')
+ if(menuStep==='bot'){levelSelect(rivalLevel);return false}
+ $('lobby').querySelector('h2').textContent=menuStep==='friends'?'Duel a friend':'Choose your game'
+ const choices=menuStep==='friends'?[
+  ['Link duel','Invite a friend on another device.','robin','invite'],
+  ['Pass & play','Take turns privately on this device.','mulan','local']
+ ]:[
+  ['Play a bot','Choose a rival and difficulty.','odin','bot'],
+  ['Duel a friend','Play by link or share a device.','leonidas','friends']
+ ]
+ $('profiles').innerHTML=choices.map(([title,desc,id,value])=>
+  '<button data-mode-choice="'+value+'"><img src="'+assets[id]+'" alt=""><span>'+title+'<small>'+desc+'</small></span></button>').join('')
+ for(const b of $('profiles').children)b.onclick=()=>{
+  const choice=b.dataset.modeChoice
+  if(choice==='bot'||choice==='friends'){menuStep=choice;render()}
+  else chooseDeck(choice)
+ }
+ $('tools').replaceChildren()
+ $('desc').textContent=''
+ if(menuStep==='friends')footnote('Friend duel','Both pick a deck',[['Back',()=>{menuStep='home';render()},'quiet']])
+ else $('tools').innerHTML='<a class="homeLink" href="/">Back to OUTSCALE</a>'
+ return true
+}
+function showBotMenu(){
+ footnote('Bot duel',styles[profile].name,[['Back',()=>{menuStep='home';render()},'quiet'],['Choose deck',()=>chooseDeck('bot'),'go']])
+}
+function chooseDeck(type){
+ format=type;deckPick=0
+ showDeckMenu()
+}
+function showDeckMenu(){
+ const label=format==='local'?localFirst?'Player two':'Player one':format==='bot'?rivalLevel+' · '+styles[profile].name:format==='join'?'Friend duel':'Invite a friend'
+ const entries=presets.map(([name,desc,list],i)=>{
+  return '<button class="preset" data-pick="'+i+'"><img src="'+portraits[list[0]]+'" alt=""><span>'+name+'<small>'+desc+'</small></span></button>'
+ })
+ entries.push('<button class="preset custom" data-pick="'+presets.length+'">'+(personal?'<img src="'+portraits[personal[0]]+'" alt="">':'<span class="addDeck">+</span>')+'<span>'+(personal?'My deck':'Build your own')+'<small>'+(personal?'Captain · '+heroName(personal[0]):'Pick ten. Your captain starts in hand.')+'</small></span></button>')
+ showSheet('<div class="sheetTop">Choose a deck <small>'+label+'</small></div><div id="premades">'+entries.join('')+'</div><div id="deckStrip"></div><div class="links tail"><button id="menuBack">Back</button><button id="alter"></button><button id="begin"></button></div>')
+ function select(i){
+  if(i===presets.length&&!personal){editPreset([]);return}
+  deckPick=i
+  const list=presets[i]?.[2]||personal
+  for(const b of $('premades').children)b.setAttribute('aria-pressed',+b.dataset.pick===i)
+  $('deckStrip').innerHTML=list.map(k=>'<img src="'+assets[k]+'" title="'+heroName(k)+'" alt="'+heroName(k)+'">').join('')
+  $('alter').textContent=i===presets.length?'Edit deck':'Customize'
+  $('alter').onclick=()=>editPreset(list)
+  $('begin').textContent=({invite:'Create link',join:'Join duel',local:localFirst?'Start duel':'Next player',bot:'Start duel'})[format]
+  $('begin').onclick=()=>{
+   closeSheet()
+   deck=list.slice()
+   if(format==='bot'){startDuel();return}
+   if(format==='local'){
+    if(!localFirst){
+     localFirst=deck
+     deck=starter.slice()
+     personal=null
+     curtain('Player two','Pick your deck in private.',()=>chooseDeck('local'),'Choose deck')
+    }else startLocal(localFirst,deck)
+   }else openRoom(format==='join'?guestInvite():null)
+  }
+ }
+ for(const b of $('premades').children)b.onclick=()=>select(+b.dataset.pick)
+ $('menuBack').onclick=exitMenu
+ select(deckPick)
+ $('premades').querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest'})
+}
+function editPreset(list){
+ editingRival=false;draft=list.slice();detailId=draft[0]||'mulan'
+ collectionQuery='';collectionRange='all'
+ drawDeck()
+}
+function exitMenu(){
+ if(room){returnLobby();return}
+ closeSheet()
+ clearMenu()
+ render()
+}
+function clearMenu(){
+ if(guestInvite())history.replaceState(null,'',location.pathname+location.search)
+ menuStep='home';format='bot';localFirst=null;deckPick=0
+ deck=(savedDeck||starter).slice()
+ personal=savedDeck?.slice()||null
+}
+function curtain(title,note,go,button='Ready'){
+ showSheet('<div class="interlude"><img src="'+assets.leonidas+'" alt=""><h2>'+title+'</h2><p>'+note+'</p><button id="proceed">'+button+'</button><button id="menuBack">Leave duel</button></div>')
+ $('proceed').onclick=()=>{closeSheet();go()}
+ $('menuBack').onclick=exitMenu
+}

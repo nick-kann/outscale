@@ -1,5 +1,6 @@
 let lastDraw=null,film=[],beat=0,paused=false,elapsed=0,frameId,stamp=0,path
 function returnLobby(){
+ if(playEdition){leaveRoom();clearMenu();closeSheet()}
  cancelLab()
  stopTimer();cancelAnimationFrame(frameId);serial++;clearLift();finishEntrance()
  mode='lobby';state=nextState=scene=pending=active=card=slot=hover=null
@@ -16,12 +17,13 @@ function enterRound(s){
  orders={};summons=[];scene=nextState=active=pending=card=slot=hover=null
  $('message').hidden=true
  start=state.board;roster=mine(start,0).map(u=>u.id);hand=state.round<=12?state.teams[0].hand:[]
- requestLab()
+ if(!playEdition||!room)requestLab()
  mode='deal';makeHand();render()
  if(!hand.some(possible)&&roster.length)toOrders()
 }
 function reveal(){
  if(mode!=='ready'&&mode!=='deal')return
+ if(playEdition&&room){lockTurn();return}
  if(awaitLab())return
  stopTimer();finishEntrance();clearLift()
  const result=resolveRound(state,[{orders,drops:summons},botPlan])
@@ -136,6 +138,7 @@ function animateBeat(now){
  const b=film[beat],t=sat(elapsed/b.duration)
  $('time').style.transform='scaleX('+t+')'
  air.clearRect(0,0,W,H);$('damage').replaceChildren()
+ if(playEdition)fighterMotion.paint()
  const f=abridge.matches?1:t
  switch(b.type){
   case 'drop':
@@ -224,6 +227,6 @@ function endRound(){
  }
  if(!lines.length)lines.push('<p>Both sides saved their energy.</p>')
  story(over?['Victory','Defeat'][w]||'Draw':'Round '+state.round+' complete',lines,over?'Round '+state.round:nextState.round>12?'Final push':nextState.teams[0].energy+' energy next')
- footnote(over?'Duel finished':'Round '+state.round,over?styles[profile].name:scene.crossings.length?'Tied crossing':'Review the turn',
-  [['Log',showLog,'quiet'],['Replay',replay,'quiet'],...(over?[['Lobby',returnLobby,'quiet'],['Rematch',startDuel,'go']]:[['Next round',()=>enterRound(nextState),'go']])])
+ footnote(over?'Duel finished':'Round '+state.round,over?(playEdition&&room?'Friend duel':styles[profile].name):scene.crossings.length?'Tied crossing':'Review the turn',
+  [['Log',showLog,'quiet'],['Replay',replay,'quiet'],...(playEdition&&room?duelControls(over):over?[['Lobby',returnLobby,'quiet'],['Rematch',startDuel,'go']]:[['Next round',()=>enterRound(nextState),'go']])])
 }

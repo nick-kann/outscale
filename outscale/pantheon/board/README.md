@@ -1,8 +1,8 @@
 # Pantheon board prototype
 
-The shared board source, optimized bots, two arenas and review demos are here on `main`. The [handoff](../PANTHEON-HANDOFF.md) tracks gameplay decisions and [tournament results](../playtests/board-90.md). See the [Raider trials](../playtests/raider.md) and [Heavenly Palm and advancing ranged armies](../playtests/counterplay.md) for bot decisions, matchups, seeds and replay commands. The [live beta](../README.md#agent-handoff) runs separate code. This directory stays out of the Pages build.
+The shared board source, optimized bots, two arenas and review demos are here on `main`. The [handoff](../PANTHEON-HANDOFF.md) tracks gameplay decisions and [tournament results](../playtests/board-90.md). See the [Raider trials](../playtests/raider.md) and [Heavenly Palm and advancing ranged armies](../playtests/counterplay.md) for bot decisions, matchups, seeds and replay commands. The [live beta](../README.md#agent-handoff) runs separate code. Pages publishes only `dist/play/` from this directory, under `/pantheon/`.
 
-**Current scope.** All 90 fighters are available in Edit deck. Choose Edit rival deck before changing cards to give any bot a custom lineup for this session. Reset in that view restores its preset. Choose secondary options such as a passenger or wish before confirming the tile. [Implementation notes](RULES.md) describe the current rulings, effect events and seat-specific playback. The [90-fighter animation library](../motion/README.md) is available separately. The playable build still uses the original sprites.
+**Standalone bot trial.** All 90 fighters are available in Edit deck. Choose Edit rival deck before changing cards to give any bot a custom lineup for this session. Reset in that view restores its preset. Choose secondary options such as a passenger or wish before confirming the tile. [Implementation notes](RULES.md) describe the current rulings, effect events and seat-specific playback. The standalone trial retains its original sprites for comparisons. The new picker entry uses the [90-fighter animation library](../motion/README.md).
 
 ## Build and play
 
@@ -13,7 +13,7 @@ node outscale/pantheon/board/build.mjs
 python3 -m http.server 8000 --bind 127.0.0.1 --directory outscale/pantheon/board/dist
 ```
 
-Open a page while the local server is running. The three generated pages are self-contained. Edit the source, then rerun the build. Git ignores `dist/`.
+Open [the playtest](http://127.0.0.1:8000/play/) or one of the three standalone pages below. For the full picker, run `npm run dev` from the repository root and visit http://127.0.0.1:4173/. The dev command builds the game at startup. Edit the source, then rerun the build. Git ignores `dist/`.
 
 | Try | What to check |
 |---|---|
@@ -22,10 +22,21 @@ Open a page while the local server is running. The three generated pages are sel
 | [Compare bots](http://127.0.0.1:8000/expert-lab.html) or [Mulan's two paths](http://127.0.0.1:8000/expert-lab.html?mulan) | Compare Hard with four Expert budgets. The device test runs locally in a worker. The initial scores and timings are [historical 17-fighter measurements](lab/measurements.json). |
 | [Watch a round](http://127.0.0.1:8000/round.html?watch), [play the entrances](http://127.0.0.1:8000/round.html?showcase), [summon Zeus](http://127.0.0.1:8000/round.html?showcase=zeus&valley) or [inspect ten fighters](http://127.0.0.1:8000/round.html?cluster) | The [fixed round study](study/round.html) preserves the earlier interaction and effects for visual comparison. Keep gameplay edits in the duel. |
 
+## Play with friends
+
+Open **Pantheon · New board** on the OUTSCALE picker. Both solo and friend play offer six ten-fighter decks and a custom slot. Search by name, filter by basic range or inspect **In deck**. Mark a captain to guarantee that fighter in your opening hand. The custom deck saves in this browser. Pass and play edits last for the session only.
+
+- **Link duel** — Choose a deck, create a link and send it to one friend. Keep the host tab open. Your friend opens the link, picks a deck and joins. Use HTTPS or localhost. The link grants the guest seat to its first visitor who joins. Both players can watch and advance at their own pace. A rematch needs both votes. Refreshing or leaving ends the duel.
+- **Pass & play** — Choose decks separately. Pass the device at each privacy screen. Both players plan toward the right and see their own playback. The second viewer keeps the device to begin the next round.
+- **Play a bot** — Choose Easy, Normal, Hard or Expert, then a rival style. Bot duels and same-device play do not contact the invite service.
+
+[Friends](friends.js) loads [PeerJS 1.5.5](vendor/peerjs.LICENSE) only on Create link or Join duel. The build uses the upstream npm distribution and default public PeerServer and ICE services. WebRTC peers may learn each other's network address. Use with trusted friends. Restricted networks can block the connection. No accounts, recovery after refresh or authoritative server. Both players commit a salted digest before revealing orders. The [seat adapter](duel-views.mjs) rebuilds legal orders in host coordinates, validates both plans and projects the replay for each player. Decks, hands and draw order stay local. Modified clients could misrepresent a draw or inspect revealed secrets, including a horse passenger before playback ends. This is for playtesting.
+
 ## Where to make changes
 
 - [Roster](roster.cjs) compiles the documented cards. [Engine](engine.js) owns planning, validation and observations. [Additional orders](abilities.js) and [resolution](exchange.js) serve all four levels and playback. [Core](core.cjs) assembles the same engine and planner sources for Node, the worker and the browser fallback. A fast search skips intermediate replay snapshots.
 - [Bot evaluation](bot.js), [search](planners.js) and [levels](tiers.js) handle the three play styles and four difficulties. [Difficulty controls](difficulty.js) send one request per round to the [worker](worker.js), discard stale responses and handle fallback. Hard is the initial selection. The [build](build.mjs) supplies the chosen Expert budget of 672.
+- The [playtest menu](menu.js) selects decks and opponents. [Motion](motion.js) samples the animation study’s manifest and player at the existing replay time, with static fallbacks, reduced motion and separate entrance effects.
 - [Lobby](lobby.js), [orders](planning.js), [spacing](spacing.js) and [playback](reveal.js) use the same board on all devices. The [summoning controls](summoning.js), [entrances](arrivals.js), [storm](storm.js) and [battle effects](effects.js) contain the existing visual references.
 - [Terrain](valley.js) and [ambient animation](falls.js) separate static art from the cached moving scene. [Layers](layers.css) and [layout](app.js) limit unnecessary rendering. Keep the full-area lightning and replay layers.
 - The builder reads [roster IDs and portrait paths](../../roster-v8.json), [sprites](../../art/sprites/) and [small portraits](../../art/sizes/240/). The included EB Garamond font ships with its [SIL Open Font License](assets/serif.license).
@@ -35,14 +46,15 @@ Open a page while the local server is running. The three generated pages are sel
 From the repository root, run the focused board, Palm and live beta tests. The board tests cover 2,401 sight lines, the baseline abilities, hidden hands and forecast agreement with full playback.
 
 ```sh
-node --test outscale/pantheon-collection.test.mjs outscale/pantheon-board.test.mjs outscale/pantheon-palm.test.mjs outscale/pantheon.test.mjs
+node --test outscale/pantheon-friends.test.mjs outscale/pantheon-collection.test.mjs outscale/pantheon-board.test.mjs outscale/pantheon-palm.test.mjs outscale/pantheon.test.mjs
 ```
 
-For additional checks, run the following from `outscale/pantheon/board/` after building. The browser scripts use Python 3, Playwright and Chromium. They start temporary loopback servers. Set `CHROMIUM` to override the browser path.
+For additional checks, run the following from `outscale/pantheon/board/` after building. The browser scripts use Python 3, Playwright and Chromium. They start temporary loopback servers. Set `CHROMIUM` to override the browser path. The [playtest flow](tests/play.py) substitutes a local channel for the PeerJS network layer. Separately test a real invite on two devices, including a rematch and leaving.
 
 ```sh
 node tests/puzzles.cjs
 node tests/tier-games.cjs 672 lookahead 2 288
+python3 tests/play.py
 python3 tests/rounds.py
 python3 tests/raider.py
 python3 tests/test_ui.py

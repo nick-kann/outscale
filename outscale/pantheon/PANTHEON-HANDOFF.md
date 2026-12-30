@@ -1,6 +1,6 @@
 # Pantheon shared board handoff
 
-**Shared board v2** — [All 90 fighters](board/README.md) now play in the standalone duel. See [the tournament](playtests/board-90.md), [the Raider follow-up](playtests/raider.md), [Palm and ranged counterplay](playtests/counterplay.md) and [implementation assumptions and replay contract](board/RULES.md). Next, review counterplay and the draft rulings with people. Keep the standalone motion study and separate ability effects work independent until integration review.
+**Shared board v2** — [All 90 fighters](board/README.md) are playable from [Pantheon · New board](https://playoutscale.com/pantheon/) on the OUTSCALE picker. See [the tournament](playtests/board-90.md), [the Raider follow-up](playtests/raider.md), [Palm and ranged counterplay](playtests/counterplay.md) and [implementation assumptions and replay contract](board/RULES.md). Next, review counterplay and the draft rulings with people. The game loads the finished fighter clips. Keep the summon and ability effects study separate until integration review.
 
 | If you are working on… | Start here |
 |---|---|
@@ -9,7 +9,7 @@
 | Character motion or battle effects | [Art and playback](#art-and-playback) |
 | The shipped Pantheon Beta | [Live practice handoff](README.md#agent-handoff) and [frozen rules](pantheon-1.md) |
 
-Keep the shared board on its own rules version. Preserve the homepage button, `?pantheon=1`, the beta's eight-card lane game, its replays and the [Pages file list](../../.github/workflows/pages.yml). Team Draft and Gauntlet remain independent.
+Keep the shared board on its own rules version. Publish only `board/dist/play/` at `/pantheon/`. Preserve the separate Pantheon Beta homepage button, `?pantheon=1`, the beta's eight-card lane game, its replays and the [Pages file list](../../.github/workflows/pages.yml). Team Draft and Gauntlet remain independent.
 
 ## Rules and roster sources
 
@@ -54,11 +54,12 @@ The [playable board, optimized bots and visual studies](board/README.md) are in 
 
 ```sh
 node outscale/pantheon/board/build.mjs
-node --test outscale/pantheon-collection.test.mjs outscale/pantheon-board.test.mjs outscale/pantheon-palm.test.mjs outscale/pantheon.test.mjs
+node --test outscale/pantheon-friends.test.mjs outscale/pantheon-collection.test.mjs outscale/pantheon-board.test.mjs outscale/pantheon-palm.test.mjs outscale/pantheon.test.mjs
 ```
 
 | Entry | Use |
 |---|---|
+| [Playtest](board/README.md#play-with-friends) | Run `npm run dev` and open `/pantheon/`. Six presets, custom decks, four bot levels and two ways to play friends share the battle controls. Check a link duel on two real devices. |
 | [Build and play](board/README.md#build-and-play) | Open the generated `dist/practice.html` for a full duel, `dist/expert-lab.html` for comparisons or `dist/round.html` for the scripted round, five summons and crowded board. |
 | [Engine](board/engine.js) and [core](board/core.cjs) | Use the [shared exchange](board/exchange.js) and [additional signatures](board/abilities.js). The [Palm experiment](playtests/palm-board.mjs) is a separate timing reference. Leave the live beta's `duel.js` and `general.js` intact. |
 | [Search](board/planners.js), [difficulty](board/difficulty.js) and [worker](board/worker.js) | All four levels share the optimized rules. See [simulation and browser checks](board/README.md#regression-and-simulation-checks). |
@@ -124,10 +125,10 @@ Drag or tap a card. Lift the portrait, dissolve it into pixels and show the tran
 
 **Animation review.** The two phone reviews accepted 77 of 81 flagged clips. Astra reviewed the [four further revisions](motion/REVIEW.md#four-follow-up-clips). The [mobile comparison](motion/README.md#texture-review) preserves all three rounds. The optional overnight review of all 630 clips remains deferred in the [roadmap](../roadmap.md#devlog-and-backlog).
 
-**Next animation check.** The study is separate from the playable board. In the [board prototype](board/README.md), use stable fighter IDs to load the [timing manifest](motion/preview/art/motion.json) and sheets for visible fighters. Leave the editable files and comparison sheets in the study. Check Robin Hood, Leonidas and Mulan first, then ten fighters together on a physical phone. Verify reduced motion, pose readability and sustained frame pacing.
+**Next animation check.** [The playable board](board/motion.js) uses the [timing manifest](motion/preview/art/motion.json) and loads sheets for visible fighters. Playback follows the same clock as the battle effects. Keep the original sprite available during entrances. Leave the editable files and comparison sheets in the study. Check Robin Hood, Leonidas and Mulan first, then ten fighters together on a physical phone. Verify reduced motion, pose readability and sustained frame pacing.
 
 Follow [battle effects and lighting](board-design.md#battle-effects-and-lighting) and [sprite standards](../art/README.md#playback-sprites). Use crisp stepped contours, limited palettes and light catching actual terrain. Avoid smooth vector arrows, airbrushed halos and generic neon overlays. Test both Ashen Strand and Laurel Falls with ten fighters. The five existing entrances are David's sling stone, Blackbeard's gunpowder, Athena's wreath, Hercules's landing and Zeus's thunderbolt. Scale spectacle with rarity. Zeus lights the sky, water and stone across both halves while landing on one tile. Only his separate attack should show enemy hits.
 
 ## After the tournament
 
-Test the last recruitment round, blocked shots, contested finishes, Palm warning, hidden movement and health readability with newcomers. Record device, elapsed time, confusion and voluntary rematches separately from simulations. Keep [instant practice and private friend duels](concept.md#playing-alone-and-with-friends), solo progression, [Rewrite Fate](v1-checklist.md#rewrite-fate), collection and eventual competitive play on the longer roadmap.
+Test the last recruitment round, blocked shots, contested finishes, Palm warning, hidden movement and health readability with newcomers. Record device, elapsed time, confusion and voluntary rematches separately from simulations. Collect [bot and friend duel](concept.md#playing-alone-and-with-friends) feedback first. Keep solo progression, [Rewrite Fate](v1-checklist.md#rewrite-fate), collection and eventual competitive play on the longer roadmap.

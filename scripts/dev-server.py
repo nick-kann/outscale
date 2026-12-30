@@ -7,7 +7,9 @@ from urllib.parse import urlsplit
 class PreviewHandler(SimpleHTTPRequestHandler):
     def translate_path(self, path):
         route = urlsplit(path).path
-        if route in ("/team-draft", "/gauntlet"):
+        if route.startswith("/pantheon/") or route == "/pantheon":
+            path = "/outscale/pantheon/board/dist/play" + route[len("/pantheon"):]
+        elif route in ("/team-draft", "/gauntlet"):
             path = "/outscale" + route + ".html"
         elif route in ("/og", "/og-gauntlet"):
             path = route + ".html"

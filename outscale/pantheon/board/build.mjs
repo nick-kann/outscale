@@ -1,5 +1,5 @@
 // Build standalone pages from the prototype source. No server or previous HTML build required.
-import {mkdirSync, readFileSync, writeFileSync} from 'node:fs'
+import {copyFileSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs'
 import {basename, extname, join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import core from './core.cjs'
@@ -37,12 +37,12 @@ const worker = core.source + '\n' + read('worker.js')
 const difficulty = read('difficulty.js')
   .replace('EXPERT_BUDGET', budget)
   .replace('WORKER_CODE', () => js(worker))
-const program = [core.source, ...ui.map(name => read(name + '.js')), difficulty, 'init()'].join('\n')
+const program = [core.source, ...ui.map(name => read(name + '.js')), difficulty].join('\n')
 const practice = read('practice.html')
   .replace('/*BOARD_STYLES*/', () => styles)
   .replace('ASSETS', () => images('.png'))
   .replace('PORTRAITS', () => images('.webp'))
-  .replace('BOARD_PROGRAM', () => program)
+  .replace('BOARD_PROGRAM', () => program + '\ninit()')
   .replace(/assets\/(serif\.ttf|shore\.png)/g, (_, file) => art(file))
 
 // The lab replays the recorded 17-fighter comparisons. Device tests run in their own worker.
@@ -70,3 +70,34 @@ for (const [name, page] of Object.entries({practice, 'expert-lab': lab, round}))
   writeFileSync(join(root, 'dist', name + '.html'), page.replace('</body>', () => license + '</body>'))
   console.log('Built dist/' + name + '.html')
 }
+
+// This is the only game directory uploaded to /pantheon/. Keep the private
+// trial, worker lab, studies, editable art and animation audits out of Pages.
+const dest=join(root,'dist/play')
+const copy=(source,target)=>copyFileSync(join(root,source),join(dest,target))
+for(const dir of ['motion','sprites','cards'])mkdirSync(join(dest,dir),{recursive:true})
+const atlas=readJSON('../motion/preview/art/motion.json')
+const urls={}
+for(const id of ids){
+  if(!atlas.fighters[id])throw Error('Missing clips for '+id)
+  copy('../motion/preview/art/'+id+'.png','motion/'+id+'.png')
+  copy('../../art/sprites/'+id+'.png','sprites/'+id+'.png')
+  copy('../../art/sizes/240/'+basename(recruits.get(id).portrait),'cards/'+id+'.webp')
+  urls[id]='cards/'+id+'.webp'
+}
+for(const file of ['serif.ttf','serif.license','shore.png'])copy('assets/'+file,file)
+for(const file of ['peerjs-1.5.5.min.js','peerjs.LICENSE'])copy('vendor/'+file,file)
+const motion=read('motion.js').replace('MOTION_ATLAS',()=>js(atlas))
+ .replace('MOTION_PLAYER',()=>read('../motion/preview/player.js').replaceAll('export function','function'))
+const playProgram=[program,motion,read('duel-views.mjs').replace('export function','function'),
+ read('menu.js'),read('friends.js'),'init()'].join('\n')
+const play=read('practice.html')
+ .replace('<html lang="en">','<html lang="en" data-play>')
+ .replace('<title>Pantheon · Bot Trial</title>','<meta name="robots" content="noindex"><title>Pantheon · OUTSCALE</title>')
+ .replace('/*BOARD_STYLES*/',()=>styles+read('play.css'))
+ .replace('ASSETS',()=>js(Object.fromEntries(ids.map(id=>[id,'sprites/'+id+'.png']))))
+ .replace('PORTRAITS',()=>js(urls))
+ .replace('BOARD_PROGRAM',()=>playProgram)
+ .replace(/assets\/(serif\.ttf|shore\.png)/g,'$1')
+writeFileSync(join(dest,'index.html'),play)
+console.log('Built dist/play/index.html')

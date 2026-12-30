@@ -83,6 +83,7 @@ test('Only the picker and the two commercial games are advertised for search and
     assert.match(html, /href="\.\/team-draft"/);
     assert.match(html, /href="\.\/gauntlet"/);
     if (url === root) {
+      assert.match(html, /<a class="game pantheon board-duel" href="\.\/pantheon\/">/);
       const beta = html.match(/<a class="game pantheon" href="([^"]+)">([\s\S]*?)<\/a>/);
       assert.match(beta[2], /Pantheon[\s\S]*Beta[\s\S]*Play/);
       assert.equal(new URL(beta[1],root).href, root + '?pantheon=1');

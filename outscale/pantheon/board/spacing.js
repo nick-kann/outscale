@@ -50,6 +50,6 @@ function followRanks(path,e,travel){
   el.style.zIndex=py
   const side=e>=.5?q:p
   if(side!==m.side){fitBar(el,side);m.side=side}
-  if(step)el.querySelector('.sprite').style.bottom=round(abs(sin(travel*3*PI))*3)+'px'
+  if(step&&!playEdition)el.querySelector('.sprite').style.bottom=round(abs(sin(travel*3*PI))*3)+'px'
  }
 }

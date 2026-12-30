@@ -220,3 +220,9 @@ footer { margin-top:24px; color:#dfdbd3; font:700 15px var(--body) }
   .astrolabe .brand { padding-top:4svh }
   .astrolabe h1 { margin-top:16px }
 }
+
+/* Shared-board playtest alongside the existing eight-card Beta. */
+body .game.board-duel{--trim:#bf915f;background:radial-gradient(ellipse at 12% 105%,#884835,transparent 48%),linear-gradient(110deg,#43232a,#221c28)}
+body .board-duel small{color:#ffcc86}
+body.astrolabe .board-duel .play{background:#301e22;border-color:#d49c59}
+@media(max-width:500px){body .board-duel small{display:block;font-size:11px;margin-top:2px}}

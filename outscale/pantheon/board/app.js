@@ -13,6 +13,7 @@ function layout(force=false){
  surface()
  if(mode==='film')paintBeat()
  else if(mode==='end')endRound()
+ else if(mode==='waiting'){clean();body(planning())}
  else if(mode==='ready'){clean();body(planning());orderPins()}
  else render()
 }
@@ -22,7 +23,7 @@ function arena(next){
  sections()
 }
 async function init(){
- await Promise.all([shore.decode(),document.fonts.load('500 22px Book'),prepareIdle()])
+ await Promise.all([shore.decode(),document.fonts.load('500 22px Book'),playEdition?null:prepareIdle()])
  grass();elementGlyph($('focusMark'),focus)
  for(const [key,name] of [['hit','Attack'],['walk','Move'],['hold','Hold Position'],['skill','Signature']]){
   const el=document.createElement('button')
@@ -58,7 +59,7 @@ async function init(){
  window.addEventListener('keydown',e=>{
   if(e.repeat)return
   if(e.key==='Escape'){
-   if(!$('sheet').hidden)closeSheet()
+   if(!$('sheet').hidden)dismissSheet()
    else if(grab)cancelGrab()
    else if(mode==='deal')selectCard(null)
    else if(mode==='inspect')closeThreat()
@@ -71,6 +72,7 @@ async function init(){
   }
  })
  layout(true)
- if(params.has('guide'))openGuide()
+ if(playEdition&&guestInvite())chooseDeck('join')
+ else if(params.has('guide'))openGuide()
  new ResizeObserver(()=>layout()).observe($('viewport'))
 }

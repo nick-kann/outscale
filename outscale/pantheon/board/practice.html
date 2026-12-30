@@ -154,6 +154,7 @@ footer{left:22px;right:22px}
 <div id="time"></div></div>
 </main>
 <script>
+const playEdition=document.documentElement.hasAttribute('data-play')
 const $=id=>document.getElementById(id),canvas=$('world')
 const assets=ASSETS,portraits=PORTRAITS,shore=new Image(),preview=$('play'),params=new URLSearchParams(location.search)
 let H=840,shoreH=535,valley=params.has('valley')||params.has('dusk'),animation=[]

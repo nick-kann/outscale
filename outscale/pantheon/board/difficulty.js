@@ -3,7 +3,7 @@
 const levelTable={easy:'easy',normal:'tactics',hard:'lookahead',expert:'mcts'}
 let rivalLevel=Object.hasOwn(levelTable,params.get('level'))?params.get('level'):'hard'
 const defaultBudget=EXPERT_BUDGET
-const labBudget=[84,168,336,672].includes(Number(params.get('budget')))?Number(params.get('budget')):defaultBudget
+const labBudget=!playEdition&&[84,168,336,672].includes(Number(params.get('budget')))?Number(params.get('budget')):defaultBudget
 let labMethod=levelTable[rivalLevel]
 function levelSelect(key){
  if(mode!=='lobby'||!Object.hasOwn(levelTable,key))return

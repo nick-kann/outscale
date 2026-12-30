@@ -30,6 +30,8 @@ jobs:
       - name: Prepare static site
         run: |
           mkdir _site
+          node outscale/pantheon/board/build.mjs
+          cp -R outscale/pantheon/board/dist/play _site/pantheon
           cp index.html og.html draft.html og-gauntlet.html outscale/404.html _site/
           cp outscale/team-draft.html outscale/gauntlet.html outscale/_redirects _site/
           cp outscale/robots.txt outscale/sitemap.xml outscale/brand/favicon.ico _site/
