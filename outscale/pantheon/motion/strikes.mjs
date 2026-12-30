@@ -2,6 +2,7 @@
 // the load, start of the stroke, contact and overrun. The last coordinate
 // drives the off hand or cloth independently of the weapon.
 import { makePainter, W } from './paint.mjs'
+import { beowulfArms, grasp } from './beowulf.mjs'
 const { round, sin, cos, PI } = Math
 // Each row gives body x/y, grip x/y, angle in degrees and trailing motion.
 // An optional fifth pose directs recovery after a large rotation.
@@ -11,7 +12,7 @@ const direction = {
   achilles: [[-4,2,-5,3,-9,2],[0,1,-1,-1,17,1],[7,1,7,-2,36,-4],[6,2,4,-1,42,-5]],
   spartacus: [[-3,1,-3,-3,-58,2],[1,0,1,-4,-44,-1],[6,1,7,-3,-14,-4],[4,2,4,0,17,-3]],
   ares: [[-3,1,-1,-1,4,2],[0,0,-2,1,2,1],[5,1,-4,4,1,-3],[4,2,-2,3,0,-4]],
-  beowulf: [[-4,2,1,-4,-6,2],[0,0,2,-4,18,-1],[5,1,3,1,68,-4],[4,3,2,3,86,-4]],
+  beowulf: [[-4,2,-1,-5,-15,2],[0,0,2,-4,18,-1],[5,1,5,1,68,-4],[4,3,5,3,86,-4]],
   minotaur: [[-4,3,-5,2,22,2],[1,1,-1,-1,9,1],[7,1,7,-1,5,-5],[6,3,4,1,13,-3]],
   wukong: [[-4,2,-4,1,-8,2],[0,0,0,-2,22,1],[7,1,6,-1,41,-4],[6,1,3,1,45,-4]],
   anubis: [[-3,2,-3,-4,-6,2],[0,0,0,-6,7,-1],[5,1,5,-1,37,-4],[3,2,3,0,42,-3]],
@@ -90,6 +91,55 @@ function pose([x, y, gx, gy, a, s]) {
 const portion = (q, n) => q.map((v) => round(v * n))
 
 export function reviseAttack({ id, rig, src, palette, clip, paint }) {
+  if (id === 'mulan') {
+    // The outer edge of the patterned plate shares the moving scarf mask.
+    // Move those rows back onto the thigh before the scarf lifts away.
+    return {
+      ...clip,
+      render(p, i) {
+        const parts = clip.render(p, i)
+        if (!p.wind) return parts
+        const cloth = parts['0 cloth'],
+          thigh = parts['2 Near leg']
+        for (let v = 46; v <= 55; v++) {
+          const left = [21, 19, 18, 17, 16, 15, 14, 13, 12, 12][v - 46]
+          for (let u = left; u <= 23; u++) {
+            const color = src[64 * v + u]
+            if (color < 0 || (v >= 54 && u >= 30 - (v - 25) * 0.47)) continue
+            const dest = (v + p.y + 24) * W + u + p.x + 24
+            const flutter = round((p.wind * (24 - u)) / 20)
+            if (cloth[dest + flutter * W] === color) cloth[dest + flutter * W] = -1
+            thigh[dest] = color
+          }
+        }
+        if (p.slash) {
+          const hem = (45 + p.y + 24) * W + p.x + 20 + 24
+          for (const t of [hem, hem + 1, hem + 2, hem + W, hem + W - 1]) if (cloth[t] < 0) thigh[t] = 0
+          const knee = (55 + p.y + 24) * W + p.x + 12 + 24
+          thigh.set([0, 1, 1, 3], knee - 4)
+          thigh.set([0, 0], knee - W - 2)
+        }
+        return parts
+      }
+    }
+  }
+  if (id === 'musashi') {
+    // Only the belt ends trail the body. Both sleeve hems follow elbows.
+    const torso = makePainter(
+      { ...rig, trail: { ...rig.trail, edge: [21, 38, 22, 40, 12, 51] }, arm: { ...rig.arm, seam: () => false } },
+      src,
+      palette
+    )
+    return {
+      ...clip,
+      render(p, i) {
+        if (!i || i === 8) return clip.render(p, i)
+        const parts = torso(p)
+        finish(id, parts, { x: 0, y: 0, gx: 0, gy: 0, ...p }, i, rig, palette, src)
+        return parts
+      }
+    }
+  }
   if (!direction[id]) return clip
   let custom = {}
   if (id === 'alexander' || id === 'pegasus')
@@ -141,6 +191,7 @@ export function reviseAttack({ id, rig, src, palette, clip, paint }) {
     custom = {
       extra: { ...rig.extra, motion: (p) => [[0, -1, -1, 1, 5, 3, 1, 0, 0][p.phase || 0], p.s >> 1, p.s * 2] }
     }
+  if (id === 'beowulf') custom.arm = { ...rig.arm, test: grasp, seam: () => false }
   if (id === 'cyclops') custom = { tune: null }
   // Carry the gold hem with the cloak so its two halves never separate.
   if (id === 'odin')
@@ -315,10 +366,132 @@ function finish(id, parts, p, i, rig, palette, src) {
       dot(fx, tipX + 2 - round((d * d) / 56), tipY - d, d < 5 ? light : shade)
   }
   const strike = i === 4 || i === 5
-  if (id === 'beowulf') {
-    const cut = { 2: [36, 12], 4: [54, 22], 5: [55, 28], 7: [40, 16] }[i]
-    if (cut) line(hand, cut[0] + x, cut[1] + y, cut[0] + x + Number(strike), cut[1] + y + Number(!strike), -1)
+  if (id === 'musashi') {
+    // Bring both hands above the brow, drive the guard through the cut,
+    // then let the wrists sink below the belt before the blade rises.
+    // Grip centre, blade angle, near shoulder, near and far elbows.
+    const [u, v, deg, sx, sy, ex, ey, fxArm, fyArm] = [
+      [],
+      [35, 29, -71, 23, 24, 25, 34, 42, 32],
+      [32, 6, -146, 23, 21, 21, 10, 41, 16],
+      [45, 15, -74, 26, 23, 36, 24, 44, 23],
+      [46, 28, 9, 27, 24, 35, 30, 40, 24],
+      [43, 41, 43, 26, 26, 32, 35, 42, 33],
+      [40, 44, 13, 25, 26, 29, 36, 39, 36],
+      [35, 42, -26, 23, 24, 25, 35, 36, 34]
+    ][i]
+    const c = cos((deg * PI) / 180),
+      s = sin((deg * PI) / 180)
+    const grip = (length, offset = 0) => [
+      x + u + round(length * c - offset * s),
+      y + v + round(length * s + offset * c)
+    ]
+    const rear = grip(-3),
+      lead = grip(3)
+    const far = parts['Secondary motion']
+    hand.fill(-1)
+    fx.fill(-1)
+    erase(body, (a, b) => b - y >= 22 && b - y <= 44 && (b - y <= 37 || a - x >= 22))
+    // Crossed lapels and tied sash uncovered by the lifted arms.
+    sprite(body, x + 18, y + 22, [
+      '03333002345a5830',
+      '3333330103ba28031',
+      '3000033003b0b22330',
+      '200100210304b12310',
+      '00033202010ab32030',
+      ' 0303331000b232010',
+      ' 020333330bb10010',
+      '  30333333223030',
+      '  00333033301030',
+      '  03100333320130',
+      '   0331033023030',
+      '   0333000233300',
+      '   0033333331000',
+      '   0103303110300',
+      '    003003303300',
+      '    000000000000',
+      '    58bbbaa88850',
+      '    5b8200055580',
+      '    58288aaabbb80',
+      '    bbba80055550',
+      '    033021003330',
+      '    0003030201330',
+      '    02033038230330'
+    ])
+    function arm(layer, A, E, H) {
+      links(layer, [...A, ...E], [0, 3], 5)
+      panel(layer, A, E, [
+        '000000000000',
+        '331132330000',
+        '333203031333',
+        '333300230033',
+        '003300333001',
+        '210304333310',
+        '020103300033',
+        '333100033331',
+        '033330033333',
+        '003331120000',
+        '000000000000'
+      ])
+      sprite(layer, A[0] - 4, A[1] - 4, [
+        '  00000 ',
+        ' 0311323',
+        '03332030',
+        '03333002',
+        '33333301',
+        '30000330',
+        '20010021',
+        ' 0033202',
+        '  030333'
+      ])
+      links(layer, [...E, ...H], [0, 5, 10], 3)
+      panel(layer, E, H, [
+        '0000000000',
+        '05aaaaa850',
+        '0aaaabaaa5',
+        '5aaa8aaaab',
+        '5aabaaa88a',
+        '058a8555a5',
+        '0000000000'
+      ])
+      panel(layer, A, E, [
+        '            ',
+        '          0b',
+        '          4b',
+        '          3b',
+        '          30',
+        '          3b',
+        '          3b',
+        '          4b',
+        '          05',
+        '          00',
+        '            '
+      ])
+    }
+    arm(far, [x + 32, y + 25], [x + fxArm, y + fyArm], lead)
+    arm(hand, [x + sx, y + sy], [x + ex, y + ey], rear)
+    // A shallow curve in sword space. Ink the cutting edge last as a
+    // connected path so the pale line survives even the steepest turn.
+    const edge = (j, d) => grip(j + 6, d - (j * j) / 164)
+    for (const [d, tone] of [
+      [-1, 0],
+      [0, 6],
+      [1, 12]
+    ]) {
+      for (let j = 0; j < (d === 1 ? 28 : 29); j++) line(hand, ...edge(j, d), ...edge(j + 1, d), tone)
+    }
+    links(hand, [...grip(-7), ...grip(6)], [0, 5], 1)
+    links(hand, [...grip(7, -3), ...grip(7, 3)], [0, 9], 1)
+    for (const [a, b] of [rear, lead]) {
+      sprite(hand, a - 2, b - 2, [' 0550 ', '5abba0', '0a58a0', '058a80', ' 0500 '])
+    }
+    if (strike) {
+      const [a, b] = edge(29, 1)
+      for (let j = 1; j <= 15; j++)
+        dot(fx, a + round(s * j - (c * j * j) / 65), b - round(c * j + (s * j * j) / 65), j < 6 ? 7 : 4)
+    }
   }
+  if (id === 'beowulf') beowulfArms(parts, src, p, i)
   if (id === 'horseman' && i === 2) line(parts['Trailing detail'], x + 1, y + 43, x + 2, y + 43, -1)
   if (id === 'spartacus' && i === 4) line(parts['Trailing detail'], x + 20, y + 11, x + 20, y + 16, 2)
   if (id === 'zeus' && i === 2) line(hand, x + 41, y, x + 35, y + 3, 9)
@@ -826,6 +999,45 @@ function finish(id, parts, p, i, rig, palette, src) {
       line(fx, start, 34, 80, 30, 9)
     }
   }
+  if (id === 'bigfoot' && i >= 4 && i <= 6) {
+    // Ridged tufts run from the shoulder into the underside of the fist.
+    // Remove the old inner elbow tip left against the ribs.
+    for (const layer of [body, under])
+      erase(layer, (a, b) => b - y >= 37 && b - y <= 42 && a - x >= (b - y >= 40 ? 43 : 41))
+    const [h, k] = i === 4 ? [47, 29] : i === 5 ? [47, 28] : [44, 30]
+    sprite(under, h, k, [
+      '  2343442242',
+      '  234477244232',
+      ' 22447743344432',
+      '223447743234222',
+      '2244423322422',
+      ' 24223234422',
+      '  22432422',
+      '   23222'
+    ])
+    sprite(hand, h + 4, k + 1, ['   4477', ' 2477744', '344744323', '442232342', '22434422', '  3222'])
+  }
+  if (id === 'merlin' && i >= 4 && i <= 6) {
+    // Give each finger an outlined tip against the flame. Stop the
+    // shoulder seam from filling the space between finger and thumb.
+    erase(under, (a, b) => a >= x + 41 && b < y + 32)
+    const [h, k] = i === 4 ? [48, 21] : i === 5 ? [46, 26] : [44, 23]
+    if (i === 5) sprite(hand, h - 4, k + 5, ['  34', '  4b', ' 3ba', '4bba', 'ba94', 'a93 '])
+    if (i === 4) sprite(hand, h - 5, k + 6, ['   4b', '  4bb', ' 4bba', '3bba9', 'baa93', 'a9433', '43355'])
+    sprite(hand, h, k, [
+      '       33333',
+      '     38bbba93',
+      '   34bb93333',
+      '  38ba83333333',
+      ' 3bba4433baaa93',
+      '4bbaabbba94433',
+      'bbbaaa33333',
+      'baaa9833a93',
+      'aa943aaba3',
+      '983 33333',
+      '33'
+    ])
+  }
   if (id === 'merlin' && strike) {
     const u = i === 4 ? 68 : 78,
       v = 22
@@ -931,11 +1143,31 @@ function finish(id, parts, p, i, rig, palette, src) {
       v = i === 5 ? 6 : 8
     const d = i === 5 ? 10 : -10
     lift(44, 10, 60, 24, u, v)
-    for (let j = 0; j < 13; j++) {
-      const r = round((j * d) / 12)
-      line(hand, u + 4 - j, v + 6 + r, u + 5 - j, v + 12 + r - round(j * 0.3), 1)
-      line(hand, u + 4 - j, v + 7 + r, u + 4 - j, v + 10 + r - round(j * 0.3), j % 3 ? 3 : 5)
-      line(hand, u + 8 + j, v + 6 + r, u + 8 + j, v + 11 + r - round(j * 0.3), 3)
+    for (const side of [-1, 1]) {
+      const root = side === 1 ? u + 10 : u + 4
+      const reach = side === 1 ? Math.min(11, 86 - root) : 12
+      // The primaries overlap like the folded russet wing. Light bars
+      // pick out the short coverts and separate the long outer feathers.
+      const bars = [
+        '1444511',
+        '1457351',
+        '1443731',
+        '1454331',
+        '144351',
+        '143571',
+        '145331',
+        '14341',
+        '15371',
+        '1341',
+        '1571',
+        '131',
+        '11'
+      ]
+      for (let j = 0; j <= reach; j++) {
+        const r = round((j * d) / 12)
+        const band = bars[round((j * 12) / reach)]
+        for (let z = 0; z < band.length; z++) dot(hand, root + side * j, v + 6 + r + z, parseInt(band[z], 16))
+      }
     }
   }
   if (id === 'nightingale') {
@@ -1298,9 +1530,32 @@ function finish(id, parts, p, i, rig, palette, src) {
     line(hand, x + u, y + v, x + u - 2, y + v - 3, 6)
   }
   if (id === 'horseman' && i >= 4 && i <= 6) {
+    // Release the pumpkin with one arm. Drop the initial bent sleeve
+    // from the prop mask before drawing the uncoiled sleeve and fingers.
+    hand.fill(-1)
     lift(44, 4, 63, 17, i === 4 ? 59 : i === 5 ? 67 : 57, i === 4 ? 7 : i === 5 ? 3 : 6)
-    links(hand, [x + 41, y + 23, x + 52, y + 20, x + 58, y + 18], [0, 2, 4], 2)
-    sprite(hand, x + 55, y + 15, ['  111  ', ' 1941  ', '119941 ', ' 149941', '  1111 '])
+    const E = [x + 48, y + 22],
+      H = [x + (i === 5 ? 58 : 54), y + (i === 6 ? 20 : 18)]
+    links(hand, [x + 41, y + 23, ...E, ...H], [0, 2], 3)
+    panel(hand, [x + 41, y + 23], E, [
+      '00100000',
+      '11419522',
+      '22122199',
+      '2422221a',
+      '12212110',
+      '12000000',
+      '00000000'
+    ])
+    panel(hand, E, H, [
+      '0000000000',
+      '1141954421',
+      '2122195220',
+      '2422199100',
+      '1221a85442',
+      '0110081121',
+      '0000000000'
+    ])
+    sprite(hand, H[0] - 2, H[1] - 3, ['  0000 ', ' 145451', '4544211', '4220111', '1012155', ' 00111 '])
   }
   if (id === 'mermaid' && strike) {
     for (let j = 0; j < 3; j++) ring(74 + j * 4, tipY + j * 5, 2 + j, 2 + j)

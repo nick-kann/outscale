@@ -2,6 +2,40 @@
 
 ## Texture repairs
 
+### Four follow-up clips
+
+The second phone review accepted 39 of 43 revisions. [Compare the four further revisions](preview/possible.html?batch=four) against `88fc41f`. Astra checked the new poses. No further phone decisions have been recorded for these four clips.
+
+- **Shere Khan** now rolls the striped shoulder into the chest through the front paw’s reach and return. [Foreleg checks](tiger.test.mjs) cover the join as well as the paws.
+- **Paul Bunyan** has eight individually drawn trouser poses. In the previous walk, dark outlines touched while the blue fabric separated at frame 6. The [denim check](bunyan.test.mjs) follows the fabric from the waist into both legs.
+- **Beowulf** pulls his shoulders and collar back, then drives them forward with his arms. The [attack checks](attack-joins.test.mjs) follow shoulder travel relative to his belt.
+- **Robin Hood** uses a continuous wooden bow behind his hand. The [bow checks](robin-wounded.test.mjs) follow the curve and grip across all seven poses.
+
+Astra reviewed all 32 poses. Thirty changed, with Beowulf’s opening and closing guard retained. Across 5,017 timed frames, the other 626 clips matched pixel for pixel, including all 39 accepted revisions. Timings stayed fixed. The four runtime sheets grew by 926 bytes in total. The build renders the poses ahead of time.
+
+Checked both comparison panes at every frame in Chromium with phone emulation, plus saved choices, undo, filters, reduced motion and copied results. A fix now records the paused frame or the whole clip during playback. Physical phone testing remains open.
+
+### Phone review
+
+All 81 possible issues received decisions. The 38 accepted clips retain their pixels. The [43 revised clips](preview/possible.html?batch=selected) cover 37 fighters. See the [notes for each change](preview/audit/selected/notes.json). The [next review](#four-follow-up-clips) records the decisions.
+
+| Action | Revised | Accepted unchanged |
+| --- | ---: | ---: |
+| Idle | 0 | 13 |
+| Walk | 25 | 0 |
+| Attack | 7 | 5 |
+| Take hit | 5 | 9 |
+| Wounded idle | 6 | 11 |
+| Total | 43 | 38 |
+
+- Compare [Robin Hood](preview/possible.html?batch=selected#robin/walk) at both contacts and [Napoleon](preview/possible.html?batch=selected#napoleon/walk) at both passes. The old drawings could pass the sole checks with thighs barely touching the coat or remnants of a thigh still on the torso. The [new checks](walk-joints.test.mjs) examine the layers separately on 21 biped walks. All 21 failed against the previous generator and passed after the changes. A separate check scans all 720 exported walk keys for large disconnected regions below the hips.
+- [Shere Khan](preview/possible.html?batch=selected#shere/walk) had three moving legs. His fourth leg uses the shaded fur and paw colors because the standing pose hides it. Astra noted that the legs still overlap in frames 6 and 7, with both forepaws visible. Hades’s new back boot also had to be inferred. [Musashi](preview/possible.html?batch=selected#musashi/attack) now lifts both elbows, extends both hands on the cut and finishes below his belt.
+- Compared all 5,017 keys with `f08ba0c`. Of the 340 keys in the selected clips, 289 changed, including every cited frame. All other 587 clips, all neutral drawings, durations, impact keys, stills and loops match. The 90 runtime sheets grew by 805 bytes in total. The archive is only for review.
+- Checked both canvases against the two sheets for all 340 keys in Chromium with phone emulation. Checked the original review, filtering, decision buttons, undo, saved choices, copy and reduced motion. Physical phone playback is still open.
+- Astra also found that the far hind paws on Wolf and Cerberus have little visible toe detail. Neither walk was in the 43 selections.
+
+### First texture pass
+
 Astra reviewed five actions for all 90 fighters. The [original findings](preview/audit/textures.json) refer to the art at `196fcc6`. The [texture viewer](preview/textures.html#medusa/walk) pairs each of the 91 clear findings with its revision. The [repair notes](preview/audit/repairs/notes.json) describe what changed and any remaining overlap.
 
 | Action | Detail restored | Gap closed | Revised | Possible, unchanged | No issue spotted |
@@ -13,9 +47,9 @@ Astra reviewed five actions for all 90 fighters. The [original findings](preview
 | [Wounded idle](preview/textures.html#perseus/wounded) | 9 | 0 | 9 | 17 | 64 |
 | **Total** | **74** | **17** | **91** | **81** | **278** |
 
-The revised clips span 59 fighters. Look for the hem above Medusa’s green calf and gold sandal, the cream underside of Shere Khan’s swiping paw, Robin’s bracer under the arrow and the reflections on Perseus’s lowered sword. Some views remain partly obscured. Medusa’s train covers most of the rear sandal, Santa’s rear boot turns to a different angle and Odin’s cloak moves with his torso during the attack.
+The first 91 corrections span 59 fighters. Look for the hem above Medusa’s green calf and gold sandal, the cream underside of Shere Khan’s swiping paw, Robin’s bracer under the arrow and the reflections on Perseus’s lowered sword. Some views remain partly obscured. Medusa’s train covers most of the rear sandal, Santa’s rear boot turns to a different angle and Odin’s cloak moves with his torso during the attack.
 
-### Checks on the revised export
+### Checks on the first texture pass
 
 - Compared all 5,017 timed keys with the earlier sheets using the visible pixels in each cell. The 91 revised clips contain 718 keys. Of those, 577 changed, including every cited key. All 539 other clips retained their pixels, including every victory and defeat. Durations, loop settings and still positions stayed identical across all 630 clips.
 - Checked the 718 archived keys against the earlier export. In Chromium, stepped through all 3,485 keys in the five-action viewer and compared both canvases with the sheets. Checked control widths from 320 to 1,200 CSS pixels. This was phone emulation.

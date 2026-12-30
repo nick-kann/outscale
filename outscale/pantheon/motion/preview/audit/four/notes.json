@@ -1,0 +1,24 @@
+{
+  "walk": {
+    "shere": [
+      "Watch the striped shoulder roll into the chest as the front paw reaches and tucks back.",
+      "The front leg looked detached from the chest."
+    ],
+    "bunyan": [
+      "Follow the blue denim from the belt to each rolled cuff as the knees pass.",
+      "The legs looked separate from the hips during the stride."
+    ]
+  },
+  "attack": {
+    "beowulf": [
+      "Follow the shoulder and fur collar up and back, then forward and down as both arms drive the strike.",
+      "The shoulder stayed in place as the arms attacked."
+    ]
+  },
+  "wounded": {
+    "robin": [
+      "The bow curves through the hand in all seven poses. The string passes behind the arm and knee.",
+      "A section of the wooden bow was missing just above the grip."
+    ]
+  }
+}

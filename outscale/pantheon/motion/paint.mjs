@@ -1,6 +1,7 @@
 // Pixel parts are kept on the source grid. Work is offline. The player
 // never evaluates poses or cuts masks.
 const { min, max, round, abs, sign, sin, tan, PI } = Math
+export const flight = [-1, -2, -4, -5, -4, -3, -2, -1]
 export const W = 112,
   H = 96
 export const blank = () => new Int8Array(W * H).fill(-1)
@@ -283,7 +284,7 @@ export function makePainter(r, src, palette) {
     if (p.fall && lastHip > 0) p.y = min(p.y, lastHip)
     if (p.fall === 3 && r.down) p.gy = r.down[1] + 1
     if (r.flying) {
-      if (p.step != null) p.y = [-1, -2, -4, -5, -4, -3, -2, -1][p.step]
+      if (p.step != null) p.y = flight[p.step]
       else p.y = min(0, p.y) - (p.fall ? 0 : p.fx ? 1 : 0)
     }
     if (r.tune) r.tune(p)

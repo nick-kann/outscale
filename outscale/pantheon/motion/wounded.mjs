@@ -3,6 +3,7 @@
 // [pelvis x, drop, collar x, lean, wrist turn, hand x, hand y, cloth sag]
 import { incline, place, each, pos, put } from './posture.mjs'
 import { flatten, W } from './paint.mjs'
+import { woundedDetail, relaxDraw } from './wounded-detail.mjs'
 const rest = {
   arthur: [-2, 8, 31, 20, 74, -3, 6, 4],
   achilles: [-4, 7, 30, 18, 53, -2, 3, 5],
@@ -334,34 +335,12 @@ function details(id, parts, original, p) {
   }
 }
 
-export function reviseWounded({ id, rig, clip, paint }) {
+export function reviseWounded({ id, rig, clip, paint, src }) {
   if (!rest[id])
     return {
       ...clip,
       render: (p, i) => {
         const parts = clip.render(p, i)
-        if (id === 'robin') {
-          parts['8 arrow'].fill(-1)
-          // Let the bowstring go slack. Connect its two actual nocks.
-          const line = parts['6 Bowstring']
-          let top = 72,
-            bottom = -24,
-            tx,
-            bx
-          each(line, (i, j) => {
-            if (j < top) {
-              top = j
-              tx = i
-            }
-            if (j > bottom) {
-              bottom = j
-              bx = i
-            }
-          })
-          line.fill(-1)
-          for (let j = top; j <= bottom; j++)
-            put(line, Math.round(tx + ((bx - tx) * (j - top)) / (bottom - top)), j, 1)
-        }
         if (id === 'mulan')
           parts['7 blade'] = turn(
             parts['7 blade'],
@@ -371,12 +350,14 @@ export function reviseWounded({ id, rig, clip, paint }) {
             36 + p.y + p.lift,
             25
           )
-        return incline(parts, {
+        incline(parts, {
           pivot: 32,
           base: (id === 'robin' ? 32 : 36) + (p.y || 0),
           degrees: (id === 'mulan' ? 19 : 14) + [1, 0, -2, 0, 1, 3, 2][i],
           exclude: (n) => /Shaft|point|bow|string|shield|arrow|blade|leg|feather/i.test(n)
         })
+        if (id === 'robin') return relaxDraw(parts, src, p, stitch)
+        return parts
       }
     }
   const original = paint({})
@@ -436,7 +417,7 @@ export function reviseWounded({ id, rig, clip, paint }) {
   return {
     keys,
     still: 0,
-    render: (p) => {
+    render: (p, i) => {
       const base = Math.min(54, p.y + rig.legs[0] - 5)
       const parts = paint(p)
       // A long cloak bunches at the hem. Recover the unclamped drawing
@@ -509,6 +490,7 @@ export function reviseWounded({ id, rig, clip, paint }) {
         }
       }
       details(id, parts, original, p)
+      woundedDetail(id, parts, original, i, stitch)
       if (['beowulf', 'musashi', 'zeus', 'reaper', 'mowgli'].includes(id)) trimTips(parts)
       if (id === 'frost') parts['Near leg'] = place(original['Near leg'], 24, 50, 24 + x + 2, 50 + p.y, -8)
       if (id === 'piper') parts['Far leg'] = place(original['Far leg'], 41, 41, 41 + x, 41 + p.y, 26, true)

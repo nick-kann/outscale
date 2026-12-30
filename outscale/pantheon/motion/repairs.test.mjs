@@ -70,10 +70,7 @@ test('Idle keeps the lining under the moving folds and the tunic under the colla
 })
 
 test('Perseus keeps the blue shadow, silver plane and white reflection on the turning sword', () => {
-  for (const [s, revise] of [
-    ['attack', reviseAttack],
-    ['wounded', reviseWounded]
-  ]) {
+  for (const [s, revise] of [['walk'], ['damage'], ['attack', reviseAttack], ['wounded', reviseWounded]]) {
     for (const [i, parts] of poses('perseus', s, revise).entries()) {
       const sword = parts['Curved sword']
       for (const c of [3, 6, 10])
@@ -104,45 +101,64 @@ test('The outstretched foreleg keeps its stripes and cream underside, and Nemo k
 
 const read = (name) => readFileSync(new URL('preview/' + name, import.meta.url))
 const json = (name) => JSON.parse(read(name))
-test('The texture comparison pairs every clear finding with its old pixels and current key at matching times', () => {
-  const atlas = json('art/motion.json')
-  const prior = json('audit/repairs/clips.json')
-  const notes = json('audit/repairs/notes.json')
-  const reports = json('audit/textures.json')
-  const { width: w, height: h, columns } = atlas
-  function pixels(sheet, frame) {
-    const cell = new PNG({ width: w, height: h })
-    PNG.bitblt(sheet, cell, (frame % columns) * w, Math.floor(frame / columns) * h, w, h, 0, 0)
-    // Transparent PNG palette entries can have different hidden RGB values.
-    for (let i = 3; i < cell.data.length; i += 4) if (!cell.data[i]) cell.data.writeUInt32BE(0, i - 3)
-    return cell.data
-  }
-  let count = 0
-  for (const [id, actions] of Object.entries(atlas.fighters)) {
-    let old, current
-    for (const [s, report] of Object.entries(reports)) {
-      const finding = report[id],
-        key = id + '/' + s
-      const revised = finding?.[1] === 'clear'
-      const before = prior[s][id]
-      assert.equal(!!before, revised, key)
-      assert.equal(!!notes[s][id]?.[0], revised, key)
-      if (!revised) continue
-      count++
-      const now = actions[s].sequence
-      assert.deepEqual(
-        before.map((p) => p[1]),
-        now.map((p) => p[1]),
-        key
-      )
-      const k = finding[0] - 1
-      old ??= PNG.sync.read(read('audit/repairs/' + id + '.png'))
-      current ??= PNG.sync.read(read('art/' + id + '.png'))
-      assert.ok(
-        !pixels(old, before[k][0]).equals(pixels(current, now[k][0])),
-        key + ' still shows its original issue frame'
-      )
+for (const archive of ['repairs', 'selected', 'four']) {
+  test(archive + ' pairs the original pixels and revised key at matching times', () => {
+    const dir = 'audit/' + archive + '/'
+    const atlas = json('art/motion.json')
+    const prior = json(dir + 'clips.json')
+    const notes = json(dir + 'notes.json')
+    const locked = json('audit/four/clips.json')
+    const reports = json('audit/textures.json')
+    const { width: w, height: h, columns } = atlas
+    function pixels(sheet, frame) {
+      const cell = new PNG({ width: w, height: h })
+      PNG.bitblt(sheet, cell, (frame % columns) * w, Math.floor(frame / columns) * h, w, h, 0, 0)
+      // Transparent PNG palette entries can have different hidden RGB values.
+      for (let i = 3; i < cell.data.length; i += 4) if (!cell.data[i]) cell.data.writeUInt32BE(0, i - 3)
+      return cell.data
     }
-  }
-  assert.equal(count, 91)
-})
+    let count = 0
+    for (const [id, actions] of Object.entries(atlas.fighters)) {
+      let old, current, frozen
+      for (const [s, report] of Object.entries(reports)) {
+        const finding = report[id],
+          key = id + '/' + s
+        const before = prior[s]?.[id]
+        if (archive === 'repairs') assert.equal(!!before, finding?.[1] === 'clear', key)
+        else if (before) assert.equal(finding?.[1], 'possible', key)
+        assert.equal(!!notes[s]?.[id]?.[0], !!before, key)
+        if (!before) continue
+        count++
+        const historical = archive === 'selected' && locked[s]?.[id]
+        const now = historical || actions[s].sequence
+        assert.deepEqual(
+          before.map((p) => p[1]),
+          now.map((p) => p[1]),
+          key
+        )
+        const k = finding[0] - 1
+        old ??= PNG.sync.read(read(dir + id + '.png'))
+        current ??= PNG.sync.read(read('art/' + id + '.png'))
+        if (historical) {
+          frozen ??= PNG.sync.read(read('audit/four/' + id + '.png'))
+          assert.deepEqual(pixels(frozen, 0), pixels(current, 0), key + ' neutral reference')
+        }
+        assert.ok(
+          !pixels(old, before[k][0]).equals(pixels(historical ? frozen : current, now[k][0])),
+          key + ' still shows its original issue frame'
+        )
+      }
+    }
+    assert.equal(count, { repairs: 91, selected: 43, four: 4 }[archive])
+    if (archive === 'four')
+      assert.deepEqual(
+        Object.fromEntries(Object.entries(prior).map(([s, records]) => [s, Object.keys(records).sort()])),
+        { walk: ['bunyan', 'shere'], attack: ['beowulf'], wounded: ['robin'] }
+      )
+    if (archive === 'selected')
+      assert.deepEqual(
+        Object.fromEntries(Object.entries(prior).map(([state, clips]) => [state, Object.keys(clips).length])),
+        { walk: 25, attack: 7, damage: 5, wounded: 6 }
+      )
+  })
+}

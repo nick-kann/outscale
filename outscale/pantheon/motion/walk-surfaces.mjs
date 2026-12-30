@@ -397,6 +397,8 @@ export function trimLeg(id, j, src, out, [foot, lift, bend], dy) {
 // Lower source contours of the robes, excluding the shoes. Keep the
 // embroidery and scallops intact and take up the lift in the long folds.
 const hems = {
+  nightingale: [70, [10, 65, 16, 68, 23, 70, 29, 69, 35, 70, 40, 67, 45, 65, 52, 64]],
+  hades: [71, [14, 71, 21, 71, 26, 70, 36, 70, 43, 70, 48, 67, 54, 67, 63, 63]],
   merlin: [65, [10, 65, 11, 65, 22, 67, 26, 68, 31, 67, 37, 65, 48, 65]],
   midas: [67, [16, 70, 21, 67, 28, 67, 34, 67, 40, 65, 47, 64]],
   odin: [67, [15, 71, 19, 68, 23, 64, 27, 65, 35, 69, 40, 67, 44, 60, 48, 58, 63, 57]],
@@ -404,7 +406,6 @@ const hems = {
   suntzu: [70, [18, 71, 27, 71, 34, 69, 39, 70, 46, 65, 52, 67]]
 }
 export function liftHem(id, folds, trim, top, dy, wave) {
-  if (!hems[id]) return false
   const [sourceBase, outline] = hems[id]
   for (let x = -4; x < 68; x++) {
     const edge = outline.findIndex((c, k) => k % 2 === 0 && c >= x)
@@ -416,7 +417,7 @@ export function liftHem(id, folds, trim, top, dy, wave) {
       Math.round(1.3 * Math.sin((x + 2 * wave) / 6))
     const base = last - lift + dy + (id === 'athena' ? Math.round(1.8 * Math.sin((x - wave) / 4)) : 0)
     const fromTop = Math.max(54, top - 1) + dy
-    if (id === 'suntzu' && x >= 52) continue
+    if ((id === 'suntzu' && x >= 52) || (id === 'nightingale' && x >= 51)) continue
     for (let y = top - 1; y < fromTop; y++) trim[at(x, y)] = folds[at(x, y)]
     for (let y = fromTop; y <= base; y++) {
       // A narrow boot opening may reach into the folds above the hem.
@@ -426,9 +427,18 @@ export function liftHem(id, folds, trim, top, dy, wave) {
       if (c >= 0) trim[at(x, y)] = c
     }
   }
-  return true
 }
 export function gaiter(id, j, src, out, x, bottom) {
+  if (id === 'hades' || id === 'nightingale') {
+    const row = id === 'hades' ? (j ? '01570' : '01350') : j ? '01210' : '01130'
+    for (let y = bottom - 11; y <= bottom - 4; y++) {
+      const start = at(x - 10, y)
+      const edge = out.subarray(start, start + 21).findIndex((c) => c >= 0)
+      if (edge < 0) continue
+      for (let k = 0; k < row.length; k++) out[start + edge + k] = +row[k]
+    }
+    return
+  }
   const cuffs = {
     merlin: [
       [14, 18, 66],

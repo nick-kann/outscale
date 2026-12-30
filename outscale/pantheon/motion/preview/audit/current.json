@@ -1105,7 +1105,7 @@
       "musashi": [
         "Kept the katana draw and long cut across the waist.",
         "",
-        false
+        true
       ],
       "holmes": [
         "Pushed the magnifying glass away from the eye and swept a focused glint across the target.",

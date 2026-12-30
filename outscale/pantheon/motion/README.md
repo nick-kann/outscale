@@ -2,7 +2,7 @@
 
 This [fighter personalities study](../../roadmap.md) covers 90 fighters in [six batches of 15](groups.mjs). Each fighter has idle, walk, attack, take hit, wounded idle, victory and defeat. The studio uses the original [64 × 72 sprites](../../art/sprites/) and the exact [approved Leonidas walk and salute](../../art/fighter-animation.md). The game and beta load none of these assets.
 
-**Status — standalone study tentatively done.** All 630 clips are available for a trial on the private board. The [texture review](REVIEW.md#texture-repairs) records 91 corrections and 81 possible issues for optional review. Board integration and testing on a physical phone remain open. See the [board handoff](../PANTHEON-HANDOFF.md#art-and-playback).
+**Status — standalone study tentatively done.** All 630 clips are available for a trial on the private board. The phone review accepted 38 clips on the first pass and 39 of the 43 revisions on the second. Astra reviewed the [four follow-up clips](REVIEW.md#four-follow-up-clips). All three [comparison rounds](#texture-review) remain available. Board integration and testing on a physical phone remain open. See the [board handoff](../PANTHEON-HANDOFF.md#art-and-playback).
 
 ## Specialist review
 
@@ -12,11 +12,17 @@ The specialists used [Perseus](perseus.mjs) as a reference and reviewed the othe
 
 ## Texture review
 
-The [texture viewer](http://localhost:3000/textures.html#medusa/walk) opens **Revised** at the frame Astra flagged. It pairs the old and new poses for 91 clips across 59 fighters. Play both at the same speed or step one frame at a time with the lower arrows. Choose **Original sprite** on the left to check the source artwork. Tap either sprite to magnify the same spot on both sides. **Tile size** shows the battlefield scale.
+Open the [four follow-up clips](http://localhost:3000/possible.html?batch=four) to check Shere Khan and Paul Bunyan walking, Beowulf attacking and Robin Hood wounded. The left pane shows the last version you reviewed and the right shows the revision. The two play in sync at half speed unless reduced motion is enabled. In this review **Fix** during playback flags the whole movement. Pause and step to a frame before tapping **Fix** to record its number.
 
-Use the upper arrows to move through the filtered list. **Detail fixes** covers 74 changes to clothing, limbs, equipment and markings. **Gap fixes** covers 17 broken joins. Expand **Original finding** for the reason behind a change. **Possible** keeps 81 unedited cases available for judgment. **All clips** covers all 450 idles, walks, attacks, hit reactions and wounded idles.
+**Fix** and **Looks good** save a choice and advance to the next undecided clip. **Skip** leaves the clip open and **Undo** reverses the last choice in this tab. Press Play once to keep playing as you advance. Use the action menu to review a subset, such as [walking](http://localhost:3000/possible.html?batch=four&action=walk).
 
-[Astra’s findings](preview/audit/textures.json) refer to the export at `196fcc6`. Each finding stores a one-based key number, confidence, description and category. A null entry means the reviewer spotted no issue. The [archived sheets and key sequences](preview/audit/repairs/) hold only the old clips needed for comparisons. Keep them fixed when rebuilding. Update the [repair notes](preview/audit/repairs/notes.json) with the visible change and any caveat. The studio and board never request the archive.
+**Results** collects choices across all actions in the current review. **Copy results** copies the counts and the list of requested fixes. The [43 revisions](http://localhost:3000/possible.html?batch=selected) and [original 81 clips](http://localhost:3000/possible.html) retain their earlier artwork and separate decisions. Those two reports use Astra’s original frame numbers. Choices stay in the current browser. If storage is blocked, copy before leaving the page. The viewer sends no feedback automatically.
+
+The [texture viewer](http://localhost:3000/textures.html#medusa/walk) opens **Revised** at the frame Astra flagged. It pairs the old and new poses for 134 clips across 72 fighters. Play both at the same speed or step one frame at a time with the lower arrows. Choose **Original sprite** on the left to check the source artwork. Tap either sprite to magnify the same spot on both sides. **Tile size** shows the battlefield scale.
+
+Use the upper arrows to move through the filtered list. **Detail fixes** covers 116 changes to clothing, limbs, equipment and markings. **Gap fixes** covers 18 broken joins. Expand **Original finding** for the reason behind a change. **Accepted** shows the 38 clips that passed the phone review. **All clips** covers all 450 idles, walks, attacks, hit reactions and wounded idles.
+
+[Astra’s findings](preview/audit/textures.json) refer to the export at `196fcc6`. Each finding stores a one-based key number, confidence, description and category. A null entry means the reviewer spotted no issue. The [first archive](preview/audit/repairs/) and [phone review archive](preview/audit/selected/) hold only the old clips needed for comparisons. See the [43 revision notes](preview/audit/selected/notes.json) and [four follow-up comparisons](preview/audit/four/). Keep all three archives fixed when rebuilding. Update the [repair notes](preview/audit/repairs/notes.json) with the visible change and any caveat. The studio and board never request the archive.
 
 ## Review a fighter
 
