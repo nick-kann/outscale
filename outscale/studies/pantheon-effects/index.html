@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101119">
+<title>Pantheon · Effects preview</title>
+<link rel="icon" href="assets/buddha.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><canvas width="36" height="32" id="helm" aria-hidden="true"></canvas><h1>Pantheon</h1><span>Effects preview</span></div>
+  <div class="settings">
+    <label class="map"><canvas width="20" height="16" id="mountains"></canvas><span id="location">Ashen Strand</span>
+      <select aria-label="Arena" id="arena"><option>Ashen Strand</option><option>Laurel Falls</option></select>
+    </label>
+    <button id="options" aria-label="Playback settings" title="Playback settings" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h4m4 0h10"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg></button>
+    <div id="menu" hidden>
+      <label><input type="checkbox" id="reduce"> Reduced motion</label>
+      <label><input type="checkbox" id="repeat"> Loop playback</label>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="stage" aria-label="Battle preview">
+    <div class="frame">
+      <canvas id="field" width="576" height="576" aria-label="Seven by seven battlefield. Your team faces right."></canvas>
+      <div id="targets"></div>
+      <i></i><i></i><i></i><i></i>
+    </div>
+    <div id="transport">
+      <button id="play" aria-label="Play" title="Play or pause (Space)"><svg viewBox="0 0 24 24"><path d="M6 3l14 9-14 9z"/></svg></button>
+      <button id="replay" title="Replay (R)" aria-label="Replay"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg><span>Replay</span></button>
+      <button id="skip" aria-label="Skip to end of phase" title="Skip to end of phase"><svg viewBox="0 0 24 24"><path d="M4 5l11 7-11 7zM19 5v14"/></svg></button>
+      <input id="seek" type="range" min="0" max="1000" aria-label="Animation position">
+      <output id="clock"></output>
+      <div class="speed"><button data-rate="0.25">¼×</button><button data-rate="0.5">½×</button><button data-rate="1" aria-pressed="true">1×</button></div>
+    </div>
+  </section>
+  <aside>
+    <h2>Animations</h2>
+    <div class="roster">
+      <article class="invisible">
+        <div class="portrait"><small>Common</small><h3>Invisible Man</h3></div>
+        <div class="choices">
+          <button data-effect="arrival"><canvas></canvas>Summon</button>
+          <button data-effect="vanish"><canvas></canvas>Invisibility</button>
+        </div>
+      </article>
+      <article class="buddha">
+        <div class="portrait"><small>Mythic</small><h3>Buddha</h3></div>
+        <div class="choices">
+          <button data-effect="lotus"><canvas></canvas>Summon</button>
+          <button data-effect="cast"><canvas></canvas>Heavenly Palm</button>
+        </div>
+      </article>
+    </div>
+    <section id="info">
+      <h2 id="phase" aria-live="polite"></h2>
+      <p id="note"></p>
+      <div id="actions">
+        <button id="advance">Resolve round <svg viewBox="0 0 24 24"><path d="m6 5 7 7-7 7m7-14 7 7-7 7"/></svg></button>
+        <button id="kill">Defeat Buddha</button>
+      </div>
+      <div id="trials" hidden>
+        <button data-trial="shot">Direct shot</button>
+        <button data-trial="area">Area hit</button>
+        <button data-trial="block">Collision</button>
+      </div>
+      <div id="place" hidden>
+        <label>Home square <select id="home"></select></label>
+        <button id="undo">Undo</button>
+      </div>
+    </section>
+  </aside>
+</main>
+<script type="module" src="preview.js"></script>
+</body></html>

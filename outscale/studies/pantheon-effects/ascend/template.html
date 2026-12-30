@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101119">
+<title>Pantheon · TITLE</title>
+<link rel="icon" href="data:,">
+<style>/* CSS */</style>
+<script type="importmap">/* MAP */</script>
+<script>Object.assign(globalThis,/* ART */)</script>
+</head>
+<body>
+<header>
+  <div class="brand"><canvas width="36" height="32" id="helm" aria-hidden="true"></canvas><h1>Pantheon</h1><span>TITLE</span></div>
+  <div class="settings">
+    <label class="map"><canvas width="20" height="16" id="mountains"></canvas><span id="location">Ashen Strand</span>
+      <select aria-label="Arena" id="arena"><option>Ashen Strand</option><option>Laurel Falls</option></select>
+    </label>
+    <button id="options" aria-label="Playback settings" title="Playback settings" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h4m4 0h10"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg></button>
+    <div id="menu" hidden>
+      <label id="crowdLabel" hidden><input id="crowd" type="checkbox" checked> Full board</label>
+      <label><input type="checkbox" id="reduce"> Reduced motion</label>
+      <label><input type="checkbox" id="repeat"> Loop playback</label>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="stage" aria-label="Battle preview">
+    <div class="frame">
+      <canvas id="field" width="420" height="468" aria-label="Seven by seven battlefield. Your team faces right."></canvas>
+      <div id="targets"></div>
+      <div id="loading" role="status">Loading the arena…</div>
+      <i></i><i></i><i></i><i></i>
+    </div>
+    <div id="transport">
+      <button id="play" aria-label="Play" title="Play or pause (Space)"><svg viewBox="0 0 24 24"><path d="M6 3l14 9-14 9z"/></svg></button>
+      <button id="replay" title="Replay (R)" aria-label="Replay"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg><span>Replay</span></button>
+      <button id="skip" aria-label="Skip to end of phase" title="Skip to end of phase"><svg viewBox="0 0 24 24"><path d="M4 5l11 7-11 7zM19 5v14"/></svg></button>
+      <input id="seek" type="range" min="0" max="1000" aria-label="Animation position">
+      <output id="clock"></output>
+      <div class="speed"><button data-rate="0.25">¼×</button><button data-rate="0.5">½×</button><button data-rate="1" aria-pressed="true">1×</button></div>
+    </div>
+  </section>
+  <aside>
+    <div class="tiers" aria-label="Effects" hidden>
+      <button id="prev" aria-label="Previous page">‹</button>
+      <button id="summon">Summons</button><button id="cast">Abilities</button>
+      <button id="next" aria-label="Next page">›</button>
+    </div>
+    <div class="roster"></div>
+    <section id="info">
+      <h2 id="phase" aria-live="polite"></h2>
+      <p id="note"></p>
+      <div id="trials"></div>
+      <div id="place">
+        <label>Home <select id="home" aria-label="Home square"></select></label>
+        <button id="undo">Undo</button>
+      </div>
+    </section>
+    <section id="notes" hidden>
+      <div class="writing"><label id="caption" for="draft">Notes</label><span id="saved" role="status"></span></div>
+      <textarea id="draft" rows="3" placeholder="What would you change?"></textarea>
+      <div class="export"><button id="review">Review notes</button><button id="copy">Copy all notes</button></div>
+    </section>
+  </aside>
+</main>
+<dialog id="summary">
+  <form method="dialog">
+    <h2>Mythic summon notes</h2>
+    <textarea aria-label="All notes" id="allNotes" readonly></textarea>
+    <p id="hint" role="status">Close to edit a fighter’s notes.</p>
+    <div class="export"><button>Close</button><button type="button" id="copyAgain">Copy all notes</button></div>
+  </form>
+</dialog>
+<script type="module">/* JS */</script>
+</body></html>
