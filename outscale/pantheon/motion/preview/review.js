@@ -11,16 +11,7 @@ const states = {
   victory: 'Victory',
   defeat: 'Defeat'
 }
-const changes = {
-  idle: 'The mirror tips slightly and a highlight moves across the glass. Both sandals stay planted.',
-  walk: 'Watch the sandals at steps 1 and 5. The near leg changes from leading to trailing. Steps 3 and 7 are the passes.',
-  attack: 'Perseus winds up behind his shoulder, then cuts past the rim of the mirror and finishes low.',
-  damage: 'The shield recoils toward his chest and his weight shifts onto the rear leg.',
-  wounded: 'The mirror rests on the ground. He bends over it and the blade hangs beside the rear leg.',
-  victory: 'The shield drops away from his face. He straightens and holds the curved sword above his helmet.',
-  defeat: 'The rear knee folds to the ground. He sinks onto the shield and the sword settles by his hand.'
-}
-let atlas, old, notes, ids, id, state, images, keys
+let atlas, old, notes, work, ids, id, state, images, keys
 let showStills = false,
   playing = !reduced.matches,
   timer,
@@ -83,6 +74,7 @@ function tick() {
   if (playing) timer = setTimeout(tick, Math.max(8, Math.ceil(Math.min(wait, end - time) / speed)))
 }
 function jump(d) {
+  if (!images) return
   showStills = false
   setPlay(false)
   const seq = keys[1].sequence
@@ -146,29 +138,29 @@ async function select(next, action) {
   const token = ++request
   id = next
   state = action
-  const changed = id === 'perseus'
+  const before = old[id][state]
+  const batch = work.batches.findIndex((row) => row.includes(id))
+  const [detail, caveat, changed] = work.notes[state][id]
   const name = atlas.names[id]
   const [verdict, comment] = notes[state][id]
   const url = '#' + id + '/' + state
   if (location.hash !== url) history.replaceState(null, '', url)
   $('lab').href = './' + url
-  $('label').textContent = changed ? 'POSE STUDY' : 'ORIGINAL REVIEW'
+  $('label').textContent =
+    batch < 0 ? 'PERSEUS STUDY' : 'BATCH ' + String(batch + 1).padStart(2, '0') + ' / ' + work.batches.length
   $('name').textContent = name
   $('fighter').value = id
   $('heading').textContent = states[state] + ' review'
   $('note').replaceChildren(label(verdict), name + ' · ' + comment)
-  $('a').textContent = changed ? 'First pass' : 'Original sprite'
-  $('b').textContent = changed ? 'Revised' : states[state]
+  $('a').textContent = 'First pass'
+  $('b').textContent = changed ? 'Revised' : 'Retained'
   $('left').setAttribute('aria-label', name + ' ' + $('a').textContent)
   $('right').setAttribute('aria-label', name + ' ' + $('b').textContent)
-  $('summary').textContent = changed
-    ? changes[state]
-    : 'Compare the original sprite with the first ' +
-      states[state].toLowerCase() +
-      ' study. This fighter is awaiting a second pass.'
+  $('summary').textContent = detail
+  $('caveat').textContent = caveat
   for (const button of $('states').children) button.setAttribute('aria-pressed', String(button.value === state))
   list(true)
-  keys = [changed ? old[state] : { sequence: [[0, 1]] }, atlas.fighters[id][state]]
+  keys = [before, atlas.fighters[id][state]]
   if (refresh) {
     images = null
     clearTimeout(timer)
@@ -179,7 +171,8 @@ async function select(next, action) {
     const current = sheet('art/' + id + '.png')
     $('error').textContent = ''
     try {
-      const loaded = await Promise.all([changed ? sheet('audit/perseus.png') : current, current])
+      const path = id === 'perseus' ? 'audit/perseus.png' : 'audit/before/' + id + '.png'
+      const loaded = await Promise.all([sheet(path), current])
       if (token !== request) return
       images = loaded
     } catch {
@@ -193,9 +186,17 @@ async function select(next, action) {
   tick()
 }
 async function init() {
-  ;[atlas, old, notes] = await Promise.all(
-    ['art/motion.json', 'audit/perseus.json', 'audit/first-pass.json'].map(read)
+  let prior
+  ;[atlas, old, notes, work, prior] = await Promise.all(
+    [
+      'art/motion.json',
+      'audit/before/clips.json',
+      'audit/first-pass.json',
+      'audit/current.json',
+      'audit/perseus.json'
+    ].map(read)
   )
+  old.perseus = prior
   ids = atlas.groups.flat()
   for (const k of ids.slice().sort((a, b) => atlas.names[a].localeCompare(atlas.names[b])))
     $('fighter').add(new Option(atlas.names[k], k))
@@ -206,6 +207,9 @@ async function init() {
     button.onclick = () => select(id, key)
     $('states').append(button)
   }
+  const advance = (d) => select(ids[(ids.indexOf(id) + ids.length + d) % ids.length], state)
+  $('prior').onclick = () => advance(-1)
+  $('following').onclick = () => advance(1)
   $('fighter').onchange = (e) => select(e.target.value, state)
   $('query').oninput = $('status').onchange = () => list(false)
   $('play').onclick = () => {
@@ -247,7 +251,7 @@ async function init() {
   layout()
   setPlay(playing)
   const [k, c] = location.hash.slice(1).split('/')
-  await select(ids.includes(k) ? k : 'perseus', Object.hasOwn(states, c) ? c : 'walk')
+  await select(ids.includes(k) ? k : 'arthur', Object.hasOwn(states, c) ? c : 'walk')
 }
 init().catch(() => {
   $('error').textContent = 'Could not load the animation review. Reload to try again.'

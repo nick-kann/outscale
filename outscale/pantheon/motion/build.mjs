@@ -4,13 +4,25 @@ import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 import { PNG } from 'pngjs'
 import { groups } from './groups.mjs'
-import { rigs } from './rigs.mjs'
-import { makePainter, blank, flatten, W, H } from './paint.mjs'
-import { encode, decode, leonidas } from './ase.mjs'
-import { trio } from './trio.mjs'
-import { clips } from './poses.mjs'
-import { makePerseus, perseusClips } from './perseus.mjs'
-import { score } from './timing.mjs'
+import { flatten, W, H } from './paint.mjs'
+import { encode, decode } from './ase.mjs'
+import { prepare } from './choreography.mjs'
+import { reviseWalk } from './stride.mjs'
+import { reviseAttack } from './strikes.mjs'
+import { reviseVictory } from './salute.mjs'
+import { reviseDefeat } from './defeat.mjs'
+import { reviseWounded } from './wounded.mjs'
+import { reviseIdle } from './idle.mjs'
+import { reviseDamage } from './hit.mjs'
+const directions = {
+  idle: reviseIdle,
+  damage: reviseDamage,
+  wounded: reviseWounded,
+  walk: reviseWalk,
+  attack: reviseAttack,
+  victory: reviseVictory,
+  defeat: reviseDefeat
+}
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const roster = Object.values(JSON.parse(readFileSync('../../roster-v8.json')))
   .filter(Array.isArray)
@@ -31,7 +43,10 @@ const manifest = {
 }
 const args = process.argv.slice(2)
 for (const input of args) {
-  assert(ids.includes(input) || groups.some((_, i) => String(i + 1) === input), 'Unknown fighter or batch ' + input)
+  assert(
+    ids.includes(input) || groups.some((_, i) => String(i + 1) === input),
+    'Unknown fighter or batch ' + input
+  )
 }
 if (args.length && existsSync(meta)) manifest.fighters = JSON.parse(readFileSync(meta)).fighters
 mkdirSync('source', { recursive: true })
@@ -46,16 +61,7 @@ const title = {
   defeat: 'Defeat'
 }
 function generate(id) {
-  const src = PNG.sync.read(readFileSync('../../art/sprites/' + id + '.png')).data
-  const colors = Array.from({ length: 64 * 72 }, (_, i) => src.readUInt32BE(i * 4))
-  const palette = [...new Set(colors.filter((c) => c & 255))].sort((a, b) => a - b)
-  const grid = Int8Array.from(colors, (c) => palette.indexOf(c))
-  const neutral = blank()
-  grid.forEach((v, i) => (neutral[(24 + (i >> 6)) * W + (i % 64) + 24] = v))
-  const original = trio(id, grid)
-  const approved = id === 'leonidas' ? leonidas(palette) : null
-  const paint = id === 'perseus' ? makePerseus(grid) : rigs[id] ? makePainter(rigs[id], grid, palette) : null
-  const states = id === 'perseus' ? perseusClips : original ? clips[id] : score(rigs[id], ids.indexOf(id) + 1)
+  const { neutral, original, palette, action } = prepare(id)
   const frames = [],
     unique = [],
     index = new Map(),
@@ -71,29 +77,26 @@ function generate(id) {
     frames.push({ ms, parts, art })
     return [index.get(hash), ms]
   }
-  for (const [state, { still, keys }] of Object.entries(states)) {
+  for (const state of Object.keys(title)) {
     const start = frames.length
-    let sequence
-    if (approved && ['walk', 'victory'].includes(state)) {
-      const group = state === 'walk' ? approved.slice(1, 9) : approved.slice(9)
-      sequence = group.map(add)
-    } else if (original && state !== 'walk') {
-      sequence = keys.map((_, i) => add(original(state, i, blank)))
-    } else {
-      const timeline = original ? score(rigs[id], ids.indexOf(id) + 1).walk.keys : keys
-      sequence = timeline.map(([ms, pose]) => add({ ms, parts: paint(pose) }))
-    }
+    const { still, keys, render } = action(state, directions[state])
+    const sequence = keys.map(([ms, pose], i) => add({ ms, parts: render(pose, i) }))
     tags.push([title[state], start, frames.length - 1])
     animation[state] = { loop: ['idle', 'walk', 'wounded'].includes(state), still, sequence }
   }
   assert(same(unique[0], neutral), id + ' neutral pose differs')
-  // Cel order is constant in the file. Preserve local drawing order where the
-  // three original studies use different stacks for different motions.
-  if (original) {
-    const order = [...new Set(frames.flatMap((f) => Object.keys(f.parts)))]
-    order.sort((a, b) => (parseInt(a) || 0) - (parseInt(b) || 0))
-    for (const frame of frames) frame.parts = Object.fromEntries(order.map((k) => [k, frame.parts[k]]))
+  // Aseprite has one layer stack for all tags. Insert action-specific
+  // layers before their first foreground neighbor, including the raised hem.
+  const order = []
+  for (const { parts } of frames) {
+    let before = order.length
+    for (const name of Object.keys(parts).reverse()) {
+      if (!order.includes(name)) order.splice(before, 0, name)
+      before = order.indexOf(name)
+    }
   }
+  if (original) order.sort((a, b) => (parseInt(a) || 0) - (parseInt(b) || 0))
+  for (const frame of frames) frame.parts = Object.fromEntries(order.map((name) => [name, frame.parts[name]]))
   const ase = encode(frames, palette, tags, W, H)
   const back = decode(ase, palette)
   frames.forEach((f, t) => {

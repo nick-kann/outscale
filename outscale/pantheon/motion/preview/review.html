@@ -11,13 +11,13 @@
   </head>
   <body>
     <header>
-      <div class="wrap"><b>PANTHEON</b> <a id="lab" href="./#perseus/walk">Open studio →</a></div>
+      <div class="wrap"><b>PANTHEON</b> <a id="lab" href="./#arthur/walk">Open studio →</a></div>
     </header>
     <main class="wrap">
       <div class="title">
         <div>
           <div class="eyebrow" id="label">POSE STUDY</div>
-          <h1 id="name">Perseus</h1>
+          <h1 id="name">Arthur</h1>
         </div>
         <select id="fighter" aria-label="Choose a fighter"></select>
       </div>
@@ -51,10 +51,17 @@
           <button id="silhouette" aria-pressed="false">Silhouette</button>
         </div>
       </section>
-      <p id="summary"></p>
+      <div class="turn">
+        <button id="prior" aria-label="Previous fighter">‹</button>
+        <div>
+          <p id="summary"></p>
+          <p id="caveat"></p>
+        </div>
+        <button id="following" aria-label="Next fighter">›</button>
+      </div>
       <p role="alert" id="error"></p>
       <section class="report">
-        <div class="eyebrow">ASTRA · FIRST PASS</div>
+        <div class="eyebrow">ASTRA · EARLIER FEEDBACK</div>
         <h2 id="heading">Walk review</h2>
         <div id="note"></div>
         <div class="filters">
@@ -69,8 +76,7 @@
         <div id="results"></div>
       </section>
       <footer>
-        Six original batches · 90 fighters · 630 reviews<br />Verdicts refer to the first pass. Only Perseus has a
-        second version here.
+        90 fighters · 630 comparisons<br />Review labels below each animation describe the first pass.
       </footer>
     </main>
   </body>

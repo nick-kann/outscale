@@ -1,6 +1,32 @@
 # Animation review
 
-## Seven specialist reviews
+## Current review
+
+The seven Astra specialists each reviewed one state for the 89 fighters following the Perseus study. The [18 review batches](choreography.mjs) follow roster order, skipping Perseus. Batches 1 to 17 contain five fighters apiece. Batch 18 contains four. Open the [comparison viewer](preview/review.html) on the preview server for the first pass, the current clip, and a note on each action. [The notes](audit/) record visual caveats as well as changes.
+
+| Action | Changed | Retained | What to check |
+| --- | ---: | ---: | --- |
+| Idle | 89 | 0 | A characteristic gesture followed by a quiet hold. The original trio has longer pauses. |
+| Walk | 88 | 1 | Opposite leads and lifted passing feet. Look under the capes, at weapon grips and through the overlap of the boots. |
+| Attack | 78 | 11 | Ares brings his blade past the shield. The first three keep their attack choreography, with boot corrections for Leonidas and Mulan. |
+| Take hit | 89 | 0 | A brief recoil, then a return to the opening pose. The first three keep their reactions with corrected footwear. |
+| Wounded | 89 | 0 | A sustained low stance. Robin lowers the bow, Leonidas covers his face, and Mulan keeps her blade ready. |
+| Victory | 84 | 5 | Robin pumps his fist, Holmes holds the lens aloft and Leonidas retains the approved salute. |
+| Defeat | 89 | 0 | A knee, paw or wing takes the weight. The spear dips for Leonidas. Gingerbread trips and lands on his side. |
+| **Total** | **606** | **17** | **623 clips reviewed after Perseus** |
+
+[The report](report.mjs) compares the actual visible pixels and hold lengths with the previous clips. A changed clip can be a new pose, a timing change or a small correction. A retained clip is identical to its earlier version. The first-pass verdicts below describe the historical version alone.
+
+### Verification
+
+- The current export has 4,038 drawings and 5,017 timed keys. All 90 idle cycles have different lengths, from 2.37 to 7.487 seconds.
+- The [motion tests](motion.test.mjs) check the 70 alternating walks for opposite leads, two lifted passes and ground contact. They also compare travelling shoe pixels before compositing. Where both the shoe and its original are visible in their own layers, they must match. The approved Leonidas walk and victory are compared separately, pixel by pixel and hold by hold. The other 20 travel clips include swimming, riding, skating, quadrupeds, floating and flight.
+- The builder reopens every editable Aseprite file and compares the flattened keys and times. The headless Chromium comparison check stepped through all 630 clips, read both versions of every sheet and checked page widths from 320 to 1,280 CSS pixels. Both the hosted and self-contained copies displayed all 630 first-pass notes.
+- In one eight-second run at 390 × 844 CSS pixels and 3× device scale, the ten-fighter scene recorded 139 idle draws. A second eight-second run recorded 804 walking draws. Pausing produced no draws for 850 ms. These are emulated browser measurements. A physical phone is needed to assess sustained frame pacing and battery use.
+
+Watch the less distinct gestures at tile size. Blackbeard's skyward point can read as an order, a raised coil can look like a charge, and the rider and mount can merge in defeat. The note below each comparison identifies remaining issues. The board and game still load none of the study assets.
+
+## First-pass findings
 
 Seven Astra reviewers each inspected one state across all 90 fighters from the first pass at `6efa153`. The [630 observations](preview/audit/first-pass.json) are a frozen record. Each reviewer applied a visual judgment to the original sheets. Counts are recommendations for that version.
 
@@ -15,9 +41,7 @@ Seven Astra reviewers each inspected one state across all 90 fighters from the f
 | Defeat | 70 | 20 | 0 |
 | **Total** | **302** | **265** | **63** |
 
-Perseus is the first fighter reworked after the specialist reviews. The seven specialists checked revised poses. The walk now changes lead, the sword clears the mirror on attack, and the victory raises the blade. Wounded keeps a lowered shield planted and defeat folds the rear knee. Follow-up edits smoothed the rear sandal transition, sword recovery, mirror glint and final grip. These poses await user review. The other 89 have their original first-pass clips.
-
-The current atlas has 3,807 drawings across 5,043 timed keys. Run `node inspect.mjs --all` to triage foot contacts. A missing or positive signal needs visual interpretation for nonhuman gaits, robe hems and occluded legs.
+[Perseus](perseus.mjs) was reviewed separately as the reference for the next round. The near sandal changes lead, the sword clears the mirror on attack, and the victory raises the blade. Wounded keeps a lowered shield planted and defeat folds the rear knee. Follow-up edits smoothed the rear sandal transition, sword recovery, mirror glint and final grip.
 
 ## Original batch review
 

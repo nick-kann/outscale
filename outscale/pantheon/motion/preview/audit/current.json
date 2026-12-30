@@ -1,0 +1,3295 @@
+{
+  "batches": [
+    [
+      "leonidas",
+      "robin",
+      "mulan",
+      "arthur",
+      "achilles"
+    ],
+    [
+      "thor",
+      "spartacus",
+      "ares",
+      "beowulf",
+      "minotaur"
+    ],
+    [
+      "hercules",
+      "wukong",
+      "anubis",
+      "musashi",
+      "holmes"
+    ],
+    [
+      "houdini",
+      "alice",
+      "tesla",
+      "earhart",
+      "david"
+    ],
+    [
+      "piper",
+      "blackbeard",
+      "napoleon",
+      "billy",
+      "lupin"
+    ],
+    [
+      "jekyll",
+      "einstein",
+      "nemo",
+      "bunyan",
+      "joan"
+    ],
+    [
+      "odysseus",
+      "zorro",
+      "helsing",
+      "genghis",
+      "tin"
+    ],
+    [
+      "hannibal",
+      "hook",
+      "ahab",
+      "gilgamesh",
+      "heimdall"
+    ],
+    [
+      "apollo",
+      "puss",
+      "hermes",
+      "aladdin",
+      "medusa"
+    ],
+    [
+      "dracula",
+      "zeus",
+      "poseidon",
+      "merlin",
+      "midas"
+    ],
+    [
+      "ra",
+      "reaper",
+      "sandman",
+      "snowqueen",
+      "odin"
+    ],
+    [
+      "hades",
+      "athena",
+      "nightingale",
+      "leonardo",
+      "monster"
+    ],
+    [
+      "invisible",
+      "santa",
+      "gingerbread",
+      "shere",
+      "cerberus"
+    ],
+    [
+      "cheshire",
+      "wolf",
+      "werewolf",
+      "bigfoot",
+      "mummy"
+    ],
+    [
+      "tortoise",
+      "mowgli",
+      "cyclops",
+      "loki",
+      "horseman"
+    ],
+    [
+      "mermaid",
+      "peter",
+      "pigs",
+      "michael",
+      "suntzu"
+    ],
+    [
+      "pegasus",
+      "tinker",
+      "buddha",
+      "witch",
+      "alexander"
+    ],
+    [
+      "toothfairy",
+      "frost",
+      "baba",
+      "genie"
+    ]
+  ],
+  "notes": {
+    "idle": {
+      "leonidas": [
+        "Gave the blink and shield breath a longer rest between cycles.",
+        "",
+        true
+      ],
+      "robin": [
+        "Held the archer steady longer before the blink and bow adjustment.",
+        "",
+        true
+      ],
+      "mulan": [
+        "Lengthened the pause between blade checks and ponytail swings.",
+        "",
+        true
+      ],
+      "arthur": [
+        "The sword settles under its own weight before the blue cape catches up.",
+        "",
+        true
+      ],
+      "achilles": [
+        "The blade rises briefly and the teal cape stirs after a pause.",
+        "",
+        true
+      ],
+      "thor": [
+        "The raised hammer sinks a little with a slow drag on the red cloak.",
+        "",
+        true
+      ],
+      "spartacus": [
+        "The knife checks upward before the hanging chain twitches.",
+        "",
+        true
+      ],
+      "perseus": [
+        "The mirror tips slightly and a highlight moves across the glass. Both sandals stay planted.",
+        "",
+        true
+      ],
+      "ares": [
+        "The round shield edges forward and up as the cape pulls in.",
+        "",
+        true
+      ],
+      "beowulf": [
+        "The raised hand tilts and the green cloth follows later.",
+        "",
+        true
+      ],
+      "minotaur": [
+        "The heavy forward fist draws inward with a small pull at the back.",
+        "",
+        true
+      ],
+      "hercules": [
+        "The club rolls slowly in the fist and the lion skin follows.",
+        "",
+        true
+      ],
+      "wukong": [
+        "The staff checks twice and the long crown ribbons flick at their ends.",
+        "",
+        true
+      ],
+      "anubis": [
+        "The dark drape sways before a slight change in the staff angle.",
+        "",
+        true
+      ],
+      "musashi": [
+        "The katana lifts by a few pixels as the blue folds settle.",
+        "",
+        true
+      ],
+      "holmes": [
+        "The magnifier draws close for a long look and the coat trails behind.",
+        "",
+        true
+      ],
+      "houdini": [
+        "The wrists turn twice with a little lift at the second beat.",
+        "",
+        true
+      ],
+      "alice": [
+        "The raised hand tips inward while the skirt swings gently.",
+        "",
+        true
+      ],
+      "tesla": [
+        "Redrew the fork above the coil in two short pulses and kept its base joined.",
+        "",
+        true
+      ],
+      "earhart": [
+        "The goggles hand adjusts and the pale scarf stirs a beat later.",
+        "",
+        true
+      ],
+      "david": [
+        "The overhead sling tips slightly as the tunic pulls back.",
+        "",
+        true
+      ],
+      "piper": [
+        "The raised shoe taps twice with a tiny tilt of the flute.",
+        "The source holds a high marching step.",
+        true
+      ],
+      "blackbeard": [
+        "The pointing hand lifts before a separate stir in the coat.",
+        "",
+        true
+      ],
+      "napoleon": [
+        "The coat tails move slowly with a small shift at the cuff.",
+        "The source still reads as a long stride.",
+        true
+      ],
+      "billy": [
+        "The revolver dips and the neckerchief responds.",
+        "",
+        true
+      ],
+      "lupin": [
+        "The raised hand flicks inward twice as the coat tails catch up.",
+        "",
+        true
+      ],
+      "jekyll": [
+        "The vial draws closer for inspection before the coat settles.",
+        "",
+        true
+      ],
+      "einstein": [
+        "The gesturing hand lowers slowly and the jacket shifts after a pause.",
+        "",
+        true
+      ],
+      "nemo": [
+        "The telescope tips upward with a small tug at the coat.",
+        "",
+        true
+      ],
+      "bunyan": [
+        "The axe rocks across the shoulders and the far end follows.",
+        "",
+        true
+      ],
+      "joan": [
+        "The banner ripples from pole to free edge with the joins filled in.",
+        "",
+        true
+      ],
+      "odysseus": [
+        "The trailing cloth shifts before the hair at the back of the head.",
+        "",
+        true
+      ],
+      "zorro": [
+        "The rapier dips and the cape answers after a pause.",
+        "",
+        true
+      ],
+      "helsing": [
+        "The extended arm lifts as the dark coat tails drift.",
+        "",
+        true
+      ],
+      "genghis": [
+        "The bow rolls down and the cloak settles separately.",
+        "",
+        true
+      ],
+      "tin": [
+        "The shoulder weapon rocks slightly with a delayed shift at its end.",
+        "The soldier keeps the source marching stance.",
+        true
+      ],
+      "hannibal": [
+        "The pointing arm draws down and back as the red cloak stirs.",
+        "",
+        true
+      ],
+      "hook": [
+        "The hook turns twice and the pink hat plume follows.",
+        "",
+        true
+      ],
+      "ahab": [
+        "The forward hand pulls back slowly as the hem shifts.",
+        "",
+        true
+      ],
+      "gilgamesh": [
+        "The shoulder weapon rolls a little as the gold drape trails.",
+        "",
+        true
+      ],
+      "heimdall": [
+        "The horn tips upward while the blue cape relaxes.",
+        "",
+        true
+      ],
+      "apollo": [
+        "The bow tilts briefly before the trailing cloth stirs.",
+        "The bow remains drawn in the source pose.",
+        true
+      ],
+      "puss": [
+        "The sack hand flicks twice with a delayed swing at the rounded bottom.",
+        "",
+        true
+      ],
+      "hermes": [
+        "The lifted leg flexes and the raised arm adjusts for balance.",
+        "The running silhouette remains.",
+        true
+      ],
+      "aladdin": [
+        "The lamp lifts slightly and the loose fabric follows later.",
+        "",
+        true
+      ],
+      "medusa": [
+        "A rear snake curls before the outstretched hand moves.",
+        "",
+        true
+      ],
+      "dracula": [
+        "The claw curls upward as the red lining sweeps behind.",
+        "",
+        true
+      ],
+      "zeus": [
+        "The upper lightning fork snaps twice with a small flutter of blue.",
+        "",
+        true
+      ],
+      "poseidon": [
+        "The hair shifts over the shoulder and the lower robe follows around a steady trident.",
+        "",
+        true
+      ],
+      "merlin": [
+        "The blue flame lifts slightly and the purple sleeve trails.",
+        "",
+        true
+      ],
+      "midas": [
+        "The gold hand turns up before the heavy cloak moves.",
+        "",
+        true
+      ],
+      "ra": [
+        "The red mantle swings slowly and the lower corner curls after it.",
+        "",
+        true
+      ],
+      "reaper": [
+        "The trailing shroud drifts and the lowest rag folds inward beneath a steady scythe.",
+        "",
+        true
+      ],
+      "sandman": [
+        "The umbrella rocks gently with a small hand adjustment.",
+        "The original pose stays on tiptoe.",
+        true
+      ],
+      "snowqueen": [
+        "The snowflake lifts subtly and the white train drifts.",
+        "",
+        true
+      ],
+      "odin": [
+        "The blue mantle moves slowly before a small shift near the beard.",
+        "",
+        true
+      ],
+      "hades": [
+        "The flame tips flick twice above the palm while the fork stays still.",
+        "",
+        true
+      ],
+      "athena": [
+        "The owl makes a small movement above the shield before the cloth settles.",
+        "",
+        true
+      ],
+      "nightingale": [
+        "The lantern swings under its handle with a small turn of the wrist.",
+        "",
+        true
+      ],
+      "leonardo": [
+        "The parchment tips up for a closer look and the green coat stirs.",
+        "",
+        true
+      ],
+      "monster": [
+        "The reaching hand rolls forward slowly as the torn jacket follows.",
+        "",
+        true
+      ],
+      "invisible": [
+        "The fist lifts and the loose bandage ends stir later.",
+        "",
+        true
+      ],
+      "santa": [
+        "The tucked boot swivels and the sack shifts in response.",
+        "The running pose keeps one boot lifted.",
+        true
+      ],
+      "gingerbread": [
+        "The rear foot kicks twice with a small counterturn of the arm.",
+        "The source holds a running step.",
+        true
+      ],
+      "shere": [
+        "The muzzle dips slightly before an independent curl of the tail.",
+        "",
+        true
+      ],
+      "cerberus": [
+        "The heads shift in succession above steady paws.",
+        "",
+        true
+      ],
+      "cheshire": [
+        "The striped tail curls slowly while the face stays low.",
+        "",
+        true
+      ],
+      "wolf": [
+        "The pale breath shortens and returns with a small tail movement.",
+        "",
+        true
+      ],
+      "werewolf": [
+        "The front claws lift and the red tatters move after a pause.",
+        "",
+        true
+      ],
+      "bigfoot": [
+        "The long arm swings forward slowly with a delayed shift in the fur.",
+        "The back heel remains high.",
+        true
+      ],
+      "mummy": [
+        "The reaching arm dips and the loose wrappings drift.",
+        "",
+        true
+      ],
+      "tortoise": [
+        "The head stretches forward slowly above a steady shell.",
+        "",
+        true
+      ],
+      "mowgli": [
+        "The small companion lifts its head twice as the trailing detail stirs.",
+        "",
+        true
+      ],
+      "cyclops": [
+        "Both hands lower the rock together and the rear elbow settles.",
+        "",
+        true
+      ],
+      "loki": [
+        "The raised knee flexes as the snake hand rolls.",
+        "The source retains a running stance.",
+        true
+      ],
+      "horseman": [
+        "The suspended forelegs flex with a small tug on the cape.",
+        "The mount remains in a galloping pose.",
+        true
+      ],
+      "mermaid": [
+        "The tail bends gently as the hair streams the other way.",
+        "The mermaid stays airborne.",
+        true
+      ],
+      "peter": [
+        "The trailing leg bends and the tunic follows without moving the whole body.",
+        "Peter stays in flight.",
+        true
+      ],
+      "pigs": [
+        "The working hand lifts above the bricks with a small shift behind.",
+        "",
+        true
+      ],
+      "michael": [
+        "The sword lowers slightly while the feathered wing follows.",
+        "",
+        true
+      ],
+      "suntzu": [
+        "The scroll tips up for a long read before the robe settles.",
+        "",
+        true
+      ],
+      "pegasus": [
+        "The raised forelegs fold a little as the wing shifts.",
+        "The horse remains reared up.",
+        true
+      ],
+      "tinker": [
+        "The wings pulse twice and the wand hand lifts.",
+        "",
+        true
+      ],
+      "buddha": [
+        "The blessing hand turns slowly with a long rest as the robe settles.",
+        "",
+        true
+      ],
+      "witch": [
+        "The cloak stirs as the forward grip adjusts on the broom.",
+        "",
+        true
+      ],
+      "alexander": [
+        "The horse flexes its front legs while the rider's cape trails.",
+        "The horse keeps its raised forelegs.",
+        true
+      ],
+      "toothfairy": [
+        "The pink wings beat twice with a little lift of the tooth.",
+        "",
+        true
+      ],
+      "frost": [
+        "The trailing skate swings inward while the red scarf follows.",
+        "The skating pose keeps a foot raised.",
+        true
+      ],
+      "baba": [
+        "The pestle tilts gently and the loose hair follows above the mortar.",
+        "",
+        true
+      ],
+      "genie": [
+        "The smoke bends between fixed ends above the lamp and the head detail follows.",
+        "",
+        true
+      ]
+    },
+    "walk": {
+      "leonidas": [
+        "Kept the approved eight frames and timing intact, including the shield overlap as the sandals cross.",
+        "",
+        false
+      ],
+      "robin": [
+        "The rear boot clears the ground under the green cape and the long front boot keeps its brown cuff on both leads.",
+        "",
+        true
+      ],
+      "mulan": [
+        "Pulled the wide guard into two passing steps and kept the blue greaves narrow above the white toes.",
+        "",
+        true
+      ],
+      "arthur": [
+        "Silver knees cross below the blue tunic, with the trailing heel tucked up behind the supporting shin.",
+        "",
+        true
+      ],
+      "achilles": [
+        "The gold sandals reach well ahead of the leaning chest and sweep back under the teal cloak.",
+        "",
+        true
+      ],
+      "thor": [
+        "Heavy black boots trade places in a short march under the raised hammer.",
+        "",
+        true
+      ],
+      "spartacus": [
+        "Lifted each sandal clear of the red skirt on the return while keeping the opposite foot flat.",
+        "",
+        true
+      ],
+      "perseus": [
+        "Watch the sandals at steps 1 and 5. The near leg changes from leading to trailing. Steps 3 and 7 are the passes.",
+        "",
+        true
+      ],
+      "ares": [
+        "Shortened the reach to fit the shield and brought each bronze shin past the supporting leg.",
+        "The shield hides the top of the forward knee.",
+        true
+      ],
+      "beowulf": [
+        "The black boots stride out beyond the mail hem and gather under the belt as the axe rises.",
+        "",
+        true
+      ],
+      "minotaur": [
+        "Alternated broad hoof placements and kept the pale loincloth clear of the moving shins.",
+        "",
+        true
+      ],
+      "hercules": [
+        "Exposed both sandal straps on alternating long steps under the lion skin.",
+        "",
+        true
+      ],
+      "wukong": [
+        "Separated the curled tail from the stepping leg so it stays attached as the gold boots cross.",
+        "",
+        true
+      ],
+      "anubis": [
+        "The white panels stay with the waist and each gold sandal steps toward the staff in turn.",
+        "",
+        true
+      ],
+      "musashi": [
+        "Kept the stride low beneath the loose blue trousers, with the toes clearing on each short recovery.",
+        "",
+        true
+      ],
+      "holmes": [
+        "The narrow shoes pull back under the checked coat before reaching out on the next cautious step.",
+        "The coat hides most of the thigh motion.",
+        true
+      ],
+      "houdini": [
+        "Raised the knees on the pass and gave the black shoes a long reach below the cuffs.",
+        "",
+        true
+      ],
+      "alice": [
+        "Gave the slippers a small skipping step under the lilac skirt with one white stocking lifting at a time.",
+        "",
+        true
+      ],
+      "tesla": [
+        "Opened the close stance into two measured steps while keeping the coat tail out of the legs.",
+        "",
+        true
+      ],
+      "earhart": [
+        "The tall brown boots swing through a wide march under the trailing white scarf.",
+        "",
+        true
+      ],
+      "david": [
+        "Shifted the weight between the sandals as the sling passes above the head.",
+        "",
+        true
+      ],
+      "piper": [
+        "Drew a landing sole for the raised shoe so the high piping march can change leads.",
+        "",
+        true
+      ],
+      "blackbeard": [
+        "Kept the red coat lining out of the boot masks and brought each heavy boot under the sash.",
+        "",
+        true
+      ],
+      "napoleon": [
+        "Split the parade march into a high bent knee and a planted black boot with the coat trailing behind.",
+        "",
+        true
+      ],
+      "billy": [
+        "Opened the stride beneath the rifle and let each boot swing clear before landing.",
+        "",
+        true
+      ],
+      "lupin": [
+        "The long black shoes pass under the green coat and reach out again in a quick running stride.",
+        "",
+        true
+      ],
+      "jekyll": [
+        "Bent each knee under the hunched torso while the vial stays high above the leading foot.",
+        "",
+        true
+      ],
+      "einstein": [
+        "The narrow stance opens into brisk little steps with the black shoes meeting beneath the book.",
+        "",
+        true
+      ],
+      "nemo": [
+        "White trouser legs cross above the dark boots while the spyglass stays at eye level.",
+        "",
+        true
+      ],
+      "bunyan": [
+        "Sent each heavy work boot past the other below the rolled denim cuffs.",
+        "",
+        true
+      ],
+      "joan": [
+        "The silver boots cross behind the standard and the red cloth stays attached as the rear foot rises.",
+        "The bottom of the standard overlaps the front shin.",
+        true
+      ],
+      "odysseus": [
+        "Reached forward with alternating sandals while keeping the large oar blade behind the trailing heel.",
+        "",
+        true
+      ],
+      "zorro": [
+        "Drew the rear boot up behind the bent knee and stretched the opposite leg toward the sword point.",
+        "",
+        true
+      ],
+      "helsing": [
+        "The black boots exchange leads below the split purple coat, with a raised heel on each return.",
+        "",
+        true
+      ],
+      "genghis": [
+        "Each dark boot steps out below the gold trim and pulls back toward the bow hand.",
+        "",
+        true
+      ],
+      "tin": [
+        "The metal shins hinge beneath the hip plates and take turns carrying the broad silver shoes forward.",
+        "",
+        true
+      ],
+      "hannibal": [
+        "Alternated the thin gold greaves in a controlled march beneath the red cloak.",
+        "",
+        true
+      ],
+      "hook": [
+        "The little buckled shoes pass close under the coat and separate on the next low step.",
+        "",
+        true
+      ],
+      "ahab": [
+        "The broad boot and thin peg exchange front and back positions under the blue coat.",
+        "The narrow peg is briefly hidden behind the boot as they pass.",
+        true
+      ],
+      "gilgamesh": [
+        "Made room for the sandals to cross beneath the blue wrap without dragging the gold border.",
+        "",
+        true
+      ],
+      "heimdall": [
+        "The silver boots close together under the horn and alternate short forward reaches.",
+        "",
+        true
+      ],
+      "apollo": [
+        "The sandals drive back beneath the drawn bow and lift clear on the return.",
+        "",
+        true
+      ],
+      "puss": [
+        "Shortened the boot reach to match the small body and kept the tail outside the ankle movement.",
+        "",
+        true
+      ],
+      "hermes": [
+        "Added a sole for the raised foot and a long knee drive under the flying sash.",
+        "The far shin is very thin at full extension.",
+        true
+      ],
+      "aladdin": [
+        "Bent the pale trousers over the support foot and alternated the pointed shoes below the blue coat.",
+        "",
+        true
+      ],
+      "medusa": [
+        "Drew a second landing foot and let the green legs exchange leads behind the purple drapery.",
+        "The train conceals the trailing calf.",
+        true
+      ],
+      "dracula": [
+        "The long black shoes stride out from the red lining and fold under the cape on the pass.",
+        "",
+        true
+      ],
+      "zeus": [
+        "Separated the white folds from the legs and brought alternate sandals out past the robe.",
+        "",
+        true
+      ],
+      "poseidon": [
+        "Restored a grounded stride from the lifted stance with a bare foot reaching beyond the teal folds.",
+        "",
+        true
+      ],
+      "merlin": [
+        "Lifted the purple hem just enough to expose alternate dark slippers as the spell hand rises.",
+        "",
+        true
+      ],
+      "midas": [
+        "The gold shoes step out in turn from the wine robe, then meet under the lowest gold trim.",
+        "",
+        true
+      ],
+      "ra": [
+        "Kept the red cape behind the alternating gold sandals and left space for the upright staff.",
+        "",
+        true
+      ],
+      "reaper": [
+        "Held each sweep of the ragged hem longer as the scythe rocks overhead.",
+        "The full robe gives no visible foot contacts.",
+        true
+      ],
+      "sandman": [
+        "Small pointed shoes trade places in a low shuffle beneath the purple coat.",
+        "",
+        true
+      ],
+      "snowqueen": [
+        "Slowed the broad sweep of the white train at the start of the glide and eased back into it.",
+        "The skirt covers the feet throughout.",
+        true
+      ],
+      "odin": [
+        "The dark boots emerge alternately under the blue cloak beside the planted spear.",
+        "",
+        true
+      ],
+      "hades": [
+        "Raised the purple folds at the passing knee and exposed each dark shoe in turn.",
+        "",
+        true
+      ],
+      "athena": [
+        "Added sandal steps beneath the white dress while keeping the shield face intact.",
+        "The shield hides much of the forward step.",
+        true
+      ],
+      "nightingale": [
+        "The apron lifts over each short black boot as the lantern moves with the upper body.",
+        "",
+        true
+      ],
+      "leonardo": [
+        "Alternated short brown shoe placements and gathered the knees under the green coat.",
+        "",
+        true
+      ],
+      "monster": [
+        "The broad shoes roll through short low steps under the torn black coat.",
+        "",
+        true
+      ],
+      "invisible": [
+        "The rear boot lifts into the space below the orange tails and reaches forward on the other lead.",
+        "",
+        true
+      ],
+      "santa": [
+        "Gave the tucked boot a sole and alternated the heavy boots under the white fur trim.",
+        "The round coat hides the knees.",
+        true
+      ],
+      "gingerbread": [
+        "Added a matching cookie sole for the kicking leg and curled each heel up behind the icing.",
+        "",
+        true
+      ],
+      "shere": [
+        "Offset the striped legs so the hind paws push through as the front paw reaches.",
+        "Three paw silhouettes are visible in the side view.",
+        true
+      ],
+      "cerberus": [
+        "Staggered the four paws beneath the chain so the front pair reaches as the hind pair gathers.",
+        "",
+        true
+      ],
+      "cheshire": [
+        "The two visible paws paddle in opposite phases beneath the curled striped body.",
+        "The crouch leaves only a few pixels of paw travel.",
+        true
+      ],
+      "wolf": [
+        "Timed the four paws separately under the arched back, with a short lift before each plant.",
+        "",
+        true
+      ],
+      "werewolf": [
+        "The clawed feet swing past each other under the hunched chest while the red strips trail behind.",
+        "",
+        true
+      ],
+      "bigfoot": [
+        "Used a wide flat stride with each broad bare foot lifting under the shaggy thigh.",
+        "",
+        true
+      ],
+      "mummy": [
+        "Short alternating steps bring the wrapped toes past each other beneath the loose bandages.",
+        "",
+        true
+      ],
+      "tortoise": [
+        "The front foot inches forward as the two visible rear feet push below the shell.",
+        "The short legs limit clearance.",
+        true
+      ],
+      "mowgli": [
+        "Kept the low hand brace while the cub steps on separate paw timings beside him.",
+        "The crouch reads as a scramble.",
+        true
+      ],
+      "cyclops": [
+        "Brought the wide bare feet in under the boulder and alternated the load between bent knees.",
+        "",
+        true
+      ],
+      "loki": [
+        "Drew a flat landing boot for the tucked leg so the long sprint can change support.",
+        "",
+        true
+      ],
+      "horseman": [
+        "Offset the hind push from the reaching forelegs below the rider and trailing purple cape.",
+        "The forelegs overlap on the gather.",
+        true
+      ],
+      "mermaid": [
+        "Held the high point of the swim while the tail fan curls upward, then quickened the descent.",
+        "",
+        true
+      ],
+      "peter": [
+        "Gave the upward reach more time at the crest and a quicker sweep through the low point of flight.",
+        "",
+        true
+      ],
+      "pigs": [
+        "Revealed the hidden boot behind the bricks and alternated short pushing steps.",
+        "The wall still masks the leading toe.",
+        true
+      ],
+      "michael": [
+        "The gold boots swing past the blue cloak in a grounded march beneath the wings.",
+        "",
+        true
+      ],
+      "suntzu": [
+        "Short dark steps emerge beneath the green robe without shifting the scroll out of his hands.",
+        "",
+        true
+      ],
+      "pegasus": [
+        "The hind hooves push off together and clear the floor as the wings rise, with the tail attached to the rump.",
+        "",
+        true
+      ],
+      "tinker": [
+        "Sped up the low sweep and held the high wing pose longer with the legs tucked back.",
+        "",
+        true
+      ],
+      "buddha": [
+        "Lifted the whole seated figure through a gentle arc so the folded robes stay intact.",
+        "",
+        true
+      ],
+      "witch": [
+        "Held the low broom pass longer and quickened the climb beneath the streaming hat.",
+        "",
+        true
+      ],
+      "alexander": [
+        "Split the horse's reaching forelegs and staggered the rear hoof plants beneath the gold rider.",
+        "The raised horse has a short foreleg recovery.",
+        true
+      ],
+      "toothfairy": [
+        "Kept the pink wing root joined to the back through both extremes of the hovering stroke.",
+        "",
+        true
+      ],
+      "frost": [
+        "Lengthened the glide on the supporting skate and shortened the return under the red scarf.",
+        "The same foot supports both glides.",
+        true
+      ],
+      "baba": [
+        "Raised the wooden mortar and rider together so the base clears the ground without stretching.",
+        "",
+        true
+      ],
+      "genie": [
+        "Lifted the lamp with the smoke curl and folded arms through a floating arc.",
+        "",
+        true
+      ]
+    },
+    "attack": {
+      "leonidas": [
+        "Kept the spear thrust. Its point passes the shield on the front step. Preserved the original sole detail as the knee bends.",
+        "",
+        true
+      ],
+      "robin": [
+        "Kept the longbow draw, arrow release and relaxed bow arm.",
+        "",
+        false
+      ],
+      "mulan": [
+        "Kept the overhead windup and low finish of the curved sword. Preserved the original sole detail as the knee bends.",
+        "",
+        true
+      ],
+      "arthur": [
+        "Moved the raised sword outside the crown and extended the cut past the shoulder.",
+        "",
+        true
+      ],
+      "achilles": [
+        "Drew the spear back before driving its point forward from a low lunge.",
+        "",
+        true
+      ],
+      "thor": [
+        "Kept the hammer lift and downward blow with a short rebound.",
+        "",
+        false
+      ],
+      "spartacus": [
+        "Loaded the knife high and cut forward while the chained wrist counters behind him.",
+        "",
+        true
+      ],
+      "perseus": [
+        "Perseus winds up behind his shoulder, then cuts past the rim of the mirror and finishes low.",
+        "",
+        true
+      ],
+      "ares": [
+        "Brought the sword around from the rear hand to strike beyond the shield rim.",
+        "",
+        true
+      ],
+      "beowulf": [
+        "Raised Grendel’s claw clear of the face before swinging it down in both hands.",
+        "The hands overlap during the low finish.",
+        true
+      ],
+      "minotaur": [
+        "Pulled the fist under the horns before a longer straight punch.",
+        "",
+        true
+      ],
+      "hercules": [
+        "Kept the club strike and the dip below the wrist at the end.",
+        "",
+        false
+      ],
+      "wukong": [
+        "Extended the staff through the leading grip as the plumes trail the thrust.",
+        "",
+        true
+      ],
+      "anubis": [
+        "Swung the hooked staff out in front and carried the lower shaft across the stance.",
+        "",
+        true
+      ],
+      "musashi": [
+        "Kept the katana draw and long cut across the waist.",
+        "",
+        false
+      ],
+      "holmes": [
+        "Pushed the magnifying glass away from the eye and swept a focused glint across the target.",
+        "",
+        true
+      ],
+      "houdini": [
+        "Brought the cuffs together and snapped the lead fist out as the wrists part.",
+        "",
+        true
+      ],
+      "alice": [
+        "Turned the raised brass key toward the opponent and opened a bright ring beyond it.",
+        "",
+        true
+      ],
+      "tesla": [
+        "Braced the coil in both hands and sent two forks of lightning forward.",
+        "",
+        true
+      ],
+      "earhart": [
+        "Moved the hand from the goggles into a forward signal and removed the gunshot.",
+        "",
+        true
+      ],
+      "david": [
+        "Opened the sling cords overhead and sent a stone clear of both hands.",
+        "",
+        true
+      ],
+      "piper": [
+        "Kept the pipe at the mouth and the musical notes flowing ahead of the lifted knee.",
+        "",
+        false
+      ],
+      "blackbeard": [
+        "Raised the pointing hand and chopped it down in command. Removed the flash at the fingertip.",
+        "",
+        true
+      ],
+      "napoleon": [
+        "Extended the hand from the coat into a full command gesture.",
+        "",
+        true
+      ],
+      "billy": [
+        "Kept the rifle lift, muzzle flash and recoil.",
+        "",
+        false
+      ],
+      "lupin": [
+        "Opened the white glove to reveal a blue gem and flash it forward.",
+        "The gem appears by sleight of hand.",
+        true
+      ],
+      "jekyll": [
+        "Tipped the yellow vial until its contents spilled in an arc.",
+        "",
+        true
+      ],
+      "einstein": [
+        "Pulled the pointing hand back and flicked a bright atom beyond the finger.",
+        "",
+        true
+      ],
+      "nemo": [
+        "Kept the spyglass at the eye and swung the free arm forward to give a command.",
+        "",
+        true
+      ],
+      "bunyan": [
+        "Carried the axe from the shoulder over the head and down past chest height.",
+        "",
+        true
+      ],
+      "joan": [
+        "Dipped the banner pole toward the target as the cloth swept above the helmet.",
+        "",
+        true
+      ],
+      "odysseus": [
+        "Extended the oar sweep across the body and lifted the paddle above the front knee.",
+        "The other hand stays at the brow during this one-handed swing.",
+        true
+      ],
+      "zorro": [
+        "Retracted the guard before a longer lunge with the rapier point level.",
+        "",
+        true
+      ],
+      "helsing": [
+        "Presented the cross at arm’s length and added rays around it.",
+        "",
+        true
+      ],
+      "genghis": [
+        "Raised the recurve bow, drew the string to the face and released a visible arrow.",
+        "",
+        true
+      ],
+      "tin": [
+        "Continued the overhead axe stroke past horizontal before lifting it back to the shoulder.",
+        "",
+        true
+      ],
+      "hannibal": [
+        "Raised the command arm above the shoulder and drove it forward into a held point.",
+        "",
+        true
+      ],
+      "hook": [
+        "Kept the hook close to the cheek before its downward rake.",
+        "",
+        false
+      ],
+      "ahab": [
+        "Put the harpoon in the striking hand and drove the barbed point out past the open palm.",
+        "The harpoon stays in hand for a thrust.",
+        true
+      ],
+      "gilgamesh": [
+        "Brought the long axe through a full chop and let the head descend below the grip.",
+        "",
+        true
+      ],
+      "heimdall": [
+        "Tipped the horn up from the mouth and sent widening rings beyond the bell.",
+        "",
+        true
+      ],
+      "apollo": [
+        "Kept the arrow flight and visible gap between the shaft and the released string.",
+        "",
+        false
+      ],
+      "puss": [
+        "Swung the rabbit sack out and up beyond the extended paw.",
+        "",
+        true
+      ],
+      "hermes": [
+        "Pulled the winged staff back before driving it ahead of the running knee.",
+        "",
+        true
+      ],
+      "aladdin": [
+        "Extended the lamp on an open palm and sent flame from the spout.",
+        "",
+        true
+      ],
+      "medusa": [
+        "Lowered the hand and sent the petrifying gaze from the eyes.",
+        "",
+        true
+      ],
+      "dracula": [
+        "Drew the claw toward the cheek and raked down past the chest.",
+        "",
+        true
+      ],
+      "zeus": [
+        "Drove the throwing arm below the face and released the bolt beyond the fist.",
+        "",
+        true
+      ],
+      "poseidon": [
+        "Lowered the trident from a high guard into a long forward thrust.",
+        "",
+        true
+      ],
+      "merlin": [
+        "Gathered the blue flame close to the beard and cast a separate ball of fire.",
+        "",
+        true
+      ],
+      "midas": [
+        "Extended the golden hand into a shining touch past the robe.",
+        "",
+        true
+      ],
+      "ra": [
+        "Lifted and planted the staff before sending a sun disc out from the ankh.",
+        "",
+        true
+      ],
+      "reaper": [
+        "Turned the crescent edge toward the opponent and swept it down beyond the hood.",
+        "",
+        true
+      ],
+      "sandman": [
+        "Cupped the palm under the umbrella and swept a fan of sand forward.",
+        "",
+        true
+      ],
+      "snowqueen": [
+        "Released the crystal snowflake from the palm and caught it on the return.",
+        "",
+        true
+      ],
+      "odin": [
+        "Lowered the spear to a level thrust and separated the shaft from the cloak.",
+        "",
+        true
+      ],
+      "hades": [
+        "Swept the red fruit across the chest and sent its glow beyond the bident.",
+        "",
+        true
+      ],
+      "athena": [
+        "Launched the owl from the gauntlet, spread its wings and brought it back to the perch.",
+        "",
+        true
+      ],
+      "nightingale": [
+        "Lifted the lantern from the apron and swept light forward from its glass.",
+        "",
+        true
+      ],
+      "leonardo": [
+        "Launched the wooden flying machine from both palms into a short glide.",
+        "",
+        true
+      ],
+      "monster": [
+        "Hunched over the rear leg and raked the long fingers forward and down.",
+        "",
+        true
+      ],
+      "invisible": [
+        "Pulled the raised glove in close and punched out as the loose wrapping trails.",
+        "",
+        true
+      ],
+      "santa": [
+        "Threw a wrapped parcel from the mitten ahead of the running stride.",
+        "The parcel first appears at the mitten.",
+        true
+      ],
+      "gingerbread": [
+        "Drew the icing cuff back and threw a straight punch over the planted foot.",
+        "",
+        true
+      ],
+      "shere": [
+        "Lifted the striped foreleg and swiped the paw beyond the muzzle while the far paw braces.",
+        "",
+        true
+      ],
+      "cerberus": [
+        "Staggered the heads into a forward snap with the middle muzzle reaching farthest.",
+        "The mouths stay open throughout the snap.",
+        true
+      ],
+      "cheshire": [
+        "Extended a striped paw beyond the grin and drew the claws back under the chin.",
+        "",
+        true
+      ],
+      "wolf": [
+        "Kept the braced paws and the separated puff of breath.",
+        "",
+        false
+      ],
+      "werewolf": [
+        "Raised the claw near the muzzle and slashed through a lower, extended finish.",
+        "",
+        true
+      ],
+      "bigfoot": [
+        "Swept the low hand up in a rising blow past the chest.",
+        "",
+        true
+      ],
+      "mummy": [
+        "Separated the reaching hands and unfurled a loose bandage past the leading fingertips.",
+        "",
+        true
+      ],
+      "tortoise": [
+        "Pulled the neck in before a forward ram with the shell over the braced feet.",
+        "",
+        true
+      ],
+      "mowgli": [
+        "Swung the arm forward from the crouch as the cub sprang out and landed ahead.",
+        "The cub keeps its four legs tucked close during the leap.",
+        true
+      ],
+      "cyclops": [
+        "Lifted the boulder above the hair and released it forward from both hands.",
+        "The stone returns overhead during recovery.",
+        true
+      ],
+      "loki": [
+        "Coiled the golden snake by the cheek and thrust its head beyond the wrist.",
+        "",
+        true
+      ],
+      "horseman": [
+        "Threw the flaming pumpkin clear of the mane and extended the riding arm after it.",
+        "",
+        true
+      ],
+      "mermaid": [
+        "Kicked the tail back into a swimming surge with a trail of bubbles from the fingers.",
+        "",
+        true
+      ],
+      "peter": [
+        "Pulled the flying fist inward then punched forward as the trailing arm opens.",
+        "",
+        true
+      ],
+      "pigs": [
+        "Flicked a brick over the wall from the raised trowel.",
+        "",
+        true
+      ],
+      "michael": [
+        "Kept the fiery sword cut with the near wing trailing behind the shoulder.",
+        "",
+        false
+      ],
+      "suntzu": [
+        "Swept the command hand out above the lowered bamboo scroll.",
+        "",
+        true
+      ],
+      "pegasus": [
+        "Extended both forehooves on the wingbeat and folded them back beneath the chest.",
+        "",
+        true
+      ],
+      "tinker": [
+        "Brought the hammer down on the brass fitting with sparks at contact.",
+        "",
+        true
+      ],
+      "buddha": [
+        "Pushed an open palm forward from the seated pose and sent expanding rings ahead.",
+        "",
+        true
+      ],
+      "witch": [
+        "Sent the crow from the broom into a short flight ahead of the rider.",
+        "",
+        true
+      ],
+      "alexander": [
+        "Extended the stallion’s front hooves while the rider leans with the reins.",
+        "",
+        true
+      ],
+      "toothfairy": [
+        "Presented the white tooth beyond the wings and cast a cluster of glints ahead.",
+        "",
+        true
+      ],
+      "frost": [
+        "Swept the icicle down toward the opponent as the scarf trails the turn.",
+        "",
+        true
+      ],
+      "baba": [
+        "Kept the raised pestle and two-handed strike beyond the mortar.",
+        "",
+        false
+      ],
+      "genie": [
+        "Unfolded one arm into a forward cast and curled green smoke out of the palm.",
+        "",
+        true
+      ]
+    },
+    "damage": {
+      "leonidas": [
+        "Kept the shield check, momentary blink and slower spear recovery. Preserved the original sole detail as the knee bends.",
+        "",
+        true
+      ],
+      "robin": [
+        "Kept the broken sightline and low bow dip after the flinch. Preserved the original sole detail as the knee bends.",
+        "",
+        true
+      ],
+      "mulan": [
+        "Kept the blink and the blade dropping after the shoulders snap back. Preserved the original sole detail as the knee bends.",
+        "",
+        true
+      ],
+      "arthur": [
+        "The crown rocks back, the sword arm shortens and the blade wavers on the way up.",
+        "",
+        true
+      ],
+      "achilles": [
+        "His charge stalls over the back knee and the cape flicks upward behind him.",
+        "",
+        true
+      ],
+      "thor": [
+        "The hammer pulls the arm down after his chest takes the blow.",
+        "",
+        true
+      ],
+      "spartacus": [
+        "The low blade folds inward as the raised arm rocks behind his head.",
+        "",
+        true
+      ],
+      "perseus": [
+        "The shield recoils toward his chest and his weight shifts onto the rear leg.",
+        "",
+        true
+      ],
+      "ares": [
+        "The shield comes in high and the sword stays low as his knees fold.",
+        "",
+        true
+      ],
+      "beowulf": [
+        "The shoulders recoil under the raised grip before he drops into a squat.",
+        "",
+        true
+      ],
+      "minotaur": [
+        "His fist tucks against the muzzle before the horns pitch down.",
+        "",
+        true
+      ],
+      "hercules": [
+        "The chest rocks back first and the club head falls late.",
+        "",
+        true
+      ],
+      "wukong": [
+        "He snaps upright, drops into a crouch and draws the staff closer.",
+        "",
+        true
+      ],
+      "anubis": [
+        "The muzzle rocks back and the straight crook takes the weight near the leading foot.",
+        "",
+        true
+      ],
+      "musashi": [
+        "The sword hand retreats to the belt and the point hangs high during recoil.",
+        "",
+        true
+      ],
+      "holmes": [
+        "His lens drops clear of the face as the long coat sweeps behind him.",
+        "",
+        true
+      ],
+      "houdini": [
+        "Both fists close up at the chin then fall apart as his knees give.",
+        "",
+        true
+      ],
+      "alice": [
+        "Her shoulders pull away from the raised hand before she sinks into the skirt.",
+        "",
+        true
+      ],
+      "tesla": [
+        "The coil stays upright as the head draws back and the arms sink.",
+        "",
+        true
+      ],
+      "earhart": [
+        "She breaks the salute and the scarf flicks up as the hand falls.",
+        "",
+        true
+      ],
+      "david": [
+        "The sling checks overhead and the aiming arm drops as he sinks into his stance.",
+        "The cord stays taut during the check.",
+        true
+      ],
+      "piper": [
+        "The flute leaves his mouth and the lifted foot swings down toward the ground.",
+        "",
+        true
+      ],
+      "blackbeard": [
+        "The pointing hand folds close to his hat as he drops back.",
+        "",
+        true
+      ],
+      "napoleon": [
+        "His head and chest jerk back over the trailing boot and the coat flares.",
+        "",
+        true
+      ],
+      "billy": [
+        "The hat recoils first and the rifle dips toward the forward boot.",
+        "",
+        true
+      ],
+      "lupin": [
+        "His glove swings away from the brim as the running pose buckles.",
+        "",
+        true
+      ],
+      "jekyll": [
+        "The vial stays clear of the face as he recoils and sinks onto bent legs.",
+        "",
+        true
+      ],
+      "einstein": [
+        "The raised hand draws back toward his cheek before the knees soften.",
+        "",
+        true
+      ],
+      "nemo": [
+        "The scope pitches down past his beard as he pulls back from the eyepiece.",
+        "",
+        true
+      ],
+      "bunyan": [
+        "The loaded shoulder sinks before the axe head settles behind him.",
+        "",
+        true
+      ],
+      "joan": [
+        "Her head draws away from the banner while both knees bend.",
+        "",
+        true
+      ],
+      "odysseus": [
+        "The lookout elbow moves as his weight goes back over the oar.",
+        "",
+        true
+      ],
+      "zorro": [
+        "His rapier arm shortens and the point kicks up as the lunge breaks.",
+        "",
+        true
+      ],
+      "helsing": [
+        "The cross draws back toward the hat and dips on the catch.",
+        "",
+        true
+      ],
+      "genghis": [
+        "His fur collar pulls away from the bow and the grip drops below the belt.",
+        "",
+        true
+      ],
+      "tin": [
+        "The metal torso hinges back sharply and the axe rocks against his shoulder.",
+        "",
+        true
+      ],
+      "hannibal": [
+        "The pointing elbow pulls back, then the hand dips with his knees.",
+        "",
+        true
+      ],
+      "hook": [
+        "The hook tucks near his beard and drops as the plume rocks forward.",
+        "",
+        true
+      ],
+      "ahab": [
+        "His shoulders pull back over the peg leg and the free hand falls.",
+        "",
+        true
+      ],
+      "gilgamesh": [
+        "He shifts back beneath the axe and the blade settles behind his shoulder.",
+        "",
+        true
+      ],
+      "heimdall": [
+        "The horn comes down from his lips and hangs low during recovery.",
+        "",
+        true
+      ],
+      "apollo": [
+        "The arrow loses its aim as the bow tips down across his stance.",
+        "",
+        true
+      ],
+      "puss": [
+        "The bag jerks up beside his cheek then swings down under the wrist.",
+        "",
+        true
+      ],
+      "hermes": [
+        "He breaks the sprint with a backward lean and drops the raised foot.",
+        "",
+        true
+      ],
+      "aladdin": [
+        "The lamp tips out before his hand pulls it back to the sash.",
+        "",
+        true
+      ],
+      "medusa": [
+        "The reaching hand retracts as the snake crown rocks back and the skirt sweeps.",
+        "",
+        true
+      ],
+      "dracula": [
+        "His claw folds beside the face and the collar closes around the jaw.",
+        "",
+        true
+      ],
+      "zeus": [
+        "The lightning tips back over the shoulder as he folds into a broad squat.",
+        "",
+        true
+      ],
+      "poseidon": [
+        "The trident draws upright while his beard recoils, then his legs take the load.",
+        "",
+        true
+      ],
+      "merlin": [
+        "He pulls his head away from the glow and lets the hands settle low.",
+        "",
+        true
+      ],
+      "midas": [
+        "The gold hand folds toward his chest as his crown rocks back.",
+        "",
+        true
+      ],
+      "ra": [
+        "His disk rocks away from the ankh and the staff stays straight through the catch.",
+        "",
+        true
+      ],
+      "reaper": [
+        "The hood retreats behind the shaft and the scythe tips down after it.",
+        "",
+        true
+      ],
+      "sandman": [
+        "The raised hand draws inward and the cap swings over the low catch.",
+        "",
+        true
+      ],
+      "snowqueen": [
+        "The snowflake drops after the upper body recoils and the train follows.",
+        "",
+        true
+      ],
+      "odin": [
+        "His beard sinks behind the braced spear arm as the cloak settles.",
+        "",
+        true
+      ],
+      "hades": [
+        "The glowing palm folds toward his chest and the fork rocks in the other hand.",
+        "",
+        true
+      ],
+      "athena": [
+        "Her helmet rocks back behind the grounded shield as the owl hand lowers.",
+        "",
+        true
+      ],
+      "nightingale": [
+        "The free hand comes up near the face and the lantern dips with the apron.",
+        "",
+        true
+      ],
+      "leonardo": [
+        "His head pulls away from the paper before the page dips in his hands.",
+        "",
+        true
+      ],
+      "monster": [
+        "His stoop breaks as the shoulders recoil and the reaching claws sag.",
+        "",
+        true
+      ],
+      "invisible": [
+        "The glove comes up beside the bandages and the scarf snaps back late.",
+        "",
+        true
+      ],
+      "santa": [
+        "His chest checks against the sack and the raised boot swings down for balance.",
+        "",
+        true
+      ],
+      "gingerbread": [
+        "His small body tips back sharply and the raised heel swings under him.",
+        "",
+        true
+      ],
+      "shere": [
+        "The muzzle snaps away from the extended paw before the shoulders sink.",
+        "",
+        true
+      ],
+      "cerberus": [
+        "The middle head pulls back as the top head dips, followed by the chain and chest.",
+        "",
+        true
+      ],
+      "cheshire": [
+        "The grin ducks low between the paws and the striped tail curls above it.",
+        "",
+        true
+      ],
+      "wolf": [
+        "His breath cuts off as the muzzle snaps up and then ducks behind the paws.",
+        "",
+        true
+      ],
+      "werewolf": [
+        "The forward claw folds close to his muzzle as the shoulders turn back.",
+        "",
+        true
+      ],
+      "bigfoot": [
+        "His arms swing past the recoiling chest and settle beside the bent knees.",
+        "",
+        true
+      ],
+      "mummy": [
+        "The upper hand hesitates before both arms dip and the bandages follow.",
+        "",
+        true
+      ],
+      "tortoise": [
+        "His neck retracts beneath the shell and peeks out slowly after the catch.",
+        "",
+        true
+      ],
+      "mowgli": [
+        "He rocks onto the rear leg and catches himself beside the pup.",
+        "The pup remains still.",
+        true
+      ],
+      "cyclops": [
+        "His knees buckle before the boulder comes down against the bent arms.",
+        "",
+        true
+      ],
+      "loki": [
+        "He rocks back, drops the raised shin and lets the snake sway ahead.",
+        "",
+        true
+      ],
+      "horseman": [
+        "The rider tips back in the saddle and the flaming head dips toward the horse.",
+        "",
+        true
+      ],
+      "mermaid": [
+        "Her reach breaks downward as her shoulders recoil above the trailing tail.",
+        "",
+        true
+      ],
+      "peter": [
+        "He breaks his diagonal flight by opening his arms and kicking the legs back.",
+        "",
+        true
+      ],
+      "pigs": [
+        "He jerks away from the brickwork and pulls the working hand up.",
+        "",
+        true
+      ],
+      "michael": [
+        "The sword draws close and the wings spread as the rear leg catches him.",
+        "",
+        true
+      ],
+      "suntzu": [
+        "His head pulls back before the scroll drops across his lap.",
+        "",
+        true
+      ],
+      "pegasus": [
+        "The head snaps back as the wings check and spread above the hind legs.",
+        "",
+        true
+      ],
+      "tinker": [
+        "She lifts away from the blow and draws her hand in as the wings check.",
+        "",
+        true
+      ],
+      "buddha": [
+        "The seated base stays still as his spine rocks back and the open palm lowers.",
+        "",
+        true
+      ],
+      "witch": [
+        "She tips back above the broom and her cloak swings behind her.",
+        "",
+        true
+      ],
+      "alexander": [
+        "He rocks back in the saddle while the horse checks its head and forelegs.",
+        "",
+        true
+      ],
+      "toothfairy": [
+        "Her wings close briefly and the bright wand dips after the recoil.",
+        "",
+        true
+      ],
+      "frost": [
+        "The glide stalls as the free foot swings down and the icy point wavers.",
+        "",
+        true
+      ],
+      "baba": [
+        "She ducks behind the rigid mortar rim while the pestle tips forward.",
+        "",
+        true
+      ],
+      "genie": [
+        "The smoke bends back over the fixed lamp and the folded arms sink with his chest.",
+        "",
+        true
+      ]
+    },
+    "wounded": {
+      "leonidas": [
+        "The helmet tucks behind the raised shield while the spear tilts over a planted stance.",
+        "",
+        true
+      ],
+      "robin": [
+        "The arrow is gone and the released string runs between the bow tips. The bow hangs below his eyes.",
+        "",
+        true
+      ],
+      "mulan": [
+        "Her ponytail follows a deeper bow while the sword stays out in a low guard.",
+        "",
+        true
+      ],
+      "arthur": [
+        "The crown pitches over the front knee as the sword tip falls nearly to the ground.",
+        "",
+        true
+      ],
+      "achilles": [
+        "His torso folds over a low spear. The point stays connected to the shaft on each breath.",
+        "",
+        true
+      ],
+      "thor": [
+        "The hammer pulls his wrist down beside the forward knee, well below the red mane.",
+        "",
+        true
+      ],
+      "spartacus": [
+        "The chain arm drops behind his shoulder and the short blade droops below the belt.",
+        "",
+        true
+      ],
+      "perseus": [
+        "The mirror rests on the ground. He bends over it and the blade hangs beside the rear leg.",
+        "",
+        true
+      ],
+      "ares": [
+        "The red crest bows into the shield as the blade hangs close to his rear boot.",
+        "",
+        true
+      ],
+      "beowulf": [
+        "He sinks back on bent legs with the heavy claw lowered in both hands.",
+        "",
+        true
+      ],
+      "minotaur": [
+        "The horns roll forward and the lead fist nearly touches down beside the hoof.",
+        "",
+        true
+      ],
+      "hercules": [
+        "His mane hides his bowed face and the club head hangs below his fist.",
+        "",
+        true
+      ],
+      "wukong": [
+        "The plumes tip forward while he crouches with the staff low across his knees.",
+        "",
+        true
+      ],
+      "anubis": [
+        "His ears drop alongside the staff hook as he bends against the fixed shaft.",
+        "",
+        true
+      ],
+      "musashi": [
+        "He bows over the hilt, keeping the curved blade in one piece below the waist.",
+        "",
+        true
+      ],
+      "holmes": [
+        "He doubles over the magnifier held flat by his knee.",
+        "",
+        true
+      ],
+      "houdini": [
+        "Both cuffs drop toward the belt as his knees fold and the high guard opens.",
+        "",
+        true
+      ],
+      "alice": [
+        "She bows over a lowered hand with the skirt gathered against her knees.",
+        "",
+        true
+      ],
+      "tesla": [
+        "He bends over a lowered coil with the discharge extinguished.",
+        "",
+        true
+      ],
+      "earhart": [
+        "Her searching hand falls away from the goggles while the scarf trails her hunched shoulders.",
+        "",
+        true
+      ],
+      "david": [
+        "The sling pouch hangs by his back foot and the pointing arm sags.",
+        "",
+        true
+      ],
+      "piper": [
+        "The high marching boot comes down and the pipe angles toward the floor.",
+        "",
+        true
+      ],
+      "blackbeard": [
+        "He bends under the broad hat as the commanding finger falls toward his knee.",
+        "",
+        true
+      ],
+      "napoleon": [
+        "The bicorne pitches down over the tucked hand and the long coat gathers behind his feet.",
+        "",
+        true
+      ],
+      "billy": [
+        "The hat tips over a bent knee and the barrel hangs near the leading boot.",
+        "",
+        true
+      ],
+      "lupin": [
+        "The white glove drops from his cheek as he crouches beneath his tilted hat.",
+        "",
+        true
+      ],
+      "jekyll": [
+        "The vial droops below his belt and his free fingers hang close to the floor.",
+        "",
+        true
+      ],
+      "einstein": [
+        "His shoulders pitch forward, bringing the pointing hand down near his waist.",
+        "",
+        true
+      ],
+      "nemo": [
+        "The telescope leaves his eye and hangs bell down in front of him.",
+        "",
+        true
+      ],
+      "bunyan": [
+        "He rounds his shoulders over bent knees and the axe head sinks behind his back.",
+        "His upper arm obscures much of the axe head.",
+        true
+      ],
+      "joan": [
+        "She sinks beneath the banner with the pole steady beside her lowered helmet.",
+        "",
+        true
+      ],
+      "odysseus": [
+        "He bends his helmet toward the shielding hand with the oar low behind him.",
+        "The forward arm still passes near his brow.",
+        true
+      ],
+      "zorro": [
+        "His brim drops over a deep lunge and the rapier points down past his knee.",
+        "",
+        true
+      ],
+      "helsing": [
+        "The cross comes down from overhead as he leans forward on bent legs.",
+        "",
+        true
+      ],
+      "genghis": [
+        "His fur collar rolls forward over the low bow. The string runs continuously to the horn.",
+        "",
+        true
+      ],
+      "tin": [
+        "The metal knees kink and the axe head drops behind the bent shoulder.",
+        "",
+        true
+      ],
+      "hannibal": [
+        "He bows the red plume and loses the level pointing gesture.",
+        "",
+        true
+      ],
+      "hook": [
+        "The hook hangs below his sash as his plumed hat tips over it.",
+        "",
+        true
+      ],
+      "ahab": [
+        "His free hand sinks and the harpoon slopes forward above the bent knee.",
+        "",
+        true
+      ],
+      "gilgamesh": [
+        "His beard falls toward the grip and the axe head hangs behind his elbow.",
+        "",
+        true
+      ],
+      "heimdall": [
+        "The horn tips away from his lips and its bell dips on the exhale.",
+        "",
+        true
+      ],
+      "apollo": [
+        "He lowers an empty bow. The relaxed string now runs between the tips and the arrow no longer projects past the grip.",
+        "",
+        true
+      ],
+      "puss": [
+        "He folds low enough for the bag to reach the floor beside his boots.",
+        "",
+        true
+      ],
+      "hermes": [
+        "He bows over a lowered staff hand with the front foot dropping toward the ground.",
+        "The trailing leg still suggests forward motion.",
+        true
+      ],
+      "aladdin": [
+        "His turban dips toward the lowered lamp as he crouches.",
+        "",
+        true
+      ],
+      "medusa": [
+        "The snake crown dips forward and the reaching hand falls back toward her knee.",
+        "",
+        true
+      ],
+      "dracula": [
+        "He sinks into the cape with the claw lowered to his belt.",
+        "",
+        true
+      ],
+      "zeus": [
+        "The bolt swings down across the bent body and his free fist falls.",
+        "",
+        true
+      ],
+      "poseidon": [
+        "His head drops against the trident while his trailing robe gathers at the ground.",
+        "",
+        true
+      ],
+      "merlin": [
+        "The flame settles low in his hands as he bows his beard over it.",
+        "",
+        true
+      ],
+      "midas": [
+        "He bends at the waist and the raised gold hand falls below his beard.",
+        "",
+        true
+      ],
+      "ra": [
+        "His sun disk pitches toward the ankh while the staff stays planted.",
+        "",
+        true
+      ],
+      "reaper": [
+        "The hood sinks under the scythe as its curved blade tilts forward.",
+        "",
+        true
+      ],
+      "sandman": [
+        "He leans under a tilted canopy with the pointing hand low beside him.",
+        "",
+        true
+      ],
+      "snowqueen": [
+        "She bows her crown toward the lowered snowflake and the train settles.",
+        "",
+        true
+      ],
+      "odin": [
+        "He hangs against the spear with the brim dropping close to its point.",
+        "",
+        true
+      ],
+      "hades": [
+        "He bows between the lowered fire hand and the forward tipping fork.",
+        "",
+        true
+      ],
+      "athena": [
+        "The helmet drops toward the owl above the stationary shield.",
+        "",
+        true
+      ],
+      "nightingale": [
+        "She folds over the lantern as her free hand sinks to apron height.",
+        "",
+        true
+      ],
+      "leonardo": [
+        "His beard hangs over the page as the outer corner tips toward the floor.",
+        "",
+        true
+      ],
+      "monster": [
+        "The high reaching hand drops beside the other under rounded shoulders.",
+        "",
+        true
+      ],
+      "invisible": [
+        "The bandaged face bows over a low glove and the coat flares behind the bent legs.",
+        "",
+        true
+      ],
+      "santa": [
+        "His beard sinks onto his chest under the sack as his stride buckles.",
+        "",
+        true
+      ],
+      "gingerbread": [
+        "He folds over his icing buttons and brings the trailing toe close to the floor.",
+        "",
+        true
+      ],
+      "shere": [
+        "The chest settles low behind the outstretched paws and the muzzle drops.",
+        "",
+        true
+      ],
+      "cerberus": [
+        "The three heads pitch low together over bent forelegs and the gold chain.",
+        "The jaws still snarl in unison.",
+        true
+      ],
+      "cheshire": [
+        "The tail tip folds toward the flattened grin as the chin sinks between the paws.",
+        "",
+        true
+      ],
+      "wolf": [
+        "The breath cloud disappears and the muzzle droops toward the planted paws.",
+        "",
+        true
+      ],
+      "werewolf": [
+        "His shoulders roll forward and the raised claw falls below his ribs.",
+        "",
+        true
+      ],
+      "bigfoot": [
+        "He rounds his back until the long front arm hangs close to the toes.",
+        "",
+        true
+      ],
+      "mummy": [
+        "The reaching arms sink together and the loose wraps trail the bent spine.",
+        "",
+        true
+      ],
+      "tortoise": [
+        "The neck retracts as the shell comes down over the short legs.",
+        "",
+        true
+      ],
+      "mowgli": [
+        "He bows toward the wolf with the supporting hand held against the ground.",
+        "",
+        true
+      ],
+      "cyclops": [
+        "The boulder tips onto the forward side and both elbows fold under its weight.",
+        "",
+        true
+      ],
+      "loki": [
+        "The snake droops across the bent knee and his hair sweeps forward.",
+        "",
+        true
+      ],
+      "horseman": [
+        "The burning pumpkin sinks close to the horse’s muzzle while the rider folds over the neck.",
+        "",
+        true
+      ],
+      "mermaid": [
+        "The upward reach gives way to a drooping wrist and a low horizontal glide.",
+        "",
+        true
+      ],
+      "peter": [
+        "His pointing hand falls below the shoulder as his head tips toward the ground.",
+        "",
+        true
+      ],
+      "pigs": [
+        "He slumps onto the top course of bricks while the wall stays fixed.",
+        "",
+        true
+      ],
+      "michael": [
+        "The wing settles behind the bowed head and the fiery sword drops below the waist.",
+        "",
+        true
+      ],
+      "suntzu": [
+        "He sinks over a scroll tipped down against his lap.",
+        "",
+        true
+      ],
+      "pegasus": [
+        "The spread wing loses height as the muzzle and raised forelegs sink.",
+        "The forehooves remain off the ground.",
+        true
+      ],
+      "tinker": [
+        "Her tool hand sinks and her head tips toward the bent knee beneath the wings.",
+        "",
+        true
+      ],
+      "buddha": [
+        "He bows over his folded legs with his open palm lowered toward his lap.",
+        "",
+        true
+      ],
+      "witch": [
+        "The brim folds toward the bird as she hunches low over the broom handle.",
+        "",
+        true
+      ],
+      "alexander": [
+        "The rider bows close to the mane and the horse lowers its head.",
+        "The mount remains reared.",
+        true
+      ],
+      "toothfairy": [
+        "The tooth sinks below her face and the wings tilt over the bowed body.",
+        "",
+        true
+      ],
+      "frost": [
+        "His curved weapon sags below his elbow. The trailing boot stays joined to the bent leg through the breath.",
+        "",
+        true
+      ],
+      "baba": [
+        "She folds over the mortar rim with the pestle tipped almost horizontal.",
+        "",
+        true
+      ],
+      "genie": [
+        "He bows his turban over his arms as the smoke shortens above the fixed lamp.",
+        "",
+        true
+      ]
+    },
+    "victory": {
+      "leonidas": [
+        "Preserved the approved spear salute and all nine timings.",
+        "",
+        false
+      ],
+      "robin": [
+        "Lowered the unloaded bow and pumped the drawing fist beside the feather.",
+        "",
+        true
+      ],
+      "mulan": [
+        "Raised both hands and the curved blade beyond the brow before the formal finish.",
+        "",
+        true
+      ],
+      "arthur": [
+        "Kept the sword glint and high royal salute.",
+        "",
+        false
+      ],
+      "achilles": [
+        "Swept the full spear up beside the helmet and cleared its tail from the ground.",
+        "The shaft passes in front of the knee.",
+        true
+      ],
+      "thor": [
+        "Kept the hammer dip and overhead extension.",
+        "",
+        false
+      ],
+      "spartacus": [
+        "Raised the knife to echo the broken chain above the opposite shoulder.",
+        "",
+        true
+      ],
+      "perseus": [
+        "The shield drops away from his face. He straightens and holds the curved sword above his helmet.",
+        "",
+        true
+      ],
+      "ares": [
+        "Swept the rear blade up while opening the shield away from the face.",
+        "",
+        true
+      ],
+      "beowulf": [
+        "Dipped under the trophy and hoisted it clear of the hair.",
+        "",
+        true
+      ],
+      "minotaur": [
+        "Spread the fists on either side of the horns in a broad flex.",
+        "",
+        true
+      ],
+      "hercules": [
+        "Pressed the club up from the waist after a weighted dip.",
+        "",
+        true
+      ],
+      "wukong": [
+        "Raised the staff beside the head as the red scarf lifts.",
+        "",
+        true
+      ],
+      "anubis": [
+        "Lifted the crook clear of the ears and kept the feet planted.",
+        "",
+        true
+      ],
+      "musashi": [
+        "Brought the sword hand up and forward into an upright salute.",
+        "",
+        true
+      ],
+      "holmes": [
+        "He straightens from a stoop and raises the lens above his cap.",
+        "",
+        true
+      ],
+      "houdini": [
+        "Opened the cuffed wrists wide to finish the escape and filled the vest between them.",
+        "",
+        true
+      ],
+      "alice": [
+        "Opened the free arm and gave the golden prize a second lift.",
+        "",
+        true
+      ],
+      "tesla": [
+        "Raised the upright coil clear of the forehead.",
+        "The live coil can still suggest a charge.",
+        true
+      ],
+      "earhart": [
+        "Turned the hand at the goggles into a pilot’s wave with the scarf trailing.",
+        "",
+        true
+      ],
+      "david": [
+        "Lifted the sling away from the head and raised the free hand for a second cheer.",
+        "",
+        true
+      ],
+      "piper": [
+        "Raised the flute away from the lips for a second flourish.",
+        "",
+        true
+      ],
+      "blackbeard": [
+        "The red sleeve lifts into a skyward salute while the braid hangs from his beard.",
+        "The pointing hand can still read as an order.",
+        true
+      ],
+      "napoleon": [
+        "Raised a closed fist above the bicorne.",
+        "",
+        true
+      ],
+      "billy": [
+        "Kept the gun down as the other hand touches the brim.",
+        "",
+        true
+      ],
+      "lupin": [
+        "Lifted the white glove clear of the top hat in acknowledgment.",
+        "",
+        true
+      ],
+      "jekyll": [
+        "Raised the vial in a toast above the hair.",
+        "",
+        true
+      ],
+      "einstein": [
+        "Lifted the index finger high in a moment of discovery.",
+        "",
+        true
+      ],
+      "nemo": [
+        "Lifted the telescope away from the eye to present it overhead.",
+        "",
+        true
+      ],
+      "bunyan": [
+        "Pressed the axe off the shoulder and restored the haft through the fist.",
+        "",
+        true
+      ],
+      "joan": [
+        "Hoisted the banner and joined the pole below the hand.",
+        "",
+        true
+      ],
+      "odysseus": [
+        "Raised the lookout hand while the oar stays planted.",
+        "",
+        true
+      ],
+      "zorro": [
+        "Flicked the rapier from a thrust line to a vertical salute.",
+        "",
+        true
+      ],
+      "helsing": [
+        "Kept the cross high above the hair with its glint.",
+        "",
+        false
+      ],
+      "genghis": [
+        "Lifted the undrawn bow clear of the fur collar.",
+        "",
+        true
+      ],
+      "tin": [
+        "Drove the axe hand up and restored the handle behind the metal cap.",
+        "",
+        true
+      ],
+      "hannibal": [
+        "Turned the pointing arm skyward in a high salute.",
+        "The extended hand still has a commanding silhouette.",
+        true
+      ],
+      "hook": [
+        "Lifted the hook above the plume with the sleeve following.",
+        "",
+        true
+      ],
+      "ahab": [
+        "Raised the open hand beside the harpoon.",
+        "The palm and harpoon meet at the peak.",
+        true
+      ],
+      "gilgamesh": [
+        "Hoisted the golden axe and raised the fist with the haft.",
+        "",
+        true
+      ],
+      "heimdall": [
+        "Tipped the horn bell high in a final fanfare.",
+        "The mouthpiece stays close to the face.",
+        true
+      ],
+      "apollo": [
+        "Lowered the bow without an arrow and raised the free fist.",
+        "",
+        true
+      ],
+      "puss": [
+        "Raised the sack with the prize hanging outside the elbow.",
+        "",
+        true
+      ],
+      "hermes": [
+        "Lifted the winged staff above the running silhouette.",
+        "",
+        true
+      ],
+      "aladdin": [
+        "Presented the lamp above the turban on an extended arm.",
+        "",
+        true
+      ],
+      "medusa": [
+        "Spread both arms above the shoulders on either side of the snakes.",
+        "",
+        true
+      ],
+      "dracula": [
+        "Fanned the cape as the claw sweeps high beside the face.",
+        "The raised claw can still suggest a spell.",
+        true
+      ],
+      "zeus": [
+        "Lifted the bolt and raised the other fist in a double salute.",
+        "The lightning still lies across the sky.",
+        true
+      ],
+      "poseidon": [
+        "Raised the trident past the hair while keeping the forward knee clear.",
+        "",
+        true
+      ],
+      "merlin": [
+        "Presented the flame above the beard and let the sleeve hang beneath it.",
+        "",
+        true
+      ],
+      "midas": [
+        "Lifted the gold hand above the crown in a repeated wave.",
+        "",
+        true
+      ],
+      "ra": [
+        "Raised the ankh above the sun disk and lifted the staff off the ground.",
+        "",
+        true
+      ],
+      "reaper": [
+        "Hoisted the scythe above the hood and bridged the upper and lower grips.",
+        "",
+        true
+      ],
+      "sandman": [
+        "Swept the casting hand upward past the brim.",
+        "The extended fingers still suggest magic.",
+        true
+      ],
+      "snowqueen": [
+        "Raised the snowflake and opened the opposite sleeve in acknowledgment.",
+        "",
+        true
+      ],
+      "odin": [
+        "Raised the spear past the brim of the hat with the feet fixed.",
+        "",
+        true
+      ],
+      "hades": [
+        "Lifted the flame above the crown opposite the planted fork.",
+        "",
+        true
+      ],
+      "athena": [
+        "Kept the owl presentation and low shield.",
+        "",
+        false
+      ],
+      "nightingale": [
+        "Raised the lantern by the opposite shoulder and filled in the apron behind it.",
+        "",
+        true
+      ],
+      "leonardo": [
+        "Held the parchment above the cap in a public reveal.",
+        "",
+        true
+      ],
+      "monster": [
+        "Spread the heavy arms into a broad flex and painted in the coat under the near hand.",
+        "",
+        true
+      ],
+      "invisible": [
+        "Pumped the glove well above the bandages while the scarf trails.",
+        "",
+        true
+      ],
+      "santa": [
+        "Raised the mitten twice beside the beard.",
+        "",
+        true
+      ],
+      "gingerbread": [
+        "Spread both arms for a second finish line cheer.",
+        "",
+        true
+      ],
+      "shere": [
+        "Lifted the muzzle for a roar with both forepaws still down.",
+        "The low chest retains the prowling stance.",
+        true
+      ],
+      "cerberus": [
+        "Fanned the upper two muzzles into a howl above the third head.",
+        "",
+        true
+      ],
+      "cheshire": [
+        "Uncurled the striped tail and tipped the grin up in a stretch.",
+        "",
+        true
+      ],
+      "wolf": [
+        "Removed the forward breath cloud during a sustained upward howl.",
+        "",
+        true
+      ],
+      "werewolf": [
+        "Spread both claws wide with the red cloth left on the shoulder.",
+        "",
+        true
+      ],
+      "bigfoot": [
+        "Swung the long arm up in a second wave.",
+        "The hand finishes just below the crown.",
+        true
+      ],
+      "mummy": [
+        "Lifted the upper hand and lowered the other so the wrappings fan apart.",
+        "",
+        true
+      ],
+      "tortoise": [
+        "Stretched the neck above the ribbon and lifted its trailing end.",
+        "",
+        true
+      ],
+      "mowgli": [
+        "Swept a hand toward the companion as the little muzzle turns up.",
+        "The hand finishes at the shoulder of the animal.",
+        true
+      ],
+      "cyclops": [
+        "Pressed the rock overhead with both hands and restored the hair underneath.",
+        "",
+        true
+      ],
+      "loki": [
+        "Held the snake above the hair without crossing the face.",
+        "",
+        true
+      ],
+      "horseman": [
+        "Raised the burning pumpkin well above the horse.",
+        "",
+        true
+      ],
+      "mermaid": [
+        "Raised both arms and curled the tail beneath the swimming pose.",
+        "The rear hand overlaps the hair.",
+        true
+      ],
+      "peter": [
+        "Opened the arms twice in a flying cheer.",
+        "",
+        true
+      ],
+      "pigs": [
+        "Lifted a hand away from the wall while keeping the trowel low.",
+        "",
+        true
+      ],
+      "michael": [
+        "Spread the wings as the sword rises above the head.",
+        "",
+        true
+      ],
+      "suntzu": [
+        "Presented the scroll above the seated silhouette.",
+        "",
+        true
+      ],
+      "pegasus": [
+        "Fanned the wing upward and raised the muzzle in the rear.",
+        "",
+        true
+      ],
+      "tinker": [
+        "Lifted the hammer above the bun and extended its handle to the grip.",
+        "",
+        true
+      ],
+      "buddha": [
+        "Brought the hands together in a seated gesture of thanks.",
+        "",
+        true
+      ],
+      "witch": [
+        "Raised the bird on one hand above the broom.",
+        "",
+        true
+      ],
+      "alexander": [
+        "Pumped a fist above the helmet while the horse holds its rear.",
+        "",
+        true
+      ],
+      "toothfairy": [
+        "Presented the tooth high above the fairy wings.",
+        "",
+        true
+      ],
+      "frost": [
+        "Raised the staff while letting the scarf stream behind.",
+        "",
+        true
+      ],
+      "baba": [
+        "Hoisted the pestle above the mortar and filled the rim beneath it.",
+        "",
+        true
+      ],
+      "genie": [
+        "Opened the folded arms into a double flex with gold cuffs above the lamp.",
+        "",
+        true
+      ]
+    },
+    "defeat": {
+      "leonidas": [
+        "He tucks the strapped sandal beneath the cape and drops the spear point below his grip as his knee lands.",
+        "",
+        true
+      ],
+      "robin": [
+        "The draw hand falls away from the cheek and the bow tip lands beside the bent knee.",
+        "",
+        true
+      ],
+      "mulan": [
+        "The blade settles beside the forward boot and the head bows beneath the trailing ponytail.",
+        "",
+        true
+      ],
+      "arthur": [
+        "The sword leaves its high guard and rests on the ground ahead of the folded leg.",
+        "",
+        true
+      ],
+      "achilles": [
+        "The turquoise cape covers the bent knee as the weapon settles without lifting again.",
+        "The narrow tip loses contrast against light ground.",
+        true
+      ],
+      "thor": [
+        "The hammer head hits the ground as the shoulders sink over one knee.",
+        "",
+        true
+      ],
+      "spartacus": [
+        "The chain arm drops behind the hip and the short sword lands beside the sandal.",
+        "The links overlap the skirt at small size.",
+        true
+      ],
+      "perseus": [
+        "The rear knee folds to the ground. He sinks onto the shield and the sword settles by his hand.",
+        "",
+        true
+      ],
+      "ares": [
+        "The red crest follows the torso down behind the tipped shield.",
+        "",
+        true
+      ],
+      "beowulf": [
+        "The trophy descends from overhead as the shoulders fold forward.",
+        "The hand still holds the trophy partly upright.",
+        true
+      ],
+      "minotaur": [
+        "The forward fist takes the weight as the horns bow low.",
+        "",
+        true
+      ],
+      "hercules": [
+        "The club rests on its thick end beside the kneeling figure.",
+        "",
+        true
+      ],
+      "wukong": [
+        "The staff comes down flat and the curling tail follows the sinking hips.",
+        "",
+        true
+      ],
+      "anubis": [
+        "The muzzle tips toward the lowered crook as the rear leg folds.",
+        "The crook still looks like a support.",
+        true
+      ],
+      "musashi": [
+        "The torso bends over the pooled robe and the sword lies nearly flat.",
+        "",
+        true
+      ],
+      "holmes": [
+        "The magnifier descends to the floor beneath the drooping cap.",
+        "",
+        true
+      ],
+      "houdini": [
+        "Both fists drop from guard and the shoulders curl toward the raised knee.",
+        "",
+        true
+      ],
+      "alice": [
+        "The skirt pools behind a low reach as the key hand drops.",
+        "The tiny key is difficult to distinguish.",
+        true
+      ],
+      "tesla": [
+        "The coil tilts down as one knee lands and the head dips.",
+        "A few sparks remain visible above the device.",
+        true
+      ],
+      "earhart": [
+        "The hand leaves the goggles and sinks past the bent knee while the scarf trails.",
+        "",
+        true
+      ],
+      "david": [
+        "The sling drops behind the hip and its pouch drags along the ground.",
+        "",
+        true
+      ],
+      "piper": [
+        "The marching foot comes down and the flute moves away from the mouth.",
+        "The feather stays high above the bent posture.",
+        true
+      ],
+      "blackbeard": [
+        "The pointing hand lands beside the forward boot as the coat spreads.",
+        "",
+        true
+      ],
+      "napoleon": [
+        "The raised chin drops and the long coat settles behind the knee.",
+        "",
+        true
+      ],
+      "billy": [
+        "The gun barrel touches down ahead of the folded leg.",
+        "",
+        true
+      ],
+      "lupin": [
+        "The top hat pitches forward over a white glove near the floor.",
+        "",
+        true
+      ],
+      "jekyll": [
+        "The flask comes to rest beside the planted foot and the head follows.",
+        "",
+        true
+      ],
+      "einstein": [
+        "The pointing hand sinks to the floor as the white head bows.",
+        "",
+        true
+      ],
+      "nemo": [
+        "The telescope leaves the eye and hangs from the lowered hand.",
+        "",
+        true
+      ],
+      "bunyan": [
+        "The axe slips behind the shoulder and lands blade first as the knee folds.",
+        "The hand remains curled after release.",
+        true
+      ],
+      "joan": [
+        "The flag tips over the lowered helmet and planted knee.",
+        "The banner obscures part of the helmet.",
+        true
+      ],
+      "odysseus": [
+        "The oar trails along the ground and the torso drops over the lead leg.",
+        "The shading hand stays near the brow.",
+        true
+      ],
+      "zorro": [
+        "The rapier point meets the ground as the cape pools over the bent leg.",
+        "",
+        true
+      ],
+      "helsing": [
+        "The cross descends from overhead to below the knee.",
+        "The wrist still holds it just above the floor.",
+        true
+      ],
+      "genghis": [
+        "The bow lowers toward the knee as the fur collar folds forward.",
+        "",
+        true
+      ],
+      "tin": [
+        "The axe drops behind the metal legs as the rear knee settles.",
+        "The axe handle briefly passes behind the head.",
+        true
+      ],
+      "hannibal": [
+        "The pointing arm reaches the ground and the plume dips after it.",
+        "",
+        true
+      ],
+      "hook": [
+        "The hook turns down beside the forward boot as the plume falls forward.",
+        "",
+        true
+      ],
+      "ahab": [
+        "The body folds onto the bent leg and the reaching hand drops.",
+        "The harpoon point still protrudes above the shoulder.",
+        true
+      ],
+      "gilgamesh": [
+        "The crescent axe slips behind the back and the blade meets the floor.",
+        "The empty fingers stay curled.",
+        true
+      ],
+      "heimdall": [
+        "The horn comes away from the lips and its bell dips below the knee.",
+        "",
+        true
+      ],
+      "apollo": [
+        "The arrow disappears and the relaxed string follows the bow down to the ground.",
+        "The string is thin at board size.",
+        true
+      ],
+      "puss": [
+        "The bundle lands first and the cat bends over it.",
+        "",
+        true
+      ],
+      "hermes": [
+        "The winged staff lies beside the knee and stays down through the final hold.",
+        "The helmet and staff wings overlap.",
+        true
+      ],
+      "aladdin": [
+        "The lamp settles beside the collapsed knee.",
+        "",
+        true
+      ],
+      "medusa": [
+        "The skirt spreads as the reaching hand touches down beneath the bowed snakes.",
+        "",
+        true
+      ],
+      "dracula": [
+        "The cape spreads behind the kneeling figure as the claw drops.",
+        "",
+        true
+      ],
+      "zeus": [
+        "The lightning vanishes and the throwing arm falls behind the slumped shoulder.",
+        "",
+        true
+      ],
+      "poseidon": [
+        "The trident descends toward the ground beside the bent leg.",
+        "The prongs still project forward.",
+        true
+      ],
+      "merlin": [
+        "The cupped flame sinks below the beard as the robe folds.",
+        "The flame remains bright.",
+        true
+      ],
+      "midas": [
+        "The crown dips as the gold staff lowers toward the knee.",
+        "",
+        true
+      ],
+      "ra": [
+        "The sun disk tilts toward the ankh as the staff takes the weight.",
+        "",
+        true
+      ],
+      "reaper": [
+        "The hood drops below the lowered scythe as the cloak spreads.",
+        "The blade still arcs above the hood.",
+        true
+      ],
+      "sandman": [
+        "The reaching hand touches down and the umbrella tilts over the hat.",
+        "",
+        true
+      ],
+      "snowqueen": [
+        "The snowflake retains its shape as the wrist descends to the floor.",
+        "",
+        true
+      ],
+      "odin": [
+        "The hat tips forward and the beard slumps against the lowered spear.",
+        "",
+        true
+      ],
+      "hades": [
+        "The orb hand drops behind the hip as the fork tips forward.",
+        "The fork stays just above the floor.",
+        true
+      ],
+      "athena": [
+        "The owl stays upright on the rim while the helmet slumps behind the shield.",
+        "",
+        true
+      ],
+      "nightingale": [
+        "The lantern lowers onto the skirt as the free hand catches the fall.",
+        "",
+        true
+      ],
+      "leonardo": [
+        "The paper drops to the ground under the bowed head.",
+        "",
+        true
+      ],
+      "monster": [
+        "The long sleeves sink as the forward fingers reach the floor.",
+        "",
+        true
+      ],
+      "invisible": [
+        "The glove drops beside a folded knee and the loose wrapping trails behind.",
+        "",
+        true
+      ],
+      "santa": [
+        "The sack settles behind the seated hips as the beard dips over the boots.",
+        "",
+        true
+      ],
+      "gingerbread": [
+        "The leading knee buckles under the runner and he lands on his side, cheek to the ground.",
+        "",
+        true
+      ],
+      "shere": [
+        "The chest sinks onto the paws and the striped tail uncurls along the ground.",
+        "",
+        true
+      ],
+      "cerberus": [
+        "The three heads sink together and the chain hangs lower over bent legs.",
+        "The top head still snarls.",
+        true
+      ],
+      "cheshire": [
+        "The face settles between the paws beneath the curled tail.",
+        "The grin and tail remain prominent.",
+        true
+      ],
+      "wolf": [
+        "The puff vanishes and the muzzle settles against the paws.",
+        "The tail remains raised.",
+        true
+      ],
+      "werewolf": [
+        "The raised claw falls in front of the bent leg as the back rounds.",
+        "",
+        true
+      ],
+      "bigfoot": [
+        "The long hand reaches the ground ahead of the bowed head.",
+        "",
+        true
+      ],
+      "mummy": [
+        "The wrists descend to the floor as the rear knee folds beneath loose wraps.",
+        "",
+        true
+      ],
+      "tortoise": [
+        "The shell settles over the feet and the head lowers.",
+        "The neck still extends beyond the shell.",
+        true
+      ],
+      "mowgli": [
+        "The child folds toward the ground and the companion lowers its head.",
+        "",
+        true
+      ],
+      "cyclops": [
+        "The boulder rolls out of both hands and the rear arm braces the fall.",
+        "The stone briefly crosses the eye.",
+        true
+      ],
+      "loki": [
+        "The snake curls along the ground as the running stride buckles.",
+        "",
+        true
+      ],
+      "horseman": [
+        "The horse folds low and the flaming head dips toward the muzzle.",
+        "The horse and rider merge at board size.",
+        true
+      ],
+      "mermaid": [
+        "The tail comes down and the reaching arm bends as the torso settles.",
+        "",
+        true
+      ],
+      "peter": [
+        "The long flying stride levels out before the chest lands between hand and toes.",
+        "",
+        true
+      ],
+      "pigs": [
+        "The pig sinks behind the fixed brickwork and rests against the top row.",
+        "",
+        true
+      ],
+      "michael": [
+        "The wing folds over the kneeling shoulder and the sword stays down.",
+        "",
+        true
+      ],
+      "suntzu": [
+        "The scroll falls onto the pooled robe beneath the lowered head.",
+        "",
+        true
+      ],
+      "pegasus": [
+        "The wing sweeps back and the hindquarters settle beneath the bowed neck.",
+        "The front hooves remain tucked above the ground.",
+        true
+      ],
+      "tinker": [
+        "The tool and leading hand come down as the wings settle over the body.",
+        "",
+        true
+      ],
+      "buddha": [
+        "The blessing hand sinks into the lap as the upper body folds forward over the crossed legs.",
+        "The lowered hand blends into the robe at small sizes.",
+        true
+      ],
+      "witch": [
+        "The broom lands lengthwise and the hat droops toward the bird.",
+        "",
+        true
+      ],
+      "alexander": [
+        "The horse bends its forelegs as the rider leans into the mane.",
+        "The rider remains seated.",
+        true
+      ],
+      "toothfairy": [
+        "The tooth hand sinks and the wings fold toward the grounded figure.",
+        "The tooth nearly blends into the pale ground.",
+        true
+      ],
+      "frost": [
+        "The supporting leg buckles and the ice blade touches down ahead of the knee.",
+        "",
+        true
+      ],
+      "baba": [
+        "The rider bends over the mortar rim and the pestle angles downward.",
+        "",
+        true
+      ],
+      "genie": [
+        "The smoke shortens toward the lamp as the turban bows.",
+        "The arms remain folded.",
+        true
+      ]
+    }
+  }
+}

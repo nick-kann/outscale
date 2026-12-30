@@ -14,6 +14,8 @@ const { width, height, anchor, columns, fighters } = atlas
 const rgba = (name) => PNG.sync.read(readFileSync(local(name))).data
 const airborne = new Set(['mermaid', 'peter', 'tinker', 'toothfairy', 'witch'])
 
+const flightWalk = new Set(['pegasus', 'buddha', 'baba', 'genie'])
+
 test('six review batches cover exactly the current roster', () => {
   const roster = Object.values(JSON.parse(readFileSync(local('../../roster-v8.json'))))
     .filter(Array.isArray)
@@ -27,7 +29,7 @@ test('six review batches cover exactly the current roster', () => {
   const durations = new Set(
     Object.values(fighters).map(({ idle }) => idle.sequence.reduce((sum, [, ms]) => sum + ms, 0))
   )
-  assert.ok(durations.size > 60)
+  assert.equal(durations.size, roster.length)
 })
 
 for (const id of Object.keys(fighters)) {
@@ -90,7 +92,8 @@ for (const id of Object.keys(fighters)) {
             assert.equal(color & 255 ? color : 0, pixel & 255 ? pixel : 0)
           }
         }
-      if (!airborne.has(id)) assert.ok(feet >= 1, 'frame ' + frame + ' must contact the baseline')
+      const hovering = flightWalk.has(id) && fighters[id].walk.sequence.some(([key]) => key === frame)
+      if (!airborne.has(id) && !hovering) assert.ok(feet >= 1, 'frame ' + frame + ' must contact the baseline')
     }
   })
 }
@@ -240,7 +243,16 @@ test('Perseus retains each sandal through weight shifts, lifts and overlaps', ()
   const pixels = Array.from({ length: 64 * 72 }, (_, i) => source.readUInt32BE(4 * i))
   const palette = [...new Set(pixels.filter((p) => p & 255))].sort((a, b) => a - b)
   const frames = decode(readFileSync(local('source/perseus.aseprite')), palette)
-  const stride = [[44, 71], [38, 71], [32, 71], [26, 71], [20, 71], [21, 68], [29, 65], [39, 67]]
+  const stride = [
+    [44, 71],
+    [38, 71],
+    [32, 71],
+    [26, 71],
+    [20, 71],
+    [21, 68],
+    [29, 65],
+    [39, 67]
+  ]
   let cursor = 0
   for (const [state, { sequence }] of Object.entries(fighters.perseus)) {
     for (let i = 0; i < sequence.length; i++) {
@@ -321,4 +333,91 @@ test('Perseus stays low with a planted mirror when wounded and folds onto the re
   assert.ok(rear.right - rear.left > rear.bottom - rear.top)
   assert.ok(fallen['Winged helm and face'].bottom > weak[0].layers['Winged helm and face'].bottom + 8)
   assert.ok(fallen['Curved sword'].bottom === height - 1)
+})
+
+// These characters have an explicit pair of alternating foot contacts.
+// The rest swim, hover, fly, glide, ride or use a non-biped gait.
+const otherGaits = new Set(
+  'reaper snowqueen shere cerberus cheshire wolf tortoise mowgli horseman mermaid peter pegasus tinker buddha witch alexander toothfairy frost baba genie'.split(
+    ' '
+  )
+)
+
+// Exposed boots should also match the neutral cel. In a few source
+// poses the same layer includes robe trim, part of the other boot or a
+// foreshortened sole. Those shoes still have to match across all eight keys.
+const coveredShoes = new Set('merlin midas odin hades athena nightingale suntzu tesla'.split(' '))
+const coveredNear = new Set('robin hermes poseidon medusa santa gingerbread'.split(' '))
+const coveredFar = new Set('piper loki pigs'.split(' '))
+
+function solePrint(cel) {
+  // Read the bottom four rows of an exported leg before compositing.
+  // Ignore translations, preserve spacing and the actual indexed ink.
+  const pixels = []
+  const start = Math.max(0, cel.h - 4) * cel.w
+  for (let i = start; i < cel.rawCelData.length; i++) {
+    const ink = cel.rawCelData[i]
+    if (ink) pixels.push([i % cel.w, Math.floor((i - start) / cel.w), ink])
+  }
+  assert.ok(pixels.length)
+  const left = Math.min(...pixels.map(([x]) => x))
+  return pixels.map(([x, y, ink]) => [x - left, y, ink])
+}
+
+for (const id of Object.keys(fighters).filter((id) => !otherGaits.has(id))) {
+  test(id + ' alternates planted feet and preserves the ink of each travelling shoe', () => {
+    const steps = contacts(measure(id).Walk)
+    assert.ok(steps.every(Boolean))
+    assert.ok(switchesLead(steps))
+    assert.ok(steps[0].lead * steps[4].lead < 0)
+    for (const step of steps) assert.equal(Math.min(step.nearLift, step.farLift), 0)
+    // The projected centers of asymmetric soles differ even if the
+    // ankles line up. Eliminate that fixed bias using the opposite pass.
+    assert.ok(Math.abs(steps[2].lead - steps[6].lead) / 2 <= 4.5)
+    assert.ok(steps[2].nearLift !== steps[6].nearLift)
+    for (const i of [2, 6]) assert.ok(Math.max(steps[i].nearLift, steps[i].farLift) >= 3)
+    // The approved Spartan has hand-edited toe rolls checked separately
+    // against every frame of the original reference sheet.
+    if (id === 'leonidas') return
+    const file = new Aseprite(readFileSync(local('source/' + id + '.aseprite')), id)
+    file.parse()
+    const { from, to } = file.tags.find((tag) => tag.name === 'Walk')
+    for (const side of ['Near leg', 'Far leg']) {
+      const prints = file.frames
+        .slice(from, to + 1)
+        .map((f) => solePrint(f.cels.find((c) => file.layers[c.layerIndex].name === side)))
+      for (const print of prints) assert.deepEqual(print, prints[0], side)
+      const obscured = coveredShoes.has(id) || (side === 'Near leg' ? coveredNear : coveredFar).has(id)
+      if (!obscured) {
+        const original = file.frames[0].cels.find((c) => file.layers[c.layerIndex].name.endsWith(side))
+        assert.deepEqual(prints[0], solePrint(original), side + ' matches source')
+      }
+    }
+  })
+}
+
+test('all seven specialists have notes for the 18 batches and the reference study', () => {
+  const { batches, notes } = JSON.parse(readFileSync(local('preview/audit/current.json')))
+  assert.deepEqual(
+    batches.flat(),
+    atlas.groups.flat().filter((id) => id !== 'perseus')
+  )
+  assert.deepEqual(
+    batches.map((batch) => batch.length),
+    [...Array(17).fill(5), 4]
+  )
+  assert.deepEqual(Object.keys(notes), Object.keys(fighters.perseus))
+  for (const [state, rows] of Object.entries(notes)) {
+    const source = JSON.parse(readFileSync(local('audit/' + state + '.json')))
+    assert.deepEqual(Object.keys(source).sort(), batches.flat().sort())
+    assert.deepEqual(Object.keys(rows), atlas.groups.flat())
+    for (const [id, [note, caveat, changed]] of Object.entries(rows)) {
+      assert.ok(note.trim())
+      assert.equal(typeof caveat, 'string')
+      assert.equal(typeof changed, 'boolean')
+      if (id !== 'perseus') assert.deepEqual([note, caveat], source[id], id + '/' + state)
+    }
+  }
+  assert.equal(notes.walk.leonidas[2], false)
+  assert.equal(notes.victory.leonidas[2], false)
 })

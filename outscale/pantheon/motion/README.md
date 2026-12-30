@@ -4,9 +4,9 @@ This [fighter personalities study](../../roadmap.md) covers 90 fighters in [six 
 
 ## Specialist review
 
-Open [the comparison](http://localhost:3000/review.html) after starting the server below. It shows the original and revised Perseus side by side, with frame stepping, silhouette and tile-size views. Select a state and fighter to read the first-pass verdict. Other fighters compare their original sprite to the initial animation.
+Open [the comparison](http://localhost:3000/review.html#robin/victory) after starting the server below. The left pane shows the first pass and the right pane shows the current clip. Both play at their own timing. Pause and step through the right pane, then check **Tile size** and **Silhouette**. Arrows below the panes change fighters without changing the action. The note between the arrows describes the current version and any caveat. The **Earlier feedback** filters refer to the first pass.
 
-The [workflow and tool comparison](WORKFLOW.md) explains how to use the [repo skill](../../../.agents/skills/pantheon-animation/SKILL.md). Run `node inspect.mjs leonidas perseus` to inspect opposing contacts from exported leg layers. [Perseus](perseus.mjs) now has a dedicated seven-state timeline. The remaining 89 retain their previous animations.
+The specialists used [Perseus](perseus.mjs) as a reference and reviewed the other 89 fighters in [18 batches](choreography.mjs) of up to five. These are smaller than the six 15-fighter groups in the studio. The [workflow and tool comparison](WORKFLOW.md) explains how to use the [repo skill](../../../.agents/skills/pantheon-animation/SKILL.md). Run `node inspect.mjs leonidas perseus` to inspect opposing contacts from exported leg layers.
 
 ## Review a fighter
 
@@ -42,7 +42,7 @@ function paintAttack(ctx, elapsedMs, footX, footY, facingLeft) {
 
 - The keys are `idle`, `walk`, `attack`, `damage`, `wounded`, `victory` and `defeat`. Each sequence contains `[frame, durationMs]` pairs. Idle, walk and wounded loop by default. A finished action holds its last frame and returns infinite remaining time. Use `clip.sequence[clip.still][0]` for the representative frame.
 - Each PNG has eight columns of 112 × 96 cells. Frame zero reproduces the source at (24, 24). Snap to the pixel grid with smoothing disabled and draw relative to the bottom center (56, 96). A frame number addresses its own fighter's sheet. Rebuilds can renumber frames.
-- The 90 PNGs total 1.55 MB. The lab keeps references to the visible fighters' decoded sheets and uses one shared WebP for thumbnails. Ten sheets require at most 19.7 MiB of raw RGBA pixels, excluding browser caches and canvases. Playback sleeps between frame changes, skips unchanged canvases and stops scheduling while paused, hidden or choosing a fighter.
+- The 90 PNGs total about 2 MB. The lab keeps references to the visible fighters' decoded sheets and uses one shared WebP for thumbnails. The ten largest decoded sheets use about 20 MiB of raw RGBA pixels, excluding browser caches and canvases. Playback sleeps between frame changes, skips unchanged canvases and stops scheduling while paused, hidden or choosing a fighter.
 - Tile movement, targets, hit confirmation and timing relative to other combatants belong to board integration. The prototype contains no battle rules.
 
 ## Edit and rebuild
@@ -58,8 +58,10 @@ npm test
 node review.mjs /tmp/pantheon-sheets 1 2 3 4 5 6
 ```
 
-For a targeted rebuild use `node build.mjs wolf loki` or `node build.mjs 5`. Run `node review.mjs /tmp/pantheon-sheets wolf loki` for individual sheets with every key at 2×. Batch sheets follow [roster order](groups.mjs) and include overviews plus one sheet per state. Run `node scenery.mjs` only when changing the static terrace or paving.
+For a targeted rebuild use `node build.mjs wolf loki` or `node build.mjs 5` (studio group 5). Run `node report.mjs` afterwards to refresh comparison data. Run `node review.mjs /tmp/pantheon-sheets wolf loki` for individual sheets with every key at 2×. Batch sheets follow [roster order](groups.mjs) and include overviews plus one sheet per state. Run `node scenery.mjs` only when changing the static terrace or paving.
 
 1. Trace the prop, grip, legs, cloth and other moving parts on the original grid in [rigs.mjs](rigs.mjs). Set the pivot, inseam, gait and gestures for the fighter. [timing.mjs](timing.mjs) shares action patterns and varies holds, tempo, recoil and reach.
-2. [paint.mjs](paint.mjs) assembles the parts offline. It resamples the source leg contours row by row, keeps the upper body together, fills exposed joints and redraws moving details. The original trio also uses [trio.mjs](trio.mjs), [poses.mjs](poses.mjs) and [details.mjs](details.mjs). The approved walk and victory override the corresponding Leonidas states.
-3. [build.mjs](build.mjs) checks roster coverage, verifies the original pose, deduplicates drawings and exports the files. It reopens each indexed Aseprite file through a separate parser and checks every flattened frame and hold. [Tests](motion.test.mjs) also compare the rendered Leonidas walk and victory against the approved PNG.
+2. [choreography.mjs](choreography.mjs) prepares each fighter from the source palette and independent parts. Edit the matching state in [idle](idle.mjs), [walk](stride.mjs), [attack](strikes.mjs), [damage](hit.mjs), [wounded](wounded.mjs), [victory](salute.mjs) or [defeat](defeat.mjs). [posture.mjs](posture.mjs) supplies shared joint and prop transforms. The original trio also uses [trio.mjs](trio.mjs), [poses.mjs](poses.mjs) and [details.mjs](details.mjs). The approved walk and victory override the corresponding Leonidas states.
+3. Use `node study.mjs walk 1 2` for two five-fighter batches or `SCALE=3 node study.mjs wounded robin mulan` for a closer look. Each row begins with the original. The command prints the output folder, representative key and frame durations in milliseconds. Use `STUDY_DIR` to choose another folder. These sheets do not overwrite runtime art.
+4. [build.mjs](build.mjs) checks roster coverage, verifies the original pose, deduplicates drawings and exports the files. It reopens each indexed Aseprite file through a separate parser and checks every flattened frame and hold. [Tests](motion.test.mjs) also compare the rendered Leonidas walk and victory against the approved PNG.
+5. Update [the specialist notes](audit/) for changed poses. [report.mjs](report.mjs) compares visible pixels and durations against the preserved first pass. Frame numbers alone can change when a different action in the sheet is edited. The comparison files live in [preview/audit](preview/audit/) and are only loaded by the comparison viewer.

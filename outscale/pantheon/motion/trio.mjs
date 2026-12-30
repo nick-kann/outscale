@@ -149,11 +149,13 @@ function frame(id, layers, pose, record) {
     const hip = top + y,
       toe = 71 - lift
     const joint = round(mix(hip, toe, (59 - top) / (71 - top)))
+    // Bend above the boot. Copy the last five rows intact, including the sole.
+    const cuff = toe - 4
     for (let row = hip; row <= toe; row++) {
       const upper = row <= joint,
-        t = upper ? (row - hip) / max(1, joint - hip) : (row - joint) / (toe - joint)
+        t = upper ? (row - hip) / max(1, joint - hip) : min(1, (row - joint) / max(1, cuff - joint))
       const dx = upper ? mix(x, knee + step * 0.45, t) : mix(knee + step * 0.45, step, t)
-      const v = round(upper ? mix(top, 59, t) : mix(59, 71, t))
+      const v = row >= cuff ? 67 + row - cuff : round(upper ? mix(top, 59, t) : mix(59, 67, t))
       for (let u = 0; u < 64; u++) {
         const p = layers[part][64 * v + u]
         if (p !== outside) dot(u + dx, row, p)
@@ -198,6 +200,18 @@ function frame(id, layers, pose, record) {
     limb(hip, knee, true, 5)
     limb(knee, [knee[0] + 4, 67], true, 4)
     boot(knee[0] + 4, 71)
+    if (id === 'leonidas') {
+      // The folded greave lies behind the cape. Carry the original straps
+      // and the sole around the ankle instead of replacing it with a bar.
+      limb(hip, [hip[0] - 5, 67], true, 4)
+      for (let v = 57; v <= 71; v++) {
+        for (let u = 13; u <= 28; u++) {
+          const color = layers.front[v * 64 + u]
+          if (color !== outside) dot(hip[0] - 5 - (v - 57), 49 + u - round((71-v)*0.46), color)
+        }
+      }
+      return
+    }
     const back = [hip[0] - 5, 66]
     limb([hip[0] - 18, 68], back, false, 3)
     limb(hip, back, true, 5)

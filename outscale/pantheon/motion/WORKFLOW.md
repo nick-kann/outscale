@@ -2,14 +2,15 @@
 
 The first pass encoded Perseus as a shield bash with a guard pose for victory. The walk moved both sandals around their original sides of a wide stance. The output passed palette, timing and contact tests. None of those tests established which weapon struck, whether the feet passed each other, or whether a pose looked celebratory.
 
-## Workflow used for the second Perseus
+## Workflow for Perseus and the roster
 
 [The project skill](../../../.agents/skills/pantheon-animation/SKILL.md) is a repo-local Codex skill. In a checkout containing that directory, invoke `$pantheon-animation` or follow the file directly. [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills) describes the repository search path. This prototype has no additional runtime dependency.
 
 1. **Block the action.** Choose the support, draw the extreme poses and test them as stills at board size. Raymond Schlitter’s [human walk cycle](https://www.slynyrd.com/blog/2024/5/24/pixelblog-50-human-walk-cycle) describes contact, down, pass and swing on both sides. His [melee tutorial](https://www.slynyrd.com/blog/2018/9/8/pixelblog-9-melee-attacks) and [weapon timing examples](https://www.slynyrd.com/blog/2025/5/23/pixelblog-56-top-down-character-attack-animation) show how anticipation, the striking frame and recovery give different weapons weight.
 2. **Use the existing pixel groups.** Keep a reference layer. Reuse unchanged artwork with [linked cels](https://aseprite.org/docs/linked-cels/) and inspect trajectories with [onion skinning](https://aseprite.org/docs/onion-skinning/). Separate the sword from the mirror. Change the elbow, knee, boot and cloth contours wherever the original pose hides pixels. The code example is [perseus.mjs](perseus.mjs).
 3. **Measure and review.** [inspect.mjs](inspect.mjs) reads exported leg cels. At opposite contacts the new Perseus near foot goes from 24 pixels ahead to 24 behind. The swinging sole lifts six pixels on each pass. In [the review](preview/review.html), compare both versions in motion, at tile size and in silhouette. Test the state without relying on a caption or an effect.
-4. **Expand by movement problem.** Next compare a long coat, two-handed weapon, caster and nonhuman gait. Keep the same inspection procedure and give each one its own keys. Compare another fighter against the approved Leonidas walk only when the gait is comparable.
+4. **Review one state across a batch.** Run `node study.mjs walk 1` for the first five fighters. Compare the neutral pose with both contacts and both passes. Watch for an expanding knee, a narrowing calf when the shin approaches horizontal, and sole texture changing with leg length. Copy a visible boot as a unit and bend the shin above it. For robes, high steps and occluded feet, isolate the exposed pixels and check the new foot against the same material. Test alternative gaits, including mounts, swimming and flight, on their own terms.
+5. **Record and replay.** Record the action and any remaining caveat in [the state notes](audit/). Rebuild, regenerate the [comparison data](report.mjs) and check playback beside the first pass. Make sure a subtle idle still reads in a group. Check the striking weapon, a held low wounded pose and a distinct victory outline before moving on.
 
 ## Tool choices
 

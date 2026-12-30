@@ -1,0 +1,358 @@
+{
+  "leonidas": [
+    "Kept the shield check, momentary blink and slower spear recovery. Preserved the original sole detail as the knee bends.",
+    ""
+  ],
+  "robin": [
+    "Kept the broken sightline and low bow dip after the flinch. Preserved the original sole detail as the knee bends.",
+    ""
+  ],
+  "mulan": [
+    "Kept the blink and the blade dropping after the shoulders snap back. Preserved the original sole detail as the knee bends.",
+    ""
+  ],
+  "arthur": [
+    "The crown rocks back, the sword arm shortens and the blade wavers on the way up.",
+    ""
+  ],
+  "achilles": [
+    "His charge stalls over the back knee and the cape flicks upward behind him.",
+    ""
+  ],
+  "thor": [
+    "The hammer pulls the arm down after his chest takes the blow.",
+    ""
+  ],
+  "spartacus": [
+    "The low blade folds inward as the raised arm rocks behind his head.",
+    ""
+  ],
+  "ares": [
+    "The shield comes in high and the sword stays low as his knees fold.",
+    ""
+  ],
+  "beowulf": [
+    "The shoulders recoil under the raised grip before he drops into a squat.",
+    ""
+  ],
+  "minotaur": [
+    "His fist tucks against the muzzle before the horns pitch down.",
+    ""
+  ],
+  "hercules": [
+    "The chest rocks back first and the club head falls late.",
+    ""
+  ],
+  "wukong": [
+    "He snaps upright, drops into a crouch and draws the staff closer.",
+    ""
+  ],
+  "anubis": [
+    "The muzzle rocks back and the straight crook takes the weight near the leading foot.",
+    ""
+  ],
+  "musashi": [
+    "The sword hand retreats to the belt and the point hangs high during recoil.",
+    ""
+  ],
+  "holmes": [
+    "His lens drops clear of the face as the long coat sweeps behind him.",
+    ""
+  ],
+  "houdini": [
+    "Both fists close up at the chin then fall apart as his knees give.",
+    ""
+  ],
+  "alice": [
+    "Her shoulders pull away from the raised hand before she sinks into the skirt.",
+    ""
+  ],
+  "tesla": [
+    "The coil stays upright as the head draws back and the arms sink.",
+    ""
+  ],
+  "earhart": [
+    "She breaks the salute and the scarf flicks up as the hand falls.",
+    ""
+  ],
+  "david": [
+    "The sling checks overhead and the aiming arm drops as he sinks into his stance.",
+    "The cord stays taut during the check."
+  ],
+  "piper": [
+    "The flute leaves his mouth and the lifted foot swings down toward the ground.",
+    ""
+  ],
+  "blackbeard": [
+    "The pointing hand folds close to his hat as he drops back.",
+    ""
+  ],
+  "napoleon": [
+    "His head and chest jerk back over the trailing boot and the coat flares.",
+    ""
+  ],
+  "billy": [
+    "The hat recoils first and the rifle dips toward the forward boot.",
+    ""
+  ],
+  "lupin": [
+    "His glove swings away from the brim as the running pose buckles.",
+    ""
+  ],
+  "jekyll": [
+    "The vial stays clear of the face as he recoils and sinks onto bent legs.",
+    ""
+  ],
+  "einstein": [
+    "The raised hand draws back toward his cheek before the knees soften.",
+    ""
+  ],
+  "nemo": [
+    "The scope pitches down past his beard as he pulls back from the eyepiece.",
+    ""
+  ],
+  "bunyan": [
+    "The loaded shoulder sinks before the axe head settles behind him.",
+    ""
+  ],
+  "joan": [
+    "Her head draws away from the banner while both knees bend.",
+    ""
+  ],
+  "odysseus": [
+    "The lookout elbow moves as his weight goes back over the oar.",
+    ""
+  ],
+  "zorro": [
+    "His rapier arm shortens and the point kicks up as the lunge breaks.",
+    ""
+  ],
+  "helsing": [
+    "The cross draws back toward the hat and dips on the catch.",
+    ""
+  ],
+  "genghis": [
+    "His fur collar pulls away from the bow and the grip drops below the belt.",
+    ""
+  ],
+  "tin": [
+    "The metal torso hinges back sharply and the axe rocks against his shoulder.",
+    ""
+  ],
+  "hannibal": [
+    "The pointing elbow pulls back, then the hand dips with his knees.",
+    ""
+  ],
+  "hook": [
+    "The hook tucks near his beard and drops as the plume rocks forward.",
+    ""
+  ],
+  "ahab": [
+    "His shoulders pull back over the peg leg and the free hand falls.",
+    ""
+  ],
+  "gilgamesh": [
+    "He shifts back beneath the axe and the blade settles behind his shoulder.",
+    ""
+  ],
+  "heimdall": [
+    "The horn comes down from his lips and hangs low during recovery.",
+    ""
+  ],
+  "apollo": [
+    "The arrow loses its aim as the bow tips down across his stance.",
+    ""
+  ],
+  "puss": [
+    "The bag jerks up beside his cheek then swings down under the wrist.",
+    ""
+  ],
+  "hermes": [
+    "He breaks the sprint with a backward lean and drops the raised foot.",
+    ""
+  ],
+  "aladdin": [
+    "The lamp tips out before his hand pulls it back to the sash.",
+    ""
+  ],
+  "medusa": [
+    "The reaching hand retracts as the snake crown rocks back and the skirt sweeps.",
+    ""
+  ],
+  "dracula": [
+    "His claw folds beside the face and the collar closes around the jaw.",
+    ""
+  ],
+  "zeus": [
+    "The lightning tips back over the shoulder as he folds into a broad squat.",
+    ""
+  ],
+  "poseidon": [
+    "The trident draws upright while his beard recoils, then his legs take the load.",
+    ""
+  ],
+  "merlin": [
+    "He pulls his head away from the glow and lets the hands settle low.",
+    ""
+  ],
+  "midas": [
+    "The gold hand folds toward his chest as his crown rocks back.",
+    ""
+  ],
+  "ra": [
+    "His disk rocks away from the ankh and the staff stays straight through the catch.",
+    ""
+  ],
+  "reaper": [
+    "The hood retreats behind the shaft and the scythe tips down after it.",
+    ""
+  ],
+  "sandman": [
+    "The raised hand draws inward and the cap swings over the low catch.",
+    ""
+  ],
+  "snowqueen": [
+    "The snowflake drops after the upper body recoils and the train follows.",
+    ""
+  ],
+  "odin": [
+    "His beard sinks behind the braced spear arm as the cloak settles.",
+    ""
+  ],
+  "hades": [
+    "The glowing palm folds toward his chest and the fork rocks in the other hand.",
+    ""
+  ],
+  "athena": [
+    "Her helmet rocks back behind the grounded shield as the owl hand lowers.",
+    ""
+  ],
+  "nightingale": [
+    "The free hand comes up near the face and the lantern dips with the apron.",
+    ""
+  ],
+  "leonardo": [
+    "His head pulls away from the paper before the page dips in his hands.",
+    ""
+  ],
+  "monster": [
+    "His stoop breaks as the shoulders recoil and the reaching claws sag.",
+    ""
+  ],
+  "invisible": [
+    "The glove comes up beside the bandages and the scarf snaps back late.",
+    ""
+  ],
+  "santa": [
+    "His chest checks against the sack and the raised boot swings down for balance.",
+    ""
+  ],
+  "gingerbread": [
+    "His small body tips back sharply and the raised heel swings under him.",
+    ""
+  ],
+  "shere": [
+    "The muzzle snaps away from the extended paw before the shoulders sink.",
+    ""
+  ],
+  "cerberus": [
+    "The middle head pulls back as the top head dips, followed by the chain and chest.",
+    ""
+  ],
+  "cheshire": [
+    "The grin ducks low between the paws and the striped tail curls above it.",
+    ""
+  ],
+  "wolf": [
+    "His breath cuts off as the muzzle snaps up and then ducks behind the paws.",
+    ""
+  ],
+  "werewolf": [
+    "The forward claw folds close to his muzzle as the shoulders turn back.",
+    ""
+  ],
+  "bigfoot": [
+    "His arms swing past the recoiling chest and settle beside the bent knees.",
+    ""
+  ],
+  "mummy": [
+    "The upper hand hesitates before both arms dip and the bandages follow.",
+    ""
+  ],
+  "tortoise": [
+    "His neck retracts beneath the shell and peeks out slowly after the catch.",
+    ""
+  ],
+  "mowgli": [
+    "He rocks onto the rear leg and catches himself beside the pup.",
+    "The pup remains still."
+  ],
+  "cyclops": [
+    "His knees buckle before the boulder comes down against the bent arms.",
+    ""
+  ],
+  "loki": [
+    "He rocks back, drops the raised shin and lets the snake sway ahead.",
+    ""
+  ],
+  "horseman": [
+    "The rider tips back in the saddle and the flaming head dips toward the horse.",
+    ""
+  ],
+  "mermaid": [
+    "Her reach breaks downward as her shoulders recoil above the trailing tail.",
+    ""
+  ],
+  "peter": [
+    "He breaks his diagonal flight by opening his arms and kicking the legs back.",
+    ""
+  ],
+  "pigs": [
+    "He jerks away from the brickwork and pulls the working hand up.",
+    ""
+  ],
+  "michael": [
+    "The sword draws close and the wings spread as the rear leg catches him.",
+    ""
+  ],
+  "suntzu": [
+    "His head pulls back before the scroll drops across his lap.",
+    ""
+  ],
+  "pegasus": [
+    "The head snaps back as the wings check and spread above the hind legs.",
+    ""
+  ],
+  "tinker": [
+    "She lifts away from the blow and draws her hand in as the wings check.",
+    ""
+  ],
+  "buddha": [
+    "The seated base stays still as his spine rocks back and the open palm lowers.",
+    ""
+  ],
+  "witch": [
+    "She tips back above the broom and her cloak swings behind her.",
+    ""
+  ],
+  "alexander": [
+    "He rocks back in the saddle while the horse checks its head and forelegs.",
+    ""
+  ],
+  "toothfairy": [
+    "Her wings close briefly and the bright wand dips after the recoil.",
+    ""
+  ],
+  "frost": [
+    "The glide stalls as the free foot swings down and the icy point wavers.",
+    ""
+  ],
+  "baba": [
+    "She ducks behind the rigid mortar rim while the pestle tips forward.",
+    ""
+  ],
+  "genie": [
+    "The smoke bends back over the fixed lamp and the folded arms sink with his chest.",
+    ""
+  ]
+}
