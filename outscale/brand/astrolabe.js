@@ -9,7 +9,7 @@ export function setPhaseArt(encounter, middle) {
   style.setProperty('--middle', (middle + 1) * 25 + '%');
 }
 
-export function mountAstrolabe({ encounter, thumbnail, weights, lineup }) {
+export function mountAstrolabe({ encounter, thumbnail, weights, lineup, revised }) {
   const header = document.querySelector('.site-header');
   const briefing = document.querySelector('.draft-briefing');
   const sky = document.createElement('div');
@@ -32,7 +32,7 @@ export function mountAstrolabe({ encounter, thumbnail, weights, lineup }) {
   // Only the crew controls stick above the scrolling cards.
   sort.closest('.shop-heading').after(byId('draft-hint'));
   const bar = byId('draft-budget');
-  byId('shop-instruction').classList.add('sr-only');
+  if (!revised) byId('shop-instruction').classList.add('sr-only');
   byId('draft-rule').classList.add('sr-only');
 
   const phases = byId('phases');
@@ -49,6 +49,19 @@ export function mountAstrolabe({ encounter, thumbnail, weights, lineup }) {
   observer?.observe(phases);
   document.body.classList.add('chart-active');
 
+  function openings(route) {
+    const choices = encounter.jobs.slice(0, 2).map((name, i) => {
+      const radio = `<input type="radio" id="route-${i}" name="opening" value="${i}" ${route === i ? 'checked' : ''}
+        ${revised ? 'aria-describedby="approach-' + i + '"' : ''}>`;
+      const title = `<label>${radio}${short.get(name) ?? name}</label>`;
+      if (!revised) return title;
+      return `<div class="approach">${title}
+        <div id="approach-${i}"><p>${encounter.briefs[i]}</p>${weights(0, i)}</div>
+      </div>`;
+    });
+    return `<div class="chart-openings" role="group" aria-label="Opening approach">${choices.join('')}</div>`;
+  }
+
   function render({ picks, route }, active) {
     const selected = active ? active + 1 : route;
     phases.innerHTML = `<div class="chart-route" role="group" aria-label="Choose a phase">
@@ -62,12 +75,8 @@ export function mountAstrolabe({ encounter, thumbnail, weights, lineup }) {
       </button>`).join('')}
     </div>
     <section class="chart-brief" data-drop="${active}" aria-label="Phase ${active + 1}">
-      ${active ? `<h2>${names[active]}</h2>` : `<div class="chart-openings" role="group" aria-label="Opening approach">
-        ${encounter.jobs.slice(0, 2).map((name, i) => `<label>
-          <input type="radio" id="route-${i}" name="opening" value="${i}" ${route === i ? 'checked' : ''}>
-          ${short.get(name) ?? name}</label>`).join('')}
-      </div>`}
-      <p>${encounter.briefs[selected]}</p>${weights(active)}
+      ${active ? `<h2>${names[active]}</h2>` : openings(route)}
+      ${active || !revised ? `<p>${encounter.briefs[selected]}</p>${weights(active)}` : ''}
     </section>
     ${picks[active].length ? lineup(picks[active], active) : ''}`;
 

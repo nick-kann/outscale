@@ -32,7 +32,8 @@ const data = async (path) => {
 }
 // Keep each review paired with its own art and decisions, including when
 // a fighter has another action in the same queue. Frame 0 is the neutral.
-const imageFor = (r) => (r.frozen ? 'audit/four/' : 'art/') + r.id + '.png'
+const imageFor = (r) =>
+  (r.state === 'idle' ? 'audit/idles/' : r.frozen ? 'audit/four/' : 'art/') + r.id + '.png'
 const previousImage = (r) => 'audit/' + r.archive + '/' + r.id + '.png'
 async function loadImage(path) {
   const image = new Image()
@@ -456,9 +457,12 @@ Promise.all([
   originalReview ? {} : data('audit/selected/notes.json'),
   originalReview ? {} : data('audit/four/clips.json'),
   four || !deciding ? data('audit/four/notes.json') : {},
+  data('audit/idles/clips.json'),
   deciding ? import('./possible.js?review=3') : null
 ])
-  .then(([art, report, previous, changes, selectedClips, selectedNotes, lastClips, lastNotes, module]) => {
+  .then(([art, report, previous, changes, selectedClips, selectedNotes, lastClips, lastNotes, idles, module]) => {
+    // Historical frame numbers and feedback refer to the pre-redraw poses.
+    for (const [id, sequence] of Object.entries(idles)) art.fighters[id].idle.sequence = sequence
     atlas = art
     init(report, previous, changes, selectedClips, selectedNotes, lastClips, lastNotes, module?.createReview)
   })

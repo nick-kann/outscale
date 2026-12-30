@@ -108,6 +108,7 @@ for (const archive of ['repairs', 'selected', 'four']) {
     const prior = json(dir + 'clips.json')
     const notes = json(dir + 'notes.json')
     const locked = json('audit/four/clips.json')
+    const priorIdles = json('audit/idles/clips.json')
     const reports = json('audit/textures.json')
     const { width: w, height: h, columns } = atlas
     function pixels(sheet, frame) {
@@ -129,7 +130,7 @@ for (const archive of ['repairs', 'selected', 'four']) {
         assert.equal(!!notes[s]?.[id]?.[0], !!before, key)
         if (!before) continue
         count++
-        const historical = archive === 'selected' && locked[s]?.[id]
+        const historical = s === 'idle' ? priorIdles[id] : archive === 'selected' && locked[s]?.[id]
         const now = historical || actions[s].sequence
         assert.deepEqual(
           before.map((p) => p[1]),
@@ -140,7 +141,7 @@ for (const archive of ['repairs', 'selected', 'four']) {
         old ??= PNG.sync.read(read(dir + id + '.png'))
         current ??= PNG.sync.read(read('art/' + id + '.png'))
         if (historical) {
-          frozen ??= PNG.sync.read(read('audit/four/' + id + '.png'))
+          frozen = PNG.sync.read(read((s === 'idle' ? 'audit/idles/' : 'audit/four/') + id + '.png'))
           assert.deepEqual(pixels(frozen, 0), pixels(current, 0), key + ' neutral reference')
         }
         assert.ok(

@@ -1,5 +1,17 @@
 # Animation review
 
+## Individual idles
+
+After the [five approved examples](preview/idle-five.gif), the remaining 85 fighters received 1,219 individually timed frames. Each [loop](idles/) has 13–16 poses and lasts 2.105–2.890 seconds. The longest hold is 341 ms. Watch the Piper tap a foot, Cerberus turn his heads in sequence and Pegasus lift his wings in the [comparison viewer](README.md#specialist-review).
+
+Astra reviewed each frame against its neighbors and the timing sheet, then rechecked corrections. These included Achilles’s spear shaft, Ares’s shield rim against his shin, Apollo’s arrow, Lupin’s hat brim, Houdini’s forearm and gaps in cloak linings. The viewer shows [notes by fighter](audit/idle.json), with [Perseus recorded separately](report.mjs).
+
+Twelve loops retain a raised heel, extended stride or rearing mount from the source pose. Hermes holds a sprint and Pegasus stays reared through the wingbeat. On Perseus’s mirror a small glint moves while the larger diagonal reflection stays fixed.
+
+The five approved sheets matched their prior exports. All 90 neutral poses and all 4,320 frames across 540 other actions kept their pixels and timing. The [archived idles](preview/audit/idles/) also keep earlier texture feedback tied to the exact frames that were reviewed.
+
+In Chrome at 390 × 844, all 85 fighters animated on both teams in both arenas, ten fighters at a time. Reduced motion held the last group still on each board. Sustained playback on a physical phone remains to be checked.
+
 ## Texture repairs
 
 ### Four follow-up clips

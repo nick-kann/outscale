@@ -41,7 +41,7 @@ export function prepare(id) {
       clip.keys = initial.keys.map(([, p], i) => [frames[i].ms, p])
       clip.render = (_, i) => frames[i].parts
     } else if (original) clip.keys = base.walk.keys
-    return revise && id !== 'perseus' ? revise({ id, rig, src, palette, clip, paint }) : clip
+    return revise && (id !== 'perseus' || state === 'idle') ? revise({ id, rig, src, palette, clip, paint }) : clip
   }
   return { action, original, neutral, palette }
 }

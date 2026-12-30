@@ -190,7 +190,12 @@
  #play .links #alter{font-size:.86em}
  .sheetTop .timed{font-size:.6em}
  #deckStrip{padding:1.2cqh 2cqw 1.6cqh}
- #deckStrip img{height:8cqh;max-height:none}
+ #deckStrip button{width:min(100%,8cqh);justify-self:center}
+ #deckStrip button img{height:8cqh}
+ #deckPreview{
+  --width:min(46cqh,48%,460px);width:var(--width);transform:none;
+  left:clamp(0%,var(--anchor) - var(--width)/2,100% - var(--width));
+ }
  #play #sheet:has(#grid){
   display:grid;grid-template-columns:minmax(0,1fr) 31%;gap:1.5cqh 2cqw;
   grid-template-rows:auto auto minmax(0,1fr) auto auto;

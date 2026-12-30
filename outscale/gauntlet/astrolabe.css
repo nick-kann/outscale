@@ -186,3 +186,29 @@
   .astrolabe #game .villain small { font-size:8px }
   .astrolabe #game .villain h2 { font-size:20px }
 }
+
+.revised #game #start-run { text-transform:uppercase; letter-spacing:.06em }
+
+/* Use the original display lettering for opponents, distinct from the recruits. */
+.revised #results .tally-list h2 {
+  font:400 clamp(21px,6vw,30px)/1.04 var(--display); letter-spacing:.02em;
+}
+
+/* Keep the scores legible against each boss print. */
+.revised #results #gauntlet-result-title {
+  font:400 clamp(39px,11vw,58px)/1 var(--display); letter-spacing:.01em;
+  text-shadow:0 2px 0 #05171a,0 2px 9px #05171a;
+}
+.revised .run-results :is(.tally-score,.versus-score) {
+  font:400 clamp(33px,9vw,45px)/1 var(--display); letter-spacing:.02em;
+}
+.revised #results.run-results .phase-total {
+  font:400 clamp(27px,7vw,36px)/1 var(--display); letter-spacing:.02em;
+}
+.revised #results .fight-row .phase-total {
+  color:var(--brass-ink); text-shadow:0 2px 1px #031015,0 0 6px #031015;
+}
+.revised .fight-row .fight-toggle::before {
+  background:linear-gradient(transparent 16%,#04141838 38%,#041418cf 78%,#041418f5),
+    radial-gradient(ellipse at 87% 80%,#031015c9,transparent 54%);
+}

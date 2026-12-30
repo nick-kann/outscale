@@ -27,9 +27,30 @@
 #premades small{display:block;color:#e3d4c2;font-size:17px;margin-top:3px;line-height:1.05}
 #premades .custom{grid-row:1;background:linear-gradient(95deg,#234047,#111a22)}
 .addDeck{display:grid;place-items:center;font:36px Book;color:var(--gold)}
-#deckStrip{display:grid;grid-template-columns:repeat(10,1fr);padding:7px 0 15px;align-items:end}
-#deckStrip img{width:100%;max-height:45px;object-fit:contain}
-#deckStrip img:first-child{filter:drop-shadow(0 0 3px #ffbc45)}
+#deckDismiss{position:absolute;inset:0;z-index:1;background:#07040b66}
+#deckDismiss:not([hidden])+#deckStrip{pointer-events:none}
+#deckStrip button{pointer-events:auto}
+#deckStrip{position:relative;z-index:2;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));padding:7px 0 15px;align-items:end}
+#deckStrip button img{display:block;width:100%;height:45px;object-fit:contain}
+#deckStrip button:first-child img{filter:drop-shadow(0 0 3px #ffbc45)}
+#deckStrip button[aria-expanded=true] img{filter:drop-shadow(0 0 4px #77e7f3)}
+#deckPreview{
+ position:absolute;bottom:100%;width:336px;max-width:100%;height:auto;aspect-ratio:116/178;
+ left:50%;transform:translateX(-50%);pointer-events:none;container-type:inline-size;
+ box-shadow:0 6px 24px #070409ed,0 0 12px color-mix(in srgb,var(--rim) 40%,transparent);text-align:center
+}
+#deckPreview img{height:50%;object-position:50% 27%}
+#deckPreview b{width:21cqw;height:21cqw;font-size:13cqw;line-height:21cqw}
+#deckPreview small{
+ position:absolute;top:6cqw;right:6cqw;padding:1cqw 3cqw;color:var(--flash);background:#100d1dea;
+ font:500 4cqw Book;text-transform:uppercase;letter-spacing:.1em;border:1px solid var(--rim)
+}
+#deckPreview>div{position:absolute;inset:46% 7% 5%;line-height:1.12;display:flex;flex-direction:column}
+#deckPreview strong{font-size:8.2cqw;font-weight:500;display:block;color:var(--flash)}
+#deckPreview .attributes{font-size:5.5cqw;padding:1.4cqw 0 2.3cqw;border-bottom:1px solid;border-image:var(--line) 1}
+#deckPreview h3{font:500 7.2cqw/1.05 Book;color:var(--gold);margin:auto 0 1.2cqw;padding-top:2.5cqw}
+#deckPreview p{margin:0 0 auto;font-size:5.6cqw;text-wrap:balance}
+#deckPreview p.dense{font-size:4.9cqw}
 #play #sheet{background:linear-gradient(165deg,#19121dfa,#110d17fb 52%,#100e18)}
 #play #sheet .sheetTop small{letter-spacing:1.2px;font-size:14px;text-align:right}
 .interlude{margin:auto 7px;text-align:center;font-size:21px}

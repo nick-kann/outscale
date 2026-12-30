@@ -315,3 +315,122 @@ body[data-draft-ui=astrolabe]:has(.draft-loading) .wordmark { width:190px }
 @media(max-width:370px) {
   .astrolabe .tally-row .tally-stage { --seal:16px }
 }
+
+/* Compare both routes before drafting. Keep the stat names and their weights
+   together, even on phones where the illustrations share a single row. */
+.revised .chart-brief:has(.chart-openings) { border:0; padding:0; min-height:0 }
+.revised .chart-openings {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; gap:10px;
+}
+.revised .approach {
+  position:relative; display:flex; flex-direction:column; padding:10px 12px 12px;
+  border:1px solid var(--rule); background:#071b1e; border-radius:5px;
+}
+.revised .approach:has(:checked) {
+  background:linear-gradient(140deg,#263c37,#102525); border-color:var(--brass-ink);
+  box-shadow:inset 0 2px var(--brass-ink);
+}
+.revised .approach:focus-within { outline:2px solid var(--ivory); outline-offset:2px }
+.revised .approach label { min-height:32px; color:var(--ivory); text-wrap:balance }
+.revised .approach label::after { content:""; position:absolute; inset:0 }
+.revised .approach label:has(:checked) { color:var(--brass-ink) }
+.revised .approach > div { display:flex; flex:1; flex-direction:column }
+.revised .approach p {
+  text-align:left; font:italic 15px/1.2 var(--serif); text-wrap:pretty;
+  color:#e7e2cf; margin:4px 0 10px;
+}
+.revised .approach .phase-stat-hints {
+  display:grid; grid-template-columns:1fr; align-content:start; gap:3px;
+  margin-top:auto; padding-top:8px; border-top:1px solid var(--rule); min-height:74px;
+}
+.revised .approach .phase-stat-hints li { gap:6px; font-size:14px; color:var(--ivory) }
+.revised .approach .stat-weight { margin-left:auto }
+
+/* The list sits directly over the boss illustration on phases two and three. */
+.revised .chart-brief { container-type:inline-size }
+.revised .chart-brief > .phase-stat-hints {
+  gap:6px; padding:6px 12px; background:#06191d; color:var(--ivory);
+  border:1px solid #d9b77f80; border-radius:5px; box-shadow:0 2px 4px #03141650;
+}
+.revised .chart-brief > .phase-stat-hints li { font-size:15px; gap:5px }
+.revised .chart-brief > .phase-stat-hints li + li {
+  padding-left:10px; margin-left:4px; border-left:1px solid var(--rule); border-radius:0;
+}
+.revised .chart-brief .stat-weight { font-size:1.13em; color:#ffd187; line-height:1 }
+@container (max-width:425px) {
+  .revised .chart-brief > .phase-stat-hints { padding:6px 8px; gap:5px }
+  .revised .chart-brief > .phase-stat-hints li { font-size:13px; gap:4px }
+  .revised .chart-brief > .phase-stat-hints li + li { padding-left:6px; margin-left:1px }
+}
+@container (max-width:345px) {
+  .revised .chart-brief > .phase-stat-hints:has(li:nth-child(3)) li {
+    display:grid; grid-template-columns:auto auto; justify-items:center; gap:2px 3px;
+  }
+  .revised .chart-brief > .phase-stat-hints svg { width:15px; height:15px }
+  .revised .chart-brief > .phase-stat-hints .stat-weight { grid-column:1/-1; line-height:.65 }
+}
+
+/* Let the crew controls sit on the page grain until the cards slide under them. */
+.revised .shop-heading {
+  --gutter:3vw;
+  position:sticky; top:0; z-index:6; gap:0 16px;
+  margin:0 calc(-1 * var(--gutter)) 5px; padding:7px var(--gutter) 0;
+  border-bottom:1px solid var(--rule);
+  background:linear-gradient(105deg,#133335f7,#0b2326fa 74%),url(../art/paper.svg),var(--sea);
+}
+.revised #sort { flex:1; gap:5px }
+.revised #sort::after {
+  content:""; flex:1; height:1px; margin-left:10px;
+  background:linear-gradient(90deg,var(--rule),#f1c7849c,var(--rule));
+}
+.revised #shop-instruction {
+  display:block; margin:0; padding:2px 0 10px;
+  color:var(--ivory); font:700 17px/1.15 var(--serif); letter-spacing:0; text-transform:none;
+}
+.revised #shop-instruction span {
+  color:var(--brass-ink); font:900 11px var(--body); letter-spacing:.08em;
+  text-transform:uppercase; margin-right:6px;
+}
+.revised #shop-instruction b { color:var(--brass-ink) }
+.revised #cards { scroll-margin-top:100px }
+.revised #cards button { scroll-margin-top:108px }
+@media(max-width:940px) {
+  .revised .shop-heading {
+    --gutter:var(--edge);
+    padding-top:4px; margin-bottom:6px; column-gap:12px;
+  }
+  .revised:not(:has(.show-weights)) .shop-heading {
+    background:linear-gradient(transparent,#03161999 24%,#031619aa 82%,transparent);
+  }
+  .revised #shop-instruction { text-align:center }
+  .revised #draft-budget.show-weights #active-mission { display:none }
+  .revised:has(.show-weights) #notice { bottom:calc(80px + env(safe-area-inset-bottom)) }
+}
+@media(min-width:385px) and (max-width:740px) {
+  .revised .shop-heading #relics::before { display:block; font-size:10px }
+}
+@media(max-width:740px) {
+  .revised .shop-heading #relics .token b { background:#0a2225; border-radius:3px }
+}
+@media(max-width:540px) {
+  .revised .chart-hero { height:clamp(150px,40vw,202px) }
+  .revised .chart-hero h1 { bottom:26%; font-size:clamp(40px,11vw,54px) }
+  .revised .chart-brief:has(.chart-openings) { margin-top:11px }
+  .revised .backup-hint { display:none }
+  .revised #draft-hint { font-size:12px; margin-bottom:6px }
+  .revised .shop-heading { margin-bottom:4px; padding-top:2px; column-gap:9px }
+  .revised #sort::after { margin-left:4px }
+  .revised .chart-openings { gap:7px }
+  .revised .approach { padding:5px 8px 6px }
+  .revised .approach label { min-height:26px; font-size:14px; gap:5px }
+  .revised .approach p { font-size:13px; margin:2px 0 6px }
+  .revised .approach .phase-stat-hints { gap:1px; min-height:55px; padding-top:5px }
+  .revised .approach .phase-stat-hints li { font-size:12px; gap:4px; line-height:15px }
+  .revised .approach .phase-stat-hints svg { width:14px; height:14px }
+  .revised #shop-instruction { font-size:15px; padding-block:1px 7px }
+  .revised #shop-instruction span { font-size:10px; margin-right:3px }
+}
+@media(max-width:369px) {
+  .revised #shop-instruction { font-size:14px }
+  .revised #shop-instruction span { margin-right:2px; letter-spacing:.04em }
+}

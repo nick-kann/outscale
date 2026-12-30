@@ -13,8 +13,9 @@ const { width, height, columns } = atlas
 const current = { batches, notes: {} }
 const previous = json('preview/audit/previous/clips')
 const endings = ['victory', 'defeat']
+const idles = json('preview/audit/idles/clips')
 const changes = {
-  idle: 'The mirror tips slightly and a highlight moves across the glass. Both sandals stay planted.',
+  idle: 'He raises the mirror as a glint crosses the glass. The sword stays low and both sandals hold.',
   walk: 'Watch the sandals at steps 1 and 5. The near leg changes from leading to trailing. Steps 3 and 7 are the passes.',
   attack: 'Perseus winds up behind his shoulder, then cuts past the rim of the mirror and finishes low.',
   damage: 'The shield recoils toward his chest and his weight shifts onto the rear leg.',
@@ -29,6 +30,7 @@ for (const state of states) {
   const notes = json('audit/' + state)
   assert.deepEqual(Object.keys(notes).sort(), batches.flat().sort(), state + ' reviews')
   reviews[state] = { ...notes, perseus: [changes[state], ''] }
+  if (state === 'idle') reviews.idle.perseus[1] = 'The broad diagonal reflection stays in place on the mirror.'
   if (endings.includes(state)) {
     reviews[state] = json('audit/finale-' + state)
     assert.deepEqual(Object.keys(reviews[state]).sort(), [...ids].sort(), state + ' ending reviews')
@@ -64,6 +66,7 @@ for (const id of ids) {
     const [note, caveat] = reviews[state][id]
     assert(note?.trim() && typeof caveat === 'string', id + '/' + state)
     const row = [note, caveat, changed]
+    if (state === 'idle') row.push(differs(load('audit/idles/' + id), b, idles[id], atlas.fighters[id].idle.sequence))
     if (endings.includes(state))
       row.push(differs(prior, b, previous[id][state].sequence, atlas.fighters[id][state].sequence))
     current.notes[state][id] = row
