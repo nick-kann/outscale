@@ -28,7 +28,7 @@ function allow(key,max){
 export default {
  async fetch(req,env){
   const url=new URL(req.url)
-  if(url.pathname==='/health')return json({version:core.rulesVersion,rooms:!!env.ROOMS})
+  if(url.pathname==='/health')return json({version:core.rulesVersion,rooms:!!env.ROOMS,release:env.PANTHEON_RELEASE})
   const origin=req.headers.get('Origin')
   if(origin!=='https://playoutscale.com'&&!(env.LOCAL==='yes'&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)))return fail('origin',403)
   const cors={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'POST, OPTIONS',
