@@ -38,7 +38,9 @@ with sync_playwright() as pw:
             assert page.evaluate("""()=>{
                 const r=document.createRange()
                 r.selectNodeContents($('powerName'))
-                return r.getBoundingClientRect().right < $('abilityDemo').getBoundingClientRect().left
+                const title=r.getBoundingClientRect(),demo=$('abilityDemo').getBoundingClientRect()
+                // On desktop the example sits above the title. Mobile places it to the right.
+                return wide ? demo.bottom<title.top : title.right<demo.left
             }"""),who
             assert page.inner_text('#powerInfo') == page.evaluate('cards[active][6]')
             page.locator('.backOrders').tap()

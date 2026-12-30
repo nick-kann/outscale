@@ -1,4 +1,4 @@
-"""Check the public battlefield, panel and pointer geometry across breakpoints."""
+"""Check the continuous arena, shared controls and pointer geometry across breakpoints."""
 from playwright.sync_api import sync_playwright
 from preview import base, launch
 
@@ -19,7 +19,19 @@ def resize(page, width, height, desktop):
     }"""), (width, height)
 
 
+def check_scenery(page):
+    assert page.evaluate("""()=>{
+        if(!wide)return $('vista').hidden && getComputedStyle($('world')).visibility==='visible'
+        const art=$('vista').getBoundingClientRect(), dock=$('dock').getBoundingClientRect()
+        const field=$('arena').getBoundingClientRect()
+        return art.left<=field.left && art.right>=dock.right && art.bottom>=dock.bottom-.5 &&
+            getComputedStyle($('dock')).backgroundImage==='none' &&
+            getComputedStyle($('arena')).boxShadow==='none' && getComputedStyle($('dock')).boxShadow==='none'
+    }""")
+
+
 def check_board(page):
+    check_scenery(page)
     # Test both button hits and the independent projection used on drag.
     misses = page.evaluate("""()=>{
         const buttons=Array.from($('hit').children)
@@ -62,14 +74,17 @@ with sync_playwright() as pw:
     # Keep a summon preview and a planned move across changes of orientation.
     page.wait_for_function('performance.now()>ignoreClickUntil')
     card.click()
+    assert page.locator('#abilityDemo').is_visible()
     page.click('#hit [data-k="0"]')
     resize(page, 390, 844, False)
+    check_scenery(page)
     assert page.evaluate("card==='mulan' && slot===0 && !lift")
     page.emulate_media(reduced_motion='reduce')
     for w,h in [(900,540),(1024,840),(2048,1088)]:
         resize(page, w, h, w>=900)
         check_board(page)
         assert page.evaluate("card==='mulan' && slot===0")
+        assert page.evaluate("$('powerInfo').getBoundingClientRect().bottom<=document.querySelector('footer').getBoundingClientRect().top")
     page.keyboard.press('Escape')
     page.evaluate("""()=>{
         const s=createMatch([starter,starter],42)
@@ -95,6 +110,10 @@ with sync_playwright() as pw:
     for w,h in [(390,844),(1440,900)]:
         resize(page, w, h, w>=900)
         assert page.evaluate("mode==='plan' && active==='robin' && pending?.to===22")
+        assert page.locator('#commands button .glyph:visible').count() == 1
+        assert page.locator('#commands .walk .glyph').is_visible()
+        assert page.locator('#commands canvas:not(.glyph)').count() == 0
+        assert page.evaluate("""()=>getComputedStyle(document.querySelector('#commands .skill'),':before').content==='"i"' """)
     page.keyboard.press('ArrowRight')
     page.wait_for_function("mode==='ready' && orders.robin.to===22")
     assert not errors, errors

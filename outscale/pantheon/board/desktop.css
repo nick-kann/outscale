@@ -1,50 +1,33 @@
-.commandIcon{display:none}
-/* Public game, wide screens. The viewport sets the stage size, and each
-   column scales its own typography and artwork within that stage. */
+/* Both arenas continue behind the orders on the same pixel grid. */
 @media (min-width:900px) and (min-height:540px) and (min-aspect-ratio:6/5){
- #viewport{
-  --wide:1;
-  container-type:size;
-  background:radial-gradient(ellipse at 42% 30%,#532d2a,#170f18 61%,#09080d);
- }
- #vista{
-  position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;
-  opacity:.36;mask-image:linear-gradient(#000b,#000 54%,transparent 98%);
- }
+ #viewport{--wide:1;container-type:size;background:#09080d;overflow:clip}
+ #viewport.laurelView{background:#070c13}
  #play{
-  transform:translate(-50%,-50%);width:min(95cqw,158cqh);height:min(94cqh,72cqw);
+  transform:translate(-50%,-50%);width:min(94cqw,163cqh);height:100%;
   display:grid;grid-template-columns:61% 37%;gap:2%;grid-template-rows:100%;
   background:none;overflow:visible;container-type:size;
-  --brass:#aa7c4e;--glint:#ffdda0;
-  --glow:#8b482a52;--ink:#141017;
  }
- #play.laurel{--glow:#32787d50;--ink:#0b141f;--brass:#90805b}
- #arena,#dock{
-  position:relative;inset:auto;height:auto;min-width:0;
-  box-shadow:0 0 0 1px #413135,0 0 0 3px #140e14,0 0 0 4px var(--brass),0 12px 30px #07040cdc;
- }
- #arena,#fly{overflow:clip}
+ #arena,#dock{position:relative;inset:auto;height:auto;min-width:0}
  #field{width:420px;transform-origin:0 0}
- #world,#weather,#flight,#fly canvas{height:auto}
- #play #dock,#play #sheet{
-  background:radial-gradient(ellipse at top,var(--glow),transparent 60%),linear-gradient(112deg,#ffffff03,transparent 70%),var(--ink);
+ #vista{position:absolute;top:0;pointer-events:none;image-rendering:pixelated}
+ #world{visibility:hidden}
+ #weather,#flight,#fly canvas{height:auto}
+ #fly{overflow:clip}
+ #play #dock{container-type:size;background:none}
+ #play #dock:before{
+  inset:0 -30% 0 -6%;pointer-events:none;
+  background:radial-gradient(ellipse at 45% 70%,#08061150,transparent 68%);
  }
- #dock{container-type:size}
- #dock:before,#play.laurel #dock:before{
-  inset:6px;border:1px solid #d2a16640;background:none;pointer-events:none;
+ #play:not([data-mode=plan]) #dock:before,#play:has(#signature:not([hidden])) #dock:before{
+  background:radial-gradient(ellipse at 44% 46%,#0806119c,#0806114f 49%,transparent 73%);
  }
- /* Corner fittings stay clear of the edge tiles and controls. */
- #arena:after,#dock:after{
-  content:'';position:absolute;inset:0;z-index:8;pointer-events:none;
-  --cap:linear-gradient(var(--glint) 0 0);
-  --gem:linear-gradient(45deg,transparent 34%,var(--glint) 35% 65%,transparent 66%);
-  background:
-   var(--cap) top left,var(--cap) top right,var(--cap) bottom left,var(--cap) bottom right,
-   var(--cap) top left,var(--cap) top right,var(--cap) bottom left,var(--cap) bottom right,
-   var(--gem) 5px 5px,var(--gem) right 5px top 5px,var(--gem) left 5px bottom 5px,var(--gem) right 5px bottom 5px;
-  background-size:32px 2px,32px 2px,32px 2px,32px 2px,2px 32px,2px 32px,2px 32px,2px 32px,4px 4px,4px 4px,4px 4px,4px 4px;
-  background-repeat:no-repeat;
+ #field:before{
+  content:'';position:absolute;inset:0 -100vw auto;height:83px;
+  background:linear-gradient(180deg,#070511ea,#0705117a 45%,transparent);
+  z-index:1;pointer-events:none;
  }
+ #play header,#play.laurel header,#play[data-mode=lobby] #crest{background:none}
+ #play header,#play[data-mode=lobby] #crest{z-index:6}
  #time{bottom:1px;left:63%;width:37%;height:3px}
  #message,.linkStatus{top:15%;left:30.5%;font-size:clamp(16px,2.9cqh,24px)}
  #message{max-width:60%;white-space:normal}
@@ -52,71 +35,43 @@
  #tools:has(#resumeDuel){flex-wrap:wrap;gap:.4em}
  #tools #resumeDuel,#tools:has(#resumeDuel) .homeLink{margin:0;padding:.45em .6em}
  #play:has(#sheet:not([hidden])) #message{left:50%;top:8%}
- nav{
-  height:clamp(48px,7vh,72px);background:linear-gradient(#21171c,#100d14);
-  border-bottom:1px solid #986e45;gap:1.5vw;
-  font-size:clamp(16px,2.4vh,24px);
- }
- #gameMark{position:absolute;left:3vw;display:flex;align-items:center;gap:.55em;font-size:1.2em;text-transform:uppercase;letter-spacing:.13em;color:var(--gold)}
- #gameMark canvas{width:1.18em;image-rendering:pixelated}
- nav button,nav #watch{font-size:1em;min-width:0;padding-inline:1em;letter-spacing:.03em}
- nav button[aria-pressed=true]{background:linear-gradient(0deg,#dc934f26,transparent 88%)}
- nav button[aria-pressed=true]:before{content:'';width:.36em;height:.36em;transform:rotate(45deg);background:#ffd88f;box-shadow:0 0 8px #ef9611}
- nav button[aria-pressed=true]:after{height:2px}
- nav #watch{position:absolute;right:3vw;border:1px solid #af855983;height:68%;gap:.6em}
- nav #watch:before{
-  display:block;background:var(--book) center/contain no-repeat;width:1.2em;height:1.2em;
-  clip-path:none;image-rendering:pixelated;
- }
- nav button:hover:not(:disabled),#watch:hover{color:#fff2cb;background-color:#f6b96a12}
- #play header{padding:8px 14px 0;grid-template-columns:1fr 60px 1fr;height:68px}
+ nav{height:clamp(42px,5.5vh,62px);gap:2vw}
+ nav button,nav #watch{font-size:clamp(16px,2.25vh,23px);padding-inline:1em}
+ nav button:enabled:hover,header .side button:enabled:hover{color:var(--cream)}
+ #play header{height:68px;grid-template-columns:1fr 66px 1fr}
  header .side{font-size:17px;grid-template-rows:21px 19px;column-gap:10px}
- header .side button{font-weight:600;display:flex;align-items:center;gap:.35em}
- header .side small{font-size:13px}
- header .fighters{font-size:14px;gap:4px}
- header .fighters b{font-size:15px}
+ header .side small,header .record{font-size:14px}
+ header .record b{font-size:15px}
  header .fighters canvas{width:13px}
- header .fighters:after{
-  content:'Lost ' attr(data-lost);font-size:13px;color:var(--cream);
-  border-inline-start:1px solid #c39f796b;padding-inline-start:7px;margin-inline-start:2px;
- }
- header .side button:not(:disabled):before{content:'ⓘ';font-size:.7em}
- header .side button:enabled:hover{color:#fff8f0}
-
  #round{font-size:10px}
  #round b{font-size:25px}
  #omens:not(:empty){top:51px;font-size:13px;line-height:1.1}
  #hit button:hover{background:#ffdeb30a;box-shadow:inset 0 0 0 1px #ffdf9259}
 
  /* Reserve a stable command bar, including during a drag or a paused replay. */
- #dock section{inset:0 0 21%;padding:0 6.5%;font-size:clamp(16px,3cqh,26px)}
+ #dock section{inset:0 0 18%;padding:0 6.5%;font-size:clamp(16px,3cqh,28px)}
  footer{
-  inset:auto 6.5% 0;height:21%;display:flex;flex-direction:column;
-  justify-content:space-evenly;align-items:stretch;text-align:center;gap:0;
-  font-size:clamp(15px,2.85cqh,25px);
+  inset:auto 6.5% 0;height:18%;justify-content:space-evenly;align-items:center;
+  font-size:clamp(15px,2.8cqh,26px);gap:.55em;
  }
  footer:before{top:0}
- #desc{flex:none;font-size:1em;text-wrap:balance}
- #desc b{font-size:.75em;letter-spacing:.14em;margin-bottom:.28em}
- #desc.compact,#desc.compact span{font-size:.94em;line-height:1.08}
- #tools{justify-content:center;gap:1.75cqw}
+ #desc{font-size:1em;text-wrap:balance}
+ #desc b{font-size:.75em;letter-spacing:.12em;margin-bottom:.32em}
+ #desc.compact,#desc.compact span{font-size:.92em;line-height:1.1}
+ #tools{gap:1em}
  #tools:empty,#desc:empty{display:none}
- #tools button,#tools .hint,.homeLink{font-size:1em;min-height:0}
- #tools button,.links button,.homeLink{
-  justify-content:center;padding:.45em .64em;line-height:1.1;border:1px solid #b0885c80;
-  background:#120f1959;color:var(--gold);box-shadow:inset 0 0 0 2px #100b138c;
+ #tools button,#tools .hint,.homeLink{font-size:1em;min-height:0;padding:.38em 0}
+ #tools button+button:before{left:-.5em}
+ #tools .glyph{width:.84em}
+ #tools button.quiet{font-size:.97em}
+ #tools .backOrders{min-width:0;padding:.42em .78em}
+ #dock button:enabled:hover,#sheet button:enabled:hover,.homeLink:hover{color:#fff1cc;filter:brightness(1.16)}
+ footer:has(#tools>:nth-child(2)),footer:has(#tools .hint){
+  flex-direction:column;gap:0;text-align:center;
  }
- #tools .hint{text-align:center;max-width:none}
- #tools button.quiet{font-size:.95em}
- #tools button+button:before{display:none}
- #tools .go,#play .links.tail button:last-child,.interlude #proceed,.interlude #copy{
-  background:linear-gradient(#623524,#38202a);border:1px solid #dcac6d;color:#ffebbb;
-  box-shadow:inset 0 0 0 2px #1b1013,inset 0 0 0 3px #dfb77751,0 3px 6px #05040780;
- }
- #tools .go{flex:1;font-size:1.12em}
- #tools .glyph{width:.8em}
- #dock button:hover,#sheet button:not(:disabled):hover,.homeLink:hover{border-color:var(--glint);background-color:#df9b4826;filter:brightness(1.22)}
- #tools:has(button:nth-child(4)) button{padding-inline:.38em;font-size:.9em}
+ footer:has(#tools>:nth-child(2)) #desc,footer:has(#tools .hint) #desc{flex:none}
+ #tools .hint{max-width:none}
+ #tools:has(button:nth-child(4)){font-size:.93em}
 
  /* Lobby and rival selection */
  #play[data-mode=lobby] #crest{padding-top:11px}
@@ -129,13 +84,11 @@
  #play #lobby h2:before,#play #lobby h2:after{flex:1;margin:0;width:auto}
  #play #profiles{display:grid;gap:2.4cqh;margin:0}
  #play #profiles button{height:15cqh;padding-inline:3.5%;gap:3%;font-size:1.22em}
- #play #lobby.front #profiles button{height:19cqh;font-size:1.32em;padding-inline:5%;gap:5%}
+ #play #lobby.front #profiles button{height:17cqh;font-size:1.32em;padding-inline:5%;gap:5%}
  #play #profiles img{width:22%;height:85%;object-fit:contain}
  #play #profiles small{font-size:.72em;text-wrap:balance;line-height:1.12}
  #play #profiles .glyph{position:absolute;right:3%;width:5%}
- #play #profiles button:not(:has(.glyph)){box-shadow:inset 0 0 0 3px #120d19,0 4px 10px #05020a80}
- #play #profiles button:has(.glyph){border:1px solid #886b4d85;padding-right:8%}
- #play #profiles button[aria-pressed=true]{border-color:#ebbf7e;border-image:none;background-color:#b6762f24}
+ #play #profiles button:has(.glyph){padding-right:8%}
  .homeLink{padding:.6em 1.6em}
 
  /* Summons. Keep the cards in hand-sized rows with the energy meter above. */
@@ -165,33 +118,28 @@
  #hand .emptyHand{color:var(--gold);font-size:1.6em}
 
  /* Orders. Portrait, stats and actions share the same active fighter. */
- #plan{display:grid;grid-template-rows:27% 22% 51%;justify-items:center}
+ #plan{display:grid;grid-template-rows:33% 21% 46%;justify-items:center}
  #heroBox,#bio,#commands,.heroTitle,.role,.stats{position:relative;inset:auto}
- #heroBox{height:92%;width:auto;aspect-ratio:1;align-self:end}
- #heroBox #bank{width:180%;height:100%;bottom:-6%}
+ #heroBox{height:85%;width:auto;aspect-ratio:1;align-self:end}
+ #heroBox #bank{display:none}
  #bio{width:100%;align-self:center}
  .role{font-size:.66em}
  .heroTitle{font-size:1.67em;margin:.09em auto .19em}
- .stats{gap:0;font-size:1em}
- .stats span{width:31%;justify-content:center;gap:.34em}
- .stats span+span{border-left:1px solid #ae8d675c}
+ .stats{font-size:1em;gap:.8em}
  .stats small{font-size:.68em}
- #commands{width:100%;padding:1.5cqh 0 3cqh;grid-template-rows:repeat(4,1fr);gap:1cqh}
- #commands button,#commands button.skill{
-  width:100%;height:auto;font-size:1.07em;padding:0 6% 0 17%;gap:.5em;
-  border:1px solid #92745075;color:#ffebca;
-  background:linear-gradient(100deg,#f3c3890b,#13101b4f);
- }
- #commands button.skill{font-size:1em;color:#ffd589}
- #commands button[aria-pressed=true]{
-  background:linear-gradient(105deg,#90501e6b,#6f382a7a);border-color:#ffce84;
-  color:#ffe393;box-shadow:inset 0 0 0 2px #1c1019,inset 0 0 0 3px #e7aa5644;
- }
- #commands button .glyph{left:auto;right:5%;width:.92em}
- #commands .commandIcon{display:block;position:absolute;left:4.5%;width:1.48em;image-rendering:pixelated}
- #commands button[aria-pressed=true]:before{display:none}
- #commands button.unavailable{opacity:.56;cursor:help}
- #play[data-mode=plan] #tools button{width:100%}
+ #commands{width:87%;padding:1.5cqh 0 3cqh;grid-template-rows:repeat(4,1fr)}
+ #commands button{height:auto;font-size:1.22em;padding-left:1.75em}
+ #commands button .glyph{width:.87em;left:.23em}
+ #commands button.skill{font-size:1.06em;padding-left:2em}
+ #commands button.skill:before{left:.34em;top:50%;transform:translateY(-50%);width:1em;height:1em;font-size:.89em;line-height:1em}
+ #commands button.unavailable{cursor:help;opacity:.8}
+ #dock #signature{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.5cqh}
+ #abilityDemo{position:static;width:min(95%,48cqh);height:auto;flex-shrink:1;min-height:0;object-fit:contain}
+ #signature small{font-size:.76em;letter-spacing:.09em}
+ #signature h2,#signature .long{font-size:1.46em;line-height:1.04;margin:0;text-wrap:balance}
+ #signature p,#signature.dense p{font-size:1em;line-height:1.26;text-wrap:balance}
+ #signature.dense p{font-size:.9em}
+ #signature.dense #abilityDemo{width:min(84%,38cqh)}
 
  /* Reveal, replay, fighter inspection and round results. */
  #story{display:flex;flex-direction:column}
@@ -215,15 +163,13 @@
  #events:has(.event:only-child) .event img{height:20cqh;width:auto}
  #events:has(.event:only-child) .event span{margin:0;text-align:center;font-size:.83em}
  #events .cut{flex-direction:column;height:auto;text-align:center;gap:1em;background:none}
- #events .cut img,.readout img{height:21cqh;width:auto}
+ #events .cut img{height:21cqh;width:auto}
  #events .cut strong{font-size:1.35em}
  #events .cut span{font-size:.95em}
- .readout{flex-direction:column;text-align:center;font-size:1em;line-height:1.6}
- .readInfo{font-size:1em;text-align:center;line-height:1.3;text-wrap:balance;margin:1em 0}
 
  /* Menus use the full table for decks, smaller dialogs for reference. */
  #play #sheet{
-  padding:2.5cqh 2.2cqw;box-shadow:0 0 0 1px var(--brass),0 0 0 4px #140e14,0 0 0 5px var(--brass),0 0 0 100vmax #07040bc9;
+  padding:2.5cqh 2.2cqw;box-shadow:0 0 0 100vmax #07040bc9;
   font-size:clamp(16px,2.9cqh,24px);overflow:auto;scrollbar-color:#8a6c48 transparent;
  }
  #sheet .sheetTop{font-size:1.65em;flex:none}

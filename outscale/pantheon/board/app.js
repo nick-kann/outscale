@@ -9,15 +9,16 @@ function layout(force=false){
  wide=desktop
  if(changed){
   preview.style.height=preview.style.transform=field.style.transform=''
-  $('gameMark').hidden=$('vista').hidden=!wide
+  $('vista').hidden=!wide
  }
- let next
+ let next,fieldHeight
  if(wide){
   const scale=arena.clientWidth/W
   field.style.transform='scale('+scale+')'
   // Both arena painters reserve about 300px below the board for mobile.
   // Leave a short strip of scenery below the last row instead.
-  next=round(arena.clientHeight/scale)+278
+  fieldHeight=round(arena.clientHeight/scale)
+  next=fieldHeight+278
  }else{
   const w=viewport.clientWidth,h=viewport.clientHeight
   const scale=min(w/W,h/692)
@@ -35,11 +36,7 @@ function layout(force=false){
   c.canvas.width=W;c.canvas.height=(c===ground||c===ink)?H-200:H;c.imageSmoothingEnabled=false
  }
  surface()
- if(wide){
-  const vista=$('vista')
-  vista.width=W;vista.height=round(topY)
-  vista.getContext('2d').drawImage(canvas,0,0)
- }
+ if(wide)paintPanorama(fieldHeight+1)
  if(mode==='film')paintBeat()
  else if(mode==='end')endRound()
  else if(mode==='waiting'){clean();body(planning())}
@@ -67,7 +64,6 @@ async function init(){
   }
   $('commands').append(el)
  }
- if(playEdition)decorateControls()
  for(let k of cells){
   const el=document.createElement('button');el.dataset.k=k
   el.onclick=()=>{if(!watching&&!grab)chooseCell(k)}
