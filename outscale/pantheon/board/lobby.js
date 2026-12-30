@@ -3,9 +3,13 @@ try{
  const saved=JSON.parse(localStorage.getItem(storeKey))
  if(Array.isArray(saved)){createMatch([saved,starter],0);deck=saved}
 }catch{}
+// An optional practice opponent lets every profile use any ten. Never derive
+// its draw order from the player's hand or send the player deck to search.
+let customRival=null,editingRival=false
+const rivalDeck=()=>customRival||styles[profile].deck
 function showLobby(){
  const duel={}
- for(const [side,list] of [deck,styles[profile].deck].entries()){
+ for(const [side,list] of [deck,rivalDeck()].entries()){
   for(const [i,k] of (side?[25,19,33]:[23,15,29]).entries()){
    const u=spawn(list[i],k,!!side);duel[u.id]=u
   }
@@ -13,7 +17,7 @@ function showLobby(){
  body(duel)
  for(const k of [23,25])baseRing(ground,...foot(k),22,5,k===23?gold:amber)
  $('profiles').innerHTML=Object.entries(styles).map(([key,d])=>
-  '<button data-style="'+key+'" aria-pressed="'+(key===profile)+'"><canvas class="glyph"></canvas><img src="'+assets[d.deck[0]]+'" alt=""><span>'+d.title+'<small>'+d.line+'</small></span></button>').join('')
+  '<button data-style="'+key+'" aria-pressed="'+(key===profile)+'"><canvas class="glyph"></canvas><img src="'+assets[(customRival||d.deck)[0]]+'" alt=""><span>'+d.title+'<small>'+(customRival?'Custom deck · '+short(customRival[0]):d.line)+'</small></span></button>').join('')
  for(const el of $('profiles').children){
   elementGlyph(el.firstChild,pointer)
   el.onclick=()=>{profile=el.dataset.style;render()}
@@ -33,19 +37,30 @@ function closeSheet(){
  for(const node of [$('dock'),$('hit')])node.inert=false
  sections()
 }
-function openDeck(){
- draft=deck.slice();detailId=draft[0];drawDeck()
+function openDeck(rival=false){
+ editingRival=rival
+ draft=(rival?rivalDeck():deck).slice();detailId=draft[0];drawDeck()
 }
 function drawDeck(){
+ const scroll=$('grid')?.scrollTop||0
  const id=detailId,[name,c,hp,atk,rng,skill,info]=cards[id],owned=draft.includes(id),captain=draft[0]===id
  const slots=Object.keys(fighters).map(k=>'<button data-unit="'+k+'" class="'+(id===k?'selected ':'')+(draft.includes(k)?'inDeck':'')+'" aria-label="'+heroName(k)+'" aria-pressed="'+draft.includes(k)+'"><img src="'+assets[k]+'" alt=""><span>'+short(k)+'</span><b>'+cards[k][1]+'</b><em>'+(draft[0]===k?'★':draft.includes(k)?'◆':'')+'</em></button>').join('')
- showSheet('<div class="sheetTop">Your deck <small>'+draft.length+' / 10</small></div><div class="sub">Your captain always starts in hand.</div><div id="grid">'+slots+
+ showSheet('<div class="sheetTop">'+(editingRival?'Rival deck':'Your deck')+' <small>'+draft.length+' / 10</small></div><div class="sub">Captain starts in hand · <button id="switchDeck">'+(editingRival?'Edit your deck':'Edit rival deck')+'</button></div><div id="grid">'+slots+
  '</div><div id="inspect"><div><img src="'+assets[id]+'" alt=""><span>'+name+'<small>'+c+' energy &nbsp; · &nbsp; '+hp+' HP &nbsp; · &nbsp; '+atk+' ATK &nbsp; · &nbsp; '+rng+' RNG</small></span></div><b>'+skill+'</b>'+info+
  '</div><div class="links"><button id="toggle">'+(owned?'Remove':'Add to deck')+'</button><button id="captain" '+(captain||!owned?'disabled':'')+'>'+(captain?'★ Captain':'Make captain')+'</button><button id="resetDeck">Reset</button></div>'+
  '<div class="links tail"><button id="back">Cancel</button><button id="save" '+(draft.length===10?'':'disabled')+'>'+(draft.length===10?'Save deck':'Choose '+(10-draft.length)+' more')+'</button></div>')
  $('back').onclick=closeSheet
- $('resetDeck').onclick=()=>{draft=starter.slice();detailId=draft[0];drawDeck()}
+ const edited=()=>draft.join()!==(editingRival?rivalDeck():deck).join()
+ $('switchDeck').onclick=()=>{
+  if(edited()){$('switchDeck').textContent='Save changes first';return}
+  openDeck(!editingRival)
+ }
+ $('resetDeck').onclick=()=>{
+  if(editingRival){customRival=null;closeSheet();render();return}
+  draft=starter.slice();detailId=draft[0];drawDeck()
+ }
  $('save').onclick=()=>{
+  if(editingRival){customRival=draft.slice();closeSheet();render();return}
   deck=draft.slice()
   try{localStorage.setItem(storeKey,JSON.stringify(deck))}catch{}
   closeSheet();render()
@@ -57,6 +72,7 @@ function drawDeck(){
   drawDeck()
  }
  $('captain').onclick=()=>{draft=[id,...draft.filter(k=>k!==id)];drawDeck()}
+ $('grid').scrollTop=scroll
  for(const el of $('grid').children)el.onclick=()=>{detailId=el.dataset.unit;drawDeck()}
 }
 let obstacles=new Set([16]),sightEnd=24

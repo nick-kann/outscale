@@ -12,7 +12,7 @@ const cases=[
  {name:'Combine two basic attacks',us:[['medusa','B2',4,false],['robin','C4',3,false]],them:[['mulan','B4',3]],stop:true},
  {name:'Heal the runner before damage',us:[['nightingale','E4'],['david','F4',1]],them:[['david','F3']]},
  {name:'Protect the runner with Aegis',us:[['athena','E4'],['robin','F4',2]],them:[['hercules','F3',7,false]]},
- {name:'Seal a full-health finisher',us:[['buddha','C4']],them:[['mulan','B4',4]],stop:true},
+ {name:'Petrify a full-health finisher',us:[['medusa','A4']],them:[['mulan','B4',4]],stop:true},
  {name:'Spend a charge to shoot through cover',us:[['robin','D4'],['nightingale','C4',2,false]],them:[['mulan','B4',3]],stop:true}
 ]
 function fixture(spec,seat){

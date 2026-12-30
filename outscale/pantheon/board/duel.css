@@ -113,3 +113,18 @@ header .side button:after{content:'';position:absolute;inset:-5px -12px -14px}
 #rayGrid .fixed:before{content:'';position:absolute;transform:translate(12px,16px) rotate(45deg);width:8px;height:8px;background:#ffebaf}
 .cut{margin-block:14px}
 .cut strong{font-size:22px}
+/* Only the collection and secondary choices scroll, never the battlefield. */
+#grid{overflow-y:auto;grid-template-rows:none;grid-auto-rows:86px;grid-template-columns:repeat(5,minmax(0,1fr));padding:3px;scrollbar-width:thin;touch-action:pan-y}
+#grid button span,.card span{max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#grid button span{font-size:13px}
+#inspect{font-size:16px;min-height:158px}
+#inspect div{font-size:21px;gap:9px}
+#variants{overflow:auto;min-height:0;flex:1}
+#variants button{display:block;width:100%;padding:14px 6px;text-align:left;border-bottom:1px solid #755539;color:var(--gold)}
+#variants button:hover{background:#49321d}
+#omens{position:absolute;top:59px;left:0;right:0;text-align:center;pointer-events:none;color:#ffdf94;font-size:16px;line-height:18px}
+.pawn .palm{position:absolute;left:72%;bottom:63%;color:#ffe69e;background:#24170f;font:600 14px/1 Book;padding:1px 3px}
+.heroTitle{overflow:hidden;text-overflow:ellipsis}
+#desc.compact span{font-size:14px}
+#omens:not(:empty){top:64px;width:max-content;max-width:100%;margin:auto;background:#160e13e8;padding:2px 8px}
+#switchDeck{color:var(--gold);text-decoration:underline;text-underline-offset:3px;padding:5px}

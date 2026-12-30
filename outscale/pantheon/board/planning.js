@@ -7,7 +7,7 @@ function dealUI(){
   let id=el.dataset.card
   el.className='card'+(id===card?' chosen':'')+(used(id)?' placed':'')
   el.classList.toggle('dim',!possible(id));el.classList.toggle('drawn',id===lastDraw&&!used(id));el.setAttribute('aria-pressed',card===id)
-  el.querySelector('em').textContent=used(id)?label(summons.find(u=>u.id===id).k):''
+  el.querySelector('em').textContent=used(id)?label(summons.find(u=>u.id===id)?.k??orders.odysseus.k):''
   drawCard(el.querySelector('canvas'),id===card)
  }
  const note=$('detail')
@@ -81,7 +81,19 @@ function chooseCell(k){
  if(pending?.k===k){accept();return}
  if(unit&&roster.includes(unit.id)&&unit.id!==active&&!choices(active,action).some(o=>o.k===k)){selectHero(unit.id);return}
  if(unit&&used(unit.id)){tell(heroName(unit.id)+' acts next round');return}
- let option=choices(active,action).find(o=>o.k===k)
+ const list=choices(active,action).filter(o=>o.k===k)
+ if(list.length>1){
+  showSheet('<div class="sheetTop">'+cards[active][5]+'<small>'+label(k)+'</small></div><p>'+cards[active][6]+'</p><div id="variants"></div><div class="links tail"><button id="back">Back</button></div>')
+  $('back').onclick=closeSheet
+  for(const o of list){
+   const b=document.createElement('button')
+   b.textContent=orderDetail(active,o)
+   b.onclick=()=>{closeSheet();pending=o;render()}
+   $('variants').append(b)
+  }
+  return
+ }
+ let option=list[0]
  if(!option){
   let alternate=unit?.foe?'hit':unit?.id===active?'hold':'walk'
   option=choices(active,alternate).find(o=>o.k===k)
@@ -89,10 +101,10 @@ function chooseCell(k){
  }
  if(!option){
   if(unit?.foe){
-   const a=start[active].k,b=blocker(start,a,k)
+   const a=start[active].k,b=blocker(start,a,k,planIndex().tiles)
    if(distance(a,k)>cards[active][4]**2)tell(short(unit.id)+' · '+unit.hp+' HP · Out of range')
    else if(b){
-    render();skin(b.k,amber,'set');tell('Blocked by '+short(b.id)+' on '+label(b.k))
+    render();skin(b.k,amber,'set');tell('Blocked by '+(b.cover?'cover':short(b.id))+' on '+label(b.k))
    }
   }
   else if(Object.values(orders).some(o=>o.to===k))tell('An ally has reserved that square')
@@ -101,18 +113,46 @@ function chooseCell(k){
  }
  pending=option;render()
 }
+function releaseOrder(id){
+ const parent=orders[id]?.assist
+ if(parent&&orders[parent]?.link===id)delete orders[parent]
+ for(const other of roster)if(orders[other]?.assist===id)delete orders[other]
+ delete orders[id]
+}
 function accept(){
  if(mode!=='plan'||!pending)return
+ releaseOrder(active)
+ if(pending.link){
+  releaseOrder(pending.link)
+  orders[pending.link]=linkedShot(pending,active)
+ }
  orders[active]=pending;pending=null
  const next=roster.find(id=>!orders[id])
  if(next)selectHero(next)
  else ready()
 }
+function orderDetail(id,o){
+ if(o.kind==='hold')return 'Hold position'
+ if(o.kind==='palm')return 'Next round · 3 to all enemies, 1 for Hold'
+ if(o.kind==='walk')return label(start[id].k)+' → '+label(o.to)+(o.link?' with '+short(o.link):'')
+ if(o.kind==='vanish')return 'Vanished'
+ if(o.kind==='piper'){
+  const v=start[o.victim]
+  return short(o.victim)+' '+label(v.k)+' → '+label(o.preview)+(lookup(start,o.preview)?' · blocked':goalFor(v,o.preview)?' · cannot score':progressOf({...v,k:o.preview})>progressOf(v)?' · toward goal':'')
+ }
+ if(o.passenger)return short(o.passenger)+' · '+cards[o.passenger][1]+' energy · '+label(o.k)
+ if(o.revive)return short(o.revive)+' · 3 HP'
+ if(o.second!=null)return label(o.k)+' + '+label(o.second)
+ if(o.link&&isBasic(o.order))return short(o.link)+' shoots '+short(o.victim)
+ if(o.targets)return [o.choice,...o.targets.map(short)].filter(Boolean).join(' · ')
+ if(o.other)return short(o.victim)+' + '+short(o.other)
+ if(o.hits?.length)return o.hits.map(h=>short(h.victim)+' −'+h.amount).join(' · ')
+ return [o.choice,o.victim!==id?short(o.victim):label(o.k),o.landing!=null?'→ '+label(o.landing):'',o.link?'Hold':''].filter(Boolean).join(' ')
+}
 function describe(id,o){
  if(o.kind==='hold')return 'Hold position'
- if(o.kind==='walk')return (o.skill?'Flank to ':'Move to ')+label(o.to)
- if(o.skill)return cards[id][5]+(o.victim===id?'':' · '+short(o.victim))
- return 'Attack '+short(o.victim)
+ if(o.skill)return cards[id][5]+' · '+orderDetail(id,o)
+ return o.kind==='walk'?'Move to '+label(o.to):'Attack '+short(o.victim)
 }
 function ready(){
  mode='ready';clean();sections();body(planning());orderPins()
@@ -127,29 +167,27 @@ function stopTimer(){
 }
 function edit(){
  stopTimer();mode='plan'
- delete orders[active];selectHero(active)
+ releaseOrder(active);selectHero(active)
 }
 function planUI(){
  const id=active,u=start[id],[name,cost,hp,atk,range,power,info]=cards[id]
  $('actor').src=assets[id]
- document.querySelector('.heroTitle').textContent=name
+ document.querySelector('.heroTitle').textContent=short(id)
  document.querySelector('.role').textContent=label(u.k)+' · '+(u.ready?passive(id)?'Passive':'Ready':'Spent')+(u.aegis?' · '+u.aegis:'')
- document.querySelector('.stats').innerHTML='<span><small>HP</small>'+u.hp+'/'+hp+'</span><span><small>ATK</small>'+atk+'</span><span><small>RNG</small>'+range+'</span>'
+ document.querySelector('.stats').innerHTML='<span><small>HP</small>'+u.hp+'/'+hp+'</span><span><small>ATK</small>'+(atk+(u.bonus||0))+'</span><span><small>RNG</small>'+range+'</span>'
  for(const b of $('commands').children){
   const a=b.dataset.action;b.setAttribute('aria-pressed',a===action)
-  if(a==='skill')b.lastChild.textContent=id==='buddha'?'Five Elements':power
+  if(a==='skill')b.lastChild.textContent=power
   b.classList.toggle('unavailable',choices(id,a).length===0)
   b.setAttribute('aria-label',b.textContent+(b.classList.contains('unavailable')?' unavailable':''))
  }
  let title=action==='skill'?power:action==='hold'?'Hold position':action==='walk'?'Move':'Attack'
  let desc=action==='skill'?info:action==='walk'?choices(id,'walk').length?'Choose a lit square':'No free tiles':'Choose a target'
+ if(action==='skill'&&desc.length>72)desc='Choose a gold tile · Tap You for ability details'
  let hint=''
  if(pending){
   const o=pending
-  desc=o.kind==='hold'?'No move or attack':o.kind==='walk'?label(u.k)+' → '+label(o.to):
-   o.kind==='wall'?'Shield self and allies':o.kind==='heal'?'Heal '+short(o.victim)+' up to 3':o.kind==='shield'?'Shield '+short(o.victim)+' for 3':
-   o.kind==='seal'?'Seal '+short(o.victim):o.hits.length>1?o.hits.length+' targets · '+o.hits.map(h=>h.amount).join(' + '):
-   short(o.victim)+' · '+o.hits[0].amount+' damage'
+  desc=orderDetail(id,o)
   hint='Tap again to '+(o.kind==='hold'?'hold':o.kind==='walk'?'move':o.skill?'cast':'attack')
  }
  const count=Object.keys(orders).length
@@ -182,9 +220,18 @@ function boardOrders(){
  const opts=choices(active,action)
  if(action==='hit'||!choices(id,'hit').length){
   for(const v of mine(start,1)){
-   if(distance(k,v.k)<=cards[id][4]**2&&blocker(start,k,v.k)&&!opts.some(o=>o.k===v.k))blockedMark(v.k)
+   if(distance(k,v.k)<=cards[id][4]**2&&blocker(start,k,v.k,planIndex().tiles)&&!opts.some(o=>o.k===v.k))blockedMark(v.k)
   }
  }
+ if(pending?.preview!=null){
+  skin(pending.preview,gold,'set')
+  route(ink,start[pending.victim].k,pending.preview,gold)
+ }
+ if(pending?.targets)for(const t of pending.targets)skin(start[t].k,gold,'set')
+ if(pending?.link)skin(start[pending.link].k,sky,'set')
+ if(pending?.landing!=null)skin(pending.landing,gold,'set')
+ if(pending?.second!=null)skin(pending.second,gold,'set')
+ if(pending?.other)skin(start[pending.other].k,gold,'set')
  if(pending?.mark!=null)markLanes([{lane:pending.mark,foe:false}])
  if(pending?.hits){
   let from=k
@@ -201,7 +248,7 @@ function boardOrders(){
   $('focusMark').hidden=false;position($('focusMark'),round(x)-8,round(y-size)-22)
  }
  orderPins()
- for(const o of opts){
+ for(const o of new Map(opts.map(o=>[o.k,o])).values()){
   const lit=pending?.k===o.k
   if(o.kind==='walk'){
    let [px,py]=mid(o.to),q=o.to===k+7?2:o.to===k-7?0:X(o.to)>X(k)?1:3
@@ -214,13 +261,13 @@ function boardOrders(){
     py=min(py,edge+free/2+1)
    }
    if(q===2)py=max(py,y+17)
-   if(o.skill){
+   if(o.skill&&id==='mulan'){
     const below=Y(o.to)>Y(k)
     if(lit)hoverCue(diagonal,px,py,below?1:0,gold,lift)
     else glyph(ink,bend,round(px),round(py),below?1:0,jade)
    }else if(lit)hoverCue(art,px,py,q,gold,lift)
    else glyph(ink,lead,round(px),round(py),q,jade)
-  }else if(o.kind==='hold'||o.kind==='wall'||o.kind==='clones'){
+  }else if(o.kind==='hold'||o.kind==='wall'||o.kind==='clones'||o.k===k){
    if(lit)hoverCue(o.kind==='hold'?hourglass:focus,x,y-size-19)
    else glyph(ink,focus,round(x),round(y-size-19),0,gold)
   }else{
@@ -287,16 +334,19 @@ function closeThreat(){
 function showThreat(){
  const id=inspectIds[inspecting],u=start[id],[name,cost,hp,atk,r,power,info]=cards[id]
  body(planning())
+ warnings(state.marks)
+ markLanes(state.marks)
  for(const k of cells){
   if(k===u.k||distance(k,u.k)>r*r)continue
-  if(blocker(start,u.k,k)){
+  if(blocker(start,u.k,k,planIndex().tiles)){
    if(lookup(start,k))blockedMark(k)
   }else skin(k,u.foe?amber:jade,'open')
  }
  skin(u.k,gold,'set')
  baseRing(ink,...foot(u.k),21,4,gold)
+ if(baseId(id)==='gingerbread'&&u.ready)for(const o of legal(start,u,state.round,planIndex()))if(o.skill)skin(o.k,gold,'aim')
  $('chapter').innerHTML=name+'<small>'+label(u.k)+' · '+(u.foe?'Rival':'Ally')+'</small>'
- $('events').innerHTML='<div class="readout"><img alt="" src="'+assets[id]+'"><div>'+u.hp+'/'+hp+' HP &nbsp; · &nbsp; '+atk+' ATK &nbsp; · &nbsp; '+r+' RNG<br><b>'+power+'</b> · '+(u.ready?passive(id)?'Passive':'Ready':'Spent')+'</div></div><div class="readInfo">'+info+'</div>'
+ $('events').innerHTML='<div class="readout"><img alt="" src="'+assets[id]+'"><div>'+u.hp+'/'+hp+' HP &nbsp; · &nbsp; '+(atk+(u.bonus||0))+' ATK &nbsp; · &nbsp; '+r+' RNG<br><b>'+power+'</b> · '+(u.ready?passive(id)?'Passive':'Ready':'Spent')+'</div></div><div class="readInfo">'+info+'</div>'
  const controls=[['Back',closeThreat,'quiet']]
  if(inspectIds.length>1)controls.push(['Next',()=>{inspecting=(inspecting+1)%inspectIds.length;render()},'go'])
  footnote('Basic attack','Lit tiles are in sight',controls)

@@ -1,6 +1,6 @@
 # Pantheon shared board handoff
 
-**Next job — finish the playable 90-fighter roster and run a fresh balance tournament.** The [playable prototype](board/README.md) supports 17 fighters. All 90 have proposed stats and signatures, and an older simulator tested all 90. The playable engine and bots still need the expanded roster and revised abilities. No tournament with all the current rules has been recorded.
+**Shared board v2** — [All 90 fighters](board/README.md) now play in the standalone duel. See [the tournament](playtests/board-90.md) and [implementation assumptions and replay contract](board/RULES.md). Next, review counterplay and the draft rulings with people. Keep the standalone motion study and separate ability effects work independent until integration review.
 
 | If you are working on… | Start here |
 |---|---|
@@ -25,7 +25,7 @@ Use `main` in `nick-kann/outscale` as the shared starting point for Pantheon. If
 
 ### Seven cases to test first
 
-The 17-fighter prototype still uses Stone Gaze and Five Elements Mountain. The original 90-fighter study also predates Invisibility. These cases catch stale implementations.
+The [collection regression suite](../pantheon-collection.test.mjs) exercises the revisions below and all 90 charges from each seat. Keep these checks when integrating effects.
 
 | Fighter | Test the current rule |
 |---|---|
@@ -54,13 +54,13 @@ The [playable board, optimized bots and visual studies](board/README.md) are in 
 
 ```sh
 node outscale/pantheon/board/build.mjs
-node --test outscale/pantheon-board.test.mjs outscale/pantheon-palm.test.mjs outscale/pantheon.test.mjs
+node --test outscale/pantheon-collection.test.mjs outscale/pantheon-board.test.mjs outscale/pantheon-palm.test.mjs outscale/pantheon.test.mjs
 ```
 
 | Entry | Use |
 |---|---|
 | [Build and play](board/README.md#build-and-play) | Open the generated `dist/practice.html` for a full duel, `dist/expert-lab.html` for comparisons or `dist/round.html` for the scripted round, five summons and crowded board. |
-| [Engine](board/engine.js) and [core](board/core.cjs) | Extend the 17-fighter baseline here. The [Palm experiment](playtests/palm-board.mjs) is a separate timing reference. Leave the live beta's `duel.js` and `general.js` intact. |
+| [Engine](board/engine.js) and [core](board/core.cjs) | Use the [shared exchange](board/exchange.js) and [additional signatures](board/abilities.js). The [Palm experiment](playtests/palm-board.mjs) is a separate timing reference. Leave the live beta's `duel.js` and `general.js` intact. |
 | [Search](board/planners.js), [difficulty](board/difficulty.js) and [worker](board/worker.js) | All four levels share the optimized rules. See [simulation and browser checks](board/README.md#regression-and-simulation-checks). |
 | [Board source map](board/README.md#where-to-make-changes) | Edit the source files and rebuild. The fixed study preserves earlier visuals. The duel includes optimized scenery and replay layers. |
 
@@ -79,9 +79,11 @@ Personality and difficulty are separate. Raider rushes, Regent builds an army an
 
 Start one worker search at round entry using the bot's hand, its own deck composition and public information. Exclude pending orders, the rival's hidden hand and both future draw orders. Discard stale replies. Keep the faster forecast and full replay consistent. Recheck hidden information when adding horses and invisible movement.
 
-The private studies used the earlier 17 cards. The first league ran 5,760 games. In the next 3,168 games, Expert 672 scored 65.1 per 100 against Hard and 52.8 against 336. The latter interval spanned 47.4–58.2. Keep 672 as the chosen budget. Its advantage over 336 remains uncertain.
+The original private studies used the earlier 17 cards. The first league ran 5,760 games. In the next 3,168 games, Expert 672 scored 65.1 per 100 against Hard and 52.8 against 336. The latter interval spanned 47.4–58.2. Keep 672 as the chosen budget. Its advantage over 336 remains uncertain.
 
 Optimizing Expert reduced mean Node process CPU per decision from 66.6 to 30.0 ms. All 336 paired decisions at 672 matched. At 6× Chromium slowdown the optimized median was 144.8 ms and the 95th percentile was 241.8 ms. Ambient caching and fewer redundant redraws saved an estimated 16.0% CPU on Laurel Falls and 2.7% on Ashen Strand. All 54 synchronized screenshots and 360 waterfall frames matched. These are host measurements. Battery life, heat and real phone speed remain unmeasured.
+
+**Current results.** [The v2 report](playtests/board-90.md) records 193,536 games, including 144,180 in the full screen. All charges fired. Keep strong pairs. Investigate repeated ranged basics, missed rush opportunities and how often Palm makes Hold compulsory. [Search CPU](playtests/board-90.md#performance-and-mobile-checks) increased on matched lab positions. Keep the 672 budget and profile before changing it.
 
 ## Implementation and tournament plan
 

@@ -26,7 +26,7 @@ test('the optimized forecast matches playback on both seats through a whole duel
     });
     const forecast = core.exchange(state, plans, false);
     const {scene, next} = core.resolveRound(state, plans);
-    assert.deepEqual(forecast, {final: scene.final, marks: scene.marks, winner: scene.winner});
+    assert.deepEqual(forecast, {final: scene.final, marks: scene.marks, winner: scene.winner, dead: scene.dead, energy: scene.energy, spent: scene.spent});
     assert.deepEqual(state, initial);
     state = next;
   }

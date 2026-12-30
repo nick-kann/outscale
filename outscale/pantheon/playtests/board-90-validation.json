@@ -1,0 +1,868 @@
+{
+  "palm": [
+    17512,
+    17474,
+    71214,
+    43731
+  ],
+  "matches": {
+    "rules": "pantheon-board-90-v2",
+    "mode": "matches",
+    "arg": "melee/range/stage/defense,melee/range/stage/fire,melee/range/rush/defense,cheap/range/rush/defense,myth/range/build/fire,counter/range/defense/defense,palm/range/build/fire,rush/range/rush/fire,guard/range/build/fire,raider/build/rush/build,raider/defense/rush/defense,build/defense/build/defense,random/same/rush/build,random/same/rush/defense,random/same/build/defense,sweep/range/build/fire,relief/range/build/fire,flank/range/rush/fire,relief/sweep/rush/build,battery/sweep/defense/build,range/sweep/rush/build,melee/sweep/stage/build",
+    "size": "252",
+    "method": "fast",
+    "table": {
+      "melee/range/stage/defense": {
+        "games": 504,
+        "wins": 94,
+        "draws": 16,
+        "rounds": 7836,
+        "field": 504,
+        "used": 504
+      },
+      "melee/range/stage/fire": {
+        "games": 504,
+        "wins": 62,
+        "draws": 4,
+        "rounds": 7922,
+        "field": 504,
+        "used": 504
+      },
+      "melee/range/rush/defense": {
+        "games": 504,
+        "wins": 200,
+        "draws": 12,
+        "rounds": 6718,
+        "field": 504,
+        "used": 504
+      },
+      "cheap/range/rush/defense": {
+        "games": 504,
+        "wins": 100,
+        "draws": 8,
+        "rounds": 7110,
+        "field": 504,
+        "used": 504
+      },
+      "myth/range/build/fire": {
+        "games": 504,
+        "wins": 158,
+        "draws": 48,
+        "rounds": 8836,
+        "field": 504,
+        "used": 504
+      },
+      "counter/range/defense/defense": {
+        "games": 504,
+        "wins": 144,
+        "draws": 104,
+        "rounds": 9340,
+        "field": 504,
+        "used": 504
+      },
+      "palm/range/build/fire": {
+        "games": 504,
+        "wins": 150,
+        "draws": 74,
+        "rounds": 8546,
+        "field": 504,
+        "used": 504
+      },
+      "rush/range/rush/fire": {
+        "games": 504,
+        "wins": 86,
+        "draws": 0,
+        "rounds": 6338,
+        "field": 504,
+        "used": 504
+      },
+      "guard/range/build/fire": {
+        "games": 504,
+        "wins": 102,
+        "draws": 26,
+        "rounds": 8190,
+        "field": 504,
+        "used": 504
+      },
+      "raider/build/rush/build": {
+        "games": 504,
+        "wins": 204,
+        "draws": 10,
+        "rounds": 5514,
+        "field": 504,
+        "used": 504
+      },
+      "raider/defense/rush/defense": {
+        "games": 504,
+        "wins": 212,
+        "draws": 16,
+        "rounds": 6972,
+        "field": 504,
+        "used": 504
+      },
+      "build/defense/build/defense": {
+        "games": 504,
+        "wins": 288,
+        "draws": 66,
+        "rounds": 8238,
+        "field": 504,
+        "used": 504
+      },
+      "random/same/rush/build": {
+        "games": 504,
+        "wins": 184,
+        "draws": 10,
+        "rounds": 5343,
+        "field": 504,
+        "used": 504
+      },
+      "random/same/rush/defense": {
+        "games": 504,
+        "wins": 185,
+        "draws": 24,
+        "rounds": 6078,
+        "field": 504,
+        "used": 504
+      },
+      "random/same/build/defense": {
+        "games": 504,
+        "wins": 217,
+        "draws": 57,
+        "rounds": 8268,
+        "field": 504,
+        "used": 504
+      },
+      "sweep/range/build/fire": {
+        "games": 504,
+        "wins": 280,
+        "draws": 70,
+        "rounds": 8870,
+        "field": 504,
+        "used": 504
+      },
+      "relief/range/build/fire": {
+        "games": 504,
+        "wins": 160,
+        "draws": 32,
+        "rounds": 8292,
+        "field": 504,
+        "used": 504
+      },
+      "flank/range/rush/fire": {
+        "games": 504,
+        "wins": 84,
+        "draws": 0,
+        "rounds": 6302,
+        "field": 504,
+        "used": 504
+      },
+      "relief/sweep/rush/build": {
+        "games": 504,
+        "wins": 240,
+        "draws": 0,
+        "rounds": 6110,
+        "field": 504,
+        "used": 504
+      },
+      "battery/sweep/defense/build": {
+        "games": 504,
+        "wins": 164,
+        "draws": 70,
+        "rounds": 8830,
+        "field": 504,
+        "used": 504
+      },
+      "range/sweep/rush/build": {
+        "games": 504,
+        "wins": 124,
+        "draws": 16,
+        "rounds": 7356,
+        "field": 504,
+        "used": 504
+      },
+      "melee/sweep/stage/build": {
+        "games": 504,
+        "wins": 160,
+        "draws": 0,
+        "rounds": 6476,
+        "field": 504,
+        "used": 504
+      }
+    },
+    "palm": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "pairs": {
+    "rules": "pantheon-board-90-v2",
+    "mode": "pairs",
+    "arg": "buddha+zeus,zeus+suntzu,buddha+blackbeard,bigfoot+jekyll,odysseus+jekyll",
+    "size": "432",
+    "method": "fast",
+    "table": {
+      "buddha+zeus/0": {
+        "games": 864,
+        "wins": 502,
+        "draws": 40,
+        "rounds": 11707,
+        "field": 272,
+        "used": 159,
+        "interaction": 0.003472222222222222,
+        "se": 0.006654406612668984
+      },
+      "buddha+zeus/1": {
+        "games": 864,
+        "wins": 477,
+        "draws": 54,
+        "rounds": 11737,
+        "field": 270,
+        "used": 0
+      },
+      "buddha+zeus/2": {
+        "games": 864,
+        "wins": 420,
+        "draws": 51,
+        "rounds": 11622,
+        "field": 277,
+        "used": 0
+      },
+      "buddha+zeus/3": {
+        "games": 864,
+        "wins": 399,
+        "draws": 63,
+        "rounds": 11612,
+        "field": 275,
+        "used": 0
+      },
+      "zeus+suntzu/0": {
+        "games": 864,
+        "wins": 427,
+        "draws": 64,
+        "rounds": 11914,
+        "field": 591,
+        "used": 342,
+        "interaction": -0.0023148148148148147,
+        "se": 0.010101127077985031
+      },
+      "zeus+suntzu/1": {
+        "games": 864,
+        "wins": 418,
+        "draws": 47,
+        "rounds": 11642,
+        "field": 585,
+        "used": 0
+      },
+      "zeus+suntzu/2": {
+        "games": 864,
+        "wins": 413,
+        "draws": 72,
+        "rounds": 11893,
+        "field": 591,
+        "used": 0
+      },
+      "zeus+suntzu/3": {
+        "games": 864,
+        "wins": 406,
+        "draws": 47,
+        "rounds": 11597,
+        "field": 585,
+        "used": 0
+      },
+      "buddha+blackbeard/0": {
+        "games": 864,
+        "wins": 533,
+        "draws": 35,
+        "rounds": 11821,
+        "field": 609,
+        "used": 192,
+        "interaction": 0.006944444444444444,
+        "se": 0.012148461189709536
+      },
+      "buddha+blackbeard/1": {
+        "games": 864,
+        "wins": 516,
+        "draws": 34,
+        "rounds": 11835,
+        "field": 603,
+        "used": 0
+      },
+      "buddha+blackbeard/2": {
+        "games": 864,
+        "wins": 400,
+        "draws": 42,
+        "rounds": 11705,
+        "field": 615,
+        "used": 0
+      },
+      "buddha+blackbeard/3": {
+        "games": 864,
+        "wins": 392,
+        "draws": 35,
+        "rounds": 11755,
+        "field": 609,
+        "used": 0
+      },
+      "bigfoot+jekyll/0": {
+        "games": 864,
+        "wins": 363,
+        "draws": 52,
+        "rounds": 11508,
+        "field": 726,
+        "used": 14,
+        "interaction": 0.004629629629629629,
+        "se": 0.004629629629629672
+      },
+      "bigfoot+jekyll/1": {
+        "games": 864,
+        "wins": 382,
+        "draws": 36,
+        "rounds": 11388,
+        "field": 726,
+        "used": 0
+      },
+      "bigfoot+jekyll/2": {
+        "games": 864,
+        "wins": 363,
+        "draws": 50,
+        "rounds": 11546,
+        "field": 726,
+        "used": 0
+      },
+      "bigfoot+jekyll/3": {
+        "games": 864,
+        "wins": 386,
+        "draws": 34,
+        "rounds": 11416,
+        "field": 726,
+        "used": 0
+      },
+      "odysseus+jekyll/0": {
+        "games": 864,
+        "wins": 345,
+        "draws": 37,
+        "rounds": 10985,
+        "field": 748,
+        "used": 394,
+        "interaction": 0.023148148148148147,
+        "se": 0.02158741212470277
+      },
+      "odysseus+jekyll/1": {
+        "games": 864,
+        "wins": 331,
+        "draws": 57,
+        "rounds": 10809,
+        "field": 744,
+        "used": 0
+      },
+      "odysseus+jekyll/2": {
+        "games": 864,
+        "wins": 337,
+        "draws": 48,
+        "rounds": 11452,
+        "field": 733,
+        "used": 0
+      },
+      "odysseus+jekyll/3": {
+        "games": 864,
+        "wins": 354,
+        "draws": 46,
+        "rounds": 11270,
+        "field": 729,
+        "used": 0
+      }
+    },
+    "palm": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "dash": {
+    "rules": "pantheon-board-90-v2",
+    "mode": "matches",
+    "arg": "column/range/dash/fire,column/sweep/dash/build,screen/range/dash/fire,screen/sweep/dash/build,melee/range/dash/defense,melee/range/dash/fire,breakaway/range/dash/fire,breakaway/sweep/dash/build,relief/range/dash/fire,relief/sweep/dash/build,random/same/dash/build,random/same/dash/defense",
+    "size": "180",
+    "method": "fast",
+    "table": {
+      "column/range/dash/fire": {
+        "games": 360,
+        "wins": 146,
+        "draws": 4,
+        "rounds": 4656,
+        "field": 360,
+        "used": 360
+      },
+      "column/sweep/dash/build": {
+        "games": 360,
+        "wins": 170,
+        "draws": 0,
+        "rounds": 4086,
+        "field": 360,
+        "used": 360
+      },
+      "screen/range/dash/fire": {
+        "games": 360,
+        "wins": 114,
+        "draws": 2,
+        "rounds": 4628,
+        "field": 360,
+        "used": 360
+      },
+      "screen/sweep/dash/build": {
+        "games": 360,
+        "wins": 138,
+        "draws": 0,
+        "rounds": 4002,
+        "field": 360,
+        "used": 360
+      },
+      "melee/range/dash/defense": {
+        "games": 360,
+        "wins": 150,
+        "draws": 6,
+        "rounds": 4724,
+        "field": 360,
+        "used": 360
+      },
+      "melee/range/dash/fire": {
+        "games": 360,
+        "wins": 136,
+        "draws": 0,
+        "rounds": 4608,
+        "field": 360,
+        "used": 360
+      },
+      "breakaway/range/dash/fire": {
+        "games": 360,
+        "wins": 156,
+        "draws": 0,
+        "rounds": 4538,
+        "field": 360,
+        "used": 360
+      },
+      "breakaway/sweep/dash/build": {
+        "games": 360,
+        "wins": 166,
+        "draws": 0,
+        "rounds": 4022,
+        "field": 360,
+        "used": 360
+      },
+      "relief/range/dash/fire": {
+        "games": 360,
+        "wins": 114,
+        "draws": 2,
+        "rounds": 4590,
+        "field": 360,
+        "used": 360
+      },
+      "relief/sweep/dash/build": {
+        "games": 360,
+        "wins": 160,
+        "draws": 0,
+        "rounds": 4042,
+        "field": 360,
+        "used": 360
+      },
+      "random/same/dash/build": {
+        "games": 360,
+        "wins": 131,
+        "draws": 8,
+        "rounds": 3594,
+        "field": 360,
+        "used": 360
+      },
+      "random/same/dash/defense": {
+        "games": 360,
+        "wins": 128,
+        "draws": 4,
+        "rounds": 3863,
+        "field": 360,
+        "used": 360
+      }
+    },
+    "palm": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "hard": {
+    "rules": "pantheon-board-90-v2",
+    "mode": "matches",
+    "arg": "sweep/range/build/defense,relief/sweep/rush/build,battery/sweep/defense/build,melee/range/rush/defense,random/same/rush/build,random/same/build/defense,random/same/defense/rush",
+    "size": "18",
+    "method": "lookahead",
+    "table": {
+      "sweep/range/build/defense": {
+        "games": 36,
+        "wins": 18,
+        "draws": 5,
+        "rounds": 642,
+        "field": 36,
+        "used": 36
+      },
+      "relief/sweep/rush/build": {
+        "games": 36,
+        "wins": 14,
+        "draws": 0,
+        "rounds": 436,
+        "field": 36,
+        "used": 36
+      },
+      "battery/sweep/defense/build": {
+        "games": 36,
+        "wins": 15,
+        "draws": 2,
+        "rounds": 651,
+        "field": 36,
+        "used": 36
+      },
+      "melee/range/rush/defense": {
+        "games": 36,
+        "wins": 12,
+        "draws": 1,
+        "rounds": 518,
+        "field": 36,
+        "used": 36
+      },
+      "random/same/rush/build": {
+        "games": 36,
+        "wins": 12,
+        "draws": 1,
+        "rounds": 360,
+        "field": 36,
+        "used": 36
+      },
+      "random/same/build/defense": {
+        "games": 36,
+        "wins": 16,
+        "draws": 6,
+        "rounds": 632,
+        "field": 36,
+        "used": 36
+      },
+      "random/same/defense/rush": {
+        "games": 36,
+        "wins": 24,
+        "draws": 1,
+        "rounds": 479,
+        "field": 36,
+        "used": 36
+      }
+    },
+    "palm": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "extremes": {
+    "rules": "pantheon-board-90-v2",
+    "mode": "pairs",
+    "arg": "alice+piper,lupin+buddha,nightingale+zeus,pegasus+piper,leonardo+ra",
+    "size": "216",
+    "method": "fast",
+    "table": {
+      "alice+piper/0": {
+        "games": 432,
+        "wins": 196,
+        "draws": 25,
+        "rounds": 5479,
+        "field": 364,
+        "used": 24,
+        "interaction": -0.004629629629629629,
+        "se": 0.004629629629629628
+      },
+      "alice+piper/1": {
+        "games": 432,
+        "wins": 204,
+        "draws": 23,
+        "rounds": 5433,
+        "field": 366,
+        "used": 0
+      },
+      "alice+piper/2": {
+        "games": 432,
+        "wins": 185,
+        "draws": 27,
+        "rounds": 5488,
+        "field": 362,
+        "used": 0
+      },
+      "alice+piper/3": {
+        "games": 432,
+        "wins": 191,
+        "draws": 25,
+        "rounds": 5440,
+        "field": 364,
+        "used": 0
+      },
+      "lupin+buddha/0": {
+        "games": 432,
+        "wins": 214,
+        "draws": 25,
+        "rounds": 5634,
+        "field": 292,
+        "used": 10,
+        "interaction": 0.0023148148148148147,
+        "se": 0.005185704262193419
+      },
+      "lupin+buddha/1": {
+        "games": 432,
+        "wins": 189,
+        "draws": 23,
+        "rounds": 5518,
+        "field": 294,
+        "used": 0
+      },
+      "lupin+buddha/2": {
+        "games": 432,
+        "wins": 212,
+        "draws": 27,
+        "rounds": 5634,
+        "field": 292,
+        "used": 0
+      },
+      "lupin+buddha/3": {
+        "games": 432,
+        "wins": 189,
+        "draws": 23,
+        "rounds": 5518,
+        "field": 294,
+        "used": 0
+      },
+      "nightingale+zeus/0": {
+        "games": 432,
+        "wins": 259,
+        "draws": 22,
+        "rounds": 5465,
+        "field": 305,
+        "used": 38,
+        "interaction": 0.009259259259259259,
+        "se": 0.00865836598303374
+      },
+      "nightingale+zeus/1": {
+        "games": 432,
+        "wins": 252,
+        "draws": 18,
+        "rounds": 5461,
+        "field": 305,
+        "used": 0
+      },
+      "nightingale+zeus/2": {
+        "games": 432,
+        "wins": 263,
+        "draws": 18,
+        "rounds": 5401,
+        "field": 307,
+        "used": 0
+      },
+      "nightingale+zeus/3": {
+        "games": 432,
+        "wins": 260,
+        "draws": 14,
+        "rounds": 5391,
+        "field": 307,
+        "used": 0
+      },
+      "pegasus+piper/0": {
+        "games": 432,
+        "wins": 191,
+        "draws": 26,
+        "rounds": 5749,
+        "field": 304,
+        "used": 8,
+        "interaction": 0,
+        "se": 0
+      },
+      "pegasus+piper/1": {
+        "games": 432,
+        "wins": 189,
+        "draws": 26,
+        "rounds": 5711,
+        "field": 304,
+        "used": 0
+      },
+      "pegasus+piper/2": {
+        "games": 432,
+        "wins": 187,
+        "draws": 32,
+        "rounds": 5761,
+        "field": 304,
+        "used": 0
+      },
+      "pegasus+piper/3": {
+        "games": 432,
+        "wins": 185,
+        "draws": 32,
+        "rounds": 5723,
+        "field": 304,
+        "used": 0
+      },
+      "leonardo+ra/0": {
+        "games": 432,
+        "wins": 189,
+        "draws": 19,
+        "rounds": 5540,
+        "field": 334,
+        "used": 42,
+        "interaction": -0.0011574074074074073,
+        "se": 0.017401259921607636
+      },
+      "leonardo+ra/1": {
+        "games": 432,
+        "wins": 193,
+        "draws": 14,
+        "rounds": 5625,
+        "field": 338,
+        "used": 0
+      },
+      "leonardo+ra/2": {
+        "games": 432,
+        "wins": 199,
+        "draws": 17,
+        "rounds": 5585,
+        "field": 332,
+        "used": 0
+      },
+      "leonardo+ra/3": {
+        "games": 432,
+        "wins": 202,
+        "draws": 13,
+        "rounds": 5689,
+        "field": 336,
+        "used": 0
+      }
+    },
+    "palm": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "probe": {
+    "rules": "pantheon-board-90-v2",
+    "mode": "probe",
+    "arg": "odysseus,leonardo,jekyll",
+    "size": "432",
+    "method": "fast",
+    "table": {
+      "odysseus/0": {
+        "games": 864,
+        "wins": 387,
+        "draws": 64,
+        "rounds": 11354,
+        "field": 688,
+        "used": 428,
+        "effects": [
+          {
+            "mean": -0.017939814814814815,
+            "se": 0.01812596081957636
+          },
+          {
+            "mean": -0.0005787037037037037,
+            "se": 0.01594067751385772
+          }
+        ]
+      },
+      "odysseus/1": {
+        "games": 864,
+        "wins": 403,
+        "draws": 63,
+        "rounds": 11445,
+        "field": 688,
+        "used": 0
+      },
+      "odysseus/2": {
+        "games": 864,
+        "wins": 391,
+        "draws": 55,
+        "rounds": 11193,
+        "field": 758,
+        "used": 466
+      },
+      "leonardo/0": {
+        "games": 864,
+        "wins": 424,
+        "draws": 66,
+        "rounds": 11397,
+        "field": 588,
+        "used": 125,
+        "effects": [
+          {
+            "mean": -0.001736111111111111,
+            "se": 0.008213627834434691
+          },
+          {
+            "mean": -0.028356481481481483,
+            "se": 0.015431849804463988
+          }
+        ]
+      },
+      "leonardo/1": {
+        "games": 864,
+        "wins": 432,
+        "draws": 53,
+        "rounds": 11365,
+        "field": 588,
+        "used": 0
+      },
+      "leonardo/2": {
+        "games": 864,
+        "wins": 403,
+        "draws": 59,
+        "rounds": 11345,
+        "field": 664,
+        "used": 162
+      },
+      "jekyll/0": {
+        "games": 864,
+        "wins": 416,
+        "draws": 51,
+        "rounds": 11575,
+        "field": 624,
+        "used": 362,
+        "effects": [
+          {
+            "mean": -0.0028935185185185184,
+            "se": 0.015599517650261898
+          },
+          {
+            "mean": -0.0028935185185185184,
+            "se": 0.02007800418227446
+          }
+        ]
+      },
+      "jekyll/1": {
+        "games": 864,
+        "wins": 420,
+        "draws": 48,
+        "rounds": 11478,
+        "field": 624,
+        "used": 0
+      },
+      "jekyll/2": {
+        "games": 864,
+        "wins": 412,
+        "draws": 54,
+        "rounds": 11501,
+        "field": 728,
+        "used": 419
+      }
+    },
+    "palm": [
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}

@@ -87,22 +87,32 @@ function orderWeight(u,o,board,style,round,marks,index=boardIndex(board)){
  const k=o.to??u.k,a=u.foe?6-X(k):X(k)
  if(a===6)return 700
  const pressure=them.some(t=>progressOf(t)>=4)
- const wait=style===styles.build&&round<=5&&us.length<3&&!pressure
+ const wait=style===styles.build&&round<=3&&adv>=1&&us.length<3&&!pressure
  let val=(a-adv)*(wait?-1:style.advance*2.7)+(o.kind==='hold'&&wait?2:0)
  if(!o.skill&&o.kind==='walk'&&adv<2&&a<adv)val-=2
- if(o.skill)val-=2
+ if(o.skill)val+=signatureValue(u,o,board,index)-2
+ for(const m of marks)if(m.foe!==u.foe){
+  if(m.kind==='palm'&&o.kind==='hold')val+=u.hp<=3?20:6
+  if(m.kind==='trap'&&o.to===m.k)val-=10
+  if(m.kind==='hammer'&&board[m.id]&&(k===m.k||rays[m.k][board[m.id].k].includes(k)))val-=7
+ }
  if(o.kind==='walk'&&style===styles.defense&&us.length>1&&adv===0&&!pressure&&a>adv&&round<8)val-=2.2
  for(const v of them){
   const d=distance(k,v.k),p=progressOf(v)
   if(p===5&&X(k)===(u.foe?6:0)&&Y(k)===Y(v.k))val+=180
   if(p>=3&&d<=cards[u.id][4]**2)val+=(p-2)*1.3*style.guard
   if(d<=cards[v.id][4]**2&&a<4)val-=.9
+  if(style===styles.rush){
+   if(p>=3&&d<=cards[u.id][4]**2&&o.hits?.some(h=>h.victim===v.id))val+=5
+   if(adv>=2&&a>adv&&u.hp>cards[v.id][3]&&p<4&&d<=9)val+=3
+  }
+  if(style===styles.build&&p>=3&&adv<=2&&Y(v.k)===Y(k))val+=4
+  if(isBasic(o)&&o.victim===v.id&&baseId(v.id)==='buddha'&&marks.some(m=>m.id===v.id&&m.kind==='palm'))val+=7
   if(p>=3&&Y(v.k)===Y(k)&&adv<2)val+=style.guard*3
  }
  if(o.kind==='heal')val+=Math.min(3,cards[o.victim][2]-board[o.victim].hp)*3
  if(o.kind==='shield')val+=them.some(v=>distance(v.k,board[o.victim].k)<=cards[v.id][4]**2)?7:-4
  if(o.kind==='wall')val+=them.some(v=>distance(v.k,u.k)<=cards[v.id][4]**2)?6:-4
- if(o.kind==='seal')val+=progressOf(board[o.victim])===5?210:1
  for(const h of o.hits||[]){
   const v=board[h.victim]
   val+=Math.min(h.amount,v.hp)*2.5+(h.amount>=v.hp?(progressOf(v)===5?250:8):0)+progressOf(v)*.55
@@ -111,87 +121,40 @@ function orderWeight(u,o,board,style,round,marks,index=boardIndex(board)){
  return val
 }
 function candidatePlans(view,s,hand,style,rand,width){
- const {round,board,marks}=view,energy=view.teams[s].energy
- const us=mine(board,s),them=mine(board,1-s)
- const options=us.map(u=>legal(board,u,round).map(o=>({o,v:orderWeight(u,o,board,style,round,marks)})))
- const lanes=freeHomes(board,s)
- const cardsLeft=round>12?[]:hand.filter(id=>cards[id][1]<=energy)
- const candidates=[]
- for(let i=0;i<width*4;i++){
-  const orders={},drops=[],taken=new Set(),incoming={}
-  let value=0,left=energy,tag=''
-  const ids=sample(us.map((_,j)=>j),us.length,rand)
-  for(const j of ids){
-   let best=-Infinity,choice
-   for(const {o,v} of options[j]){
-    if(taken.has(o.to))continue
-    let rank=v+rand()*(i%4===0?1:i%4===1?6:13)
-    for(const h of o.hits||[]){
-     const prev=incoming[h.victim]||0
-     if(prev>=board[h.victim].hp)rank-=350
-     else if(prev&&prev+h.amount>=board[h.victim].hp)rank+=15
-    }
-    if(rank>best){best=rank;choice=o}
-   }
-   orders[us[j].id]=choice
-   if(choice.kind==='walk')taken.add(choice.to)
-   for(const h of choice.hits||[])incoming[h.victim]=(incoming[h.victim]||0)+h.amount
-   value+=best
-  }
-  const canBank=round<12&&energy<9&&hand.some(id=>cards[id][1]>energy)
-  const save=i%7===6||canBank&&style===styles.build&&i%3===0
-  const pool=cardsLeft.slice()
-  while(!save&&us.length+drops.length<5){
-   let best=-Infinity,chosen
-   for(const id of pool)if(cards[id][1]<=left)for(const k of lanes)if(!taken.has(k)){
-    const [,cost,hp,atk,range]=cards[id]
-    const file=them.filter(v=>Y(v.k)===Y(k))
-    const same=us.some(v=>Y(v.k)===Y(k))
-    const danger=file.reduce((a,v)=>Math.max(a,progressOf(v)),0)
-    let v=hp+atk+range+rand()*9-(same?2:0)
-    if(style===styles.rush)v+=(!file.length?5:0)-cost*2
-    if(style===styles.defense)v+=range*2+danger*1.8
-    if(style===styles.build)v+=cost*1.3+(us.some(t=>distance(t.k,k)<=2)?2:0)
-    if(danger>=4)v+=12*style.guard
-    if(v>best){chosen={id,k};best=v}
-   }
-   if(!chosen)break
-   const {id,k}=chosen
-   drops.push(spawn(id,k,!!s));pool.splice(pool.indexOf(id),1);taken.add(k)
-   left-=cards[id][1];value+=best
-   if(i%4===2)break
-  }
-  tag=drops.map(t=>t.id).join(',')||'bank'
-  const key=JSON.stringify([drops.map(t=>[t.id,t.k]),Object.keys(orders).sort().map(id=>[id,orders[id].k,orders[id].kind,orders[id].skill])])
-  if(!candidates.some(c=>c.key===key))candidates.push({key,tag,orders,drops,value})
- }
- return shortlist(candidates,width,p=>p.value,p=>p.tag)
+ return tacticalPlans(tacticalBoard(view,s),hand,style,rand,width)
 }
 function positionScore(result,view,s,style,plan){
  if(result.winner!==null)return result.winner===-1?0:result.winner===s?5000:-5000
- const {tiles,sides}=boardIndex(result.final),own=sides[s],other=sides[1-s]
+ const {tiles,sides}=boardIndex(result.final,result.marks),own=sides[s],other=sides[1-s]
  function sideScore(us,them,self){
   let score=0
   const weight=self?style.advance:style.guard
-  const staging=self&&style===styles.build&&view.round<6&&us.length<3&&!them.some(v=>progressOf(v)>=4)
+  const staging=self&&style===styles.build&&view.round<=3&&us.length<3&&!them.some(v=>progressOf(v)>=4)
   for(const u of us){
    const [,cost,maxHp,atk,r]=cards[u.id],p=progressOf(u)
    const lane=them.some(v=>Y(v.k)===Y(u.k)&&X(v.k)*(u.foe?-1:1)>X(u.k)*(u.foe?-1:1))
    const contact=them.some(v=>distance(u.k,v.k)<=r*r&&!blocker(result.final,u.k,v.k,tiles))
-   const value=u.hp*1.7+atk*2+r*1.25+(u.ready?1.65:0)+u.aegis+2
+   const value=u.hp*1.7+(atk+(u.bonus||0))*2+r*1.25+(u.ready?1.65:0)+u.aegis+2
    score+=value*(self?style.material:1)
-   score+=p*(staging?-1.2:2.45)*weight+(p>=3?(p-2)*4:0)
+   score+=p*(staging&&p>=2?-1.2:2.45)*weight+(p>=3?(p-2)*4:0)
    if(p===5&&!lane)score+=55*weight
    if(!lane)score+=p>=3?8*weight:(staging?0:1.6*weight)
    if(contact)score+=2.1
    if(self&&style===styles.defense&&p<=1&&view.round<9&&us.length>1)score+=lane?6:2.5
    if(us.some(t=>t!==u&&distance(t.k,u.k)===1))score+=self&&style===styles.build?2.7:.3
-   for(const m of result.marks)if(m.foe!==u.foe&&Y(u.k)===m.lane)score-=3.5
+   for(const m of result.marks)if(m.foe!==u.foe){
+    if(Y(u.k)===m.lane)score-=3.5
+    if(m.kind==='palm')score-=4+(u.hp<=3?3:0)
+    if(m.kind==='trap'&&m.k===u.k+forward(u))score-=2
+    if(m.kind==='hammer'&&m.k===u.k)score-=3
+    if(m.kind==='duel'&&m.target===u.id)score-=2
+   }
+   if(u.sleep||u.frozen)score-=3
   }
   return score
  }
  let score=sideScore(own,other,true)-sideScore(other,own,false)
- const left=view.teams[s].energy-plan.drops.reduce((a,d)=>a+cards[d.id][1],0)
+ const left=result.energy[s]
  if(view.round<12){
   score+=Math.min(left,6)*style.bank
   if(style===styles.build&&own.length&&view.hand.some(id=>cards[id][1]>view.teams[s].energy&&cards[id][1]<=left+3)&&!other.some(v=>progressOf(v)>=4))score+=18
@@ -216,4 +179,77 @@ function chooseBot(view,profile,seed){
  let roll=rand(),chosen=ours.at(-1)
  for(let i=0;i<ours.length;i++)if((roll-=mix[i])<=0){chosen=ours[i];break}
  return {orders:chosen.orders,drops:chosen.drops}
+}
+
+// Local priors for the shortlist. Normal and higher compare actual outcomes
+// against sampled simultaneous replies before committing any of these.
+function signatureValue(u,o,board,index){
+ const {tiles,sides}=index,us=sides[+u.foe],them=sides[+!u.foe]
+ const v=board[o.victim],k=u.k,f=forward(u),type=baseId(u.id)
+ const danger=t=>them.some(e=>distance(t.k,e.k)<=cards[e.id][4]**2)
+ const nearGoal=t=>progressOf(t)>=4
+ const runner=t=>progressOf(t)===5
+ const gain=t=>(X(t)-X(v.k))*f
+ const inFront=t=>t.k+forward(t)
+ const shooting=t=>us.some(a=>distance(a.k,t.k)<=cards[t.id][4]**2)
+ switch(type){
+ case 'buddha':return them.length*3+them.filter(t=>t.hp<=3).length*2
+ case 'medusa':return runner(v)?210:shooting(v)?9:4
+ case 'invisible':case 'cheshire':case 'alice':case 'tortoise':return danger(u)?9:-7
+ case 'nemo':case 'houdini':return danger(u)&&u.hp<=2?10:-4
+ case 'thor':return them.some(t=>inFront(t)===o.k)?5:1
+ case 'genie':return o.choice==='Life'?3*Math.min(4,cards[v.id][2]-v.hp):
+  o.choice==='Power'?danger(v)&&them.some(t=>distance(t.k,v.k)<=cards[v.id][4]**2)?8:0:gain(o.landing)*7
+ case 'odysseus':{
+  const p=progressOf(u)
+  if(!p||gain(o.k)<0||runner(u))return -8
+  return p+cards[o.passenger][1]+gain(o.k)*3+(p>=3?5:0)
+ }
+ case 'anubis':return 8+cards[o.revive][3]+cards[o.revive][4]
+ case 'piper':return goalFor(v,o.preview)||tiles[o.preview]||gain(o.preview)<0?-25:gain(o.preview)*8+(runner(v)?12:0)
+ case 'tesla':case 'snowqueen':return them.some(t=>[o.k,o.second].includes(inFront(t)))?10:-2
+ case 'einstein':return (blocker(board,board[o.link].k,v.k,tiles)||distance(board[o.link].k,v.k)>cards[o.link][4]**2)?9+(v.hp<=cards[o.link][3]?10:0):-6
+ case 'earhart':return us.some(a=>a!==u&&distance(a.k,o.k)<=cards[a.id][4]**2&&blocker(board,a.k,o.k,tiles))?10:-4
+ case 'achilles':return v.hp>3&&u.hp>3&&cards[v.id][3]>=2?13:0
+ case 'odin':return 4
+ case 'spartacus':return v.hp<=2&&(X(v.k)-X(k))*f>=0?7:0
+ case 'blackbeard':return o.hits.length>1?4:0
+ case 'genghis':return o.hits[0].amount===4?4:-5
+ case 'zeus':return o.hits.length>1?4:0
+ case 'hannibal':case 'aladdin':case 'minotaur':return o.to!=null?4:0
+ case 'alexander':return us.some(t=>distance(t.k,k)===1&&X(t.k)===X(k)&&danger(t))?6:-3
+ case 'joan':case 'arthur':return o.targets.filter(id=>danger(board[id])).length*(type==='arthur'?o.targets.length+1:4)
+ case 'michael':case 'monster':return danger(v)&&v.hp<=u.hp?9:1
+ case 'lupin':case 'bunyan':return 3*v.aegis+(them.some(t=>t.ready&&['athena','leonidas','arthur'].includes(baseId(t.id)))?4:0)
+ case 'baba':return danger(v)&&u.hp>v.hp?8:0
+ case 'beowulf':case 'mummy':return runner(v)?160:nearGoal(v)?10:2
+ case 'wolf':return them.some(t=>Y(t.k)===Y(k)&&t.aegis)?9:index.tiles.cover.size?4:-6
+ case 'bigfoot':return danger(v)&&v.hp<=2?11:0
+ case 'billy':case 'midas':case 'musashi':return shooting(v)?(type==='billy'&&v.hp<=2?17:10):-5
+ case 'ahab':case 'hook':return runner(v)?110:gain(type==='hook'?o.landing:k)>0?6:-4
+ case 'cerberus':return them.filter(t=>Math.abs(Y(t.k)-Y(k))<=1&&[1,2].includes((X(t.k)-X(k))*f)).length*6
+ case 'jekyll':return !danger(u)&&progressOf(u)>=1&&progressOf(u)<4&&them.some(t=>distance(t.k,k)<=9)?9:-8
+ case 'dracula':return hurt(u)?6:0
+ case 'gingerbread':case 'hermes':case 'heimdall':return tiles[k+f]&&!them.some(t=>Y(t.k)===Y(o.to))?9:0
+ case 'horseman':return runner(v)&&v.hp<=3?110:shooting(v)?3:10
+ case 'frost':return tiles[k+f]?.foe!==u.foe&&tiles[k+f]&&u.hp<=2?16:0
+ case 'leonardo':case 'pegasus':case 'peter':return gain(o.landing)*5+(danger(v)?6:1)
+ case 'merlin':return danger(v)?7+gain(o.landing)*3:0
+ case 'loki':return nearGoal(v)||nearGoal(board[o.other])?7:2
+ case 'mowgli':return them.some(t=>inFront(t)===o.k)||tiles[o.k]?.foe===u.foe&&danger(tiles[o.k])?9:0
+ case 'napoleon':return danger(v)&&v.hp<=2&&them.some(t=>distance(v.k,t.k)===1)?9:0
+ case 'perseus':return them.some(t=>t.ready&&['beowulf','mummy','sandman'].includes(baseId(t.id))&&distance(t.k,k)<=9)?9:0
+ case 'poseidon':return o.targets.reduce((n,id)=>n+(runner(board[id])?110:5),0)
+ case 'puss':return shooting(v)?6+3*v.aegis:1
+ case 'santa':return o.targets.length*4
+ case 'holmes':return o.choice===(shooting(v)?'Attack':v.ready&&danger(u)?'Skill':'Move')&&danger(u)?9:2
+ case 'suntzu':return 12+(v.hp<=2||board[o.other].hp<=2?7:0)
+ case 'mermaid':return danger(v)&&v.hp<3?9:0
+ case 'sandman':return shooting(v)?10:3
+ case 'pigs':return them.some(e=>us.some(a=>distance(a.k,e.k)<=16&&rays[e.k][a.k].includes(o.k)))?8:0
+ case 'toothfairy':return v.hp<=2?10:5
+ case 'tinker':return them.some(t=>distance(t.k,inFront(v))===1)?8:0
+ case 'zorro':return v.ready&&shooting(v)?6:0
+ default:return 0 // pure strikes and healing use the hit/HP weights
+ }
 }

@@ -1,8 +1,8 @@
 # Pantheon board prototype
 
-The shared board source, optimized bots, two arenas and review demos are here on `main`. The [handoff](../PANTHEON-HANDOFF.md) tracks gameplay decisions and the upcoming roster expansion. The [live beta](../README.md#agent-handoff) runs separate code. This directory stays out of the Pages build.
+The shared board source, optimized bots, two arenas and review demos are here on `main`. The [handoff](../PANTHEON-HANDOFF.md) tracks gameplay decisions and [tournament results](../playtests/board-90.md). The [live beta](../README.md#agent-handoff) runs separate code. This directory stays out of the Pages build.
 
-**Current scope.** The duel plays with 17 fighters, including the earlier Stone Gaze and Five Elements Mountain abilities. Use [signature timing](../board-design.md#signature-timing) for the seven revised rules. The [90-fighter animation library](../motion/README.md) is available separately. The playable build still uses the original sprites.
+**Current scope.** All 90 fighters are available in Edit deck. Choose Edit rival deck before changing cards to give any bot a custom lineup for this session. Reset in that view restores its preset. Choose secondary options such as a passenger or wish before confirming the tile. [Implementation notes](RULES.md) describe the current rulings, effect events and seat-specific playback. The [90-fighter animation library](../motion/README.md) is available separately. The playable build still uses the original sprites.
 
 ## Build and play
 
@@ -24,7 +24,7 @@ Open a page while the local server is running. The three generated pages are sel
 
 ## Where to make changes
 
-- [Engine](engine.js) owns the working roster, legal orders, sight, public observations, forecasts and full resolution. [Core](core.cjs) assembles the same engine and planner sources for Node, the worker and the browser fallback. A fast search skips intermediate replay snapshots.
+- [Roster](roster.cjs) compiles the documented cards. [Engine](engine.js) owns planning, validation and observations. [Additional orders](abilities.js) and [resolution](exchange.js) serve all four levels and playback. [Core](core.cjs) assembles the same engine and planner sources for Node, the worker and the browser fallback. A fast search skips intermediate replay snapshots.
 - [Bot evaluation](bot.js), [search](planners.js) and [levels](tiers.js) handle the three play styles and four difficulties. [Difficulty controls](difficulty.js) send one request per round to the [worker](worker.js), discard stale responses and handle fallback. Hard is the initial selection. The [build](build.mjs) supplies the chosen Expert budget of 672.
 - [Lobby](lobby.js), [orders](planning.js), [spacing](spacing.js) and [playback](reveal.js) use the same board on all devices. The [summoning controls](summoning.js), [entrances](arrivals.js), [storm](storm.js) and [battle effects](effects.js) contain the existing visual references.
 - [Terrain](valley.js) and [ambient animation](falls.js) separate static art from the cached moving scene. [Layers](layers.css) and [layout](app.js) limit unnecessary rendering. Keep the full-area lightning and replay layers.
@@ -35,7 +35,7 @@ Open a page while the local server is running. The three generated pages are sel
 From the repository root, run the focused board, Palm and live beta tests. The board tests cover 2,401 sight lines, the baseline abilities, hidden hands and forecast agreement with full playback.
 
 ```sh
-node --test outscale/pantheon-board.test.mjs outscale/pantheon-palm.test.mjs outscale/pantheon.test.mjs
+node --test outscale/pantheon-collection.test.mjs outscale/pantheon-board.test.mjs outscale/pantheon-palm.test.mjs outscale/pantheon.test.mjs
 ```
 
 For additional checks, run the following from `outscale/pantheon/board/` after building. The browser scripts use Python 3, Playwright and Chromium. They start temporary loopback servers. Set `CHROMIUM` to override the browser path.
@@ -45,6 +45,10 @@ node tests/puzzles.cjs
 node tests/tier-games.cjs 672 lookahead 2 288
 python3 tests/rounds.py
 python3 tests/test_ui.py
+node tests/performance.cjs
+python3 tests/collection.py
+python3 tests/playback.py
+python3 tests/ambient.py
 ```
 
 The paired runner accepts two planners, number of deals and starting deal. Use `easy`, `tactics`, `lookahead` or a simulation count of `84`, `168`, `336` or `672`. Each deal swaps the planners while keeping seat-specific decks, draws, personalities and seeds fixed. The example runs four games. Generated results go into `dist/`. The historical study used 144 deals per pairing starting at 288. Keep future balance reports distinct from these baseline comparisons.
