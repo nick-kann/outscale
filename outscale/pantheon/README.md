@@ -4,7 +4,11 @@
 
 ## Board redesign
 
-Start with the [proposed board rules](board-design.md) and [board and deck results](playtests/board-and-decks.md). Get more fighters than your opponent to the far row in the same exchange. Each player brings exactly ten different fighters and can field up to five at once. Phone and desktop share one 7×7 board. Use the [melee counterplay revisions](playtests/melee-vs-range.md) and [latest signature rules](board-design.md#signature-timing) for Medusa, the Genie, Thor, Odysseus, Tesla and Invisible Man. Buddha now uses [Heavenly Palm A](board-design.md#heavenly-palm). See the [bot comparisons](playtests/heavenly-palm.md) before testing the warning with players. All seven revisions still need human playtests. See the [earlier 90-fighter balance study](playtests/full-roster.md), [stats and results by fighter](playtests/fighter-results.md), [first 17 signatures](board-abilities.md) and [other 73 signatures](collection-ideas.md). The live beta below still uses `pantheon-1`.
+**Start with the [shared board handoff](PANTHEON-HANDOFF.md)** for the private 17-fighter prototype, current roster sources and next balance tournament. The sections from [Agent handoff](#agent-handoff) onward cover the live `pantheon-1` beta.
+
+In the [board rules](board-design.md), get more fighters than your opponent to the far row in the same exchange. Both players bring exactly ten different fighters and can field up to five at once. Phone and desktop share one 7×7 board. See the [board and deck results](playtests/board-and-decks.md) and [melee counterplay revisions](playtests/melee-vs-range.md).
+
+Use the [latest signature rules](board-design.md#signature-timing) for Medusa, Buddha, the Genie, Thor, Odysseus, Tesla and Invisible Man. All seven revisions still need human playtests. See the [Heavenly Palm A trials](playtests/heavenly-palm.md), [earlier 90-fighter balance study](playtests/full-roster.md), [stats and results by fighter](playtests/fighter-results.md), [first 17 signatures](board-abilities.md) and [other 73 signatures](collection-ideas.md).
 
 For character motion studies, start with the [fighter animation guide and Leonidas example](../art/fighter-animation.md).
 

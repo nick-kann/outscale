@@ -1,0 +1,128 @@
+# Pantheon shared board handoff
+
+**Next job — finish the playable 90-fighter roster and run a fresh balance tournament.** The private duel supports 17 fighters. All 90 have proposed stats and signatures, and an older simulator tested all 90. The playable engine and bots still need the expanded roster and revised abilities. No tournament with all the current rules has been recorded.
+
+| If you are working on… | Start here |
+|---|---|
+| Gameplay, bots or balance | [Rules and roster sources](#rules-and-roster-sources) → [Implementation and tournament plan](#implementation-and-tournament-plan) |
+| A working build or a new checkout | [Finding the prototype](#finding-the-prototype) |
+| Character motion or battle effects | [Art and playback](#art-and-playback) |
+| The shipped Pantheon Beta | [Live practice handoff](README.md#agent-handoff) and [frozen rules](pantheon-1.md) |
+
+Keep the shared board on its own rules version. Preserve the homepage button, `?pantheon=1`, the beta's eight-card lane game, its replays and the [Pages file list](../../.github/workflows/pages.yml). Team Draft and Gauntlet remain independent.
+
+## Rules and roster sources
+
+Start on `nick-kann/outscale`, branch `docs/pantheon-board-redesign`. Check for newer decisions on `main` and the working branch. The [seven revisions on main](https://github.com/nick-kann/outscale/commit/5771b0060e7084f4e7c5e347c62ebcb1ead0eb35) were [synced here](https://github.com/nick-kann/outscale/commit/ff66cdd93e403e775b750377e62f39b259add63a). The following sources have different jobs.
+
+| Question | Source to use |
+|---|---|
+| What happens and when? | [Board design](board-design.md), especially [one round](board-design.md#one-round) and [signature timing](board-design.md#signature-timing). Detailed timing takes priority over abbreviated cards and older trials. |
+| Which fighters and assets? | [Roster v8](../roster-v8.json) has 90 distinct IDs across `first` and `rotation1` through `rotation8`. Join by full name, keep the stable ID for code and art, and distinguish the two seats in a mirror. |
+| What does each fighter cost? | Use **only the Stats column** in [fighter results](playtests/fighter-results.md) for recruitment energy, max hearts, basic damage and basic range, in that order. The signature column is historical. Ignore shop prices. Blackbeard has range 3 and Ra has range 2. |
+| What does each charge do? | [First 17 cards and resolution order](board-abilities.md) plus [the other 73](collection-ideas.md). The 73 are playtest drafts. Record any timing assumptions alongside tests. Keep [the five adopted changes](playtests/melee-vs-range.md#five-signature-changes) for Hannibal, Anubis, Headless Horseman, Pied Piper and Einstein. |
+| What is still provisional? | [Rarity assignments](roster.md#proposed-collection), most tuning values, the recruitment deadline and remaining human tests. Rarity gives no automatic stat bonus, captain bonus or deck limit. |
+
+### Seven cases to test first
+
+The private 17-fighter duel still uses Stone Gaze and Five Elements Mountain. The original 90-fighter study also predates Invisibility. These cases catch stale implementations.
+
+| Fighter | Test the current rule |
+|---|---|
+| [Invisible Man](board-design.md#invisibility) | Vanish on reveal, before attacks. Direct orders miss without retargeting. Area hits and collisions still work. Take one normal step, with no attack or crossing. Hide the path and destination from the rival until round end, including replay cues. |
+| [Buddha](board-design.md#heavenly-palm) | Heavenly Palm A warns both sides through the next planning window. After movement and other delayed hits, deal 3 to enemies or 1 for Hold, then apply protection. A blocked move earns no discount. Impact-round arrivals are safe. A knockout before impact cancels it even if Ra revives Buddha. Check simultaneous Palms. |
+| [Medusa](board-design.md#petrification) | Check one or two squares straight ahead with clear sight. Stone cancels the entire order, prevents damage and still blocks. Test a guard and mutual Petrification. |
+| [The Genie](board-design.md#three-wishes) | One wish per duel. Test Life, Power and Freedom separately, including a contested teleport and a forbidden scoring landing. |
+| [Thor](board-design.md#returning-hammer) | Throw straight. Move Thor sideways next round and trace the return to his new square. Check corner touches and Thor falling. |
+| [Odysseus](board-design.md#trojan-horse) | Reserve one slot and full cost once. Hide the passenger until next round, then allow orders. Opposing horses contesting one cell keep their cards and energy. |
+| [Nikola Tesla](board-design.md#static-trap) | The marked square is active only next round. A successful enemy entry takes 2 before scoring. An ally or blocked step leaves it untriggered. |
+
+## Why the board works this way
+
+The original practice game made it easy to miss who hit whom and how much health remained. The redesign gives players time to build a formation and decide when to break away. A cheap fighter can intercept a runner or fill an open file while energy accumulates for a Mythic. Aim for a learned match within ten minutes. Measure planning and playback separately.
+
+- **Same game on phone and desktop.** Both bring exactly ten distinct fighters. The working field is 7×7, with five active slots per side. Five cards **in hand** is a separate cap. Guarantee the captain plus three shuffled teammates. Draw one in rounds 2–12 if there is room. A full hand defers the draw.
+- **Simultaneous private plans.** Gain 3 energy each recruitment round, capped at 9. Bank unused energy. Recruit zero or more through round 12. Normally place on empty home squares, excluding the one directly in front of a rival about to cross. Arrivals reserve space immediately and first act, take hits and obstruct shots next round.
+- **One order per existing fighter.** Step one cardinal square, attack a chosen target, use a ready active signature or Hold. Each fighter gets one charge per duel, including passives. Hold stays put and skips attacking. It grants no general shield. Sideways movement lets a defender contest a crossing. See [Robin, Mulan and Leonidas](board-design.md#one-position-to-put-on-the-table).
+- **Range and sight.** Use the starting board and `dx² + dy² ≤ range²`. A Line shot is blocked by the interior of an intervening occupied square on either team. From B2 to D4, C3 blocks. C2 and B3 only touch the corners. Reach ignores intervening fighters. Test cover separately. Projectile artwork has no bearing on legality.
+- **Resolve once.** Use [the detailed sequence](board-abilities.md#resolution-details). Committed hits land together unless interrupted. Resolve protection, damage and rescues before survivor movement. Ordinary moves require an initially empty destination. Opposing claims cancel both moves. Resolve delayed effects before scoring. Forced movement cannot score.
+- **Win by crossing.** More crossings in the same exchange wins. Remove tied crossers and continue. A wipe alone wins nothing. Draw when neither army nor any possible reinforcement remains, or after round 20 without a winner.
+
+## Finding the prototype
+
+The GitHub checkout contains the rules, art, beta and [17-fighter Palm experiment](playtests/palm-board.mjs). The private board prototype and bot experiments were built separately. Look for a sibling `Pantheon/` directory or extract `Pantheon-gameplay-handoff.zip` into a fresh directory. Paths below are relative to that folder. Avoid overwriting someone else's changes with the snapshot.
+
+| Path | Use |
+|---|---|
+| `preview/practice.html` | Latest private 17-fighter build with difficulty selection and optimized scenery. Try `?valley&level=expert`. `preview/expert-lab.html` compares budgets. |
+| `preview/round.html` | Approved interaction study. Try `?watch` for a round, `?showcase` for five entrances, `?showcase=zeus&valley` for a populated arena and `?cluster` for ten fighters. |
+| `board/` | Earlier playable source, tests and art. See `planning.js`, `spacing.js`, `pixels.js`, `summoning.js`, `arrivals.js`, `storm.js` and `reveal.js`. Its build emits `preview/match.html`. |
+| `research/expert/` | Latest `engine.js`, `bot.js`, `planners.js`, `tiers.js`, worker integration in `trial.js` and optimized scenery in `ambient/`. Read both READMEs. `research/arena-ai/` holds the earlier comparison and reference code. |
+| `roster/` | Source notes for the expansion. At handoff this contains no completed roster engine. |
+
+**If only GitHub is available**, start the headless roster, deterministic resolution and tests from the sources above. Use the [Palm tests](../pantheon-palm.test.mjs) for timing examples. Keep the private UI and bot integration pending until the source is available. The beta's `duel.js` and `general.js` implement a different game.
+
+Run these baseline checks from the repository root and then from a **copy** of the private folder. Node 24 and Python 3 were used. The private build scripts regenerate previews and the parity test writes a results file.
+
+```sh
+# Repository root
+node --test outscale/pantheon-palm.test.mjs outscale/pantheon.test.mjs
+
+# Private Pantheon/ directory
+(cd board && node tests/rules.cjs && python3 build.py)
+(cd research/expert && node parity.cjs && python3 build.py 672)
+```
+
+The Expert builder patches the original 17-fighter HTML using exact source matches. Preserve that baseline. Build the expanded version separately from source. Paper examples typically defend row 7 and score on row 1. The side-facing duel plays from A toward G for seat zero. Convert positions and directions together before comparing outcomes.
+
+## Bots and performance
+
+Personality and difficulty are separate. Raider rushes, Regent builds an army and Warden intercepts. Compare them with identical decks as well as their own presets.
+
+| Difficulty | Decision |
+|---|---|
+| Easy | Sample one of up to three locally scored plans. |
+| Normal | Compare tactical plans against plausible replies this round. |
+| Hard (default) | Extend a few promising plans one additional round near a crossing or Odin warning. |
+| Expert | Simultaneous Monte Carlo tree search with **672 simulations**, three sampled rival hands and a three-round depth cap. |
+
+Start one worker search at round entry using the bot's hand, its own deck composition and public information. Exclude pending orders, the rival's hidden hand and both future draw orders. Discard stale replies. Keep the faster forecast and full replay consistent. Recheck hidden information when adding horses and invisible movement.
+
+The private studies used the earlier 17 cards. The first league ran 5,760 games. In the next 3,168 games, Expert 672 scored 65.1 per 100 against Hard and 52.8 against 336. The latter interval spanned 47.4–58.2. Keep 672 as the chosen budget. Its advantage over 336 remains uncertain.
+
+Optimizing Expert reduced mean Node process CPU per decision from 66.6 to 30.0 ms. All 336 paired decisions at 672 matched. At 6× Chromium slowdown the optimized median was 144.8 ms and the 95th percentile was 241.8 ms. Ambient caching and fewer redundant redraws saved an estimated 16.0% CPU on Laurel Falls and 2.7% on Ashen Strand. All 54 synchronized screenshots and 360 waterfall frames matched. These are host measurements. Battery life, heat and real phone speed remain unmeasured.
+
+## Implementation and tournament plan
+
+1. **Build a versioned roster.** Check 90 unique IDs, 90 stat lines and 17 + 73 signatures with exactly one entry per fighter. Implement the seven revised cases first. Extend legal orders, resolution, bot choices and playback events together. Track unresolved interpretations such as Quick Draw, overlapping pulls and swaps in [the earlier assumptions](playtests/full-roster.md#assumptions-and-limitations) and new fixtures.
+2. **Prove each ability works.** Exercise activation and counterplay from both seats. Check charge consumption, simultaneous deaths, hidden information, collisions, slot limits, revival, warning expiry and last-round scoring. Confirm that search, resolved results and replay agree. A bot that never chooses an ability needs a targeted test before drawing balance conclusions.
+3. **Run a seeded tournament.** Record rules revision, decks, captain, strategies, budgets, seed ranges and seat swaps. Compare rush, staged buildup and counterattack with varied captains. Include mirrors, cheap teams, Mythic-heavy decks, coordinated melee, ranged defense and early ranged advances. Use a fast validated planner for broad coverage and stronger search to challenge outliers.
+4. **Separate strong cards from broken combinations.** Screen all 90 fighters and 4,005 unordered pairs. Report deployments, signature use, wins, draws, round counts and sample sizes. Score a draw as half a point. Recheck outliers on fresh paired deals with each skill alone, both on and both off. Try deliberate counters and use constructed positions for rare triggers. Separate bot mistakes from card weaknesses.
+5. **Report before tuning.** Keep strong pairs. Recommend a nerf only after repeatable dominance against varied opponents who adapted and still lack a credible answer. Test the smallest change separately. Save reproducible commands, seeds, summaries, uncertainty and example replays under [playtests](playtests/). Update this handoff and the [roadmap](../roadmap.md#devlog-and-backlog). Run `npm run check` and `npm test` for repository code changes.
+
+### Evidence worth retesting
+
+| Earlier study | What it tells us |
+|---|---|
+| [Board and decks](playtests/board-and-decks.md) | More open space favored rush. A sixth body favored defense. With ten cards, ending recruitment after round 12 cut draws from 7.52% to 1.75%. Median length was 13 rounds. Those scripts used basic attacks. |
+| [Full collection](playtests/full-roster.md) | Zeus + Sun Tzu scored 62.78 per 100 on fresh openings. Their individual strengths explained the result. Repeated long-range basics were a bigger concern than any pair interaction. |
+| [Melee counterplay](playtests/melee-vs-range.md) | The Tortoise's coordinated melee deck scored 65.4 against Robin's ranged defense and 34.7 when the shooters advanced early. Retest both responses with current Invisibility. |
+| [Heavenly Palm A](playtests/heavenly-palm.md) | Across 9,000 matched deals per condition with 17 fighters, saving immediately scored 49.59 against the best tested reply. Delaying Buddha scored 57.80. Check whether Hold feels compulsory and whether the caster can actually be reached. |
+
+## Art and playback
+
+**Keep the approved interaction direction.** Use the side-facing board and compact lower controls from the round study. Keep all 49 cells and both goals readable at 320 × 568 and 390 × 844 as well as desktop. Reflow controls to avoid scrolling during a turn. Stagger crowded ranks, layer by foot height and move health bars aside. Preserve fighter size through a flank and facing through vertical steps.
+
+Drag or tap a card. Lift the portrait, dissolve it into pixels and show the translucent fighter and range. Accept a legal gold square immediately, even mid-dissolve. Keep reservations private and reversible. Reveal both sides together. Choose targets manually. Float the pending gold pixel marker gently and tap the same target again to confirm. Advance focus individually and allow corrections. Keep Hold distinct from a shield. Avoid an extra Advance All button. Show hits, lost hearts, rescues, movement and crossings in readable beats with a recap, replay, skip and reduced motion.
+
+| Work owner | Boundary and first review |
+|---|---|
+| Gameplay and balance | Own legality, event order, combat outcomes and what each viewer can see. Provide replayable examples with fighter IDs, cells, phases and results so animation work can proceed independently. |
+| Fighter animation | Own idle, walk, victory, defeat, attack, hit and wounded poses. Follow the [updated guide](../art/fighter-animation.md) and the approved **right column** of the [Leonidas comparison](../art/animation/leonidas-comparison.gif). Preserve original pixels, details, palette and foot anchors. Review Robin, Leonidas and Mulan together. |
+| Summons and ability effects | Use sample events first. Review Invisible Man and Buddha, each with a distinct arrival and signature, before expanding. Coordinate casting poses with the fighter animator. Keep the palm visible through a variable planning window and hide every clue to the invisible step from the rival. |
+
+Follow [battle effects and lighting](board-design.md#battle-effects-and-lighting) and [sprite standards](../art/README.md#playback-sprites). Use crisp stepped contours, limited palettes and light catching actual terrain. Avoid smooth vector arrows, airbrushed halos and generic neon overlays. Test both Ashen Strand and Laurel Falls with ten fighters. The five existing entrances are David's sling stone, Blackbeard's gunpowder, Athena's wreath, Hercules's landing and Zeus's thunderbolt. Scale spectacle with rarity. Zeus lights the sky, water and stone across both halves while landing on one tile. Only his separate attack should show enemy hits.
+
+## After the tournament
+
+Test the last recruitment round, blocked shots, contested finishes, Palm warning, hidden movement and health readability with newcomers. Record device, elapsed time, confusion and voluntary rematches separately from simulations. Keep [instant practice and private friend duels](concept.md#playing-alone-and-with-friends), solo progression, [Rewrite Fate](v1-checklist.md#rewrite-fate), collection and eventual competitive play on the longer roadmap.
