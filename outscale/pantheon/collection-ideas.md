@@ -2,7 +2,7 @@
 
 [All 90 stat lines](playtests/fighter-results.md) · [Pair and deck tests](playtests/full-roster.md) · [First 17 fighters](board-abilities.md) · [Board design](board-design.md) · [Collection proposal](roster.md)
 
-These 73 sketches complete the [90-recruit collection](../roster-v8.json). All 73 were simulated with the first 17 on the shared board. Each gets one charge per duel. Hades triggers automatically. See the [test assumptions](playtests/full-roster.md#assumptions-and-limitations) and the [earlier ability trials](playtests/board-abilities.md). No rarity or pack changes follow from these ideas.
+These 73 sketches complete the [90-recruit collection](../roster-v8.json). The first versions of all 73 were simulated with the first 17 on the shared board. Each gets one charge per duel. Hades triggers automatically. See the [test assumptions](playtests/full-roster.md#assumptions-and-limitations) and the [earlier ability trials](playtests/board-abilities.md). No rarity or pack changes follow from these ideas.
 
 **Try Cerberus, Gingerbread Man and Sun Tzu next.** Cerberus challenges a last-turn dash, Gingerbread Man can switch files without rushing the goal, and Sun Tzu makes a formation decide whether to split. Each can be explained by highlighting a few squares.
 
@@ -46,7 +46,7 @@ For the next paper tests, keep all five slots occupied by living or temporarily 
 | Headless Horseman | Pursuit | Name a wounded enemy within three. Deal 3 after movement if it ends on a different square in any direction. A blocked move or a return to the start misses. |
 | Heimdall | Bifröst | Move up to two columns sideways to contest a crossing on his own home row. |
 | Hermes | Winged Sandals | Step sideways into the empty square beside an ally up to three columns away. Remain on the same row. |
-| Invisible Man | Slip Away | Take a normal step while untargetable by single-target shots. Area hits and collisions still work. |
+| Invisible Man | [Invisibility](board-design.md#invisibility) | Once per duel, vanish for one round and secretly step one square. Enemies can’t target you directly. You can’t attack or cross the finish line. Area attacks and collisions still affect you. |
 | Jack Frost | Ice Trail | Step backward, icing his old square. The first enemy to enter it cannot move on the following round. |
 | Joan of Arc | Rally | Give each wounded ally within two squares a shield of 1, plus 1 if they are ahead of her. |
 | King Arthur | Round Table | Give every ally touching Arthur, diagonals included, a shield of 1 per other such ally, up to 3. |
@@ -58,8 +58,8 @@ For the next paper tests, keep all five slots occupied by living or temporarily 
 | Miyamoto Musashi | Two Swords | When facing just one adjacent enemy, parry its basic attack and return 3 damage. |
 | Mowgli | Wolf Pack | Guard either flank. An ally on that side takes 2 less damage and an enemy entering that square takes 2. |
 | Napoleon Bonaparte | Covering Fire | Mark an ally’s starting cell. If they retreat, deal 2 to each enemy adjacent to the vacated cell. |
-| Nikola Tesla | Conductor | Link two allies within two squares. This round, unused shield on the first can absorb damage on the second. |
-| Odysseus | Trojan Horse | An ally directly behind him can trade places with him after damage if both survive. Both spend their movement. |
+| Nikola Tesla | [Static Trap](board-design.md#static-trap) | Electrify one adjacent empty square for the next round. The first enemy to enter takes 2 damage. |
+| Odysseus | [Trojan Horse](board-design.md#trojan-horse) | Pay a fighter’s normal cost to hide them inside a horse on an adjacent empty square off the goal rows. They count toward five and emerge ready to act next round. |
 | Paul Bunyan | Clear Cut | Swing at an adjacent enemy for 2 plus 1 for each shield it has, capped at 5 total. |
 | Pegasus | Air Lift | Carry a wounded ally within reach 2 to an empty square beside Pegasus in the same row. |
 | Perseus | Mirror Shield | Reflect the first movement lock or basic cancellation aimed at him this round back to its source. |
@@ -72,7 +72,7 @@ For the next paper tests, keep all five slots occupied by living or temporarily 
 | Sherlock Holmes | Deduction | Predict Move, Attack or Skill for a visible rival. A correct call grants the nearest friendly fighter a shield of 3. |
 | Spartacus | Break the Line | Hit an adjacent enemy for 2. If it falls, enter its vacated square after movement, short of the goal. |
 | Sun Tzu | Divide | Mark two neighboring enemies. If still touching after their moves, both take 2. |
-| The Genie | One Wish | Choose one ally or enemy within two squares. Restore 3 to the ally or deal 3 to the enemy. |
+| The Genie | [Three Wishes](board-design.md#three-wishes) | Once per duel, grant one wish to an ally within two squares. Life heals 4, Power adds 2 basic damage this round, or Freedom teleports them one square without scoring. |
 | The Little Mermaid | Undertow | Pull an ally up to two clear squares back toward her after the ally attacks. |
 | The Mummy | Binding Wraps | Tie an adjacent enemy to his cell for one round. It may move only to a cell still adjacent to him. |
 | The Sandman | Sleep Dust | Drowse the first enemy in a straight line of three. It loses its next basic unless it takes damage first. |
@@ -80,7 +80,7 @@ For the next paper tests, keep all five slots occupied by living or temporarily 
 | The Third Little Pig | Brick Shelter | Build cover on an empty adjacent cell for two rounds. It blocks shots in both directions and breaks when entered. |
 | The Tooth Fairy | Lost Tooth | An ally who lost hearts last round regains 2 if they chose Hold this round. |
 | The Tortoise | Shell | Take at most 1 direct damage this exchange. Show the opponent when the shell has been spent. |
-| Thor | Mjölnir | Destroy one shield within two squares and deal 2 damage to its bearer, or 1 to an unshielded foe. |
+| Thor | [Mjölnir](board-design.md#returning-hammer) | Throw the hammer up to three squares in a straight line. It returns to Thor after movement next round. Each pass deals 2 damage to every enemy along its path. |
 | Tinker Bell | Pixie Dust | Tag an ally. If its step is stopped by a collision, give it a shield of 3 next round. |
 | Van Helsing | Silver Bolt | Shoot for 2 in a clear line of three. Deal 2 extra if the target regained hearts this round or last. |
 | Wicked Witch of the West | Winged Monkeys | Strike the rearmost enemy in a chosen file for 2 if another enemy stands ahead of it in that file. |
