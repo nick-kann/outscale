@@ -16,6 +16,7 @@ export function gameService(core){
   delete r.lobby
   r.game++
   r.match=core.createMatch(r.decks,crypto.getRandomValues(new Uint32Array(1))[0])
+  r.match.version=r.version
   r.review=null
   r.locks=[null,null]
   r.again=[false,false]

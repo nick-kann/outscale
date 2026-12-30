@@ -309,7 +309,20 @@ function exchange(state,plans,record=true){
   claims.push({id,to:o.to,source:id})
   if(o.landing!=null)claims.push({id:o.victim,to:o.landing,source:id})
  }
- for(const a of claims)if(occupied(a.to)||claims.some(b=>b!==a&&a.to===b.to))clashes.add(a.source)
+ // Decide all failures on the same snapshot. A fallen or interrupted ally
+ // leaves no step claim, even if their square is now empty.
+ let following=false
+ for(const a of claims){
+  const leader=orders[a.source].follow
+  if(leader)following=true
+  const blocked=leader?work[leader]?.k!==a.to||!claims.some(b=>b.source===leader):occupied(a.to)
+  if(blocked||claims.some(b=>b!==a&&a.to===b.to))clashes.add(a.source)
+ }
+ if(following)for(const a of claims){
+  for(let id=orders[a.source].follow;id;id=orders[id].follow){
+   if(clashes.has(id)){clashes.add(a.source);break}
+  }
+ }
  for(const a of claims)move(a.id,a.to,a.source,'step',clashes.has(a.source))
  const pushed=[]
  const blockedCell=k=>state.marks.some(m=>m.kind==='wall'&&m.k===k)
@@ -319,7 +332,7 @@ function exchange(state,plans,record=true){
   return true
  }
  // Read all pulls and swaps on one post-move snapshot. A whole swap fails
- // when either half conflicts. No chain following into vacated cells.
+ // when either half conflicts. Displacements cannot follow a vacating ally.
  for(const {id,o,v,type,u} of casts){
   const t=work[v],me=work[id]
   const swap=(a,b)=>{

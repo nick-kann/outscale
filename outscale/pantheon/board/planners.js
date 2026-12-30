@@ -92,6 +92,8 @@ function tacticalPlans(ctx,hand,style,rand,limit,mixed=false,light=false){
  const seeds=[{}],special=[],seen=new Set(),out=[]
  const start=options(style,hand)
  const indices=us.map((u,i)=>i)
+ const followers=indices.filter(j=>start[j].some(a=>a.o.follow))
+  .sort((a,b)=>progressOf(us[b])-progressOf(us[a]))
  if(palm){
   // Keep alternative joint replies even when one order outranks the
   // others by more than the random sampling noise.
@@ -131,6 +133,7 @@ function tacticalPlans(ctx,hand,style,rand,limit,mixed=false,light=false){
    let best=-Infinity,chosen,raw=0
    for(const a of opts[j]){
     const o=a.o
+    if(o.follow)continue
     if(o.to!=null&&reserved[o.to]===i||o.landing!=null&&reserved[o.landing]===i)continue
     if(o.link&&orders[o.link]||((o.passenger||o.revive)&&us.length+extra>=5))continue
     let val=rule.ordinary||rule.rescue&&a.priority===5?a.ordinary:a.w
@@ -159,6 +162,31 @@ function tacticalPlans(ctx,hand,style,rand,limit,mixed=false,light=false){
    }
    for(const h of chosen.hits||[])incoming[h.victim]=(incoming[h.victim]||0)+h.amount
    value+=raw
+  }
+  // Build chains from the front after normal orders are known. Keep attacks,
+  // skills and forced replies, and never redirect a walk another unit relies on.
+  if(followers.length&&!rule.brace){
+   const leading=new Set()
+   for(let pass=1;pass<us.length;pass++){
+    let changed=false
+    for(const j of followers){
+     const id=us[j].id,p=orders[id]
+     if(p.skill||p.assist||p.follow||leading.has(id)||rule.i===j||p.kind!=='hold'&&p.kind!=='walk')continue
+     const prior=opts[j][choicesByFighter[j]]
+     let best=prior
+     for(const a of opts[j]){
+      const leader=orders[a.o.follow]
+      if(leader?.kind==='walk'&&!leader.skill&&reserved[a.o.to]!==i&&a.w>best.w)best=a
+     }
+     if(best===prior)continue
+     if(p.to!=null)reserved[p.to]=-1
+     leading.add(best.o.follow)
+     orders[id]=best.o;reserved[best.o.to]=i;choicesByFighter[j]=best.ordinal
+     value+=best.w-prior.w
+     changed=true
+    }
+    if(!changed)break
+   }
   }
   const save=rule.save||(!light&&i>=seeds.length&&i%8===7)
   const used=pool.length?new Set():null

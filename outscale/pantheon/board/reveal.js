@@ -86,7 +86,12 @@ function buildFilm(s){
   if(!moves.length)continue
   const to=copyBoard(from)
   for(const m of moves)if(!m.clash)to[m.id].k=m.to
-  act(phase==='step'?'Movement':'Displacement','move',from,moves.map(m=>eventLine(m.id,m.clash?'Clash on '+label(m.to)+' · stays':label(m.from)+' → '+label(m.to))),1540,{moves,to})
+  const lines=moves.map(m=>{
+   const leader=phase==='step'&&s.orders[m.id]?.follow
+   if(leader)return eventLine(m.id,m.clash?short(leader)+' stopped · stays':'Follows '+short(leader)+' → '+label(m.to))
+   return eventLine(m.id,m.clash?'Clash on '+label(m.to)+' · stays':label(m.from)+' → '+label(m.to))
+  })
+  act(phase==='step'?'Movement':'Displacement','move',from,lines,1540,{moves,to})
   from=to
  }
  const late=s.events.filter(e=>e.loss!=null&&!['quick','hit'].includes(e.phase))

@@ -45,7 +45,8 @@ export default {
    if(req.method!=='POST'||!req.headers.get('Content-Type')?.startsWith('application/json'))return fail('request')
    if(!(Number(req.headers.get('Content-Length'))>0&&Number(req.headers.get('Content-Length'))<=16384))return fail('size',413)
    const cmd=await req.json().catch(()=>null)
-   if(!ticket(cmd?.token)||cmd.version!==core.rulesVersion)return fail('version')
+   if(!ticket(cmd?.token)||cmd.version!==core.rulesVersion&&
+      (cmd.version!==core.previousRulesVersion||cmd.type==='create'))return fail('version')
    if(cmd.type==='create'||cmd.type==='join'){
     if(!ticket(cmd.invite)||cmd.invite===cmd.token)return fail('invite')
     if(cmd.type==='create'&&!allow('create/'+ip,12))return fail('busy',429)
@@ -90,7 +91,9 @@ export class DuelRoom extends DurableObject {
    r=service.create(cmd.token,cmd.invite,cmd,now)
    changed=true
   }
-  if(r.version!==core.rulesVersion)return fail('version',409)
+  // Updated clients may finish old rooms. An old client cannot enter a new room.
+  if(r.version!==core.previousRulesVersion&&
+    (r.version!==core.rulesVersion||cmd.type!=='watch'&&cmd.version!==r.version))return fail('version',409)
   let side=r.tokens.indexOf(cmd.token)
   if(side===-1){
    if(cmd.type!=='join')return fail('seat',403)

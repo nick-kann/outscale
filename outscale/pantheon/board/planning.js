@@ -163,18 +163,25 @@ function chooseCell(k){
  if(action==='hit')$('signature').focus({preventScroll:true})
 }
 function releaseOrder(id){
+ // Clear the whole tail before picking the next unordered fighter. This
+ // also covers a signature taking over a teammate's existing walk.
+ const follower=roster.find(other=>orders[other]?.follow===id)
+ const cleared=follower?1+releaseOrder(follower):0
  const parent=orders[id]?.assist
  if(parent&&orders[parent]?.link===id)delete orders[parent]
  for(const other of roster)if(orders[other]?.assist===id)delete orders[other]
  delete orders[id]
+ return cleared
 }
 function accept(){
  if(mode!=='plan'||!pending)return
  const confirmed=active
  if(pending.aim!=null){pending={...pending};delete pending.aim}
- releaseOrder(active)
+ const sameStep=pending.kind==='walk'&&!pending.skill&&orders[active]?.kind==='walk'&&
+  !orders[active].skill&&orders[active].to===pending.to
+ let cleared=sameStep?0:releaseOrder(active)
  if(pending.link){
-  releaseOrder(pending.link)
+  cleared+=releaseOrder(pending.link)
   orders[pending.link]=linkedShot(pending,active)
  }
  if(playEdition&&pending.kind==='walk')boardAudio.effect('confirm')
@@ -182,6 +189,7 @@ function accept(){
  const next=roster.find(id=>!orders[id])
  if(next)selectHero(next)
  else ready()
+ if(cleared)tell(cleared===1?'Follow order cleared':cleared+' follow orders cleared')
  // The marker stays until revised. Only a new confirmation gets the accent.
  if(!abridge.matches)$('order-'+confirmed).animate([
   {transform:'scale(1.32)',filter:'brightness(1.7)'},{transform:'scale(1)',filter:'brightness(1)'}
@@ -197,6 +205,7 @@ function orderDetail(id,o){
   if(type==='ares')return o.targets.map(short).join(' + ')+' · 0, 2 or 3 each'
   if(type==='hades')return o.hits.map(h=>label(h.grave)+' '+short(h.spirit)+' → '+short(h.victim)+' −'+h.amount).join(' · ')
  }
+ if(o.follow)return 'Follow '+short(o.follow)+' to '+label(o.to)
  if(o.kind==='hold')return 'Hold position'
  if(o.kind==='palm')return 'Next round · 3 to all enemies, 1 for Hold'
  if(o.kind==='walk')return label(start[id].k)+' → '+label(o.to)+(o.link?' with '+short(o.link):'')
@@ -217,6 +226,7 @@ function orderDetail(id,o){
 function describe(id,o){
  if(o.assist&&baseId(o.assist)==='hermes')return 'Fly with Hermes'
  if(o.kind==='hold')return 'Hold position'
+ if(o.follow)return orderDetail(id,o)
  if(o.skill)return cards[id][5]+' · '+orderDetail(id,o)
  return o.kind==='walk'?'Move to '+label(o.to):'Attack '+short(o.victim)
 }
@@ -237,7 +247,10 @@ function stopTimer(){
 }
 function edit(){
  stopTimer();mode='plan'
- releaseOrder(active);selectHero(active)
+ // Keep a chain intact until a changed step is confirmed. Other orders
+ // release their reservations immediately, as before.
+ if(!orders[active]?.follow&&!roster.some(id=>orders[id]?.follow===active))releaseOrder(active)
+ selectHero(active)
 }
 function planUI(){
  const id=active,u=start[id],[,,hp,atk,range,power]=cards[id]
@@ -262,8 +275,14 @@ function planUI(){
   b.classList.toggle('unavailable',unavailable)
   b.setAttribute('aria-label',(a==='skill'?power+' details':b.textContent)+(unavailable?', unavailable':''))
  }
+ if(pending?.follow){
+  const leader=pending.follow
+  footnote(pressVerb()+' again to follow',orderDetail(id,pending),[['Edit '+short(leader),()=>selectHero(leader),'backOrders']])
+  return
+ }
  const title=action==='hold'?'Hold position':action==='walk'?'Move':'Attack · Range '+range
  let desc=action==='walk'?choices(id,'walk').length?'Choose a lit square':'No free tiles':choices(id,'hit').length?'Choose a target':'No clear targets in range'
+ if(action==='walk'&&choices(id,'walk').some(o=>o.follow))desc='Choose a tile or follow a moving ally'
  let hint=''
  if(pending){
   const o=pending
@@ -337,7 +356,7 @@ function orderPins(){
   }
   const [x,y]=foot(start[id].k)
   const to=o.assist==='hermes'?orders.hermes.landing:o.to
-  const icon=to!=null?lead:o.kind==='hold'||o.kind==='wall'||o.kind==='shield'?waitMark:bladeMark
+  const icon=o.follow?followArrow:to!=null?lead:o.kind==='hold'||o.kind==='wall'||o.kind==='shield'?waitMark:bladeMark
   const dir=to!=null?moveFacing(start[id].k,to):0
   const pin=makeCanvas(28,16),c=pin.getContext('2d')
   pin.className='orderPin';pin.id='order-'+id
@@ -397,6 +416,15 @@ function boardOrders(){
   if(o.kind==='walk'){
    let [px,py]=mid(o.to),q=moveFacing(k,o.to)
    skin(o.to,lit?gold:jade,lit?'set':'open')
+   if(o.follow){
+    // Keep the cue to the side of the teammate instead of over their face.
+    const [a,b]=foot(o.to)
+    const side=X(o.to)>3?-1:1
+    const cx=round(a+side*18),cy=round(b-18)
+    if(lit)hoverCue(followArrow,cx,cy,q,gold)
+    else glyph(ink,followArrow,cx,cy,q,jade)
+    continue
+   }
    let art=step,lift=2
    if(o.to===k-7){
     const edge=view(X(k),Y(k)-1)[1],free=y-size-6-edge
@@ -445,9 +473,10 @@ function placeTargets(board=planning()){
   const grave=!u&&state.marks.find(m=>m.kind==='grave'&&m.k===k&&openGrave(m,board))
   el.setAttribute('aria-current',String(current))
   const order=mode==='plan'&&u&&!current&&orders[u.id]
+  const follow=order&&action==='walk'&&choices(active,'walk').find(o=>o.follow===u.id)
   const count=u?.foe&&$('attacks-'+u.id)?.dataset.count
   el.setAttribute('aria-label',(current&&mode==='plan'?'Commanding ':'')+(on?'Confirm ':'')+(u?(u.foe?'Rival ':'')+heroName(u.id)+' '+u.hp+' HP, ':grave?heroName(grave.id)+' grave, ':'')+label(k)+
-   (order?', Order set, '+describe(u.id,order):'')+(count?', '+count+(count==='1'?' attacker':' attackers')+' confirmed':''))
+   (follow?', '+describe(active,follow):'')+(order?', Order set, '+describe(u.id,order):'')+(count?', '+count+(count==='1'?' attacker':' attackers')+' confirmed':''))
  }
 }
 

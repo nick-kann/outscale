@@ -139,3 +139,21 @@ test('only the host picks the shared map before play and both seats confirm the 
  assert.throws(()=>action(0,{game:1,type:'map',map:'valley'}),/action/)
  for(const side of [0,1])assert.equal(service.view(persist(r),side).map,'strand')
 })
+
+test('Existing v3 rooms keep their movement rules while new rooms accept a follow',()=>{
+ for(const legacy of [false,true]){
+  const r=begin()
+  if(legacy)r.match.version=r.version='pantheon-board-90-v3'
+  r.match.board={robin:core.spawn('robin',22),mulan:core.spawn('mulan',23)}
+  const walk=k=>({kind:'walk',k,to:k})
+  const updated={...r.match,version:core.rulesVersion}
+  const move=seats.pack(updated,0,{orders:{robin:walk(23),mulan:walk(24)},drops:[]})
+  if(legacy){
+   assert.throws(()=>service.update(r,0,lock(move),105),/plan/)
+   service.update(r,0,lock(),106)
+  }else service.update(r,0,lock(move),105)
+  service.update(r,1,lock(),107)
+  assert.equal(r.match.board.robin.k,legacy?22:23)
+  assert.equal(r.match.version,r.version)
+ }
+})

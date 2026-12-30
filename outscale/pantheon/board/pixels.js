@@ -114,6 +114,7 @@ const lead=[
  '###..#..###',
  '....#g#....',
  '.....#.....']
+const followArrow=[...lead.slice(0,7),...lead.slice(0,7)]
 const back=[
  '....#........',
  '...#g#.......',

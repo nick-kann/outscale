@@ -1,6 +1,6 @@
 // Pantheon board playtest. This module contains no rendering or player input.
 // Coordinates rotate the paper rules sideways. A is home for seat 0, G for seat 1.
-const rulesVersion='pantheon-board-90-v3'
+const previousRulesVersion='pantheon-board-90-v3',rulesVersion='pantheon-board-90-v4'
 const baseId=id=>id.startsWith('r-')?id.slice(2):id
 const uid=(type,seat)=>seat?'r-'+type:type
 const cards={...fighters,...Object.fromEntries(Object.entries(fighters).map(([key,val])=>['r-'+key,val]))}
@@ -80,7 +80,12 @@ function legal(board,u,round,index=boardIndex(board),hand=index.teams[+u.foe]?.h
  const {id,k,foe}=u,type=baseId(id),[,cost,hp,atk,rng]=cards[id]
  const {tiles,sides}=index,foes=sides[Number(!foe)],friends=sides[Number(foe)]
  const options=[{kind:'hold',k}]
- for(const to of neighbors[k])if(!tiles[to]&&!index.walls.has(to)&&!u.frozen)options.push({kind:'walk',k:to,to})
+ if(!u.frozen)for(const to of neighbors[k]){
+  if(index.walls.has(to))continue
+  const ally=tiles[to]
+  if(!ally)options.push({kind:'walk',k:to,to})
+  else if(ally.foe===foe&&!ally.frozen)options.push({kind:'walk',k:to,to,follow:ally.id})
+ }
  function hit(v,power){return {victim:v.id,amount:power}}
  function attack(v,power,skill=false,extra={}){
   options.push({kind:'hit',k:v.k,victim:v.id,skill,hits:[hit(v,power)],...extra})
@@ -173,6 +178,17 @@ function spotted(u,o,board){
  if(v&&u.foe!==v.foe&&distance(u.k,v.k)<=cards[u.id][4]**2)
   return {...basicOrder(u,v),assist:uid('earhart',u.foe)}
 }
+// A conditional step must end in a plain walk into an initially empty cell.
+// Planning and validation use the same test, independent of packet order.
+function canFollow(orders,id,leader){
+ for(let i=0;i<4;i++){ // at most four teammates
+  const step=orders[leader]
+  if(leader===id||step?.kind!=='walk'||step.skill)return false
+  if(!step.follow)return true
+  leader=step.follow
+ }
+ return false
+}
 function validate(state,s,plan){
  if(state.winner!==null)throw Error('Match finished')
  const {board,round,teams,marks}=state,index=boardIndex(board,marks,teams)
@@ -217,6 +233,9 @@ function validate(state,s,plan){
   if(source?.kind==='earhart')orders[id]=spotted(board[id],source,board)
   if(!orders[id]||optionKey(orders[id])!==optionKey(o))throw Error('Invalid assisted order')
  }
+ for(const [id,o] of Object.entries(orders))if(o.follow){
+  if(state.version===previousRulesVersion||!canFollow(orders,id,o.follow))throw Error('Invalid follow')
+ }
  return {orders,drops:drops.map(u=>spawn(u.id,u.k,!!s))}
 }
 
@@ -240,7 +259,7 @@ function resolveRound(state,raw){
   t.energy=Math.min(9,t.energy+3)
   if(t.hand.length<5&&t.pile.length)t.hand.push(t.pile.shift())
  }
- const next={version:rulesVersion,teams,winner,board:scene.final,round:round+Number(winner===null),marks:scene.marks}
+ const next={version:state.version??rulesVersion,teams,winner,board:scene.final,round:round+Number(winner===null),marks:scene.marks}
  return {scene,next}
 }
 function publicView(state,s){

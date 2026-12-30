@@ -73,7 +73,8 @@ function choices(id,a){
   if(shot&&!options.some(o=>isBasic(o)&&o.k===shot.k))options.push(shot)
  }
  return options.filter(o=>(a==='skill'?o.skill:!o.skill&&o.kind===a)
-  &&destinations(o).every(k=>!lookup(planning(),k)&&!reservedBy(k,id))
+  &&(!o.follow||state.version!==previousRulesVersion&&canFollow(orders,id,o.follow))
+  &&destinations(o).every(k=>(o.follow||!lookup(planning(),k))&&!reservedBy(k,id))
   &&(!o.link||!orders[o.link]?.assist||orders[o.link].assist===id)
   &&(!(o.passenger||o.revive)||slotsLeft(id)>0)
   &&(!o.passenger||!summons.some(u=>u.id===o.passenger)&&cards[o.passenger][1]<=available(id)))

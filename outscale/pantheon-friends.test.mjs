@@ -78,3 +78,70 @@ test('Hidden passengers, assists and invalid summons use the same rules for both
   {orders:[['r-robin','forged',null,null,null]],drops:[]}
  ])assert.throws(()=>views.resolve(host,[empty,bad]))
 })
+
+test('A full line can turn a corner, follow a crossing and travel through guest packets in either order',()=>{
+ for(const side of [0,1]){
+  const names=['mulan','robin','david','athena','tin']
+  const cells=[26,25,18,17,16]
+  const local=field(...names.map((id,i)=>[id,cells[i]]))
+  const s=views.position(local,side)
+  const steps=names.map((id,i)=>[id,options(local,id).find(o=>!o.skill&&o.to===(i?cells[i-1]:27))])
+  for(const entries of [steps,steps.slice().reverse()]){
+   const orders=Object.fromEntries(entries)
+   const packet=views.pack(s,side,{orders,drops:[]})
+   const packets=[{orders:[],drops:[]},{orders:[],drops:[]}]
+   packets[side]=packet
+   const {scene,next}=views.resolve(s,packets)
+   const view=views.playback(scene,side)
+   assert.equal(next.winner,side)
+   assert.deepEqual(view.orders,orders)
+   assert.deepEqual(names.slice(1).map(id=>view.final[id].k),cells.slice(0,-1))
+   assert.equal(view.steps.filter(m=>!m.clash).length,5)
+   const forecast=core.exchange(s,packets.map((p,i)=>core.validate(s,i,views.unpack(s,i,p))),false)
+   assert.deepEqual(forecast.final,next.board)
+   packet.orders=packet.orders.filter(([key])=>core.baseId(key)!=='mulan')
+   assert.throws(()=>views.resolve(s,packets),/Invalid follow/)
+  }
+ }
+})
+
+test('Follow requires ordinary, acyclic steps and cannot trust a supplied leader',()=>{
+ const s=field(['robin',22],['mulan',23],['david',29],['athena',30],['r-tin',21])
+ const step=k=>({kind:'walk',k,to:k})
+ const validate=orders=>core.validate(s,0,{orders})
+ assert.throws(()=>validate({robin:step(21)}),/Illegal order/)
+ assert.throws(()=>validate({robin:{...step(23),follow:'david'},david:step(36)}),/Invalid follow/)
+ assert.throws(()=>validate({robin:step(23),mulan:step(22)}),/Invalid follow/)
+ assert.throws(()=>validate({robin:step(23),mulan:step(30),athena:step(29),david:step(22)}),/Invalid follow/)
+ assert.throws(()=>validate({robin:step(23),mulan:{...step(17),skill:true}}),/Invalid follow/)
+ assert.throws(()=>validate({robin:step(23),athena:step(23),mulan:step(24)}),/reserved/)
+ assert.throws(()=>validate({robin:step(23),mulan:{kind:'hold',k:23}}),/Invalid follow/)
+ s.board.mulan.frozen=true
+ assert.throws(()=>validate({robin:step(23),mulan:step(24)}),/Illegal order/)
+})
+
+test('Collision, knockout or petrification at the front stops followers, including the bot forecast',()=>{
+ for(const cause of ['clash','hit','stone']){
+  const s=field(['david',22],['robin',23],['mulan',24],['r-medusa',26])
+  if(cause==='hit')s.board.mulan.hp=1
+  const orders=Object.fromEntries(['david','robin','mulan'].map(id=>[id,options(s,id).find(o=>o.to===s.board[id].k+1&&!o.skill)]))
+  const reply=options(s,'r-medusa').find(o=>cause==='clash'?o.to===25:o.kind===cause)
+  assert.ok(reply)
+  const plans=[{orders},{orders:{'r-medusa':reply}}].map((p,i)=>core.validate(s,i,p))
+  const {scene,next}=core.resolveRound(s,plans)
+  assert.equal(next.board.robin.k,23)
+  assert.equal(next.board.david.k,22)
+  assert.equal(scene.steps.filter(m=>m.clash&&orders[m.id]?.follow).length,2)
+  assert.deepEqual(core.exchange(s,plans,false).final,next.board)
+ }
+})
+
+test('The Raider advances a column and leaves no dangling follow order in its alternatives',()=>{
+ const s=field(['david',22],['robin',23],['mulan',24])
+ s.board.mulan.ready=false // A diagonal Flank cannot lead a line.
+ const v=core.publicView(s,0)
+ const plans=core.tacticalPlans(core.tacticalBoard(v,0),v.hand,core.styles.rush,core.randomStream(7),10)
+ for(const p of plans)core.validate(s,0,p)
+ assert.equal(plans[0].orders.robin.follow,'mulan')
+ assert.equal(plans[0].orders.david.follow,'robin')
+})

@@ -146,6 +146,7 @@ function openGuide(){
  '<p><b>Summon on the left.</b> Drag a card or select it to read its ability, then choose a lit tile twice. Field up to five. New arrivals act next round. You can’t block a runner one step from scoring with a summon.</p>'+
  '<p><b>Build your hand.</b> Open with four cards. Gain 3 energy per round and draw one after the first, up to 9 energy and five cards. Summons end after round 12.</p>'+
  '<p><b>One order each.</b> Select a tile twice to confirm. Attacks land before moves. Two moves to one tile cancel. Hold skips your action. Each gold diamond grants one signature use.</p>'+
+ (state?.version===previousRulesVersion?'':'<p><b>Follow an ally.</b> Confirm the front fighter’s move first. Choose Move on a neighbor, then select the ally’s tile twice. If the leader stops, the line stops. Changing a move clears the orders behind it.</p>')+
  '<p><b>Scout.</b> Select a rival for their ability. Attack shows your range in blue. Lost counts fallen fighters, even after revival.</p></div>'+
  '<div class="sheetTop small">Line of sight <button id="angle"></button></div>'+
  '<div id="sight"><div id="rayGrid"></div><div><b id="result"></b><p>Select a tile to add or remove a fighter. Either side blocks a shot. Touching a corner is fine. Reach ignores cover.</p></div></div>'+
