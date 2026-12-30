@@ -1,6 +1,6 @@
 # Pantheon shared board handoff
 
-**Shared board v2** — [All 90 fighters](board/README.md) now play in the standalone duel. See [the tournament](playtests/board-90.md) and [implementation assumptions and replay contract](board/RULES.md). Next, review counterplay and the draft rulings with people. Keep the standalone motion study and separate ability effects work independent until integration review.
+**Shared board v2** — [All 90 fighters](board/README.md) now play in the standalone duel. See [the tournament](playtests/board-90.md), [the Raider follow-up](playtests/raider.md) and [implementation assumptions and replay contract](board/RULES.md). Next, review counterplay and the draft rulings with people. Keep the standalone motion study and separate ability effects work independent until integration review.
 
 | If you are working on… | Start here |
 |---|---|
@@ -83,7 +83,9 @@ The original private studies used the earlier 17 cards. The first league ran 5,7
 
 Optimizing Expert reduced mean Node process CPU per decision from 66.6 to 30.0 ms. All 336 paired decisions at 672 matched. At 6× Chromium slowdown the optimized median was 144.8 ms and the 95th percentile was 241.8 ms. Ambient caching and fewer redundant redraws saved an estimated 16.0% CPU on Laurel Falls and 2.7% on Ashen Strand. All 54 synchronized screenshots and 360 waterfall frames matched. These are host measurements. Battery life, heat and real phone speed remain unmeasured.
 
-**Current results.** [The v2 report](playtests/board-90.md) records 193,536 games, including 144,180 in the full screen. All charges fired. Keep strong pairs. Investigate repeated ranged basics, missed rush opportunities and how often Palm makes Hold compulsory. [Search CPU](playtests/board-90.md#performance-and-mobile-checks) increased on matched lab positions. Keep the 672 budget and profile before changing it.
+**Raider follow-up.** [Matched trials](playtests/raider.md) put the revised Hard Raider at 49.7 against the Regent and 53.4 against the Warden on the same random tens. With presets the scores were 49.7 and 50.3. Scores include half a point for draws. The Raider considers a combined volley, takes covering shots and tries the flanks. It still leads early but commits fewer doomed advances. In a mirror of Robin’s dedicated ranged ten it scored 56.0, up from 11.5, with more time spent exchanging fire. The Mulan preset still scored only 13.5 into that defense. Across two samples against Robin's ranged defense, Tin's mixed team scored 52.9 and Werewolf's team with adjacent basics scored 47.1. Try those attacks with people before considering balance changes. Use the [runner](playtests/raider.cjs) for new comparisons and keep the historical policies separate.
+
+**Original league.** [The v2 report](playtests/board-90.md) records 193,536 games, including 144,180 in the full screen. All charges fired. Keep strong pairs. Investigate repeated ranged basics, missed rush opportunities and how often Palm makes Hold compulsory. [Search CPU](playtests/board-90.md#performance-and-mobile-checks) increased on matched lab positions. Keep the 672 budget and profile before changing it.
 
 ## Implementation and tournament plan
 

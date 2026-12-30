@@ -69,7 +69,7 @@ function shortlist(candidates, limit, score, group) {
 
 
 const styles={
- rush:{title:'Aggressive',name:'The Raider',line:'Cheap runners race down open lanes.',advance:2.25,material:.72,guard:.72,bank:.14,
+ rush:{title:'Aggressive',name:'The Raider',line:'Runners race ahead with covering fire.',advance:1.55,material:1,guard:1.25,bank:.65,
  deck:['mulan','werewolf','david','leonidas','robin','medusa','athena','wukong','blackbeard','nightingale']},
  defense:{title:'Defensive',name:'The Warden',line:'Guards the finish and counterattacks.',advance:.84,material:1.12,guard:1.66,bank:.9,
  deck:['robin','tin','leonidas','athena','blackbeard','odin','david','medusa','ra','werewolf']},
@@ -82,10 +82,25 @@ function sampleRival(team,rand){
  const cap=!team.played.includes(team.captain)&&team.count?[team.captain]:[]
  return cap.concat(sample(left.filter(id=>id!==team.captain),team.count-cap.length,rand))
 }
-function orderWeight(u,o,board,style,round,marks,index=boardIndex(board)){
+// Potential basic volley before the next step. This is a threat estimate,
+// not a prediction of committed orders. Search resolves real replies.
+function volleyRisk(u,them,board,tiles){
+ let damage=0,plate=false
+ for(const v of them){
+  const d=distance(u.k,v.k)
+  if(v.sleep||d>cards[v.id][4]**2||blocker(board,v.k,u.k,tiles))continue
+  damage+=cards[v.id][3]+(v.bonus||0)
+  if(d>1)plate=true
+ }
+ if(plate&&u.ready&&baseId(u.id)==='tin')damage-=2
+ return Math.max(0,damage-u.aegis)
+}
+function orderWeight(u,o,board,style,round,marks,index,exposed){
  const us=index.sides[+u.foe],them=index.sides[+!u.foe],adv=progressOf(u)
  const k=o.to??u.k,a=u.foe?6-X(k):X(k)
  if(a===6)return 700
+ const rushing=style===styles.rush
+ let open=true
  const pressure=them.some(t=>progressOf(t)>=4)
  const wait=style===styles.build&&round<=3&&adv>=1&&us.length<3&&!pressure
  let val=(a-adv)*(wait?-1:style.advance*2.7)+(o.kind==='hold'&&wait?2:0)
@@ -102,13 +117,22 @@ function orderWeight(u,o,board,style,round,marks,index=boardIndex(board)){
   if(p===5&&X(k)===(u.foe?6:0)&&Y(k)===Y(v.k))val+=180
   if(p>=3&&d<=cards[u.id][4]**2)val+=(p-2)*1.3*style.guard
   if(d<=cards[v.id][4]**2&&a<4)val-=.9
-  if(style===styles.rush){
+  if(rushing){
    if(p>=3&&d<=cards[u.id][4]**2&&o.hits?.some(h=>h.victim===v.id))val+=5
-   if(adv>=2&&a>adv&&u.hp>cards[v.id][3]&&p<4&&d<=9)val+=3
+   if(Y(v.k)===Y(k)&&a+p<6)open=false
   }
   if(style===styles.build&&p>=3&&adv<=2&&Y(v.k)===Y(k))val+=4
   if(isBasic(o)&&o.victim===v.id&&baseId(v.id)==='buddha'&&marks.some(m=>m.id===v.id&&m.kind==='palm'))val+=7
   if(p>=3&&Y(v.k)===Y(k)&&adv<2)val+=style.guard*3
+ }
+ // Take a clear run. When tied up, shoot to free the next runner.
+ if(rushing){
+  if(o.hits?.length)val+=4
+  if(o.to!=null){
+   if(a>adv&&open)val+=a===5?10:4
+   if(a===adv&&index.tiles[u.k+forward(u)]&&!index.tiles[k+forward(u)])val+=2
+   if(!o.skill&&exposed)val-=9
+  }
  }
  if(o.kind==='heal')val+=Math.min(3,cards[o.victim][2]-board[o.victim].hp)*3
  if(o.kind==='shield')val+=them.some(v=>distance(v.k,board[o.victim].k)<=cards[v.id][4]**2)?7:-4
@@ -129,6 +153,11 @@ function positionScore(result,view,s,style,plan){
  function sideScore(us,them,self){
   let score=0
   const weight=self?style.advance:style.guard
+  // Against a firing line, send sturdy short-range runners around the
+  // edges. A central approach can be covered from both flanks.
+  // Use deployments known at planning time. Tying this bonus to survivors
+  // would make knocking out the last archer look bad for our entire army.
+  const flank=self&&style===styles.rush&&view.teams[1-s].played.some(id=>cards[id][4]===3)
   const staging=self&&style===styles.build&&view.round<=3&&us.length<3&&!them.some(v=>progressOf(v)>=4)
   for(const u of us){
    const [,cost,maxHp,atk,r]=cards[u.id],p=progressOf(u)
@@ -137,7 +166,15 @@ function positionScore(result,view,s,style,plan){
    const value=u.hp*1.7+(atk+(u.bonus||0))*2+r*1.25+(u.ready?1.65:0)+u.aegis+2
    score+=value*(self?style.material:1)
    score+=p*(staging&&p>=2?-1.2:2.45)*weight+(p>=3?(p-2)*4:0)
-   if(p===5&&!lane)score+=55*weight
+   let exposed=false
+   if(style===styles.rush){
+    const risk=volleyRisk(u,them,result.final,tiles)
+    exposed=risk>=u.hp
+    score+=2*r-1.6*Math.min(risk,u.hp)
+    if(exposed)score-=8+2*p
+    if(flank&&r<3)score+=1.2*(p+u.hp)+2*Math.abs(Y(u.k)-3)+(lane?0:3)
+   }
+   if(p===5&&!lane)score+=(exposed?15:55)*weight
    if(!lane)score+=p>=3?8*weight:(staging?0:1.6*weight)
    if(contact)score+=2.1
    if(self&&style===styles.defense&&p<=1&&view.round<9&&us.length>1)score+=lane?6:2.5

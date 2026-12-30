@@ -2,6 +2,8 @@
 
 [Handoff](../PANTHEON-HANDOFF.md) · [Rulings](../board/RULES.md) · [Individual and opening-pair data](board-90.csv) · [Validation results](board-90-validation.json) · [Replay cues](effect-fixtures.json)
 
+This league used the original 90-fighter bots at [659b809](https://github.com/nick-kann/outscale/commit/659b8091e25ef042c68d7cf0281216da01e2ed33). Use that revision to reproduce the figures below. The [Raider follow-up](raider.md) compares the same rules with revised bots and a larger Hard sample.
+
 ## Design decisions
 
 The final series covers **193,536 games** across the screen and separate tests. Keep the printed stats, the seven revised abilities, the five adopted changes and Expert 672. A scripted player losing with a particular plan is a reason to test its decisions first. These are bot matches. They tell us nothing about comprehension, match duration in minutes or whether a human defender will see the right answer.
@@ -23,7 +25,7 @@ In 144,180 games the tested side won 68,725, drew 7,733 (5.36%) and lost 67,722.
 
 **Palm deserves the first human review.** Of 17,512 warnings present at planning, 17,474 produced at least one hit event. The other 38 include empty target sets and interruptions. Of 71,214 target events, 43,731 (61.4%) were reduced to one before protection by Hold. This does not count warnings lost to a game ending on the cast round. Test whether the defender can still race a runner or reach Buddha without sacrificing the whole formation. Compare a late cast with an immediate one before considering changes.
 
-**Rush remains the weakest general policy.** Each cell is 16,020 games, scored for the row using the forced opening pair against a shuffled ten. The reverse pairing uses a different collection of deals. Warden mirrors drew 2,581 times and took 17.42 rounds on average. Raider mirrors drew 43 times and took 9.17.
+**Rush scored lowest in the original fast screen.** Each cell is 16,020 games, scored for the row using the forced opening pair against a shuffled ten. The reverse pairing uses a different collection of deals. Warden mirrors drew 2,581 times and took 17.42 rounds on average. Raider mirrors drew 43 times and took 9.17.
 
 | Policy | Raider | Regent | Warden |
 |---|---:|---:|---:|

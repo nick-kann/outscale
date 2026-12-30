@@ -1,6 +1,6 @@
 # Pantheon board prototype
 
-The shared board source, optimized bots, two arenas and review demos are here on `main`. The [handoff](../PANTHEON-HANDOFF.md) tracks gameplay decisions and [tournament results](../playtests/board-90.md). The [live beta](../README.md#agent-handoff) runs separate code. This directory stays out of the Pages build.
+The shared board source, optimized bots, two arenas and review demos are here on `main`. The [handoff](../PANTHEON-HANDOFF.md) tracks gameplay decisions and [tournament results](../playtests/board-90.md). See the [Raider trials](../playtests/raider.md) for the latest bot strategy, test decks, seeds and replay commands. The [live beta](../README.md#agent-handoff) runs separate code. This directory stays out of the Pages build.
 
 **Current scope.** All 90 fighters are available in Edit deck. Choose Edit rival deck before changing cards to give any bot a custom lineup for this session. Reset in that view restores its preset. Choose secondary options such as a passenger or wish before confirming the tile. [Implementation notes](RULES.md) describe the current rulings, effect events and seat-specific playback. The [90-fighter animation library](../motion/README.md) is available separately. The playable build still uses the original sprites.
 
@@ -44,6 +44,7 @@ For additional checks, run the following from `outscale/pantheon/board/` after b
 node tests/puzzles.cjs
 node tests/tier-games.cjs 672 lookahead 2 288
 python3 tests/rounds.py
+python3 tests/raider.py
 python3 tests/test_ui.py
 node tests/performance.cjs
 python3 tests/collection.py
