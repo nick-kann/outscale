@@ -20,6 +20,8 @@ Use the [ability design guide](abilities.md#what-rarity-should-deliver) to turn 
 
 **Keep the current 90 fighters.** The working split is 45 Common, 24 Rare, 15 Legendary and 6 Mythic. The [Team Draft pool](../balance/expansion-comparison.md) includes 39 recruits at $2–$3 and 13 at $4. That gives us room to fill 45 Common spots without expanding the roster. Those prices are a rough check on the mix. They do not determine Pantheon rarity or energy.
 
+**Shared board preview.** The [card frames and deck filter](board/rarities.json) use the six confirmed Mythics, the proposed 15 Legendaries and the original 36 Commons plus the nine suggested moves from Rare to Common below. The other 24 show as Rare. This lets us review the four styles while the remaining tier choices are open.
+
 **Still open.** Settle the [last four Legendary cuts](#legendary-shortlist), then divide the other 69 fighters between Common and Rare. The [frozen pool](pantheon-1.md#cards) uses 17 fighters and needs no rarity assignments.
 
 **Unrestricted decks are the chosen format for now.** These counts describe the roster. Pack odds, unlock rates and the final ability text are separate decisions. The tiers add no automatic stat bonuses, energy rules, captain bonuses or deck restrictions.

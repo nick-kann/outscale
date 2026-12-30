@@ -30,14 +30,24 @@ function art(file) {
 
 const js = value => JSON.stringify(value).replaceAll('</', '<\\/')
 const images = ext => js(Object.fromEntries(ids.map(id => [id, art(id + ext)])))
-const styles = ['round', 'duel', 'tiers', 'layers'].map(name => read(name + '.css')).join('')
+// Cosmetic collection tiers stay out of the rules, worker and arrival timing.
+const rarity = {}, tierLists = readJSON('rarities.json')
+for (const [tier, count] of Object.entries({Common:45, Rare:24, Legendary:15, Mythic:6})) {
+  const group = tierLists[tier]
+  if (group.length !== count) throw Error('Check the ' + tier + ' shortlist')
+  for (const id of group) {
+    if (!ids.includes(id) || rarity[id]) throw Error('Invalid or duplicate card tier for ' + id)
+    rarity[id] = tier
+  }
+}
+const styles = ['round', 'duel', 'tiers', 'layers', 'collection'].map(name => read(name + '.css')).join('')
 const ui = ['valley', 'falls', 'stage', 'pixels', 'spacing', 'effects', 'summoning',
-  'storm', 'arrivals', 'interface', 'lobby', 'planning', 'reveal', 'app']
+  'storm', 'arrivals', 'frames', 'interface', 'lobby', 'planning', 'reveal', 'app']
 const worker = core.source + '\n' + read('worker.js')
 const difficulty = read('difficulty.js')
   .replace('EXPERT_BUDGET', budget)
   .replace('WORKER_CODE', () => js(worker))
-const program = [core.source, ...ui.map(name => read(name + '.js')), difficulty].join('\n')
+const program = [core.source, 'const rarity=' + js(rarity), ...ui.map(name => read(name + '.js')), difficulty].join('\n')
 const practice = read('practice.html')
   .replace('/*BOARD_STYLES*/', () => styles)
   .replace('ASSETS', () => images('.png'))

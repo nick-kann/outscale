@@ -256,3 +256,38 @@ const diagonal=[
  '#yyb#..........#.',
  '.#b#.............',
  '..#..............']
+
+// Only the fighter receiving orders gets the blue enamel tile. Put the
+// brackets above the sprite layer so they survive a crowded file or a pose
+// wider than its tile. Gold is still the pending action.
+const commandBlue=['#041628','#073853','#00829c','#14bbd1','#67faff','#f1ffff']
+function commandFocus(u){
+ const col=X(u.k),row=Y(u.k),mark=$('focusMark')
+ const x=round(mid(u.k)[0]),top=round(view(col,row)[1])
+ const w=round(view(col+1,row+.5)[0]-view(col,row+.5)[0])
+ const h=round(view(col,row+1)[1])-top
+ skin(u.k,commandBlue,'set')
+ const [a,b]=foot(u.k)
+ baseRing(ground,a,b,round(w*.45),5,commandBlue)
+ const c=mark.getContext('2d')
+ mark.width=w+6;mark.height=h+6
+ position(mark,x-round(w/2)-3,top-3)
+ for(const dx of [0,1])for(const dy of [0,1]){
+  c.save()
+  c.translate(dx?mark.width:0,dy?mark.height:0)
+  c.scale(dx?-1:1,dy?-1:1)
+  // Stepped cuts around each corner, with an ink keyline on both arenas.
+  for(const [offset,width,span,color] of [[1,6,16,commandBlue[0]],[2,4,14,commandBlue[3]],[2,3,12,commandBlue[4]],[3,2,9,commandBlue[5]]]){
+   c.fillStyle=color
+   c.fillRect(offset,offset+2,width,span-2)
+   c.fillRect(offset+2,offset,span-2,width)
+  }
+  c.restore()
+ }
+ mark.hidden=false
+ if(mark.dataset.fighter!==u.id){
+  mark.dataset.fighter=u.id
+  for(const animation of mark.getAnimations())animation.cancel()
+  if(!abridge.matches)mark.animate([{transform:'scale(1.32)',opacity:.5},{transform:'scale(.96)',offset:.67},{transform:'scale(1)'}],{duration:260,easing:'ease-out'})
+ }
+}

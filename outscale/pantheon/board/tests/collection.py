@@ -44,10 +44,12 @@ with sync_playwright() as pw:
               enterRound(s);cancelLab()
             }""")
             page.locator('#commands .skill').tap()
+            assert page.locator('#focusMark[data-fighter=genie]').is_visible()
             page.locator('#hit [data-k="17"]').tap()
             page.locator('#variants button').filter(has_text='Life').tap()
             page.locator('#hit [data-k="17"]').tap()
             assert page.evaluate("""()=>orders.genie.choice==='Life' && $('omens').textContent.includes('Palm')
+              && active==='robin' && $('focusMark').dataset.fighter===active
               && document.querySelectorAll('.palm').length===5 && $('hit').children.length===49 &&
               document.documentElement.scrollWidth===innerWidth && [...$('hit').children,$('tools')].every(el=>{
               const b=el.getBoundingClientRect()

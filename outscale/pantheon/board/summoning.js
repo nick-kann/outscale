@@ -12,18 +12,18 @@ function handPosition(id){
 }
 function cardTexture(id){
  const source=handCard(id),c=makeCanvas(80,124).getContext('2d'),img=source.querySelector('img')
- c.fillStyle='#211722';c.fillRect(4,4,73,117)
- const w=img.naturalHeight*67/111
+ c.fillStyle='#211722';c.fillRect(3,4,74,117)
+ const w=img.naturalHeight*67/111,frame=framesByTier[rarity[id]]
  if(img.complete&&img.naturalWidth)c.drawImage(img,(img.naturalWidth-w)/2,0,w,img.naturalHeight,7,7,67,111)
- c.drawImage(source.querySelector('canvas'),4,4)
+ c.drawImage(source.querySelector('canvas'),3,4)
  c.textAlign='center';c.fillStyle='#ffefcb';c.shadowColor='#130714';c.shadowBlur=3
- c.font='500 '+(id==='blackbeard'?14:17)+'px Book'
- c.fillText(heroName(id),40,110,69)
+ c.font='500 16px Book'
+ c.fillText(plateName(id),40,111,60)
  c.shadowBlur=0
  for(let y=-13;y<=13;y++){
   let dx=13-abs(y)
-  pix(c,15-dx,15+y,gold[4],dx*2+1)
-  if(dx>1)pix(c,17-dx,15+y,'#2a1926',dx*2-3)
+  pix(c,15-dx,15+y,frame.shine,dx*2+1)
+  if(dx>1)pix(c,17-dx,15+y,frame.ink,dx*2-3)
  }
  c.fillStyle='#ffe9ac';c.font='500 18px Book';c.fillText(cards[id][1],15,20)
  return c.canvas

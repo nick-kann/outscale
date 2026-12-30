@@ -16,7 +16,6 @@ header .meter i.empty{background:#57445388}
 .pawn.ghost i{visibility:hidden}
 .pawn.preview img.sprite{opacity:.72;filter:drop-shadow(0 0 5px #ffdc7e) brightness(1.5)}
 .pawn.target img.sprite{filter:drop-shadow(0 0 3px #ff9c65) brightness(1.14)}
-.pawn.focus img.sprite{filter:drop-shadow(0 0 3px #ffc46999) brightness(1.13)}
 .pawn i{bottom:100%}
 .pawn i b{transition:background .3s}
 .pawn i b.lost{background:#423043}
@@ -41,8 +40,7 @@ header .meter i.empty{background:#57445388}
 .card{position:relative;min-width:0;flex:1;height:117px;color:#ffefcb;touch-action:none;background:#211722;box-shadow:0 3px 5px #070310;isolation:isolate;transition:transform .18s ease,filter .2s}
 .card img{width:calc(100% - 6px);position:absolute;left:3px;top:3px;height:calc(100% - 6px);object-fit:cover;image-rendering:auto;filter:sepia(.14) saturate(.88) contrast(1.06);pointer-events:none}
 .card canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
-.card span{display:block;position:absolute;bottom:9px;left:1px;right:1px;text-align:center;line-height:1;font-size:16.5px;letter-spacing:-.25px;font-weight:500;text-shadow:0 2px 2px #000,0 -1px 2px #000}
-.card[data-card=blackbeard] span{font-size:14.3px;letter-spacing:-.6px}
+.card span{display:block;position:absolute;bottom:7px;left:1px;right:1px;text-align:center;line-height:1;color:#fffcf3;letter-spacing:-.25px;font-weight:500;text-shadow:0 2px 2px #000,0 -1px 2px #000}
 .card b{position:absolute;left:-3px;top:-4px;width:27px;height:27px;font:500 19px/27px Book;color:#fff1bf;background:linear-gradient(145deg,#fff1a6,#d89944 65%,#7e4731);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);isolation:isolate}
 .card b:before{content:'';position:absolute;inset:2px;z-index:-1;background:linear-gradient(#473043,#180f22);clip-path:inherit}
 .card.chosen{transform:translateY(-7px);box-shadow:0 0 14px #fcb44691}

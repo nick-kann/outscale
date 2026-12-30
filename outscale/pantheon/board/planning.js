@@ -8,7 +8,6 @@ function dealUI(){
   el.className='card'+(id===card?' chosen':'')+(used(id)?' placed':'')
   el.classList.toggle('dim',!possible(id));el.classList.toggle('drawn',id===lastDraw&&!used(id));el.setAttribute('aria-pressed',card===id)
   el.querySelector('em').textContent=used(id)?label(summons.find(u=>u.id===id)?.k??orders.odysseus.k):''
-  drawCard(el.querySelector('canvas'),id===card)
  }
  const note=$('detail')
  if(card){
@@ -34,8 +33,10 @@ function makeHand(){
  for(const id of hand){
   let el=document.createElement('button')
   el.className='card';el.dataset.card=id
-  el.setAttribute('aria-label',heroName(id)+', '+cards[id][1]+' energy')
-  el.innerHTML='<img draggable="false" alt="" src="'+portraits[id]+'"><canvas></canvas><b>'+cards[id][1]+'</b><span>'+short(id)+'</span><em></em>'
+  el.dataset.rarity=rarity[id]
+  el.setAttribute('aria-label',heroName(id)+', '+rarity[id]+', '+cards[id][1]+' energy')
+  el.innerHTML='<img draggable="false" alt="" src="'+portraits[id]+'"><canvas></canvas><b>'+cards[id][1]+'</b><span>'+plateName(id)+'</span><em></em>'
+  drawCard(el)
   el.onclick=e=>{
    if(performance.now()<ignoreClickUntil)return
    if(!possible(id))tell(used(id)?'Already summoned':!canAdd()?'No open positions':short(id)+' needs '+cards[id][1]+' energy')
@@ -246,11 +247,7 @@ function boardOrders(){
    from=target
   }
  }
- skin(k,gold,pending?.k===k?'set':'focus')
- baseRing(ground,x,y,round(size*.5),5,gold)
- if(pending?.k!==k&&!opts.some(o=>o.to===k-7)){
-  $('focusMark').hidden=false;position($('focusMark'),round(x)-8,round(y-size)-22)
- }
+ commandFocus(u)
  orderPins()
  for(const o of new Map(opts.map(o=>[o.k,o])).values()){
   const lit=pending?.k===o.k
@@ -301,7 +298,9 @@ function placeTargets(board=planning()){
    el.classList.add('overhead')
    el.style.setProperty('--marker-y',($('cue').offsetTop+18-round(cy)+round(h)/2)+'px')
   }
-  el.setAttribute('aria-label',(on?'Confirm ':'')+(u?heroName(u.id)+' '+u.hp+' HP, ':'')+label(k))
+  const current=mode==='plan'&&u?.id===active
+  el.setAttribute('aria-current',String(current))
+  el.setAttribute('aria-label',(current?'Commanding ':'')+(on?'Confirm ':'')+(u?heroName(u.id)+' '+u.hp+' HP, ':'')+label(k))
  }
 }
 

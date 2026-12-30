@@ -32,7 +32,8 @@ function filterDeck(){
  for(const b of $('grid').children){
   const id=b.dataset.unit
   b.hidden=!heroName(id).toLowerCase().includes(collectionQuery.trim().toLowerCase())||
-   (collectionRange==='chosen'?!draft.includes(id):collectionRange!=='all'&&cards[id][4]!==Number(collectionRange))
+   (collectionRange==='chosen'?!draft.includes(id):
+    collectionRange!=='all'&&collectionRange!==rarity[id]&&collectionRange!==String(cards[id][4]))
  }
  const match=$('grid').querySelector('button:not([hidden])')
  $('grid').classList.toggle('noMatches',!match)
@@ -66,14 +67,14 @@ function openDeck(rival=false){
 function drawDeck(){
  const scroll=$('grid')?.scrollTop||0
  const id=detailId,[name,c,hp,atk,rng,skill,info]=cards[id],owned=draft.includes(id),captain=draft[0]===id
- const slots=Object.keys(fighters).map(k=>'<button data-unit="'+k+'" class="'+(id===k?'selected ':'')+(draft.includes(k)?'inDeck':'')+'" aria-label="'+heroName(k)+'" aria-pressed="'+draft.includes(k)+'"><img src="'+assets[k]+'" alt=""><span>'+short(k)+'</span><b>'+cards[k][1]+'</b><em>'+(draft[0]===k?'★':draft.includes(k)?'◆':'')+'</em></button>').join('')
+ const slots=Object.keys(fighters).map(k=>'<button data-unit="'+k+'" data-rarity="'+rarity[k]+'" class="'+(id===k?'selected ':'')+(draft.includes(k)?'inDeck':'')+'" aria-label="'+heroName(k)+'" aria-description="'+rarity[k]+'" aria-pressed="'+draft.includes(k)+'"><img src="'+assets[k]+'" alt=""><span>'+plateName(k)+'</span><b>'+cards[k][1]+'</b><em>'+(draft[0]===k?'★':draft.includes(k)?'◆':'')+'</em></button>').join('')
  showSheet('<div class="sheetTop">'+(editingRival?'Rival deck':'Your deck')+' <small>'+draft.length+' / 10</small></div><div class="sub">Captain starts in hand · <button id="switchDeck">'+(editingRival?'Edit your deck':'Edit rival deck')+'</button></div><div id="grid">'+slots+
- '</div><div id="inspect"><div><img src="'+assets[id]+'" alt=""><span>'+name+'<small>'+c+' energy &nbsp; · &nbsp; '+hp+' HP &nbsp; · &nbsp; '+atk+' ATK &nbsp; · &nbsp; '+rng+' RNG</small></span></div><b>'+skill+'</b>'+info+
+ '</div><div id="inspect"><div><img src="'+assets[id]+'" alt=""><span>'+name+'<small>'+c+' energy &nbsp; · &nbsp; '+hp+' HP &nbsp; · &nbsp; '+atk+' ATK &nbsp; · &nbsp; '+rng+' RNG</small></span></div><b><small data-rarity="'+rarity[id]+'">'+rarity[id]+'</small>'+skill+'</b>'+info+
  '</div><div class="links"><button id="toggle">'+(owned?'Remove':'Add to deck')+'</button><button id="captain" '+(captain||!owned?'disabled':'')+'>'+(captain?'★ Captain':'Make captain')+'</button><button id="resetDeck">Reset</button></div>'+
  '<div class="links tail"><button id="back">Cancel</button><button id="save" '+(draft.length===10?'':'disabled')+'>'+(draft.length===10?'Save deck':'Choose '+(10-draft.length)+' more')+'</button></div>')
  if(playEdition){
   const sub=$('sheet').querySelector('.sub')
-  sub.outerHTML='<div class="collection"><input id="searchFighter" type="search" placeholder="Find a fighter" aria-label="Find a fighter"><select id="reachFilter" aria-label="Basic attack range"><option value="all">All fighters</option><option value="chosen">In deck</option><option value="1">Melee · 1</option><option value="2">Range 2</option><option value="3">Range 3</option></select></div>'
+  sub.outerHTML='<div class="collection"><input id="searchFighter" type="search" placeholder="Find a fighter" aria-label="Find a fighter"><select id="reachFilter" aria-label="Filter fighters"><option value="all">All fighters</option><option value="chosen">In deck</option><optgroup label="Rarity"><option>Common</option><option>Rare</option><option>Legendary</option><option>Mythic</option></optgroup><optgroup label="Attack range"><option value="1">Melee · 1</option><option value="2">Range 2</option><option value="3">Range 3</option></optgroup></select></div>'
   $('searchFighter').value=collectionQuery
   $('reachFilter').value=collectionRange
   $('searchFighter').oninput=e=>{collectionQuery=e.target.value;filterDeck()}

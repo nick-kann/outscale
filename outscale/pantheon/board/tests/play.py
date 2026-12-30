@@ -61,8 +61,11 @@ def lock(page, step=None):
     if step:
         mode(page, 'plan')
         for _ in range(2):
+            assert page.locator('#focusMark[data-fighter=mulan]').is_visible()
+            assert page.locator('#hit button[aria-current=true]').count() == 1
             page.locator(f'#hit [data-k="{21+step}"]').click()
         mode(page, 'ready')
+        assert page.locator('#focusMark').is_hidden()
         button(page, 'Lock in')
 
 
@@ -84,6 +87,11 @@ def play(browser):
         if level == 'easy':
             host.locator('.custom').click()
             assert host.locator('#grid button').count() == 90
+            for tier, count in [('Common', 45), ('Rare', 24), ('Legendary', 15), ('Mythic', 6)]:
+                host.locator('#reachFilter').select_option(tier)
+                assert host.locator('#grid button:visible').count() == count
+            host.locator('[data-unit=zeus]').click()
+            assert host.locator('#inspect [data-rarity=Mythic]').is_visible()
             host.locator('#reachFilter').select_option('1')
             host.locator('#searchFighter').fill('mulan')
             assert host.locator('#grid button:visible').count() == 1

@@ -1,0 +1,22 @@
+{
+  "Common": [
+    "ahab", "aladdin", "alexander", "alice", "beowulf", "bigfoot", "billy", "blackbeard",
+    "bunyan", "david", "earhart", "einstein", "frost", "gingerbread", "hannibal", "helsing",
+    "hook", "horseman", "houdini", "invisible", "leonardo", "leonidas", "lupin", "mermaid",
+    "monster", "mowgli", "mulan", "mummy", "musashi", "napoleon", "nemo", "nightingale",
+    "pigs", "piper", "puss", "robin", "sandman", "shere", "spartacus", "tin",
+    "tinker", "toothfairy", "tortoise", "wolf", "zorro"
+  ],
+  "Rare": [
+    "achilles", "arthur", "baba", "cerberus", "cheshire", "cyclops", "dracula", "genghis",
+    "gilgamesh", "holmes", "jekyll", "joan", "medusa", "midas", "minotaur", "odysseus",
+    "pegasus", "perseus", "peter", "snowqueen", "suntzu", "tesla", "werewolf", "witch"
+  ],
+  "Legendary": [
+    "anubis", "apollo", "ares", "athena", "genie", "hades", "heimdall", "hercules",
+    "hermes", "loki", "merlin", "michael", "poseidon", "santa", "thor"
+  ],
+  "Mythic": [
+    "buddha", "odin", "ra", "reaper", "wukong", "zeus"
+  ]
+}

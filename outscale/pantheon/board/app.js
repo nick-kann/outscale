@@ -24,7 +24,7 @@ function arena(next){
 }
 async function init(){
  await Promise.all([shore.decode(),document.fonts.load('500 22px Book'),playEdition?null:prepareIdle()])
- grass();elementGlyph($('focusMark'),focus)
+ grass()
  for(const [key,name] of [['hit','Attack'],['walk','Move'],['hold','Hold Position'],['skill','Signature']]){
   const el=document.createElement('button')
   el.className=key;el.dataset.action=key;el.innerHTML='<canvas class="glyph"></canvas>'+name

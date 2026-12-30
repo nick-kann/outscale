@@ -117,6 +117,8 @@ Once a range-three opponent advances, all three personalities consider combined 
 
 Drag or tap a card. Lift the portrait, dissolve it into pixels and show the translucent fighter and range. Accept a legal gold square immediately, even mid-dissolve. Keep reservations private and reversible. Reveal both sides together. Choose targets manually. Float the pending gold pixel marker gently and tap the same target again to confirm. Advance focus individually and allow corrections. Keep Hold distinct from a shield. Avoid an extra Advance All button. Show hits, lost hearts, rescues, movement and crossings in readable beats with a recap, replay, skip and reduced motion.
 
+**Command and card cues.** The [shared board](board/README.md#reading-the-board) frames the active fighter in cyan throughout aiming. Gold marks the pending action. When the next fighter takes focus, the corners tighten once unless reduced motion is on. Keep the cue legible above animated poses on both arenas. Hand cards and their lift textures share bronze, blue, gold and prismatic rims with one through four diamonds. The deck builder shows the tier and can filter by rarity. The [working list](board/rarities.json) is cosmetic and provisional. Keep it separate from cost, summon effects and bot evaluation.
+
 | Work owner | Boundary and first review |
 |---|---|
 | Gameplay and balance | Own legality, event order, combat outcomes and what each viewer can see. Provide replayable examples with fighter IDs, cells, phases and results so animation work can proceed independently. |

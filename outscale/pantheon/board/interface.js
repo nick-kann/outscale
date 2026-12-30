@@ -42,26 +42,6 @@ function footnote(title,info,controls=[]){
   $('tools').append(el)
  }
 }
-function drawCard(canvas,on){
- const c=canvas.getContext('2d'),w=73,h=117;canvas.width=w;canvas.height=h
- const g=c.createLinearGradient(0,0,0,h)
- for(const [u,col] of [[0,'#29152239'],[.16,'#220e1500'],[.53,'#130d1800'],[.78,'#190f1ab9'],[.89,'#120c18fa'],[1,'#110b15']])g.addColorStop(u,col)
- pix(c,0,0,g,w,h)
- const a=on?'#fff3b6':'#e8be80',b=on?'#ffb648':'#906031'
- c.strokeStyle=b;c.strokeRect(1.5,1.5,70,114)
- c.strokeStyle=a;c.strokeRect(3.5,3.5,66,110)
- for(let i of [0,1])for(let j of [0,1]){
-  c.save();c.translate(i?w:0,j?h:0);c.scale(i?-1:1,j?-1:1)
-  for(let z=0;z<12;z++){
-   pix(c,0,z,'#22131e',max(0,11-z),1)
-   pix(c,11-z,z,b,2,1);pix(c,10-z,z,a)
-  }
-  pix(c,3,3,a,3,3);pix(c,4,4,b)
-  pix(c,1,9,a,1,13);pix(c,9,1,a,13)
-  c.restore()
- }
- for(let dx=-12;dx<=12;dx++)pix(c,36+dx,87,abs(dx)<2?a:b,1,abs(dx)===0?3:1)
-}
 let mode='lobby',summons=[],card=null,slot=null,hover=null,orders={},active=null,action='hit',pending=null
 let scene=null,serial=0,editTimer,alertTimer,grab=null
 let state=null,nextState,profile='rush',deck=starter.slice(),seed,botPlan,hand=[],start={},roster=[]
@@ -96,6 +76,7 @@ function choices(id,a){
 function sections(){
  $('omens').textContent=''
  preview.dataset.mode=mode
+ if(mode!=='plan')delete $('focusMark').dataset.fighter
  $('lobby').hidden=$('crest').hidden=mode!=='lobby'
  preview.querySelector('header').hidden=mode==='lobby'
  $('deal').hidden=mode!=='deal'

@@ -24,7 +24,7 @@ Open [the playtest](http://127.0.0.1:8000/play/) or one of the three standalone 
 
 ## Play with friends
 
-Open **Pantheon · New board** on the OUTSCALE picker. Both solo and friend play offer six ten-fighter decks and a custom slot. Search by name, filter by basic range or inspect **In deck**. Mark a captain to guarantee that fighter in your opening hand. The custom deck saves in this browser. Pass and play edits last for the session only.
+Open **Pantheon · New board** on the OUTSCALE picker. Both solo and friend play offer six ten-fighter decks and a custom slot. Search by name, filter by rarity or basic range, or inspect **In deck**. Mark a captain to guarantee that fighter in your opening hand. The custom deck saves in this browser. Pass and play edits last for the session only.
 
 - **Link duel** — Choose a deck, create a link and send it to one friend. Keep the host tab open. Your friend opens the link, picks a deck and joins. Use HTTPS or localhost. The link grants the guest seat to its first visitor who joins. Both players can watch and advance at their own pace. A rematch needs both votes. Refreshing or leaving ends the duel.
 - **Pass & play** — Choose decks separately. Pass the device at each privacy screen. Both players plan toward the right and see their own playback. The second viewer keeps the device to begin the next round.
@@ -32,12 +32,19 @@ Open **Pantheon · New board** on the OUTSCALE picker. Both solo and friend play
 
 [Friends](friends.js) loads [PeerJS 1.5.5](vendor/peerjs.LICENSE) only on Create link or Join duel. The build uses the upstream npm distribution and default public PeerServer and ICE services. WebRTC peers may learn each other's network address. Use with trusted friends. Restricted networks can block the connection. No accounts, recovery after refresh or authoritative server. Both players commit a salted digest before revealing orders. The [seat adapter](duel-views.mjs) rebuilds legal orders in host coordinates, validates both plans and projects the replay for each player. Decks, hands and draw order stay local. Modified clients could misrepresent a draw or inspect revealed secrets, including a horse passenger before playback ends. This is for playtesting.
 
+## Reading the board
+
+Cyan corners frame the fighter receiving orders. Its outline and name match the tile. Confirm a gold target to move the frame to the next fighter, or tap another ally to change the order. The frame stays visible while aiming, including when a move straight up is legal.
+
+The hand shows bronze for Common, blue for Rare, gold for Legendary and a multicolor foil for Mythic. Count the one to four diamonds above the name or check the tier in the deck builder. [Collection assignments](../roster.md#proposed-collection) are provisional and have no effect on play. Reduced motion keeps the frame and skips the glint and the movement of the corners.
+
 ## Where to make changes
 
 - [Roster](roster.cjs) compiles the documented cards. [Engine](engine.js) owns planning, validation and observations. [Additional orders](abilities.js) and [resolution](exchange.js) serve all four levels and playback. [Core](core.cjs) assembles the same engine and planner sources for Node, the worker and the browser fallback. A fast search skips intermediate replay snapshots.
 - [Bot evaluation](bot.js), [search](planners.js) and [levels](tiers.js) handle the three play styles and four difficulties. [Difficulty controls](difficulty.js) send one request per round to the [worker](worker.js), discard stale responses and handle fallback. Hard is the initial selection. The [build](build.mjs) supplies the chosen Expert budget of 672.
 - The [playtest menu](menu.js) selects decks and opponents. [Motion](motion.js) samples the animation study’s manifest and player at the existing replay time, with static fallbacks, reduced motion and separate entrance effects.
 - [Lobby](lobby.js), [orders](planning.js), [spacing](spacing.js) and [playback](reveal.js) use the same board on all devices. The [summoning controls](summoning.js), [entrances](arrivals.js), [storm](storm.js) and [battle effects](effects.js) contain the existing visual references.
+- [Card frames](frames.js) and [collection styles](collection.css) use [rarities.json](rarities.json). Update that list for any tier changes. [Board markers](pixels.js) draw the active tile separately from the pending target.
 - [Terrain](valley.js) and [ambient animation](falls.js) separate static art from the cached moving scene. [Layers](layers.css) and [layout](app.js) limit unnecessary rendering. Keep the full-area lightning and replay layers.
 - The builder reads [roster IDs and portrait paths](../../roster-v8.json), [sprites](../../art/sprites/) and [small portraits](../../art/sizes/240/). The included EB Garamond font ships with its [SIL Open Font License](assets/serif.license).
 
