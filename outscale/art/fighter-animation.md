@@ -1,8 +1,8 @@
 # Pantheon fighter animation
 
-Start with the fighter’s [playback sprite](sprites/) and the [sprite art standards](README.md#playback-sprites). **The approved motion references are Leonidas’s walk and victory.** Review Robin Hood, Leonidas and Mulan together before expanding to the rest of the roster.
+Start with the fighter’s [playback sprite](sprites/) and the [sprite art standards](README.md#playback-sprites). **The approved motion references are Leonidas’s walk and victory.** Use Robin Hood, Leonidas and Mulan together for a first check of any changes at phone size.
 
-For the standalone study, use the [Pantheon animation skill](../../.agents/skills/pantheon-animation/SKILL.md) and [pose review workflow](../pantheon/motion/WORKFLOW.md). Leonidas remains the approved reference. The second Perseus is a proposal.
+For the standalone study, use the [Pantheon animation skill](../../.agents/skills/pantheon-animation/SKILL.md) and [pose review workflow](../pantheon/motion/WORKFLOW.md). The [revised Perseus](../pantheon/motion/perseus.mjs) shows how to carry the original sandal straps and blade highlights through a change of pose.
 
 ## Read the Leonidas example
 

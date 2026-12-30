@@ -32,14 +32,14 @@ The cards below are a playtest draft for the 17 fighters in practice. Prices and
 | Florence Nightingale | 1 | 3 | 1 | 1 | **Field Dressing.** Heal another wounded ally for 3 before hits land. Reach 2. | Switch targets. Florence cannot treat herself. |
 | Athena | 3 | 5 | 2 | 1 | **Aegis.** Give another ally a shield of 3. Unused protection follows them through next round. Reach 2. | Threaten two files or let the shield expire. |
 | Ra | 4 | 5 | 2 | 2 | **Sunrise · passive.** If Ra survives, return one ally felled within reach 2 to 3 hearts in place. They lose their step. | Strike Ra too, or separate the runner from him. |
-| Buddha | 7 | 8 | 3 | 1 | **Five Elements Mountain.** Seal an enemy within reach 2 this round. They cannot move, deal direct damage or take damage. | Send two runners. The seal can buy one round for one file. |
 
 ## Change the shape of a fight
 
 | Fighter | Energy | Hearts | Basic | Range | Signature | An answer |
 |---|---:|---:|---:|---:|---|---|
+| Buddha | 7 | 8 | 3 | 1 | **[Heavenly Palm](board-design.md#heavenly-palm).** Warn the whole board. After movement next round, hit every enemy for 3 before scoring. Hold reduces the hit to 1. Buddha must survive until impact. | Brace, shield a runner or defeat Buddha during the warning. |
 | Blackbeard | 4 | 5 | 2 | 3 | **Broadside.** Fire up to three squares in one cardinal direction. Hit every enemy along the line for 2, even beyond other fighters. | Stagger your approach so two fighters never line up. |
-| Medusa | 2 | 4 | 1 | 2 | **Stone Gaze.** Deal 1 and cancel the target’s basic attack this round. Line 2. | Spend a signature, move or hold instead. |
+| Medusa | 2 | 4 | 1 | 2 | **[Petrification](board-design.md#petrification).** Turn one enemy in clear sight one or two squares straight ahead to stone for this round. The statue cannot act or take damage and blocks movement and projectiles. | Approach from the side or put a guard between her and the runner. |
 | Zeus | 7 | 5 | 3 | 3 | **Chain Lightning.** Start on an enemy in line 3. Trace a path through up to two more touching enemies, diagonals included. Deal 3, 2, then 1. | Leave a full square between groups. Highlight the chosen path before lock. |
 | Sun Wukong | 6 | 6 | 3 | 2 | **Monkey Army.** Two clones each hit the rearmost enemy in a neighboring column for 2, within two rows of Wukong. His staff can also hit one enemy in his own column for 3 in line 2. | Put valuable fighters in his own column behind cover or move the fight toward an edge. |
 | Odin | 6 | 6 | 2 | 3 | **Gungnir.** Hit an enemy in line 3 for 2 and mark their column. After movement next round, deal 3 to enemies still in that column. | Step sideways after the warning. A runner with four hearts left after the initial hit can risk going straight through. |
@@ -54,11 +54,11 @@ You defend row 7 and score on row 1. Omit every unlisted fighter. Play the rival
 
 ## Resolution details
 
-1. Queue orders from the starting position. New deployments wait until next round to act or become targets. Two teammates cannot reserve the same destination. Mulan follows the usual collision rules.
-2. Reveal both plans. Mark seals and canceled basics. Apply healing and shields. Sealing prevents movement and damage in either direction. Other effects such as healing, marking and shielding still happen. A canceled basic does not cancel a signature.
+1. Queue orders from the starting position. New deployments, including the fighter inside a [Trojan Horse](board-design.md#trojan-horse), wait until next round to act or become targets. Two teammates cannot reserve the same destination. Mulan follows the usual collision rules.
+2. Reveal both plans. Resolve Petrification before the target acts. A petrified fighter loses its order entirely. Show new Palm warnings. Apply healing and shields.
 3. Land hits together, including committed attacks from fighters taking lethal damage. Tin reduces piercing damage first. Aegis absorbs ordinary damage before Shield Wall. Last Hour bypasses both shields. Heals happen before damage, so a valid Last Hour can hit without killing.
 4. Resolve Sunrise before Blood Hunt. If several allies fall, rescue the one closest to scoring, then the leftmost on the fixed A–G board. Revival uses the same cell and roster slot. No charge resets. Blood Hunt requires a surviving attacker and a target still down.
-5. Move survivors and resolve collisions. Then resolve the previous Gungnir warning against fighters already in play at the start of the round, including ones stepping onto the finish. This delayed hit bypasses ordinary shields, armor and rescue. A sealed fighter is safe. The mark persists if Odin falls. He cannot place one in the final round.
+5. Move survivors and resolve collisions. Check [Static Trap](board-design.md#static-trap) on entry and [Mjölnir’s return](board-design.md#returning-hammer) after movement. Resolve the previous Gungnir warning against fighters already in play at the start of the round, including ones stepping onto the finish. This delayed hit bypasses ordinary shields, armor and rescue. The mark persists if Odin falls. Resolve Heavenly Palm last, using remaining protection. A petrified fighter is safe from both. Neither warning can start in the final round.
 6. Check crossings as usual. Clones are hit effects and occupy no cells. Each lightning path visits a fighter at most once. Each clone looks at exactly one file, left or right, and picks the eligible enemy closest to their own home edge. No effect creates a sixth fighter or extends the match.
 
 ## Showing it on a phone

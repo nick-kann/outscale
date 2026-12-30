@@ -2,6 +2,8 @@
 
 This [fighter personalities study](../../roadmap.md) covers 90 fighters in [six batches of 15](groups.mjs). Each fighter has idle, walk, attack, take hit, wounded idle, victory and defeat. The studio uses the original [64 × 72 sprites](../../art/sprites/) and the exact [approved Leonidas walk and salute](../../art/fighter-animation.md). The game and beta load none of these assets.
 
+**Status — standalone study tentatively done.** All 630 clips are available for a trial on the private board. The [texture review](REVIEW.md#texture-repairs) records 91 corrections and 81 possible issues for optional review. Board integration and testing on a physical phone remain open. See the [board handoff](../PANTHEON-HANDOFF.md#art-and-playback).
+
 ## Specialist review
 
 Open [the comparison](http://localhost:3000/review.html#robin/victory) after starting the server below. For victory and defeat, the left pane defaults to **Previous**, the animation from `5a38dc7`. Choose **Source sprite** for the neutral art or **First pass** for the initial animation. The right pane always shows the current clip. Both play at their own timing. Pause and step through the right pane, then check **Tile size** and **Silhouette**. Arrows below the panes change fighters without changing the action. The note between the arrows describes the current version and any caveat. The **Earlier feedback** filters refer to the first pass.
