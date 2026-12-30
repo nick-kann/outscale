@@ -1,6 +1,6 @@
 let lastDraw=null,film=[],beat=0,paused=false,elapsed=0,frameId,stamp=0,path
 function returnLobby(){
- if(playEdition){leaveRoom();clearMenu();closeSheet()}
+ if(playEdition){boardAudio.stopEffects();leaveRoom();clearMenu();closeSheet()}
  cancelLab()
  stopTimer();cancelAnimationFrame(frameId);serial++;clearLift();finishEntrance()
  mode='lobby';state=nextState=scene=pending=active=card=slot=hover=null
@@ -25,8 +25,9 @@ function enterRound(s){
 }
 function reveal(){
  if(mode!=='ready'&&mode!=='deal')return
+ if((!playEdition||!room)&&awaitLab())return
+ if(playEdition)boardAudio.effect('lock-orders')
  if(playEdition&&room){lockTurn();return}
- if(awaitLab())return
  stopTimer();finishEntrance();clearLift()
  const result=resolveRound(state,[{orders,drops:summons},botPlan])
  scene=sceneFor(result.scene,0);nextState=result.next
@@ -117,6 +118,7 @@ function buildFilm(s){
 function replay(){
  $('message').hidden=true
  mode='film';paused=false;beat=elapsed=0;serial++
+ if(playEdition)boardAudio.resetCue()
  sections();paintBeat()
 }
 function paintBeat(){
@@ -155,11 +157,13 @@ function filmControls(){
 }
 function pauseFilm(){
  paused=!paused
+ if(playEdition&&paused)boardAudio.stopEffects()
  filmControls();cancelAnimationFrame(frameId)
  if(!paused){stamp=performance.now();animateBeat(stamp)}
 }
 function changeBeat(n){
  beat=max(0,beat+n);elapsed=0
+ if(playEdition)boardAudio.resetCue()
  if(beat===film.length)endRound()
  else paintBeat()
 }
@@ -177,6 +181,7 @@ function animateBeat(now){
   b.beforeContact=false;body(b.board)
  }
  if(playEdition)fighterMotion.paint()
+ if(playEdition&&!paused)boardAudio.filmCue(b,t)
  const f=abridge.matches?1:t
  switch(b.type){
   case 'drop':
@@ -244,6 +249,7 @@ function showLog(){
  $('back').onclick=closeSheet
 }
 function endRound(){
+ if(playEdition&&mode==='film'&&beat<film.length)boardAudio.stopEffects()
  cancelAnimationFrame(frameId);mode='end';clean();sections()
  $('time').style.transform='scaleX(0)'
  const w=nextState.winner,over=w!==null

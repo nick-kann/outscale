@@ -1,0 +1,163 @@
+// One Web Audio clock for the public board. The standalone trial stays silent.
+const boardAudio=(()=>{
+ const settings={music:true,effects:true}
+ for(const key in settings){
+  try{settings[key]=(localStorage.getItem('pantheon.'+key)??localStorage.getItem('outscale:sound'))!=='off'}catch{}
+ }
+ const clips=new Map(),active=new Set()
+ const levels={'lock-orders':.46,summon:.59,arrow:.64,shield:.39,thunderbolt:.37,crossing:.39,confirm:.52,knockout:.48}
+ let context,current,requested,playedBeat,effectEpoch=0
+
+ function theme(){
+  if(!settings.music)return null
+  if(mode==='lobby')return 'after-hours'
+  // The winner is relative to this viewer. Keep the outcome private until
+  // the film ends and don't play a victory tune during a pass-and-play handoff.
+  if(mode==='end'&&nextState.winner!==null){
+   return nextState.winner===0&&!document.body.classList.contains('privateTurn')?'double-play':null
+  }
+  return 'midnight-crossing'
+ }
+ function load(path){
+  if(!clips.has(path)){
+   const pending=fetch(path+'.mp3').then(r=>{
+    if(!r.ok)throw Error('Audio unavailable')
+    return r.arrayBuffer()
+   }).then(bytes=>context.decodeAudioData(bytes)).catch(()=>{
+    clips.delete(path)
+    return null
+   })
+   clips.set(path,pending)
+  }
+  return clips.get(path)
+ }
+ function connect(buffer,volume,loop){
+  const source=context.createBufferSource(),gain=context.createGain()
+  source.buffer=buffer
+  source.loop=loop
+  source.connect(gain).connect(context.destination)
+  gain.gain.setValueAtTime(volume,context.currentTime)
+  return {source,gain}
+ }
+ async function sync(){
+  if(!context||document.hidden)return
+  const name=theme()
+  if(requested===name)return
+  requested=name
+  if(current){
+   const t=context.currentTime
+   current.gain.gain.cancelScheduledValues(t)
+   current.gain.gain.setTargetAtTime(0,t,.065)
+   current.source.stop(t+.35)
+   current=null
+  }
+  if(!name)return
+  const buffer=await load('music/'+name)
+  // A slow download can finish after a rematch or a mute.
+  if(!buffer||requested!==name||current)return
+  current=connect(buffer,0,true)
+  current.gain.gain.linearRampToValueAtTime(.55,context.currentTime+.25)
+  current.source.start()
+ }
+ function stopEffects(){
+  effectEpoch++
+  for(const source of active)source.stop()
+  active.clear()
+ }
+ async function effect(name){
+  if(!context||!settings.effects||document.hidden)return
+  const start=performance.now(),epoch=effectEpoch
+  const buffer=await load('sounds/'+name)
+  if(!buffer||!settings.effects||document.hidden||epoch!==effectEpoch||performance.now()-start>120)return
+  const {source}=connect(buffer,levels[name],false)
+  active.add(source)
+  source.onended=()=>active.delete(source)
+  source.start()
+ }
+ // Use the film clock, not timers. Resizes repaint the same beat and
+ // simultaneous strikes share a single cue.
+ function filmCue(b,t){
+  if(playedBeat===b)return
+  let name
+  if(b.type==='drop')name='summon'
+  if(b.type==='score')name='crossing'
+  if(b.type==='damage'||b.type==='delayed'){
+   if(b.beforeContact)return
+   if(b.data.some(item=>b.board[item.target||item]?.hp===0))name='knockout'
+  }
+  if(b.type==='attack'){
+   if(!abridge.matches&&t<.58)return
+   if(b.data.some(a=>a.skill))name='thunderbolt'
+   else if(b.data.some(a=>distance(a.origin??b.board[a.source].k,b.board[a.v].k)===1))name='shield'
+   else name='arrow'
+  }
+  playedBeat=b
+  if(name)effect(name)
+ }
+ function pause(){
+  stopEffects()
+  context?.suspend().catch(()=>{})
+ }
+ function resume(){
+  if(!context||document.hidden)return
+  if(context.state!=='running')context.resume().catch(()=>{})
+  sync()
+ }
+ function unlock(){
+  if(document.hidden||!window.AudioContext||!settings.music&&!settings.effects)return
+  if(!context){
+   try{context=new AudioContext()}catch{return}
+   if(settings.effects)prepareEffects()
+  }
+  resume()
+ }
+ function prepareEffects(){
+  for(const key in levels)load('sounds/'+key)
+ }
+ function update(){
+  for(const el of document.querySelectorAll('[data-audio]')){
+   const on=settings[el.dataset.audio]
+   el.setAttribute('aria-pressed',on)
+   el.title=(on?'Mute ':'Enable ')+el.getAttribute('aria-label').toLowerCase()
+  }
+  if(!settings.effects)stopEffects()
+  sync()
+ }
+ function controls(parent){
+  const group=document.createElement('div')
+  group.className='audioControls'
+  for(const key in settings){
+   const el=document.createElement('button')
+   el.type='button'
+   el.dataset.audio=key
+   el.setAttribute('aria-label',key==='music'?'Music':'Sound effects')
+   const icon=key==='music'
+    ?'<path fill="currentColor" stroke="none" d="M9 5 21 2v14a3.5 2.8 -18 1 1-2-2.6V7L11 9v9a3.5 2.8 -18 1 1-2-2.6Z"/>'
+    :'<path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>'
+   el.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">'+
+    icon+'<path class="slash" d="M3 3 21 21"/></svg>'
+   el.onclick=()=>{
+    settings[key]=!settings[key]
+    try{localStorage.setItem('pantheon.'+key,settings[key]?'on':'off')}catch{}
+    update()
+    if(context&&key==='effects'&&settings.effects)prepareEffects()
+   }
+   group.append(el)
+  }
+  parent.append(group)
+  update()
+ }
+ window.addEventListener('click',unlock)
+ window.addEventListener('keydown',e=>{if(!e.repeat&&e.key==='Enter')unlock()})
+ document.addEventListener('visibilitychange',()=>document.hidden?pause():resume())
+ window.addEventListener('pagehide',pause)
+ window.addEventListener('pageshow',resume)
+ window.addEventListener('storage',e=>{
+  for(const key in settings)if(e.key==='pantheon.'+key){
+   settings[key]=e.newValue!=='off'
+   update()
+  }
+ })
+ controls(document.querySelector('nav'))
+ return {sync,controls,effect,filmCue,stopEffects,resetCue(){playedBeat=null}}
+})()

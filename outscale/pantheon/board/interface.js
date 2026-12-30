@@ -92,6 +92,7 @@ function arenaNav(picking){
 function sections(){
  $('omens').textContent=''
  preview.dataset.mode=mode
+ if(playEdition)boardAudio.sync()
  if(mode!=='plan')delete $('focusMark').dataset.fighter
  $('lobby').hidden=$('crest').hidden=mode!=='lobby'
  preview.querySelector('header').hidden=mode==='lobby'

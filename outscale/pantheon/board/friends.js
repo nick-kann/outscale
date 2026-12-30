@@ -20,6 +20,7 @@ function roomError(r,message){
 }
 function hideTurn(title,go,button='Ready'){
  document.body.classList.add('privateTurn')
+ boardAudio.sync()
  curtain(title,'Pass the device before continuing.',()=>{
   document.body.classList.remove('privateTurn')
   go()

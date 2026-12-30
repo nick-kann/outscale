@@ -177,6 +177,7 @@ function accept(){
   releaseOrder(pending.link)
   orders[pending.link]=linkedShot(pending,active)
  }
+ if(playEdition&&pending.kind==='walk')boardAudio.effect('confirm')
  orders[active]=pending;pending=null
  const next=roster.find(id=>!orders[id])
  if(next)selectHero(next)

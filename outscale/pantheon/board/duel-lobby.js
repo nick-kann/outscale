@@ -57,6 +57,7 @@ function mountDuelLobby(r,link,seat={}){
   </div>
  </div>`
  document.body.append(el)
+ boardAudio.controls(el.querySelector('.hallMap'))
  el.oncancel=e=>{
   e.preventDefault()
   $('lineupDismiss').click()

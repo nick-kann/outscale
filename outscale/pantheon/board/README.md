@@ -53,6 +53,16 @@ The first six choices stay in place. Scroll past Riveted Line to find these deck
 
 Forward Volley and Shield March use the ranged and melee lists from the [counterplay trials](../playtests/counterplay.md#what-if-robin-plays-the-actual-raider). The other four are new combinations. There is no head-to-head ranking of all twelve.
 
+## Music and sound effects
+
+The music note and speaker in the arena bar and duel lobby control music and effects independently. The first interaction unlocks audio. Each setting initially respects a prior OUTSCALE mute, then saves separately in this browser. Hidden pages pause the music and discard any unfinished effects.
+
+The three original jazz loops were made with OpenAI Sound. After Hours plays in the lobby and deck builder. Midnight Crossing carries through planning and replay. Double Play starts only on the viewer’s victory screen. Defeats and draws fade to silence.
+
+[Audio playback](audio.js) uses the shared OUTSCALE card tap for a confirmed move. Seven other Sound clips cover locking orders, summoning, ranged hits, melee clashes, damaging signatures, knockouts and crossings. A simultaneous volley plays one hit. Effects follow the replay clock and stop on pause or skip.
+
+After building, run `python3 outscale/pantheon/board/tests/audio.py` with Playwright and Chromium. Check the two controls in the two-player lobby as well as the main arena.
+
 ## Reading the board
 
 On wide screens the arena extends under your hand, orders and replay controls. The playable tiles stay on the left. The same gold arrow marks your current action on desktop and mobile. Hover over a card to see its stats. Drag it onto the left edge of the arena, or select the card and choose the same home square twice. Smaller and portrait windows keep the controls below the board. You can resize the window while previewing a summon or an order.

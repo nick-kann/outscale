@@ -78,3 +78,18 @@
 .timed input{width:19px;height:19px;accent-color:#ac7438}
 .duelClock{position:absolute;top:69px;right:13px;color:#ffeca8;z-index:11;background:#201b24db;padding:3px 7px;font:17px Book;pointer-events:none}
 #tools #resumeDuel{margin-left:8px;color:#ffe1a0}
+
+/* The two-player lobby is modal, so it has its own copy of these buttons. */
+.audioControls{display:flex;flex:none;align-items:center}
+nav [data-audio],#duelLobby .hallMap [data-audio]{
+ display:grid;place-items:center;min-width:40px;height:40px;padding:0;border:none;color:var(--gold)
+}
+.audioControls svg{width:20px;height:20px}
+[data-audio][aria-pressed=true] .slash,nav [data-audio]:after{display:none}
+[data-audio][aria-pressed=false] svg{color:#c4b6aa}
+.audioControls .slash{filter:drop-shadow(0 1.5px 0 #100e18)}
+@media(max-width:400px){
+ nav{gap:0}
+ nav button,nav #watch{font-size:clamp(14px,4vw,16px);min-width:0;white-space:nowrap}
+ #duelLobby .hallMap [data-map]{padding-inline:.4em}
+}
