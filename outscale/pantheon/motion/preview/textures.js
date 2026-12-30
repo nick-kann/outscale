@@ -5,6 +5,8 @@ const states = { idle: 'Idle', walk: 'Walk', attack: 'Attack', damage: 'Take hit
 const labels = { clear: 'Revised', possible: 'Possible', none: 'No issue spotted' }
 const canvases = [$('source'), $('motion')]
 const list = $('list')
+const deciding = !!$('decisions')
+let review
 let atlas,
   records,
   current,
@@ -157,13 +159,15 @@ function position() {
 }
 async function openClip(r) {
   const job = ++token
+  const resumePlayback = deciding && playing
   pause()
   zoom = null
   current = r
+  review?.opening(r)
   layout()
   position()
   $('name').textContent = atlas.names[r.id]
-  $('state').textContent = states[r.state] + ' · Texture review'
+  $('state').textContent = states[r.state] + (deciding ? ' · Review' : ' · Texture review')
   $('level').textContent = r.change
     ? r.category === 'gap'
       ? 'Gap repaired'
@@ -192,7 +196,7 @@ async function openClip(r) {
   show(r.at)
   try {
     const [img, old] = await Promise.all([
-      loadImage(imageFor(r.id)),
+      review ? review.image(r) : loadImage(imageFor(r.id)),
       r.before ? loadImage(previousImage(r.id)) : null
     ])
     if (job !== token) return
@@ -211,6 +215,8 @@ async function openClip(r) {
     layout()
     show(r.at)
     canvases[1].dataset.ready = urlOf(r)
+    review?.ready()
+    if (resumePlayback && !document.hidden) play()
   } catch {
     if (job === token) $('error').textContent = 'The sprite could not load. Select the clip again to retry.'
   }
@@ -221,7 +227,7 @@ function move(d) {
   openClip(queue[n < 0 ? (d > 0 ? 0 : queue.length - 1) : (n + d + queue.length) % queue.length])
 }
 function filter() {
-  const kind = $('filter').value,
+  const kind = deciding ? 'possible' : $('filter').value,
     s = $('action').value,
     search = norm($('search').value.trim())
   queue = records.filter(
@@ -238,7 +244,16 @@ function filter() {
   position()
 }
 function route() {
-  const r = records.find((r) => urlOf(r) === location.hash) || records[0]
+  const linked = records.find((r) => urlOf(r) === location.hash)
+  if (review) {
+    if (!queue.includes(linked)) {
+      $('search').value = ''
+      filter()
+    }
+    openClip(queue.includes(linked) ? linked : review.nextOpen() || queue[0])
+    return
+  }
+  const r = linked || records[0]
   if (!queue.includes(r)) {
     $('filter').value = r.note ? 'flagged' : 'all'
     $('action').value = ''
@@ -247,12 +262,13 @@ function route() {
   }
   openClip(r)
 }
-function init(report, previous, changes) {
+function init(report, previous, changes, createReview) {
   records = []
   for (const [id, clips] of Object.entries(atlas.fighters)) {
     for (const state in states) {
       const clip = clips[state]
       const [frame, level, note, category] = report[state][id] || [clip.still + 1, 'none', '', '']
+      if (deciding && level !== 'possible') continue
       const row = document.createElement('a')
       const r = {
         id,
@@ -299,27 +315,40 @@ function init(report, previous, changes) {
     ({ clear: 0, possible: 1, none: 2 })[r.level] * 100 +
     (first.includes(urlOf(r)) ? first.indexOf(urlOf(r)) : 50)
   records.sort((a, b) => rank(a) - rank(b) || atlas.names[a.id].localeCompare(atlas.names[b.id]))
-  const count = (status) =>
-    records.filter((r) => r.level === status || (r.level === 'clear' && r.category === status)).length
-  const total = count('clear') + count('possible')
-  $('totals').textContent = count('clear') + ' revised · ' + count('possible') + ' possible'
-  for (const [value, label] of Object.entries({
-    clear: 'Revised',
-    detail: 'Detail fixes',
-    gap: 'Gap fixes',
-    flagged: 'All flagged',
-    possible: 'Possible',
-    none: 'No issue',
-    all: 'All clips'
-  })) {
-    const n = value === 'flagged' ? total : value === 'all' ? records.length : count(value)
-    $('filter').add(new Option(label + ' (' + n + ')', value))
-  }
   for (const [value, label] of Object.entries({ '': 'All actions', ...states }))
     $('action').add(new Option(label, value))
-  $('filter').onchange = $('action').onchange = () => {
-    filter()
-    if (queue.length && !queue.includes(current)) openClip(queue[0])
+  if (deciding) {
+    review = createReview({
+      records,
+      states,
+      names: atlas.names,
+      urlOf,
+      openClip,
+      pause,
+      filter,
+      load: (r) => loadImage(imageFor(r.id))
+    })
+  } else {
+    const count = (status) =>
+      records.filter((r) => r.level === status || (r.level === 'clear' && r.category === status)).length
+    const total = count('clear') + count('possible')
+    $('totals').textContent = count('clear') + ' revised · ' + count('possible') + ' possible'
+    for (const [value, label] of Object.entries({
+      clear: 'Revised',
+      detail: 'Detail fixes',
+      gap: 'Gap fixes',
+      flagged: 'All flagged',
+      possible: 'Possible',
+      none: 'No issue',
+      all: 'All clips'
+    })) {
+      const n = value === 'flagged' ? total : value === 'all' ? records.length : count(value)
+      $('filter').add(new Option(label + ' (' + n + ')', value))
+    }
+    $('filter').onchange = $('action').onchange = () => {
+      filter()
+      if (queue.length && !queue.includes(current)) openClip(queue[0])
+    }
   }
   $('search').oninput = filter
   $('compare').onchange = () => {
@@ -361,7 +390,8 @@ function init(report, previous, changes) {
   window.addEventListener('resize', layout)
   window.addEventListener('hashchange', route)
   document.addEventListener('keydown', (e) => {
-    if (e.target.matches('input,select') || e.altKey || e.metaKey || e.ctrlKey) return
+    if ($('summary')?.open || e.target.matches('input,select,textarea') || e.altKey || e.metaKey || e.ctrlKey)
+      return
     const fn = {
       ArrowLeft: () => step(-1),
       ArrowRight: () => step(1),
@@ -379,12 +409,13 @@ function init(report, previous, changes) {
 Promise.all([
   data('art/motion.json'),
   data('audit/textures.json'),
-  data('audit/repairs/clips.json'),
-  data('audit/repairs/notes.json')
+  deciding ? {} : data('audit/repairs/clips.json'),
+  deciding ? {} : data('audit/repairs/notes.json'),
+  deciding ? import('./possible.js') : null
 ])
-  .then(([art, report, previous, changes]) => {
+  .then(([art, report, previous, changes, module]) => {
     atlas = art
-    init(report, previous, changes)
+    init(report, previous, changes, module?.createReview)
   })
   .catch(() => {
     $('error').textContent = 'Could not read the review. Please reload.'

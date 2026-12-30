@@ -12,6 +12,10 @@ The specialists used [Perseus](perseus.mjs) as a reference and reviewed the othe
 
 ## Texture review
 
+Open the [81 possible issues](http://localhost:3000/possible.html) for a quick review. **Fix** and **Looks good** save a choice and advance to the next undecided clip. **Skip** leaves the clip open and **Undo** reverses the last choice in this tab. Press Play once to keep playing as you advance. Use the action menu to review a subset, such as [walking](http://localhost:3000/possible.html?action=walk).
+
+**Results** collects choices across all five actions. **Copy results** copies the counts and the fighter, action and flagged frame for each requested fix. Choices stay in the current browser. If storage is blocked, copy before leaving the page. The viewer sends no feedback automatically.
+
 The [texture viewer](http://localhost:3000/textures.html#medusa/walk) opens **Revised** at the frame Astra flagged. It pairs the old and new poses for 91 clips across 59 fighters. Play both at the same speed or step one frame at a time with the lower arrows. Choose **Original sprite** on the left to check the source artwork. Tap either sprite to magnify the same spot on both sides. **Tile size** shows the battlefield scale.
 
 Use the upper arrows to move through the filtered list. **Detail fixes** covers 74 changes to clothing, limbs, equipment and markings. **Gap fixes** covers 17 broken joins. Expand **Original finding** for the reason behind a change. **Possible** keeps 81 unedited cases available for judgment. **All clips** covers all 450 idles, walks, attacks, hit reactions and wounded idles.
