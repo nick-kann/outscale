@@ -22,11 +22,13 @@ After locking in, use **Copy results** or **Share results** on supported devices
 
 ## Gauntlet
 
-Legends 2 uses the [revised offers](balance/gauntlet-distribution.md) with 90 recruits. Each appears 4–9 times per cycle.
+The daily game uses [Reserve Five](balance/booster.md) (`reserve-4`) on the frozen [Legends 2 calendar](gauntlet/legends-2.json). Kraken keeps all three targets at 10. Hydra needs 11 Combat, and one finale target rises to 13. Previous editions keep their own links, ratings, results and saves.
 
 [Play OUTSCALE Gauntlet](https://playoutscale.com/gauntlet) · [Local preview](http://127.0.0.1:4173/gauntlet) · [Legends 1 rules and calendar](balance/gauntlet.md)
 
-Scout all five bosses before opening a pack. Recruit twice before the first fight and once before each later fight. Compare the three abilities and use **Flip** to read each recruit’s story. On desktop, turn over several cards at once and choose **Front** to return to a portrait. On a phone, a larger card opens over the pack. Tap anywhere to flip back. Confirm a recruit to reveal all six ratings. Choose two fighters to meet at least two of the boss’s three targets. Each fighter has two uses, so plan ahead for Fenrir or Cthulhu.
+Scout all five bosses before opening a pack. Choose two of five recruits for fight one, two of three before fight two, then one from each of the last three packs. Your seven fighters can each fight twice. Compare abilities and use **Story** to read each recruit’s story. On desktop, turn over several cards at once and choose **Front** to return to a portrait. On a phone, a larger card opens over the pack. Tap anywhere to flip back. Confirm the selection to reveal each recruit’s six ratings. Choose two fighters to meet at least two of the boss’s three targets. Plan ahead for Fenrir or Cthulhu.
+
+[Regular Reserve Five](http://127.0.0.1:4173/gauntlet?v=reserve-2) · [Reserve Five Plus](http://127.0.0.1:4173/gauntlet?v=reserve-3) · [Legends 2](http://127.0.0.1:4173/gauntlet?v=legends-2) · [Opening comparisons and checks](balance/booster.md). Each version has separate saves. When only two fighters remain, both are selected for review. Press Fight to commit.
 
 ## Proposed first shop
 
@@ -78,7 +80,7 @@ Use the same version of the character as the portrait and roster. Draw on the or
 
 > Deep in Sherwood Forest lived an outlaw whose arrows rarely missed their mark. With his Merry Men at his side, Robin Hood robbed wealthy travelers and shared their riches with the poor.
 
-Run `node --test outscale/gauntlet.test.mjs` to check coverage. In [local Gauntlet](http://127.0.0.1:4173/gauntlet?day=2027-02-17), turn all three cards over together on desktop. At 320 and 390 pixels, check the larger story card, close it and confirm that focus returns to the same Flip button. Check that the last sentence is reachable, the row stays put and flipping preserves selection. Try keyboard navigation and reduced motion too.
+Run `node --test outscale/gauntlet.test.mjs` to check coverage. In [local Gauntlet](http://127.0.0.1:4173/gauntlet?day=2027-02-17), turn all five cards over together on desktop. At 320 and 390 pixels, check the larger story card, close it and confirm that focus returns to the same Story button. Check that the last sentence is reachable, the row stays put and flipping preserves selection. Try keyboard navigation and reduced motion too.
 
 ### Reviewing the roster
 
@@ -112,7 +114,7 @@ The candidate list records the source and intended job of each card. The first 1
 
 The [stat guide](stats.md) defines **Power, Speed, Defense, Combat, Intelligence and Tactics** for both modes. In Team Draft, each phase shows two or three weighted stats. On phones, the bottom bar shows each stat’s weight in gold dots below its icon. Players see the 1–7 ratings after locking in. Select a recruit in the results to see their ratings, stat calculation and points added. Closing the card returns you to the same spot in the results. For instance, Intelligence helps Holmes deduce where captives are held, Tactics helps Odysseus get past the guards and Combat helps Mulan fight through a blockade.
 
-Use [v9](ratings-v9.json) with [proposal 8](roster-v8.json) for Relics 5 and Legends 2. Use [v8](ratings-v8.json) with [proposal 6](roster-v6.json) for Legends 1, Relics 4 and Tides. Keep the [v7 ratings](ratings-v7.json) and [original roster](roster.json) together for harbor-3. The [balance report](balance/combat.md) compares the rating passes and recommends $14 for this specific Kraken shop.
+Use [v9](ratings-v9.json) with [proposal 8](roster-v8.json) for Relics 5, Reserve Five and Legends 2. Use [v8](ratings-v8.json) with [proposal 6](roster-v6.json) for Legends 1, Relics 4 and Tides. Keep the [v7 ratings](ratings-v7.json) and [original roster](roster.json) together for harbor-3. The [balance report](balance/combat.md) compares the rating passes and recommends $14 for this specific Kraken shop.
 
 See the [Kraken example](stats.md#kraken-example) for both openings and the [proposal 5 comparisons](stats.md#roster-review) for the earlier cast.
 
@@ -179,6 +181,6 @@ Open [the sheet layout](index.html) to compare the same nine characters across f
 
 The [homepage](../index.html) links to [Team Draft](team-draft.html), [Gauntlet](gauntlet.html) and [Pantheon Beta](https://playoutscale.com/?pantheon=1). Use the original game as a reference. Bring over only reusable code and assets with documented rights. Give playable builds separate save keys, version IDs and challenge links. Leave published puzzles, routes and the original domain alone.
 
-The [Pages workflow](../.github/workflows/pages.yml) packages Relics 5, Relics 4, Tides, both Legends Gauntlet versions and all three original Kraken drafts with their art and game data. The gallery, studies and balance tools stay out of the Pages build. Files in a public repository remain visible there.
+The [Pages workflow](../.github/workflows/pages.yml) packages Relics 5, Relics 4, Tides, Reserve Five, both Legends Gauntlet versions and all three original Kraken drafts with their art and game data. The gallery, studies and balance tools stay out of the Pages build. Files in a public repository remain visible there.
 
 **Name review** — The US search found [OUTSCALE registration 4348462](https://tsdr.uspto.gov/#caseNumber=79105169&caseSearchType=US_APPLICATION&caseType=DEFAULT&searchType=statusSearch). Commercial clearance is unresolved. Review [similar marks and unregistered uses](https://www.uspto.gov/trademarks/search/comprehensive-clearance-search-similar-trademarks) before committing to a name.

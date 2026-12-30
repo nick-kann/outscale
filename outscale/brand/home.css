@@ -183,3 +183,40 @@ footer { margin-top:24px; color:#dfdbd3; font:700 15px var(--body) }
   section { padding-inline:11px }
 }
 @media(prefers-reduced-motion:reduce) { .game { transition:none } }
+
+/* Astrolabe keeps the original wordmark and triptychs on the games page. */
+:root:has(body.astrolabe) { --night:#091e21 }
+.astrolabe .backdrop {
+  background:radial-gradient(ellipse at 14% 35%,#1a474b,transparent 68%),
+    radial-gradient(ellipse at 86% 68%,#182f36,transparent 65%),var(--night);
+}
+.astrolabe h1 { color:#edc27f }
+.astrolabe .game {
+  --trim:#d6b78094; border:1px solid var(--trim); border-radius:6px;
+  background:linear-gradient(114deg,#173737,var(--night) 80%);
+  box-shadow:0 4px 12px #020f1455;
+}
+.astrolabe .gauntlet { background:linear-gradient(114deg,#37252a,#1d1c22 80%) }
+.astrolabe .pantheon { --trim:#d6b5ff70; background:linear-gradient(114deg,#3d3151,#201e30 80%) }
+.astrolabe .art { border-bottom:1px solid var(--trim) }
+.astrolabe h2 {
+  font-family:'Iowan Old Style',Georgia,serif; font-style:italic; font-synthesis:auto;
+  letter-spacing:-.045em; text-shadow:0 2px 4px #040a16; color:#fff1d3;
+}
+.astrolabe .pantheon small { letter-spacing:.06em; vertical-align:middle }
+.astrolabe .play {
+  color:#fff1d3; background:#a43c20; border:1px solid #e5a767; border-radius:4px;
+  font:900 17px/1.2 var(--body); box-shadow:none;
+}
+.astrolabe .pantheon .play { background:#231d33; border-color:#bba2d3 }
+.astrolabe .game:is(:hover,:focus-visible) { border-color:#ffe8b8 }
+.astrolabe .game:is(:hover,:focus-visible) .play { filter:brightness(1.14) }
+@media(max-width:770px) {
+  .astrolabe .play { font-size:15px; padding-block:7px }
+  .astrolabe .pantheon h2 { font-size:clamp(21px,6.8vw,32px) }
+  .astrolabe :is(h1,footer) { background:radial-gradient(ellipse closest-side,#091e21ef 50%,transparent) }
+}
+@media(min-width:600px) and (max-width:770px) and (min-height:841px) {
+  .astrolabe .brand { padding-top:4svh }
+  .astrolabe h1 { margin-top:16px }
+}

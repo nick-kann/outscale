@@ -1,0 +1,113 @@
+body { color:#121212; background:#fcfcfa; font-family:'Helvetica Neue',Helvetica,Arial,sans-serif }
+.contact { width:min(94%,1480px); margin:auto; letter-spacing:-.035em; font-weight:500 }
+.contact button { letter-spacing:inherit; text-align:left }
+.contact header,.contact header strong,.contact header button,.exhibit,.exhibit button,.wall button>span,.status,.status button,.assignments button,.choices button,.equipment button,.assignments small { display:flex; align-items:center }
+.contact header { height:68px; border-bottom:1.5px solid; gap:24px; font-size:17px }
+.contact header strong { font-size:23px; letter-spacing:-.075em; gap:8px }
+.contact header strong svg { font-size:33px }
+.contact time { margin-left:auto; font-variant-numeric:tabular-nums }
+.contact header button { justify-content:end; height:44px; min-width:32px; font-size:24px }
+.exhibit { padding:26px 0 31px; justify-content:space-between; align-items:end }
+.exhibit h1 { font-size:clamp(60px,8vw,120px); font-weight:500; line-height:.98; letter-spacing:-.055em }
+.exhibit sup { display:inline-block; font-size:.28em; letter-spacing:-.05em; vertical-align:top; padding:.4em 0 0 .5em }
+.exhibit button { gap:8px; min-height:42px; font-size:18px }
+.contact main { display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,24%); gap:3vw; align-items:start; padding-bottom:40px }
+.wall { grid-area:1/1; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); align-items:start }
+.wall button { position:relative; display:block }
+.wall img { width:100%; aspect-ratio:8/9; object-fit:cover; object-position:center 26% }
+.wall button>span { align-items:baseline; justify-content:space-between; gap:3px; padding:7px 12px 16px 0; font-size:clamp(13px,1.05vw,17px); line-height:1.08; letter-spacing:-.03em }
+.wall b { font-weight:500; color:#666 }
+.wall [aria-pressed=true] img { outline:6px solid #121212; outline-offset:-6px }
+.wall em { position:absolute; top:0; left:0; padding:7px 10px; background:#121212; color:white; font-size:14px; font-style:normal }
+.wall button:disabled img { opacity:.4; filter:grayscale(1) }
+.captions { position:sticky; top:18px; display:grid; gap:0 }
+.status { justify-content:space-between; padding-bottom:20px }
+.status span { color:#777; font-size:19px }
+.status strong { font-weight:500; font-size:39px; letter-spacing:-.065em; color:#111 }
+.status button { padding:13px 16px; gap:16px; background:#121212; color:white }
+.status button:disabled { background:#e3e3e1; color:#656565 }
+.assignments button { border-top:1px solid #aaa; width:100%; gap:14px; padding:14px 0; font-size:17px; min-height:80px }
+.assignments button>span { font-size:34px; letter-spacing:-.08em }
+.assignments button[aria-pressed=true] { border-color:#121212; box-shadow:inset 0 2px }
+.assignments button[aria-pressed=false] { color:#676765 }
+.assignments button[aria-pressed=false] b { font-weight:500 }
+.assignments small { margin-left:auto; font-size:19px }
+.assignments img { width:32px; height:40px; margin-left:-16px }
+.assignments img:first-child { margin-left:0 }
+.contact .weights { font-size:12px; letter-spacing:-.01em; margin-top:4px; gap:7px }
+.contact .weights b { font-weight:500 }
+.contact .weights svg { font-size:15px }
+.assignments div>b { display:block }
+.assignments .weights b,.choices .weights { display:none }
+.choices { border-top:1px solid #aaa; padding:12px 0 20px }
+.choices button { width:100%; font-size:16px; min-height:38px; gap:10px }
+.choices button>span { width:17px; height:17px; flex:none; border-radius:50%; border:1.5px solid }
+.choices button[aria-pressed=true]>span { background:#121212; box-shadow:inset 0 0 0 3px #fcfcfa }
+.choices p { margin-top:10px; color:#595957; font-size:15px; letter-spacing:-.01em; line-height:1.35 }
+.equipment h2 { padding:16px 0 8px; border-top:1px solid #121212; font-size:23px; letter-spacing:-.05em; font-weight:500 }
+.equipment button { width:100%; min-height:42px; gap:14px; font-size:16px }
+.equipment button span { margin-left:auto }
+.equipment button svg { font-size:32px; filter:grayscale(1) }
+.equipment [aria-pressed=true] { text-decoration:underline }
+@media(hover:hover) {
+ .contact button:not(:disabled):hover { text-decoration:underline; text-underline-offset:3px }
+ .wall button:not(:disabled):hover img { filter:brightness(1.15) }
+}
+@media(max-width:1230px) { .wall { grid-template-columns:repeat(4,minmax(0,1fr)) } }
+@media(max-width:935px) { .wall { grid-template-columns:repeat(3,minmax(0,1fr)) } }
+@media(max-width:760px) {
+ .contact { width:100% }
+ .contact header,.exhibit,.choices,.equipment { margin:0 4% }
+ .contact header { height:54px; gap:11px; font-size:14px }
+ .contact header strong { font-size:18px; gap:5px }
+ .contact header strong svg { font-size:26px }
+ .contact header button { min-width:26px; font-size:21px }
+ .exhibit { padding:16px 0 15px; align-items:center }
+ .exhibit h1 { font-size:min(11.3vw,66px) }
+ .exhibit button { font-size:14px; gap:4px }
+ .contact main { display:flex; flex-direction:column; gap:0; align-items:stretch; padding-bottom:140px }
+ .captions { display:contents }
+ .wall { order:2 }
+ .wall button>span { padding:6px 7px 13px; font-size:clamp(12px,3.25vw,16px); text-wrap:balance; overflow-wrap:anywhere }
+ .wall b { white-space:nowrap }
+ .wall img { aspect-ratio:4/5 }
+ .equipment { order:3 }
+ .equipment button { min-height:54px; border-bottom:1px solid #ccc }
+ .contact aside { position:fixed; bottom:0; left:0; right:0; z-index:1; background:#fcfcfa; padding:0 4% env(safe-area-inset-bottom); display:flex; flex-direction:column-reverse; box-shadow:0 -1px #121212 }
+ .status { padding:6px 0; border-top:1px solid #ccc; font-size:15px }
+ .status strong { font-size:28px }
+ .status span { font-size:16px }
+ .status button { padding:12px 16px }
+ .assignments { display:flex }
+ .assignments button { justify-content:center; min-height:62px; font-size:13px; padding:7px 0; gap:8px; border-top:none }
+ .assignments button:first-child { justify-content:start }
+ .assignments button:last-child { justify-content:end }
+ .assignments button[aria-pressed=true] { box-shadow:inset 0 4px }
+ .assignments button>span { font-size:25px }
+ .assignments small svg,.assignments div>b { display:none }
+ .assignments small { margin:0 }
+ .assignments img { display:none }
+ .assignments img:first-child { display:block; width:21px; height:26px }
+ .assignments .weights { flex-wrap:nowrap; gap:4px }
+ .assignments .weights span { flex-direction:column; gap:1px }
+ .assignments .weights svg { font-size:17px }
+ .choices { display:flex; flex-wrap:wrap; gap:5px 12px; align-items:center; justify-content:space-between; padding:6px 0 16px }
+ .choices button { width:auto; gap:6px; font-size:14px; min-height:40px; max-width:56%; line-height:1.15 }
+ .choices button>span { width:15px; height:15px }
+ .choices button[aria-pressed=true] { font-weight:700 }
+ .choices .weights { display:inline-flex }
+ .choices p { font-size:14px; margin:0 }
+}
+@media(max-width:410px) {
+ .assignments button { gap:4px }
+ .assignments .weights svg { font-size:15px }
+ .assignments .weights { font-size:10px }
+ .assignments img:first-child { width:16px; height:20px }
+ .choices button { font-size:13px }
+}
+@media(max-width:365px) {
+ .contact header { gap:8px; font-size:13px }
+ .choices button { max-width:49%; flex:1 }
+ .assignments button>span { font-size:21px }
+ .wall button>span { gap:1px; padding-inline:4px; font-size:11.7px }
+}

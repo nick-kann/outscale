@@ -2,6 +2,26 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
+import { gameTheme } from './brand/theme.js';
+
+test('The daily games can switch layouts without passing challenge or save data across modes', () => {
+  const home = 'https://playoutscale.com/';
+  const links = [{ href: './' }, { href: './gauntlet' }];
+  const page = {
+    URL: home + 'team-draft?ui=classic&v=relics-5&day=2026-12-29&team=0a-b-c',
+    body: { dataset: {} }, querySelectorAll: () => links,
+  };
+  const classic = gameTheme(page);
+  assert.equal(classic.useAstrolabe, false);
+  assert.deepEqual(links.map(link => link.href), [home + '?ui=classic', home + 'gauntlet?ui=classic']);
+  assert.equal(classic.gameLink('./gauntlet?v=reserve-1'), home + 'gauntlet?v=reserve-1&ui=classic');
+  page.body.dataset.draftUi = 'classic';
+  page.URL = home + 'team-draft?ui=astrolabe';
+  assert.equal(gameTheme(page).useAstrolabe, true);
+  page.URL = home + 'team-draft?ui=unknown';
+  assert.equal(gameTheme(page).useAstrolabe, false);
+  assert.equal(gameTheme(page).gameLink('./team-draft'), './team-draft');
+});
 
 function route(page, href) {
   const html = readFileSync(new URL('../' + page, import.meta.url), 'utf8');

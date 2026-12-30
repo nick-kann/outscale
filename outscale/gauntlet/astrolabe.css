@@ -1,0 +1,188 @@
+/* The five portraits are the same on the opening poster and the scout controls. */
+.astrolabe #atmosphere { opacity:.58 }
+.astrolabe .g-heading { display:none }
+.astrolabe main:has(.gauntlet-start) .g-heading {
+  display:flex; position:relative; isolation:isolate; align-items:end;
+  min-height:clamp(152px,18vw,250px); padding:0 var(--edge) 2%; border:0;
+}
+.astrolabe .g-heading #day { display:none }
+.astrolabe .g-heading::before, .astrolabe .g-heading::after {
+  content:""; position:absolute; inset:0; z-index:-1;
+  mask-image:linear-gradient(black 62%,transparent);
+}
+.astrolabe .g-heading::before {
+  background:linear-gradient(90deg,#081e21cf 0%,#091e2173 32%,transparent 72%),
+    linear-gradient(0deg,#091e21b8,transparent 36%),var(--finale) 53% 30% / cover no-repeat;
+}
+.astrolabe .g-heading::after { background:url(../art/paper.svg); opacity:.47; mix-blend-mode:overlay }
+.astrolabe .g-heading h1 {
+  font:italic clamp(50px,8vw,94px)/1 var(--serif); letter-spacing:-.06em;
+  color:var(--ivory); -webkit-text-stroke:0; text-shadow:0 3px 10px #061416;
+}
+.astrolabe :is(.g-heading,.gauntlet-start,.bosses,.opponents,.tabletop,.report) { font-synthesis:auto }
+.astrolabe .gauntlet-start {
+  margin:0; padding:0; background:none; box-shadow:none; border:0; text-align:center;
+}
+.astrolabe .gauntlet-start h2 {
+  display:flex; align-items:center; gap:14px; color:var(--brass-ink);
+  text-transform:uppercase; font:900 12px/1.3 var(--body); letter-spacing:.15em;
+}
+.astrolabe .gauntlet-start h2::before, .astrolabe .gauntlet-start h2::after {
+  content:""; flex:1; height:1px; background:var(--rule);
+}
+.astrolabe .gauntlet-start-controls {
+  justify-content:center; flex-direction:column; margin-top:24px; gap:20px;
+  border-top:1px solid var(--rule); padding:22px 0 0;
+}
+.astrolabe .gauntlet-start-controls p {
+  font:italic 19px/1.4 var(--serif); color:var(--ivory); max-width:50ch; text-wrap:balance;
+}
+.astrolabe #game #start-run { width:min(100%,295px) }
+.astrolabe .game-summary { font-size:13px; color:#bbccc3 }
+.astrolabe main:has(.gauntlet-start) { padding-bottom:18px }
+.astrolabe #game .gauntlet-start-bosses, .astrolabe #game .bosses {
+  --diameter:clamp(95px,13vw,158px);
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); position:relative;
+  align-items:start; margin:30px 0 0; gap:8px; isolation:isolate;
+}
+.astrolabe #game .bosses { --diameter:clamp(65px,7.5vw,98px); margin-top:20px }
+.astrolabe :is(.gauntlet-start-bosses,.bosses)::before {
+  content:""; position:absolute; z-index:-1; left:10%; right:10%; top:calc(var(--diameter) / 2);
+  border-top:2px dashed #edc27f61;
+}
+.astrolabe #game .gauntlet-start-bosses > li,
+.astrolabe #game .bosses button {
+  display:flex; flex-direction:column; align-items:center; justify-content:start; text-align:center;
+  min-width:0; width:auto; height:auto; min-height:0; grid-column:auto;
+  overflow:visible; border:0; box-shadow:none; background:none; padding:0;
+}
+.astrolabe #game :is(.gauntlet-start-bosses > li,.bosses button)::before,
+.astrolabe #game :is(.gauntlet-start-bosses > li,.bosses button)::after { content:none }
+.astrolabe #game .boss-print {
+  position:relative; display:block; width:var(--diameter); height:var(--diameter);
+  background:var(--sea); border:3px solid var(--sea); border-radius:50%;
+  outline:1px solid var(--brass-ink); box-shadow:0 0 0 4px var(--sea),0 0 0 5px #d9b77f6b;
+}
+.astrolabe #game .boss-print :is(img,.boss-grain) {
+  position:absolute; inset:0; width:100%; height:100%; border-radius:50%; mask-image:none;
+  z-index:0; object-fit:cover;
+}
+.boss-print i {
+  position:absolute; left:50%; bottom:-10px; transform:translateX(-50%);
+  min-width:26px; padding:4px; font:bold 13px/1 Georgia,serif; letter-spacing:0;
+  color:var(--ivory); border-radius:50%; background:var(--sea); border:1px solid var(--brass-ink);
+}
+.astrolabe #game .gauntlet-start-bosses li:last-child .boss-print {
+  box-shadow:0 0 0 4px var(--brass-ink),0 0 0 6px var(--sea),0 0 0 7px var(--brass-ink);
+}
+.astrolabe .gauntlet-start-bosses li:last-child .boss-print i,
+.astrolabe #game .bosses [aria-current=true] .boss-print i {
+  background:var(--brass-ink); color:var(--sea);
+}
+.astrolabe .gauntlet-start-boss-label, .astrolabe .boss-banner-label {
+  display:flex; flex-direction:column; align-items:center; position:static; padding:0;
+  width:100%; margin-top:16px; text-shadow:none;
+}
+.astrolabe .gauntlet-start-boss-label small, .astrolabe #game .bosses small {
+  font:900 10px/1.2 var(--body); letter-spacing:.09em; color:var(--brass-ink);
+}
+.astrolabe #game .gauntlet-start-boss-label strong, .astrolabe #game .bosses b {
+  color:var(--ivory); font:700 clamp(16px,1.85vw,23px)/1.06 var(--serif);
+  letter-spacing:-.02em; text-wrap:balance; text-shadow:none; max-width:100%;
+}
+.astrolabe .boss-stat-icons { color:var(--brass-ink); gap:6px; margin-top:7px }
+.astrolabe .boss-stat-icons > span:not(.sr-only) { background:none; box-shadow:none; padding:0 }
+.astrolabe .boss-stat-icons svg { width:16px; height:16px; stroke-width:2.1 }
+.astrolabe #game .bosses b { font-size:clamp(14px,1.55vw,19px) }
+.astrolabe #game .bosses small {
+  left:50%; top:0; transform:translate(-50%,-45%); z-index:2; padding:2px 5px;
+  border:1px solid var(--rule); border-radius:3px; background:var(--sea);
+  white-space:nowrap; font-size:10px; letter-spacing:.04em;
+}
+.astrolabe #game .bosses button[aria-current=true] small {
+  background:var(--brass-ink); color:var(--sea); box-shadow:none;
+}
+.astrolabe #game .bosses small::after { display:none }
+.astrolabe #game .bosses button[aria-pressed=true] .boss-print {
+  box-shadow:0 0 0 3px var(--sea),0 0 0 6px var(--glow),0 0 20px -2px var(--glow);
+}
+.astrolabe #game .bosses [aria-pressed=true] b { color:var(--brass-ink) }
+.astrolabe #game .bosses [data-outcome] :is(.boss-print i,small) {
+  background:var(--sea); color:var(--badge-color); border-color:var(--badge-color);
+}
+.astrolabe #game .bosses button[aria-pressed=false] img { filter:saturate(.63) brightness(.83) }
+@media (hover:hover) {
+  .astrolabe #game .bosses button:hover img { filter:brightness(1.09) }
+}
+
+/* Keep the target grid stable when scouting and retain each card's own foil. */
+.astrolabe #game .gauntlet-arena { border-top:1px solid var(--rule); padding-top:20px; margin-top:20px }
+.astrolabe #game .opponent {
+  border:1px solid var(--rule); border-radius:5px; box-shadow:none; background:#0c2528e0;
+}
+.astrolabe #game .opponent::before, .astrolabe #game .villain::before { content:none }
+.astrolabe #game .villain { border-radius:4px 4px 0 0 }
+.astrolabe #game .villain::after { background:linear-gradient(transparent 45%,#07191acf); box-shadow:none }
+.astrolabe #game .villain small {
+  background:var(--sea); color:var(--brass-ink); letter-spacing:.06em; border-radius:2px; font:900 10px var(--body);
+}
+.astrolabe #game .villain h2 {
+  font:italic clamp(26px,3vw,43px)/1 var(--serif); text-shadow:0 2px 5px #081419;
+  color:var(--ivory); letter-spacing:-.045em; text-wrap:balance; max-width:95%;
+}
+.astrolabe #game .challenge .target, .astrolabe #game .signature b {
+  color:var(--brass-ink); font:700 19px/1.1 var(--serif); letter-spacing:-.01em;
+}
+.astrolabe #game .signature { border-color:var(--rule) }
+.astrolabe #game .opponent .stat-tiles > span { border-color:var(--rule); background:var(--sea); border-radius:3px }
+.astrolabe #game .opponent .stat-tiles svg { color:var(--brass-ink) }
+.astrolabe #game .tabletop > h2, .astrolabe #game .sealed-pack h2, .astrolabe #game .report h3 {
+  font:italic clamp(24px,3vw,36px)/1.1 var(--serif); color:var(--ivory); letter-spacing:-.035em;
+}
+.astrolabe #game .tabletop > p, .astrolabe #game .sealed-pack p { color:#c8d9d2 }
+.astrolabe #game .story-flip, .astrolabe #game .spent button {
+  background:#102829; border-color:var(--rule); color:var(--brass-ink);
+}
+.astrolabe #game :is(.controls,.report,.target-strip > div) {
+  border-color:var(--rule); background:#0d2829f7; box-shadow:none;
+}
+.astrolabe #game .target-strip b { font:700 16px var(--serif) }
+.astrolabe #game .report { border-radius:5px }
+.astrolabe .lineup { border-color:var(--rule) }
+.astrolabe #game .report .stat-tiles > span:not(.target-met,.target-missed) { background:var(--sea) }
+@media(max-width:850px) {
+  .astrolabe #game .gauntlet-arena { padding-top:14px; margin-top:14px }
+  .astrolabe #game .villain { border-radius:4px 0 0 4px }
+  .astrolabe #game .villain h2 { font-size:clamp(22px,5.8vw,30px); left:8px; bottom:8px }
+  .astrolabe #game .villain small { font-size:9px; left:6px; top:6px; letter-spacing:.02em }
+  .astrolabe #game .challenge .target, .astrolabe #game .signature b { font-size:16px }
+  .astrolabe #game .bosses { gap:3px; --diameter:min(13vw,78px) }
+  .astrolabe #game .bosses b { font-size:clamp(12px,2.35vw,15px) }
+  .astrolabe #game .bosses .boss-stat-icons { gap:4px }
+  .astrolabe .bosses .boss-stat-icons svg { width:12px; height:12px }
+}
+@media(max-width:700px) {
+  .astrolabe #game .gauntlet-start-bosses {
+    --diameter:clamp(79px,23vw,125px); grid-template-columns:repeat(6,minmax(0,1fr)); gap:21px 4px; margin-top:20px;
+  }
+  .astrolabe #game .gauntlet-start-bosses::before { content:none }
+  .astrolabe #game .gauntlet-start-bosses > li { grid-column:span 2 }
+  .astrolabe #game .gauntlet-start-bosses > li:nth-child(4) { grid-column:2 / span 2 }
+  .astrolabe .gauntlet-start-controls { padding:13px 0 0; gap:12px; margin:14px 4px 0 }
+  .astrolabe .gauntlet-start-controls p { font-size:16px; line-height:1.25 }
+  .astrolabe #game .gauntlet-start-boss-label strong { font-size:clamp(15px,4.25vw,19px) }
+  .astrolabe .g-heading { margin-inline:-12px }
+  .astrolabe main:has(.gauntlet-start) .g-heading { min-height:clamp(112px,32vw,160px); padding-bottom:18px }
+  .astrolabe .boss-stat-icons { margin-top:4px }
+  .astrolabe #game .bosses small { font-size:9px; padding:2px 3px }
+  .astrolabe #game .bosses .boss-print i { min-width:20px; padding:2px; font-size:10px }
+  .astrolabe #game .bosses .boss-banner-label { margin-top:13px }
+  .astrolabe .boss-stat-icons svg { width:14px; height:14px }
+}
+@media(max-width:380px) {
+  .astrolabe #game .bosses b { font-size:11px }
+  .astrolabe #game .bosses .boss-stat-icons { gap:2px }
+  .astrolabe #game .bosses .boss-stat-icons svg { width:11px; height:11px }
+  .astrolabe #game .villain small { font-size:8px }
+  .astrolabe #game .villain h2 { font-size:20px }
+}

@@ -13,7 +13,7 @@ Keep the shared board on its own rules version. Preserve the homepage button, `?
 
 ## Rules and roster sources
 
-Start on `nick-kann/outscale`, branch `docs/pantheon-board-redesign`. Check for newer decisions on `main` and the working branch. The [seven revisions on main](https://github.com/nick-kann/outscale/commit/5771b0060e7084f4e7c5e347c62ebcb1ead0eb35) were [synced here](https://github.com/nick-kann/outscale/commit/ff66cdd93e403e775b750377e62f39b259add63a). The following sources have different jobs.
+Use `main` in `nick-kann/outscale` as the shared starting point for Pantheon. Start new work on a short-lived branch from the latest `main`. If you already have work in progress, keep your changes and check for updates on `main` before integrating them. The [seven signature revisions](https://github.com/nick-kann/outscale/commit/5771b0060e7084f4e7c5e347c62ebcb1ead0eb35) are included in the rules below.
 
 | Question | Source to use |
 |---|---|

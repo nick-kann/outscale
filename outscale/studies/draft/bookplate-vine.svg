@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 138 125">
+  <defs>
+    <path id="leaf" d="M0 0Q-15-15-2-26Q11-8 0 0" fill="#366554" stroke="#91602d"/>
+    <g id="bloom" fill="#99362e" stroke="#986023">
+      <path d="M-4-6C-4-16 5-13 4-6C14-12 15 0 8 1C15 11 2 12 0 7C-4 15-13 8-8 0C-17-5-9-12-4-6Z"/>
+      <circle r="4" fill="#efbf63"/>
+    </g>
+    <g id="branch">
+      <path d="M3 1C7 29 30 29 59 16C91 2 87 36 69 27C62 23 70 12 74 22M16 19Q24 23 36 14M40 22Q51 27 60 42M74 14Q91 2 109 9" fill="none" stroke="#ae7839" stroke-width="2"/>
+      <use href="#leaf" transform="translate(29 18) rotate(68) scale(.79)"/>
+      <use href="#leaf" transform="translate(40 22) rotate(154) scale(.73)"/>
+      <use href="#leaf" transform="translate(54 32) rotate(94) scale(.74)"/>
+      <use href="#leaf" transform="translate(85 9) rotate(139) scale(.86)"/>
+      <use href="#leaf" transform="translate(99 8) rotate(81) scale(.7)"/>
+      <use href="#bloom" transform="translate(61 45) scale(.53)"/>
+      <use href="#bloom" transform="translate(115 10) scale(.38)"/>
+    </g>
+  </defs>
+  <use href="#branch" transform="translate(6 5)"/>
+  <use href="#branch" transform="translate(6 5) matrix(0 1 1 0 0 0)"/>
+  <use href="#bloom" transform="translate(27 27)"/>
+  <path d="M48 47Q30 42 33 33Q43 30 48 47" fill="#ae7839"/>
+</svg>

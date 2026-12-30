@@ -6,7 +6,7 @@
 
 Write the commercial brand as **OUTSCALE**. The root `index.html` serves the game picker. Keep its implementation, assets and tests under `outscale/`. The original Marvel/DC game opens with `?og`. Keep only the legacy [shop redirect](prototypes/outscale/shop.html) at its original path. Preserve old challenge URLs and exclude the gallery, studies and balance tools from Pages.
 
-For Pantheon shared-board work, start with the [Pantheon handoff](outscale/pantheon/PANTHEON-HANDOFF.md). It identifies the private prototype, current roster sources, balance plan and animation work. Use the [board rules](outscale/pantheon/board-design.md) for timing and the [board and deck trials](outscale/pantheon/playtests/board-and-decks.md) for earlier evidence. Update the handoff and roadmap as milestones land.
+For Pantheon shared-board work, start from `main` and read the [Pantheon handoff](outscale/pantheon/PANTHEON-HANDOFF.md). It identifies the private prototype, current roster sources, balance plan and animation work. Use the [board rules](outscale/pantheon/board-design.md) for timing and the [board and deck trials](outscale/pantheon/playtests/board-and-decks.md) for earlier evidence. Update the handoff and roadmap as milestones land.
 
 For the live beta, read the [practice handoff](outscale/pantheon/README.md#agent-handoff) and [frozen rules](outscale/pantheon/pantheon-1.md). Keep the homepage’s Pantheon Beta button linked to `?pantheon=1`. Both the picker and practice entry check this flag. The [Pages workflow](.github/workflows/pages.yml) lists each shipped practice file explicitly.
 

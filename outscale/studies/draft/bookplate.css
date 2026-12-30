@@ -1,0 +1,184 @@
+body { background:#153d37; }
+.bookplate {
+  --green:#174638;
+  --red:#8a291f;
+  --gold:#a97a37;
+  --ink:#382516;
+  --paper:#f7eed4;
+  --face:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  max-width:1400px; margin:auto; padding:0 3% 38px;
+  font:17px/1.25 var(--face);
+  text-align:center; color:var(--ink);
+}
+.bookplate::after {
+  content:""; position:fixed; inset:0; z-index:5; pointer-events:none;
+  background:url(../../art/paper.svg); opacity:.16; mix-blend-mode:multiply;
+}
+.bookplate :is(header,footer,button,nav,.selected) { display:flex; align-items:center; justify-content:center; }
+.bookplate header { gap:18px; height:64px; color:var(--paper); }
+.bookplate header b { letter-spacing:.13em; }
+.bookplate header span { font-style:italic; }
+.bookplate time { margin-left:auto; }
+.bookplate [data-help] { width:40px; height:40px; font-size:24px; }
+.bookplate .spread {
+  display:grid; grid-template-columns:45% 55%; background:var(--paper);
+  border-radius:8px; box-shadow:0 3px #a37f54,0 6px #e8d4a6,0 8px #966d42,0 10px #d5bc8d,0 14px #362518,0 17px 15px #072723;
+}
+.bookplate .story, .bookplate .company { position:relative; padding:36px 7% 30px; }
+.bookplate .story {
+  background:linear-gradient(to left,#5e37196b, #b28f4f30 3%, transparent 10%,#fffaea6e 75%,transparent 100%);
+  border-radius:8px 0 0 8px;
+}
+.bookplate .company {
+  background:linear-gradient(to right,#533c258a, #b28f4f30 3%, transparent 10%,#fffaea70 65%,transparent 100%);
+}
+.bookplate :is(.story,.company)::before {
+  content:""; inset:12px 0 12px 12px; border:3px double #b48440; border-right:none; position:absolute;
+  pointer-events:none; background:url(bookplate-vine.svg) top left/22% auto no-repeat;
+}
+.bookplate .company::before { inset:12px 12px 12px 0; transform:scaleX(-1); }
+.bookplate small { display:block; color:var(--red); letter-spacing:.21em; font-size:12px; font-weight:bold; text-transform:uppercase; }
+.bookplate h1 { display:flex; align-items:center; justify-content:center; font:italic 700 clamp(52px,5.6vw,82px)/1 var(--face); letter-spacing:-.07em; color:var(--green); margin-bottom:6px; }
+.bookplate h1 i { font-size:.53em; margin-right:.13em; }
+.bookplate h1 img { width:1.2em; margin-right:.02em; }
+.bookplate .monster {
+  width:100%; height:clamp(124px,11vw,175px); margin:10px 0 24px; object-fit:cover;
+  object-position:60% 48%; border-radius:50% 50% 5px 5px / 48% 48% 5px 5px;
+  border:3px solid var(--paper); outline:3px double var(--gold); filter:saturate(.72) sepia(.28); mix-blend-mode:multiply;
+}
+.bookplate h2 { font:italic 700 clamp(28px,2.7vw,38px)/1.15 var(--face); letter-spacing:-.045em; color:var(--green); margin:5px 0; }
+.bookplate p { text-wrap:balance; }
+.bookplate .roads { display:grid; justify-content:center; gap:2px; margin:10px 0; text-align:left; }
+.bookplate .roads button { font-weight:bold; min-height:31px; gap:.65em; justify-content:flex-start; }
+.bookplate .roads button i {
+  width:.78em; height:.78em; border:1px solid var(--gold); transform:rotate(45deg);
+  display:grid; place-content:center; outline:1px solid var(--gold); outline-offset:2px;
+}
+.bookplate .roads svg { transform:rotate(-45deg); color:var(--paper); width:.7em; height:.7em; }
+.bookplate .roads [aria-pressed=true] { color:var(--red); }
+.bookplate .roads [aria-pressed=true] i { background:var(--red); }
+.bookplate .weights { font-size:15px; color:var(--green); margin:5px 0; justify-content:center; }
+.bookplate .weights svg { font-size:18px; }
+.bookplate .weights i { color:var(--red); }
+.bookplate .treasure {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:4px;
+  border-top:1px solid var(--gold); margin:23px 0 20px;
+}
+.bookplate h3 { grid-column:1/-1; font-size:21px; font-style:italic; color:var(--red); background:var(--paper); justify-self:center; padding:0 1em; margin-top:-.75em; }
+.bookplate [data-offer] { flex-wrap:wrap; gap:4px; font-size:14px; padding:4px; }
+.bookplate [data-offer] svg:first-child { width:100%; height:44px; }
+.bookplate [data-offer] b { color:var(--red); }
+.bookplate [data-offer][aria-pressed=true] { outline:2px solid var(--red); }
+.bookplate .control { position:sticky; bottom:4px; background:var(--paper); }
+.bookplate nav { border-block:1px solid var(--gold); }
+.bookplate nav button { flex:1; min-height:52px; font-weight:bold; gap:5px; }
+.bookplate nav button b { font-style:italic; font-weight:400; }
+.bookplate nav [aria-pressed=true] { color:var(--paper); background:var(--green); }
+.bookplate nav em { display:flex; align-items:center; font:14px var(--face); }
+.bookplate .control footer { justify-content:space-between; padding:12px 0 0; }
+.bookplate footer strong { font-size:26px; color:var(--green); }
+.bookplate footer i { font:italic 17px var(--face); }
+.bookplate footer .weights { display:none; }
+.bookplate .selected { font-style:italic; color:#6f5441; margin-left:9px; }
+.bookplate .selected img { width:30px; height:38px; border-radius:50%; margin-left:-9px; border:1px solid var(--paper); }
+.bookplate [data-lock] { padding:11px 17px; background:var(--red); color:var(--paper); font-weight:bold; gap:6px; outline:1px solid #ce984d; outline-offset:-4px; }
+.bookplate [data-lock]:disabled { opacity:.7; }
+.bookplate .company h2 { font-size:42px; }
+.bookplate [data-sort] { margin:0 auto 10px; gap:5px; min-height:35px; font-weight:bold; font-size:15px; color:var(--red); }
+.bookplate .cameos { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px 9px; }
+.bookplate .cameos button { flex-direction:column; justify-content:start; gap:9px; text-wrap:balance; font-weight:bold; font-size:clamp(14px,1.15vw,17px); line-height:1.02; letter-spacing:-.025em; }
+.bookplate .cameos button:nth-last-child(3) { grid-column:2; }
+.bookplate .cameos span { position:relative; width:88%; max-width:95px; }
+.bookplate .cameos img {
+  width:100%; aspect-ratio:.8; object-fit:cover;
+  border:2px solid var(--green); outline:3px double var(--gold); outline-offset:1px;
+  border-radius:50% 50% 6% 6% / 40% 40% 6% 6%; filter:sepia(.16);
+}
+.bookplate .cameos b,.bookplate .cameos em {
+  position:absolute; right:-7px; bottom:-4px; display:grid; place-items:center;
+  width:30px; height:30px; background:#f9da93; color:var(--ink);
+  border:3px double #996329; font:bold 16px/1 var(--face); border-radius:50%;
+}
+.bookplate .cameos em { left:-7px; background:var(--red); color:var(--paper); border-color:#f9da93; }
+.bookplate .cameos [aria-pressed=true] { color:var(--red); }
+.bookplate .cameos [aria-pressed=true] img { border-color:var(--red); outline:3px solid var(--red); }
+.bookplate .cameos :disabled { opacity:.55; filter:grayscale(1); }
+@media(hover:hover) {
+  .bookplate button:enabled:hover { text-decoration:underline; }
+  .bookplate .cameos button:enabled:hover img { outline-color:var(--red); transform:translateY(-2px); }
+}
+@media(max-width:1200px) {
+  .bookplate .cameos { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .bookplate .cameos button:nth-last-child(3) { grid-column:auto; }
+  .bookplate .cameos button:nth-last-child(2) { grid-column:2; }
+}
+@media(max-width:940px) {
+  .bookplate { font-size:15px; }
+  .bookplate .cameos { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .bookplate .cameos button:nth-last-child(2) { grid-column:auto; }
+  .bookplate .weights { gap:7px; font-size:13px; }
+}
+@media(max-width:820px) {
+  .bookplate { max-width:620px; padding:0 2% 155px; }
+  .bookplate header { height:46px; padding-left:6px; gap:10px; font-size:14px; }
+  .bookplate header b { letter-spacing:.07em; }
+  .bookplate [data-help] { width:32px; font-size:22px; }
+  .bookplate .spread { display:flex; flex-direction:column; position:relative; }
+  .bookplate .story { display:contents; }
+  .bookplate .spread::before,.bookplate .spread::after {
+    content:""; position:absolute; pointer-events:none; inset:6px;
+    background:url(bookplate-vine.svg) top left / 21% auto no-repeat; border:3px double #b48440;
+  }
+  .bookplate .spread::after { transform:scaleX(-1); border:none; }
+  .bookplate .company,.bookplate .frontispiece,.bookplate .chapter,.bookplate .treasure { padding:0 6%; background:transparent; }
+  .bookplate .frontispiece { padding-top:16px; }
+  .bookplate .company::before,.bookplate .story::before { display:none; }
+  .bookplate small { font-size:10px; }
+  .bookplate h1 { font-size:clamp(40px,11vw,58px); }
+  .bookplate .monster { height:clamp(70px,22vw,125px); margin:2px 0 14px; object-position:70% 41%; }
+  .bookplate h2 { font-size:25px; margin:3px 0; }
+  .bookplate .roads { margin:5px 0; }
+  .bookplate .roads button { min-height:33px; }
+  .bookplate .chapter .weights { display:none; }
+  .bookplate .company { margin-top:4px; }
+  .bookplate .company h2 { font-size:28px; margin:0 0 14px; }
+  .bookplate [data-sort] { position:absolute; top:5px; right:6%; font-size:13px; }
+  .bookplate .cameos { gap:13px 7px; }
+  .bookplate .cameos span { max-width:88px; }
+  .bookplate .cameos button { font-size:clamp(13px,3.9vw,16px); }
+  .bookplate .treasure { order:3; padding:0; margin:25px 6% 15px; }
+  .bookplate .control {
+    position:fixed; bottom:0; left:50%; transform:translateX(-50%); z-index:2; width:min(100%,595px);
+    box-shadow:0 -8px 20px #3e251840; padding:0 0 env(safe-area-inset-bottom);
+  }
+  .bookplate nav button { min-height:46px; }
+  .bookplate .control footer { padding:7px 4%; }
+  .bookplate footer .selected { display:none; }
+  .bookplate footer .weights { display:flex; gap:10px; font-size:11px; margin:0; }
+  .bookplate footer .weights span { flex-direction:column; gap:0; }
+  .bookplate footer .weights i { line-height:.75; font-size:15px; }
+  .bookplate [data-lock] { padding-inline:12px; }
+}
+@media(max-width:375px) {
+  .bookplate header { gap:5px; font-size:13px; }
+  .bookplate .cameos button { font-size:12px; }
+  .bookplate footer strong { font-size:20px; }
+  .bookplate footer strong i { display:block; font-size:14px; }
+  .bookplate footer .weights { gap:5px; }
+  .bookplate footer .weights b { font-size:10px; }
+  .bookplate [data-lock] { font-size:13px; }
+}
+@media(min-width:821px) {
+  .bookplate .story { display:flex; flex-direction:column; }
+  .bookplate .control { margin-top:auto; bottom:0; padding-bottom:8px; }
+}
+@media(min-width:821px) and (max-width:940px) {
+  .bookplate .story { padding-inline:8%; }
+  .bookplate [data-lock] { padding:10px; }
+  .bookplate .selected img { width:22px; height:28px; }
+}
+@media(max-width:425px) {
+  .bookplate footer strong { font-size:22px; }
+  .bookplate footer strong i { display:block; font-size:14px; line-height:1; }
+  .bookplate [data-lock] { padding-inline:9px; }
+}

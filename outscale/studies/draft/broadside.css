@@ -1,0 +1,168 @@
+body {background:#061323}
+.broadside {
+  --gold:#ffcc7f;
+  --light:#fff1d8;
+  --line:#e1c09255;
+  --gutter:max(5vw,(100vw - 1230px)/2);
+  min-height:100vh; background:#061323; color:var(--light); font:16px/1.3 Georgia,serif;
+}
+.scene {
+  position:relative; isolation:isolate;
+  background:linear-gradient(90deg,#061323 0%,#061323f5 15%,#061323ac 35%,transparent 61%),
+    linear-gradient(#06132396,transparent 26%,transparent 73%,#061323 101%),
+    var(--print) right 42% / max(980px,88vw) auto no-repeat;
+  padding:0 var(--gutter);
+}
+.scene::after {
+  content:""; position:absolute; inset:0; z-index:-1; background:url(../../art/paper.svg); mix-blend-mode:overlay; opacity:.6;
+}
+.broadside header, .broadside header strong, .manifest, .cargo, .broadside nav>div,
+.broadside nav button, .crew, .routes, .routes button, .manifest button, .identity small {
+  display:flex; align-items:center;
+}
+.broadside header {
+  height:70px; gap:22px; border-bottom:1px solid var(--line);
+  font:600 12px/1.25 Arial,sans-serif; text-transform:uppercase;
+  letter-spacing:.16em; text-shadow:0 1px 5px #001420;
+}
+.broadside header strong {font:700 21px Georgia,serif; letter-spacing:.11em; gap:9px}
+.broadside header strong svg {color:var(--gold); width:38px; height:38px}
+.broadside time {margin-left:auto}
+.broadside [data-help] {font-size:24px; display:grid; place-items:center; width:40px; height:40px}
+.scene section {padding:clamp(25px,2.7vw,50px) 0 26px; min-height:310px}
+.scene h1 {font:normal clamp(70px,6vw,104px)/1 Georgia,serif; letter-spacing:-.055em; text-shadow:0 4px 8px #06132399}
+.scene em {font-size:.72em}
+.scene h2,.identity small,.manifest button,.cargo>span,.broadside nav button,.cash small {
+  font:700 12px/1.2 Arial,sans-serif; text-transform:uppercase; letter-spacing:.12em;
+}
+.scene h2 {margin:24px 0 5px; color:var(--gold)}
+.routes {gap:18px}
+.routes button {text-shadow:0 1px 4px #061323; font-size:18px; gap:9px; min-height:40px; color:#eee5d5e0; text-align:left}
+.routes button::before {
+  content:""; flex:none; width:10px; height:10px; border:1px solid currentColor; transform:rotate(45deg); padding:2px; background-clip:content-box
+}
+.routes [aria-pressed=true] {color:var(--light); font-weight:bold}
+.routes [aria-pressed=true]::before {background-color:var(--gold); border-color:var(--gold)}
+.scene p {font:15px/1.36 Arial,sans-serif; margin:5px 0 15px; color:#f2efe9; text-shadow:0 1px 4px #061323}
+.scene .weights {gap:19px}
+.scene .weights>span {color:#fff7e9; font:600 13px Arial,sans-serif}
+.scene .weights i {color:var(--gold)}
+.scene .weights svg {color:var(--gold); font-size:20px}
+.broadside nav {
+  position:sticky; top:0; z-index:5; padding:0 var(--gutter); border-block:1px solid var(--line);
+  background:#0b1c2dee; backdrop-filter:blur(12px); box-shadow:0 6px 14px #01071733
+}
+.broadside nav>div {gap:3vw}
+.broadside [data-phase] {position:relative; min-height:80px; gap:15px; color:#bcc4c9; justify-content:center}
+.broadside [data-phase]>b {border:1px solid; width:34px; height:34px; display:grid; place-items:center; transform:rotate(45deg)}
+.broadside [data-phase] i {display:block; transform:rotate(-45deg); font:normal 17px Georgia,serif; letter-spacing:0}
+.broadside [data-phase][aria-pressed=true] {color:var(--gold)}
+.broadside [data-phase][aria-pressed=true]>b {color:#071527; background:var(--gold); box-shadow:0 0 0 2px var(--gold)}
+.broadside [data-phase][aria-pressed=true]::after {content:""; position:absolute; bottom:0; inset-inline:0; height:3px; background:var(--gold)}
+.crew {font-size:16px; padding-left:10px}
+.crew svg,.crew img {width:34px; height:34px; margin-left:-12px; border-radius:50%; object-fit:cover; border:1px solid var(--gold)}
+.crew svg {border:1px dashed var(--line); padding:7px}
+.cash {margin-left:auto; white-space:nowrap; color:var(--gold); font-size:32px}
+.cash small {padding-left:6px; font-size:10px}
+.broadside [data-lock] {padding:0 24px; min-height:46px; color:white; background:#c43e29; justify-content:center; clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+.broadside [data-lock]:disabled {background:#783629; color:#e8c1af}
+.broadside [data-lock] svg {margin-right:8px; font-size:16px}
+.broadside [data-lock] span {margin-left:.38em}
+.dock {padding:0 var(--gutter) 50px}
+.manifest {min-height:92px; gap:24px}
+.manifest h2 {font:normal 32px/1 Georgia,serif; letter-spacing:-.04em}
+.manifest h2 span {font-style:italic}
+.manifest [data-sort] {gap:7px; min-height:44px; color:var(--gold)}
+.manifest [data-sort] svg {font-size:18px}
+.cargo {margin-left:auto; gap:18px; color:var(--gold)}
+.cargo [data-offer] {gap:4px; font:normal 17px Georgia,serif; min-height:44px; letter-spacing:0}
+.cargo [data-offer] svg {width:38px; height:38px}
+.cargo [aria-pressed=true] {box-shadow:0 2px var(--gold)}
+.cast {display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:16px}
+.legend {
+  position:relative; isolation:isolate; display:flex; align-items:end; aspect-ratio:3/4;
+  text-align:left; border:1px solid #d9ae6a80; box-shadow:0 4px 8px #01071799;
+}
+.legend img,.legend::before,.legend::after {position:absolute; inset:0; z-index:-1; width:100%; height:100%; object-fit:cover}
+.legend::before {content:""; background:url(../../art/paper.svg); mix-blend-mode:overlay; opacity:.72; z-index:0}
+.legend::after {content:""; background:linear-gradient(transparent 43%,#030f20a6 76%,#030f20)}
+.bounty {
+  position:absolute; top:0; left:9px; background:var(--gold); color:#061323; padding:5px 6px 11px;
+  font:bold 19px Georgia,serif; clip-path:polygon(0 0,100% 0,100% 100%,50% 83%,0 100%)
+}
+.identity {position:relative; width:100%; padding:13px; font:bold clamp(16px,1.55vw,22px)/1.05 Georgia,serif; letter-spacing:-.02em; text-shadow:0 1px 4px #061323; text-wrap:balance}
+.identity small {color:var(--gold); gap:5px; margin-bottom:6px; background:#031121e3; padding:4px; width:max-content}
+.identity .relic-illustration {width:22px; height:20px}
+.enlisted {box-shadow:0 0 0 3px var(--gold)}
+.legend:disabled {filter:grayscale(1); opacity:.5}
+@media (hover:hover) {
+  .broadside button:enabled:hover {color:var(--gold); filter:brightness(1.14)}
+  .legend:enabled:hover {transform:translateY(-3px); border-color:var(--gold)}
+}
+@media(max-width:1100px) {
+  .broadside {--gutter:3vw}
+  .broadside nav>div {gap:2vw}
+  .broadside [data-phase] {gap:12px}
+  .cast {gap:12px; grid-template-columns:repeat(5,minmax(0,1fr))}
+  .scene {background-size:auto,auto,88vw auto; background-position:center,center,right top}
+  .scene section {background:linear-gradient(0deg,#061323 0%,#061323ab 39%,transparent 62%); margin-inline:calc(-1 * var(--gutter)); padding-inline:var(--gutter)}
+}
+@media(max-width:900px){
+  .cast {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .broadside [data-phase] {min-height:64px}
+  .broadside [data-phase] b {width:27px; height:27px}
+  .broadside [data-phase] i {font-size:14px}
+  .broadside [data-phase] .crew:has(svg),.broadside [data-lock] span {display:none}
+  .cash {font-size:25px}
+  .broadside header {font-size:11px; gap:14px}
+  .manifest h2 {font-size:26px}
+}
+@media(max-width:720px){
+  .broadside {--gutter:4vw}
+  .broadside header {height:50px; gap:10px; font-size:10px}
+  .broadside header strong {font-size:15px; gap:5px}
+  .broadside header strong svg {width:26px; height:26px}
+  .broadside [data-help] {margin-left:auto; margin-right:-7px; font-size:21px}
+  .broadside time,.manifest h2 span,.cargo>span,.cash small,.broadside [data-phase]>span:not(.crew) {display:none}
+  .scene {background:linear-gradient(90deg,#061323b0,transparent 65%),linear-gradient(#061323b8,transparent 80px,transparent 116px,#061323 225px),var(--print) center top/max(100vw,435px) auto no-repeat}
+  .scene section {background:none; min-height:0; padding:73px var(--gutter) 16px}
+  .scene h1 {font-size:clamp(45px,12vw,58px)}
+  .scene h2 {font-size:11px; margin:18px 0 7px}
+  .routes {gap:14px}
+  .routes button {font-size:16px; flex:1; line-height:1.1; min-height:45px}
+  .routes button:first-child {flex:1.42}
+  .routes button::before {width:7px; height:7px}
+  .scene p {font-size:13px; margin-bottom:11px}
+  .scene .weights {gap:12px}
+  .scene .weights>span {font-size:12px}
+  .broadside nav>div {gap:3.8vw}
+  .broadside [data-phase] {min-height:58px; padding:0 6px}
+  .broadside [data-phase]>b {width:26px; height:26px}
+  .broadside [data-phase]:has(img) .crew {position:absolute; right:-8px; bottom:5px}
+  .crew img {width:22px; height:22px; margin-left:-13px}
+  .broadside [data-lock] {min-height:38px; font-size:11px; padding:0 11px}
+  .broadside [data-lock] svg {margin-right:5px}
+  .manifest {min-height:64px; gap:13px}
+  .manifest h2 {font-size:22px}
+  .manifest [data-sort] {font-size:10px; gap:3px; letter-spacing:.05em}
+  .cargo {gap:9px}
+  .cargo [data-offer] {position:relative; padding-right:10px; font-size:12px}
+  .cargo [data-offer] svg {width:32px; height:32px}
+  .cargo [data-offer] b {position:absolute; bottom:1px; right:0; background:#061323; padding:1px}
+  .cast {grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+  .identity {font-size:clamp(14px,4vw,18px); padding:8px; overflow-wrap:anywhere}
+  .identity small {font-size:9px}
+  .bounty {font-size:15px; padding:3px 5px 8px; left:5px}
+}
+@media(max-width:370px) {
+  .broadside header,.scene h2 {letter-spacing:.06em}
+  .broadside header strong {font-size:13px}
+  .broadside header span {font-size:9px}
+  .routes button {font-size:14px}
+  .scene .weights {gap:8px}
+  .scene .weights>span {font-size:10px}
+  .manifest {gap:8px}
+  .manifest h2 {font-size:19px}
+  .cargo {gap:3px}
+  .identity {font-size:13px; padding:5px}
+}

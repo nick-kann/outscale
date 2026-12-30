@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 110" fill="#182949">
+  <defs>
+    <g id="arm">
+      <path d="M114 84Q80 92 66 58C56 31 60 18 46 18C34 18 33 31 38 35Q46 40 49 32C49 44 32 44 31 28C30 10 55 3 65 19C76 36 75 65 110 65Z"/>
+      <path d="M100 80Q74 74 68 45T53 15M91 79Q74 73 65 47M105 70Q91 70 81 60M96 70Q83 68 76 56" fill="none" stroke="white" stroke-width="1"/>
+      <path d="M76 37Q87 61 105 60" fill="none" stroke-width="4" stroke-dasharray=".4 5.4" stroke-linecap="round"/>
+    </g>
+    <g id="curl">
+      <path d="M122 88C89 43 79 70 45 71C22 71 23 40 11 50Q3 58 18 64Q-2 62 6 47C23 29 27 63 45 62C75 62 98 24 122 88Z"/>
+      <path d="M100 67C80 54 59 72 38 66M91 62C70 61 54 77 34 65M86 56L98 59M92 55L99 58M96 54L101 57M86 59L94 60" stroke="white" fill="none"/>
+      <path d="M41 74Q50 77 75 68" fill="none" stroke-width="3.6" stroke-dasharray=".2 5" stroke-linecap="round"/>
+    </g>
+    <g id="wave">
+      <path d="M0 0Q11 7 21 0Q32 7 42 0Q53 7 63 0Q74 7 84 0" fill="none" stroke="#182949" stroke-width="1.8"/>
+    </g>
+  </defs>
+  <circle fill="#d3e4fc" r="46" cx="132" cy="49"/>
+  <use href="#arm" transform="translate(237 3) scale(-.9 .94)"/>
+  <use href="#arm"/>
+  <use href="#curl" transform="translate(247 14) scale(-1 .85)"/>
+  <use href="#curl"/>
+  <path d="M86 80C96 66 91 55 91 42C92 26 104 15 120 15C152 15 149 51 147 56Q147 66 167 82L153 87Q145 85 137 76L142 92Q131 87 129 78L124 88L114 81L109 92L102 78L91 87Z"/>
+  <g fill="none" stroke="white" stroke-linecap="round">
+    <path stroke-width="2.1" d="M96 44Q96 26 114 20M101 35Q103 29 109 26M96 54Q108 55 113 62M139 52Q127 56 124 62M149 82Q142 77 140 70"/>
+    <path d="M134 24Q142 29 143 44M133 28Q140 33 140 45M133 32Q137 36 137 46M132 37Q134 41 134 47M130 42V48M159 81L154 82M156 79L151 80M153 77L149 78M150 75L147 76M148 73L145 74M146 71L144 72M120 70V80M123 72V78M117 72V78M99 78L105 71"/>
+  </g>
+  <path fill="white" d="M96 58Q102 57 110 64Q97 69 96 58M140 56Q134 57 126 64Q139 69 140 56"/>
+  <circle cx="104" cy="63" r="2.4"/><circle cx="132" cy="63" r="2.4"/>
+  <path d="M39 85Q59 76 75 86T108 86T143 87T179 86T214 86Q195 83 181 91T143 92T108 92T75 92T39 85"/>
+  <use href="#wave" x="15" y="84"/><use href="#wave" x="155" y="84"/>
+  <use href="#wave" x="38" y="94"/><use href="#wave" x="122" y="94"/>
+  <use href="#wave" x="87" y="101"/>
+  <path d="M5 80Q20 79 40 80Q22 82 5 80M188 79Q220 77 250 80Q222 82 188 79M13 20Q19 17 22 24Q26 18 29 19Q24 21 22 28Q18 22 13 20M209 37Q214 35 217 38Q221 31 226 33Q220 36 218 42Q215 37 209 37M222 22Q229 20 233 25Q235 19 243 19Q236 21 234 29Q228 22 222 22"/>
+</svg>

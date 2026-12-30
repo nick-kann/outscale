@@ -1,0 +1,488 @@
+/* Use the shipped tier foils, print layers, source labels and actions. */
+@import url('../../../src/shared/styles.css');
+@import url('../../gallery.css');
+@import url('../../shop.css');
+@import url('../../brand/crest.css');
+
+.voyage { padding:0; max-width:none; font-synthesis:auto }
+.voyage #cards {
+  --display:'Bangers',Impact,'Arial Narrow',sans-serif;
+  --paper:#f7ecd6; --ink:#15161c; --accent:#e4bd7a;
+  color:var(--paper); font:400 16px var(--body);
+  grid-template-columns:repeat(6,minmax(0,1fr));
+}
+#cards .secondary-button::after { content:''; position:absolute; inset:0; z-index:3 }
+#cards .shop-card:not(.expensive) { cursor:pointer }
+#cards .shop-card:has(:focus-visible) { outline:3px solid var(--gold); outline-offset:2px }
+@media(max-width:1100px) { .voyage #cards { grid-template-columns:repeat(5,minmax(0,1fr)) } }
+@media(max-width:920px) { .voyage #cards { grid-template-columns:repeat(4,minmax(0,1fr)) } }
+@media(max-width:740px) { .voyage #cards { grid-template-columns:repeat(3,minmax(0,1fr)) } }
+@media(min-width:941px) { .astrolabe #cards { grid-template-columns:repeat(4,minmax(0,1fr)) } }
+@media(min-width:941px) and (max-width:1170px) { .astrolabe #cards { grid-template-columns:repeat(3,minmax(0,1fr)) } }
+
+/* The same Kraken screenprint sits behind the whole draft at a second scale. */
+body { background:#081727 }
+.voyage {
+  --gold:#ffce7f; --paper:#fff1d8; --line:#ffda983f; --ink:#071525; --accent:#c8482c;
+  --wide:1200px; --edge:max(4vw, (100vw - var(--wide)) / 2);
+  --display:Georgia,serif; --comic:'Bangers',Impact,sans-serif;
+  position:relative; isolation:isolate; min-height:100dvh; color:var(--paper);
+  font:700 15px/1.2 Nunito,system-ui,sans-serif; background:var(--ink); padding-bottom:56px;
+}
+.atmosphere,.atmosphere:before,.atmosphere:after { position:fixed; inset:0; pointer-events:none; z-index:-1 }
+.atmosphere {
+  background:radial-gradient(ellipse at 9% 52%,#226e763d,transparent 68%),radial-gradient(#eef8ff09 .8px,transparent 1px) 0 0/5px 5px;
+}
+.atmosphere:before {
+  content:''; background:radial-gradient(#091825 1px,transparent 1.3px) 0 0/4px 4px,
+    linear-gradient(#357877,#357877),var(--boss) 73% 42%/cover;
+  background-blend-mode:normal,color,normal;
+  top:12vh; left:-6%; width:max(650px,62vw); height:88vh; opacity:.28;
+  mask-image:radial-gradient(ellipse at 34% 50%,black 14%,transparent 75%);
+}
+.atmosphere:after { content:''; background:url(../../art/paper.svg); opacity:.2; mix-blend-mode:soft-light }
+.sky { mask-image:linear-gradient(black 73%,transparent 100%) }
+.voyage :is(header, header strong, .rail, .tools, aside, .switch, [data-lock], [data-sort], [data-offer], [data-help], .routes, [data-route],.assigned) { display:flex; align-items:center }
+.voyage header {
+  position:relative; z-index:2; margin:0 var(--edge); gap:20px;
+  border-bottom:1px solid var(--line); height:66px; letter-spacing:.13em;
+  font:800 12px/1.2 Nunito,system-ui,sans-serif; text-transform:uppercase; text-shadow:0 2px 5px #041120;
+}
+.voyage header strong { font:700 20px var(--display); letter-spacing:.105em; gap:7px }
+.voyage header strong svg { font-size:36px; color:var(--gold) }
+.voyage header img { width:174px }
+.voyage header b { letter-spacing:.12em; font-weight:1000 }
+.voyage header b span { margin-left:.6em }
+.voyage time { margin-left:auto }
+.voyage [data-help] { justify-content:center; width:44px; height:44px; font-size:23px; margin-right:-10px }
+.sky {
+  position:relative; isolation:isolate; height:clamp(248px,21vw,340px);
+  background:linear-gradient(90deg,var(--ink) 1%,#041628bb 24%,transparent 60%),
+    linear-gradient(#031320a6,transparent 36%,transparent 50%,var(--ink)),
+    var(--boss) right 42%/max(100vw,900px) auto no-repeat;
+}
+.sky:after,.mural:after { content:''; position:absolute; inset:0; z-index:-1; background:url(../../art/paper.svg); mix-blend-mode:overlay; opacity:.62 }
+.voyage h1 { font:normal clamp(64px,6.4vw,104px)/1 var(--display); letter-spacing:-.065em; margin:0 var(--edge); text-shadow:0 3px 10px #07121ded }
+.sky h1 { position:absolute; bottom:24%; left:0 }
+.voyage h1 em { font-size:.7em }
+.voyage nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0 var(--edge); position:relative }
+.voyage nav button { position:relative; isolation:isolate; min-width:0 }
+.voyage .engraving {
+  display:block; background:url(voyage.webp) 63% 0 / 100% 302% no-repeat;
+}
+.voyage nav button:nth-child(2) .engraving { background-position:65% 50% }
+.voyage nav button:last-child .engraving { background-position:56% 100% }
+.voyage .number { position:absolute; display:grid; place-items:center; color:var(--paper); background:var(--ink) }
+.voyage .number i { font-style:normal }
+.voyage .title { display:block; font:700 20px/1.04 var(--display); text-wrap:balance; letter-spacing:-.025em }
+.voyage .assigned { position:absolute; top:10px; right:10px; max-width:75%; flex-wrap:wrap; justify-content:flex-end }
+.voyage .assigned img { width:34px; aspect-ratio:1; object-fit:cover; margin-left:-10px; border-radius:50%; border:2px solid var(--gold); box-shadow:0 1px 3px #020d19 }
+.voyage [data-phase][aria-pressed=true] { color:var(--gold) }
+.voyage [aria-pressed=true] .number { background:var(--gold); color:var(--ink) }
+.voyage .brief { margin:0 var(--edge); display:flex; align-items:center; gap:20px; min-height:84px }
+.voyage .brief p { font-weight:600; color:#fdf6eb; text-wrap:balance }
+.voyage .brief strong { font:700 21px var(--display) }
+.voyage .routes { gap:20px; flex:none }
+.voyage [data-route] { gap:9px; text-align:left; min-height:44px; font:700 16px var(--display) }
+.voyage [data-route] i { display:grid; place-items:center; width:15px; height:15px; border:1px solid; flex:none }
+.voyage [data-route] i svg { stroke-width:3; width:85%; height:85% }
+.voyage [data-route][aria-pressed=true] { color:var(--gold) }
+.voyage [data-route][aria-pressed=true] i { color:var(--ink); border-color:var(--gold); background:var(--gold) }
+.voyage .weights { color:var(--paper); font-size:14px; flex:none; margin-left:auto; justify-content:center }
+.voyage .weights svg { font-size:19px; color:var(--gold) }
+.voyage .weights i { font-size:1.1em; letter-spacing:1px; color:var(--gold) }
+.voyage .rail {
+  position:sticky; top:0; z-index:4; padding:7px var(--edge); border-block:1px solid var(--line);
+  background:color-mix(in srgb,var(--ink) 92%,transparent); backdrop-filter:blur(12px);
+  justify-content:space-between; gap:10px;
+}
+.voyage .rail strong { color:var(--gold); font:700 29px/1 var(--display); white-space:nowrap }
+.voyage .rail small { font:800 12px Nunito,sans-serif; color:var(--paper) }
+.voyage .switch { gap:8px }
+.voyage .switch button { display:flex; align-items:center; justify-content:center; gap:6px; min-width:112px; height:44px; position:relative; font:800 13px Nunito,sans-serif; text-transform:uppercase; letter-spacing:.095em }
+.voyage .switch [aria-pressed=true]:after { content:''; position:absolute; bottom:-7px; left:0; right:0; height:3px; background:var(--gold) }
+.voyage .switch b { display:none }
+.voyage .switch img { width:27px; height:27px; object-fit:cover; border-radius:50%; border:1px solid }
+.voyage [data-lock] { min-height:44px; padding:0 18px; justify-content:center; font-weight:1000; color:white; background:var(--accent); clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px) }
+.voyage [data-lock] span { margin-left:.25em }
+.voyage [data-lock] svg { margin-right:.45em }
+.voyage [data-lock]:disabled { background:color-mix(in srgb,var(--accent) 50%,var(--ink)); color:#f3dace }
+.voyage .shop { margin:0 var(--edge) }
+.voyage .tools { min-height:80px; gap:24px }
+.voyage h2 { font:normal 34px/1 var(--display); letter-spacing:-.04em }
+.voyage [data-sort],.voyage aside { color:var(--gold); text-transform:uppercase; font-weight:1000; font-size:12px; letter-spacing:.07em }
+.voyage [data-sort] { gap:6px; min-height:44px }
+.voyage [data-sort] svg { font-size:18px }
+.voyage aside { gap:16px; margin-left:auto }
+.voyage [data-offer] { position:relative; gap:3px; min-height:44px; font:normal 17px var(--display) }
+.voyage [data-offer] svg { width:41px; height:38px; filter:drop-shadow(0 1px 2px #0009) }
+.voyage [data-offer][aria-pressed=true] { box-shadow:0 2px var(--gold) }
+@media(hover:hover) {
+  .voyage button:enabled:hover { filter:brightness(1.17) }
+}
+@media(max-width:1110px) {
+  .voyage .brief { flex-wrap:wrap; justify-content:space-between; gap:3px 8px; padding-block:8px 12px }
+  .voyage .brief p { order:3; width:100% }
+}
+@media(max-width:920px) {
+  .voyage .title { font-size:17px }
+  .voyage .weights { font-size:12px; gap:9px }
+  .voyage .routes { gap:14px }
+  .voyage [data-route] { font-size:14px }
+  .voyage .switch button { min-width:94px }
+}
+@media(max-width:740px) {
+  .voyage { --edge:4vw; font-size:13px }
+  .sky { height:clamp(200px,45vw,270px); background:linear-gradient(90deg,#06132382,transparent 68%),linear-gradient(#061323ca,transparent 39%,transparent 58%,var(--ink) 100%),var(--boss) 53% 0 / max(100%,390px) auto no-repeat }
+  .sky h1 { font-size:clamp(43px,11.7vw,64px); bottom:21% }
+  .voyage header { height:48px; gap:11px; font-size:10px }
+  .voyage header b span { margin-left:4px }
+  .voyage header strong { font-size:15px; gap:5px }
+  .voyage header strong svg { font-size:26px }
+  .voyage header img { width:139px }
+  .voyage time,.voyage .switch span,.voyage [data-lock] span,.voyage aside strong { display:none }
+  .voyage [data-help] { margin-left:auto; font-size:21px }
+  .voyage .assigned { right:5px; top:5px }
+  .voyage .assigned img { width:22px; border-width:1px; margin-left:-9px }
+  .voyage .title { font-size:clamp(14px,3.9vw,18px) }
+  .voyage .brief { padding-block:7px 13px; gap:6px; flex-direction:column; align-items:center; justify-content:center; min-height:103px; text-align:center }
+  .voyage .brief p { order:0 }
+  .voyage .brief strong { font-size:19px }
+  .voyage .weights { margin:0; gap:12px }
+  .voyage .weights svg { font-size:16px }
+  .voyage [data-route] { font-size:15px; gap:6px }
+  .voyage .routes { justify-content:space-evenly; width:100% }
+  .voyage .rail { gap:5px; padding-block:4px }
+  .voyage .rail strong { font-size:23px }
+  .voyage .rail small { font-size:11px }
+  .voyage .switch { gap:6px }
+  .voyage .switch button { min-width:0; width:44px; font-size:17px; gap:3px }
+  .voyage .switch b { display:block }
+  .voyage .switch img { width:22px; height:22px }
+  .voyage .switch [aria-pressed=true]:after { bottom:-4px }
+  .voyage [data-lock] { padding:0 12px; min-height:40px }
+  .voyage .tools { min-height:59px; gap:15px }
+  .voyage h2 { font-size:24px }
+  .voyage [data-sort] { gap:4px; font-size:10px }
+  .voyage [data-sort] svg { font-size:15px }
+  .voyage aside { gap:6px }
+  .voyage [data-offer] { padding-right:10px; font-size:12px }
+  .voyage [data-offer] svg { width:34px; height:32px }
+  .voyage [data-offer] b { position:absolute; bottom:1px; right:0; background:var(--ink); padding:2px }
+  .atmosphere:before { top:21%; left:-10%; width:120%; height:78%; background-position:0 0,center,78% 42%; opacity:.27; mask-image:radial-gradient(ellipse at 52% 48%,black 5%,transparent 78%) }
+}
+@media(max-width:370px) {
+  .voyage header { gap:6px; font-size:9px }
+  .voyage .routes { gap:6px }
+  .voyage [data-route] { font-size:13px }
+  .voyage .weights { gap:6px; font-size:11px }
+  .voyage .tools { gap:9px }
+  .voyage h2 { font-size:21px }
+  .voyage aside { gap:1px }
+  .voyage .switch { gap:3px }
+  .voyage .switch button { width:39px }
+  .voyage .rail small { display:none }
+}
+
+/* 11 — The encounter fades into three gold-edged chapters. */
+.hightide { --wide:1140px }
+.hightide nav { margin-top:-40px; gap:16px }
+.hightide nav button { border:1px solid #d9c29078; padding:4px; background:#081522; box-shadow:0 4px 10px #010c1880 }
+.hightide .engraving { height:clamp(110px,10vw,149px); background-size:100% auto; background-position:50% 4% }
+.hightide nav button:nth-child(2) .engraving { background-position:center 48% }
+.hightide nav button:last-child .engraving { background-position:center 96% }
+.hightide nav button:after { content:''; position:absolute; inset:2px; z-index:0; background:linear-gradient(transparent 35%,#061422bd 70%,#061422) }
+.hightide .title { position:absolute; bottom:12px; left:0; width:100%; z-index:1; padding-inline:8px; text-shadow:0 2px 3px #000 }
+.hightide .number,.hightide .assigned { z-index:1 }
+.hightide .number { top:12px; left:12px; width:23px; height:23px; transform:rotate(45deg); outline:1px solid var(--gold); outline-offset:2px; font:700 15px Georgia,serif }
+.hightide .number i { transform:rotate(-45deg) }
+.hightide nav [aria-pressed=true] { border-color:var(--gold); box-shadow:0 0 0 1px var(--gold) }
+.hightide .brief [data-route] i { transform:rotate(45deg); width:12px; height:12px; margin-right:3px }
+.hightide [data-route] i svg { transform:rotate(-45deg) }
+.hightide .brief p { font-size:14px }
+.hightide .switch button { font-family:Georgia,serif }
+@media(max-width:740px) {
+  .hightide nav { margin-top:-28px; gap:7px }
+  .hightide nav button { padding:2px }
+  .hightide .engraving { height:clamp(93px,23vw,130px); background-size:auto 303% }
+  .hightide nav button:first-child .engraving { background-position:67% 0 }
+  .hightide nav button:nth-child(2) .engraving { background-position:68% 50% }
+  .hightide nav button:last-child .engraving { background-position:65% 100% }
+  .hightide .title { bottom:8px; font-size:clamp(14px,4vw,18px); padding:0 6px }
+  .hightide .number { width:16px; height:16px; top:9px; left:9px; font-size:12px; outline-offset:1px }
+  .hightide .brief { gap:8px }
+  .hightide .brief p { font-size:13px }
+  .hightide .rail .switch b { font-weight:400; font-size:17px }
+}
+
+/* 12 — The chapter captions and opening choice share a paper gutter. */
+.pulp { --ink:#171b25; --gold:#ffcd4b; --paper:#fff1cd; --accent:#df3823; --wide:1150px; --display:var(--comic) }
+.pulp .sky { background-position:center,center,right 38% }
+.pulp header { border:none }
+.pulp .sky h1 { font-size:clamp(68px,7vw,110px); letter-spacing:0; -webkit-text-stroke:.075em #12171c; paint-order:stroke fill; transform:rotate(-4deg); text-shadow:3px 5px #12171c; bottom:32% }
+.pulp .sky em { color:var(--gold) }
+.pulp .comic { margin:-70px var(--edge) 0; position:relative; background:var(--paper); border:5px solid var(--paper); box-shadow:0 4px 10px #07152375 }
+.pulp nav { margin:0; overflow:hidden; gap:5px }
+.pulp nav button { transform:skewX(-9deg); overflow:hidden; height:clamp(140px,12vw,188px); background:var(--paper); color:var(--ink) }
+.pulp nav button:first-child { margin-left:-20px; --push:20px }
+.pulp nav button:last-child { margin-right:-20px }
+.pulp .engraving { position:absolute; inset:0 -20px; transform:skewX(9deg); background-size:100% auto; background-position:center 4% }
+.pulp nav button:nth-child(2) .engraving { background-position:50% 49% }
+.pulp nav button:last-child .engraving { background-position:50% 96% }
+.pulp .title,.pulp .number { background:var(--paper); color:var(--ink); position:absolute; left:-1px; padding:4px 12px 2px calc(12px + var(--push,0px)); font:400 28px/1 var(--comic); letter-spacing:.01em }
+.pulp .title { bottom:-1px; text-align:left }
+.pulp .number { top:-1px }
+.pulp nav [aria-pressed=true] :is(.title,.number) { background:var(--gold) }
+.pulp nav [aria-pressed=true] { outline:5px solid var(--gold); outline-offset:-5px }
+.pulp .brief { margin:0 12px; min-height:68px; color:var(--ink) }
+.pulp .brief strong { font:400 25px var(--comic) }
+.pulp .brief .routes { border:2px solid var(--ink); gap:0 }
+.pulp [data-route] { padding:0 10px; font:1000 14px Nunito,sans-serif; min-height:38px }
+.pulp [data-route] i { display:none }
+.pulp [data-route][aria-pressed=true] { background:var(--ink); color:var(--gold) }
+.pulp .brief :is(p,.weights,.weights svg) { color:var(--ink) }
+.pulp .brief .weights i { color:#b4281c }
+.pulp .brief p { font-weight:800 }
+.pulp .rail { margin:0 var(--edge); padding-inline:16px; background:#10151d }
+.pulp .rail strong,.pulp h2 { font:400 32px/1 var(--comic); letter-spacing:.02em }
+.pulp [data-lock],.pulp .rail small,.pulp .switch button { font:400 20px/1 var(--comic) }
+.pulp .switch [aria-pressed=true] { background:var(--gold); color:var(--ink); transform:skew(-7deg) }
+.pulp .switch [aria-pressed=true]:after { display:none }
+.pulp [data-offer] b { font-weight:400 }
+@media(max-width:740px) {
+  .pulp { --edge:3vw }
+  .pulp .sky { height:clamp(187px,43vw,244px); background-position:center,center,52% 30% }
+  .pulp .sky h1 { font-size:clamp(39px,11.5vw,68px); bottom:27% }
+  .pulp .comic { margin-top:-35px; border-width:3px }
+  .pulp nav { gap:3px }
+  .pulp nav button { height:clamp(108px,27vw,150px) }
+  .pulp nav button:first-child { margin-left:-11px; --push:11px }
+  .pulp nav button:last-child { margin-right:-11px }
+  .pulp .engraving { inset:0 -12px 23px; background-size:auto 303% }
+  .pulp nav button:first-child .engraving { background-position:70% top }
+  .pulp nav button:nth-child(2) .engraving { background-position:64% 50% }
+  .pulp nav button:last-child .engraving { background-position:57% bottom }
+  .pulp .title,.pulp .number { padding:3px 5px 3px calc(8px + var(--push,0px)); font-size:clamp(15px,4.4vw,21px) }
+  .pulp .title { width:calc(100% + 2px); min-height:2.3em }
+  .pulp nav button:last-child .title { padding-right:20px; display:flex; align-items:center }
+  .pulp nav [aria-pressed=true] { outline-width:3px; outline-offset:-3px }
+  .pulp .brief { margin:0 7px; padding:9px 0; gap:7px; min-height:105px }
+  .pulp [data-route] { font-size:12px; flex:1; justify-content:center; padding:0 2px; min-height:35px }
+  .pulp .brief p { font-size:12px }
+  .pulp .rail { padding-inline:8px }
+  .pulp .rail strong,.pulp h2 { font-size:24px }
+  .pulp [data-lock],.pulp .rail small,.pulp .switch button { font-size:17px }
+  .pulp .switch button { height:36px; width:40px }
+  .pulp .switch b { font-weight:400 }
+  .pulp .switch b:before { content:'P' }
+  .pulp .switch img { width:16px; height:18px }
+  .pulp [data-lock] { padding-inline:8px }
+}
+
+/* 13 — A chart on the left and a gallery of recruits on the right. */
+.astrolabe { --gold:#edc27f; --paper:#fff1d3; --ink:#091e21; --accent:#a43c20; --display:'Iowan Old Style',Georgia,serif; --edge:5% }
+.astrolabe .sky { height:242px; background:linear-gradient(#061418c9,transparent 37%,#07161a3b 60%,var(--ink)),var(--boss) 59% 38% / cover }
+.astrolabe .sky h1 { bottom:15%; font-size:clamp(55px,5vw,83px); font-style:italic }
+.astrolabe .sky h1 em { font-size:.6em }
+.astrolabe header { justify-content:space-between; height:60px; gap:10px }
+.astrolabe header strong { font-size:18px }
+.astrolabe header b { font-size:11px }
+.astrolabe time { display:none }
+.astrolabe .chart { min-width:0 }
+.astrolabe nav { gap:4px; margin:-13px 2% 0 }
+.astrolabe nav:before { content:''; position:absolute; top:42%; left:18%; right:18%; border-top:2px dashed #f2cb9077; transform:rotate(4deg) }
+.astrolabe nav button { display:flex; flex-direction:column; align-items:center; gap:13px }
+.astrolabe .engraving {
+  border:3px solid var(--ink); width:min(78%,116px); aspect-ratio:1; background-size:auto 306%; border-radius:50%;
+  outline:1px solid var(--gold); box-shadow:0 0 0 4px var(--ink),0 0 0 5px #d9b77f73; background-position:70% 0;
+}
+.astrolabe nav [aria-pressed=true] .engraving { box-shadow:0 0 0 5px var(--gold),0 0 0 7px #071918,0 0 0 8px var(--gold) }
+.astrolabe nav button:not([aria-pressed=true]) .engraving { filter:saturate(.63) brightness(.9) }
+.astrolabe .number { position:relative; width:28px; height:25px; margin:-32px auto -9px; border-radius:50%; border:1px solid var(--gold); font:bold 13px Georgia,serif }
+.astrolabe .title { padding:0 6px; font-size:clamp(15px,1.45vw,20px) }
+.astrolabe .assigned { top:40%; right:8%; justify-content:center }
+.astrolabe .assigned img { width:24px }
+.astrolabe .brief { flex-direction:column; min-height:149px; padding:14px 0; gap:9px; margin-top:16px; border-block:1px solid var(--line); justify-content:center; text-align:center }
+.astrolabe .routes { gap:17px }
+.astrolabe [data-route] { min-height:38px; font-size:16px; gap:6px }
+.astrolabe [data-route] i { border-radius:50% }
+.astrolabe .brief p { font:italic 17px/1.2 var(--display) }
+.astrolabe .weights { margin:0; font-size:13px }
+.astrolabe .rail { padding-block:15px; top:auto; bottom:0; border:none; background:transparent; backdrop-filter:none }
+.astrolabe [data-lock] { border:1px solid #e5a767; border-radius:4px; clip-path:none; padding-inline:16px }
+.astrolabe .switch { display:none }
+.astrolabe .tools { min-height:90px; border-bottom:1px solid var(--line); margin-bottom:20px }
+.astrolabe h2 { font-style:italic }
+@media(min-width:941px) {
+  .astrolabe { display:grid; grid-template-columns:42% 1fr; align-items:start; margin:auto; max-width:1700px; gap:3vw; padding-right:3vw }
+  .astrolabe .chart { position:sticky; top:0; align-self:start; border-right:1px solid var(--line); min-height:100vh }
+  .astrolabe .shop { margin:0 }
+  .astrolabe .sky { height:clamp(260px,23vw,430px) }
+  .astrolabe .atmosphere:before { height:92vh; top:18%; width:80%; left:-22%; opacity:.24 }
+  .astrolabe .brief { margin-top:30px }
+  .astrolabe .rail { padding-block:24px }
+}
+@media(min-width:941px) and (max-width:1170px) {
+  .astrolabe [data-route] { font-size:14px }
+  .astrolabe .tools { gap:12px }
+  .astrolabe aside { gap:8px }
+  .astrolabe .weights { font-size:11px }
+  .astrolabe .sky h1 { font-size:46px }
+}
+@media(max-width:940px) {
+  .astrolabe { padding-bottom:100px }
+  .astrolabe .rail { position:fixed; left:0; right:0; padding:7px 4% calc(7px + env(safe-area-inset-bottom)); background:#091e21f5; border-top:1px solid #daba7eac }
+  .astrolabe .switch { display:flex }
+  .astrolabe .switch [aria-pressed=true]:after { bottom:-6px }
+  .astrolabe .sky { background-position:center,50% 33% }
+  .astrolabe header { justify-content:flex-start }
+  .astrolabe header [data-help] { margin-left:auto }
+  .astrolabe nav { margin-top:-24px }
+  .astrolabe .chart { max-width:720px; margin:auto }
+  .astrolabe .tools { min-height:58px; border:0; margin-bottom:5px }
+  .astrolabe .brief { padding:6px 0 13px; gap:6px; min-height:105px }
+}
+@media(max-width:740px) {
+  .astrolabe { --edge:4vw }
+  .astrolabe header { height:48px }
+  .astrolabe header strong { font-size:15px }
+  .astrolabe header b { font-size:10px }
+  .astrolabe .sky { height:clamp(176px,45vw,240px) }
+  .astrolabe .sky h1 { bottom:22%; font-size:clamp(43px,12vw,63px) }
+  .astrolabe nav { margin-top:-25px }
+  .astrolabe .engraving { width:min(70%,100px) }
+  .astrolabe .title { font-size:clamp(14px,4vw,19px) }
+  .astrolabe .number { width:24px; height:22px; margin-top:-29px; font-size:12px }
+  .astrolabe .routes { gap:8px }
+  .astrolabe [data-route] { font-size:14px }
+  .astrolabe .brief p { font-size:15px }
+  .astrolabe .weights { font-size:12px }
+  .astrolabe [data-lock] { padding-inline:11px }
+}
+@media(max-width:370px) {
+  .astrolabe header b { font-size:9px }
+  .astrolabe header strong { font-size:13px }
+  .astrolabe .switch button { width:37px }
+  .astrolabe [data-route] { font-size:12px }
+  .astrolabe .weights { font-size:11px }
+  .astrolabe .brief p { font-size:14px }
+}
+
+
+/* 14 — The banner is the selector. Three slanted windows meet at the skyline. */
+.panorama { --gold:#ffcd5d; --paper:#fff8e8; --display:Nunito,Arial,sans-serif; --ink:#0c1622; --wide:1280px }
+.panorama .mural { position:relative; isolation:isolate; background:var(--ink) }
+.panorama header { position:absolute; top:0; left:0; right:0; border:none }
+.panorama h1 { position:absolute; top:24%; font-size:clamp(42px,5.6vw,84px); font-weight:1000; line-height:1; z-index:1; pointer-events:none; text-shadow:0 3px 12px #030c15,0 1px 2px #000 }
+.panorama h1 em { font-style:normal; font-size:inherit }
+.panorama nav {
+  margin:0; overflow:hidden; background:var(--ink); gap:3px;
+  grid-template-columns:1fr .85fr 1.15fr;
+}
+.panorama nav button { height:clamp(314px,25vw,420px); transform:skewX(-9deg); overflow:hidden; text-align:left; padding:0 0 18px 2vw; color:white; display:flex; flex-direction:column; align-items:start; justify-content:end; gap:7px }
+.panorama nav button:first-child { margin-left:-38px; padding-left:calc(var(--edge) + 56px) }
+.panorama nav button:last-child { margin-right:-38px }
+.panorama .engraving { position:absolute; z-index:-1; inset:0 -40px; transform:skewX(9deg); background:var(--boss) 2% 43% / max(240%, 880px) auto no-repeat }
+.panorama nav button:nth-child(2) .engraving { background:url(strip-beacon.svg) 56% center / cover }
+.panorama nav button:last-child .engraving { background:var(--boss) 91% 46% / max(170%, 680px) auto no-repeat }
+.panorama .engraving:before { content:''; position:absolute; inset:0; background:linear-gradient(#030c1ae0,transparent 33%,transparent 50%,#041120e0 84%,var(--ink)) }
+.panorama .engraving:after { content:''; position:absolute; inset:0; background:url(../../art/paper.svg); mix-blend-mode:overlay; opacity:.55 }
+.panorama nav button:not([aria-pressed=true]) .engraving { filter:saturate(.78) }
+.panorama nav button[aria-pressed=true] { box-shadow:inset 0 -5px var(--gold) }
+.panorama nav [aria-pressed=true]:after { content:''; position:absolute; bottom:0; left:0; right:0; height:5px; background:var(--gold) }
+.panorama nav .number { position:relative; width:24px; height:24px; font-weight:1000; background:var(--paper); color:var(--ink) }
+.panorama nav [aria-pressed=true] .number { background:var(--gold) }
+.panorama nav .title { font-size:clamp(20px,2.15vw,33px); font-weight:1000; transform:skewX(9deg); text-shadow:0 2px 3px #041120 }
+.panorama nav .weights { margin:0; font-size:12px; transform:skewX(9deg); gap:10px }
+.panorama nav .weights svg { color:var(--paper); font-size:17px }
+.panorama nav .assigned { top:auto; bottom:25%; right:15% }
+.panorama .brief [data-route] i { border-radius:100% }
+.panorama [data-route] { font-weight:900 }
+.panorama .brief { min-height:74px; justify-content:flex-start; gap:24px }
+.panorama .brief .weights { display:none }
+.panorama .rail { border-bottom:none; background:#0b1421ee }
+.panorama .rail strong,.panorama h2 { font-weight:1000; letter-spacing:-.05em }
+.panorama [data-lock] { background:var(--gold); clip-path:none; color:var(--ink); border-radius:5px }
+.panorama [data-lock]:disabled { background:#303c47; color:#b6bdc4 }
+.panorama .tools { min-height:70px }
+@media(max-width:1110px) {
+  .panorama .brief { gap:6px 22px; justify-content:space-between }
+  .panorama .brief p { width:auto }
+  .panorama nav .weights b { display:none }
+  .panorama nav button:first-child { padding-left:calc(var(--edge) + 52px) }
+}
+@media(max-width:940px) {
+}
+@media(max-width:740px) {
+  .panorama header { height:44px }
+  .panorama header img { width:120px }
+  .panorama h1 { font-size:clamp(30px,8vw,48px); top:23% }
+  .panorama nav { gap:2px; grid-template-columns:1fr 1fr 1fr }
+  .panorama nav button { height:clamp(236px,56vw,295px); gap:5px; transform:skew(-5deg); padding:0 6px 12px 10px }
+  .panorama nav button:first-child { padding-left:32px; margin-left:-15px }
+  .panorama nav button:last-child { margin-right:-15px; padding-right:22px }
+  .panorama .engraving { inset:0 -15px; transform:skewX(5deg); background-size:auto 81%; background-position:13% 0; background-repeat:no-repeat }
+  .panorama nav button:nth-child(2) .engraving { background-size:auto 100%; background-repeat:no-repeat; background-position:57% 50% }
+  .panorama nav button:nth-child(2) .engraving:before { background:linear-gradient(#021022fa, #041323aa 28%, transparent 49%, #041120ce 66%, var(--ink) 81%) }
+  .panorama nav button:last-child .engraving { background-size:auto 111%; background-position:82% 0 }
+  .panorama .engraving:before { background:linear-gradient(#03101ae0,transparent 38%,transparent 43%,#041120ce 66%,var(--ink) 81%) }
+  .panorama nav .title { font-size:clamp(14px,4.25vw,19px); line-height:1.05; min-height:2.1em; transform:skew(5deg) }
+  .panorama nav .number { height:19px; width:19px; font-size:13px }
+  .panorama nav .weights { transform:skew(5deg); gap:10px }
+  .panorama nav .weights>span { flex-direction:column; gap:1px }
+  .panorama nav .weights svg { font-size:15px }
+  .panorama nav .weights i { font-size:11px; line-height:.7 }
+  .panorama nav .assigned { bottom:45%; right:15px }
+  .panorama .brief { min-height:82px; padding:6px 0 11px; gap:3px }
+  .panorama .brief .weights { display:inline-flex; margin-top:6px }
+  .panorama [data-route] { font-size:14px }
+  .panorama .tools { min-height:57px }
+}
+@media(max-width:370px) {
+  .panorama [data-route] { font-size:12px }
+  .panorama nav .weights { gap:6px }
+}
+
+@media(min-width:741px) and (max-width:940px) {
+  .hightide .engraving,.pulp .engraving { background-size:100% 304%; background-position:center top }
+  :is(.hightide,.pulp) nav button:nth-child(2) .engraving { background-position:center }
+  :is(.hightide,.pulp) nav button:last-child .engraving { background-position:center bottom }
+}
+@media(min-width:500px) and (max-width:740px) {
+  .pulp .engraving { background-size:100% auto }
+}
+
+/* Keep the original cards at full size. Share one toolbar on wide screens. */
+.voyage:not(.astrolabe) .shop { margin-inline:0 }
+.voyage:not(.astrolabe) #cards { margin-inline:var(--edge) }
+.voyage:not(.astrolabe) .counter { display:contents }
+.voyage:not(.astrolabe) .tools { margin-inline:var(--edge) }
+@media(min-width:1111px) {
+  .voyage:not(.astrolabe) .counter {
+    display:flex; align-items:center; position:sticky; top:0; z-index:4;
+    margin:0 0 16px; padding:0 var(--edge);
+    border-block:1px solid var(--line); background:color-mix(in srgb,var(--ink) 90%,transparent);
+    backdrop-filter:blur(12px);
+  }
+  .voyage:not(.astrolabe) .rail { padding:0; background:none; border:none; position:static; backdrop-filter:none; display:contents }
+  .voyage:not(.astrolabe) .tools { margin:0; display:contents }
+  .voyage:not(.astrolabe) .tools h2 { order:1; font-size:28px }
+  .voyage:not(.astrolabe) [data-sort] { order:2; margin:0 auto 0 16px }
+  .voyage:not(.astrolabe) .switch { order:3; gap:4px; min-height:64px }
+  .voyage:not(.astrolabe) .switch button { min-width:86px; font-size:12px }
+  .voyage:not(.astrolabe) .switch [aria-pressed=true]:after { bottom:-10px }
+  .voyage.pulp .switch button { font-size:18px }
+  .voyage:not(.astrolabe) aside { order:4; gap:9px; margin-right:24px }
+  .voyage:not(.astrolabe) aside strong { display:none }
+  .voyage:not(.astrolabe) .rail strong { order:5; margin-right:18px; padding-left:20px; border-left:1px solid var(--line) }
+  .voyage:not(.astrolabe) [data-lock] { order:6; padding-inline:14px }
+  .voyage:not(.astrolabe) .sky { height:clamp(222px,25vh,300px) }
+  .voyage:not(.astrolabe) .brief { min-height:68px }
+  .hightide .engraving { height:clamp(110px,13vh,137px) }
+  .pulp .sky h1 { font-size:clamp(62px,8vh,86px); bottom:34% }
+  .pulp nav button { height:clamp(136px,16vh,175px) }
+  .pulp .comic { margin-top:-57px }
+  .panorama nav button { height:clamp(268px,36vh,360px) }
+  .panorama { --wide:1150px }
+  .panorama h1 { font-size:clamp(42px,5vw,68px) }
+}

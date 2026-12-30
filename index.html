@@ -41,7 +41,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="./src/shared/styles.css?v=31">
   <link rel="stylesheet" href="./outscale/brand/crest.css?v=2">
-  <link rel="stylesheet" href="./outscale/brand/home.css?v=4">
+  <link rel="stylesheet" href="./outscale/brand/home.css?v=5">
   <link rel="preload" href="./outscale/brand/sprites.webp" as="image" fetchpriority="low">
   <script type="module" src="./outscale/brand/float.js?v=2"></script>
 </head>
@@ -90,7 +90,7 @@
           <img src="./outscale/art/sizes/384/scene-dracula.webp" alt="">
         </picture>
       </div>
-      <section><h2>Gauntlet</h2><p>Open six packs and recruit one legend from each. Pick your pairs to take down five bosses.</p><span class="play">Play Gauntlet <b aria-hidden="true">→</b></span></section>
+      <section><h2>Gauntlet</h2><p>Pick two of five legends to start. Build a team of seven and take down five bosses.</p><span class="play">Play Gauntlet <b aria-hidden="true">→</b></span></section>
     </a>
     <a class="game pantheon" href="./?pantheon=1">
       <div class="duel" aria-hidden="true">
@@ -105,6 +105,8 @@
 </main>
 <script type="module">
   import { dayLabel, newYorkDay } from './outscale/harbor-tides.js';
+  import { gameTheme } from './outscale/brand/theme.js?v=1';
+  if (gameTheme().useAstrolabe) document.body.classList.add('astrolabe');
   document.querySelector('h1').append(' · ' + dayLabel(newYorkDay()));
 </script>
 </body>
