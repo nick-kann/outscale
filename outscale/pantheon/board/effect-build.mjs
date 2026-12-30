@@ -1,0 +1,111 @@
+// Package the drawing modules for the two classic-script builds. The previews,
+// recordings, example lineups, alternate boards and controls stay in studies.
+import {readFileSync} from 'node:fs'
+const root=new URL('../../studies/pantheon-effects/',import.meta.url)
+const read=file=>readFileSync(new URL(file+'.js',root),'utf8')
+const groups=['second','mythics','legends','eight','twelve','crossroads','journeys','fables','ascend']
+const modules={},index={invisible:['first',1350,1260],buddha:['first',2950,2050]}
+for(const group of groups){
+ const {actors,skills,...data}=await import(new URL(group+'/events.js',root))
+ const times={}
+ for(const key of ['impact','timing','travel','aid','healing'])if(data[key])times[key]=data[key]
+ modules[group+'/events']='const {atCell,base}=host\nconst times='+JSON.stringify(times)+'\nconst {'+Object.keys(times)+'}=times'
+ if(actors)for(const [id,{summon,cast}] of Object.entries(actors))index[id]=[group,summon,cast]
+ if(skills)for(const [id,{trials}] of Object.entries(skills)){
+  index[id][2]=Math.max(...trials.map(t=>t[1]))
+  index[id][3]=group
+ }
+}
+for(const id of ['loki','ares','hermes','athena','apollo','poseidon','hades','anubis','michael','hercules','merlin','santa'])index[id][4]='ascend'
+for(const [id,ms] of Object.entries({zeus:2800,odin:2900,ra:2860,reaper:3100,wukong:2800}))index[id][1]=ms
+
+// Same depth boundaries as Ascend's extended cut. Fail the build if the art
+// changes under a hook instead of silently reverting to the historical take.
+function patch(source,...pairs){
+ for(const [before,after] of pairs){
+  if(source.split(before).length!==2)throw Error('Check effect hook '+before)
+  source=source.replace(before,()=>after)
+ }
+ return source
+}
+const extra='const extra=api.heavens\n'
+modules.pixels=read('second/pixels')
+modules.heavens=read('ascend/heavens')
+modules['mythics/arrivals']=extra+patch(read('mythics/arrivals'),
+ ['storms.get(field)(c,x,y,t,s.home*7)','storms.get(field)(c,x,y,t,s.home*7)\n  extra.tempest(c,s,x,y,t)'],
+ ['alpha(c,smooth(t,0,.14)*','alpha(c,smooth(t,.306,.419)*'],
+ ['// Huginn','extra.tree(c,s,x,y)\n  // Huginn'],
+ ['alpha(c,face,()=>cowl','extra.winterNight(c,s,x,y,t)\n  alpha(c,face,()=>cowl'],
+ ['const shine=pulse(t,.29','extra.eclipse(c,s,x,y,t)\n  const shine=pulse(t,.29'])
+modules['second/entrances']=extra+patch(read('second/entrances'),
+ ['cloudRide(c,x,y,t,day,field){','cloudRide(c,x,y,t,day,field,s){'],
+ ['cloudRide(c,x,y,t,s.day,field)','cloudRide(c,x,y,t,s.day,field,s)'],
+ ['  for(let i=9;i>0;i--){','  extra.summit(c,s,x,y,s.reel,cumulus,drawCel,pose)\n  for(let i=9;i>0;i--){'])
+modules['first/effects']=extra+patch(read('effects'),
+ ['function dawn(c,unit,t){','function dawn(c,unit,t,state){\n extra.sanctuary(c,state,state.reel,flower)'])
+modules['first/palm']=read('palm')
+modules['second/spells']=read('second/scene').split('function bar(')[0].replace(',load}', '}').replace(/^import .*events.js'$/m,'')
+modules['mythics/signatures']=patch(read('mythics/signatures'),
+ ["portrait.src='assets/scene-zeus.webp'","portrait.src=portraits.zeus"],
+ ['if(!stripe){','if(!portrait.naturalWidth)return\n  if(!stripe){'])
+
+// Replace example-only lookups with participants in this instance's cue.
+modules['journeys/signatures']=read('journeys/signatures')
+ .replace('if(v.hits.length)return','if(v.hits.length||v.noReflection)return')
+ .replaceAll("v.find('mulan')","v.ally").replace('v.find("r-hercules")','v.frozen')
+ .replace("v.find('r-sandman')",'v.reflected').replace("v.find(sleepDust?'r-sandman':'r-mummy')",'v.reflected')
+modules['fables/signatures']=read('fables/signatures')
+ .replace("v.by['r-medusa']",'v.interrupter').replace('v.end[v.target.id].sleep','v.end[v.target.id]?.sleep')
+const field=read('second/field')
+modules['eight/signatures']=read('eight/signatures').replace('if(!v.fooled&&t>573','if(from&&!v.fooled&&t>573')
+modules.field=field.split('\n')[0]+'\n'+
+ 'const {vertex,base,atCell,cel}=host,W=420,H=468\n'+
+ field.slice(field.indexOf('export function foot'),field.indexOf('export function terrain'))+
+ patch(field.slice(field.indexOf('const cache=')),
+ ['const {frame}=sample(atlas.fighters[id][action],max(0,time))','const {frame,image,paint}=cel(id,action,max(0,time))'],
+ ['draw(c,table.get(id),atlas,frame,56,96)', 'if(!image?.naturalWidth)return c.canvas\n  paint(c)'],
+ ['cache.set(key,c.canvas)', `if(tint.startsWith('#')){
+    c.globalCompositeOperation='source-atop'
+    rect(c,tint,0,0,112,96)
+  }
+  if(cache.size>=64)cache.delete(cache.keys().next().value)
+  cache.set(key,c.canvas)`])
+
+export function effectProgram(ids){
+ if(ids.length!==Object.keys(index).length||ids.some(id=>!index[id]))throw Error('Incomplete effects index')
+ const used=new Map(),body=new Map()
+ // These modules use named imports only. Each has a private scope so the
+ // groups can keep independent palettes, helpers and caches.
+ function include(key,names){
+  if(!used.has(key)){
+   used.set(key,new Set())
+   const group=key.split('/')[0]
+   const src=(modules[key]??read(key)).replace(/^import \{([^}]+)\} from '([^']+)'/gm,(_,spec,path)=>{
+    const file=path.split('/').at(-1).replace('.js','')
+    const dep=['field','pixels'].includes(file)?file:group+'/'+file
+    include(dep,spec.split(',').map(name=>name.trim().split(' ')[0]))
+    return 'const {'+spec.replaceAll(' as ',':')+'}=api["'+dep+'"]'
+   }).replace(/^export /gm,'')
+   body.set(key,src)
+  }
+  for(const name of names)used.get(key).add(name)
+ }
+ include('field',['pose','drawCel','foot','glint'])
+ include('heavens',['tempest','tree','eclipse','winterNight','veil','summit','sanctuary'])
+ include('first/effects',['entrance','lotus','dawn','unweave'])
+ include('first/palm',['warning','stoneHand','cracks','debris'])
+ include('second/entrances',['entrance'])
+ include('fables/signatures',['terrain'])
+ include('second/spells',['traceHammer','gaze','coils','discharge','statue','monkeyArmy','monkeyGround'])
+ for(const group of groups.slice(1)){
+  if(group==='ascend'){
+   include('ascend/arrivals',['entrance'])
+   include('ascend/spells',['above','below'])
+  }else{
+   if(group!=='legends')include(group+'/arrivals',['summon'])
+   include(group+'/signatures',['backdrop','foreground',...(group==='mythics'?['preload']:[])])
+  }
+ }
+ const code=[...body].map(([key,src])=>'api["'+key+'"]=(()=>{\n'+src+'\nreturn {'+[...used.get(key)]+'}\n})()').join('\n')
+ return 'const effectIndex='+JSON.stringify(index)+'\nfunction studyArt(host){const api={}\n'+code+'\nreturn api}\n'
+}

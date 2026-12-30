@@ -177,7 +177,7 @@ function describe(id,o){
  return o.kind==='walk'?'Move to '+label(o.to):'Attack '+short(o.victim)
 }
 function ready(){
- mode='ready';clean();sections();body(planning());orderPins()
+ mode='ready';clean();sections();body(planning());markLanes(state.marks);orderPins()
  story('Orders ready',roster.map(id=>eventLine(id,describe(id,orders[id]))),roster.length+' / '+roster.length)
  if(playEdition&&room){
   footnote('Round '+state.round,'Check your orders',[['Edit',edit,'quiet'],['Lock in',reveal,'go']])

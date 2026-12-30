@@ -1,6 +1,6 @@
 # Pantheon summons and signature effects
 
-All 90 fighters have a reviewed summon and signature in this standalone study. The shared board still uses its own effects. Nothing in this directory ships with the board or the beta. See the [Pantheon handoff](../../pantheon/PANTHEON-HANDOFF.md#art-and-playback) for ownership and [board rules](../../pantheon/board/RULES.md) for playback events.
+All 90 fighters have a reviewed summon and signature in this standalone study. The [shared board](../../pantheon/board/README.md#summons-and-signatures) now uses the reviewed drawing code and timing. The sample battles and review pages remain standalone. The separate beta is unchanged. See the [Pantheon handoff](../../pantheon/PANTHEON-HANDOFF.md#art-and-playback) for ownership and [board rules](../../pantheon/board/RULES.md) for playback events.
 
 ## Run the previews
 

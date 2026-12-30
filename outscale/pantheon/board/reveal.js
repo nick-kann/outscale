@@ -12,6 +12,7 @@ function startDuel(){
  enterRound(createMatch([deck,rivalDeck()],seed))
 }
 function enterRound(s){
+ const horses=s.round>1&&scene?scene.horses:[]
  lastDraw=state&&s.round>1?s.teams[0].hand.find(k=>!state.teams[0].hand.includes(k)):null
  state=s;ignoreClickUntil=0;serial++;stopTimer();cancelAnimationFrame(frameId)
  orders={};summons=[];scene=nextState=active=pending=card=slot=hover=null
@@ -20,6 +21,7 @@ function enterRound(s){
  if(!playEdition||!room)requestLab()
  mode='deal';makeHand();render()
  if(!hand.some(possible)&&roster.length)toOrders()
+ if(horses.length)battleArt.uncover(horses.map(h=>lookup(start,h.k)).filter(Boolean),true)
 }
 function reveal(){
  if(mode!=='ready'&&mode!=='deal')return
@@ -36,11 +38,17 @@ function buildFilm(s){
  const cast=Object.keys(s.orders).filter(id=>s.orders[id].kind==='vanish'||s.events.some(e=>e.phase==='cast'&&e.id===id))
  const guards=s.fired.filter(id=>passive(id)&&s.hits[id])
  const groups=(items,fn)=>{for(let i=0;i<items.length;i+=4)fn(items.slice(i,i+4))}
- const entrants=s.drops.filter(u=>u.id!=='zeus'||!s.drops.some(v=>v.id==='r-zeus'))
+ // A full-field Mythic needs a clear stage. Local effects still play together.
+ let delay=0
+ const entrants=s.drops.map(u=>{
+  const duration=entranceInfo(u.id).duration,offset=duration>2000?delay:0
+  if(duration>2000)delay+=duration
+  return {...u,offset,duration}
+ })
  if(s.horses.length)act('Trojan Horse','quiet',s.opening,s.horses.map(h=>eventLine(uid('odysseus',h.foe),'Horse at '+label(h.k)+' · opens next round')),1200)
- if(s.drops.length)act('Summons','drop',s.opening,s.drops.map(u=>eventLine(u.id,'Arrives at '+label(u.k))),max(980,...entrants.map(u=>entranceInfo(u.id).duration+330)),entrants)
+ if(s.drops.length)act('Summons','drop',s.opening,s.drops.map(u=>eventLine(u.id,'Arrives at '+label(u.k))),max(980,...entrants.map(u=>u.offset+u.duration+230)),entrants)
  const escapes=s.steps.filter(m=>m.phase==='escape')
- if(escapes.length)act('Escape','quiet',s.protectedBoard,escapes.map(m=>eventLine(m.id,m.clash?'Blocked':label(m.from)+' → '+label(m.to))),1050)
+ if(escapes.length)act('Escape','move',s.opening,escapes.map(m=>eventLine(m.id,m.clash?'Blocked':label(m.from)+' → '+label(m.to))),1400,{moves:escapes,to:s.protectedBoard})
  if(cast.length)groups(cast,list=>{
   const spotlight=list.length===1&&cards[list[0]][1]>=5
   const lines=list.map(id=>spotlight?'<div class="cut"><img alt="" src="'+assets[id]+'"><div><strong>'+cards[id][5]+'</strong><span>'+(start[id].foe?'Rival · ':'Ally · ')+heroName(id)+'</span></div></div>':eventLine(id,describe(id,s.orders[id])))
@@ -81,18 +89,29 @@ function buildFilm(s){
   from=to
  }
  const late=s.events.filter(e=>e.loss!=null&&!['quick','hit'].includes(e.phase))
- for(const phase of new Set(late.map(e=>e.phase))){
+ // A returning hammer, spear or Palm can miss the entire public board.
+ // Never infer a hidden hit from the presence or absence of its effect.
+ const scheduled=['hammer','odin','palm']
+ const phases=new Set(late.map(e=>e.phase).filter(p=>!scheduled.includes(p)))
+ for(const phase of [...phases,...scheduled]){
   const hits=late.filter(e=>e.phase===phase)
+  const due=state.marks.filter(m=>m.kind===phase&&scheduled.includes(phase))
+   .map(m=>m.id||uid('odin',m.foe)).filter(id=>phase==='odin'||from[id]?.hp&&!s.saved.includes(id))
+  if(!hits.length&&!due.length)continue
   const to=copyBoard(from)
   for(const h of hits)to[h.target].hp=h.hp
-  act(cards[hits[0].id][5],'delayed',to,hits.map(h=>eventLine(h.target,'−'+h.loss+' · '+(h.hp?h.hp+' HP left':'Defeated'))),1500,hits)
+  const lines=hits.map(h=>eventLine(h.target,'−'+h.loss+' · '+(h.hp?h.hp+' HP left':'Defeated')))
+  act(cards[hits[0]?.id||due[0]][5],'delayed',to,lines.length?lines:due.map(id=>eventLine(id,cards[id][5])),1500,hits)
+  Object.assign(reel.at(-1),{due,prior:from,contact:({hammer:905,odin:1240,palm:1320,trap:700,pursuit:1196,divide:1220,napoleon:1197,cerberus:1090,mowgli:1150})[phase]})
   from=to
  }
  for(const e of s.events)if(e.phase==='relay'&&s.final[e.target]){
   act('Divine Phalanx','quiet',s.after,[eventLine(e.target,'Shield +2 next round')],1000)
+  reel.at(-1).relay=e.id
  }
  if(s.crossings.length)act('Breakthrough','score',s.after,s.crossings.map(u=>eventLine(u.id,'Crosses at '+label(u.k))),1400,s.crossings)
  if(!reel.length)act('Both sides wait','quiet',s.final,['<p>Neither side advanced.</p>'],900)
+ scoreEffects(reel,s,state.marks)
  return reel
 }
 function replay(){
@@ -103,14 +122,17 @@ function replay(){
 function paintBeat(){
  cancelAnimationFrame(frameId)
  const b=film[beat]
- clean();body(b.board)
+ clean()
+ b.beforeContact=!!b.prior&&!abridge.matches&&elapsed<b.contact
+ body(b.beforeContact?b.prior:b.board)
  story(b.name,b.lines,(beat+1)+' / '+film.length)
  for(const h of scene.horses){
   skin(h.k,gold,'set')
   glyph(ink,waitMark,...mid(h.k).map(round),0,gold)
  }
+ if(playEdition&&b.type==='attack')for(const a of b.data)if(a.spirit)fighterMotion.cel(baseId(a.spirit),'attack',0)
  if(b.type==='move')path=passage(b.board,b.data.to,b.data.moves)
- if(b.type==='attack')for(const a of b.data)route(ink,a.origin??b.board[a.source].k,b.board[a.v].k,a.skill?gold:b.board[a.id].foe?amber:sky)
+ if(b.type==='attack')for(const a of b.data)if(!a.skill||abridge.matches||!b.effects.some(e=>e.key===a.id))route(ink,a.origin??b.board[a.source].k,b.board[a.v].k,a.skill?gold:b.board[a.id].foe?amber:sky)
  if(b.type==='cast')for(const id of b.data){
   const o=scene.orders[id]
   if(!b.board[id])continue
@@ -122,6 +144,7 @@ function paintBeat(){
  }
  if(b.type==='score')for(const u of b.data)skin(u.k,gold,'set')
  if(b.type==='delayed')markLanes(state.marks)
+ if(b.warning)battleArt.warning(ground)
  filmControls()
  stamp=performance.now();animateBeat(stamp)
 }
@@ -140,17 +163,28 @@ function changeBeat(n){
  if(beat===film.length)endRound()
  else paintBeat()
 }
+let nextPaint=0
 function animateBeat(now){
  if(mode!=='film')return
+ if(!paused&&now>stamp&&now<nextPaint){frameId=requestAnimationFrame(animateBeat);return}
+ nextPaint=now===stamp?now+1000/24:max(now,nextPaint+1000/24)
  elapsed+=min(80,now-stamp);stamp=now
  const b=film[beat],t=sat(elapsed/b.duration)
  $('time').style.transform='scaleX('+t+')'
+ battleArt.clear()
  air.clearRect(0,0,W,H);$('damage').replaceChildren()
+ if(b.beforeContact&&(elapsed>=b.contact||abridge.matches)){
+  b.beforeContact=false;body(b.board)
+ }
  if(playEdition)fighterMotion.paint()
  const f=abridge.matches?1:t
  switch(b.type){
   case 'drop':
-   for(const u of b.data)drawEntrance(u.id,u.k,sat(elapsed/entranceInfo(u.id).duration),$('u-'+u.id),true)
+   for(const u of b.data){
+    const el=$('u-'+u.id)
+    if(!abridge.matches&&elapsed<u.offset)el.style.opacity='0'
+    else drawEntrance(u.id,u.k,sat((elapsed-u.offset)/u.duration),el)
+   }
    break
   case 'cast':
    for(const id of b.data){
@@ -165,6 +199,7 @@ function animateBeat(now){
    break
   case 'attack':
    for(const a of b.data){
+    if(!abridge.matches&&b.effects.some(e=>e.key===a.id&&a.skill))continue
     const u=b.board[a.source],v=b.board[a.v],p=a.skill?gold:u.foe?amber:sky
     if(a.chain!==undefined){
      const jump=(f-.09)/.68*a.count-a.chain
@@ -180,6 +215,7 @@ function animateBeat(now){
    }
    break
   case 'damage':case 'delayed':
+   if(b.beforeContact)break
    for(const item of b.data){
     const id=item.target||item
     const u=b.board[id],n=b.type==='delayed'?item.loss:(scene.damage[id]||0)-(scene.blocked[id]||0)
@@ -196,6 +232,7 @@ function animateBeat(now){
   }
   case 'score':for(const u of b.data)baseRing(air,...foot(u.k),25,6,gold)
  }
+ if(!abridge.matches)paintEffects(b)
  if(paused)return
  if(t>=1){changeBeat(1);return}
  frameId=requestAnimationFrame(animateBeat)
@@ -216,6 +253,7 @@ function endRound(){
   skin(h.k,gold,'set');glyph(ink,waitMark,...mid(h.k).map(round),0,gold)
  }
  if(!over)markLanes(scene.marks,scene.final)
+ if(beat===film.length)battleArt.uncover(units(scene.final).filter(u=>baseId(u.id)==='invisible'&&scene.orders[u.id]?.skill))
  const lines=[]
  if(scene.crossings.length)lines.push(...scene.crossings.map(u=>eventLine(u.id,'Reached the far edge')))
  const fallen=[...scene.fallen,...scene.delayed.filter(id=>!scene.after[id].hp)]

@@ -53,10 +53,13 @@ const fighterMotion=(()=>{
     const travel=elapsed-b.duration*.17
     if(abridge.matches||travel>=0&&elapsed<b.duration*.81)return ['walk',Math.max(0,travel)]
    }
-   if(b.type==='attack'&&b.data.some(a=>a.id===id))return ['attack',ms]
+   if(b.type==='attack'&&b.data.some(a=>a.id===id)){
+    const lead={hercules:107,hades:19,wukong:480}[baseId(id)]||0
+    return ['attack',Math.max(0,ms-lead)]
+   }
    if(b.type==='cast'&&b.data.includes(id)&&!scene.attacks.some(a=>a.id===id))return ['attack',ms]
    if(b.type==='damage'&&b.data.includes(id)&&scene.damage[id]>(scene.blocked[id]||0)||
-      b.type==='delayed'&&b.data.some(e=>e.target===id&&e.loss))return [u.hp?'damage':'defeat',ms]
+      b.type==='delayed'&&!b.beforeContact&&b.data.some(e=>e.target===id&&e.loss))return [u.hp?'damage':'defeat',Math.max(0,ms-(b.contact||0))]
    if(b.type==='score'&&b.data.some(t=>t.id===id)&&scene.winner===Number(u.foe))return ['victory',ms]
    ms+=filmOffset
   }
@@ -89,5 +92,10 @@ const fighterMotion=(()=>{
  }
  document.addEventListener('visibilitychange',paint)
  abridge.addEventListener('change',paint)
- return {mount,paint}
+ function cel(id,action,time){
+  const image=sheet(id),clip=atlas.fighters[id][action]
+  const {frame}=sample(clip,time)
+  return {image,frame,paint:c=>draw(c,image,atlas,frame,56,96)}
+ }
+ return {mount,paint,cel}
 })()

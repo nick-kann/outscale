@@ -29,7 +29,11 @@ export function duelViews({fighters,createMatch,resolveRound,sceneFor,validate,b
  }
  function playback(scene,side){
   const s=sceneFor(scene,side)
-  if(!side)return s
+  return side?mirror(s):s
+ }
+ // Re-orient an already projected view without requesting private information.
+ function mirror(view){
+  const s={...view}
   for(const k of ['orders','opening','protectedBoard','hits','alive','moved','after','final'])s[k]=records(s[k],flip)
   for(const k of ['damage','blocked','heals','shields'])s[k]=records(s[k],n=>n)
   for(const k of ['fired','saved','fallen','delayed'])s[k]=s[k].map(id)
@@ -94,5 +98,5 @@ export function duelViews({fighters,createMatch,resolveRound,sceneFor,validate,b
   })
   return resolveRound({...s,teams},plans)
  }
- return {position,plan,playback,initial,pack,resolve}
+ return {position,plan,playback,mirror,flip,initial,pack,resolve}
 }

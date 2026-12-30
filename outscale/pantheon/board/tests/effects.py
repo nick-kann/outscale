@@ -1,0 +1,97 @@
+"""Sample actual summon and signature beats from both seats. No bot simulations."""
+import json
+from pathlib import Path
+from subprocess import check_output
+from playwright.sync_api import sync_playwright
+from preview import base, launch
+
+cases = json.loads(check_output(["node", "--input-type=module", "-e", """
+ import c from './core.cjs'
+ import {chargeCase} from './tests/charges.mjs'
+ console.log(JSON.stringify(Object.keys(c.fighters).map(id=>chargeCase(id))))
+"""], cwd=Path(__file__).resolve().parents[1]))
+
+sweep = """async ([cases,side])=>{
+ const check=(ok,id)=>{if(!ok)throw Error(id)}
+ const ids=Object.keys(fighters)
+ check(ids.length===90 && cases.length===90,'incomplete roster')
+ await Promise.all(ids.map(id=>fighterMotion.cel(id,'idle',0).image.decode()))
+ arena(!!side)
+ const sample=(i,t)=>{
+  beat=i;elapsed=0;paintBeat()
+  for(const f of t){elapsed=f*film[i].duration;animateBeat(stamp)}
+ }
+ const show=(s,plans)=>{
+  const result=resolveRound(s,plans)
+  state=seats.position(s,side);start=state.board;orders={};summons=[];mode='film';paused=true
+  scene=seats.playback(result.scene,side);nextState=seats.position(result.next,side)
+  film=buildFilm(scene)
+ }
+ for(const {s,id,args} of cases){
+  const key=uid(id,side),plans=[{orders:{}},{orders:{}}]
+  for(const [k,o] of Object.entries(Object.assign({},...args)))plans[+s.board[k].foe].orders[k]=o
+  show(s,plans)
+  const snapshot=JSON.stringify(scene)
+  const i=film.findIndex(b=>b.effects.some(e=>e.key===key))
+  check(i>=0,'missing cue '+key)
+  sample(i,[.17,.37,.56,.76,.94,1])
+  check(snapshot===JSON.stringify(scene),'changed view '+key)
+  if(side&&['invisible','nemo'].includes(id)){
+   check(!$('u-'+key)&&!scene.steps.some(m=>m.id===key),'hidden path')
+   check(!('to' in scene.orders[key]),'hidden landing')
+  }
+  if(id==='odysseus'){
+   check(!('passenger' in scene.orders[key])&&scene.horses.every(h=>!h.id),'horse passenger')
+  }
+  if(id==='odysseus'||id==='invisible'){
+   beat=film.length;endRound()
+   if(id==='odysseus'){enterRound(nextState);cancelLab()}
+   check(document.querySelector('.uncovering'),'public reveal '+key)
+   clean()
+   check(!document.querySelector('.uncovering'),'interruption '+key)
+  }
+  const match=createMatch([starter,starter],13)
+  for(const team of match.teams){team.hand=[id];team.energy=9}
+  const drops=[false,true].map(foe=>({orders:{},drops:[spawn(id,foe?27:21,foe)]}))
+  show(match,drops)
+  const drop=film.findIndex(b=>b.type==='drop')
+  const b=film[drop]
+  check(b.data.length===2,'missing double arrival '+id)
+  for(const u of b.data)sample(drop,[.21,.43,.65,.84,1].map(t=>(u.offset+u.duration*t)/b.duration))
+ }
+ const match=createMatch([starter,starter],69)
+ const add=(id,k,hp)=>{match.board[id]=spawn(id,k,id.startsWith('r-'),hp)}
+ const order=(id,pick)=>legal(match.board,match.board[id],match.round).find(pick)
+ add('buddha',23,2);add('ra',22);add('r-robin',24)
+ match.marks=[{kind:'palm',id:'buddha',foe:false}]
+ match.board.buddha.ready=false
+ show(match,[{},{orders:{'r-robin':order('r-robin',o=>o.victim==='buddha'&&!o.skill)}}])
+ check(scene.saved.length===1&&!film.some(b=>b.type==='delayed'),'revival must cancel palm')
+ check(film.some(b=>b.cancelPalm),'missing cancellation')
+ add('r-buddha',25)
+ match.marks.push({kind:'palm',id:'r-buddha',foe:true})
+ show(match,[{},{}])
+ const i=film.findIndex(b=>b.type==='delayed')
+ check(film[i].effects.length===1&&film[i].due.length===2,'double Palm')
+ sample(i,[.25,.54])
+ check(film[i].beforeContact&&!$('damage').childElementCount,'early damage')
+ elapsed=1320;animateBeat(stamp)
+ check(!film[i].beforeContact&&$('damage').childElementCount,'missing impact')
+ endRound();replay();pauseFilm();changeBeat(0);endRound()
+ check(!entrance&&mode==='end','skip')
+ returnLobby()
+ return ids.length
+}"""
+
+with sync_playwright() as pw:
+    browser=launch(pw)
+    errors=[]
+    for side,(width,height) in enumerate([(390,844),(1280,900)]):
+        page=browser.new_page(viewport=dict(width=width,height=height),has_touch=True,is_mobile=not side)
+        page.on("pageerror",lambda e:errors.append(e.stack))
+        page.goto(base+"play/")
+        page.wait_for_function("document.querySelectorAll('.animated').length===6")
+        print(width,page.evaluate(sweep,[cases,side]),"signatures and mirrored summons")
+        assert not errors,errors
+        page.close()
+    browser.close()

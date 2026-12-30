@@ -13,7 +13,8 @@ function body(board){
  $('rightCount').textContent=units(board).filter(u=>u.hp>0&&u.foe).length
 }
 function clean(){
- clearWeather()
+ battleArt.stopReveal()
+ battleArt.clear()
  for(let ctx of [ground,air,ink])ctx.clearRect(0,0,W,H)
  $('focusMark').hidden=$('cue').hidden=true
  $('cover').style.opacity=0
@@ -109,6 +110,7 @@ function openGrave(m,board){
  return board[uid('hades',m.foe)]?.ready&&!lookup(board,m.k)
 }
 function markLanes(marks,board=start){
+ if(mode!=='film'&&marks.some(m=>m.kind==='palm'))battleArt.warning(ground)
  for(const m of marks)if(m.k!=null){
   if(m.kind==='grave'){
    if(openGrave(m,board)&&!summons.some(u=>u.k===m.k))

@@ -2,6 +2,7 @@
 import {copyFileSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs'
 import {basename, extname, join} from 'node:path'
 import {fileURLToPath} from 'node:url'
+import {effectProgram} from './effect-build.mjs'
 import core from './core.cjs'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
@@ -42,12 +43,13 @@ for (const [tier, count] of Object.entries({Common:45, Rare:24, Legendary:15, My
 }
 const styles = ['round', 'duel', 'tiers', 'layers', 'collection'].map(name => read(name + '.css')).join('')
 const ui = ['valley', 'falls', 'stage', 'pixels', 'spacing', 'effects', 'summoning',
-  'storm', 'arrivals', 'frames', 'interface', 'lobby', 'planning', 'reveal', 'app']
+  'arrivals', 'frames', 'interface', 'lobby', 'planning', 'reveal', 'art', 'signatures', 'app']
 const worker = core.source + '\n' + read('worker.js')
 const difficulty = read('difficulty.js')
   .replace('EXPERT_BUDGET', budget)
   .replace('WORKER_CODE', () => js(worker))
-const program = [core.source, 'const rarity=' + js(rarity), ...ui.map(name => read(name + '.js')), difficulty].join('\n')
+const program = [core.source, read('duel-views.mjs').replace('export function','function'),
+  effectProgram(ids), 'const rarity=' + js(rarity), ...ui.map(name => read(name + '.js')), difficulty].join('\n')
 const practice = read('practice.html')
   .replace('/*BOARD_STYLES*/', () => styles)
   .replace('ASSETS', () => images('.png'))
@@ -99,7 +101,7 @@ for(const file of ['serif.ttf','serif.license','shore.png'])copy('assets/'+file,
 for(const file of ['peerjs-1.5.5.min.js','peerjs.LICENSE'])copy('vendor/'+file,file)
 const motion=read('motion.js').replace('MOTION_ATLAS',()=>js(atlas))
  .replace('MOTION_PLAYER',()=>read('../motion/preview/player.js').replaceAll('export function','function'))
-const playProgram=[program,motion,read('duel-views.mjs').replace('export function','function'),
+const playProgram=[program,motion,
  read('menu.js'),read('friends.js'),'init()'].join('\n')
 const play=read('practice.html')
  .replace('<html lang="en">','<html lang="en" data-play>')

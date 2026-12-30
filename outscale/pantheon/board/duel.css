@@ -86,7 +86,7 @@ nav button:disabled{opacity:.55;cursor:default}
 #play.small #inspect{min-height:135px}
 #play.small .links button{min-height:41px}
 #play.small .sheetTop{font-size:24px}
-#play header{z-index:5}
+#play header{z-index:6}
 #play header .side button{position:relative}
 #play[data-mode=plan] header .side button,#play[data-mode=deal] header .side button{pointer-events:auto;color:#ffe3ac;border-bottom:1px dotted #ffde9880}
 header .side button:after{content:'';position:absolute;inset:-5px -12px -14px}

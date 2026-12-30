@@ -44,12 +44,18 @@ Tap a target to preview your order. Tap again to confirm. A small green check ap
 
 The hand shows bronze for Common, blue for Rare, gold for Legendary and a multicolor foil for Mythic. Count the one to four diamonds above the name or check the tier in the deck builder. [Collection assignments](../roster.md#proposed-collection) are provisional and have no effect on play. Reduced motion keeps the frame and skips the glint and the movement of the corners.
 
+## Summons and signatures
+
+The [effects builder](effect-build.mjs) packages drawing functions and timings from the [effects studies](../../studies/pantheon-effects/README.md). Keep the original studies available at build time. Preview pages, recorded battles and alternate landscapes stay out of the game. Ascend supplies six extended Mythic arrivals, twelve revised Legendary arrivals and six revised signatures. The seven deferred Rare entrances keep their animation timing independently of the card border.
+
+[Board art](art.js) supplies the current camera, cached terrain, mirrored drawing and fighter cels. [Signature playback](signatures.js) joins cues to the viewer's projected events by fighter instance. Use the existing film clock for animation. The resolver still owns damage, shield transfers, contested landings, scoring and survival. A Hercules collision recoils and returns to its original cell. The hand strikes at 1,320 ms on the Palm resolution beat. Skip, interruption and reduced motion must always settle on the same public board.
+
 ## Where to make changes
 
 - [Roster](roster.cjs) compiles the documented cards. [Engine](engine.js) owns planning, validation and observations. [Additional orders](abilities.js) and [resolution](exchange.js) serve all four levels and playback. [Core](core.cjs) assembles the same engine and planner sources for Node, the worker and the browser fallback. A fast search skips intermediate replay snapshots.
 - [Bot evaluation](bot.js), [search](planners.js) and [levels](tiers.js) handle the three play styles and four difficulties. [Difficulty controls](difficulty.js) send one request per round to the [worker](worker.js), discard stale responses and handle fallback. Hard is the initial selection. The [build](build.mjs) supplies the chosen Expert budget of 672.
 - The [playtest menu](menu.js) selects decks and opponents. [Motion](motion.js) samples the animation study’s manifest and player at the existing replay time, with static fallbacks, reduced motion and separate entrance effects.
-- [Lobby](lobby.js), [orders](planning.js), [spacing](spacing.js) and [playback](reveal.js) use the same board on all devices. The [summoning controls](summoning.js), [entrances](arrivals.js), [storm](storm.js) and [battle effects](effects.js) contain the existing visual references.
+- [Lobby](lobby.js), [orders](planning.js), [spacing](spacing.js) and [playback](reveal.js) use the same board on all devices. The [summoning controls](summoning.js), [entrances](arrivals.js) and [battle effects](effects.js) share the board canvases. [Storm](storm.js) retains the original lightning reference.
 - [Card frames](frames.js) and [collection styles](collection.css) use [rarities.json](rarities.json). Update that list for any tier changes. [Board markers](pixels.js) draw the active tile separately from the pending target.
 - [Terrain](valley.js) and [ambient animation](falls.js) separate static art from the cached moving scene. [Layers](layers.css) and [layout](app.js) limit unnecessary rendering. Keep the full-area lightning and replay layers.
 - The builder reads [roster IDs and portrait paths](../../roster-v8.json), [sprites](../../art/sprites/) and [small portraits](../../art/sizes/240/). The included EB Garamond font ships with its [SIL Open Font License](assets/serif.license).
@@ -69,6 +75,7 @@ node tests/puzzles.cjs
 node tests/tier-games.cjs 672 lookahead 2 288
 python3 tests/play.py
 python3 tests/legendary.py
+python3 tests/effects.py
 python3 tests/rounds.py
 python3 tests/raider.py
 python3 tests/test_ui.py

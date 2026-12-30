@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import {chargeCase} from './pantheon/board/tests/charges.mjs'
 import c from './pantheon/board/core.cjs'
 import {duelViews} from './pantheon/board/duel-views.mjs'
 
@@ -153,52 +154,7 @@ test('all 90 charges from both seats, canonical validation, immutable forecast a
  const ids=Object.keys(c.fighters)
  eq(ids.length,90)
  for(const side of [false,true])for(const type of ids){
-  const s=board(),key=(id,enemy=false)=>(side!==enemy?'r-':'')+id
-  function add(id,k,enemy=false,hp){
-   const u=c.spawn(id,side?48-pos(k):pos(k),side!==enemy,hp)
-   s.board[u.id]=u
-   return u
-  }
-  const id=key(type)
-  s.teams[+side].dead=['zeus']
-  s.teams[+side].hand=['david']
-  s.teams[+side].energy=9
-  add(type,type==='heimdall'?'A2':'C2')
-  const ally=add(type==='robin'?'apollo':'robin','C3',false,2)
-  ally.lost=true
-  add(type==='tin'?'athena':'tin','C4',false,3)
-  const target=add('hercules','D2',true,5)
-  add('zeus','E2',true,4)
-  add('david','D3',true,2)
-  let args=[]
-  if(type==='werewolf'){
-   target.hp=1;args=[shoot(s,id,'')];args[0][id]=opts(s,id).find(o=>!o.skill&&o.victim===target.id)
-  }else if(type==='tin'){delete s.board[target.id];args=[shoot(s,key('zeus',true))]}
-  else if(type==='ra'){
-   ally.hp=1
-   args=[shoot(s,key('david',true))]
-   args[0][key('david',true)]=opts(s,key('david',true)).find(o=>!o.skill&&o.victim===ally.id)
-  }else{
-   if(type==='shere'||type==='gilgamesh')delete s.board[key('david',true)]
-   if(['aladdin','hannibal','shere'].includes(type))delete s.board[key('zeus',true)]
-   if(type==='witch')add('mulan','F3',true)
-   if(type==='bigfoot'){delete s.board[ally.id];add('mulan','C1',false,2)}
-   if(type==='arthur')add('mulan','C1')
-   if(type==='alexander'||type==='hook')delete s.board[target.id]
-   if(type==='apollo')delete s.board[key('david',true)]
-   if(type==='apollo')add('mulan','E4',true)
-   if(type==='reaper')target.hp=2
-   if(type==='hades')s.marks.push({kind:'grave',id:key('zeus'),foe:side,k:side?48-pos('D1'):pos('D1')})
-   if(type==='ares')add('mulan','B2',true)
-   if(type==='einstein')delete s.board[key('david',true)]
-   if(type==='shere')target.hp=3
-   if(type==='leonardo')delete s.board[ally.id]
-   if(type==='mermaid'){delete s.board[ally.id];add('robin','E4')}
-   const options=opts(s,id).filter(o=>o.skill)
-   assert.ok(options.length,type+' needs a legal trigger')
-   eq(new Set(options.map(c.optionKey)).size,options.length,type)
-   args=[{[id]:options[0]}]
-  }
+  const {s,id,args}=chargeCase(type,side)
   const {scene,next}=play(s,...args)
   assert.ok(scene.fired.includes(id),type)
   if(next.board[id]){
