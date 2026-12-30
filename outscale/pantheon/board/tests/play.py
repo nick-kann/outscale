@@ -123,6 +123,8 @@ def play(browser):
         for(const u of [spawn('leonidas',23),spawn('robin',36,false,1),spawn('tin',24,true)])s.board[u.id]=u
         enterRound(s);cancelLab()
     }""")
+    # A wounded fighter occupies one slot, just like a full-health fighter.
+    assert host.locator('header .fighters').all_text_contents() == ['Fighters 2/5', 'Fighters 1/5']
     target = host.locator('#hit [data-k="24"]')
     swords = host.locator('#attacks-r-tin')
     target.click()

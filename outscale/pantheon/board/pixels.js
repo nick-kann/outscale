@@ -4,6 +4,24 @@ const amber=['#29131d','#793125','#bf4529','#eb763d','#ffa961','#ffedab']
 const jade=['#101923','#274453','#387573','#70ac98','#a7dfbd','#edfff1']
 const iron=['#0e1821','#162734','#1a4548','#2e6a61','#448974','#86b79b']
 const pigment={'.':null,'#':gold[0],b:gold[1],c:gold[2],y:gold[3],g:gold[4],w:gold[5],n:iron[1],p:iron[2],s:iron[3],t:iron[4],m:iron[5]}
+const helmet=[
+ '......####......',
+ '....##gwwg##....',
+ '...#gwyyyywg#...',
+ '..#gyc####cyg#..',
+ '..#c##gwwg##c#..',
+ '..##gwwggyyc##..',
+ '..#gwgggyyycc#..',
+ '..#ggyyyycccb#..',
+ '..#gyyyyycccb#..',
+ '..#g##ccyc##b#..',
+ '..#gcb##g##cb#..',
+ '..#gyc##g##cb#..',
+ '..#gyc##g##cb#..',
+ '..#gyc#####cb#..',
+ '...#yc#..#cb#...',
+ '....#c#..#b#....',
+ '.....#....#.....']
 const pointer=[
  '###..................',
  '#wg##................',
@@ -126,9 +144,9 @@ function glyph(c,art,x,y,q=0,pal=gold){
   pix(c,x+off[0],y+off[1],f>=0?pal[f]:color)
  }
 }
-function elementGlyph(el,art){
+function elementGlyph(el,art,palette=gold){
  el.width=art[0].length;el.height=art.length
- glyph(el.getContext('2d'),art,round(el.width/2),round(el.height/2))
+ glyph(el.getContext('2d'),art,round(el.width/2),round(el.height/2),0,palette)
 }
 function line(c,x0,y0,x1,y1,col,w=1){
  let len=max(1,abs(x1-x0),abs(y1-y0))

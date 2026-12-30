@@ -1,6 +1,5 @@
 nav #watch:before{display:none}
 nav button:disabled{opacity:.55;cursor:default}
-#play header .side small[id]{display:block;font-size:15px;direction:ltr;letter-spacing:.4px;margin-top:2px}
 #play header{padding-top:8px}
 #hand{justify-content:center}
 .card{max-width:74px}

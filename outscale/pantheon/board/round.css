@@ -4,10 +4,6 @@ nav button{padding-inline:6px;min-width:74px}
 nav #watch{font-size:15px;color:#ffe5ae;min-width:99px;justify-content:center}
 nav #watch:before{content:'';width:8px;height:10px;display:block;background:#efc37c;clip-path:polygon(0 0,100% 50%,0 100%)}
 nav #watch.stop:before{clip-path:none;height:8px}
-header .meter{background:none;display:flex;gap:3px;margin-top:5px}
-header .meter i,header .foe .meter i{flex:1;height:4px;border-radius:0;background:linear-gradient(90deg,#55bce6,#adf4ff);margin:0}
-header .foe .meter i{background:linear-gradient(90deg,#ffb078,#e15c46)}
-header .meter i.empty{background:#57445388}
 #dock{z-index:7}
 #dock section{position:absolute;inset:0 0 70px}
 .pawn img.sprite{height:100%;object-fit:fill}

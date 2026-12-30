@@ -1,7 +1,3 @@
-const meter=(id,n)=>{
- $(id+'Count').innerHTML=n+' <small>/ 5</small>'
- $(id+'Bar').innerHTML=Array.from({length:5},(_,i)=>'<i class="'+(i<n?'':'empty')+'"></i>').join('')
-}
 function pawn(u,ghost=false,board){
  const {id,k,hp,foe}=u,{x:a,y:b,size}=pose(u,board)
  const state=ghost?' ghost':mode==='plan'&&id===active?' focus inspected':pending?.victim===id?' target':''
@@ -13,8 +9,8 @@ function body(board){
  for(const u of units(board))fitBar($('u-'+u.id),pose(u,board))
  if(playEdition)fighterMotion.mount(board)
  else installIdle()
- meter('left',units(board).filter(u=>u.hp>0&&!u.foe).length)
- meter('right',units(board).filter(u=>u.hp>0&&u.foe).length)
+ $('leftCount').textContent=units(board).filter(u=>u.hp>0&&!u.foe).length
+ $('rightCount').textContent=units(board).filter(u=>u.hp>0&&u.foe).length
 }
 function clean(){
  clearWeather()

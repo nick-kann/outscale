@@ -36,6 +36,8 @@ Open **Pantheon · New board** on the OUTSCALE picker. Both solo and friend play
 
 ## Reading the board
 
+The helmet beside **Fighters 3/5** means three of your five battlefield slots are occupied. A wounded fighter still occupies one slot. The bars on individual fighters show health. Tap a team name to inspect its fighters.
+
 Cyan corners frame the fighter receiving orders. Its outline and name match the tile. The larger fighter by the controls shows the same idle or wounded pose. The frame stays visible while aiming, including when a move straight up is legal.
 
 Tap a target to preview your order. Tap again to confirm. A small green check appears at the fighter’s feet beside the action icon, and the frame moves to the next fighter. Tap a checked ally to revise that order. Each enemy shows one sword per confirmed attacker. For example, three swords mean three of your fighters are aiming at that enemy. Changing one order updates the count. Checks and swords clear for playback. Reduced motion keeps the checks and skips the brief emphasis on confirmation.
