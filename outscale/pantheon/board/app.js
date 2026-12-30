@@ -32,14 +32,17 @@ async function init(){
   const el=document.createElement('button')
   el.className=key;el.dataset.action=key;el.innerHTML='<canvas class="glyph"></canvas>'+name
   elementGlyph(el.firstChild,pointer)
-  el.onclick=()=>{if(choices(active,key).length)setAction(key);else explainAction(key)}
+  el.onclick=()=>{
+   if(key==='walk'&&!choices(active,key).length)tell('No open tiles')
+   else setAction(key)
+  }
   $('commands').append(el)
  }
  for(let k of cells){
   const el=document.createElement('button');el.dataset.k=k
   el.onclick=()=>{if(!watching&&!grab)chooseCell(k)}
   el.onpointerenter=e=>{
-   if(mode==='deal'&&card&&!watching&&!grab&&!lift&&slot==null&&e.pointerType==='mouse'&&home().includes(k)){
+   if(mode==='deal'&&card&&possible(card)&&!watching&&!grab&&!lift&&slot==null&&e.pointerType==='mouse'&&home().includes(k)){
     hover=k;clean();markLanes(state.marks);showHand()
    }
   }
@@ -67,6 +70,8 @@ async function init(){
    else if(mode==='deal')selectCard(null)
    else if(mode==='inspect')closeThreat()
    else if(mode==='ready')edit()
+   else if(mode==='plan'&&action==='skill')backToOrders()
+   else if(mode==='plan'&&action==='hit'&&pending)setAction('hit')
    else if(mode==='plan')backToDeal()
   }
   if($('sheet').hidden&&mode==='plan'){

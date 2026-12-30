@@ -1,11 +1,38 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {chargeCase} from './pantheon/board/tests/charges.mjs'
+import {abilityExample} from './pantheon/board/ability-examples.mjs'
 import c from './pantheon/board/core.cjs'
 import {duelViews} from './pantheon/board/duel-views.mjs'
 
 const seats=duelViews(c)
 const eq=assert.deepEqual
+test('each signature has a self-contained sprite example with valid positions and health',()=>{
+ for(const id of Object.keys(c.fighters)){
+  const {hero,actors,events,columns}=abilityExample(id,c.fighters)
+  assert.equal(hero.type,id)
+  assert.ok(columns>=2&&columns<=4,id)
+  for(const u of actors){
+   const full=c.fighters[u.type][2]
+   assert.ok(u.x>=0&&u.x<columns,id)
+   if(u.move)assert.ok(u.move.to>=0&&u.move.to<columns,id)
+   let hp=u.hp
+   assert.ok(hp>=0&&hp<=full,id)
+   for(const e of events)if(e.unit===u&&e.hp){
+    hp+=e.hp
+    assert.ok(hp>=0&&hp<=full,id)
+   }
+  }
+ }
+ const robin=abilityExample('robin',c.fighters)
+ const shot=robin.events.find(e=>e.kind==='arrow')
+ assert.equal(shot.unit.x-robin.hero.x,3)
+ assert.ok(shot.unit.hp<c.fighters[shot.unit.type][2])
+ assert.equal(robin.events.find(e=>e.unit===shot.unit&&e.hp).hp,-3)
+ const chain=abilityExample('zeus',c.fighters)
+ eq(chain.events.filter(e=>e.hp).map(e=>e.hp),[-3,-2,-1])
+})
+
 const pos=str=>c.at(str.charCodeAt(0)-65,+str[1]-1)
 const board=(...rows)=>{
  const s=c.createMatch([c.starter,c.starter],123)
@@ -133,6 +160,17 @@ test('Static Trap triggers only on successful enemy entry in the following round
  eq(play(s,walk(s,'tesla','A4')).next.board.tesla.hp,3)
  const clash=play(s,walk(s,'tesla','A4'),walk(s,'r-mulan','A4')).next
  eq(clash.board['r-mulan'].hp,2);eq(clash.marks,[])
+})
+test('a revival preserves the loss tally and a second defeat counts on both screens',()=>{
+ let s=board(['anubis','B3'],['mulan','B4',1],['r-zeus','C4'])
+ s=play(s,shoot(s,'r-zeus','B4')).next
+ eq(s.teams[0].losses,1)
+ s=play(s,use(s,'anubis','A4')).next
+ eq(s.teams[0].dead,[])
+ eq(s.teams[0].losses,1)
+ s=play(s,shoot(s,'r-zeus','A4')).next
+ eq(s.teams.map(t=>t.losses),[2,0])
+ eq(seats.position(s,1).teams.map(t=>t.losses),[0,2])
 })
 test('adopted vault, spent revival, pursuit, pull and assisted shot',()=>{
  let s=board(['hannibal','B2'],['tin','C2'])

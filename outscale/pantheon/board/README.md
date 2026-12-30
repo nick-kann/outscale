@@ -55,9 +55,19 @@ Forward Volley and Shield March use the ranged and melee lists from the [counter
 
 ## Reading the board
 
-The helmet beside **Fighters 3/5** means three of your five battlefield slots are occupied. A wounded fighter still occupies one slot. The bars on individual fighters show health. Tap a team name to inspect its fighters.
+The helmet beside **Fighters 3/5** means three of your five battlefield slots are occupied. A wounded fighter still occupies one slot. The bars on individual fighters show health. **Lost** counts each side’s defeats through the last completed round. A crossing or a rescue by Ra adds nothing. Anubis can return a fallen fighter, but the earlier loss still counts.
+
+Tap a hand card to see its ability, stats and cost, even if you lack the energy to summon it. Choose a lit home tile to preview its range and tap again to reserve the summon. **‹ Hand** cancels the preview. Dragging a card straight to a tile still works.
+
+Tap a rival on the board or use the **i** by the team name. While inspecting, tap another fighter to switch or use **Next**. Orange tiles show a rival’s basic attack range. A basic attack aimed at a rival shows their ability before you confirm.
+
+The tiny board beside an ability name shows [one example](ability-examples.mjs) of that ability. It uses sample fighters and health. It never predicts an opponent’s order. Rival examples play from right to left. The [reader](ability-demo.js) reuses the caster’s animation sheet and draws at most 12 frames per second while visible. Reduced motion shows a still, and the standalone trial uses the original sprites.
 
 Cyan corners frame the fighter receiving orders. Its outline and name match the tile. The larger fighter by the controls shows the same idle or wounded pose. The frame stays visible while aiming, including when a move straight up is legal.
+
+Blue tiles show the latest summon’s range and return when you select **Attack**, even without a target. Orange reticles mark legal attack targets. A cross marks a blocked shot. Sight uses the starting board, so new arrivals only block shots next round.
+
+Tap the ability name beside the circled **i** to read its full description below the board. Tap a highlighted tile to preview the effect and tap again to confirm. **‹ Orders** or Escape returns to the previous action and target. You can also read a passive or spent ability this way.
 
 Tap a target to preview your order. Tap again to confirm. A small green check appears at the fighter’s feet beside the action icon, and the frame moves to the next fighter. Tap a checked ally to revise that order. Each enemy shows one sword per confirmed attacker. For example, three swords mean three of your fighters are aiming at that enemy. Changing one order updates the count. Checks and swords clear for playback. Reduced motion keeps the checks and skips the brief emphasis on confirmation.
 

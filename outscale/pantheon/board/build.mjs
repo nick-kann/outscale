@@ -43,12 +43,13 @@ for (const [tier, count] of Object.entries({Common:45, Rare:24, Legendary:15, My
 }
 const styles = ['round', 'duel', 'tiers', 'layers', 'collection'].map(name => read(name + '.css')).join('')
 const ui = ['valley', 'falls', 'stage', 'pixels', 'spacing', 'effects', 'summoning',
-  'arrivals', 'frames', 'interface', 'lobby', 'planning', 'reveal', 'art', 'signatures', 'app']
+  'arrivals', 'frames', 'interface', 'lobby', 'planning', 'reveal', 'art', 'signatures', 'ability-demo', 'app']
 const worker = core.source + '\n' + read('worker.js')
 const difficulty = read('difficulty.js')
   .replace('EXPERT_BUDGET', budget)
   .replace('WORKER_CODE', () => js(worker))
 const program = [core.source, read('duel-views.mjs').replace('export function','function'),
+  read('ability-examples.mjs').replace('export function','function'),
   effectProgram(ids), 'const rarity=' + js(rarity), ...ui.map(name => read(name + '.js')), difficulty].join('\n')
 const practice = read('practice.html')
   .replace('/*BOARD_STYLES*/', () => styles)

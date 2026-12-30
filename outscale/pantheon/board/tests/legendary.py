@@ -33,6 +33,18 @@ with sync_playwright() as pw:
                 botPlan={orders:reply?{'r-tin':legal(start,start['r-tin'],13).find(reply)}:{},drops:[]}
             }""",[who,rows])
             page.locator('#commands .skill').tap()
+            assert page.locator('#signature').is_visible()
+            assert page.locator('#abilityDemo').is_visible()
+            assert page.evaluate("""()=>{
+                const r=document.createRange()
+                r.selectNodeContents($('powerName'))
+                return r.getBoundingClientRect().right < $('abilityDemo').getBoundingClientRect().left
+            }"""),who
+            assert page.inner_text('#powerInfo') == page.evaluate('cards[active][6]')
+            page.locator('.backOrders').tap()
+            assert page.locator('#abilityDemo').is_hidden()
+            assert page.evaluate("mode==='plan' && action!=='skill' && !orders[active]")
+            page.locator('#commands .skill').tap()
             target=page.locator('#hit [data-k="'+str(tile)+'"]')
             target.tap()
             if variant:
