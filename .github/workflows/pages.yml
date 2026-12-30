@@ -15,7 +15,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  rooms:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      origin: ${{ steps.deploy.outputs.origin }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test outscale/pantheon*.test.mjs
+      - run: npm install --prefix "$RUNNER_TEMP/cloudflare" --no-save wrangler@4.177.0
+      - name: Deploy and verify Pantheon rooms
+        id: deploy
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: bash outscale/pantheon/board/rooms/deploy.sh
   publish:
+    needs: rooms
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
@@ -28,6 +49,8 @@ jobs:
       - run: npm run check
       - run: npm test
       - name: Prepare static site
+        env:
+          PANTHEON_ROOMS: ${{ needs.rooms.outputs.origin }}
         run: |
           mkdir _site
           node outscale/pantheon/board/build.mjs

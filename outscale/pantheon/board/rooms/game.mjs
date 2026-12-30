@@ -1,0 +1,109 @@
+import {duelViews} from '../duel-views.mjs'
+
+export const inviteLife=10*60_000, matchLife=24*60*60_000, turnLife=180_000
+export class Rejected extends Error {}
+function requireRule(ok,reason){if(!ok)throw new Rejected(reason)}
+
+// A single serialized command and a single durable snapshot per change.
+// All positions are in host coordinates. Only the UI mirrors guest views.
+export function gameService(core){
+ const seats=duelViews(core)
+ function valid(deck){
+  return Array.isArray(deck)&&deck.length===10&&new Set(deck).size===10&&
+   deck.every(id=>typeof id==='string'&&Object.hasOwn(core.fighters,id))
+ }
+ function start(r,now){
+  r.game++
+  r.match=core.createMatch(r.decks,crypto.getRandomValues(new Uint32Array(1))[0])
+  r.review=null
+  r.locks=[null,null]
+  r.again=[false,false]
+  r.deadline=r.timed?now+turnLife:null
+ }
+ function create(token,invite,cmd,now){
+  requireRule(valid(cmd.deck),'deck')
+  return {version:core.rulesVersion,game:0,revision:1,expires:now+inviteLife,
+   tokens:[token],invite,decks:[cmd.deck],timed:cmd.timed===true}
+ }
+ function resolve(r,timeout){
+  const before=r.match
+  const plans=r.locks.map(p=>p||{orders:[],drops:[]})
+  const result=core.resolveRound(before,plans)
+  r.review={before,scene:result.scene,ready:[false,false],locks:r.locks,timeout}
+  r.match=result.next
+  r.deadline=null
+  r.locks=[null,null]
+ }
+ function tick(r,now){
+  if(r.deadline&&now>=r.deadline){
+   resolve(r,true)
+   r.revision++
+   return true
+  }
+  return false
+ }
+ function move(s,side,packet){
+  try{return core.validate(s,side,seats.unpack(s,side,packet))}
+  catch{throw new Rejected('plan')}
+ }
+ function update(r,side,cmd,now){
+  if(cmd.type==='join'){
+   requireRule(!r.game&&valid(cmd.deck),'deck')
+   r.tokens.push(cmd.token)
+   r.decks.push(cmd.deck)
+   r.invite=null
+   start(r,now)
+  }else{
+   requireRule(r.game&&r.game===cmd.game,'stale')
+   const m=r.match,review=r.review
+   if(cmd.type==='again'){
+    requireRule(m.winner!==null,'stale')
+    if(r.again[side])return false
+    r.again[side]=true
+    if(r.again.every(Boolean))start(r,now)
+   }else if(cmd.type==='advance'){
+    requireRule(review&&review.before.round===cmd.round&&m.winner===null,'stale')
+    if(review.ready[side])return false
+    review.ready[side]=true
+    if(r.timed&&review.ready.every(Boolean))r.deadline=now+turnLife
+   }else if(cmd.type==='lock'){
+    // An ACK may be lost after either lock, including the resolving one.
+    const prior=review?.before.round===cmd.round
+    const existing=(prior?review.locks:r.locks)[side]
+    requireRule(prior||m.round===cmd.round&&m.winner===null&&(!review||review.ready[side]),'stale')
+    if(prior&&!existing)throw new Rejected('stale')
+    const plan=move(prior?review.before:m,side,cmd.packet)
+    if(existing){
+     requireRule(JSON.stringify(plan)===JSON.stringify(existing),'conflict')
+     return false
+    }
+    r.locks[side]=plan
+    if(r.locks.every(Boolean))resolve(r,false)
+   }else throw new Rejected('action')
+  }
+  r.revision++
+  r.expires=now+matchLife
+  return true
+ }
+ function position(s,side){
+  return {...s,teams:s.teams.map((t,i)=>({...t,hand:i===side?t.hand:[],pile:[]}))}
+ }
+ function view(r,side){
+  const out={game:r.game,side,revision:r.revision,timed:r.timed,expires:r.expires,deadline:r.deadline}
+  if(!r.game)return out
+  const review=r.review
+  if(review&&!review.ready[side]){
+   // A passenger and the next draw stay off the wire until Next round.
+   out.position=position(review.before,side)
+   out.scene=core.sceneFor(review.scene,side)
+   out.next={round:r.match.round,winner:r.match.winner,teams:r.match.teams.map((t,i)=>({energy:i===side?t.energy:null}))}
+   out.again=r.again[side]
+   out.timeout=review.timeout
+  }else{
+   out.position=position(r.match,side)
+   out.locked=!!r.locks[side]
+  }
+  return out
+ }
+ return {create,update,view,tick}
+}

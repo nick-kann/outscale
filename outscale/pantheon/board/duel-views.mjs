@@ -56,47 +56,49 @@ export function duelViews({fighters,createMatch,resolveRound,sceneFor,validate,b
   return {drops:p.drops.map(u=>[baseId(u.id),u.k]),
    orders:Object.entries(p.orders).map(([key,o])=>[key,optionKey(o),o.passenger||null,o.assist||null,o.victim||null])}
  }
+ function unpack(s,side,{drops,orders},teams=s.teams){
+  if(!Array.isArray(drops)||drops.some(a=>!Array.isArray(a)||typeof a[0]!=='string'||!Object.hasOwn(fighters,a[0])))throw Error('Bad recruit')
+  if(!Array.isArray(orders)||drops.length>5||orders.length>5)throw Error('Bad plan size')
+  if(!drops.every(a=>Array.isArray(a)&&a.length===2&&Number.isInteger(a[1]))||
+     !orders.every(a=>Array.isArray(a)&&a.length===5&&a.every(v=>v===null||typeof v==='string')))throw Error('Bad fields')
+  const claimed=[...drops.map(a=>a[0]),...orders.map(a=>a[2]).filter(Boolean)]
+  const team=teams[side]
+  if(team.captain===null){
+   if(team.played.length+claimed.length>10||claimed.some(k=>typeof k!=='string'||!Object.hasOwn(fighters,k)||team.played.includes(k)))throw Error('Bad recruit')
+   team.hand=claimed
+  }
+  const idx=boardIndex(s.board,s.marks,teams)
+  const out={orders:{},drops:drops.map(([key,k])=>spawn(key,k,!!side))}
+  const seen=new Set()
+  for(const [key,signature,passenger,assist] of orders){
+   const u=s.board[key]
+   if(typeof key!=='string'||!Object.hasOwn(s.board,key)||Number(u.foe)!==side||seen.has(key))throw Error('Bad fighter')
+   seen.add(key)
+   if(assist)continue
+   const o=legal(s.board,u,s.round,idx).find(o=>optionKey(o)===signature)
+   if(!o||(o.passenger||null)!==passenger)throw Error('Bad order')
+   out.orders[key]=o
+  }
+  // Other linked orders are filled in by the standard validator.
+  for(const [key,signature,passenger,assist,victim] of orders)if(assist){
+   const source=out.orders[assist]
+   if(!source||passenger)throw Error('Bad link')
+   if(source.kind!=='earhart'){
+    if(source.link!==key||optionKey({...source.order,assist})!==signature)throw Error('Bad link')
+    continue
+   }
+   const v=s.board[victim]
+   if(typeof victim!=='string'||!Object.hasOwn(s.board,victim)||source.victim!==victim)throw Error('Bad spot')
+   const o={kind:'hit',k:v.k,victim,assist}
+   if(optionKey(o)!==signature)throw Error('Bad assist')
+   out.orders[key]=o
+  }
+  return out
+ }
  function resolve(s,packets){
   const teams=s.teams.map(t=>({...t}))
-  const plans=packets.map(({drops,orders},side)=>{
-   if(!Array.isArray(drops)||!Array.isArray(orders)||drops.length>5||orders.length>5)throw Error('Bad plan size')
-   if(!drops.every(a=>Array.isArray(a)&&a.length===2&&Number.isInteger(a[1]))||
-      !orders.every(a=>Array.isArray(a)&&a.length===5&&a.every(v=>v===null||typeof v==='string')))throw Error('Bad fields')
-   const claimed=[...drops.map(a=>a[0]),...orders.map(a=>a[2]).filter(Boolean)]
-   const team=teams[side]
-   if(team.captain===null){
-    if(team.played.length+claimed.length>10||claimed.some(k=>typeof k!=='string'||!Object.hasOwn(fighters,k)||team.played.includes(k)))throw Error('Bad recruit')
-    team.hand=claimed
-   }
-   const idx=boardIndex(s.board,s.marks,teams)
-   const out={orders:{},drops:drops.map(([key,k])=>spawn(key,k,!!side))}
-   const seen=new Set()
-   for(const [key,signature,passenger,assist] of orders){
-    const u=s.board[key]
-    if(typeof key!=='string'||!Object.hasOwn(s.board,key)||Number(u.foe)!==side||seen.has(key))throw Error('Bad fighter')
-    seen.add(key)
-    if(assist)continue
-    const o=legal(s.board,u,s.round,idx).find(o=>optionKey(o)===signature)
-    if(!o||(o.passenger||null)!==passenger)throw Error('Bad order')
-    out.orders[key]=o
-   }
-   // Other linked orders are filled in by the standard validator.
-   for(const [key,signature,passenger,assist,victim] of orders)if(assist){
-    const source=out.orders[assist]
-    if(!source||passenger)throw Error('Bad link')
-    if(source.kind!=='earhart'){
-     if(source.link!==key||optionKey({...source.order,assist})!==signature)throw Error('Bad link')
-     continue
-    }
-    const v=s.board[victim]
-    if(typeof victim!=='string'||!Object.hasOwn(s.board,victim)||source.victim!==victim)throw Error('Bad spot')
-    const o={kind:'hit',k:v.k,victim,assist}
-    if(optionKey(o)!==signature)throw Error('Bad assist')
-    out.orders[key]=o
-   }
-   return out
-  })
+  const plans=packets.map((p,side)=>unpack(s,side,p,teams))
   return resolveRound({...s,teams},plans)
  }
- return {position,plan,playback,mirror,flip,initial,pack,resolve}
+ return {position,plan,playback,mirror,flip,initial,pack,unpack,resolve}
 }

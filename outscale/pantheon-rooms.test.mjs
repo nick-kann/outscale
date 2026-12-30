@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import core from './pantheon/board/core.cjs'
+import {duelViews} from './pantheon/board/duel-views.mjs'
+import {gameService,turnLife,matchLife} from './pantheon/board/rooms/game.mjs'
+
+const service=gameService(core),seats=duelViews(core)
+const decks=[core.starter,core.styles.build.deck]
+function begin(timed=false){
+ const room=service.create('host','invite',{deck:decks[0],timed},0)
+ service.update(room,1,{type:'join',token:'guest',deck:decks[1]},100)
+ return room
+}
+const empty={orders:[],drops:[]}
+const lock=(packet=empty,round=1,game=1)=>({type:'lock',round,game,packet})
+const persist=room=>JSON.parse(JSON.stringify(room))
+test('server validates a single lock, rejects conflicting retries and resumes through a full game',()=>{
+ let r=begin()
+ const mull=lock({drops:[['mulan',21]],orders:[]})
+ assert.throws(()=>service.update(r,0,lock({drops:[['not-real',21]],orders:[]}),103),/plan/)
+ assert.throws(()=>service.update(r,0,lock({drops:[['mulan',27]],orders:[]}),103),/plan/)
+ const missing=Object.keys(core.fighters).find(id=>!r.match.teams[0].hand.includes(id)&&core.cards[id][1]<=3)
+ assert.throws(()=>service.update(r,0,lock({drops:[[missing,21]],orders:[]}),103),/plan/)
+ assert.ok(service.update(r,0,mull,104))
+ r=persist(r)
+ const view=service.view(r,1)
+ assert.equal(view.locked,false)
+ assert.equal(JSON.stringify(view).includes('host'),false)
+ assert.equal(view.locks,undefined)
+ assert.deepEqual(view.position.teams[0].hand,[])
+ assert.deepEqual(view.position.teams.map(t=>t.pile),[[],[]])
+ assert.equal(service.view(r,0).locked,true)
+ assert.equal(service.update(r,0,mull,109),false)
+ assert.throws(()=>service.update(r,0,lock(),110),/conflict/)
+ service.update(r,1,lock(),111)
+ assert.equal(service.update(r,0,mull,112),false)
+ assert.equal(r.match.round,2)
+ assert.equal(service.view(r,1).position.round,1)
+ for(let i=1;i<=6;i++){
+  for(const side of [0,1])service.update(r,side,{type:'advance',round:i,game:1},112+i)
+  const packet=seats.pack(r.match,0,{orders:{mulan:{kind:'walk',to:21+i,k:21+i}},drops:[]})
+  service.update(r,1,lock(empty,i+1),120+i)
+  r=persist(r)
+  service.update(r,0,lock(packet,i+1),130+i)
+  assert.equal(service.update(r,0,lock(packet,i+1),131+i),false)
+ }
+ assert.equal(r.match.winner,0)
+ for(const side of [0,1])service.update(r,side,{type:'again',game:1},200)
+ assert.equal(r.game,2)
+ assert.equal(r.match.round,1)
+ assert.throws(()=>service.update(r,1,lock(),201),/stale/)
+ assert.equal(r.expires,200+matchLife)
+})
+test('a timed room resolves one missing move once, while relaxed rooms have no turn timeout',()=>{
+ const r=begin(true),relaxed=begin()
+ service.update(r,0,lock({drops:[['mulan',21]],orders:[]}),101)
+ assert.ok(!service.tick(r,turnLife+99))
+ assert.ok(service.tick(r,turnLife+100))
+ assert.ok(!service.tick(r,turnLife*2))
+ assert.ok(!service.tick(relaxed,turnLife*10))
+ assert.throws(()=>service.update(r,1,lock(),turnLife*2),/stale/)
+ assert.equal(r.match.board.mulan.k,21)
+ assert.equal(r.match.round,2)
+ service.update(r,0,{type:'advance',game:1,round:1},turnLife*2)
+ assert.equal(r.deadline,null)
+ service.update(r,1,{type:'advance',game:1,round:1},turnLife*2+300)
+ assert.equal(r.deadline,turnLife*3+300)
+})
+test('the next position and Trojan passenger stay private until that player advances',()=>{
+ const r=begin()
+ r.match.board.odysseus=core.spawn('odysseus',22)
+ r.match.teams[0].hand=['mulan']
+ const horse=core.legal(r.match.board,r.match.board.odysseus,1,core.boardIndex(r.match.board,[],r.match.teams)).find(o=>o.passenger)
+ service.update(r,0,lock(seats.pack(r.match,0,{orders:{odysseus:horse},drops:[]})),101)
+ service.update(r,1,lock(),102)
+ const guest=service.view(r,1)
+ assert.equal(guest.scene.final.mulan,undefined)
+ assert.equal(guest.scene.orders.odysseus.passenger,undefined)
+ assert.equal(guest.next.board,undefined)
+ service.update(r,1,{type:'advance',game:1,round:1},103)
+ assert.equal(service.view(r,1).position.board.mulan.k,horse.k)
+})
