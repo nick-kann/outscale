@@ -51,10 +51,11 @@ function skillRange(id,k,targets=[],placing=false){
   // Reticles are reserved for legal orders. Never cover a runner warning.
   if(target)continue
   if(!placing)skin(t,gold,'open')
-  // The placement arrow and an ally's health bar can occupy the tile above.
+  // The summon arrow owns the tile above the preview. Elsewhere keep
+  // empty tiles centered on the ground layer, behind any health bars.
+  if(placing&&slot===k&&t===k-7)continue
   const [x,y]=mid(t)
-  const aside=tiles[t]||tiles[t+7]||t===k-7
-  glyph(ground,pattern.heal?healMark:reachMark,round(x)+(aside?15:0),round(y)+(tiles[t]?8:0))
+  glyph(ground,pattern.heal?healMark:reachMark,round(x)+(tiles[t]?15:0),round(y)+(tiles[t]?8:0))
  }
 }
 function summonRange(id,k){

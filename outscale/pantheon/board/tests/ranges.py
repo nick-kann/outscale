@@ -20,6 +20,14 @@ def check(browser, phone):
         return page.locator(f'#hit [aria-label*=", {label}"]').evaluate_all(
             'tiles=>tiles.map(t=>Number(t.dataset.k))')
 
+    def has_icon(k, offset=0):
+        # Sample the opaque glyph above the translucent floor tint.
+        return page.evaluate("""([k,dx])=>{
+            const [x,y]=mid(k).map(round)
+            const pixels=ground.getImageData(x+dx-4,y-4,8,8).data
+            return pixels.some((v,i)=>i%4===3&&v===255)
+        }""", [k,offset])
+
     def setup(rows, round_no=7):
         page.evaluate("""([rows,n,phone])=>{
             clearMenu()
@@ -61,6 +69,8 @@ def check(browser, phone):
     assert marked('Attack range') == [14, 22, 28]
     assert marked('Field Dressing range') == [7, 14, 15, 22, 23, 28, 29, 35]
     assert page.evaluate("!summons.length && slot===21")
+    assert not has_icon(14) and not has_icon(14,15)  # Only the placement arrow
+    assert has_icon(7)
     tile(21)
     assert page.evaluate("summons.length===1 && summons[0].k===21")
     tile(21)
@@ -79,6 +89,7 @@ def check(browser, phone):
     tile(24)
     tile(24)
     assert len(marked('Chain Lightning range')) == 28
+    assert has_icon(17) and has_icon(40)  # Above Zeus and Athena
     tile(13)
     assert not marked('Petrification range')
     tile(13)
