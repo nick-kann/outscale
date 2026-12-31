@@ -1,12 +1,12 @@
-# Shared board v6 implementation notes
+# Shared board v7 implementation notes
 
 [Timing](../board-design.md) · [Cards](../board-abilities.md) · [Drafts](../collection-ideas.md) · [Results](../playtests/board-90.md)
 
-New matches use `pantheon-board-90-v6`. Pass `strand` or `valley` as the third argument to `createMatch` to enable [arena events](../board-design.md#arena-events). Omit the map for an event-free simulation. Existing v5 rooms keep their events. All pre-v6 rooms use [the original rows](roster-v5.json) for the 25 changed cards through rematches. Existing saved v3 and v4 rooms play without events. Only v3 rejects follow orders. The name join in [roster.cjs](roster.cjs) combines fighter-results with the [v6 stat overrides](../board-v6.md) and the current 17 + 73 ability descriptions. A missing or repeated row stops the build. Internal cells are zero-based, with A1 at 0 and G7 at 48. Rotate paper files into horizontal lanes. A forward step adds 1 for the left player and subtracts 1 for the right. Prefix a seat-one ID with `r-` and call `baseId` for assets.
+New matches use `pantheon-board-90-v7`. Saved games through v6 keep friendly blocking. Pass `strand` or `valley` as the third argument to `createMatch` to enable [arena events](../board-design.md#arena-events). Omit the map for an event-free simulation. Existing v5 rooms keep their events. All pre-v6 rooms use [the original rows](roster-v5.json) for the 25 changed cards through rematches. Existing saved v3 and v4 rooms play without events. Only v3 rejects follow orders. The name join in [roster.cjs](roster.cjs) combines fighter-results with the [v6 stat overrides](../board-v6.md) and the current 17 + 73 ability descriptions. A missing or repeated row stops the build. Internal cells are zero-based, with A1 at 0 and G7 at 48. Rotate paper files into horizontal lanes. A forward step adds 1 for the left player and subtracts 1 for the right. Prefix a seat-one ID with `r-` and call `baseId` for assets.
 
 ## Basic attacks and signatures
 
-An ordinary attack needs a clear row or column. Subtract 1 damage for an adjacent attack by a fighter with printed range above 1, minimum 1. Apply that adjustment once when constructing the order. A signature, shade or linked shot uses its own targeting and damage. See the [v6 changes](../board-v6.md) and [matched trials](../playtests/board-v6.md).
+For ordinary attacks, use `basicBlocker` with the shooter’s side. They travel along a row or column through allies. Cover and intervening enemies still block the shot. For signatures requiring clear sight, `blocker` checks both teams. Subtract 1 damage for an adjacent attack by a fighter with printed range above 1, minimum 1. Apply that adjustment once when constructing the order. A signature, shade or linked shot uses its own targeting and damage. See the [v6 changes](../board-v6.md) and [matched trials](../playtests/board-v6.md).
 
 ## Plan and event contract
 

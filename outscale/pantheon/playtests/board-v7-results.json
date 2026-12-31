@@ -1,0 +1,390 @@
+{
+  "v6": [
+    {
+      "level": "expert",
+      "arena": "strand",
+      "name": "Shield March",
+      "wins": 1,
+      "draws": 0,
+      "losses": 3
+    },
+    {
+      "level": "expert",
+      "arena": "strand",
+      "name": "Trojan Gambit",
+      "wins": 1,
+      "draws": 0,
+      "losses": 3
+    },
+    {
+      "level": "expert",
+      "arena": "strand",
+      "name": "Winged Rush",
+      "wins": 1,
+      "draws": 1,
+      "losses": 2
+    },
+    {
+      "level": "expert",
+      "arena": "strand",
+      "name": "Werewolf",
+      "wins": 0,
+      "draws": 0,
+      "losses": 4
+    },
+    {
+      "level": "expert",
+      "arena": "strand",
+      "name": "Minotaur",
+      "wins": 2,
+      "draws": 0,
+      "losses": 2
+    },
+    {
+      "level": "expert",
+      "arena": "strand",
+      "name": "Arthur",
+      "wins": 2,
+      "draws": 0,
+      "losses": 2
+    },
+    {
+      "level": "hard",
+      "arena": "strand",
+      "name": "Shield March",
+      "wins": 13,
+      "draws": 0,
+      "losses": 7
+    },
+    {
+      "level": "hard",
+      "arena": "strand",
+      "name": "Trojan Gambit",
+      "wins": 13,
+      "draws": 1,
+      "losses": 6
+    },
+    {
+      "level": "hard",
+      "arena": "strand",
+      "name": "Winged Rush",
+      "wins": 11,
+      "draws": 0,
+      "losses": 9
+    },
+    {
+      "level": "hard",
+      "arena": "strand",
+      "name": "Werewolf",
+      "wins": 12,
+      "draws": 0,
+      "losses": 8
+    },
+    {
+      "level": "hard",
+      "arena": "strand",
+      "name": "Minotaur",
+      "wins": 9,
+      "draws": 0,
+      "losses": 11
+    },
+    {
+      "level": "hard",
+      "arena": "strand",
+      "name": "Arthur",
+      "wins": 14,
+      "draws": 1,
+      "losses": 5
+    },
+    {
+      "level": "expert",
+      "arena": "valley",
+      "name": "Shield March",
+      "wins": 2,
+      "draws": 0,
+      "losses": 2
+    },
+    {
+      "level": "expert",
+      "arena": "valley",
+      "name": "Trojan Gambit",
+      "wins": 2,
+      "draws": 1,
+      "losses": 1
+    },
+    {
+      "level": "expert",
+      "arena": "valley",
+      "name": "Winged Rush",
+      "wins": 2,
+      "draws": 0,
+      "losses": 2
+    },
+    {
+      "level": "expert",
+      "arena": "valley",
+      "name": "Werewolf",
+      "wins": 2,
+      "draws": 0,
+      "losses": 2
+    },
+    {
+      "level": "expert",
+      "arena": "valley",
+      "name": "Minotaur",
+      "wins": 3,
+      "draws": 0,
+      "losses": 1
+    },
+    {
+      "level": "expert",
+      "arena": "valley",
+      "name": "Arthur",
+      "wins": 3,
+      "draws": 0,
+      "losses": 1
+    },
+    {
+      "level": "hard",
+      "arena": "valley",
+      "name": "Shield March",
+      "wins": 12,
+      "draws": 0,
+      "losses": 8
+    },
+    {
+      "level": "hard",
+      "arena": "valley",
+      "name": "Trojan Gambit",
+      "wins": 12,
+      "draws": 1,
+      "losses": 7
+    },
+    {
+      "level": "hard",
+      "arena": "valley",
+      "name": "Winged Rush",
+      "wins": 13,
+      "draws": 0,
+      "losses": 7
+    },
+    {
+      "level": "hard",
+      "arena": "valley",
+      "name": "Werewolf",
+      "wins": 13,
+      "draws": 1,
+      "losses": 6
+    },
+    {
+      "level": "hard",
+      "arena": "valley",
+      "name": "Minotaur",
+      "wins": 9,
+      "draws": 0,
+      "losses": 11
+    },
+    {
+      "level": "hard",
+      "arena": "valley",
+      "name": "Arthur",
+      "wins": 14,
+      "draws": 1,
+      "losses": 5
+    }
+  ],
+  "v7": [
+    {
+      "level": "expert",
+      "arena": "strand",
+      "name": "Shield March",
+      "wins": 3,
+      "draws": 0,
+      "losses": 1
+    },
+    {
+      "level": "expert",
+      "arena": "strand",
+      "name": "Trojan Gambit",
+      "wins": 4,
+      "draws": 0,
+      "losses": 0
+    },
+    {
+      "level": "expert",
+      "arena": "strand",
+      "name": "Winged Rush",
+      "wins": 4,
+      "draws": 0,
+      "losses": 0
+    },
+    {
+      "level": "expert",
+      "arena": "strand",
+      "name": "Werewolf",
+      "wins": 3,
+      "draws": 0,
+      "losses": 1
+    },
+    {
+      "level": "expert",
+      "arena": "strand",
+      "name": "Minotaur",
+      "wins": 3,
+      "draws": 0,
+      "losses": 1
+    },
+    {
+      "level": "expert",
+      "arena": "strand",
+      "name": "Arthur",
+      "wins": 3,
+      "draws": 0,
+      "losses": 1
+    },
+    {
+      "level": "hard",
+      "arena": "strand",
+      "name": "Shield March",
+      "wins": 13,
+      "draws": 0,
+      "losses": 7
+    },
+    {
+      "level": "hard",
+      "arena": "strand",
+      "name": "Trojan Gambit",
+      "wins": 12,
+      "draws": 1,
+      "losses": 7
+    },
+    {
+      "level": "hard",
+      "arena": "strand",
+      "name": "Winged Rush",
+      "wins": 13,
+      "draws": 0,
+      "losses": 7
+    },
+    {
+      "level": "hard",
+      "arena": "strand",
+      "name": "Werewolf",
+      "wins": 10,
+      "draws": 0,
+      "losses": 10
+    },
+    {
+      "level": "hard",
+      "arena": "strand",
+      "name": "Minotaur",
+      "wins": 12,
+      "draws": 3,
+      "losses": 5
+    },
+    {
+      "level": "hard",
+      "arena": "strand",
+      "name": "Arthur",
+      "wins": 11,
+      "draws": 2,
+      "losses": 7
+    },
+    {
+      "level": "expert",
+      "arena": "valley",
+      "name": "Shield March",
+      "wins": 1,
+      "draws": 0,
+      "losses": 3
+    },
+    {
+      "level": "expert",
+      "arena": "valley",
+      "name": "Trojan Gambit",
+      "wins": 4,
+      "draws": 0,
+      "losses": 0
+    },
+    {
+      "level": "expert",
+      "arena": "valley",
+      "name": "Winged Rush",
+      "wins": 4,
+      "draws": 0,
+      "losses": 0
+    },
+    {
+      "level": "expert",
+      "arena": "valley",
+      "name": "Werewolf",
+      "wins": 2,
+      "draws": 1,
+      "losses": 1
+    },
+    {
+      "level": "expert",
+      "arena": "valley",
+      "name": "Minotaur",
+      "wins": 2,
+      "draws": 0,
+      "losses": 2
+    },
+    {
+      "level": "expert",
+      "arena": "valley",
+      "name": "Arthur",
+      "wins": 1,
+      "draws": 0,
+      "losses": 3
+    },
+    {
+      "level": "hard",
+      "arena": "valley",
+      "name": "Shield March",
+      "wins": 11,
+      "draws": 0,
+      "losses": 9
+    },
+    {
+      "level": "hard",
+      "arena": "valley",
+      "name": "Trojan Gambit",
+      "wins": 11,
+      "draws": 1,
+      "losses": 8
+    },
+    {
+      "level": "hard",
+      "arena": "valley",
+      "name": "Winged Rush",
+      "wins": 15,
+      "draws": 0,
+      "losses": 5
+    },
+    {
+      "level": "hard",
+      "arena": "valley",
+      "name": "Werewolf",
+      "wins": 10,
+      "draws": 2,
+      "losses": 8
+    },
+    {
+      "level": "hard",
+      "arena": "valley",
+      "name": "Minotaur",
+      "wins": 13,
+      "draws": 0,
+      "losses": 7
+    },
+    {
+      "level": "hard",
+      "arena": "valley",
+      "name": "Arthur",
+      "wins": 12,
+      "draws": 1,
+      "losses": 7
+    }
+  ]
+}

@@ -50,7 +50,7 @@ Zeus, Odin and Napoleon performed well. Blackbeard scored lowest in these deals.
 
 ## Reproduce
 
-Run from the repository root with Node 24.22.3. [The runner](arena-events.cjs) uses Raider on both sides, with lookahead on Hard and 672 simulations on Expert. Deal indices begin at 9400000 for Volley and 6500000 for the captain comparison before hashing. Hand and planner seeds follow each player when seats reverse. For the earlier results, use commit `63e3871` and the [v5 commands](arena-events.md#reproduce-the-v5-comparison).
+Use commit `81e6056` for v6. See [v7 results](board-v7.md) for the change to friendly blocking. Run from the repository root with Node 24.22.3. [The runner](arena-events.cjs) uses Raider on both sides, with lookahead on Hard and 672 simulations on Expert. Deal indices begin at 9400000 for Volley and 6500000 for the captain comparison before hashing. Hand and planner seeds follow each player when seats reverse. For the earlier results, use commit `63e3871` and the [v5 commands](arena-events.md#reproduce-the-v5-comparison).
 
 ```sh
 for arena in strand valley

@@ -4,12 +4,12 @@
 
 **Give every fighter one moment per duel.** Ten distinct cards each. Five living fighters per side. One 7×7 board on phone and desktop. Energy buys fighters. An active signature uses that fighter’s order and its single charge. A passive spends its charge automatically. Both players can see which charges are left.
 
-These 17 cards and the other 73 compile into shared board v6. See [fighter stats](board-v6.md) and [Legendary orders and counters](board-design.md#legendary-signatures). The earlier eight-card game keeps its original rules.
+These 17 cards and the other 73 compile into shared board v7. See [fighter stats](board-v6.md) and [Legendary orders and counters](board-design.md#legendary-signatures). The earlier eight-card game keeps its original rules.
 
 ## How to read a card
 
 - **Rows** run horizontally from one home edge to the other. Columns run vertically. Moving forward changes columns. Stepping sideways changes rows.
-- **Basics** require a clear row or column. A fighter with range 2 or 3 deals 1 less damage on adjacent basics, minimum 1.
+- **Basics** travel along a row or column through friendly fighters. Enemies and cover block them. A fighter with range 2 or 3 deals 1 less damage on adjacent basics, minimum 1.
 - **Line** on a signature uses a clear shot. **Reach** ignores intervening fighters. Both use circular distance measured from square centers. Adjacent means one shared edge. A diagonal only counts when named.
 - **Shield** absorbs direct damage this round unless stated otherwise. Healing stops at the printed maximum. Check wounds, reach and targets before either plan is revealed.
 - **Passive** appears on three cards. All other signatures are optional. A spent fighter can still move, use a basic attack or hold. Players can change a queued order before locking. A miss after reveal spends the charge.

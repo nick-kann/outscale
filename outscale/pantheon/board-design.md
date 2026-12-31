@@ -13,7 +13,7 @@
 - **Readable consequences.** In the current beta, attacks can happen too fast to follow and remaining health is hard to read. Keep the attack, the health change and the resulting opening visible long enough to connect them.
 - **Same product goals.** Keep instant practice and friend duels, followed by solo progression and later competitive play. The [collection and pack ideas](concept.md#collection-packs-and-progression) and [Rewrite Fate](v1-checklist.md#rewrite-fate) remain relevant. Daily Team Draft and Gauntlet stay independent of ownership.
 
-The [playable beta](https://playoutscale.com/?pantheon=1) uses [shared board v6](board/RULES.md). The earlier eight-card game keeps its original `pantheon-1` rules. Ten cards each is the chosen deck size. The other numbers below are trial settings.
+The [playable beta](https://playoutscale.com/?pantheon=1) uses [shared board v7](board/RULES.md). The earlier eight-card game keeps its original `pantheon-1` rules. Ten cards each is the chosen deck size. The other numbers below are trial settings.
 
 ## First rules to try
 
@@ -111,7 +111,7 @@ Hide his movement and destination from the opponent until the round ends. Reveal
 
 ## Range and blocking
 
-Basic attacks require a clear row or column on the starting board. Friendly and enemy fighters both block the shot. A fighter with printed range above 1 deals 1 less basic damage against an adjacent target, minimum 1. Blackbeard and Napoleon have range 2. Robin Hood, Apollo, Odin and Zeus keep range 3. Signatures and shots linked to Earhart or Einstein follow their own rules.
+Basic attacks travel along a row or column on the starting board. They pass through any number of teammates. An intervening enemy or cover blocks the shot, even when an ally stands on the cover. A fighter with printed range above 1 deals 1 less basic damage against an adjacent target, minimum 1. Blackbeard and Napoleon have range 2. Robin Hood, Apollo, Odin and Zeus keep range 3. Signatures and shots linked to Earhart or Einstein follow their own rules.
 
 For signatures with a radius, use center-to-center distance. An offset is in range if `dx² + dy² ≤ range²`. Range 3 includes two across and two up, and excludes three across and one up. Another fighter on either side blocks a shot if the segment passes through the interior of their square. A corner touch alone is clear. Highlight obstructed targets separately from targets outside the radius.
 

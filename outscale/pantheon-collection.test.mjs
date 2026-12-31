@@ -342,3 +342,33 @@ test('extended lunges need a target and an open path, and new area attacks punis
   eq(n.board['r-mulan'].hp,5-b)
  }
 })
+
+test('v7 basics pass through teammates on both seats, while cover, enemies and signatures keep their rules',()=>{
+ for(const side of [false,true]){
+  const id=name=>side?'r-'+name:name, rival=side?'hercules':'r-hercules'
+  const s=board([id('zeus'),'B4'],[id('tin'),'C4'],[id('robin'),'D4'],[rival,'E4'])
+  const z=id('zeus'),shot=shoot(s,z,'E4')
+  const canShoot=()=>opts(s,z).some(o=>o.victim===rival&&!o.skill)
+  eq(play(s,shot).next.board[rival].hp,4)
+  assert.ok(!opts(s,z).some(o=>o.skill&&o.victim===rival))
+  s.version=c.balanceRulesVersion
+  assert.ok(!canShoot())
+  assert.throws(()=>play(s,shot),/Illegal order/)
+  s.version=c.rulesVersion
+  s.marks=[{kind:'cover',k:pos('C4')}]
+  assert.ok(!canShoot())
+  s.marks=[]
+  s.round=4
+  for(const map of ['strand','valley']){
+   s.map=map
+   assert.ok(!canShoot())
+  }
+  s.round=5
+  assert.ok(canShoot())
+  delete s.board[id('robin')]
+  const enemy=c.spawn('mulan',pos('D4'),!side)
+  s.board[enemy.id]=enemy
+  assert.ok(!canShoot())
+  assert.ok(shoot(s,z,'D4'))
+ }
+})

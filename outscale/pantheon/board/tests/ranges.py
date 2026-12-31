@@ -107,6 +107,7 @@ def check(browser, phone):
     assert page.evaluate("action!=='skill' && !pending && !orders.zeus")
 
     setup([['zeus', 21], ['tin', 22], ['mulan', 23, True], ['david', 9, True]], 13)
+    assert marked('Attack target') == [23]  # Basic fire passes Tin, Chain Lightning cannot.
     press('#commands .skill')
     assert marked('Chain Lightning target') == [9]
     assert 23 not in marked('Chain Lightning range')

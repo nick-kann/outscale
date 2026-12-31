@@ -1,12 +1,14 @@
 // Pantheon board playtest. This module contains no rendering or player input.
 // Coordinates rotate the paper rules sideways. A is home for seat 0, G for seat 1.
-const previousRulesVersion='pantheon-board-90-v3',lastRulesVersion='pantheon-board-90-v4',eventRulesVersion='pantheon-board-90-v5',rulesVersion='pantheon-board-90-v6'
+const previousRulesVersion='pantheon-board-90-v3',lastRulesVersion='pantheon-board-90-v4',eventRulesVersion='pantheon-board-90-v5'
+const balanceRulesVersion='pantheon-board-90-v6',rulesVersion='pantheon-board-90-v7'
 const baseId=id=>id.startsWith('r-')?id.slice(2):id
 const uid=(type,seat)=>seat?'r-'+type:type
 const bySeat=roster=>({...roster,...Object.fromEntries(Object.entries(roster).map(([key,val])=>['r-'+key,val]))})
 const cards=bySeat(fighters)
 const priorCards=bySeat({...fighters,...priorFighters})
-const legacyRules=version=>!!version&&version!==rulesVersion
+const legacyRules=version=>!!version&&version!==rulesVersion&&version!==balanceRulesVersion
+const shotsPassAllies=version=>!version||version===rulesVersion
 const rosterFor=version=>legacyRules(version)?priorCards:cards
 const heroName=id=>cards[id][0],short=id=>({robin:'Robin',reaper:'Reaper',tin:'Tin',wukong:'Wukong',nightingale:'Florence',monster:'Monster',jekyll:'Jekyll',michael:'Michael',mermaid:'Mermaid',horseman:'Horseman',invisible:'Invisible',pigs:'Pig',gingerbread:'Gingerbread',alexander:'Alexander',witch:'Witch',cyclops:'Cyclops',minotaur:'Minotaur'}[baseId(id)]||heroName(id))
 const passive=id=>['ra','werewolf','tin'].includes(baseId(id))
@@ -48,6 +50,7 @@ function boardIndex(board,marks=[],teams=[],event=null,version=rulesVersion){
  }
  tiles.cover=cover
  tiles.event=event
+ tiles.passAllies=shotsPassAllies(version)
  return {sides,tiles,walls,marks,teams,legacy:legacyRules(version)}
 }
 const neighbors=cells.map(k=>cells.filter(i=>distance(k,i)===1))
@@ -70,8 +73,16 @@ function ray(a,b){
  return path
 }
 const rays=cells.map(a=>cells.map(b=>ray(a,b)))
-function blocker(board,a,b,tiles){
- for(const k of rays[a][b]){const u=tiles?tiles[k]:lookup(board,k);if(u)return u;if(tiles?.cover.has(k))return {k,cover:true}}
+// Only ordinary attacks can pass through allies. Cover on their tile still blocks.
+function basicBlocker(board,a,b,tiles,foe){
+ return blocker(board,a,b,tiles,tiles.passAllies?foe:undefined)
+}
+function blocker(board,a,b,tiles,ignoreSide){
+ for(const k of rays[a][b]){
+  const u=tiles?tiles[k]:lookup(board,k)
+  if(u&&(ignoreSide===undefined||u.foe!==ignoreSide))return u
+  if(tiles?.cover.has(k))return {k,cover:true}
+ }
  return null
 }
 function createMatch(decks,seed,map){
@@ -112,7 +123,7 @@ function legal(board,u,round,index=boardIndex(board),hand=index.teams[+u.foe]?.h
  function attack(v,power,skill=false,extra={}){
   options.push({kind:'hit',k:v.k,victim:v.id,skill,hits:[hit(v,power)],...extra})
  }
- for(const v of foes)if((legacy||straight(k,v.k))&&distance(k,v.k)<=rng*rng&&eventAllows(tiles.event,k,v.k)&&!blocker(board,k,v.k,tiles))
+ for(const v of foes)if((legacy||straight(k,v.k))&&distance(k,v.k)<=rng*rng&&eventAllows(tiles.event,k,v.k)&&!basicBlocker(board,k,v.k,tiles,foe))
   attack(v,legacy?atk+(u.bonus||0):basicPower(u,v.k))
  if(!u.ready||passive(id))return options
  const special=(kind,target,extra={})=>options.push({skill:true,kind,k:target.k,victim:target.id,...extra})

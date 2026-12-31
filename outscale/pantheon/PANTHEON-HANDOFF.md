@@ -1,6 +1,6 @@
 # Pantheon shared board handoff
 
-**Shared board v6** — [All 90 fighters](board/README.md) are playable from [Pantheon Beta](https://playoutscale.com/pantheon/) on the OUTSCALE picker. See [the tournament](playtests/board-90.md), [the Raider follow-up](playtests/raider.md), [Palm and ranged counterplay](playtests/counterplay.md) and [implementation assumptions and replay contract](board/RULES.md). Next, review counterplay and the draft rulings with people. The game loads the finished fighter clips. Both board builds use the summon and ability drawings from the effects studies.
+**Shared board v7** — [All 90 fighters](board/README.md) are playable from [Pantheon Beta](https://playoutscale.com/pantheon/) on the OUTSCALE picker. See [the tournament](playtests/board-90.md), [the Raider follow-up](playtests/raider.md), [Palm and ranged counterplay](playtests/counterplay.md) and [implementation assumptions and replay contract](board/RULES.md). Next, review counterplay and the draft rulings with people. The game loads the finished fighter clips. Both board builds use the summon and ability drawings from the effects studies.
 
 | If you are working on… | Start here |
 |---|---|
@@ -12,6 +12,8 @@
 Keep the shared board on its own rules version. Publish only `board/dist/play/` at `/pantheon/`. The homepage Beta button and old practice bookmarks with `?pantheon=1` lead to the shared board. Keep the eight-card game and its replays local. See the [Pages file list](../../.github/workflows/pages.yml). Team Draft and Gauntlet remain independent.
 
 ## Rules and roster sources
+
+**[Shooting through teammates in v7](board/RULES.md#basic-attacks-and-signatures).** Basic attacks pass through teammates. Enemy fighters and cover block as before. Keep signature sight checks separate. Existing saved games through v6 retain friendly blocking. See the [paired bot tests](playtests/board-v7.md).
 
 **[Ranged balance in v6](board-v6.md).** Ordinary attacks now need a clear row or column. Fighters with range above 1 deal 1 less basic damage at point-blank range, minimum 1. Check the [matched results](playtests/board-v6.md) before tuning further. Test Push and Pull from both seats on the same three tiles. Old saved rooms keep their rules and cards, including v5 events.
 
@@ -58,7 +60,7 @@ The original practice game made it easy to miss who hit whom and how much health
 - **Same game on phone and desktop.** Both bring exactly ten distinct fighters. The working field is 7×7, with five active slots per side. Five cards **in hand** is a separate cap. Guarantee the captain plus three shuffled teammates. Draw one in rounds 2–12 if there is room. A full hand defers the draw.
 - **Simultaneous private plans.** Gain 3 energy each recruitment round, capped at 9. Bank unused energy. Recruit zero or more through round 12. Normally place on empty home squares, excluding the one directly in front of a rival about to cross. Arrivals reserve space immediately and first act, take hits and obstruct shots next round.
 - **One order per existing fighter.** Step one cardinal square, attack a chosen target, use a ready active signature or Hold. Each fighter gets one charge per duel, including passives. Hold stays put and skips attacking. It grants no general shield. Sideways movement lets a defender contest a crossing. See [Robin, Mulan and Leonidas](board-design.md#one-position-to-put-on-the-table).
-- **Range and sight.** Use the starting board. Basics are straight. For signatures with a radius use `dx² + dy² ≤ range²`. A Line shot is blocked by the interior of an intervening occupied square on either team. From B2 to D4, C3 blocks. C2 and B3 only touch the corners. Reach ignores intervening fighters. Test cover separately. Projectile artwork has no bearing on legality.
+- **Range and sight.** Use the starting board. Basics are straight and pass through teammates. For signatures with a radius use `dx² + dy² ≤ range²`. A Line shot is blocked by the interior of an intervening occupied square on either team. From B2 to D4, C3 blocks. C2 and B3 only touch the corners. Reach ignores intervening fighters. Test cover separately. Projectile artwork has no bearing on legality.
 - **Resolve once.** Use [the detailed sequence](board-abilities.md#resolution-details). Committed hits land together unless interrupted. Resolve protection, damage and rescues before survivor movement. Ordinary moves require an initially empty destination. Opposing claims cancel both moves. Resolve delayed effects before scoring. Forced movement cannot score.
 - **Win by crossing.** More crossings in the same exchange wins. Remove tied crossers and continue. A wipe alone wins nothing. Draw when neither army nor any possible reinforcement remains, or after round 20 without a winner.
 

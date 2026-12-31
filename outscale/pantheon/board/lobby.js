@@ -153,7 +153,7 @@ function openGuide(){
  (legacyRules(state?.version)?'':'<p><b>Basic attacks.</b> Aim along a clear row or column. Range 2 and 3 fighters deal 1 less damage on adjacent tiles, minimum 1. Signatures and linked shots follow their own rules.</p>')+
  '<p><b>Scout.</b> Blue tiles show attack range. Gold marks show skill range. When inspecting, select the same fighter to switch where available. Lost counts fallen fighters, even after revival.</p></div>'+
  '<div class="sheetTop small">Line of sight <button id="angle"></button></div>'+
- '<div id="sight"><div id="rayGrid"></div><div><b id="result"></b><p>Select a tile to add or remove a fighter. Either side blocks a shot. Signatures can use other angles. Reach ignores cover.</p></div></div>'+
+ '<div id="sight"><div id="rayGrid"></div><div><b id="result"></b><p>Select a tile to add or remove '+(shotsPassAllies(state?.version)?'an enemy. Basic shots pass through allies. Enemies and cover block them.':'a fighter. Either side blocks a shot.')+' Signatures can use other angles. Reach ignores cover.</p></div></div>'+
  '<div class="links tail">'+(mode==='lobby'?'':'<button id="quit">Leave duel</button>')+'<button id="back">'+(mode==='lobby'?'Got it':'Resume')+'</button></div>')
  $('back').onclick=closeSheet
  if(mode==='lobby'&&!playEdition)$('back').insertAdjacentHTML('beforebegin','<a class=labLink href=expert-lab.html>Compare bots</a>')

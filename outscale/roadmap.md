@@ -48,6 +48,7 @@ The default [`relics-5` calendar](balance/relics-v5.json) uses [proposal 8](rost
 ## Devlog and backlog
 
 - [x] **Pantheon arena events in v5** — [Round timing](pantheon/board-design.md#arena-events) and the [forecast](pantheon/board/arena-events.js) use a one-round event every fourth round. The countdown appears briefly above the board every round. Tap the icon beside the map name to reopen the forecast. The [Ash Storm example](pantheon/board/event-demo.js) shows Robin moving next to Tin while basic attacks are disabled for both sides. The [matched trials](pantheon/playtests/arena-events.md) track Forward Volley with and without Tin on the opposing side.
+- [x] **Pantheon v7** — Basic shots pass through teammates. [Paired bot tests](pantheon/playtests/board-v7.md) compare both maps and opponents with and without Tin.
 - [x] **Pantheon ranged balance in v6** — [Straight basic shots and fighter updates](pantheon/board-v6.md) include a Push or Pull choice for Poseidon. Compare the [paired Hard and Expert results](pantheon/playtests/board-v6.md) with the v5 event baseline.
 - [ ] **Pantheon playtest** — Check whether players understand adjacent damage and distinguish straight basic shots from signature patterns. Track single shooters and rush across more decks and deals.
 
