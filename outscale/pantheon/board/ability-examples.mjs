@@ -21,6 +21,14 @@ export function abilityExample(id,roster,legacy=false,pull=true,timed=!legacy){
  const heal=(unit,n,at=1.55)=>change(unit,n,at)
  const guard=(unit,n,at=1.25,end=Infinity)=>events.push({unit,shield:n,at,end})
  const trio=()=>[enemy(1),enemy(2,6,'leonidas'),enemy(3,4,'mulan')]
+ // Multi-row examples use board coordinates. A move may change either axis.
+ let grid
+ const field=(columns,rows,marked=[])=>{grid={columns,rows,marked}}
+ const row=(unit,y)=>{unit.row=y;return unit}
+ const vertical=(unit,y,kind='step',at)=>{
+  move(unit,unit.x,kind,at)
+  unit.move.toRow=y
+ }
  let a,b
  switch(id){
  // Projectiles, damage conditions and follow-up hits.
@@ -35,7 +43,7 @@ export function abilityExample(id,roster,legacy=false,pull=true,timed=!legacy){
  case 'shere':hit(enemy(2),3,'slash');break
  case 'genghis':a=enemy(1);ally(2).reverse=true;hit(a,4);break
  case 'gilgamesh':guard(hero,legacy?1:3);hit(enemy(2),3,'sun');if(!legacy)hit(enemy(3,5,'athena'),2,'sun',1.8);break
- case 'bunyan':a=enemy(1);guard(a,2,0,1.5);ray(hero,a,'slash');change(a,-2);note(hero,'5 hit');break
+ case 'bunyan':a=enemy(1);guard(a,2,0,1.5);ray(hero,a,'slash');change(a,-2);note(hero,'4 hit');break
  case 'zorro':a=enemy(1);hit(a,1);note(a,'−2 skill',2.2);break
  case 'zeus':
   a=hero
@@ -46,23 +54,38 @@ export function abilityExample(id,roster,legacy=false,pull=true,timed=!legacy){
   a=enemy(2);hit(a,legacy?2:3,'arrow',1.3);note(hero,'Next',1.85)
   hit(a,timed?2:3,'sky',2.55);break
  case 'thor':
-  a=enemy(3);hit(a,legacy?2:3,'hammer',1.4);note(hero,timed?'+2 R':'Next',1.8)
-  ray(a,hero,'hammer',2.7);change(a,-2,2.3);break
+  field(3,2,[[1,1],[2,1]])
+  row(hero,1);a=row(enemy(2),1)
+  hit(a,legacy?2:3,'hammer',1.4)
+  if(!legacy)hit(enemy(2,5,'mulan'),1,'splash',1.4,a)
+  note(hero,timed?'+2 R':'Next',1.8)
+  ray(a,hero,'hammer',2.7);change(a,-2,2.15);break
  case 'buddha':
   note(hero,timed?'+2 R':'Next',.45);trio().forEach((u,i)=>{
    if(i===1)note(u,'Hold',0,2)
    hit(u,i===1?1:3,'sky',2.05)
   });break
  case 'wukong':
-  a=enemy(2);hit(a,3,'slash');b=enemy(3,4,'mulan');b.row=-1
-  ally(1,5,id).shade=true;hit(b,2,'sun',1.8,actors.at(-1));break
+  field(3,3)
+  row(hero,1)
+  hit(row(enemy(2),1),3,'staff',1.65)
+  for(const y of [0,2]){
+   const clone=row(ally(0,undefined,id),y)
+   clone.clone=true
+   hit(row(enemy(2,undefined,y?'mulan':'leonidas'),y),2,'staff',1.65,clone)
+  }
+  break
  case 'hades':
   a=ally(1,3,'robin');a.shade=true;a.appear=.75
   hit(enemy(3),2,'arrow',1.85,a);break
- case 'suntzu':case 'ares':
+ case 'ares':
+  a=enemy(1,5,'mulan');b=ally(2,7,'leonidas')
+  note(a,'Mark',.3,2.15)
+  hit(b,2,'slash',1.35,a)
+  hit(a,2,'sun',2.35);break
+ case 'suntzu':
   for(const u of [enemy(1),enemy(2,6,'leonidas')]){
    note(u,'Mark',.45,1.5)
-   if(id==='ares')change(u,-1,1.5)
    hit(u,2,'sky',2.2)
   }
   break
@@ -75,19 +98,28 @@ export function abilityExample(id,roster,legacy=false,pull=true,timed=!legacy){
  case 'joan':hero.x=1;guard(ally(0,2),legacy?1:2);guard(ally(2,3,'leonidas'),legacy?2:4);break
  case 'arthur':hero.x=1;guard(ally(0),legacy?1:3);guard(ally(2,6,'leonidas'),legacy?1:3);break
  case 'michael':
-  a=ally(1);b=enemy(2,4,'mulan');guard(a,legacy?2:4,.75,1.7)
-  ray(b,a,'slash',1.5);hit(b,1,'sun',2.1,a);break
+  field(2,2)
+  row(hero,1);a=ally(0);b=row(enemy(1,4,'apollo'),1)
+  guard(a,legacy?2:4,.45,1.5)
+  if(!legacy)guard(a,2,1.5)
+  ray(b,a,'arrow',1.5);hit(b,1,'sun',2.25);break
  case 'lupin':a=enemy(2);guard(a,3,0,1.35);ray(a,hero,'magic');guard(hero,3,1.55);break
  case 'puss':a=enemy(1);guard(a,2,0,1.35);note(a,'−1 ATK');break
  case 'holmes':a=enemy(2);note(a,'Move',.2);move(a,3);guard(ally(1),3,1.8);break
  case 'tinker':a=ally(1);a.bump=1;enemy(3).bump=-1;note(hero,'Next',1.85);guard(a,3,2);break
- case 'mowgli':a=enemy(2);move(a,1);hit(a,2,'slash',1.8);break
+ case 'mowgli':
+  field(2,2,[[0,0]])
+  row(hero,1);a=enemy(1);move(a,0);hit(a,2,'slash',1.85);break
  case 'achilles':case 'musashi':
   if(id==='achilles'&&!legacy){a=enemy(2);move(hero,1);hit(a,4);note(a,'Duel',1.95);break}
   a=enemy(1);if(id==='achilles')note(a,'Duel',0,1.2)
   ray(a,hero,'slash',1.2);note(hero,'Block',1.2);hit(a,id==='achilles'?5:3,'slash',2);break
  case 'midas':ray(enemy(1),hero,'slash');note(hero,'+2 ◆',1.55);break
- case 'monster':ally(1);hit(hero,2,'arrow',1.55,enemy(3,4,'apollo'));break
+ case 'monster':
+  a=ally(1);b=enemy(3,4,'apollo')
+  note(a,'Target',.2,1.45);ray(b,a,'intercept',1.45)
+  note(a,'Safe',1.45);note(hero,'Guard',.8,2)
+  hit(hero,2,'redirect',2,a);break
  case 'tortoise':hit(hero,1,'slash',1.55,enemy(1));note(hero,'Max 1',0,1.55);break
  case 'tin':hit(hero,1,'bolt',1.55,enemy(3,5,'zeus'));guard(hero,2,.55,1.55);break
  case 'perseus':
@@ -96,7 +128,12 @@ export function abilityExample(id,roster,legacy=false,pull=true,timed=!legacy){
  case 'genie':case 'nightingale':case 'toothfairy':
   a=ally(2,2,'leonidas');if(id==='toothfairy')note(a,'Hold',0,1.55)
   ray(hero,a,'magic');heal(a,{genie:4,nightingale:3,toothfairy:2}[id]);break
- case 'santa':[ally(1,2),ally(2,4,'leonidas'),ally(3,3,'apollo')].forEach((u,i)=>heal(u,1,1.1+i*.38));break
+ case 'santa':{
+  field(2,3);row(hero,1)
+  const wounded=[ally(1,2),ally(1,4,'leonidas'),ally(1,3,'apollo')]
+  wounded.forEach((u,i)=>heal(row(u,i),1,1.1+i*.38))
+  break
+ }
  case 'ra':case 'anubis':
   a=ally(1,0);a.appear=1.35;heal(a,3,1.35);if(id==='anubis')note(hero,'Home',.35);break
  // Steps, carries, displacements and traps.
@@ -108,10 +145,17 @@ export function abilityExample(id,roster,legacy=false,pull=true,timed=!legacy){
   a=enemy(legacy?2:3);if(legacy&&id==='hook')a.row=-1
   if(!legacy)note(a,'Cancel',1.6)
   ray(hero,a,id==='hook'?'hook':'magic',1.25);move(a,1,'slide',1.35);break
- case 'poseidon':
-  a=enemy(!legacy&&pull?2:1)
+ case 'poseidon':{
+  const inward=!legacy&&pull,x=inward?2:1
+  field(3,3,[[x,0],[x,1],[x,2]])
+  row(hero,2)
+  a=enemy(x);b=row(enemy(x,5,'mulan'),2)
   if(!legacy)note(hero,pull?'Pull':'Push',.4)
-  ray(hero,a,'wave',1.3);move(a,3-a.x,'slide',1.35);break
+  ray(hero,a,'wave',1.3);ray(hero,b,'wave',1.3)
+  if(inward)vertical(a,1,'slide',1.35)
+  else move(a,2,'slide',1.35)
+  move(b,inward?1:2,'slide',1.35);break
+ }
  case 'aladdin':case 'hannibal':enemy(1);move(hero,2,'jump');break
  case 'peter':hero.x=1;move(ally(0),2,'jump');break
  case 'bigfoot':hero.x=1;hero.row=-1;a=ally(1,2);a.row=1;move(hero,0);move(a,0);break
@@ -124,27 +168,44 @@ export function abilityExample(id,roster,legacy=false,pull=true,timed=!legacy){
  case 'spartacus':hit(enemy(1,2),2);move(hero,1,'step',2);break
  case 'baba':a=ally(1);move(a,0,'slide');move(hero,1,'jump');guard(a,1,1.7);break
  case 'loki':move(enemy(1),2,'jump');move(enemy(2,6,'leonidas'),1,'slide');break
- case 'hermes':move(hero,2,'jump');move(ally(1),3,'jump');break
- case 'leonardo':a=ally(3);note(a,'Hold',0,1);move(a,1,'slide');break
- case 'pegasus':a=ally(2,2);move(a,1,'jump');break
+ case 'hermes':
+  field(2,3)
+  vertical(hero,2,'jump');vertical(ally(1),2,'jump');break
+ case 'leonardo':
+  field(2,3)
+  hero.x=1;row(hero,2);a=ally(0);note(a,'Hold',.1,1.2);vertical(a,2,'slide',1.2);break
+ case 'pegasus':
+  field(2,2,[[0,0]])
+  row(hero,1);a=row(ally(1,2),1)
+  move(a,0,'jump');a.move.toRow=0;break
  case 'mermaid':a=ally(2);hit(enemy(3),2,'slash',1.15,a);move(a,1,'slide',1.55);break
- case 'gingerbread':move(hero,2);break
- case 'nemo':move(hero,hero.x,'blink');hero.move.toRow=2;break
+ case 'gingerbread':case 'nemo':
+  field(1,3);vertical(hero,2,id==='nemo'?'blink':'step');break
  case 'invisible':move(hero,1,'vanish');break
  case 'heimdall':case 'houdini':
   hero.x=2;move(hero,0,'blink');note(hero,'Home',1.7)
   if(id==='houdini')ray(enemy(3,4,'apollo'),{x:2},'arrow',1.85)
   break
  case 'alice':hero.shrink=true;ray(enemy(3,4,'apollo'),hero,'arrow');note(hero,'Miss',1.55);break
- case 'cheshire':case 'merlin':
-  a=id==='merlin'?ally(1):hero;move(a,2,id==='merlin'?'blink':'decoy')
+ case 'cheshire':
+  field(3,2)
+  vertical(hero,1,'decoy')
+  ray(enemy(2,4,'apollo'),{x:0},'arrow',1.85);note(hero,'Miss',1.85);break
+ case 'merlin':
+  a=ally(1);move(a,2,'blink')
   ray(enemy(3,4,'apollo'),{x:a.x},'arrow',1.85);note(a,'Miss',1.85);break
- case 'cerberus':case 'tesla':case 'frost':
-  if(id==='cerberus'&&!legacy){hit(enemy(1),2);hit(enemy(2,5,'mulan'),2,'slash',1.75);break}
+ case 'cerberus':{
+  const depth=legacy?1:2
+  field(depth+1,3,[1,2].slice(0,depth).flatMap(x=>[[x,0],[x,1],[x,2]]))
+  row(hero,1)
+  hit(enemy(1),2,'slash',1.6)
+  hit(row(enemy(depth,5,'mulan'),2),2,'slash',1.6);break
+ }
+ case 'tesla':case 'frost':
   if(id==='frost'){hero.x=1;move(hero,0,'step',.4)}
   a=enemy(2);move(a,1,'step',1.25)
   if(id==='frost')note(a,'Frozen',2.1)
-  else hit(a,2,id==='tesla'?'bolt':'slash',2.1)
+  else hit(a,2,'bolt',2.1)
   break
  case 'napoleon':a=ally(2);move(a,1);hit(enemy(3),2,'shot',2.1);break
  case 'beowulf':case 'mummy':
@@ -153,16 +214,18 @@ export function abilityExample(id,roster,legacy=false,pull=true,timed=!legacy){
   break
  case 'medusa':a=enemy(2);ray(hero,a,'magic');a.stone=true;note(a,'Stone',1.55);break
  case 'sandman':a=enemy(3);ray(hero,a,'shade');note(a,'Zzz',1.55);break
- case 'earhart':case 'einstein':
-  a=ally(1,3,'robin');ally(2,6,'leonidas');b=enemy(3)
-  if(id==='earhart')note(b,'Spot',.35,1.8)
-  else note(a,'+1 RNG',.35)
-  hit(b,2,'arrow',1.85,a);break
+ case 'earhart':
+  a=ally(1,3,'robin');enemy(2,6,'leonidas');b=enemy(3)
+  note(b,'Spot',.35,1.8);hit(b,2,'arrow',1.85,a);break
+ case 'einstein':
+  field(4,2,[[1,1],[2,1],[3,1]])
+  a=row(ally(0,5,'nemo'),1);b=row(enemy(3),1)
+  note(a,'+1 RNG',.35,1.35);hit(b,2,'shot',1.85,a);break
  case 'odysseus':a=ally(1);a.appear=1.75;note(hero,'Next',1.4);break
  case 'wolf':a=enemy(2);guard(a,2,0,1.55);ray(hero,a,'wave');break
  case 'pigs':case 'snowqueen':break // The built obstacles are the entire effect.
  default:throw Error('Missing ability example for '+id)
  }
- const columns=1+Math.max(1,...actors.map(u=>Math.max(u.x,u.move?.to??0)),id==='snowqueen'?2:0)
- return {id,hero,actors,events,columns,legacy,pull}
+ const columns=grid?.columns??1+Math.max(1,...actors.map(u=>Math.max(u.x,u.move?.to??0)),id==='snowqueen'?2:0)
+ return {id,hero,actors,events,columns,grid,legacy,pull}
 }
