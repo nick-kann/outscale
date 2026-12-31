@@ -165,6 +165,32 @@ with sync_playwright() as pw:
         assert page.locator('#commands .walk .glyph').is_visible()
         assert page.locator('#commands canvas:not(.glyph)').count() == 0
         assert page.evaluate("""()=>getComputedStyle(document.querySelector('#commands .skill'),':before').content==='"i"' """)
+    # Stress the sky space and navigation without changing an unconfirmed move.
+    assert not page.locator('#battleChatButton').count()
+    page.evaluate("""()=>{
+        room={side:0,game:1,names:['Lyra','W'.repeat(16)]}
+        room.chat=mountBattleChat(room,[],()=>{})
+    }""")
+    for w,h in [(320,568),(390,844),(900,540),(1440,900)]:
+        resize(page,w,h,w>=900)
+        page.evaluate("""()=>{
+            for(let i=0;i<5;i++)room.chat.add({side:1,text:'W'.repeat(240)})
+        }""")
+        assert page.evaluate("""()=>{
+            const box=$('battleNotice').getBoundingClientRect(),field=$('field').getBoundingClientRect()
+            const bar=foot(0)[1]-unitSize('robin')-6
+            return box.width>0 && box.left>=field.left && box.right<=field.right &&
+                box.bottom<=field.top+bar*field.width/420+1 &&
+                $('battleChatButton').getBoundingClientRect().right<=$('reactions').firstChild.getBoundingClientRect().left+1
+        }"""), (w,h)
+        page.click('#battleNotice')
+        page.fill('#battleText','Keep moving')
+        page.press('#battleText','ArrowRight')
+        page.press('#battleText','Escape')
+        assert page.locator('#battleChat').is_hidden()
+        assert page.evaluate("mode==='plan' && active==='robin' && pending?.to===22")
+    page.evaluate('leaveRoom()')
+    assert not page.locator('#battleChatButton').count()
     page.keyboard.press('ArrowRight')
     page.wait_for_function("mode==='ready' && orders.robin.to===22")
     # A hidden Trojan Horse passenger must not leak through either meter.

@@ -2,7 +2,7 @@
 import re,sys
 from playwright.sync_api import sync_playwright
 from preview import base,launch
-from play import button,mode,lock,check_reactions
+from play import button,mode,lock,check_reactions,check_battle_chat,send_chat
 
 url=sys.argv[1] if len(sys.argv)>1 else base+'play/'
 with sync_playwright() as pw:
@@ -120,6 +120,7 @@ with sync_playwright() as pw:
     assert guest.inner_text('#ownSide')==host.inner_text('#theirSide')=='Écho'
     print('Two authenticated seats, named requests and reload while inviting')
     check_reactions(host,guest)
+    check_battle_chat(host,guest)
     guest.locator('[data-card=mulan]').click()
     for _ in range(2):
         guest.locator('#hit [data-k="21"]').click()
@@ -135,10 +136,18 @@ with sync_playwright() as pw:
         lock(guest,i)
         guest.wait_for_function("mode==='waiting' && $('chapter').innerText.includes('Orders locked')")
         if i==0:
+            guest.click('#battleChatButton')
+            send_chat(guest,'Your move')
+            host.wait_for_function("$('battleLog').textContent.includes('Your move')")
+            guest.click('#muteNotices')
             guest.reload()
             mode(guest,'waiting')
             assert guest.evaluate('valley && room.match.round===1')
             assert guest.inner_text('#ownSide')=='Écho'
+            assert 'Your move' in guest.locator('#battleLog').text_content()
+            assert guest.locator('#battleNotice').is_hidden()
+            assert guest.locator('#muteNotices').get_attribute('aria-pressed')=='true'
+            assert host.locator('#muteNotices').get_attribute('aria-pressed')=='false'
             print('Reload after locking retained the move')
         if i==1:
             guest.context.set_offline(True)
@@ -180,6 +189,7 @@ with sync_playwright() as pw:
     button(host,'Rematch')
     for p in (host,guest):
         mode(p,'deal')
+        assert 'Your move' in p.locator('#battleLog').text_content()
         assert p.evaluate('valley && room.game===2&&state.round===1')
     # Lock without a connection and recover from a reload before the ACK.
     guest.context.set_offline(True)

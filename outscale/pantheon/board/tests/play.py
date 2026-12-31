@@ -300,6 +300,7 @@ def play(browser):
     guest.goto(link)
     lobby(host,guest)
     check_reactions(host,guest)
+    check_battle_chat(host,guest)
     complete_duel(host, guest)
     assert not errors, errors
 
@@ -355,6 +356,56 @@ def lobby(host, guest):
         assert p.evaluate("valley && $('strand').hidden && $('valley').disabled")
         assert p.locator('#duelLobby').count()==0
     print('Lobby chat, deck selection and mutual readiness passed',flush=True)
+
+
+def send_chat(page,text):
+    page.fill('#battleText',text)
+    page.press('#battleText','Enter')
+    page.wait_for_function("!$('battleText').value")
+
+
+def check_battle_chat(host,guest):
+    for page in (host,guest):
+        assert page.locator('#battleLog p').count()==1
+        assert page.locator('#battleNotice').is_hidden()
+    host.click('#battleChatButton')
+    send_chat(host,'<b>First</b>')
+    guest.wait_for_selector('#battleNotice')
+    guest.wait_for_timeout(1250)
+    send_chat(host,'Second')
+    guest.wait_for_function("$('battleNotice').querySelectorAll('.notices bdi').length===2")
+    assert guest.locator('#battleNotice .notices bdi').all_text_contents()==['<b>First</b>','Second']
+    assert not guest.locator('#battleLog b').count()
+    guest.wait_for_function("$('battleNotice').querySelector('.notices').textContent==='Second'")
+    guest.wait_for_selector('#battleNotice',state='hidden')
+    assert guest.locator('#battleChatButton.unread').count()==1
+    for i in range(5):
+        send_chat(host,'Quick '+str(i))
+    guest.wait_for_function("$('battleNotice').textContent.includes('Quick 4')")
+    assert guest.locator('#battleNotice .notices bdi').all_text_contents()==['Quick 3','Quick 4']
+    assert guest.inner_text('#battleNotice small')=='+3 more'
+    assert guest.evaluate("""()=>{
+        const box=$('battleNotice').getBoundingClientRect(),field=$('field').getBoundingClientRect()
+        return box.left>=field.left && box.right<=field.right &&
+            box.bottom<=field.top+topY*field.width/420 && mode==='deal'
+    }""")
+    guest.click('#battleNotice')
+    assert guest.locator('#battleChat').is_visible()
+    assert guest.locator('#battleLog p').count()==8
+    assert not guest.locator('#battleChatButton.unread').count()
+    guest.click('#muteNotices')
+    guest.click('#closeChat')
+    send_chat(host,'Quiet')
+    guest.wait_for_function("$('battleLog').textContent.includes('Quiet')")
+    assert guest.locator('#battleNotice').is_hidden()
+    guest.click('#battleChatButton')
+    guest.click('#muteNotices')
+    send_chat(guest,'Got it')
+    host.wait_for_function("$('battleLog').textContent.includes('Got it')")
+    assert host.locator('#battleNotice').is_hidden()
+    for page in (host,guest):
+        page.click('#closeChat')
+    print('Battle chat history, independent fades, bursts, mute and reply passed',flush=True)
 
 
 def check_reactions(host, guest):

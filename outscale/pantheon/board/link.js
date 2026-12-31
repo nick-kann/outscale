@@ -40,7 +40,7 @@ async function connectDuel(r,code){
   // An RTC channel can stay open in just one direction after an app
   // switch. Ask the peer still hearing us to also send via the relay.
   const retry=!!r.game&&Date.now()-lastSeen>10000
-  const packet={version,from:id,to:other,ack:received,seq:msg?.seq||0,data:msg?.data,leaving,retry,reaction,reactId:reaction?++reactionSent:undefined}
+  const packet={version,battleChat:true,from:id,to:other,ack:received,seq:msg?.seq||0,data:msg?.data,leaving,retry,reaction,reactId:reaction?++reactionSent:undefined}
   const iv=crypto.getRandomValues(new Uint8Array(12))
   const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:auth(side)},key,encoder.encode(JSON.stringify(packet)))
   if(!leaving&&!live())return
@@ -73,6 +73,8 @@ async function connectDuel(r,code){
     if(from===other)roomError(r,'Your opponent left the duel.')
     return
    }
+   // Older peers treat unknown turn messages as fatal.
+   if(packet.battleChat===true)r.peerChat=true
    const first=!other
    other=from;lastSeen=Date.now();route=path
    if(packet.retry){
@@ -94,7 +96,10 @@ async function connectDuel(r,code){
    if(advanced)queue.shift()
    if(seq===received+1){
     if(data?.type==='lobby'&&r.lobbyEvent)r.lobbyEvent(data)
-    else await receiveTurn(r,data)
+    else if(data?.type==='chat'){
+     if(typeof data.text==='string'&&data.text.length<=240&&data.text.trim())
+      r.chat?.add({side:1-side,text:data.text.trim()})
+    }else await receiveTurn(r,data)
     received=seq
    }
    if(first||seq||advanced&&queue.length)transmit()
@@ -103,8 +108,10 @@ async function connectDuel(r,code){
  // A reaction rides one packet and never enters the reliable turn queue.
  r.react=message=>transmit(false,message)
  r.channel={send(data){
+  if(data.type==='chat'&&queue.length>=4)return false
   queue.push({seq:++sent,data})
   if(queue.length===1)transmit()
+  return true
  }}
  function attach(c){
   if(!live()||!c||direct?.open){c?.close();return}

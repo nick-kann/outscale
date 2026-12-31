@@ -116,12 +116,12 @@ if(roomOrigin&&!/^https:\/\/outscale-pantheon-rooms\.[a-z0-9-]+\.workers\.dev$|^
 const playProgram=[program,read('home-battle.js'),motion,read('../../../src/shared/card-feedback.js'),'const roomOrigin='+js(roomOrigin),
  read('duel-identity.mjs').replaceAll('export ',''),read('saved-duel.js'),
  read('desktop.js'),
- read('menu.js'),read('duel-lobby.js'),read('link.js'),read('friends.js'),read('audio.js'),
+ read('menu.js'),read('duel-lobby.js'),read('battle-chat.js'),read('link.js'),read('friends.js'),read('audio.js'),
  read('reactions.js').replace('REACTION_ATLAS',()=>js(reactions)),'init()'].join('\n')
 const play=read('practice.html')
  .replace('<html lang="en">','<html lang="en" data-play>')
  .replace('<title>Pantheon · Bot Trial</title>','<meta name="robots" content="noindex"><title>Pantheon Beta · OUTSCALE</title>')
- .replace('/*BOARD_STYLES*/',()=>styles+read('play.css')+read('desktop.css')+read('duel-lobby.css')+read('reactions.css'))
+ .replace('/*BOARD_STYLES*/',()=>styles+read('play.css')+read('desktop.css')+read('duel-lobby.css')+read('reactions.css')+read('battle-chat.css'))
  .replace('ASSETS',()=>js(Object.fromEntries(ids.map(id=>[id,'sprites/'+id+'.png']))))
  .replace('PORTRAITS',()=>js(urls))
  .replace('BOARD_PROGRAM',()=>playProgram)

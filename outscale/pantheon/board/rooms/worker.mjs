@@ -126,7 +126,9 @@ export class DuelRoom extends DurableObject {
    if(service.tick(r,now))await this.save(r)
    if(!['sync','watch','create','join'].includes(cmd.type))changed=service.update(r,side,cmd,now)
   }
-  if(changed)await this.save(r)
+  // The sender already receives the updated chat in the POST response.
+  // Avoid a second fetch for every message during a burst.
+  if(changed)await this.save(r,cmd.type==='chat'&&r.game?1-side:undefined)
   if(cmd.type==='watch'){
    const [client,server]=Object.values(new WebSocketPair())
    for(const ws of this.ctx.getWebSockets(String(side)))ws.close(1000,'Replaced')
@@ -136,12 +138,13 @@ export class DuelRoom extends DurableObject {
   }
   return json({...service.view(r,side),now})
  }
- async save(r){
+ async save(r,notifySide){
   await this.ctx.storage.transaction(async txn=>{
    await txn.put('duel',r)
    await txn.setAlarm(r.deadline||r.expires)
   })
-  for(const ws of this.ctx.getWebSockets()){
+  const sockets=notifySide===undefined?this.ctx.getWebSockets():this.ctx.getWebSockets(String(notifySide))
+  for(const ws of sockets){
    try{ws.send(String(r.revision))}catch{/* A disconnected seat can fetch its snapshot. */}
   }
  }

@@ -205,7 +205,7 @@ function mountDuelLobby(r,link,seat={}){
   if(!data.chat.length){
    const tip=document.createElement('p')
    tip.className='chatHint'
-   tip.textContent=data.waiting?'Choose a deck while you wait. Chat opens when the host accepts.':'Messages are shared only in this lobby and disappear when the duel starts.'
+   tip.textContent=data.waiting?'Choose a deck while you wait. Chat opens when the host accepts.':'Only you and your opponent can read this chat. It continues into battle.'
    log.append(tip)
   }
   for(const msg of data.chat){
@@ -322,7 +322,15 @@ function openPeerLobby(r,link){
    if(state.chat.length>32)state.chat.shift()
   }else throw Error('Invalid lobby event')
   if(!r.side)r.channel.send(event)
-  if(state.ready.every(Boolean)){state.chat.length=0;newOnlineMatch(r)}
+  if(state.ready.every(Boolean)){
+   if(r.peerChat){
+    r.chat=mountBattleChat(r,state.chat,({text})=>{
+     if(!r.channel.send({type:'chat',text}))return 'Waiting for connection. Try again.'
+     r.chat.add({side:r.side,text})
+    })
+   }
+   newOnlineMatch(r)
+  }
   else r.hall.update(state,side===r.side)
  }
  r.command=action=>{

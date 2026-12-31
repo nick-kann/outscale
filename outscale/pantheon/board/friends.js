@@ -14,6 +14,7 @@ function leaveRoom(){
  displayRoster(rulesVersion)
  const r=room
  r?.hall?.remove()
+ r?.chat?.remove()
  r?.disconnect?.()
  room=null
  if(r)document.body.classList.remove('privateTurn')

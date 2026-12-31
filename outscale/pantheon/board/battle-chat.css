@@ -1,0 +1,97 @@
+/* Use the same nav row at every phase so unread messages never move the board. */
+nav #battleChatButton{
+ position:relative;width:4.8em;min-width:0;height:100%;padding:0 .4em 0 0;
+ font:600 clamp(15px,2vh,21px) Book;letter-spacing:.075em;color:#ffdf9c
+}
+#battleChatButton.unread:after{
+ content:'';position:absolute;right:0;top:calc(50% - 3px);width:6px;height:6px;
+ background:#ffe3a0;box-shadow:0 0 6px 1px #ff992f90;transform:rotate(45deg)
+}
+nav:has(#reactions[hidden]) #battleChatButton{display:none}
+@media(max-width:1040px){
+ nav:has(#battleChatButton):has(#reactions:not([hidden])){
+  grid-template-columns:min(15%,85px) minmax(0,190px) 60px 40px 80px
+ }
+ nav #battleChatButton{grid-area:1/3;width:60px;font-size:13px}
+ nav #battleChatButton.unread:after{width:5px;height:5px;right:3px}
+ nav:has(#battleChatButton) #reactions>button{grid-area:1/4}
+ nav:has(#battleChatButton) .audioControls{grid-area:1/5}
+ nav:has(#battleChatButton) #reactionPicker{grid-column:2/4;z-index:1}
+ nav:has(#battleChatButton):has(#reactions>button[aria-expanded=true]) #battleChatButton{visibility:hidden}
+}
+@media(max-width:379px){
+ nav:has(#battleChatButton) #mapTitle{font:500 13px/1 Book;text-align:center;white-space:normal}
+ nav:has(#battleChatButton) #arenaName{gap:0}
+ nav:has(#battleChatButton) #watch{font-size:13px}
+}
+
+/* One stepped frame holds both lines between the scoreboard and row one. */
+#battleNotice{
+ --edge:polygon(0 5px,3px 5px,3px 2px,6px 2px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 2px,calc(100% - 3px) 2px,calc(100% - 3px) 5px,100% 5px,100% calc(100% - 5px),calc(100% - 3px) calc(100% - 5px),calc(100% - 3px) calc(100% - 2px),calc(100% - 6px) calc(100% - 2px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 2px),3px calc(100% - 2px),3px calc(100% - 5px),0 calc(100% - 5px));
+ position:absolute;z-index:8;left:50%;top:calc(56px + var(--sky-room)/2);transform:translate(-50%,-50%);
+ isolation:isolate;display:flex;align-items:center;gap:.68em;padding:0 1.1em;max-width:94%;width:max-content;
+ min-height:min(2.22em,var(--sky-room));max-height:var(--sky-room);
+ font:500 min(17.5px,calc((var(--sky-room) - 6px)/2.14))/1.07 Book;text-align:left;color:#fff2d4;
+ white-space:nowrap;text-shadow:0 1px 2px #000;filter:drop-shadow(0 2px 2px #11061195);touch-action:pan-y
+}
+#battleNotice:before,#battleNotice:after{
+ content:'';position:absolute;inset:0;z-index:-2;clip-path:var(--edge);
+ background:linear-gradient(90deg,#efc986,#ab7845 13%,#92633f 50%,#ab7845 87%,#efc986)
+}
+#battleNotice:after{
+ inset:1px;z-index:-1;
+ --stud:linear-gradient(#e8b568,#e8b568) no-repeat;
+ background:var(--stud) left 5px top 4px/2px 2px,var(--stud) right 5px top 4px/2px 2px,
+  var(--stud) left 5px bottom 4px/2px 2px,var(--stud) right 5px bottom 4px/2px 2px,
+  linear-gradient(105deg,#311c24,#18121e 63%,#271820)
+}
+#battleNotice>bdi{color:#ffb27f;font-weight:650;max-width:27%;flex:none}
+#battleNotice bdi{display:block;overflow:hidden;text-overflow:ellipsis}
+#battleNotice i{width:1px;flex:none;height:1.2em;background:linear-gradient(transparent,#eac178,transparent);position:relative}
+#battleNotice i:after{content:'';position:absolute;background:#eac178;width:3px;height:3px;left:-1px;top:calc(50% - 1.5px);transform:rotate(45deg)}
+#battleNotice .notices{min-width:0;overflow:hidden;padding-block:3px}
+#battleNotice .notices bdi:first-child:not(:last-child){color:#c3ac9e}
+#battleNotice small{color:var(--gold);font-size:.82em}
+#battleNotice:focus-visible{outline-offset:1px}
+#field:has(#battleNotice:not([hidden])) #goals{clip-path:inset(var(--flag-top) 0 0)}
+#play:has(#forecast:not([hidden]),#sheet:not([hidden]),#message:not([hidden]),.reactionBubble,#omens:not(:empty)) #battleNotice{visibility:hidden}
+#play:has(.duelClock:not([hidden])) #battleNotice{max-width:74%;left:40%}
+
+#dock:has(#battleChat:not([hidden]))>:is(section,footer){visibility:hidden}
+#battleChat{
+ position:absolute;z-index:15;inset:auto 0 0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;
+ padding:0 4% 4%;color:#fff1d6;font:500 18px/1.23 Book;
+ background:linear-gradient(#0c081400,#110d18f7 19%,#0f0b14 80%)
+}
+#battleChat .chatBar{
+ display:flex;align-items:center;padding:2px 0;border-block:1px solid;border-image:var(--line) 1
+}
+#battleChat .chatBar b{margin-right:auto;color:#ffdda0;letter-spacing:.12em;font-size:.95em}
+#battleChat button{margin-left:1.25em;font:600 .86em Book;color:#ffe2ab;min-height:40px}
+#battleChat button:disabled{opacity:.55;cursor:default}
+#battleChat form{display:flex;gap:8px}
+#battleText{
+ font:500 1em Book;color:#ffefd3;width:100%;min-width:0;padding:.55em .62em;background:#09070dd4;
+ border:0;border-bottom:1px solid #ae7f47;outline-color:var(--gold);user-select:text;-webkit-user-select:text
+}
+#battleText::placeholder{color:#c4ae99}
+#battleChat form button{
+ margin-left:0;padding:0 1.3em;background:linear-gradient(#693826,#44251e);letter-spacing:.05em;
+ box-shadow:inset 0 0 0 2px #321e1c;border:1px solid #e2ac65
+}
+#chatError{color:#ffb27f;padding-bottom:.4em}
+#battleLog{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8e6546 transparent;
+ margin-block:.6em .9em;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+#battleLog:empty:after{content:'Only you and your opponent can read this chat.';color:#cab9ab}
+#battleLog p{margin:0}
+#battleLog p+p{margin-top:.6em}
+#battleLog bdi:first-child{margin-right:.65em;font-weight:650;color:#ffb27f}
+#battleLog .mine bdi:first-child{color:#9eeaff}
+@media(min-width:900px) and (min-height:540px) and (min-aspect-ratio:6/5){
+ #play #battleNotice{font-size:min(14px,calc((var(--sky-room) - 6px)/2.14));max-width:90%;left:50%}
+ #battleChat{padding:0 5% 5%;font-size:clamp(17px,2.5vh,26px);background:linear-gradient(#100b1600,#100b16c9 30%,#100b16f0)}
+ #play[data-mode=plan] #dock:has(#battleChat:not([hidden])):has(#signature[hidden]) #plan{visibility:visible}
+ #play[data-mode=plan] #dock:has(#battleChat:not([hidden])) #commands{visibility:hidden}
+ #play[data-mode=plan] #dock:has(#signature[hidden]) #battleChat{height:54%}
+}
+#battleNotice .notices:before{clip-path:var(--edge);opacity:.055}

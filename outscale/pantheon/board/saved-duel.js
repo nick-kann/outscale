@@ -80,6 +80,19 @@ function startSavedDuel(s){
   return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},signal,
    body:JSON.stringify({...action,version:rulesVersion,token:s.token}),cache:'no-store',referrerPolicy:'no-referrer'})
  }
+ // Chat has its own acknowledgment. Never replace an offline lock, discard
+ // a draft or apply an out-of-order position from a chat response.
+ async function sendChat(message){
+  const res=await request({type:'chat',game:r.game,...message},AbortSignal.timeout(10000))
+  if(!res.ok){
+   if(res.status===429||(await res.json()).error==='slow')return 'Slow down and try again.'
+   return 'Could not send. Try again.'
+  }
+  // The ordinary socket notification will refresh the position if needed.
+  // Only merge new lines here so a concurrent turn response always wins.
+  const data=await res.json()
+  if(live())r.chat.update(data.chat)
+ }
  function end(message){
   forget=true
   roomError(r,message)
@@ -92,6 +105,8 @@ function startSavedDuel(s){
   deadline=data.deadline?Date.now()+data.deadline-data.now:0
   if(data.game){
    r.hall?.remove()
+   if(r.chat)r.chat.update(data.chat)
+   else if(data.chat)r.chat=mountBattleChat(r,data.chat,sendChat,s)
    if(!previous&&data.map)arena(data.map==='valley')
   }
   if(!data.game&&r.hall){

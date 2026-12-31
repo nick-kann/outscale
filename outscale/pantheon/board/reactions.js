@@ -88,6 +88,7 @@ const reactions=(()=>{
   layout(){
    // Clear the highest possible health bar even on a short, wide field.
    const bar=round(foot(0)[1])-unitSize('robin')-6
+   $('field').style.setProperty('--sky-room',Math.max(1,bar-56)+'px')
    $('field').style.setProperty('--bubble-scale',min(1,(bar-56)/64))
   },
   receive(r,message){

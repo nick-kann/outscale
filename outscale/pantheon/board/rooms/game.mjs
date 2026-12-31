@@ -14,6 +14,7 @@ export function gameService(core){
    deck.every(id=>typeof id==='string'&&Object.hasOwn(core.fighters,id))
  }
  function start(r,now){
+  r.chat??=r.lobby?.chat||[]
   delete r.lobby
   r.game++
   r.match=core.createMatch(r.decks,crypto.getRandomValues(new Uint32Array(1))[0],[core.eventRulesVersion,core.balanceRulesVersion,core.rulesVersion].includes(r.version)?r.map:undefined)
@@ -92,8 +93,18 @@ export function gameService(core){
     r.decks.push(cmd.deck)
     start(r,now)
    }
+  }else if(cmd.type==='chat'){
+   requireRule(r.tokens[side]&&cmd.game===r.game&&(r.lobby||r.game),'stale')
+   requireRule(typeof cmd.text==='string'&&cmd.text.trim()&&cmd.text.length<=240&&
+    typeof cmd.id==='string'&&/^[a-f0-9]{32}$/.test(cmd.id),'chat')
+   // Existing rooms may predate battle chat. Keep the request ID private.
+   const chat=r.lobby?r.lobby.chat:(r.chat??=[])
+   if(chat.some(m=>m.side===side&&m.id===cmd.id))return false
+   if(r.game)requireRule(chat.filter(m=>m.side===side&&m.at>now-4000).length<8,'slow')
+   chat.push({id:cmd.id,side,text:cmd.text.trim(),at:now,seq:r.revision+1})
+   if(chat.length>32)chat.shift()
   }else if(r.lobby){
-   const {ready,chat}=r.lobby
+   const {ready}=r.lobby
    requireRule(r.tokens[side]&&cmd.game===0,'stale')
    if(cmd.type==='admit'){
     requireRule(side===0&&r.request&&r.request.id===cmd.request&&typeof cmd.accept==='boolean','stale')
@@ -125,12 +136,6 @@ export function gameService(core){
    }else if(cmd.type==='clock'){
     requireRule(!side&&!ready.some(Boolean)&&typeof cmd.timed==='boolean','stale')
     r.timed=cmd.timed
-   }else if(cmd.type==='chat'){
-    requireRule(typeof cmd.text==='string'&&cmd.text.trim()&&cmd.text.length<=240&&
-     typeof cmd.id==='string'&&/^[a-f0-9]{32}$/.test(cmd.id),'chat')
-    if(chat.some(m=>m.side===side&&m.id===cmd.id))return false
-    chat.push({id:cmd.id,side,text:cmd.text.trim()})
-    if(chat.length>32)chat.shift()
    }else throw new Rejected('stale')
   }else{
    requireRule(r.game&&r.game===cmd.game,'stale')
@@ -174,6 +179,7 @@ export function gameService(core){
    joined:r.tokens.length===2,ready:r.lobby.ready.slice(),
    chat:r.lobby.chat.map(({side,text})=>({side,text})),deck:r.decks[side]}
   if(!r.game)return out
+  out.chat=(r.chat||[]).map(({side,text,seq})=>({side,text,seq}))
   const review=r.review
   if(review&&!review.ready[side]){
    // A passenger and the next draw stay off the wire until Next round.

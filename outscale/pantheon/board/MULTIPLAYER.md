@@ -18,7 +18,15 @@ A room with two players lasts 24 hours from the last accepted action. Returning 
 - **Orders locked** means the server has saved the move. **Saving orders** means this browser will retry the same submission. Unsent drafts are local to the player. Use the same phone and browser. Private windows, clearing site data or changing browsers can lose the private key. Closing a tab does not end a match.
 - New saved links end in an eight-character fragment such as `#K7M4X2Q9`. Existing `#duel=v3-` invitations keep their original join flow. A build without the room service uses a `#p=` link with a 22-character key. Those and earlier `#duel=v2-` peer links connect directly and require both tabs to stay open.
 
-The saved lobby keeps the latest 32 messages, each up to 240 characters. Messages disappear when the duel begins or the room is deleted. Keep the link private. Leaving before approval withdraws your request. Leaving after approval closes the lobby for both players.
+Keep the link private. Leaving before approval withdraws your request. Leaving after approval closes the lobby for both players.
+
+## Battle chat
+
+Select **CHAT** beside the Kraken or tap an incoming message to read and reply. On desktop the conversation opens over the commands. On a phone it replaces the bottom controls. Choose **Close**, press Escape or tap outside to return to your orders. Opening chat leaves the turn clock running.
+
+The gold diamond marks unread messages. The banner holds two lines above the board. Each fades after four seconds. During a burst, newer messages replace older ones and a count shows how many more arrived. Swipe sideways to dismiss the banner or choose **Mute** to turn off previews. You can still read messages in chat.
+
+The most recent 32 messages carry over from the lobby through rematches. Each can contain up to 240 characters. Saved rooms keep the conversation until the room expires or is deleted. Reloading restores the log without replaying banners. Each player can send up to eight battle messages in four seconds in a saved room. Peer play requires two clients that support battle chat. Bot matches and pass and play have no chat.
 
 During play, [Kraken reactions](README.md#kraken-reactions) travel once over the authenticated room socket or in a v2 peer packet. Only the other seat receives them. Every tap restarts that player’s picture and sound on both screens. The receiver checks the game number and filters duplicate peer packets. Saved rooms cap bursts at 30 taps per second per connection. Reconnecting never replays them. They leave orders, revisions, deadlines and room expiry unchanged.
 
