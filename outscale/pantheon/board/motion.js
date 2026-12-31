@@ -9,7 +9,7 @@ const fighterMotion=(()=>{
  portrait.id='actorPose'
  portrait.setAttribute('aria-hidden','true')
  $('heroBox').append(portrait)
- let actors=[],timer,since=performance.now(),filmOffset=0
+ let actors=[],timer,exhibition,since=performance.now(),filmOffset=0
  function sheet(id){
   const key=baseId(id)
   if(!cache.has(key)){
@@ -20,7 +20,7 @@ const fighterMotion=(()=>{
   }
   return cache.get(key)
  }
- function mount(board){
+ function mount(board,home=false){
   // Aiming and assigning orders rebuild the DOM. Keep the idle cycle running.
   if(mode==='end')since=performance.now()
   if(mode==='film')filmOffset=film.slice(0,beat).reduce((ms,b)=>ms+b.duration,0)
@@ -36,6 +36,7 @@ const fighterMotion=(()=>{
    el.querySelector('.sprite').after(tile)
    return {u,el,tile,ctx:tile.getContext('2d'),img:sheet(u.id),clips:atlas.fighters[baseId(u.id)],frame:-1}
   })
+  exhibition=home?homeBattle(actors):null
   paint()
  }
  function poseAt(u,ms){
@@ -74,14 +75,16 @@ const fighterMotion=(()=>{
  }
  function paint(){
   clearTimeout(timer)
-  if(document.hidden||!$('sheet').hidden)return
+  if(document.hidden||!$('sheet').hidden||$('duelLobby')?.open)return
   const now=performance.now()
-  let wait=Infinity
+  const demo=mode==='lobby'&&exhibition
+  let wait=demo?demo(now,abridge.matches):Infinity
   for(const a of actors){
    if(!a.img.naturalWidth||!a.tile.isConnected)continue
-   const [name,ms]=poseAt(a.u,now-since),clip=a.clips[name]
+   const [name,ms]=(demo&&a.action)||poseAt(a.u,now-since),clip=a.clips[name]
    const {frame,remaining}=abridge.matches?{frame:clip.sequence[clip.still][0],remaining:Infinity}:sample(clip,ms)
    wait=Math.min(wait,remaining)
+   if(a.tile.dataset.pose!==name)a.tile.dataset.pose=name
    if(a.frame===frame)continue
    a.ctx.clearRect(0,0,atlas.width,atlas.height)
    draw(a.ctx,a.img,atlas,frame,...atlas.anchor,a.u.foe)
@@ -91,11 +94,10 @@ const fighterMotion=(()=>{
     portrait.hidden=false
     $('actor').hidden=true
    }
-   a.tile.dataset.pose=name
    a.frame=frame
    a.el.classList.add('animated')
   }
-  if(mode!=='film'&&isFinite(wait))timer=setTimeout(paint,Math.max(16,Math.ceil(wait)))
+  if(mode!=='film'&&isFinite(wait))timer=setTimeout(paint,Math.max(demo?50:16,Math.ceil(wait)))
  }
  document.addEventListener('visibilitychange',paint)
  abridge.addEventListener('change',paint)

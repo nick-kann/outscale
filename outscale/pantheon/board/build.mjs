@@ -113,7 +113,7 @@ const motion=read('motion.js').replace('MOTION_ATLAS',()=>js(atlas))
  .replace('MOTION_PLAYER',()=>read('../motion/preview/player.js').replaceAll('export function','function'))
 const roomOrigin=process.env.PANTHEON_ROOMS||''
 if(roomOrigin&&!/^https:\/\/outscale-pantheon-rooms\.[a-z0-9-]+\.workers\.dev$|^http:\/\/(127\.0\.0\.1|localhost):[0-9]+$/.test(roomOrigin))throw Error('Invalid Pantheon service origin')
-const playProgram=[program,motion,'const roomOrigin='+js(roomOrigin),read('saved-duel.js'),
+const playProgram=[program,read('home-battle.js'),motion,read('../../../src/shared/card-feedback.js'),'const roomOrigin='+js(roomOrigin),read('saved-duel.js'),
  read('desktop.js'),
  read('menu.js'),read('duel-lobby.js'),read('link.js'),read('friends.js'),read('audio.js'),
  read('reactions.js').replace('REACTION_ATLAS',()=>js(reactions)),'init()'].join('\n')

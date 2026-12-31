@@ -12,13 +12,59 @@
 #play[data-mode=lobby]:has(.front) #crest small{font-size:15px;letter-spacing:5px}
 #play #lobby.front h2{margin-top:0;margin-bottom:9px;letter-spacing:2.5px}
 #lobby.front #profiles{display:grid;gap:11px;margin:0 25px}
-#lobby.front #profiles button,#premades button{border:1px solid #96714b8f;background:linear-gradient(102deg,#49312bba,#281a1fcc 72%,#140e15e6);box-shadow:inset 0 0 0 3px #120d19,0 3px 7px #07040977}
-#lobby.front #profiles button{height:77px;font-size:27px;color:#ffdda2;gap:16px;padding:0 19px}
-#lobby.front #profiles button:nth-child(2){background:linear-gradient(110deg,#11303b,#11151d);border-color:#74939296}
+#premades button{border:1px solid #96714b8f;background:linear-gradient(102deg,#49312bba,#281a1fcc 72%,#140e15e6);box-shadow:inset 0 0 0 3px #120d19,0 3px 7px #07040977}
+/* Keep each face and its sprite together as the bottom edge compresses. */
+#lobby.front #profiles button{
+ --rim:#85532e;--shine:#ffcf8880;--depth:5px;
+ height:77px;font-size:27px;color:#ffdda2;gap:16px;padding:0 19px;
+ border:2px solid #cb9558;background:linear-gradient(105deg,#593729,#332027 72%,#1d131d);
+ box-shadow:inset 0 0 0 2px #150f18,inset 0 4px var(--shine),inset 0 -5px #08061170,
+  0 var(--depth) var(--rim),0 calc(var(--depth) + 2px) #090610,0 7px 9px #06040da1;
+}
+#lobby.front #profiles button::before{content:'';position:absolute;inset:-5px 0 -3px}
+#lobby.front #profiles button:nth-child(2){--rim:#28515b;--shine:#9deaff55;background:linear-gradient(110deg,#18424d,#102631 72%,#11151d);border-color:#609ba5}
 #lobby.front #profiles img{width:64px;height:70px;filter:drop-shadow(1px 3px 1px #060612)}
-#lobby.front #profiles button:hover,#premades button:hover{border-color:#e1ac6f}
+#profiles:has(button[data-style]){display:grid;gap:5px;margin-inline:14px}
+#profiles button[data-style]{height:54px;padding:0 10px;gap:8px}
+#profiles button[data-style],#levelChoice button{
+ border:1px solid #644637;border-image:none;background:#1b131dd9;
+ box-shadow:inset 0 2px #ffcf8820,0 2px #432b28;
+}
+#profiles button[data-style][aria-pressed=true],#levelChoice button[aria-pressed=true]{
+ background:linear-gradient(110deg,#4e3024,#261920);border-color:#cd9659;
+}
+#profiles button[data-style]:is(:active,.is-pressed),#levelChoice button:is(:active,.is-pressed){
+ box-shadow:inset 0 2px #120c17;
+}
+#play[data-mode=lobby] #tools :is(button,.homeLink){
+ display:flex;align-items:center;padding:.46em .64em;min-height:44px;border:1px solid #916643;background:#291b20;
+ box-shadow:inset 0 2px #f5c39135,0 3px #58372a,0 4px #090610;
+}
+#play[data-mode=lobby] #tools button+button:before{display:none}
+#play[data-mode=lobby] #tools .go,#play[data-mode=lobby] #resumeDuel{background:#483023;border-color:#c29058}
+#play[data-mode=lobby] #tools :is(button,.homeLink):is(:active,.is-pressed){
+ transform:none;box-shadow:inset 0 2px #140c17,0 1px #58372a;
+}
+#play[data-mode=lobby] :is(#profiles button,#levelChoice button,#tools>*,#premades button,.links button),
+body:has(#play[data-mode=lobby]) nav button{
+ transition:translate .15s,filter .15s,box-shadow .15s;touch-action:manipulation;
+}
+@media (hover:hover){
+ #lobby #profiles button:hover,#levelChoice button:hover,#premades button:hover{border-color:#ffe7ad}
+ #lobby.front #profiles button:hover{translate:0 -1px}
+}
+#play[data-mode=lobby] :is(#profiles button,#levelChoice button,#tools>*,#premades button,.links button):not(:disabled):is(:active,.is-pressed),
+body:has(#play[data-mode=lobby]) nav button:enabled:is(:active,.is-pressed){
+ translate:0 2px;opacity:1;filter:brightness(.88);transition-duration:60ms;
+}
+#play[data-mode=lobby] #lobby.front #profiles button:is(:active,.is-pressed){translate:0 4px;--depth:1px}
 #lobby.front #profiles small{font-size:18px}
+#play[data-mode=lobby] #desc:empty{display:none}
 #play:has(.front):has(#tools .homeLink) #tools{margin:auto}
+@media(prefers-reduced-motion:reduce){
+ #play[data-mode=lobby] :is(#profiles button,#tools>*,#premades button,.links button,#levelChoice button),
+ body:has(#play[data-mode=lobby]) nav button{translate:none!important}
+}
 .homeLink{display:block;color:#e1cba9;text-decoration:none;font:500 18px Book;padding:10px 12px}
 #play #premades{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;min-height:0;display:grid;align-content:start;gap:8px;flex:1;padding-block:12px;scrollbar-width:thin}
 #premades button{display:flex;align-items:center;text-align:left;gap:14px;padding-right:10px;color:#f9e1b7;font-size:23px;line-height:1.07;height:84px;overflow:hidden}

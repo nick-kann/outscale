@@ -135,6 +135,8 @@ Once a range-three opponent advances, all three personalities consider combined 
 
 ## Art and playback
 
+**Home screen.** The [12-second exhibition](board/home-battle.js) runs on the [fighter timer](board/motion.js) for the home and two-player choices. Keep the bot picker on its actual deck previews. The exhibition uses existing sheets and effect painters, caps scheduled updates at 20 Hz, stops behind menus and stays still with reduced motion. [Menu styles](board/play.css) use OUTSCALE’s shared touch feedback. After building, run `python3 outscale/pantheon/board/tests/home.py` to check both arenas, touch and mouse presses, the loop and reduced motion.
+
 **Damage on contact.** [Impact timing](board/impacts.js) uses projected loss events and the existing film clock. Keep projectile endpoints, signature timing and HP changes together. After building, run `python3 tests/impacts.py` from the board folder for both viewpoints, pause, rewind, skip, reduced motion, Quick Draw, Chain Lightning and delayed damage. For Kraken reactions, [the duel test](board/tests/play.py) opens both pickers before checking overlap. Each clip lasts two seconds, so waiting through both replay checks can miss a valid overlap.
 
 **Keep the approved interaction direction.** Use the side-facing board and compact lower controls from the round study. Keep all 49 cells and both goals readable at 320 × 568 and 390 × 844 as well as desktop. Reflow controls to avoid scrolling during a turn. Stagger crowded ranks, layer by foot height and move health bars aside. Preserve fighter size through a flank and facing through vertical steps.

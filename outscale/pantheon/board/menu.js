@@ -65,7 +65,7 @@ function frontDoor(){
  $('desc').textContent=''
  if(menuStep==='friends')footnote('Two-player duel','Both pick a deck',[['Back',()=>{menuStep='home';render()},'quiet']])
  else{
-  $('tools').innerHTML='<a class="homeLink" href="/">Back to OUTSCALE</a>'
+  $('tools').innerHTML='<a class="homeLink mode-link" href="/">Back to OUTSCALE</a>'
   const saved=latestDuel()
   if(saved){
    const btn=document.createElement('button')

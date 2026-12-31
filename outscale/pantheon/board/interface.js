@@ -11,10 +11,10 @@ function showRanks(id,count){
  const helmets=label.closest('.fighters').querySelectorAll('canvas')
  helmets.forEach((el,i)=>el.classList.toggle('lit',i<count))
 }
-function body(board){
+function body(board,exhibition=false){
  $('bodies').innerHTML=units(board).map(u=>pawn(u,false,board)).join('')
  for(const u of units(board))fitBar($('u-'+u.id),pose(u,board))
- if(playEdition)fighterMotion.mount(board)
+ if(playEdition)fighterMotion.mount(board,exhibition)
  else installIdle()
  const living=units(board).filter(u=>u.hp>0)
  const rivals=living.filter(u=>u.foe).length

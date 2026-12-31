@@ -10,13 +10,16 @@ let customRival=null,editingRival=false
 const rivalDeck=()=>customRival||styles[profile].deck
 function showLobby(){
  const duel={}
- for(const [side,list] of [deck,rivalDeck()].entries()){
-  for(const [i,k] of (side?[25,19,33]:[23,15,29]).entries()){
+ const exhibition=playEdition&&menuStep!=='bot'
+ const sides=exhibition?homeLineup:[deck,rivalDeck()]
+ const tiles=exhibition?[[23,8,36],[25,12,40]]:[[23,15,29],[25,19,33]]
+ for(const [side,list] of sides.entries()){
+  for(const [i,k] of tiles[side].entries()){
    const u=spawn(list[i],k,!!side);duel[u.id]=u
   }
  }
- body(duel)
- for(const k of [23,25])baseRing(ground,...foot(k),22,5,k===23?gold:amber)
+ body(duel,exhibition)
+ if(!exhibition)for(const k of [23,25])baseRing(ground,...foot(k),22,5,k===23?gold:amber)
  if(playEdition&&frontDoor())return
  $('profiles').innerHTML=Object.entries(styles).map(([key,d])=>
   '<button data-style="'+key+'" aria-pressed="'+(key===profile)+'"><canvas class="glyph"></canvas><img src="'+assets[(customRival||d.deck)[0]]+'" alt=""><span>'+d.title+'<small>'+(customRival?'Custom deck · '+short(customRival[0]):d.line)+'</small></span></button>').join('')

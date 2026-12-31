@@ -143,6 +143,7 @@ For additional checks, run the following from `outscale/pantheon/board/` after b
 ```sh
 node tests/puzzles.cjs
 node tests/tier-games.cjs 672 lookahead 2 288
+python3 tests/home.py
 python3 tests/play.py
 python3 tests/follow.py
 python3 tests/runner_warning.py
