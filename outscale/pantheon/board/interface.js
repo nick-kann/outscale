@@ -81,7 +81,7 @@ function runnerWarnings(legal=home()){
 }
 const homeReason=k=>k==null||X(k)!==0?'Summon on the left edge':lookup(planning(),k)?'That tile is occupied':lookup(start,k+1)?.foe?'A runner threatens that square':'Reserved or blocked'
 function choices(id,a){
- const options=legal(start,start[id],state.round,planIndex(),hand)
+ const options=legal(start,start[id],state.round,planIndex(),hand,a==='hit'?cells:[])
  if(orders.earhart?.kind==='earhart'&&id!=='earhart'){
   const shot=spotted(start[id],orders.earhart,start)
   if(shot&&!options.some(o=>isBasic(o)&&o.k===shot.k))options.push(shot)
@@ -117,7 +117,7 @@ function sections(){
  $('lobby').hidden=$('crest').hidden=mode!=='lobby'
  preview.querySelector('header').hidden=mode==='lobby'
  const reading=mode==='inspect'||mode==='deal'&&card&&!grab?.live||
-  mode==='plan'&&(action==='skill'||action==='hit'&&pending)
+  mode==='plan'&&(action==='skill'||action==='hit'&&pending&&!pending.tileShot)
  $('signature').hidden=!reading
  if(!reading)abilityDemo.hide()
  $('deal').hidden=mode!=='deal'

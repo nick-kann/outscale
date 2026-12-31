@@ -1,6 +1,6 @@
 # Pantheon shared board handoff
 
-**Shared board v8** — [All 90 fighters](board/README.md) are playable from [Pantheon Beta](https://playoutscale.com/pantheon/) on the OUTSCALE picker. See [the tournament](playtests/board-90.md), [the Raider follow-up](playtests/raider.md), [Palm and ranged counterplay](playtests/counterplay.md) and [implementation assumptions and replay contract](board/RULES.md). Next, review counterplay and the draft rulings with people. The game loads the finished fighter clips. Both board builds use the summon and ability drawings from the effects studies.
+**Shared board v9** — [All 90 fighters](board/README.md) are playable from [Pantheon Beta](https://playoutscale.com/pantheon/) on the OUTSCALE picker. See [the tournament](playtests/board-90.md), [the Raider follow-up](playtests/raider.md), [Palm and ranged counterplay](playtests/counterplay.md) and [implementation assumptions and replay contract](board/RULES.md). Next, review counterplay and the draft rulings with people. The game loads the finished fighter clips. Both board builds use the summon and ability drawings from the effects studies.
 
 | If you are working on… | Start here |
 |---|---|
@@ -12,6 +12,8 @@
 Keep the shared board on its own rules version. Publish only `board/dist/play/` at `/pantheon/`. The homepage Beta button and old practice bookmarks with `?pantheon=1` lead to the shared board. Keep the eight-card game and its replays local. See the [Pages file list](../../.github/workflows/pages.yml). Team Draft and Gauntlet remain independent.
 
 ## Rules and roster sources
+
+**Prediction shots in v9.** Choose Attack and tap an empty blue tile twice. Only an enemy on that tile after movement can take the hit. Test a sidestep, a failed move, and an ally entering the tile. Earlier rooms keep their original targeting.
 
 **[Four-stage resolution in v8](board/RULES.md#resolution-in-v8).** The gold marker follows Abilities → Melee → Move → Ranged. Check a melee knockout before a shot, a sidestep that dodges and a failed move that leaves the target exposed. Test both seats and reduced motion with `python3 tests/impacts.py` from the board folder. Older rooms preserve their rules.
 

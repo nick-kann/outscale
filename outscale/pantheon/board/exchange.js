@@ -263,10 +263,10 @@ function exchange(state,plans,record=true){
     if(record)notes.push(short(id)+' · attack canceled')
     continue
    }
-   const n=o.hits[0].amount+(power[id]||0)+(duel[id]||0)
+   const n=(o.tileShot?o.amount:o.hits[0].amount)+(power[id]||0)+(duel[id]||0)
    // Linked fire belongs to the signature. Older rooms share a single volley.
    if(!staged||o.assist)queue(id,v,n,false)
-   else if(cards[id][4]>1)shots.push({id,v,n})
+   else if(cards[id][4]>1)shots.push({id,v,n,k:o.k})
    else swings.push({id,v,n})
    continue
   }
@@ -386,9 +386,18 @@ function exchange(state,plans,record=true){
   tiles.passAllies=true
   tiles.cover=new Set(state.marks.filter(m=>m.kind==='cover').map(m=>m.k))
   const terrain=eventAt(state.map,round)
-  for(const {id,v,n} of shots){
-   if(!work[id].hp||saved.includes(id)||!work[v].hp)continue
-   const a=board[id].k,b=board[v].k,t=work[v].k
+  for(const {id,v,n,k} of shots){
+   if(!work[id].hp||saved.includes(id))continue
+   const a=board[id].k
+   if(!v){
+    const target=tiles[k]
+    const blocked=basicBlocker(work,a,k,tiles,board[id].foe)
+    if(!blocked&&target&&target.foe!==board[id].foe&&!ignored(target.id,false))queue(id,target.id,n,false)
+    else if(record)attacks.push({id,k,miss:blocked?'Blocked':'Miss',stage,amount:0,skill:false,phase:'hit'})
+    continue
+   }
+   if(!work[v].hp)continue
+   const b=board[v].k,t=work[v].k
    let miss
    if(!onShotPath(a,b,t)||distance(a,t)>cards[id][4]**2||!eventAllows(terrain,a,t))miss='Dodged'
    else if(basicBlocker(work,a,t,tiles,board[id].foe))miss='Blocked'

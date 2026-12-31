@@ -418,3 +418,28 @@ test('ranged shots check the original aim after movement, including collisions a
  s.version=c.allyRulesVersion
  eq(fire(walk(s,'r-hercules','D3')).next.board['r-hercules'].hp,3)
 })
+
+test('aiming at a vacant tile hits only an enemy that arrives there before ranged fire',()=>{
+ const s=board(['robin','B4'],['r-hercules','D4'],['mulan','C3'])
+ const aim={robin:{kind:'hit',k:pos('D3')}}
+ const result=play(s,aim,walk(s,'r-hercules','D3'))
+ eq(result.next.board['r-hercules'].hp,5)
+ eq(result.scene.attacks[0].stage,3)
+ eq(play(s,aim).scene.attacks[0].miss,'Miss')
+ const guest=board(['r-robin','F4'],['hercules','E4'])
+ const reply=play(guest,{'r-robin':{kind:'hit',k:pos('E3')}},walk(guest,'hercules','E3'))
+ eq(reply.next.board.hercules.hp,5)
+ eq(seats.playback(reply.scene,1).orders.robin.k,pos('C3'))
+ s.marks=[{kind:'cover',k:pos('C4')}]
+ assert.throws(()=>play(s,aim),/Illegal order/)
+ s.marks=[]
+ s.round=4
+ s.map='strand'
+ assert.throws(()=>play(s,aim),/Illegal order/)
+ s.round=5
+ eq(play(s,aim,walk(s,'mulan','D3')).next.board.mulan.hp,5)
+ eq(play(s,aim,walk(s,'mulan','D3'),walk(s,'r-hercules','D3')).scene.attacks[0].miss,'Miss')
+ assert.throws(()=>play(s,{mulan:{kind:'hit',k:pos('D3')}}),/Illegal order/)
+ s.version=c.stageRulesVersion
+ assert.throws(()=>play(s,aim),/Illegal order/)
+})

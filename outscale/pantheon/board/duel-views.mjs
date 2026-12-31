@@ -75,7 +75,7 @@ export function duelViews({eventAt,fighters,createMatch,resolveRound,sceneFor,va
    if(typeof key!=='string'||!Object.hasOwn(s.board,key)||Number(u.foe)!==side||seen.has(key))throw Error('Bad fighter')
    seen.add(key)
    if(assist)continue
-   const o=legal(s.board,u,s.round,idx).find(o=>optionKey(o)===signature)
+   const o=legal(s.board,u,s.round,idx,undefined,Array.from({length:49},(_,k)=>k)).find(o=>optionKey(o)===signature)
    if(!o||(o.passenger||null)!==passenger)throw Error('Bad order')
    out.orders[key]=o
   }

@@ -99,7 +99,7 @@ function selectHero(id){
  if(mode!=='plan')return
  active=id
  pending=null;action=''
- setAction(choices(id,'hit').length?'hit':choices(id,'walk').length?'walk':'hold')
+ setAction(choices(id,'hit').some(o=>!o.tileShot)?'hit':choices(id,'walk').length?'walk':'hold')
 }
 let beforeSkill
 function backToOrders(){
@@ -170,7 +170,7 @@ function chooseCell(k){
   return
  }
  pending=option;render()
- if(action==='hit')$('signature').focus({preventScroll:true})
+ if(action==='hit'&&!pending.tileShot)$('signature').focus({preventScroll:true})
 }
 function releaseOrder(id){
  // Clear the whole tail before picking the next unordered fighter. This
@@ -206,6 +206,7 @@ function accept(){
  ],{duration:350,easing:'ease-out'})
 }
 function orderDetail(id,o){
+ if(o.tileShot)return label(o.k)+' · '+o.amount+' damage if an enemy lands here'
  const type=baseId(id)
  if(o.skill){
   if(type==='hermes')return label(o.to)+' · '+short(o.link)+' to '+label(o.landing)+' · Both orders'
@@ -238,7 +239,7 @@ function orderDetail(id,o){
 function describe(id,o){
  if(o.assist&&baseId(o.assist)==='hermes')return 'Fly with Hermes'
  if(o.kind==='hold')return 'Hold position'
- if(o.follow)return orderDetail(id,o)
+ if(o.tileShot||o.follow)return orderDetail(id,o)
  if(o.skill)return cards[id][5]+' · '+orderDetail(id,o)
  return o.kind==='walk'?'Move to '+label(o.to):'Attack '+short(o.victim)
 }
@@ -270,7 +271,7 @@ function planUI(){
   showSignature(id,u)
   return
  }
- if(action==='hit'&&pending){
+ if(action==='hit'&&pending&&!pending.tileShot){
   const enemy=start[pending.victim]
   abilityDetails(enemy.id,enemy)
   footnote(plateName(id)+' · '+pressVerb()+' again to attack',fighterStats(enemy),[['‹ Orders',()=>setAction('hit'),'backOrders']])
@@ -300,7 +301,7 @@ function planUI(){
  }
  const title=action==='hold'?'Hold position':action==='walk'?'Move':'Attack · Range '+range
  let desc=action==='walk'?choices(id,'walk').length?'Choose a lit square':'No free tiles':choices(id,'hit').length?'Choose a target':'No clear targets in range'
- if(action==='hit'&&range>1&&stagedRules(state.version))desc=choices(id,'hit').length?'Aim freely · Step off the line to dodge':'No clear shot within range'
+ if(action==='hit'&&range>1&&stagedRules(state.version))desc=choices(id,'hit').length?(tileAiming(state.version)?'Aim at an enemy or an empty blue tile':'Aim freely · Step off the line to dodge'):'No clear shot within range'
  if(action==='hit'&&range>1&&straightOnly(state.version))desc=choices(id,'hit').length?'Straight shots · −1 up close (min 1)':'No clear shot in a row or column'
  if(action==='walk'&&choices(id,'walk').some(o=>o.follow))desc='Choose a tile or follow a moving ally'
  let hint=''
@@ -390,7 +391,7 @@ function orderPins(){
   if(to!=null)skin(to,jade,'open')
   else if(o.kind==='hades')for(const h of o.hits)route(ink,h.grave,start[h.victim].k,gold)
   else if(o.kind==='ares')for(const t of o.targets)skin(start[t].k,gold,'aim')
-  else if(o.victim&&o.victim!==id)route(ink,start[id].k,o.k,o.skill?gold:amber)
+  else if(o.tileShot||o.victim&&o.victim!==id)route(ink,start[id].k,o.k,o.skill?gold:amber)
  }
  for(const [target,count] of incoming)attackPin(start[target],count)
 }
@@ -401,7 +402,7 @@ function attackRange(id,k,targets=[]){
  const foe=start[id]?.foe??false
  for(const tile of cells){
   if(tile===k||distance(k,tile)>r*r)continue
-  if(targets.some(o=>o.k===tile)){rangeLabels.set(tile,', Attack target');continue}
+  if(targets.some(o=>!o.tileShot&&o.k===tile)){rangeLabels.set(tile,', Attack target');continue}
   if(index.straightOnly&&!straight(k,tile)||!eventAllows(index.tiles.event,k,tile))continue
   const occupant=index.tiles[tile]
   if(basicBlocker(start,k,tile,index.tiles,foe)){
@@ -462,6 +463,14 @@ function boardOrders(){
  for(const o of new Map(opts.map(o=>[o.k,o])).values()){
   if(pending?.kind==='poseidon'&&pending.k!==o.k)continue
   const lit=aimCell(pending)===o.k
+  if(o.tileShot){
+   if(lit){
+    skin(o.k,amber,'set')
+    route(ink,k,o.k,amber)
+    glyph(ink,focus,...mid(o.k).map(round),0,amber)
+   }
+   continue
+  }
   if(o.kind==='walk'){
    let [px,py]=mid(o.to),q=moveFacing(k,o.to)
    skin(o.to,lit?gold:jade,lit?'set':'open')

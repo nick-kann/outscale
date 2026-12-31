@@ -139,6 +139,10 @@ function orderWeight(u,o,board,style,round,marks,index,exposed){
  const us=index.sides[+u.foe],them=index.sides[+!u.foe],adv=progressOf(u)
  const k=o.to??u.k,a=u.foe?6-X(k):X(k)
  if(a===6)return 700
+ if(o.tileShot){
+  const runner=them.find(t=>t.k+forward(t)===o.k)
+  return runner&&progressOf(runner)===5&&runner.hp<=o.amount?105:o.amount*.6
+ }
  const rushing=style===styles.rush
  let open=true
  const pressure=them.some(t=>progressOf(t)>=4)

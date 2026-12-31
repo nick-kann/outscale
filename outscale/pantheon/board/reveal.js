@@ -73,7 +73,7 @@ function buildFilm(s){
   let started=false
   const title=staged?['Ability hits','Melee clash',null,'Ranged shots'][stage]:'Attacks'
   for(const phase of ['quick','hit','war']){
-   const volley=strikesByOrder.filter(a=>board[a.v]&&(!staged||a.stage===stage)&&(a.skill&&baseId(a.id)==='ares'?'war':a.phase)===phase)
+   const volley=strikesByOrder.filter(a=>(a.miss||board[a.v])&&(!staged||a.stage===stage)&&(a.skill&&baseId(a.id)==='ares'?'war':a.phase)===phase)
    const actors=[...new Set(volley.map(a=>a.id))]
    if(actors.length)groups(actors,list=>{
     const strikes=volley.filter(a=>list.includes(a.id)).map(a=>{
@@ -85,7 +85,7 @@ function buildFilm(s){
     })
     act(phase==='quick'?'Quick Draw':phase==='war'?'God of War':title,'attack',board,list.map(id=>{
      const hits=strikes.filter(a=>a.id===id)
-     return eventLine(id,hits.map(a=>a.miss?short(a.v)+' · '+a.miss:(a.spirit?short(a.spirit)+' → ':'')+short(a.v)+(a.loss?' −'+a.loss:a.excess?'':' Guard')).join(' · '))
+     return eventLine(id,hits.map(a=>a.miss?(a.v?short(a.v):label(a.k))+' · '+a.miss:(a.spirit?short(a.spirit)+' → ':'')+short(a.v)+(a.loss?' −'+a.loss:a.excess?'':' Guard')).join(' · '))
     }),1260+list.length*120,strikes)
     if(!started)reel.at(-1).resetBoard=board
     started=true
@@ -284,7 +284,7 @@ function animateBeat(now){
     const from=a.origin??u.k
     if(a.miss){
      shoot(from,a.k,phaseAt(f,.12,.63),p,false)
-     if(f>.52)flyText(v.k,a.miss,phaseAt(f,.52,1),true)
+     if(f>.52)flyText(v?.k??a.k,a.miss,phaseAt(f,.52,1),true)
      continue
     }
     if(a.spirit)glyph(air,graveGlyph,...mid(from).map(round),0,gold)

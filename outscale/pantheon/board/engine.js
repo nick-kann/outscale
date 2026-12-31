@@ -2,13 +2,14 @@
 // Coordinates rotate the paper rules sideways. A is home for seat 0, G for seat 1.
 const previousRulesVersion='pantheon-board-90-v3',lastRulesVersion='pantheon-board-90-v4',eventRulesVersion='pantheon-board-90-v5'
 const balanceRulesVersion='pantheon-board-90-v6',allyRulesVersion='pantheon-board-90-v7'
-const rulesVersion='pantheon-board-90-v8'
+const stageRulesVersion='pantheon-board-90-v8',rulesVersion='pantheon-board-90-v9'
 const baseId=id=>id.startsWith('r-')?id.slice(2):id
 const uid=(type,seat)=>seat?'r-'+type:type
 const bySeat=roster=>({...roster,...Object.fromEntries(Object.entries(roster).map(([key,val])=>['r-'+key,val]))})
 const cards=bySeat(fighters)
 const priorCards=bySeat({...fighters,...priorFighters})
-const stagedRules=version=>!version||version===rulesVersion
+const tileAiming=version=>!version||version===rulesVersion
+const stagedRules=version=>tileAiming(version)||version===stageRulesVersion
 const shotsPassAllies=version=>stagedRules(version)||version===allyRulesVersion
 const legacyRules=version=>!shotsPassAllies(version)&&version!==balanceRulesVersion
 const straightOnly=version=>version===balanceRulesVersion||version===allyRulesVersion
@@ -54,7 +55,7 @@ function boardIndex(board,marks=[],teams=[],event=null,version=rulesVersion){
  tiles.cover=cover
  tiles.event=event
  tiles.passAllies=shotsPassAllies(version)
- return {sides,tiles,walls,marks,teams,legacy:legacyRules(version),straightOnly:straightOnly(version)}
+ return {sides,tiles,walls,marks,teams,tileAiming:tileAiming(version),legacy:legacyRules(version),straightOnly:straightOnly(version)}
 }
 const neighbors=cells.map(k=>cells.filter(i=>distance(k,i)===1))
 function randomStream(seed){
@@ -117,7 +118,7 @@ function basicPower(u,target){
  const card=cards[u.id],close=card[4]>1&&distance(u.k,target)===1
  return Math.max(1,card[3]+(u.bonus||0)-Number(close))
 }
-function legal(board,u,round,index=boardIndex(board),hand=index.teams[+u.foe]?.hand||[]){
+function legal(board,u,round,index=boardIndex(board),hand=index.teams[+u.foe]?.hand||[],aimTiles=[]){
  const {legacy}=index,cards=legacy?priorCards:rosterFor()
  const {id,k,foe}=u,type=baseId(id),[,cost,hp,atk,rng]=cards[id]
  const {tiles,sides}=index,foes=sides[Number(!foe)],friends=sides[Number(foe)]
@@ -134,6 +135,11 @@ function legal(board,u,round,index=boardIndex(board),hand=index.teams[+u.foe]?.h
  }
  for(const v of foes)if((!index.straightOnly||straight(k,v.k))&&distance(k,v.k)<=rng*rng&&eventAllows(tiles.event,k,v.k)&&!basicBlocker(board,k,v.k,tiles,foe))
   attack(v,legacy?atk+(u.bonus||0):basicPower(u,v.k))
+ // A prediction locks a square without naming a fighter. Only expand requested cells.
+ if(index.tileAiming&&rng>1)for(const t of aimTiles){
+  if(cells.includes(t)&&!tiles[t]&&distance(k,t)<=rng*rng&&eventAllows(tiles.event,k,t)&&!basicBlocker(board,k,t,tiles,foe))
+   options.push({kind:'hit',k:t,tileShot:true,amount:basicPower(u,t)})
+ }
  if(!u.ready||passive(id))return options
  const special=(kind,target,extra={})=>options.push({skill:true,kind,k:target.k,victim:target.id,...extra})
  switch(type){
@@ -265,7 +271,7 @@ function validate(state,s,plan){
   if(!u||Number(u.foe)!==s)throw Error('Illegal fighter')
   if(o.assist)continue
   const key=optionKey(o)
-  const found=legal(board,u,round,index).find(p=>optionKey(p)===key)
+  const found=legal(board,u,round,index,undefined,[o.k]).find(p=>optionKey(p)===key)
   if(!found)throw Error('Illegal order for '+id)
   if(found.passenger||found.revive)recruit(found.passenger,found.k)
   else for(const k of destinations(found))claim(k)

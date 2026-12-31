@@ -11,7 +11,14 @@ function tacticalBoard(v,s,index=boardIndex(v.board,v.marks,v.teams,eventAt(v.ma
   for(const a of legal(board,u,round,index))if(a.to!==undefined&&X(a.to)===6-leftOf(u))goals.add(a.to)
  const lanes=round<=12&&us.length<5?freeHomes(board,s,index):[]
  const hasHorse=us.some(u=>u.ready&&baseId(u.id)==='odysseus'&&round<=12)
- const all=us.map(u=>legal(board,u,round,index,[]))
+ // Forecast forward steps using only the public board.
+ const lanesAhead=them.filter(t=>!t.frozen).map(t=>t.k+forward(t)).filter(k=>!index.walls.has(k))
+ const all=us.map(u=>{
+  const options=legal(board,u,round,index,[],lanesAhead)
+  // Prefer existing targets unless a prediction can stop a crossing.
+  if(options.some(o=>isBasic(o)&&o.victim))return options.filter(o=>!o.tileShot||goals.has(o.k))
+  return options
+ })
  const advancing=them.some(t=>cards[t.id][4]===3&&progressOf(t)>0)
  const warning=marks.find(m=>m.kind==='palm'&&Number(m.foe)!==s)
  const palm=warning&&board[warning.id]&&palmResponse(board[warning.id],us,all)

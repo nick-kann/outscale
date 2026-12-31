@@ -4,7 +4,7 @@
 
 **Give every fighter one moment per duel.** Ten distinct cards each. Five living fighters per side. One 7×7 board on phone and desktop. Energy buys fighters. An active signature uses that fighter’s order and its single charge. A passive spends its charge automatically. Both players can see which charges are left.
 
-These 17 cards and the other 73 compile into shared board v8. See [fighter stats](board-v6.md) and [Legendary orders and counters](board-design.md#legendary-signatures). The earlier eight-card game keeps its original rules.
+These 17 cards and the other 73 compile into shared board v9. See [fighter stats](board-v6.md) and [Legendary orders and counters](board-design.md#legendary-signatures). The earlier eight-card game keeps its original rules.
 
 ## How to read a card
 

@@ -116,6 +116,13 @@ def check(browser, phone):
     tile(9)
     assert page.evaluate("orders.zeus?.victim==='r-david'")
 
+    setup([['robin',22],['hercules',24,True]],13)
+    tile(17)
+    assert page.evaluate("pending.tileShot && pending.k===17 && !orders.robin")
+    assert 'D3' in page.inner_text('#desc')
+    tile(17)
+    assert page.evaluate("mode==='ready' && orders.robin.tileShot && orders.robin.k===17")
+
     # Healing crosses an intervening fighter, excludes full health allies and
     # reaches both the rear and the near diagonal.
     setup([['nightingale',24], ['mulan',23], ['david',22,False,1], ['robin',32,False,1]], 13)

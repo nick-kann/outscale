@@ -160,7 +160,7 @@ test('Existing v3 rooms keep their movement rules while new rooms accept a follo
 })
 
 test('server preserves the room version across reloads and applies events from v5 onward',()=>{
- for(const version of [core.lastRulesVersion,core.eventRulesVersion,core.balanceRulesVersion,core.allyRulesVersion,core.rulesVersion]){
+ for(const version of [core.lastRulesVersion,core.eventRulesVersion,core.balanceRulesVersion,core.allyRulesVersion,core.stageRulesVersion,core.rulesVersion]){
   const r=service.create('host','invite',{lobby:true,map:'valley'},0)
   r.version=version
   const legacy=version===core.lastRulesVersion
