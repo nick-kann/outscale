@@ -25,6 +25,7 @@ for(const [id,k] of [['invisible',16],['odysseus',29],['r-buddha',26],['r-robin'
  s.board[id]=u
 }
 s=cue('Warning and concealed reinforcement',s,pick(s,'odysseus',o=>o.passenger==='mulan'&&o.k===30),pick(s,'r-buddha',skill))
+s=c.resolveRound(s,[{},{}]).next
 s=cue('Vanishing during Palm impact',s,pick(s,'invisible',o=>o.skill&&o.k===17),pick(s,'r-robin',o=>!o.skill&&o.victim==='invisible'))
 // Keep one replay contract for the player and the independent effects study.
 function position(...rows){
@@ -47,7 +48,7 @@ cue('Divine Phalanx · no handoff',s,pick(s,'athena',o=>o.skill&&o.victim==='rob
 s=position(['hermes',9],['hercules',10],['r-tin',17])
 cue('Wings of Olympus · both land',s,pick(s,'hermes',o=>o.skill&&o.to===30),{})
 s=position(['hermes',9],['hercules',10],['r-tin',32])
-cue('Wings of Olympus · passenger contested',s,pick(s,'hermes',o=>o.skill&&o.to===30),pick(s,'r-tin',o=>o.to===31))
+cue('Wings of Olympus · priority over a step',s,pick(s,'hermes',o=>o.skill&&o.to===30),pick(s,'r-tin',o=>o.to===31))
 s=position(['heimdall',25],['r-tin',8])
 cue('Bifröst · crossing contested',s,pick(s,'heimdall',o=>o.to===7),pick(s,'r-tin',o=>o.to===7))
 cue('Bifröst · arrives home',s,pick(s,'heimdall',o=>o.to===7),{})

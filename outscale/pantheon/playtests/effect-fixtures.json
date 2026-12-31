@@ -1,5 +1,5 @@
 {
-  "version": "pantheon-board-90-v3",
+  "version": "pantheon-board-90-v11",
   "examples": [
     {
       "name": "Warning and concealed reinforcement",
@@ -12,7 +12,7 @@
               "id": "invisible",
               "k": 16,
               "foe": false,
-              "hp": 4,
+              "hp": 5,
               "ready": true,
               "aegis": 0
             },
@@ -83,7 +83,8 @@
             {
               "id": "r-buddha",
               "kind": "palm",
-              "foe": true
+              "foe": true,
+              "due": false
             }
           ],
           "final": {
@@ -91,7 +92,7 @@
               "id": "invisible",
               "k": 16,
               "foe": false,
-              "hp": 4,
+              "hp": 5,
               "ready": true,
               "aegis": 0
             },
@@ -133,7 +134,7 @@
               "id": "invisible",
               "k": 16,
               "foe": false,
-              "hp": 4,
+              "hp": 5,
               "ready": true,
               "aegis": 0
             },
@@ -204,7 +205,8 @@
             {
               "id": "r-buddha",
               "kind": "palm",
-              "foe": true
+              "foe": true,
+              "due": false
             }
           ],
           "final": {
@@ -212,7 +214,7 @@
               "id": "invisible",
               "k": 16,
               "foe": false,
-              "hp": 4,
+              "hp": 5,
               "ready": true,
               "aegis": 0
             },
@@ -251,7 +253,7 @@
     },
     {
       "name": "Vanishing during Palm impact",
-      "round": 8,
+      "round": 9,
       "viewers": [
         {
           "seat": 0,
@@ -260,7 +262,7 @@
               "id": "invisible",
               "k": 16,
               "foe": false,
-              "hp": 4,
+              "hp": 5,
               "ready": true,
               "aegis": 0
             },
@@ -292,7 +294,7 @@
               "id": "mulan",
               "k": 30,
               "foe": false,
-              "hp": 4,
+              "hp": 5,
               "ready": true,
               "aegis": 0
             }
@@ -330,10 +332,11 @@
               "phase": "palm",
               "id": "r-buddha",
               "target": "invisible",
-              "k": 17,
+              "k": 16,
               "amount": 3,
               "loss": 3,
-              "hp": 1
+              "hp": 2,
+              "stage": 0
             },
             {
               "phase": "palm",
@@ -342,7 +345,8 @@
               "k": 29,
               "amount": 1,
               "loss": 1,
-              "hp": 4
+              "hp": 4,
+              "stage": 0
             },
             {
               "phase": "palm",
@@ -351,7 +355,8 @@
               "k": 30,
               "amount": 1,
               "loss": 1,
-              "hp": 3
+              "hp": 4,
+              "stage": 0
             }
           ],
           "attacks": [],
@@ -361,7 +366,7 @@
               "from": 16,
               "to": 17,
               "source": "invisible",
-              "phase": "step",
+              "phase": "ability",
               "clash": false,
               "skill": true
             }
@@ -372,7 +377,7 @@
               "id": "invisible",
               "k": 17,
               "foe": false,
-              "hp": 1,
+              "hp": 2,
               "ready": false,
               "aegis": 0,
               "lost": true
@@ -406,7 +411,7 @@
               "id": "mulan",
               "k": 30,
               "foe": false,
-              "hp": 3,
+              "hp": 4,
               "ready": true,
               "aegis": 0,
               "lost": true
@@ -449,7 +454,7 @@
               "id": "mulan",
               "k": 30,
               "foe": false,
-              "hp": 4,
+              "hp": 5,
               "ready": true,
               "aegis": 0
             }
@@ -483,7 +488,8 @@
               "k": 29,
               "amount": 1,
               "loss": 1,
-              "hp": 4
+              "hp": 4,
+              "stage": 0
             },
             {
               "phase": "palm",
@@ -492,7 +498,8 @@
               "k": 30,
               "amount": 1,
               "loss": 1,
-              "hp": 3
+              "hp": 4,
+              "stage": 0
             }
           ],
           "attacks": [],
@@ -503,7 +510,7 @@
               "id": "invisible",
               "k": 17,
               "foe": false,
-              "hp": 1,
+              "hp": 2,
               "ready": false,
               "aegis": 0,
               "lost": true
@@ -537,7 +544,7 @@
               "id": "mulan",
               "k": 30,
               "foe": false,
-              "hp": 3,
+              "hp": 4,
               "ready": true,
               "aegis": 0,
               "lost": true
@@ -604,13 +611,15 @@
               "k": 24,
               "amount": 3,
               "loss": 3,
-              "hp": 4
+              "hp": 4,
+              "stage": 0
             }
           ],
           "attacks": [
             {
               "id": "hercules",
               "v": "r-tin",
+              "stage": 0,
               "amount": 3,
               "skill": true,
               "pierce": false,
@@ -623,7 +632,7 @@
               "from": 24,
               "to": 25,
               "source": "hercules",
-              "phase": "displace",
+              "phase": "ability",
               "clash": false,
               "skill": true
             }
@@ -703,13 +712,15 @@
               "k": 24,
               "amount": 3,
               "loss": 3,
-              "hp": 4
+              "hp": 4,
+              "stage": 0
             }
           ],
           "attacks": [
             {
               "id": "hercules",
               "v": "r-tin",
+              "stage": 0,
               "amount": 3,
               "skill": true,
               "pierce": false,
@@ -722,7 +733,7 @@
               "from": 24,
               "to": 25,
               "source": "hercules",
-              "phase": "displace",
+              "phase": "ability",
               "clash": false,
               "skill": true
             }
@@ -782,7 +793,7 @@
               "id": "r-mulan",
               "k": 25,
               "foe": true,
-              "hp": 4,
+              "hp": 5,
               "ready": true,
               "aegis": 0
             }
@@ -800,7 +811,7 @@
                 },
                 {
                   "victim": "r-mulan",
-                  "amount": 1
+                  "amount": 3
                 }
               ],
               "other": "r-mulan"
@@ -822,22 +833,25 @@
               "k": 24,
               "amount": 4,
               "loss": 4,
-              "hp": 3
+              "hp": 3,
+              "stage": 0
             },
             {
               "phase": "hit",
               "id": "hercules",
               "target": "r-mulan",
               "k": 25,
-              "amount": 1,
-              "loss": 1,
-              "hp": 3
+              "amount": 3,
+              "loss": 3,
+              "hp": 2,
+              "stage": 0
             }
           ],
           "attacks": [
             {
               "id": "hercules",
               "v": "r-tin",
+              "stage": 0,
               "amount": 4,
               "skill": true,
               "pierce": false,
@@ -846,7 +860,8 @@
             {
               "id": "hercules",
               "v": "r-mulan",
-              "amount": 1,
+              "stage": 0,
+              "amount": 3,
               "skill": true,
               "pierce": false,
               "phase": "hit"
@@ -876,7 +891,7 @@
               "id": "r-mulan",
               "k": 25,
               "foe": true,
-              "hp": 3,
+              "hp": 2,
               "ready": true,
               "aegis": 0,
               "lost": true
@@ -911,7 +926,7 @@
               "id": "r-mulan",
               "k": 25,
               "foe": true,
-              "hp": 4,
+              "hp": 5,
               "ready": true,
               "aegis": 0
             }
@@ -929,7 +944,7 @@
                 },
                 {
                   "victim": "r-mulan",
-                  "amount": 1
+                  "amount": 3
                 }
               ],
               "other": "r-mulan"
@@ -951,22 +966,25 @@
               "k": 24,
               "amount": 4,
               "loss": 4,
-              "hp": 3
+              "hp": 3,
+              "stage": 0
             },
             {
               "phase": "hit",
               "id": "hercules",
               "target": "r-mulan",
               "k": 25,
-              "amount": 1,
-              "loss": 1,
-              "hp": 3
+              "amount": 3,
+              "loss": 3,
+              "hp": 2,
+              "stage": 0
             }
           ],
           "attacks": [
             {
               "id": "hercules",
               "v": "r-tin",
+              "stage": 0,
               "amount": 4,
               "skill": true,
               "pierce": false,
@@ -975,7 +993,8 @@
             {
               "id": "hercules",
               "v": "r-mulan",
-              "amount": 1,
+              "stage": 0,
+              "amount": 3,
               "skill": true,
               "pierce": false,
               "phase": "hit"
@@ -1005,7 +1024,7 @@
               "id": "r-mulan",
               "k": 25,
               "foe": true,
-              "hp": 3,
+              "hp": 2,
               "ready": true,
               "aegis": 0,
               "lost": true
@@ -1101,7 +1120,8 @@
               "k": 24,
               "amount": 3,
               "loss": 0,
-              "hp": 3
+              "hp": 3,
+              "stage": 1
             },
             {
               "phase": "relay",
@@ -1115,6 +1135,7 @@
             {
               "id": "r-ares",
               "v": "robin",
+              "stage": 1,
               "amount": 3,
               "skill": false,
               "pierce": false,
@@ -1251,7 +1272,8 @@
               "k": 24,
               "amount": 3,
               "loss": 0,
-              "hp": 3
+              "hp": 3,
+              "stage": 1
             },
             {
               "phase": "relay",
@@ -1265,6 +1287,7 @@
             {
               "id": "r-ares",
               "v": "robin",
+              "stage": 1,
               "amount": 3,
               "skill": false,
               "pierce": false,
@@ -1538,7 +1561,7 @@
               "id": "hermes",
               "k": 9,
               "foe": false,
-              "hp": 4,
+              "hp": 5,
               "ready": true,
               "aegis": 0
             },
@@ -1596,7 +1619,7 @@
               "from": 9,
               "to": 30,
               "source": "hermes",
-              "phase": "step",
+              "phase": "ability",
               "clash": false,
               "skill": true
             },
@@ -1605,7 +1628,7 @@
               "from": 10,
               "to": 31,
               "source": "hermes",
-              "phase": "step",
+              "phase": "ability",
               "clash": false,
               "skill": true
             }
@@ -1616,7 +1639,7 @@
               "id": "hermes",
               "k": 30,
               "foe": false,
-              "hp": 4,
+              "hp": 5,
               "ready": false,
               "aegis": 0
             },
@@ -1650,7 +1673,7 @@
               "id": "hermes",
               "k": 9,
               "foe": false,
-              "hp": 4,
+              "hp": 5,
               "ready": true,
               "aegis": 0
             },
@@ -1708,7 +1731,7 @@
               "from": 9,
               "to": 30,
               "source": "hermes",
-              "phase": "step",
+              "phase": "ability",
               "clash": false,
               "skill": true
             },
@@ -1717,7 +1740,7 @@
               "from": 10,
               "to": 31,
               "source": "hermes",
-              "phase": "step",
+              "phase": "ability",
               "clash": false,
               "skill": true
             }
@@ -1728,7 +1751,7 @@
               "id": "hermes",
               "k": 30,
               "foe": false,
-              "hp": 4,
+              "hp": 5,
               "ready": false,
               "aegis": 0
             },
@@ -1758,7 +1781,7 @@
       ]
     },
     {
-      "name": "Wings of Olympus · passenger contested",
+      "name": "Wings of Olympus · priority over a step",
       "round": 13,
       "viewers": [
         {
@@ -1768,7 +1791,7 @@
               "id": "hermes",
               "k": 9,
               "foe": false,
-              "hp": 4,
+              "hp": 5,
               "ready": true,
               "aegis": 0
             },
@@ -1831,8 +1854,8 @@
               "from": 9,
               "to": 30,
               "source": "hermes",
-              "phase": "step",
-              "clash": true,
+              "phase": "ability",
+              "clash": false,
               "skill": true
             },
             {
@@ -1840,8 +1863,8 @@
               "from": 10,
               "to": 31,
               "source": "hermes",
-              "phase": "step",
-              "clash": true,
+              "phase": "ability",
+              "clash": false,
               "skill": true
             },
             {
@@ -1858,15 +1881,15 @@
           "final": {
             "hermes": {
               "id": "hermes",
-              "k": 9,
+              "k": 30,
               "foe": false,
-              "hp": 4,
+              "hp": 5,
               "ready": false,
               "aegis": 0
             },
             "hercules": {
               "id": "hercules",
-              "k": 10,
+              "k": 31,
               "foe": false,
               "hp": 7,
               "ready": true,
@@ -1894,7 +1917,7 @@
               "id": "hermes",
               "k": 9,
               "foe": false,
-              "hp": 4,
+              "hp": 5,
               "ready": true,
               "aegis": 0
             },
@@ -1957,8 +1980,8 @@
               "from": 9,
               "to": 30,
               "source": "hermes",
-              "phase": "step",
-              "clash": true,
+              "phase": "ability",
+              "clash": false,
               "skill": true
             },
             {
@@ -1966,8 +1989,8 @@
               "from": 10,
               "to": 31,
               "source": "hermes",
-              "phase": "step",
-              "clash": true,
+              "phase": "ability",
+              "clash": false,
               "skill": true
             },
             {
@@ -1984,15 +2007,15 @@
           "final": {
             "hermes": {
               "id": "hermes",
-              "k": 9,
+              "k": 30,
               "foe": false,
-              "hp": 4,
+              "hp": 5,
               "ready": false,
               "aegis": 0
             },
             "hercules": {
               "id": "hercules",
-              "k": 10,
+              "k": 31,
               "foe": false,
               "hp": 7,
               "ready": true,
@@ -2069,8 +2092,8 @@
               "from": 25,
               "to": 7,
               "source": "heimdall",
-              "phase": "step",
-              "clash": true,
+              "phase": "ability",
+              "clash": false,
               "skill": true
             },
             {
@@ -2087,7 +2110,7 @@
           "final": {
             "heimdall": {
               "id": "heimdall",
-              "k": 25,
+              "k": 7,
               "foe": false,
               "hp": 6,
               "ready": false,
@@ -2158,8 +2181,8 @@
               "from": 25,
               "to": 7,
               "source": "heimdall",
-              "phase": "step",
-              "clash": true,
+              "phase": "ability",
+              "clash": false,
               "skill": true
             },
             {
@@ -2176,7 +2199,7 @@
           "final": {
             "heimdall": {
               "id": "heimdall",
-              "k": 25,
+              "k": 7,
               "foe": false,
               "hp": 6,
               "ready": false,
@@ -2248,7 +2271,7 @@
               "from": 25,
               "to": 7,
               "source": "heimdall",
-              "phase": "step",
+              "phase": "ability",
               "clash": false,
               "skill": true
             }
@@ -2323,7 +2346,7 @@
               "from": 25,
               "to": 7,
               "source": "heimdall",
-              "phase": "step",
+              "phase": "ability",
               "clash": false,
               "skill": true
             }
@@ -2457,39 +2480,13 @@
             },
             {
               "phase": "hit",
-              "id": "robin",
-              "target": "r-blackbeard",
-              "k": 17,
-              "amount": 2,
-              "loss": 2,
-              "hp": 3
-            },
-            {
-              "phase": "hit",
-              "id": "r-blackbeard",
-              "target": "robin",
-              "k": 15,
-              "amount": 2,
-              "loss": 2,
-              "hp": 1
-            },
-            {
-              "phase": "hit",
               "id": "r-werewolf",
               "target": "ares",
               "k": 23,
               "amount": 2,
               "loss": 2,
-              "hp": 4
-            },
-            {
-              "phase": "hit",
-              "id": "ares",
-              "target": "r-blackbeard",
-              "k": 17,
-              "amount": 3,
-              "loss": 3,
-              "hp": 0
+              "hp": 4,
+              "stage": 1
             },
             {
               "phase": "hit",
@@ -2498,13 +2495,53 @@
               "k": 24,
               "amount": 2,
               "loss": 2,
-              "hp": 3
+              "hp": 3,
+              "stage": 1
+            },
+            {
+              "phase": "hit",
+              "id": "robin",
+              "target": "r-blackbeard",
+              "k": 17,
+              "amount": 2,
+              "loss": 2,
+              "hp": 3,
+              "stage": 3
+            },
+            {
+              "phase": "hit",
+              "id": "r-blackbeard",
+              "target": "robin",
+              "k": 15,
+              "amount": 2,
+              "loss": 2,
+              "hp": 1,
+              "stage": 3
             }
           ],
           "attacks": [
             {
+              "id": "r-werewolf",
+              "v": "ares",
+              "stage": 1,
+              "amount": 2,
+              "skill": false,
+              "pierce": false,
+              "phase": "hit"
+            },
+            {
+              "id": "ares",
+              "v": "r-werewolf",
+              "stage": 1,
+              "amount": 2,
+              "skill": true,
+              "pierce": false,
+              "phase": "hit"
+            },
+            {
               "id": "robin",
               "v": "r-blackbeard",
+              "stage": 3,
               "amount": 2,
               "skill": false,
               "pierce": false,
@@ -2513,45 +2550,15 @@
             {
               "id": "r-blackbeard",
               "v": "robin",
+              "stage": 3,
               "amount": 2,
               "skill": false,
-              "pierce": false,
-              "phase": "hit"
-            },
-            {
-              "id": "r-werewolf",
-              "v": "ares",
-              "amount": 2,
-              "skill": false,
-              "pierce": false,
-              "phase": "hit"
-            },
-            {
-              "id": "ares",
-              "v": "r-blackbeard",
-              "amount": 3,
-              "skill": true,
-              "pierce": false,
-              "phase": "hit"
-            },
-            {
-              "id": "ares",
-              "v": "r-werewolf",
-              "amount": 2,
-              "skill": true,
               "pierce": false,
               "phase": "hit"
             }
           ],
           "steps": [],
-          "marks": [
-            {
-              "id": "r-blackbeard",
-              "kind": "grave",
-              "foe": true,
-              "k": 17
-            }
-          ],
+          "marks": [],
           "final": {
             "ares": {
               "id": "ares",
@@ -2567,6 +2574,15 @@
               "k": 15,
               "foe": false,
               "hp": 1,
+              "ready": true,
+              "aegis": 0,
+              "lost": true
+            },
+            "r-blackbeard": {
+              "id": "r-blackbeard",
+              "k": 17,
+              "foe": true,
+              "hp": 3,
               "ready": true,
               "aegis": 0,
               "lost": true
@@ -2685,39 +2701,13 @@
             },
             {
               "phase": "hit",
-              "id": "robin",
-              "target": "r-blackbeard",
-              "k": 17,
-              "amount": 2,
-              "loss": 2,
-              "hp": 3
-            },
-            {
-              "phase": "hit",
-              "id": "r-blackbeard",
-              "target": "robin",
-              "k": 15,
-              "amount": 2,
-              "loss": 2,
-              "hp": 1
-            },
-            {
-              "phase": "hit",
               "id": "r-werewolf",
               "target": "ares",
               "k": 23,
               "amount": 2,
               "loss": 2,
-              "hp": 4
-            },
-            {
-              "phase": "hit",
-              "id": "ares",
-              "target": "r-blackbeard",
-              "k": 17,
-              "amount": 3,
-              "loss": 3,
-              "hp": 0
+              "hp": 4,
+              "stage": 1
             },
             {
               "phase": "hit",
@@ -2726,13 +2716,53 @@
               "k": 24,
               "amount": 2,
               "loss": 2,
-              "hp": 3
+              "hp": 3,
+              "stage": 1
+            },
+            {
+              "phase": "hit",
+              "id": "robin",
+              "target": "r-blackbeard",
+              "k": 17,
+              "amount": 2,
+              "loss": 2,
+              "hp": 3,
+              "stage": 3
+            },
+            {
+              "phase": "hit",
+              "id": "r-blackbeard",
+              "target": "robin",
+              "k": 15,
+              "amount": 2,
+              "loss": 2,
+              "hp": 1,
+              "stage": 3
             }
           ],
           "attacks": [
             {
+              "id": "r-werewolf",
+              "v": "ares",
+              "stage": 1,
+              "amount": 2,
+              "skill": false,
+              "pierce": false,
+              "phase": "hit"
+            },
+            {
+              "id": "ares",
+              "v": "r-werewolf",
+              "stage": 1,
+              "amount": 2,
+              "skill": true,
+              "pierce": false,
+              "phase": "hit"
+            },
+            {
               "id": "robin",
               "v": "r-blackbeard",
+              "stage": 3,
               "amount": 2,
               "skill": false,
               "pierce": false,
@@ -2741,45 +2771,15 @@
             {
               "id": "r-blackbeard",
               "v": "robin",
+              "stage": 3,
               "amount": 2,
               "skill": false,
-              "pierce": false,
-              "phase": "hit"
-            },
-            {
-              "id": "r-werewolf",
-              "v": "ares",
-              "amount": 2,
-              "skill": false,
-              "pierce": false,
-              "phase": "hit"
-            },
-            {
-              "id": "ares",
-              "v": "r-blackbeard",
-              "amount": 3,
-              "skill": true,
-              "pierce": false,
-              "phase": "hit"
-            },
-            {
-              "id": "ares",
-              "v": "r-werewolf",
-              "amount": 2,
-              "skill": true,
               "pierce": false,
               "phase": "hit"
             }
           ],
           "steps": [],
-          "marks": [
-            {
-              "id": "r-blackbeard",
-              "kind": "grave",
-              "foe": true,
-              "k": 17
-            }
-          ],
+          "marks": [],
           "final": {
             "ares": {
               "id": "ares",
@@ -2795,6 +2795,15 @@
               "k": 15,
               "foe": false,
               "hp": 1,
+              "ready": true,
+              "aegis": 0,
+              "lost": true
+            },
+            "r-blackbeard": {
+              "id": "r-blackbeard",
+              "k": 17,
+              "foe": true,
+              "hp": 3,
               "ready": true,
               "aegis": 0,
               "lost": true
@@ -3088,7 +3097,7 @@
               "hits": [
                 {
                   "victim": "robin",
-                  "amount": 2
+                  "amount": 1
                 }
               ]
             },
@@ -3114,22 +3123,25 @@
               "k": 17,
               "amount": 2,
               "loss": 1,
-              "hp": 0
+              "hp": 0,
+              "stage": 1
             },
             {
               "phase": "hit",
               "id": "r-blackbeard",
               "target": "robin",
               "k": 24,
-              "amount": 2,
+              "amount": 1,
               "loss": 1,
-              "hp": 0
+              "hp": 0,
+              "stage": 3
             }
           ],
           "attacks": [
             {
               "id": "r-werewolf",
               "v": "hercules",
+              "stage": 1,
               "amount": 2,
               "skill": false,
               "pierce": false,
@@ -3138,7 +3150,8 @@
             {
               "id": "r-blackbeard",
               "v": "robin",
-              "amount": 2,
+              "stage": 3,
+              "amount": 1,
               "skill": false,
               "pierce": false,
               "phase": "hit"
@@ -3244,7 +3257,7 @@
               "hits": [
                 {
                   "victim": "robin",
-                  "amount": 2
+                  "amount": 1
                 }
               ]
             },
@@ -3270,22 +3283,25 @@
               "k": 17,
               "amount": 2,
               "loss": 1,
-              "hp": 0
+              "hp": 0,
+              "stage": 1
             },
             {
               "phase": "hit",
               "id": "r-blackbeard",
               "target": "robin",
               "k": 24,
-              "amount": 2,
+              "amount": 1,
               "loss": 1,
-              "hp": 0
+              "hp": 0,
+              "stage": 3
             }
           ],
           "attacks": [
             {
               "id": "r-werewolf",
               "v": "hercules",
+              "stage": 1,
               "amount": 2,
               "skill": false,
               "pierce": false,
@@ -3294,7 +3310,8 @@
             {
               "id": "r-blackbeard",
               "v": "robin",
-              "amount": 2,
+              "stage": 3,
+              "amount": 1,
               "skill": false,
               "pierce": false,
               "phase": "hit"
@@ -3420,7 +3437,8 @@
               "loss": 2,
               "hp": 3,
               "origin": 24,
-              "spirit": "robin"
+              "spirit": "robin",
+              "stage": 0
             },
             {
               "phase": "hit",
@@ -3431,13 +3449,15 @@
               "loss": 2,
               "hp": 3,
               "origin": 17,
-              "spirit": "hercules"
+              "spirit": "hercules",
+              "stage": 0
             }
           ],
           "attacks": [
             {
               "id": "hades",
               "v": "r-blackbeard",
+              "stage": 0,
               "amount": 2,
               "skill": true,
               "pierce": false,
@@ -3448,6 +3468,7 @@
             {
               "id": "hades",
               "v": "r-werewolf",
+              "stage": 0,
               "amount": 2,
               "skill": true,
               "pierce": false,
@@ -3572,7 +3593,8 @@
               "loss": 2,
               "hp": 3,
               "origin": 24,
-              "spirit": "robin"
+              "spirit": "robin",
+              "stage": 0
             },
             {
               "phase": "hit",
@@ -3583,13 +3605,15 @@
               "loss": 2,
               "hp": 3,
               "origin": 17,
-              "spirit": "hercules"
+              "spirit": "hercules",
+              "stage": 0
             }
           ],
           "attacks": [
             {
               "id": "hades",
               "v": "r-blackbeard",
+              "stage": 0,
               "amount": 2,
               "skill": true,
               "pierce": false,
@@ -3600,6 +3624,7 @@
             {
               "id": "hades",
               "v": "r-werewolf",
+              "stage": 0,
               "amount": 2,
               "skill": true,
               "pierce": false,

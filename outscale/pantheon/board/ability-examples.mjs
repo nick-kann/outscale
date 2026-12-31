@@ -124,11 +124,11 @@ export function abilityExample(id,roster,legacy=false,pull=true,timed=!legacy){
  case 'spartacus':hit(enemy(1,2),2);move(hero,1,'step',2);break
  case 'baba':a=ally(1);move(a,0,'slide');move(hero,1,'jump');guard(a,1,1.7);break
  case 'loki':move(enemy(1),2,'jump');move(enemy(2,6,'leonidas'),1,'slide');break
- case 'hermes':move(hero,2,'jump');move(ally(1),3,'jump');break
+ case 'hermes':a=ally(1);for(const u of [hero,a]){move(u,u.x,'jump');u.move.toRow=2}break
  case 'leonardo':a=ally(3);note(a,'Hold',0,1);move(a,1,'slide');break
  case 'pegasus':a=ally(2,2);move(a,1,'jump');break
  case 'mermaid':a=ally(2);hit(enemy(3),2,'slash',1.15,a);move(a,1,'slide',1.55);break
- case 'gingerbread':move(hero,2);break
+ case 'gingerbread':move(hero,hero.x);hero.move.toRow=2;break
  case 'nemo':move(hero,hero.x,'blink');hero.move.toRow=2;break
  case 'invisible':move(hero,1,'vanish');break
  case 'heimdall':case 'houdini':

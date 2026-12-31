@@ -8,7 +8,7 @@ cases = [
     ('hercules', [['hercules',23],['r-tin',24],['r-mulan',25]], 24, '', "scene.hits['r-tin'].hp===3 && scene.hits['r-mulan'].hp===2"),
     ('athena', [['athena',23],['robin',24],['tin',31]], 24, '', "scene.final.tin.aegis===2"),
     ('hermes', [['hermes',9],['hercules',10],['r-tin',17]], 30, '', "scene.final.hercules.k===31 && scene.final.hermes.k===30"),
-    ('heimdall', [['heimdall',25],['r-tin',8]], 7, '', "scene.steps.every(m=>m.clash) && scene.steps.length===2"),
+    ('heimdall', [['heimdall',25],['r-tin',8]], 7, '', "scene.steps.length===2 && !scene.steps[0].clash && scene.steps[0].phase==='ability' && scene.steps[1].clash"),
     ('ares', [['ares',23],['r-tin',24],['r-mulan',16]], 16, 'Tin', "scene.orders.ares.targets.length===2 && scene.hits['r-tin'].hp===5"),
     ('hades', [['hades',8],['r-blackbeard',25],['r-werewolf',18]], 18, 'Robin', "scene.attacks.filter(a=>a.spirit).length===2"),
 ]

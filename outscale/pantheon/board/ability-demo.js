@@ -58,8 +58,8 @@ const abilityDemo=(()=>{
  const diveY=row=>43+15*row
  function stage(ex,t,still){
   const {id,hero,columns}=ex,w=spread[columns]/2-1
-  if(id==='nemo'){
-   for(let row=0;row<=hero.move.toRow;row++)tile(72,diveY(row),21,row===0?(ex.rival?red:blue):null)
+  if(hero.move?.toRow){
+   for(const u of ex.actors)for(let row=0;row<=u.move.toRow;row++)tile(id==='hermes'?center(ex,u.x):72,diveY(row),21,row===0?(ex.rival?red:blue):null)
    return
   }
   const paired=id==='alexander'||id==='bigfoot'
@@ -87,7 +87,7 @@ const abilityDemo=(()=>{
  }
  function position(ex,u,t){
   const m=u.move,p=m?ramp((t-m.at)/.78):0
-  if(ex.id==='nemo')return {x:72,y:round(diveY(p*m.toRow)),p}
+  if(m?.toRow)return {x:ex.id==='hermes'?center(ex,u.x):72,y:round(diveY(p*m.toRow)-(m.kind==='jump'?8*sin(PI*p):0)),p}
   let x=center(ex,u.x),y=64+9*(u.row||0)
   if(ex.id==='alexander'||ex.id==='bigfoot'||ex.id==='mulan'&&ex.legacy){
    x+=(ex.id==='mulan'?13:19)*u.row;y-=3
@@ -172,7 +172,7 @@ const abilityDemo=(()=>{
    }
   }
   const img=battleArt.still(u.type),flip=u.foe||u.reverse
-  const size=id==='nemo'?31:ex.columns===4||u.row||u.shade?34:38
+  const size=u.move?.toRow?31:ex.columns===4||u.row||u.shade?34:38
   if(u.appear&&t<u.appear){
    if(id==='odysseus'){
     // Wooden horse, saddle and wheels.

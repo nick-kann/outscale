@@ -64,7 +64,7 @@ function effectView(id,r,before,phase,mark){
  if(order.kind==='vanish')return {vanish:true,k:order.k}
  const cast=r.events.find(e=>e.id===id&&e.phase==='cast')
  const by={}
- const positions=r.beforeReturns&&mark?.kind!=='trap'?r.beforeReturns:r.moved
+ const positions=mark?.kind==='trap'?(r.events.some(e=>e.id===id&&e.phase==='trap'&&e.stage===0)?r.preMelee:r.moved):r.beforeReturns||r.moved
  for(const u of units(r.opening)){
   const k=next?(positions[u.id]?.k??u.k):u.k
   by[u.id]={...u,k,x:X(k),y:Y(k),name:baseId(u.id),max:cards[u.id][2],start:u.hp,

@@ -17,7 +17,7 @@ export function gameService(core){
   r.chat??=r.lobby?.chat||[]
   delete r.lobby
   r.game++
-  r.match=core.createMatch(r.decks,crypto.getRandomValues(new Uint32Array(1))[0],[core.eventRulesVersion,core.balanceRulesVersion,core.allyRulesVersion,core.stageRulesVersion,core.aimRulesVersion,core.rulesVersion].includes(r.version)?r.map:undefined)
+  r.match=core.createMatch(r.decks,crypto.getRandomValues(new Uint32Array(1))[0],[core.eventRulesVersion,core.balanceRulesVersion,core.allyRulesVersion,core.stageRulesVersion,core.aimRulesVersion,core.returnRulesVersion,core.rulesVersion].includes(r.version)?r.map:undefined)
   r.match.version=r.version
   r.review=null
   r.locks=[null,null]

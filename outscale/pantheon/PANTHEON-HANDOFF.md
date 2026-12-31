@@ -1,6 +1,6 @@
 # Pantheon shared board handoff
 
-**Shared board v10** — [All 90 fighters](board/README.md) are playable from [Pantheon Beta](https://playoutscale.com/pantheon/) on the OUTSCALE picker. See [the tournament](playtests/board-90.md), [the Raider follow-up](playtests/raider.md), [Palm and ranged counterplay](playtests/counterplay.md) and [implementation assumptions and replay contract](board/RULES.md). Next, review counterplay and the draft rulings with people. The game loads the finished fighter clips. Both board builds use the summon and ability drawings from the effects studies.
+**Shared board v11** — [All 90 fighters](board/README.md) are playable from [Pantheon Beta](https://playoutscale.com/pantheon/) on the OUTSCALE picker. See [the tournament](playtests/board-90.md), [the Raider follow-up](playtests/raider.md), [Palm and ranged counterplay](playtests/counterplay.md) and [implementation assumptions and replay contract](board/RULES.md). Next, review counterplay and the draft rulings with people. The game loads the finished fighter clips. Both board builds use the summon and ability drawings from the effects studies.
 
 | If you are working on… | Start here |
 |---|---|
@@ -12,6 +12,8 @@
 Keep the shared board on its own rules version. Publish only `board/dist/play/` at `/pantheon/`. The homepage Beta button and old practice bookmarks with `?pantheon=1` lead to the shared board. Keep the eight-card game and its replays local. See the [Pages file list](../../.github/workflows/pages.yml). Team Draft and Gauntlet remain independent.
 
 ## Rules and roster sources
+
+**[Ability movement in v11](board/RULES.md#ability-movement-in-v11).** Check Bull Rush against a normal step to E1. The bull lands first. Test Hermes against an ordinary step and a competing ability. Only the latter can cause a clash. Check adjacency before melee and the shot origin after a push. Existing rooms through v10 keep their old timing.
 
 **[Returns in v10](playtests/board-v10.md).** Test both seats. Odin deals 3 now and 2 to the row next Abilities. Thor and Buddha return two rounds after casting. The Palm warning shows when to Hold. Saved rooms through v9 retain the old timing.
 
@@ -51,8 +53,8 @@ The [collection regression suite](../pantheon-collection.test.mjs) exercises the
 
 | Fighter | Test the current rule |
 |---|---|
-| [Invisible Man](board-design.md#invisibility) | Vanish on reveal, before attacks. Direct orders miss without retargeting. Area hits and collisions still work. Take one normal step, with no attack or crossing. Hide the path and destination from the rival until round end, including replay cues. |
-| [Buddha](board-design.md#heavenly-palm) | Heavenly Palm A warns both sides through the next planning window. After movement and other delayed hits, deal 3 to enemies or 1 for Hold, then apply protection. A blocked move earns no discount. Impact-round arrivals are safe. A knockout before impact cancels it even if Ra revives Buddha. Check simultaneous Palms. |
+| [Invisible Man](board-design.md#invisibility) | Vanish on reveal, before attacks. Direct orders miss without retargeting. Area hits and collisions still work. Take one ability step, with no attack or crossing. Hide the path and destination from the rival until round end, including replay cues. |
+| [Buddha](board-design.md#heavenly-palm) | Heavenly Palm A warns both sides through the next planning window. During Abilities two rounds after casting, deal 3 to enemies or 1 for Hold, then apply protection. A blocked move earns no discount. Impact-round arrivals are safe. A knockout before impact cancels it even if Ra revives Buddha. Check simultaneous Palms. |
 | [Medusa](board-design.md#petrification) | Check one or two squares straight ahead with clear sight. Stone cancels the entire order, prevents damage and still blocks. Test a guard and mutual Petrification. |
 | [The Genie](board-design.md#three-wishes) | One wish per duel. Test Life, Power and Freedom separately, including a contested teleport and a forbidden scoring landing. |
 | [Thor](board-design.md#returning-hammer) | Throw straight. Move Thor sideways next round and trace the return to his new square. Check corner touches and Thor falling. |
@@ -67,7 +69,7 @@ The original practice game made it easy to miss who hit whom and how much health
 - **Simultaneous private plans.** Gain 3 energy each recruitment round, capped at 9. Bank unused energy. Recruit zero or more through round 12. Normally place on empty home squares, excluding the one directly in front of a rival about to cross. Arrivals reserve space immediately and first act, take hits and obstruct shots next round.
 - **One order per existing fighter.** Step one cardinal square, attack a chosen target, use a ready active signature or Hold. Each fighter gets one charge per duel, including passives. Hold stays put and skips attacking. It grants no general shield. Sideways movement lets a defender contest a crossing. See [Robin, Mulan and Leonidas](board-design.md#one-position-to-put-on-the-table).
 - **Range and sight.** Use the starting board. Basics can aim in any direction within range and pass through teammates. For signatures with a radius use `dx² + dy² ≤ range²`. A Line shot is blocked by the interior of an intervening occupied square on either team. From B2 to D4, C3 blocks. C2 and B3 only touch the corners. Reach ignores intervening fighters. Test cover separately. Projectile artwork has no bearing on legality.
-- **Resolve once.** Use [the detailed sequence](board-abilities.md#resolution-details). Hits within one stage land together. After movement, check basic ranged shots against the original aim and current positions. Ordinary moves require an empty destination or a valid follow. Opposing claims cancel both moves. Resolve delayed effects before scoring. Forced movement cannot score.
+- **Resolve once.** Use [the detailed sequence](board-abilities.md#resolution-details). Hits within one stage land together. After movement, check basic ranged shots against the original aim and current positions. Ordinary moves require an empty destination or a valid follow. Opposing claims within one phase cancel both moves. Resolve delayed effects before scoring. Forced movement cannot score.
 - **Win by crossing.** More crossings in the same exchange wins. Remove tied crossers and continue. A wipe alone wins nothing. Draw when neither army nor any possible reinforcement remains, or after round 20 without a winner.
 
 ## Finding the prototype

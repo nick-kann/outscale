@@ -19,6 +19,27 @@ function displayRoster(version){
   if(!earlyReturns(version))card[6]=info
   fighters[id]=cards[id]=cards['r-'+id]=card
  }
+ // Keep the wording of pre-v11 movement cards in saved rooms.
+ for(const [id,info] of Object.entries({
+  ahab:"Hit the first enemy in a straight line of four for 1. After movement pull them one square toward Ahab if clear.",
+  hook:"Cancel a visible enemy’s basic attack and pull them to the empty tile ahead of Hook after movement. Target beyond adjacency within 3 tiles of Hook and 2 of the landing.",
+  cerberus:"Guard the next two columns in his row and both neighboring rows. After movement, bite each enemy there for 2.",
+  heimdall:"Teleport from anywhere to an empty square on your home edge. If a runner contests it, both stay put.",
+  hercules:"Hit an adjacent enemy for 3 and push them one tile after movement. With a second enemy directly behind them, hit the pair for 4 and 3 instead.",
+  hermes:"Fly one to three rows up or down with an adjacent ally. Both spend their orders. If either landing is contested, neither moves.",
+  loki:"Exchange two enemies standing side by side after their moves. If they split up, the trick fails.",
+  minotaur:"Charge up to two squares straight ahead. Hit the first enemy for 3, or 4 if three squares away. Stop before fighters and the goal.",
+  piper:"Mark an empty adjacent tile. Cancel one enemy’s basic attack within 3 tiles of the mark. After movement, if still in range, pull them up to 2 steps toward it, changing rows first.",
+  poseidon:"Choose a row or column of 3 tiles. After movement, push enemies there 1 tile toward their home or pull them 1 toward Poseidon (change rows first). Blocked enemies stay.",
+  spartacus:"Hit an adjacent enemy for 2. If it falls, enter its vacated square after movement, short of the goal.",
+  suntzu:"Mark two touching enemies, diagonals included. If they still touch after movement, both take 2.",
+  mermaid:"After an ally ahead of her makes a basic attack, pull them back up to two clear squares toward her.",
+ })){
+  if(legacyRules(version)&&priorFighters[id])continue
+  const card=liveRoster[id].slice()
+  if(!abilityFirst(version))card[6]=info
+  fighters[id]=cards[id]=cards['r-'+id]=card
+ }
  const ares=liveRoster.ares.slice()
  if(!stagedRules(version))ares[6]=ares[6].replace('After melee','After attacks')
  fighters.ares=cards.ares=cards['r-ares']=ares

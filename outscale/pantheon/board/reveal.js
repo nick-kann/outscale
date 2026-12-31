@@ -114,10 +114,10 @@ function buildFilm(s){
  // Never infer a hidden hit from the presence or absence of its effect.
  const scheduled=['hammer','odin','palm']
  function effects(from,early){
-  const phases=early?[]:[...new Set(late.map(e=>e.phase).filter(p=>!scheduled.includes(p)))]
+  const phases=early?[]:[...new Set(late.filter(e=>!s.beforeTravel||e.stage===stage).map(e=>e.phase).filter(p=>!scheduled.includes(p)))]
   if(early||!s.beforeReturns)phases.push(...scheduled)
   for(const phase of phases){
-   const hits=late.filter(e=>e.phase===phase)
+   const hits=late.filter(e=>e.phase===phase&&(!s.beforeTravel||e.stage===stage))
    const due=state.marks.filter(m=>m.due!==false&&m.kind===phase&&scheduled.includes(phase))
     .map(m=>m.id||uid('odin',m.foe)).filter(id=>phase==='odin'||from[id]?.hp&&(early||!s.saved.includes(id)))
    if(!hits.length&&!due.length)continue
@@ -126,17 +126,24 @@ function buildFilm(s){
    const lines=hits.map(h=>eventLine(h.target,(h.loss?'−'+h.loss+' · ':h.hp?'Guard · ':'')+(h.hp?h.hp+' HP left':'Defeated')))
    act(cards[hits[0]?.id||due[0]][5],'delayed',to,lines.length?lines:due.map(id=>eventLine(id,cards[id][5])),1500,hits)
    Object.assign(reel.at(-1),{due,prior:from,contact:({hammer:905,odin:1240,palm:1320,trap:700,pursuit:1196,divide:1220,napoleon:1197,cerberus:1090,mowgli:1150})[phase]})
-   if(early)for(const h of hits)if(!h.hp)seen.add(h.target)
+   if(early||s.beforeTravel)for(const h of hits)if(!h.hp&&!s.saved.includes(h.target))seen.add(h.target)
    from=liveBoard(to)
   }
+  return from
  }
  attacks(s.protectedBoard)
  const stopped=s.notes.filter(note=>note.includes('canceled')||note.includes('sealed'))
  if(stopped.length)act('Interrupted','quiet',s.protectedBoard,stopped.map(note=>'<p>'+note+'</p>'),1100)
  if(s.beforeReturns)effects(s.beforeReturns,true)
+ let from
  const early=staged?s.fallen.filter(id=>s.preMelee[id]?.hp===0):[]
  if(staged){
-  recap(s.preMelee,early)
+  if(s.beforeTravel){
+   recap(s.beforeTravel,early.filter(id=>!s.beforeTravel[id]?.hp))
+   from=liveBoard(s.beforeTravel)
+   travel('ability')
+   effects(from,false)
+  }else recap(s.preMelee,early)
   const melee=liveBoard(s.preMelee)
   finishStage(melee)
   stage=1
@@ -148,22 +155,25 @@ function buildFilm(s){
  recap(hitBoard,[...s.fallen.filter(id=>!s.hits[id]?.hp),...guards.filter(id=>!laterGuards.has(id)),...s.saved.filter(id=>!laterGuards.has(id))])
  finishStage(s.alive)
  if(staged)stage=2
- let from=s.alive
+ from=s.alive
  function travel(phase){
   const moves=s.steps.filter(m=>m.phase===phase)
   if(!moves.length)return
   const to=copyBoard(from)
   for(const m of moves)if(!m.clash)to[m.id].k=m.to
   const lines=moves.map(m=>{
+   if(m.displaced)return eventLine(m.id,'Moved by ability · step canceled')
+   if(m.clash&&phase==='step'&&s.beforeTravel&&lookup(from,m.to))return eventLine(m.id,label(m.to)+' occupied · stays')
    const leader=phase==='step'&&s.orders[m.id]?.follow
    if(leader)return eventLine(m.id,m.clash?short(leader)+' stopped · stays':'Follows '+short(leader)+' → '+label(m.to))
    return eventLine(m.id,m.clash?'Clash on '+label(m.to)+' · stays':label(m.from)+' → '+label(m.to))
   })
-  act(phase==='step'?'Movement':'Displacement','move',from,lines,1540,{moves,to})
+  act(phase==='ability'?'Ability movement':phase==='step'?'Movement':'Displacement','move',from,lines,1540,{moves,to})
   from=to
  }
 
  travel('step')
+ if(s.beforeTravel)from=effects(from,false)
  finishStage(from)
  if(staged){
   stage=3
@@ -175,7 +185,7 @@ function buildFilm(s){
   stage=4
  }
  travel('displace')
- effects(from,false)
+ if(!s.beforeTravel)effects(from,false)
  for(const e of s.events)if(e.phase==='relay'&&s.final[e.target]){
   act('Divine Phalanx','quiet',s.after,[eventLine(e.target,'Shield +2 next round')],1000)
   reel.at(-1).relay=e.id
@@ -314,7 +324,7 @@ function animateBeat(now){
   case 'move':{
    const move=phaseAt(f,.17,.81)
    followRanks(path,(1-cos(PI*move))/2,move)
-   for(const m of b.data.moves)if(m.clash)sparks(m.to,phaseAt(f,.45,.9),amber)
+   for(const m of b.data.moves)if(m.clash&&!m.displaced)sparks(m.to,phaseAt(f,.45,.9),amber)
    break
   }
   case 'score':

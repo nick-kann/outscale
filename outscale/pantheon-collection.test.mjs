@@ -70,16 +70,16 @@ function play(s,...args){
  eq(before,s)
  return {next,scene}
 }
-test('Invisible Man vanishes before direct orders, still collides and takes area damage',()=>{
+test('Invisible Man vanishes before direct orders, moves before ordinary steps and takes area damage',()=>{
  const s=board(['invisible','C4'],['r-robin','C3'],['r-blackbeard','E4'])
  const vanish=use(s,'invisible','D4')
  const {scene,next}=play(s,vanish,shoot(s,'r-robin','C4'),use(s,'r-blackbeard'))
  eq(next.board.invisible.k,pos('D4'));eq(next.board.invisible.hp,3)
  const rival=c.sceneFor(scene,1)
  eq(rival.steps,[]);eq(rival.orders.invisible.k,pos('C4'))
- for(const k of ['opening','beforeReturns','preMelee','postShots','moved','after','hits'])eq(rival[k].invisible,undefined)
+ for(const k of ['opening','beforeTravel','beforeReturns','preMelee','postShots','moved','after','hits'])eq(rival[k].invisible,undefined)
  eq(rival.final.invisible.k,pos('D4'))
- eq(play(s,vanish,walk(s,'r-blackbeard','D4')).next.board.invisible.k,pos('C4'))
+ eq(play(s,vanish,walk(s,'r-blackbeard','D4')).next.board.invisible.k,pos('D4'))
  s.board.invisible.k=pos('F4')
  assert.ok(!opts(s,'invisible').some(o=>o.skill&&o.k===pos('G4')))
 })
@@ -147,7 +147,7 @@ test('Medusa needs a clear forward file, cancels a signature and allows mutual s
  s.board['r-buddha'].k=pos('C3')
  eq(play(s,use(s,'medusa'),use(s,'r-buddha')).next.marks,[])
 })
-test('Three Wishes are distinct, single-charge choices. No scoring or contested landing',()=>{
+test('Three Wishes are distinct, single-charge choices. No scoring, priority over normal steps',()=>{
  const s=board(['genie','E2'],['robin','F2',1],['r-robin','F4'])
  const wish=choice=>use(s,'genie','F2',{choice})
  let q=play(s,wish('Life'),shoot(s,'r-robin','F2'))
@@ -155,7 +155,7 @@ test('Three Wishes are distinct, single-charge choices. No scoring or contested 
  eq(play(s,wish('Power'),shoot(s,'robin','F4')).next.board['r-robin'],undefined)
  const hop=use(s,'genie','F2',{choice:'Freedom',landing:pos('F3')})
  eq(play(s,hop).next.board.robin.k,pos('F3'))
- eq(play(s,hop,walk(s,'r-robin','F3')).next.board.robin.k,pos('F2'))
+ eq(play(s,hop,walk(s,'r-robin','F3')).next.board.robin.k,pos('F3'))
  assert.ok(!opts(s,'genie').some(o=>o.landing===pos('G2')))
 })
 test('Hammer traces the actual return, ignores a corner touch and disappears on a knockout',()=>{
@@ -216,7 +216,7 @@ test('adopted vault, spent revival, pursuit, pull and assisted shot',()=>{
  const pull=use(s,'piper','E3')
  eq(pull.piper.preview,pos('D4'))
  const n=play(s,pull,use(s,'horseman'),walk(s,'r-tin','D5')).next
- eq(n.board['r-tin'].hp,5)
+ eq(n.board['r-tin'].hp,4)
  s=board(['einstein','B2'],['robin','B3'],['tin','C3'],['r-mulan','F3'])
  eq(play(s,use(s,'einstein')).next.board['r-mulan'].hp,3)
  assert.throws(()=>play(s,use(s,'einstein'),walk(s,'robin','B4')))
@@ -229,6 +229,7 @@ test('all 90 charges from both seats, canonical validation, immutable forecast a
   const {s,id,args}=chargeCase(type,side)
   const {scene,next}=play(s,...args)
   assert.ok(scene.fired.includes(id),type)
+  for(const m of scene.steps)if(m.skill)assert.ok(["escape","ability"].includes(m.phase),type)
   if(next.board[id]){
    eq(next.board[id].ready,false)
    assert.ok(!opts(next,id).some(o=>o.skill))
@@ -319,14 +320,18 @@ test('v6 restricts ordinary attacks while v5 rooms retain old damage, diagonals 
  eq(c.resolveRound(s,plans).next.board.mulan.hp,4)
 })
 
-test('Breaking Wave selects a push or pull on the same strip, then uses post-move positions',()=>{
+test('Breaking Wave selects a push or pull on the same strip, before ordinary steps',()=>{
  for(const axis of ['Across','Vertical']){
   const s=board(['poseidon','B4'],['r-robin','E4'])
   const wave=mode=>use(s,'poseidon','E4',{choice:mode+' · '+axis})
   eq(play(s,wave('Push')).next.board['r-robin'].k,pos('F4'))
   eq(play(s,wave('Pull')).next.board['r-robin'].k,pos('D4'))
   const n=play(s,wave('Pull'),walk(s,'r-robin','E5')).next
-  eq(n.board['r-robin'].k,pos(axis==='Vertical'?'E4':'E5'))
+  eq(n.board['r-robin'].k,pos('D4'))
+  s.version=c.returnRulesVersion
+  const prior=play(s,wave('Pull'),walk(s,'r-robin','E5')).next
+  s.version=c.rulesVersion
+  eq(prior.board['r-robin'].k,pos(axis==='Vertical'?'E4':'E5'))
   s.board.tin=c.spawn('tin',pos('D4'))
   eq(play(s,wave('Pull')).next.board['r-robin'].k,pos('E4'))
   s.version=c.eventRulesVersion
@@ -463,4 +468,58 @@ test('aiming at a vacant tile hits only an enemy that arrives there before range
  assert.throws(()=>play(s,{mulan:{kind:'hit',k:pos('D3')}}),/Illegal order/)
  s.version=c.stageRulesVersion
  assert.throws(()=>play(s,aim),/Illegal order/)
+})
+
+test('Bull Rush takes E1 before a normal step, but two ability landings still clash',()=>{
+ const s=board(['minotaur','D1'],['r-buddha','F1'],['r-mulan','E2'])
+ const rush=use(s,'minotaur','F1'),step=walk(s,'r-mulan','E1')
+ const {scene,next}=play(s,rush,step)
+ eq(scene.preMelee.minotaur.k,pos('E1'))
+ eq(scene.preMelee['r-buddha'].hp,5)
+ eq(scene.steps.map(m=>[m.phase,m.clash]),[['ability',false],['step',true]])
+ eq(next.board['r-mulan'].k,pos('E2'))
+ s.version=c.returnRulesVersion
+ eq(play(s,rush,step).next.board.minotaur.k,pos('D1'))
+ const t=board(['minotaur','D1'],['r-buddha','F1'],['r-mulan','F2'])
+ const clash=play(t,use(t,'minotaur','F1'),use(t,'r-mulan','E1'))
+ eq(clash.scene.steps.map(m=>[m.phase,m.clash]),[['ability',true],['ability',true]])
+ eq(clash.next.board.minotaur.k,pos('D1'))
+ eq(clash.next.board['r-buddha'].hp,5)
+})
+
+test('Hermes takes both landings before melee or neither if another ability contests one',()=>{
+ const s=board(['hermes','C2'],['aladdin','D2'],['r-tin','C3'],['r-mulan','E4'])
+ const fly=use(s,'hermes','C5')
+ const {scene,next}=play(s,fly,shoot(s,'r-tin','C2'))
+ eq(scene.preMelee.hermes.k,pos('C5'))
+ eq(scene.preMelee.aladdin.k,pos('D5'))
+ eq(scene.attacks[0].miss,'Out of reach')
+ eq(next.board.hermes.hp,5)
+ const blocked=play(s,fly,use(s,'r-mulan','D5'))
+ eq(blocked.next.board.hermes.k,pos('C2'))
+ eq(blocked.next.board.aladdin.k,pos('D2'))
+ eq(blocked.next.board['r-mulan'].k,pos('E4'))
+})
+
+test('Undertow links a basic before retreat and a displaced shooter rechecks range',()=>{
+ const s=board(['mermaid','B4'],['robin','D4'],['r-hercules','G4'])
+ const {scene}=play(s,use(s,'mermaid','D4',{landing:pos('C4')}),shoot(s,'robin','G4'))
+ eq(scene.attacks.map(a=>a.stage),[0])
+ eq(scene.preMelee.robin.k,pos('C4'))
+ eq(scene.preMelee['r-hercules'].hp,5)
+ const t=board(['poseidon','B4'],['r-robin','E4'])
+ const {scene:q}=play(t,use(t,'poseidon','E4',{choice:'Push · Vertical'}),shoot(t,'r-robin','B4'))
+ eq(q.preMelee['r-robin'].k,pos('F4'))
+ eq(q.attacks[0].miss,'Out of reach')
+})
+
+test('an entry trap hits once in the phase that enters the tile',()=>{
+ for(const skill of [true,false]){
+  const s=board(['minotaur','D4',2],['r-tesla','E3'])
+  s.marks=[{kind:'trap',id:'r-tesla',foe:true,k:pos('E4')}]
+  const {scene,next}=play(s,skill?use(s,'minotaur','E4'):walk(s,'minotaur','E4'))
+  eq(scene.events.filter(e=>e.phase==='trap').map(e=>e.stage),[skill?0:2])
+  eq(next.board.minotaur,undefined)
+  eq(scene.preMelee.minotaur.hp,skill?0:2)
+ }
 })

@@ -34,7 +34,7 @@ function frameFighters(board){
 // Used by the actual simultaneous walk and the ten-fighter inspection.
 function passage(from,to,steps){
  const a=frameFighters(from),b=frameFighters(to)
- const moves=new Map(steps.map(step=>[step.id,step]))
+ const moves=new Map(steps.filter(step=>!step.displaced).map(step=>[step.id,step]))
  return units(from).map(u=>{
   const step=moves.get(u.id),p=a[u.id],q=b[u.id]
   const [x,y]=step?.clash?foot(step.to):[q.x,q.y]
