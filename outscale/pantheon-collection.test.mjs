@@ -9,13 +9,14 @@ const seats=duelViews(c)
 const eq=assert.deepEqual
 test('each signature has a self-contained sprite example with valid positions and health',()=>{
  for(const id of Object.keys(c.fighters)){
-  const {hero,actors,events,columns}=abilityExample(id,c.fighters)
+  const {hero,actors,events,columns,grid}=abilityExample(id,c.fighters)
   assert.equal(hero.type,id)
-  assert.ok(columns>=2&&columns<=4,id)
+  assert.ok(columns>=(grid?1:2)&&columns<=4,id)
   for(const u of actors){
    const full=c.fighters[u.type][2]
    assert.ok(u.x>=0&&u.x<columns,id)
    if(u.move)assert.ok(u.move.to>=0&&u.move.to<columns,id)
+   if(grid)for(const y of [u.row??0,u.move?.toRow??0])assert.ok(y>=0&&y<grid.rows,id)
    let hp=u.hp
    assert.ok(hp>=0&&hp<=full,id)
    for(const e of events)if(e.unit===u&&e.hp){
@@ -70,6 +71,52 @@ function play(s,...args){
  eq(before,s)
  return {next,scene}
 }
+// Put the preview on the real board, away from the goal and deployment edges.
+function previewBoard(id,pull=true){
+ const ex=abilityExample(id,c.fighters,false,pull)
+ const key=u=>(u.foe?'r-':'')+u.type
+ const cell=(x,y=0)=>c.at(1+x,1+y)
+ const end=u=>cell(u.move?.to??u.x,u.move?.toRow??u.row)
+ const s=board()
+ for(const u of ex.actors)if(!u.clone){
+  s.board[key(u)]=c.spawn(key(u),cell(u.x,u.row),u.foe,u.hp)
+ }
+ return {...ex,s,end,key,cell,choices:opts(s,id).filter(o=>o.skill)}
+}
+
+test('preview destinations agree with legal signature orders',()=>{
+ for(const id of ['nemo','gingerbread','cheshire','hermes','pegasus','leonardo']){
+  const {hero,actors,end,choices}=previewBoard(id)
+  const ally=actors.find(u=>!u.foe&&u!==hero)
+  assert.ok(choices.some(o=>(!hero.move||o.to===end(hero))&&(!ally||o.landing===end(ally))),id)
+ }
+ for(const pull of [true,false]){
+  const {s,actors,end,key,cell,grid}=previewBoard('poseidon',pull)
+  const k=cell(...grid.marked[1])
+  const {next}=play(s,use(s,'poseidon',c.label(k),{choice:(pull?'Pull':'Push')+' · Vertical'}))
+  for(const u of actors)eq(next.board[key(u)].k,end(u))
+ }
+})
+
+test('multi-row previews show legal targets and damage',()=>{
+ const army=previewBoard('wukong')
+ const staff=army.events.filter(e=>e.kind==='staff')
+ eq(staff.length,3)
+ for(const e of staff)eq(e.from.row,e.unit.row)
+ eq(army.choices.find(o=>o.kind==='hit').hits,army.events.filter(e=>e.hp).map(e=>({
+  victim:army.key(e.unit),amount:-e.hp
+ })))
+ const gifts=previewBoard('santa')
+ const targets=gifts.events.filter(e=>e.hp>0).map(e=>gifts.key(e.unit))
+ eq(targets.length,3)
+ assert.ok(gifts.choices.some(o=>o.targets.length===3&&targets.every(v=>o.targets.includes(v))))
+ const flank=previewBoard('mowgli')
+ assert.ok(flank.choices.some(o=>o.k===flank.end(flank.actors.find(u=>u.foe))))
+ const shot=previewBoard('einstein')
+ const shooter=shot.actors.find(u=>u.type===shot.choices[0].link)
+ eq(shot.actors.find(u=>u.foe).x-shooter.x,c.fighters[shooter.type][4]+1)
+})
+
 test('Invisible Man vanishes before direct orders, moves before ordinary steps and takes area damage',()=>{
  const s=board(['invisible','C4'],['r-robin','C3'],['r-blackbeard','E4'])
  const vanish=use(s,'invisible','D4')

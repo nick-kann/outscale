@@ -55,18 +55,27 @@ const abilityDemo=(()=>{
   c.fillText(s,x,y)
   c.restore()
  }
- const diveY=row=>43+15*row
+ // A single column can use full-size figures. Leave room between occupied
+ // rows on the wider grids and put their numbers beside the sprites.
+ const gridY=(grid,row)=>73-(grid.rows-1-row)*(grid.columns===1?15:grid.rows===2?34:25)
+ const gridSize=grid=>grid.columns===1?31:grid.rows===2?27:20
  function stage(ex,t,still){
   const {id,hero,columns}=ex,w=spread[columns]/2-1
-  if(hero.move?.toRow){
-   for(const u of ex.actors)for(let row=0;row<=u.move.toRow;row++)tile(id==='hermes'?center(ex,u.x):72,diveY(row),21,row===0?(ex.rival?red:blue):null)
+  if(ex.grid){
+   const {rows,marked}=ex.grid
+   for(let row=0;row<rows;row++)for(let col=0;col<columns;col++){
+    const x=center(ex,col),y=gridY(ex.grid,row)
+    const caster=hero.x===col&&(hero.row||0)===row
+    const lit=marked.some(([i,j])=>i===col&&j===row)
+    tile(x,y,columns===1?21:min(w,20),lit?cream:caster?(ex.rival?red:blue):null)
+   }
    return
   }
   const paired=id==='alexander'||id==='bigfoot'
   for(let i=0;i<columns;i++){
    const x=center(ex,i)
    let tint=i===hero.x?(ex.rival?red:blue):ex.actors.some(a=>a.foe&&a.x===i)?(ex.rival?blue:red):null
-   if((i===1||i===2&&id==='cerberus'&&!ex.legacy)&&['tesla','frost','cerberus','piper','napoleon'].includes(id)&&t>.55){
+   if(i===1&&['tesla','frost','piper','napoleon'].includes(id)&&t>.55){
     tint=id==='frost'?blue:cream
     if(t<2.1||still)for(let j=-1;j<=1;j++)dust(c,x+j*10,59-round(3*sin(8*t+j)),tint)
    }
@@ -87,7 +96,12 @@ const abilityDemo=(()=>{
  }
  function position(ex,u,t){
   const m=u.move,p=m?ramp((t-m.at)/.78):0
-  if(m?.toRow)return {x:ex.id==='hermes'?center(ex,u.x):72,y:round(diveY(p*m.toRow)-(m.kind==='jump'?8*sin(PI*p):0)),p}
+  if(ex.grid){
+   const row=u.row||0,dy=(m?.toRow??row)-row
+   const x=center(ex,u.x+p*((m?.to??u.x)-u.x))
+   const y=gridY(ex.grid,row+p*dy)-(m?.kind==='jump'?8*sin(PI*p):0)
+   return {x,y:round(y),p}
+  }
   let x=center(ex,u.x),y=64+9*(u.row||0)
   if(ex.id==='alexander'||ex.id==='bigfoot'||ex.id==='mulan'&&ex.legacy){
    x+=(ex.id==='mulan'?13:19)*u.row;y-=3
@@ -172,7 +186,15 @@ const abilityDemo=(()=>{
    }
   }
   const img=battleArt.still(u.type),flip=u.foe||u.reverse
-  const size=u.move?.toRow?31:ex.columns===4||u.row||u.shade?34:38
+  const size=ex.grid?gridSize(ex.grid):ex.columns===4||u.row||u.shade?34:38
+  if(u.clone){
+   const fade=still?1:ramp((t-.55)*4)*ramp((2.55-t)*4)
+   if(fade){
+    light(c,x,y-10,15,'#ffc95455')
+    bitmap(img,x,y,flip,size,.8*fade)
+   }
+   return
+  }
   if(u.appear&&t<u.appear){
    if(id==='odysseus'){
     // Wooden horse, saddle and wheels.
@@ -186,10 +208,14 @@ const abilityDemo=(()=>{
   }
   if(m&&(p>0||still)){
    const start=position(ex,u,0),end=position(ex,u,4)
-   if(kind==='decoy'&&t<1.95||still)bitmap(img,start.x,start.y,flip,size,still ? .25 : .65)
+   if(kind==='decoy'&&t<2.1||still){
+    if(kind==='decoy')light(c,start.x,start.y-12,16,'#c395ff77')
+    bitmap(img,start.x,start.y,flip,size,kind==='decoy' ? .78 : .25)
+   }
    const n=still?1:p
    for(let f=0;f<n;f+=.13){
-    dust(c,start.x+(end.x-start.x)*f,start.y+(end.y-start.y)*f-(kind==='jump'?17*sin(PI*f):0),cream)
+    const arc=kind==='jump'&&!ex.grid?17*sin(PI*f):0
+    dust(c,start.x+(end.x-start.x)*f,start.y+(end.y-start.y)*f-arc,cream)
    }
   }
   let opacity=u.shade ? .56 : 1
@@ -216,7 +242,7 @@ const abilityDemo=(()=>{
    if(u.stone)c.filter='none'
    if(flash&&color===mint){
     for(const dx of [-12,12]){
-     const top=y-38+round(flash*18)
+     const top=y-size+round(flash*size*.45)
      pix(c,x+dx-4,top,mint,9,3);pix(c,x+dx-1,top-3,mint,3,9)
     }
    }
@@ -225,8 +251,23 @@ const abilityDemo=(()=>{
     dust(c,x+15,y-28,'#fff4ce')
    }
   }
+  if(ex.grid&&ex.columns>1){
+   const side=x>=72?-1:1
+   const dx=number.length>3?35:25
+   if(number){
+    if(u===hero&&(id==='poseidon'||id==='thor'))label(number,x,y-size-5,color)
+    else label(number,x+side*dx,y-round(size/2)+4,color)
+   }
+   if(id==='pegasus'&&u!==hero)health(x,y,full,hp,ex.rival,y-34)
+   if(shield){
+    const sx=x+side*26
+    for(let i=0;i<9;i++)pix(c,sx-7+(i>>2),y-19+i,blue,14-2*(i>>2),1)
+    label(String(shield),sx,y-10,cream)
+   }
+   return
+  }
   // Keep numbers clear of faces, even on the upper step of a diagonal.
-  const barY=health(x,y,full,hp,u.foe!==ex.rival,id==='nemo'?y-39:undefined)
+  const barY=health(x,y,full,hp,u.foe!==ex.rival,ex.grid?y-39:undefined)
   if(shield){
    const sx=x-8,sy=barY-16
    for(let i=0;i<10;i++){
@@ -243,20 +284,32 @@ const abilityDemo=(()=>{
   if(!kind||!still&&(age<-.55||age>.36))return
   const from=position(ex,e.from,at-.55),to=position(ex,e.unit,at)
   const dir=to.x>from.x?1:-1
+  const height=ex.grid?round(gridSize(ex.grid)/2):20
   const tint=kind==='shade'?purple:kind==='wave'||kind==='magic'?blue:cream
-  let x=from.x+dir*11,y=from.y-22
-  const tx=to.x-dir*5,ty=to.y-20
+  let x=from.x+(to.x===from.x?0:dir*11),y=from.y-height-2
+  const tx=to.x===from.x?to.x:to.x-dir*5,ty=to.y-height
   const p=still ? .74 : ramp(1+age/.55)
   const px=round(x+(tx-x)*p),py=round(y+(ty-y)*p-(kind==='rock'?20*sin(PI*p):0))
-  if(kind==='bolt'){
+  if(kind==='staff'){
+   // Extend the three staves together, then retract before the clones fade.
+   const reach=still?1:p*ramp(1-age/.32)
+   const end=round(x+(tx-x)*reach)
+   line(c,x,y,end,y,'#a13b24',4)
+   line(c,x,y-1,end,y-1,cream,2)
+   pix(c,end-2,y-3,'#fff3ab',5,6)
+  }else if(kind==='redirect'){
+   line(c,x,y,px,py,blue,2)
+   for(const d of [-1,1])line(c,px-dir*5,py+d*4,px,py,cream,2)
+  }else if(kind==='splash'){
+   line(c,x,y,px,py,cream,2)
+  }else if(kind==='bolt'){
    battleArt.art['mythics/sky'].bolt(c,x,y,tx,ty,still?1:p,781+tx,3)
    if(age>=0||still){
     dust(c,tx,ty,blue)
     dust(c,tx-dir*5,ty-4,cream)
    }
    return
-  }
-  if(kind==='sky'||kind==='sun'){
+  }else if(kind==='sky'||kind==='sun'){
    if(kind==='sky'){x=tx-10;y=ty-17}
    const n=kind==='sun'?1:6
    for(let i=1;i<=n;i++){
@@ -270,7 +323,7 @@ const abilityDemo=(()=>{
    line(c,tx-11*dir,ty-11,tx+dir*(-11+r*2),ty-11+r*2,cream,2)
    line(c,tx-11*dir,ty-12,tx+dir*(-11+r*2),ty-12+r*2,'#fff9ea')
   }else if(age<0||still){
-   if(kind==='arrow'||kind==='hook'){
+   if(kind==='arrow'||kind==='hook'||kind==='intercept'){
     line(c,kind==='hook'?x:px-dir*18,py,px,py,cream,2)
     for(const side of [-1,1]){
      line(c,px-dir*4,py+side*3,px,py,'#fff4cf',2)
@@ -287,6 +340,7 @@ const abilityDemo=(()=>{
     for(let i=0;i<4;i++)dust(c,px-dir*4*i,py+round(3*sin(i+t*14)),tint)
    }
   }
+  if(kind==='intercept')return
   if(age>=0||still){
    const r=still?6:round(3+age*28)
    light(c,tx,ty,18,tint+'99')
