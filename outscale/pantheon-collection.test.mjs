@@ -24,6 +24,9 @@ test('each signature has a self-contained sprite example with valid positions an
    }
   }
  }
+ const nemo=abilityExample('nemo',c.fighters).hero
+ assert.equal(nemo.move.to,nemo.x)
+ assert.equal(nemo.move.toRow,2)
  const robin=abilityExample('robin',c.fighters)
  const shot=robin.events.find(e=>e.kind==='arrow')
  assert.equal(shot.unit.x-robin.hero.x,3)

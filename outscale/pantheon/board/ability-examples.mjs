@@ -129,7 +129,7 @@ export function abilityExample(id,roster,legacy=false,pull=true){
  case 'pegasus':a=ally(2,2);move(a,1,'jump');break
  case 'mermaid':a=ally(2);hit(enemy(3),2,'slash',1.15,a);move(a,1,'slide',1.55);break
  case 'gingerbread':move(hero,2);break
- case 'nemo':move(hero,2,'blink');break
+ case 'nemo':move(hero,hero.x,'blink');hero.move.toRow=2;break
  case 'invisible':move(hero,1,'vanish');break
  case 'heimdall':case 'houdini':
   hero.x=2;move(hero,0,'blink');note(hero,'Home',1.7)

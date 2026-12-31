@@ -19,8 +19,8 @@ function exampleStage(c){
   c.drawImage(img,-size/2,-round(size*1.125),size,round(size*1.125))
   c.restore()
  }
- function health(x,y,full,hp,foe){
-  const barY=max(18,y-44),step=full>5?5:6,left=x-floor(step*full/2)
+ function health(x,y,full,hp,foe,barY=max(18,y-44)){
+  const step=full>5?5:6,left=x-floor(step*full/2)
   pix(c,left-1,barY-1,'#100d18',step*full+1,6)
   for(let i=0;i<full;i++){
    pix(c,left+i*step,barY,i<hp?foe?'#da623a':'#368bc8':'#463646',step-1,4)
@@ -55,8 +55,13 @@ const abilityDemo=(()=>{
   c.fillText(s,x,y)
   c.restore()
  }
+ const diveY=row=>43+15*row
  function stage(ex,t,still){
   const {id,hero,columns}=ex,w=spread[columns]/2-1
+  if(id==='nemo'){
+   for(let row=0;row<=hero.move.toRow;row++)tile(72,diveY(row),21,row===0?(ex.rival?red:blue):null)
+   return
+  }
   const paired=id==='alexander'||id==='bigfoot'
   for(let i=0;i<columns;i++){
    const x=center(ex,i)
@@ -82,6 +87,7 @@ const abilityDemo=(()=>{
  }
  function position(ex,u,t){
   const m=u.move,p=m?ramp((t-m.at)/.78):0
+  if(ex.id==='nemo')return {x:72,y:round(diveY(p*m.toRow)),p}
   let x=center(ex,u.x),y=64+9*(u.row||0)
   if(ex.id==='alexander'||ex.id==='bigfoot'||ex.id==='mulan'&&ex.legacy){
    x+=(ex.id==='mulan'?13:19)*u.row;y-=3
@@ -166,7 +172,7 @@ const abilityDemo=(()=>{
    }
   }
   const img=battleArt.still(u.type),flip=u.foe||u.reverse
-  const size=ex.columns===4||u.row||u.shade?34:38
+  const size=id==='nemo'?31:ex.columns===4||u.row||u.shade?34:38
   if(u.appear&&t<u.appear){
    if(id==='odysseus'){
     // Wooden horse, saddle and wheels.
@@ -220,7 +226,7 @@ const abilityDemo=(()=>{
    }
   }
   // Keep numbers clear of faces, even on the upper step of a diagonal.
-  const barY=health(x,y,full,hp,u.foe!==ex.rival)
+  const barY=health(x,y,full,hp,u.foe!==ex.rival,id==='nemo'?y-39:undefined)
   if(shield){
    const sx=x-8,sy=barY-16
    for(let i=0;i<10;i++){
