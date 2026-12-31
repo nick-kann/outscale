@@ -108,6 +108,7 @@ function arenaNav(picking){
 function sections(){
  $('omens').textContent=''
  preview.dataset.mode=mode
+ if(mode!=='film')$('stageRail').hidden=true
  // Previews clear the drawing layers repeatedly. Only retire the opening
  // hint on a committed drop, a phase change or a restored later round.
  if(mode!=='deal'||summons.length||state.round!==1)$('goals').hidden=true

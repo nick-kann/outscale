@@ -74,7 +74,7 @@ test('Invisible Man vanishes before direct orders, still collides and takes area
  eq(next.board.invisible.k,pos('D4'));eq(next.board.invisible.hp,3)
  const rival=c.sceneFor(scene,1)
  eq(rival.steps,[]);eq(rival.orders.invisible.k,pos('C4'))
- for(const k of ['opening','moved','after','hits'])eq(rival[k].invisible,undefined)
+ for(const k of ['opening','preMelee','postShots','moved','after','hits'])eq(rival[k].invisible,undefined)
  eq(rival.final.invisible.k,pos('D4'))
  eq(play(s,vanish,walk(s,'r-blackbeard','D4')).next.board.invisible.k,pos('C4'))
  s.board.invisible.k=pos('F4')
@@ -277,6 +277,7 @@ test('the fast planner spends Break the Line for a lethal advance and can save t
 test('v6 restricts ordinary attacks while v5 rooms retain old damage, diagonals and recruits',()=>{
  for(const id of ['robin','odin','zeus','apollo','napoleon','blackbeard']){
   const s=board([id,'B3'],['r-hercules','C4'],['r-mulan','C3'],['r-tin','B6'])
+  s.version=c.balanceRulesVersion
   const hits=()=>opts(s,id).filter(o=>o.kind==='hit'&&!o.skill)
   eq(hits().some(o=>o.k===pos('C4')),false)
   eq(hits().some(o=>o.k===pos('B6')),!['napoleon','blackbeard'].includes(id))
@@ -285,7 +286,7 @@ test('v6 restricts ordinary attacks while v5 rooms retain old damage, diagonals 
   const old=shoot(s,id,'C4')
   eq(play(s,old).next.board['r-hercules'].hp,7-c.cards[id][3])
   eq(play(s,shoot(s,id,'C3')).next.board['r-mulan'].hp,5-c.cards[id][3])
-  s.version=c.rulesVersion
+  s.version=c.allyRulesVersion
   assert.throws(()=>play(s,old),/Illegal order/)
  }
  const s=board()
@@ -371,4 +372,49 @@ test('v7 basics pass through teammates on both seats, while cover, enemies and s
   assert.ok(!canShoot())
   assert.ok(shoot(s,z,'D4'))
  }
+})
+
+test('v8 resolves simultaneous hits within each stage and cancels later actions on defeat',()=>{
+ for(const hp of [4,5]){
+  const s=board(['zeus','B3'],['r-hercules','D3',hp],['leonidas','D4',7])
+  const {next,scene}=play(s,use(s,'zeus','D3'),shoot(s,'r-hercules','D4'))
+  eq(next.board.leonidas.hp,hp===4?7:3)
+  eq(scene.attacks.map(a=>a.stage),hp===4?[0]:[0,1])
+ }
+ for(const [id,kind] of [['hercules','skill'],['hercules','hit'],['robin','hit']]){
+  const s=board([id,'C3',1],['r-'+id,'D3',1])
+  eq(play(s,order(s,id,kind,'D3'),order(s,'r-'+id,kind,'C3')).next.board,{})
+ }
+ const s=board(['robin','B4',1],['r-hercules','C4',5])
+ const duel=()=>play(s,shoot(s,'robin','C4'),shoot(s,'r-hercules','B4')).next
+ eq(duel().board['r-hercules'].hp,5)
+ s.version=c.allyRulesVersion
+ eq(duel().board['r-hercules'].hp,4)
+})
+
+test('ranged shots check the original aim after movement, including collisions and new blockers',()=>{
+ const hp=(target,to,...others)=>{
+  const s=board(['robin','B2'],['r-hercules',target,5],...others)
+  return play(s,shoot(s,'robin',target),to?walk(s,'r-hercules',to):{}).next.board['r-hercules'].hp
+ }
+ eq(hp('D4',null,['tin','C3']),3)
+ eq(hp('D4','C4'),5)
+ eq(hp('D3','C3'),3)
+ eq(hp('D3','D2'),5)
+ eq(hp('C3','D3'),5)
+ eq(hp('D2','C2'),3)
+ eq(hp('E2','F2'),5)
+ const s=board(['robin','B4'],['r-hercules','D4',5],['mulan','C3'],['r-tin','C5'])
+ const fire=(...moves)=>play(s,shoot(s,'robin','D4'),...moves)
+ const dodge=fire(walk(s,'r-hercules','D3'))
+ eq(dodge.scene.attacks[0].miss,'Dodged')
+ const mirrored=seats.playback(dodge.scene,1)
+ eq(mirrored.attacks[0].id,'r-robin')
+ eq(mirrored.postShots.hercules.k,pos('D3'))
+ eq(mirrored.preMelee.hercules.k,pos('D4'))
+ eq(fire(walk(s,'r-hercules','D3'),walk(s,'mulan','D3')).next.board['r-hercules'].hp,3)
+ eq(fire(walk(s,'r-tin','C4')).scene.attacks[0].miss,'Blocked')
+ eq(fire(walk(s,'mulan','C4')).next.board['r-hercules'].hp,3)
+ s.version=c.allyRulesVersion
+ eq(fire(walk(s,'r-hercules','D3')).next.board['r-hercules'].hp,3)
 })

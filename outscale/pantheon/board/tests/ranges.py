@@ -95,7 +95,7 @@ def check(browser, phone):
     tile(13)
     assert marked('Petrification range') == [11, 12]
     tile(24)
-    assert marked('Attack range') == [3,10,17,21,22,23,25,26,27,31,38,45]
+    assert marked('Attack range') == [i for i in range(49) if 0 < (i%7-3)**2 + (i//7-3)**2 <= 9]
     press('#tools .go')
     assert page.evaluate("!inspectSkill && inspectIds[inspecting]==='athena'")
 
@@ -107,7 +107,7 @@ def check(browser, phone):
     assert page.evaluate("action!=='skill' && !pending && !orders.zeus")
 
     setup([['zeus', 21], ['tin', 22], ['mulan', 23, True], ['david', 9, True]], 13)
-    assert marked('Attack target') == [23]  # Basic fire passes Tin, Chain Lightning cannot.
+    assert marked('Attack target') == [9,23]  # Basic fire passes Tin, Chain Lightning cannot.
     press('#commands .skill')
     assert marked('Chain Lightning target') == [9]
     assert 23 not in marked('Chain Lightning range')

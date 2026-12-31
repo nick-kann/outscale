@@ -300,7 +300,8 @@ function planUI(){
  }
  const title=action==='hold'?'Hold position':action==='walk'?'Move':'Attack · Range '+range
  let desc=action==='walk'?choices(id,'walk').length?'Choose a lit square':'No free tiles':choices(id,'hit').length?'Choose a target':'No clear targets in range'
- if(action==='hit'&&range>1&&!legacyRules(state.version))desc=choices(id,'hit').length?'Straight shots · −1 up close (min 1)':'No clear shot in a row or column'
+ if(action==='hit'&&range>1&&stagedRules(state.version))desc=choices(id,'hit').length?'Aim freely · Step off the line to dodge':'No clear shot within range'
+ if(action==='hit'&&range>1&&straightOnly(state.version))desc=choices(id,'hit').length?'Straight shots · −1 up close (min 1)':'No clear shot in a row or column'
  if(action==='walk'&&choices(id,'walk').some(o=>o.follow))desc='Choose a tile or follow a moving ally'
  let hint=''
  if(pending){
@@ -401,7 +402,7 @@ function attackRange(id,k,targets=[]){
  for(const tile of cells){
   if(tile===k||distance(k,tile)>r*r)continue
   if(targets.some(o=>o.k===tile)){rangeLabels.set(tile,', Attack target');continue}
-  if(!index.legacy&&!straight(k,tile)||!eventAllows(index.tiles.event,k,tile))continue
+  if(index.straightOnly&&!straight(k,tile)||!eventAllows(index.tiles.event,k,tile))continue
   const occupant=index.tiles[tile]
   if(basicBlocker(start,k,tile,index.tiles,foe)){
    if(occupant&&occupant.foe!==foe)blockedMark(tile)
@@ -585,7 +586,7 @@ function showThreat(){
  if(!inspectSkill&&u.foe&&inspectReturn==='plan'&&action==='hit'){
   const from=start[active].k,obstacle=basicBlocker(start,from,u.k,planIndex().tiles,start[active].foe)
   if(distance(from,u.k)>cards[active][4]**2)title='Out of range'
-  else if(!legacyRules(state.version)&&!straight(from,u.k))title='Aim along a row or column'
+  else if(straightOnly(state.version)&&!straight(from,u.k))title='Aim along a row or column'
   else if(obstacle)title='Blocked by '+(obstacle.cover?'cover':short(obstacle.id))+' on '+label(obstacle.k)
  }
  const pattern=skillPatterns[baseId(id)]

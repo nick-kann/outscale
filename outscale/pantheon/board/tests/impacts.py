@@ -12,12 +12,14 @@ sweep = """async side=>{
  const text=()=>$('damage').textContent
  const sample=ms=>{elapsed=ms;animateBeat(stamp)}
  const target='r-hercules'
- const make=(rows,shots,marks=[])=>{
+ const make=(rows,shots,marks=[],version=rulesVersion)=>{
   const s=createMatch([starter,starter],8),plans=[{orders:{}},{orders:{}}]
+  s.version=version
   s.marks=marks
   for(const [id,k,health] of rows)s.board[id]=spawn(id,k,id.startsWith('r-'),health)
   for(const [id,victim,skill=false] of shots){
-   const o=legal(s.board,s.board[id],1).find(o=>o.victim===victim&&!!o.skill===skill)
+   const o=legal(s.board,s.board[id],1,boardIndex(s.board,marks,s.teams,null,version))
+    .find(o=>typeof victim==='number'?o.kind==='walk'&&o.k===victim:o.victim===victim&&!!o.skill===skill)
    check(o,'no order '+id)
    plans[+s.board[id].foe].orders[id]=o
   }
@@ -36,7 +38,7 @@ sweep = """async side=>{
   endRound();returnLobby();return
  }
  const snapshot=JSON.stringify(scene),at=b.impacts[0].at
- check(film.length===1,'unexpected after-clash pause')
+ check(film.map(b=>b.stage).join('')==='0123'&&film.at(-1).type==='attack','four stages without a duplicate hit')
  sample(at-1)
  check(hp(target)===7&&!text(),'early arrow')
  sample(at)
@@ -50,6 +52,16 @@ sweep = """async side=>{
  check(!draining(target)&&hp(target)===5,'trail not finished')
  changeBeat(0)
  check(hp(target)===7&&!text()&&JSON.stringify(scene)===snapshot,'seek mutated replay')
+
+ b=make([['robin',22],[target,25]],[['robin',target],[target,18]])
+ sample(b.duration*.7)
+ check(b.stage===3&&b.impacts.length===0&&text()==='Dodged'&&hp(target)===7,'sidestep')
+ check($('stageRail').querySelector('[aria-current]').textContent==='Ranged','active shot stage')
+ changeBeat(-1)
+ check(film[beat].type==='move'&&film[beat].hold>0&&!text(),'rewind to movement')
+ b=make([['robin',22],[target,25]],[['robin',target],[target,18]],[],allyRulesVersion)
+ sample(b.duration*.7)
+ check($('stageRail').hidden&&hp(target)===5&&film[beat+1].type==='move','v7 attacks before movement')
 
  b=make([['robin',22],['r-tin',25]],[['robin','r-tin']])
  sample(b.impacts[0].at)
@@ -68,11 +80,16 @@ sweep = """async side=>{
  check(b.name==='Quick Draw','expected quick draw')
  sample(b.impacts[0].at)
  check(hp(target)===5,'quick hit')
+ const quickBeat=beat
  changeBeat(1)
  check(hp(target)===5,'quick damage lost between beats')
+ for(const stage of ['Melee','Move','Ranged']){
+  check($('stageRail').querySelector('.current').textContent===stage,'stage '+stage)
+  if(stage!=='Ranged')changeBeat(film.findIndex(b=>b.stage===film[beat].stage+1)-beat)
+ }
  sample(film[beat].duration)
  check(hp(target)===3,'second volley')
- changeBeat(-1)
+ changeBeat(quickBeat-beat)
  check(hp(target)===7,'rewind volley')
  b=make([['odin',22],[target,25],['r-david',18]],[],[{kind:'odin',id:'odin',lane:3,foe:false}])
  check(b.type==='delayed'&&pawn(target).classList.contains('stacked'),'stacked delayed target')

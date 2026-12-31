@@ -18,6 +18,8 @@ function exchange(state,plans,record=true){
  const entries=Object.entries(orders),work=copyBoard(board)
  const spent=[[],[]],energy=teams.map(t=>t.energy),dead=teams.map(t=>(t.dead||[]).slice())
  const drops=[],horses=[],marks=[],fired=[],notes=[],events=[]
+ const staged=stagedRules(state.version)
+ let stage=0
  const shields={},heals={},damage={},blocked={},attacks=[],saved=[],delayed=[],steps=[]
  const stone=new Set(),gone=new Set(),locked=new Set(),cancel=new Set(),ko=new Set()
  const armor={},fresh={},weak={},power={},redirect={},wings={},duel={},decoy=new Set()
@@ -230,18 +232,18 @@ function exchange(state,plans,record=true){
  }
  function strike(id,v,n,special=true,pierce=false,phase='hit',origin,spirit){
   if(record){
-   const attack={id,v,amount:n,skill:special,pierce,phase}
+   const attack={id,v,stage,amount:n,skill:special,pierce,phase}
    if(spirit)Object.assign(attack,{origin,spirit})
    attacks.push(attack)
   }
   return wound(id,v,n,phase,pierce,false,origin,spirit)
  }
- // Quick Draw is a separate volley. Ordinary hits remain committed on a KO.
+ // Quick Draw can interrupt an order before the first shared volley.
  for(const {id,type,v} of casts)if(type==='billy'&&basic(v)&&!ignored(v,false)){
   strike(id,v,2-(weak[id]||0),true,false,'quick')
   if(!work[v].hp)cancel.add(v)
  }
- const volley=[],drain={}
+ const volley=[],drain={},shots=[],swings=[]
  function queue(id,v,n,special=true,pierce=false,area=false,shade){
   const origin=shade?.grave??board[id].k
   if(ignored(v,area)||typeOf(v)==='alice'&&skill(v)&&distance(origin,board[v].k)>1)return
@@ -261,7 +263,11 @@ function exchange(state,plans,record=true){
     if(record)notes.push(short(id)+' · attack canceled')
     continue
    }
-   queue(id,v,o.hits[0].amount+(power[id]||0)+(duel[id]||0),false)
+   const n=o.hits[0].amount+(power[id]||0)+(duel[id]||0)
+   // Linked fire belongs to the signature. Older rooms share a single volley.
+   if(!staged||o.assist)queue(id,v,n,false)
+   else if(cards[id][4]>1)shots.push({id,v,n})
+   else swings.push({id,v,n})
    continue
   }
   if(!o.skill)continue
@@ -278,25 +284,44 @@ function exchange(state,plans,record=true){
    queue(id,target,n,true,!!o.pierce,area,h)
   }
  }
- // Deterministic ties, independent of the order players clicked their units.
- volley.sort((a,b)=>Number(b.pierce)-Number(a.pierce)||b.n-a.n||board[a.id].k-board[b.id].k)
- // Riveted Plate applies to the whole volley, piercing first, even if
- // an adjacent hit sorts ahead of the ranged trigger.
- for(const a of volley)if(typeOf(a.v)==='tin'&&work[a.v].ready&&!redirect[a.v]&&distance(a.origin,board[a.v].k)>1){
-  trigger(a.v);armor[a.v]=2
- }
- for(const a of volley){
-  // A dodged or redirected punch cannot also hit the fighter behind its target.
-  if(a.area&&typeOf(a.id)==='hercules'&&!launched.has(a.id))continue
-  if(!a.area&&decoy.delete(a.v)){a.miss=true;continue}
-  if(!a.area&&redirect[a.v]){
-   const r=redirect[a.v];delete redirect[a.v];a.v=r
+ function applyVolley(){
+  // Deterministic ties, independent of the order players clicked their units.
+  volley.sort((a,b)=>Number(b.pierce)-Number(a.pierce)||b.n-a.n||board[a.id].k-board[b.id].k)
+  // Riveted Plate applies to the whole volley, piercing first, even if
+  // an adjacent hit sorts ahead of the ranged trigger.
+  for(const a of volley)if(typeOf(a.v)==='tin'&&work[a.v].ready&&!redirect[a.v]&&distance(a.origin,board[a.v].k)>1){
+   trigger(a.v);armor[a.v]=2
   }
-  const n=strike(a.id,a.v,a.n,a.special,a.pierce,'hit',a.spirit?a.origin:undefined,a.spirit)
-  if(a.special&&typeOf(a.id)==='hercules'&&a.v===orders[a.id].victim)launched.add(a.id)
-  if(typeOf(a.id)==='dracula'&&a.special&&n)drain[a.id]=n
+  for(const a of volley){
+   // A dodged or redirected punch cannot also hit the fighter behind its target.
+   if(a.area&&typeOf(a.id)==='hercules'&&!launched.has(a.id))continue
+   if(!a.area&&decoy.delete(a.v)){a.miss=true;continue}
+   if(!a.area&&redirect[a.v]){
+    const r=redirect[a.v];delete redirect[a.v];a.v=r
+   }
+   const n=strike(a.id,a.v,a.n,a.special,a.pierce,'hit',a.spirit?a.origin:undefined,a.spirit)
+   if(a.special&&typeOf(a.id)==='hercules'&&a.v===orders[a.id].victim)launched.add(a.id)
+   if(typeOf(a.id)==='dracula'&&a.special&&n)drain[a.id]=n
+  }
  }
- for(const id of retaliation)for(const v of original)if(v.foe!==board[id].foe&&distance(v.k,board[id].k)===1)strike(id,v.id,1)
+ // Guardian Wings can be triggered by any volley, once per round.
+ const retaliated=new Set()
+ function counter(positions){
+  for(const id of retaliation)if(!retaliated.has(id)){
+   retaliated.add(id)
+   for(const v of original)if(v.foe!==board[id].foe&&distance(positions[v.id].k,positions[id].k)===1)strike(id,v.id,1)
+  }
+ }
+ applyVolley()
+ counter(board)
+ const preMelee=record&&staged?snapshot():null
+ if(staged){
+  stage=1
+  volley.length=0
+  for(const {id,v,n} of swings)if(work[id].hp&&work[v].hp)queue(id,v,n,false)
+  applyVolley()
+  counter(board)
+ }
  // Snapshot both sides before the first retaliation so two Ares cannot trigger one another.
  const war=[]
  for(const {type,id,o} of casts)if(type==='ares')for(const v of o.targets){
@@ -311,15 +336,19 @@ function exchange(state,plans,record=true){
   strike(id,dest,amount)
  }
  for(const {id,type} of casts)if(type==='dracula'&&work[id].hp&&drain[id])heal(id,drain[id])
- for(const {id,foe,k} of original)if(typeOf(id)==='ra'&&active(id)&&work[id].ready&&work[id].hp){
-  const ally=mine(work,+foe).filter(v=>!v.hp&&distance(k,v.k)<=4)
-   .sort((a,b)=>progressOf(b)-progressOf(a)||Y(a.k)-Y(b.k))[0]
-  if(ally){trigger(id);ally.hp=3;saved.push(ally.id);if(record)notes.push(short(ally.id)+' · revived')}
+ const fallen=[]
+ function sunrise(positions){
+  for(const {id,foe} of original)if(typeOf(id)==='ra'&&active(id)&&work[id].ready&&work[id].hp){
+   const ally=mine(work,+foe).filter(v=>!v.hp&&!fallen.includes(v.id)&&distance(positions[id].k,v.k)<=4)
+    .sort((a,b)=>progressOf(b)-progressOf(a)||Y(a.k)-Y(b.k))[0]
+   if(ally){trigger(id);ally.hp=3;saved.push(ally.id);if(record)notes.push(short(ally.id)+' · revived')}
+  }
  }
+ sunrise(board)
  for(const a of volley)if(!a.miss&&typeOf(a.id)==='werewolf'&&!a.special&&work[a.id].hp&&work[a.id].ready&&!work[a.v].hp){
   trigger(a.id);heal(a.id,2)
  }
- const hits=record?snapshot():null,fallen=[]
+ const hits=record?snapshot():null
  for(const v of original)if(!work[v.id].hp)fallen.push(v.id)
  const alive=record?snapshot():null
  if(record)for(const id of fallen)delete alive[id]
@@ -347,6 +376,31 @@ function exchange(state,plans,record=true){
   }
  }
  for(const a of claims)move(a.id,a.to,a.source,'step',clashes.has(a.source))
+
+ if(shots.length){
+  stage=3
+  volley.length=0
+  // Keep new summons out of sight checks. All shots see the same surviving blockers.
+  const tiles=new Array(49)
+  for(const {id} of original)if(work[id].hp)tiles[work[id].k]=work[id]
+  tiles.passAllies=true
+  tiles.cover=new Set(state.marks.filter(m=>m.kind==='cover').map(m=>m.k))
+  const terrain=eventAt(state.map,round)
+  for(const {id,v,n} of shots){
+   if(!work[id].hp||saved.includes(id)||!work[v].hp)continue
+   const a=board[id].k,b=board[v].k,t=work[v].k
+   let miss
+   if(!onShotPath(a,b,t)||distance(a,t)>cards[id][4]**2||!eventAllows(terrain,a,t))miss='Dodged'
+   else if(basicBlocker(work,a,t,tiles,board[id].foe))miss='Blocked'
+   if(!miss)queue(id,v,n,false)
+   else if(record)attacks.push({id,v,k:b,miss,stage,amount:0,skill:false,phase:'hit'})
+  }
+  applyVolley()
+  counter(work)
+  sunrise(work)
+  for(const u of original)if(!work[u.id].hp&&!fallen.includes(u.id))fallen.push(u.id)
+ }
+ const postShots=record&&staged?snapshot():null
  const pushed=[]
  const blockedCell=k=>state.marks.some(m=>m.kind==='wall'&&m.k===k)
  function push(id,to,source,swap=false){
@@ -485,7 +539,7 @@ function exchange(state,plans,record=true){
   raiseRidge(final,marks)
  }
  if(!record)return result
- return {...result,opening,protectedBoard,orders,drops,horses,fired,attacks,damage,blocked,shields,heals,hits,fallen,saved,alive,steps,moved,after,delayed,notes,crossings,score,events}
+ return {...result,preMelee,postShots,opening,protectedBoard,orders,drops,horses,fired,attacks,damage,blocked,shields,heals,hits,fallen,saved,alive,steps,moved,after,delayed,notes,crossings,score,events}
 }
 
 // Playback only receives a viewer projection. Reveal the final square at
@@ -503,7 +557,8 @@ function sceneFor(scene,seat){
  for(const id of Object.keys(view.orders))if(view.orders[id].passenger){
   const {passenger,...publicOrder}=view.orders[id];view.orders[id]=publicOrder
  }
- for(const key of ['opening','protectedBoard','hits','alive','moved','after','final']){
+ for(const key of ['opening','preMelee','postShots','protectedBoard','hits','alive','moved','after','final']){
+  if(!scene[key])continue
   const b=view[key]={...scene[key]}
   for(const id of passengers)delete b[id]
   if(key!=='final')for(const id of hidden)delete b[id]

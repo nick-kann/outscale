@@ -36,10 +36,10 @@ for(const a of cells)for(const b of cells){
  }
 }
 let s=match(fig('robin','B2'),fig('r-zeus','D4',4),fig('david','C2'),fig('r-hercules','B3'))
-assert.equal(get(s,'robin','hit','D4'),undefined)
+assert.ok(get(s,'robin','hit','D4'))
 for(const id of ['tin','r-tin']){
  s.board[id]=fig(id,'C3')
- assert.equal(get(s,'robin','hit','D4'),undefined)
+assert.equal(!!get(s,'robin','hit','D4'),id==='tin')
  eq(play(s,hit(s,'robin','D4',true)).next.board['r-zeus'].hp,1)
  delete s.board[id]
 }
@@ -58,7 +58,7 @@ eq(s.round,12);eq(s.teams[0].energy,9);eq(s.teams[0].hand.length,5)
 eq(play(s).next.winner,-1)
 s=match(fig('robin','A2'),fig('r-zeus','A4'))
 q=resolveRound(s,[{drops:[fig('mulan','A3')],orders:hit(s,'robin','A4')},{}])
-eq(q.scene.hits['r-zeus'].hp,3)
+eq(q.scene.postShots['r-zeus'].hp,3)
 assert.throws(()=>resolveRound(s,[{drops:[fig('mulan','A3')],orders:walk(s,'robin','A3')},{}]))
 s=match(fig('r-robin','B2'))
 assert.ok(!freeHomes(s.board,0).includes(pos('A2')))

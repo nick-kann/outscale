@@ -13,7 +13,7 @@
 - **Readable consequences.** In the current beta, attacks can happen too fast to follow and remaining health is hard to read. Keep the attack, the health change and the resulting opening visible long enough to connect them.
 - **Same product goals.** Keep instant practice and friend duels, followed by solo progression and later competitive play. The [collection and pack ideas](concept.md#collection-packs-and-progression) and [Rewrite Fate](v1-checklist.md#rewrite-fate) remain relevant. Daily Team Draft and Gauntlet stay independent of ownership.
 
-The [playable beta](https://playoutscale.com/?pantheon=1) uses [shared board v7](board/RULES.md). The earlier eight-card game keeps its original `pantheon-1` rules. Ten cards each is the chosen deck size. The other numbers below are trial settings.
+The [playable beta](https://playoutscale.com/?pantheon=1) uses [shared board v8](board/RULES.md). The earlier eight-card game keeps its original `pantheon-1` rules. Ten cards each is the chosen deck size. The other numbers below are trial settings.
 
 ## First rules to try
 
@@ -44,9 +44,11 @@ See [Forward Volley against melee-heavy decks](playtests/arena-events.md) for ma
 
 1. **Plan privately at the same time.** Mark deployments first, then orders in any sequence. Both players use the board at round start. Edit until lock. Reveal once both are ready. There is one planning window. No player reacts to a hidden plan.
 2. **Deploy on the home edge** unless using [Trojan Horse](#trojan-horse). Use empty cells, count all existing fighters toward five and reserve the cost. During summoning, a red tile with an exclamation mark warns that an enemy two steps away has a clear forward step. Show it only when the player can summon there. If an enemy is one step from crossing, the cell straight ahead of them is closed to new recruits. An existing ally can still move to contest it. New arrivals block their squares and first act next round. Targeting and sight use the starting board. New recruits cannot take a hit or block a shot until next round.
-3. **Resolve attacks together.** Attacking costs that fighter’s move. Pick a target in range and in sight on the starting board. Even a fighter taking lethal damage lands its committed hit unless a skill stops it. Apply [shields, damage and rescues](board-abilities.md#resolution-details) before removing casualties. A fallen fighter cannot finish a move.
-4. **Move survivors.** Step one square horizontally or vertically. A normal step can enter an empty square or follow an adjacent ally who also has a normal step. Order the front fighter first. The line can turn corners or follow a crossing. No swaps, loops, following enemies or following a signature. Reserve each friendly destination once. Opposing claims on one cell stop both fighters. A clash, interruption or knockout stops everyone behind that fighter, even if a casualty leaves the square empty. Fighters ahead still move. Changing a confirmed step clears all orders that depend on it. Previewing or confirming the same step keeps them.
-5. **Check the goal edges.** Resolve traps, the returning hammer, Odin’s previously marked row and finally [Heavenly Palm](#heavenly-palm) before scoring. One crossing beats zero, two beat one. When counts match, remove any fighters who crossed and continue with the others. A wipe alone gives no victory. Draw if neither side has a fighter or possible reinforcement left, or if no side leads after round 20. After round 12 the remaining fighters decide the game.
+3. **Abilities.** Resolve protection, signature hits and linked attacks. A knockout stops a fighter’s later actions.
+4. **Melee.** Surviving fighters with range 1 strike together. They can knock each other out. Resolve [reactions and rescues](board-abilities.md#resolution-details).
+5. **Move survivors.** Step one square horizontally or vertically. A normal step can enter an empty square or follow an adjacent ally who also has a normal step. Order the front fighter first. The line can turn corners or follow a crossing. No swaps, loops, following enemies or following a signature. Reserve each friendly destination once. Opposing claims on one cell stop both fighters. A clash, interruption or knockout stops everyone behind that fighter, even if a casualty leaves the square empty. Fighters ahead still move. Changing a confirmed step clears all orders that depend on it. Previewing or confirming the same step keeps them.
+6. **Ranged.** Surviving ranged fighters fire together, even when aiming at adjacent tiles. A target can dodge by moving off the original shot path or leaving range. A new obstruction can block a shot. A failed move leaves the target exposed. Resolve rescues and forced displacement.
+7. **Check the goal edges.** Resolve traps, the returning hammer, Odin’s previously marked row and finally [Heavenly Palm](#heavenly-palm) before scoring. One crossing beats zero, two beat one. When counts match, remove any fighters who crossed and continue with the others. A wipe alone gives no victory. Draw if neither side has a fighter or possible reinforcement left, or if no side leads after round 20. After round 12 the remaining fighters decide the game.
 
 ## Signature timing
 
@@ -60,7 +62,7 @@ See [Forward Volley against melee-heavy decks](playtests/arena-events.md) for ma
 | Athena · Divine Phalanx | Choose two distinct teammates within reach 2 of Athena. The first gains 4 shield and the second gains 3 this round. After movement and delayed damage, if both remain alive on the field and orthogonally adjacent, the second gets 2 shield for the following round. | Disrupt their formation or attack the second ally before the handoff. |
 | Hermes · Wings of Olympus | Choose an adjacent teammate. Move the pair one to three lanes sideways, jumping intervening cells and preserving their relative positions. Both spend their orders. The passenger keeps their charge and cannot attack. Both destinations must be empty at planning. A clash on either, or either fighter becoming unable to move, cancels the entire flight. | Contest one landing or take out the passenger before movement. |
 | Heimdall · Bifröst | Teleport from any lane to one empty tile on your home edge during movement. An existing defender can contest a threatened tile where a new summon is forbidden. An opposing claim leaves both in place. A missed guess still sends him home. | Split two runners or hold back to draw him out of position. |
-| Ares · God of War | Mark one or two enemies within reach 2. After the opening hits and Guardian Wings, check actual hearts dealt and lost. Each surviving mark takes 0 for neither, 2 for one, 3 for both. Resolve both teams’ marks from one snapshot before rescues. Shielded damage, the War hits themselves and later hazards cannot start another trigger. | Shield the marked fight or disengage. |
+| Ares · God of War | Mark one or two enemies within reach 2. After melee and Guardian Wings, check actual hearts dealt and lost so far. Each surviving mark takes 0 for neither, 2 for one, 3 for both. Resolve both teams’ marks from one snapshot before rescues. Shielded damage, the War hits themselves and later hazards cannot start another trigger. | Shield the marked fight or disengage. |
 | Hades · Army of the Underworld | Actual deaths leave graves, even before Hades arrives. Choose up to two different open allied grave tiles. Each shade attacks once during the volley, using the original basic range, line of sight from the grave and printed damage capped at 2. Both can hit one enemy. They occupy no fighter slot, cannot cross and disappear immediately. No passive block remains. | Stand on the grave or block the shot. A deployment on that grave or reviving its owner cancels that shade. Tied crossings and successful rescues leave no grave. |
 
 ### Petrification
@@ -111,7 +113,7 @@ Hide his movement and destination from the opponent until the round ends. Reveal
 
 ## Range and blocking
 
-Basic attacks travel along a row or column on the starting board. They pass through any number of teammates. An intervening enemy or cover blocks the shot, even when an ally stands on the cover. A fighter with printed range above 1 deals 1 less basic damage against an adjacent target, minimum 1. Blackbeard and Napoleon have range 2. Robin Hood, Apollo, Odin and Zeus keep range 3. Signatures and shots linked to Earhart or Einstein follow their own rules.
+Choose a basic target within a circle on the starting board. Check sight again after movement for ranged attacks. They pass through any number of teammates. An intervening enemy or cover blocks the shot, even when an ally stands on the cover. A fighter with printed range above 1 deals 1 less basic damage against an adjacent target, minimum 1. Blackbeard and Napoleon have range 2. Robin Hood, Apollo, Odin and Zeus keep range 3. Signatures and shots linked to Earhart or Einstein follow their own rules.
 
 For signatures with a radius, use center-to-center distance. An offset is in range if `dx² + dy² ≤ range²`. Range 3 includes two across and two up, and excludes three across and one up. Another fighter on either side blocks a shot if the segment passes through the interior of their square. A corner touch alone is clear. Highlight obstructed targets separately from targets outside the radius.
 
@@ -122,8 +124,8 @@ Tap a playable card and a home square to preview its reach. Hover offers the sam
 Label columns A–G and rows 1–7. You defend column A. Your Mulan is on F5, Robin on D4 and Leonidas on A1. Their wounded Tin is on G4 with 2 hearts and Riveted Plate already spent. Their Werewolf is on B2. The opponent has privately ordered Tin to G5 and Werewolf to A2.
 
 - Mulan moves to G5. Tin wants the same cell, so Mulan needs help.
-- Robin can shoot Tin for 2 along row 4. Tin falls before moving. Robin gives up his own advance.
-- If Leonidas holds, both runners cross and play continues. If he steps sideways into A2, Werewolf and Leonidas both stay put. Mulan wins.
+- If Mulan holds, Tin steps off row 4 and dodges Robin. If Mulan contests G5, the clash keeps Tin on G4 and Robin’s shot defeats him. Mulan still stays on F5.
+- If Leonidas holds, Werewolf crosses and wins. If Leonidas steps sideways into A2, both stay put and Mulan can try crossing next round.
 
 Let the players choose without showing the rival’s orders. Replay with a different defense. This constructed example explains why a sideways move can matter more than another attack.
 
@@ -163,7 +165,7 @@ Show hearts or a segmented health bar on each piece. The selected banner gives e
 
 ### Combat playback
 
-Reveal both plans and summons. Show attacks, lost hearts and knockouts, then surviving moves and collisions. Group hits without implying one side attacks first. Keep a short explanation and the full exchange available after playback.
+Reveal both plans and summons. Highlight Abilities, Melee, Move and Ranged in order above the board. Show damage on contact and label missed shots. Group hits without implying one side attacks first. Keep a short explanation and the full exchange available after playback.
 
 Give higher-tier signatures a brief cinematic moment. For Zeus’s Chain Lightning, try dimming the arena, briefly showing his portrait and tracing the bolt from one target to the next. Keep the targets visible and let players see the health changes before anyone moves. When several signatures fire together, try a shared reveal to avoid a string of interruptions. Preserve skip and reduced motion, including a still view of the affected squares and results.
 

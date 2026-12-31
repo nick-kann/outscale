@@ -91,7 +91,7 @@ function volleyRisk(u,them,board,tiles){
  let damage=0,plate=false
  for(const v of them){
   const d=distance(u.k,v.k)
-  if(v.sleep||d>cards[v.id][4]**2||!straight(v.k,u.k)||!eventAllows(tiles.event,v.k,u.k)||basicBlocker(board,v.k,u.k,tiles,v.foe))continue
+  if(v.sleep||d>cards[v.id][4]**2||!eventAllows(tiles.event,v.k,u.k)||basicBlocker(board,v.k,u.k,tiles,v.foe))continue
   damage+=basicPower(v,u.k)
   if(d>1)plate=true
  }
@@ -206,7 +206,7 @@ function positionScore(result,view,s,style,plan){
   for(const u of us){
    const [,cost,maxHp,atk,r]=cards[u.id],p=progressOf(u)
    const lane=them.some(v=>Y(v.k)===Y(u.k)&&X(v.k)*(u.foe?-1:1)>X(u.k)*(u.foe?-1:1))
-   const contact=them.some(v=>distance(u.k,v.k)<=r*r&&straight(u.k,v.k)&&eventAllows(tiles.event,u.k,v.k)&&!basicBlocker(result.final,u.k,v.k,tiles,u.foe))
+   const contact=them.some(v=>distance(u.k,v.k)<=r*r&&eventAllows(tiles.event,u.k,v.k)&&!basicBlocker(result.final,u.k,v.k,tiles,u.foe))
    const value=u.hp*1.7+(atk+(u.bonus||0))*2+r*1.25+(u.ready?1.65:0)+u.aegis+2
    score+=value*(self?style.material:1)
    score+=p*(staging&&p>=2?-1.2:2.45)*weight+(p>=3?(p-2)*4:0)
@@ -284,7 +284,7 @@ function signatureValue(u,o,board,index){
   }
  case 'heimdall':return them.some(t=>runner(t)&&Y(t.k)===Y(o.to))?15:-16
  case 'ares':return o.targets.reduce((n,t)=>{
-   const e=board[t],shoots=shooting(e),hit=us.some(a=>a!==u&&distance(a.k,e.k)<=cards[a.id][4]**2&&straight(a.k,e.k)&&eventAllows(tiles.event,a.k,e.k)&&!basicBlocker(board,a.k,e.k,tiles,a.foe))
+   const e=board[t],shoots=shooting(e),hit=us.some(a=>a!==u&&distance(a.k,e.k)<=cards[a.id][4]**2&&eventAllows(tiles.event,a.k,e.k)&&!basicBlocker(board,a.k,e.k,tiles,a.foe))
    return n+(shoots&&hit?10:shoots||hit?7:0)
   },0)
  case 'hades':return o.hits.length===2?5:1

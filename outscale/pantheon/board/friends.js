@@ -8,6 +8,9 @@ const seal=async text=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder(
 const liveRoster={...fighters}
 function displayRoster(version){
  const rows=legacyRules(version)?priorFighters:liveRoster
+ const ares=liveRoster.ares.slice()
+ if(!stagedRules(version))ares[6]=ares[6].replace('After melee','After attacks')
+ fighters.ares=cards.ares=cards['r-ares']=ares
  for(const id of Object.keys(priorFighters))fighters[id]=cards[id]=cards['r-'+id]=rows[id]
 }
 function leaveRoom(){

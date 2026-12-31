@@ -177,7 +177,7 @@ const boardAudio=(()=>{
   if(b.type==='attack'){
    if(!abridge.matches&&t<(b.impacts?.[0]?.at/b.duration||.58))return
    if(b.data.some(a=>a.skill))name='thunderbolt'
-   else if(b.data.some(a=>distance(a.origin??b.board[a.source].k,b.board[a.v].k)===1))name='shield'
+   else if(b.stage!==3&&b.data.some(a=>distance(a.origin??b.board[a.source].k,b.board[a.v].k)===1))name='shield'
    else name='arrow'
   }
   playedBeat=b

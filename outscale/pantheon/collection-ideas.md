@@ -21,7 +21,7 @@ For the next paper tests, keep all five slots occupied by living or temporarily 
 | Anubis | Weigh the Heart | During recruitment, spend his order to return one fallen ally with 3 hearts to a legal home square. Use an open slot. The ally acts next round with its charge spent. |
 | Apollo | Sunshaft | Shoot along an unobstructed diagonal for 3, up to four diagonal steps. |
 | Archangel Michael | Guardian Wings | Shield an adjacent ally for 4. If the shield absorbs a hit, deal 1 to each adjacent enemy. |
-| Ares | God of War | Mark up to two enemies within 2 tiles. After attacks, each takes 2 if they dealt or lost hearts, 3 if both, or 0 if neither. |
+| Ares | God of War | Mark up to two enemies within 2 tiles. After melee, each takes 2 if they dealt or lost hearts, 3 if both, or 0 if neither. |
 | Arsène Lupin | The Heist | Steal up to 3 existing shield from an enemy within two squares before damage. |
 | Baba Yaga | Walking Hut | Swap places with an adjacent ally who chose Hold. Give that ally a shield of 1. |
 | Beowulf | Grapple | Lock himself and an adjacent enemy in place. Deal 2 to the enemy if it tried to move. |

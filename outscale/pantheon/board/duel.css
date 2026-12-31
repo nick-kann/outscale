@@ -169,3 +169,26 @@ header .losses{direction:ltr;color:#fff0cd}
 #desc.compact span{font-size:14px}
 #omens:not(:empty){top:64px;width:max-content;max-width:100%;margin:auto;background:#160e13e8;padding:2px 8px}
 #switchDeck{color:var(--gold);text-decoration:underline;text-underline-offset:3px;padding:5px}
+
+#stageRail{
+ position:absolute;z-index:7;left:10px;transform:translateY(-50%);
+ width:400px;height:50px;display:grid;grid-template-columns:107px 86px 85px 104px;
+ padding:0 9px;pointer-events:none;font:600 16px/1 Book;color:#f4d7aa;
+ text-shadow:0 2px #140e17
+}
+#stageRail[hidden]{display:none}
+#stageRail canvas{image-rendering:pixelated}
+#stageRail>canvas{position:absolute;inset:0}
+#stageRail span{display:flex;align-items:center;justify-content:center;position:relative;gap:5px}
+#stageRail span canvas{width:20px;height:auto}
+#stageRail span:nth-child(3) canvas{width:19px}
+#stageRail .done{color:#b9a899}
+#stageRail .done canvas{filter:grayscale(.7);opacity:.72}
+#stageRail .current{color:#fff8cc;text-shadow:0 2px #3c121c}
+#stageRail.tight{font-size:15px}
+#stageRail.tight span canvas{width:17px}
+#play[data-mode=film] #forecast{display:none}
+@media (prefers-reduced-motion:no-preference){
+ #stageRail .current{animation:stageLight .27s steps(4) both}
+ @keyframes stageLight{from{filter:brightness(1.6);transform:translateY(-2px)}to{filter:none;transform:none}}
+}

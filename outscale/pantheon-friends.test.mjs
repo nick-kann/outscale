@@ -123,11 +123,16 @@ test('Follow requires ordinary, acyclic steps and cannot trust a supplied leader
 test('Collision, knockout or petrification at the front stops followers, including the bot forecast',()=>{
  for(const cause of ['clash','hit','stone']){
   const s=field(['david',22],['robin',23],['mulan',24],['r-medusa',26])
-  if(cause==='hit')s.board.mulan.hp=1
+  if(cause==='hit'){
+   // An adjacent melee blow lands before the line moves.
+   s.board.mulan.hp=1
+   s.board['r-hercules']=core.spawn('hercules',31,true)
+  }
   const orders=Object.fromEntries(['david','robin','mulan'].map(id=>[id,options(s,id).find(o=>o.to===s.board[id].k+1&&!o.skill)]))
-  const reply=options(s,'r-medusa').find(o=>cause==='clash'?o.to===25:o.kind===cause)
+  const actor=cause==='hit'?'r-hercules':'r-medusa'
+  const reply=options(s,actor).find(o=>cause==='clash'?o.to===25:o.kind===cause)
   assert.ok(reply)
-  const plans=[{orders},{orders:{'r-medusa':reply}}].map((p,i)=>core.validate(s,i,p))
+  const plans=[{orders},{orders:{[actor]:reply}}].map((p,i)=>core.validate(s,i,p))
   const {scene,next}=core.resolveRound(s,plans)
   assert.equal(next.board.robin.k,23)
   assert.equal(next.board.david.k,22)

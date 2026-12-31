@@ -34,13 +34,14 @@ function scheduleImpacts(reel,s){
   if(b.type!=='attack'&&b.type!=='delayed')continue
   const late=b.type==='delayed'
   if(!late){
+   if(b.resetBoard)board=b.resetBoard
    b.board=board
    board=copyBoard(board)
    // Finalize the beat before scaling basic projectile travel to its length.
    for(const a of b.data)if(a.skill)b.duration=max(b.duration,strikeTime(b,a)+500)
   }
   const contacts=late?b.data.map(e=>({id:e.target,loss:e.loss,at:b.contact??0})):
-   b.data.filter(a=>!a.excess).map(a=>({id:a.v,loss:a.loss,at:strikeTime(b,a)}))
+   b.data.filter(a=>!a.excess&&!a.miss).map(a=>({id:a.v,loss:a.loss,at:strikeTime(b,a)}))
   b.impacts=[]
   for(const hit of contacts.sort((a,b)=>a.at-b.at)){
    // Same target within one playback frame gets a single number.
