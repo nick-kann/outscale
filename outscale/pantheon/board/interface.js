@@ -23,6 +23,7 @@ function body(board){
 }
 function clean(){
  clearFinish()
+ rangeLabels.clear()
  battleArt.stopReveal()
  battleArt.clear()
  for(let ctx of [ground,air,ink])ctx.clearRect(0,0,W,H)

@@ -7,7 +7,7 @@ const boardAudio=(()=>{
  const clips=new Map(),preloads=new Map(),active=new Set()
  const levels={'lock-orders':.46,summon:.59,arrow:.64,shield:.39,thunderbolt:.37,crossing:.39,confirm:.52,knockout:.48,
   mad:.32,cry:.6,laugh:.29,shock:.19}
- let context,current,requested,battle,playedBeat,effectEpoch=0,ready=false
+ let context,current,requested,battle,playedBeat,effectEpoch=0,ready=false,effectsPrepared=false
 
  function theme(){
   if(!settings.music)return null
@@ -104,6 +104,9 @@ const boardAudio=(()=>{
  }
  async function sync(){
   prepareMusic()
+  // A visit from the picker may already allow playback. A blocked browser
+  // keeps the same source queued at time zero until the first gesture.
+  if(ready&&settings.music&&!document.hidden)ensureContext()
   if(!context||document.hidden)return
   const name=theme()
   if(requested===name)return
@@ -172,7 +175,7 @@ const boardAudio=(()=>{
    if(b.data.some(item=>b.board[item.target||item]?.hp===0))name='knockout'
   }
   if(b.type==='attack'){
-   if(!abridge.matches&&t<.58)return
+   if(!abridge.matches&&t<(b.impacts?.[0]?.at/b.duration||.58))return
    if(b.data.some(a=>a.skill))name='thunderbolt'
    else if(b.data.some(a=>distance(a.origin??b.board[a.source].k,b.board[a.v].k)===1))name='shield'
    else name='arrow'
@@ -189,23 +192,36 @@ const boardAudio=(()=>{
   if(context&&context.state!=='running')context.resume().catch(()=>{})
   sync()
  }
+ function ensureContext(){
+  if(context||!window.AudioContext)return
+  try{context=new AudioContext()}catch{return}
+  context.onstatechange=refreshControls
+  refreshControls()
+ }
  function unlock(){
-  if(document.hidden||!window.AudioContext||!settings.music&&!settings.effects)return
-  if(!context){
-   try{context=new AudioContext()}catch{return}
-   if(settings.effects)prepareEffects()
-  }
+  if(document.hidden||!settings.music&&!settings.effects)return
+  ensureContext()
   resume()
+  if(context&&settings.effects&&!effectsPrepared)prepareEffects()
  }
  function prepareEffects(){
+  effectsPrepared=true
   for(const key in levels)load('sounds/'+key)
  }
- function update(){
+ function waitingForTap(){
+  return settings.music&&context?.state==='suspended'
+ }
+ function refreshControls(){
   for(const el of document.querySelectorAll('[data-audio]')){
    const on=settings[el.dataset.audio]
-   el.setAttribute('aria-pressed',on)
-   el.title=(on?'Mute ':'Enable ')+el.getAttribute('aria-label').toLowerCase()
+   const waiting=el.dataset.audio==='music'&&waitingForTap()
+   el.setAttribute('aria-pressed',on&&!waiting)
+   el.toggleAttribute('data-waiting',waiting)
+   el.title=waiting?'Play music':(on?'Mute ':'Enable ')+el.getAttribute('aria-label').toLowerCase()
   }
+ }
+ function update(){
+  refreshControls()
   if(!settings.effects)stopEffects()
   sync()
  }
@@ -221,12 +237,12 @@ const boardAudio=(()=>{
     ?'<path fill="currentColor" stroke="none" d="M9 5 21 2v14a3.5 2.8 -18 1 1-2-2.6V7L11 9v9a3.5 2.8 -18 1 1-2-2.6Z"/>'
     :'<path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>'
    el.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">'+
-    icon+'<path class="slash" d="M3 3 21 21"/></svg>'
+    icon+'<path class="slash" d="M3 3 21 21"/><path class="play" fill="currentColor" stroke="none" d="M1 2v10l7-5z"/></svg>'
    el.onclick=()=>{
+    if(key==='music'&&waitingForTap())return // The window click resumes playback.
     settings[key]=!settings[key]
     try{localStorage.setItem('pantheon.'+key,settings[key]?'on':'off')}catch{}
     update()
-    if(context&&key==='effects'&&settings.effects)prepareEffects()
    }
    group.append(el)
   }
@@ -234,7 +250,14 @@ const boardAudio=(()=>{
   update()
  }
  window.addEventListener('click',unlock)
- window.addEventListener('keydown',e=>{if(!e.repeat&&e.key==='Enter')unlock()})
+ // A tap on the scenery may not generate a click on mobile. Let the audio
+ // buttons handle their own clicks so a single tap can't both play and mute.
+ window.addEventListener('pointerup',e=>{
+  if(e.pointerType==='touch'&&waitingForTap()&&!e.target.closest?.('[data-audio]'))unlock()
+ })
+ window.addEventListener('keydown',e=>{
+  if(!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.target.closest?.('[data-audio]'))unlock()
+ })
  document.addEventListener('visibilitychange',()=>document.hidden?pause():resume())
  window.addEventListener('pagehide',pause)
  window.addEventListener('pageshow',resume)
@@ -246,5 +269,5 @@ const boardAudio=(()=>{
  })
  controls(document.querySelector('nav'))
  return {sync,controls,effect,filmCue,stopEffects,prepareMusic,
-  ready(){ready=true;prepareMusic()},resetCue(){playedBeat=null}}
+  ready(){ready=true;sync()},resetCue(){playedBeat=null}}
 })()

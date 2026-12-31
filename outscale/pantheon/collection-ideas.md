@@ -21,13 +21,13 @@ For the next paper tests, keep all five slots occupied by living or temporarily 
 | Anubis | Weigh the Heart | During recruitment, spend his order to return one fallen ally with 3 hearts to a legal home square. Use an open slot. The ally acts next round with its charge spent. |
 | Apollo | Sunshaft | Shoot along an unobstructed diagonal for 3, up to four diagonal steps. |
 | Archangel Michael | Guardian Wings | Shield an adjacent ally for 2. If the shield absorbs a hit, deal 1 to each adjacent enemy. |
-| Ares | God of War | Mark up to two enemies within reach 2. After attacks, each takes 2 if they dealt or lost hearts, 3 if both, or 0 if neither. |
+| Ares | God of War | Mark up to two enemies within 2 tiles. After attacks, each takes 2 if they dealt or lost hearts, 3 if both, or 0 if neither. |
 | Arsène Lupin | The Heist | Steal up to 3 existing shield from an enemy within two squares before damage. |
 | Baba Yaga | Walking Hut | Swap places with an adjacent ally who chose Hold. Give that ally a shield of 1. |
 | Beowulf | Grapple | Lock himself and an adjacent enemy in place. Deal 2 to the enemy if it tried to move. |
 | Big Bad Wolf | Huff and Puff | Blow away temporary cover and shields in the next three squares straight ahead. |
 | Bigfoot | Safe Passage | Move back one square with an adjacent wounded ally. Both spend their orders and need clear landing squares. |
-| Billy the Kid | Quick Draw | Pick an enemy in a clear line within two. If they use a basic attack, hit for 2 before it fires. A knockout cancels that shot. |
+| Billy the Kid | Quick Draw | Pick an enemy within 2 tiles with a clear shot. If they use a basic attack, hit for 2 before it fires. A knockout cancels that shot. |
 | Captain Ahab | Harpoon | Hit the first enemy in a straight line of four for 1. After movement pull them one square toward Ahab if clear. |
 | Captain Hook | Crooked Hook | Pull a diagonally adjacent enemy into the empty square directly in front of Hook after movement. |
 | Captain Nemo | Dive | Dive to an empty square up to two rows away in the same column. Avoid direct and area hits until the round ends. |
@@ -61,7 +61,7 @@ For the next paper tests, keep all five slots occupied by living or temporarily 
 | Nikola Tesla | [Static Trap](board-design.md#static-trap) | Electrify one adjacent empty square for the next round. The first enemy to enter takes 2 damage. |
 | Odysseus | [Trojan Horse](board-design.md#trojan-horse) | Pay a fighter’s normal cost to hide them inside a horse on an adjacent empty square outside columns A and G. They count toward five and emerge ready to act next round. |
 | Paul Bunyan | Clear Cut | Swing at an adjacent enemy for 2 plus 1 for each shield it has, capped at 5 total. |
-| Pegasus | Air Lift | Carry a wounded ally within reach 2 to an empty square directly above or below Pegasus. |
+| Pegasus | Air Lift | Carry a wounded ally within 2 tiles to an empty square directly above or below Pegasus. |
 | Perseus | Mirror Shield | Reflect Grapple, Binding Wraps and Sleep Dust back at their casters this round. |
 | Peter Pan | Happy Thought | Help an adjacent ally jump over a friendly fighter to an empty square beyond. Both spend their orders. The jump cannot score. |
 | Pied Piper | Follow Me | Mark an empty orthogonally adjacent square and choose one enemy within two of the mark. Preview the pull. After movement, pull that same enemy one step toward the mark if still within two and the step is legal. Never switch targets. |
@@ -82,6 +82,6 @@ For the next paper tests, keep all five slots occupied by living or temporarily 
 | The Tortoise | Shell | Take at most 1 direct damage this exchange. Show the opponent when the shell has been spent. |
 | Thor | [Mjölnir](board-design.md#returning-hammer) | Throw the hammer up to three squares in a straight line. It returns to Thor after movement next round. Each pass deals 2 damage to every enemy along its path. |
 | Tinker Bell | Pixie Dust | Tag an ally. If its step is stopped by a collision, give it a shield of 3 next round. |
-| Van Helsing | Silver Bolt | Shoot for 2 in a clear line of three. Deal 2 extra if the target regained hearts this round or last. |
+| Van Helsing | Silver Bolt | Deal 2 with a clear shot within 3 tiles. Deal 2 extra if the target regained hearts this round or last. |
 | Wicked Witch of the West | Winged Monkeys | Choose a row with at least two enemies. Strike the rearmost one for 2. |
 | Zorro | Disarming Slash | Deal 1 to an adjacent enemy. If they use a damaging signature this round, reduce each hit by 2. |

@@ -85,8 +85,9 @@ nav [data-audio],#duelLobby .hallMap [data-audio]{
  display:grid;place-items:center;min-width:40px;height:40px;padding:0;border:none;color:var(--gold)
 }
 .audioControls svg{width:20px;height:20px}
-[data-audio][aria-pressed=true] .slash,nav [data-audio]:after{display:none}
-[data-audio][aria-pressed=false] svg{color:#c4b6aa}
+[data-audio][aria-pressed=true] .slash,nav [data-audio]:after,
+[data-audio][data-waiting] .slash,[data-audio]:not([data-waiting]) .play{display:none}
+[data-audio][aria-pressed=false]:not([data-waiting]) svg{color:#c4b6aa}
 .audioControls .slash{filter:drop-shadow(0 1.5px 0 #100e18)}
 @media(max-width:400px){
  nav{gap:0}

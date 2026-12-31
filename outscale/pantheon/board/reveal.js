@@ -57,9 +57,10 @@ function buildFilm(s){
   act('Signatures','cast',s.protectedBoard,lines,1350+list.length*185,list)
  })
  // Keep War after the opening exchange without counting it as delayed damage.
+ const strikesByOrder=resolvedStrikes(s)
  const attackPhase=a=>a.skill&&baseId(a.id)==='ares'?'war':a.phase
  for(const phase of ['quick','hit','war']){
-  const volley=s.attacks.filter(a=>attackPhase(a)===phase)
+  const volley=strikesByOrder.filter(a=>attackPhase(a)===phase)
   const actors=[...new Set(volley.map(a=>a.id))]
   if(actors.length)groups(actors,list=>{
    const strikes=volley.filter(a=>list.includes(a.id)).map(a=>{
@@ -70,17 +71,19 @@ function buildFilm(s){
    })
    act(phase==='quick'?'Quick Draw':phase==='war'?'God of War':'Attacks','attack',s.protectedBoard,list.map(id=>{
     const hits=strikes.filter(a=>a.id===id)
-    return eventLine(id,hits.map(a=>(a.spirit?short(a.spirit)+' → ':'')+short(a.v)+' −'+a.amount).join(' · '))
+    return eventLine(id,hits.map(a=>(a.spirit?short(a.spirit)+' → ':'')+short(a.v)+(a.loss?' −'+a.loss:a.excess?'':' Guard')).join(' · '))
    }),1470+list.length*160,strikes)
   })
  }
- const targets=[...new Set([...Object.keys(s.damage),...guards,...s.saved.filter(id=>s.hits[id])])]
+ // Ordinary hits resolve on contact. Keep a separate recap only for
+ // knockouts, saves and passives with their own effect.
+ const targets=[...new Set([...s.fallen,...guards,...s.saved])].filter(id=>s.hits[id])
  const stopped=s.notes.filter(note=>note.includes('canceled')||note.includes('sealed'))
  if(stopped.length)act('Interrupted','quiet',s.protectedBoard,stopped.map(note=>'<p>'+note+'</p>'),1350)
  if(targets.length)groups(targets,list=>act('After the clash','damage',s.hits,list.map(id=>{
   const u=s.hits[id],n=s.blocked[id]||0
   return eventLine(id,(s.saved.includes(id)?'Revived · ':n?n+' blocked · ':'')+(u.hp?u.hp+' HP left':'Defeated'))
- }),1200+list.length*180,list))
+ }),820+list.length*80,list))
  let from=s.alive
  for(const phase of ['step','displace']){
   const moves=s.steps.filter(m=>m.phase===phase)
@@ -107,7 +110,7 @@ function buildFilm(s){
   if(!hits.length&&!due.length)continue
   const to=copyBoard(from)
   for(const h of hits)to[h.target].hp=h.hp
-  const lines=hits.map(h=>eventLine(h.target,'−'+h.loss+' · '+(h.hp?h.hp+' HP left':'Defeated')))
+  const lines=hits.map(h=>eventLine(h.target,(h.loss?'−'+h.loss+' · ':h.hp?'Guard · ':'')+(h.hp?h.hp+' HP left':'Defeated')))
   act(cards[hits[0]?.id||due[0]][5],'delayed',to,lines.length?lines:due.map(id=>eventLine(id,cards[id][5])),1500,hits)
   Object.assign(reel.at(-1),{due,prior:from,contact:({hammer:905,odin:1240,palm:1320,trap:700,pursuit:1196,divide:1220,napoleon:1197,cerberus:1090,mowgli:1150})[phase]})
   from=to
@@ -119,6 +122,7 @@ function buildFilm(s){
  if(s.crossings.length)act('Breakthrough','score',s.after,s.crossings.map(u=>eventLine(u.id,'Crosses at '+label(u.k))),1400,s.crossings)
  if(!reel.length)act('Both sides wait','quiet',s.final,['<p>Neither side advanced.</p>'],900)
  scoreEffects(reel,s,state.marks)
+ scheduleImpacts(reel,s)
  return reel
 }
 function replay(){
@@ -221,21 +225,23 @@ function animateBeat(now){
      sparks(v.k,sat((jump-.52)/1.12),gold)
      continue
     }
-    const travel=phaseAt(f,.16,.64),from=a.origin??u.k
+    const from=a.origin??u.k
     if(a.spirit)glyph(air,graveGlyph,...mid(from).map(round),0,gold)
-    if(distance(from,v.k)===1)slash(from,v.k,travel,p)
-    else shoot(from,v.k,travel,p,a.skill)
-    sparks(v.k,phaseAt(f,.61,.95),p)
+    if(distance(from,v.k)===1)slash(from,v.k,phaseAt(f,basicContact-.24,basicContact+.21),p)
+    else shoot(from,v.k,phaseAt(f,.16,basicContact),p,a.skill)
+    sparks(v.k,phaseAt(f,basicContact,.95),p)
    }
    break
   case 'damage':case 'delayed':
    if(b.beforeContact)break
    for(const item of b.data){
     const id=item.target||item
-    const u=b.board[id],n=b.type==='delayed'?item.loss:(scene.damage[id]||0)-(scene.blocked[id]||0)
-    const msg=b.type==='delayed'?'−'+n:scene.saved.includes(id)?'Revived':n?'−'+n:scene.damage[id]?'Guard':cards[id][5]
-    flyText(u.k,msg,f,!n||scene.saved.includes(id))
-    if(!u.hp)$('u-'+id).style.opacity=1-.83*phaseAt(f,.55,.96)
+    const u=b.board[id]
+    if(b.type==='damage'&&scene.saved.includes(id))flyText(u.k,'Revived',f,true)
+    if(!u.hp){
+     const fade=b.type==='delayed'?phaseAt(elapsed,b.contact+250,b.duration):phaseAt(f,.55,.96)
+     $('u-'+id).style.opacity=1-.83*(abridge.matches?1:fade)
+    }
    }
    break
   case 'move':{
@@ -251,6 +257,7 @@ function animateBeat(now){
    }
    break
  }
+ paintImpacts(b)
  if(!abridge.matches)paintEffects(b)
  if(paused)return
  if(t>=1){changeBeat(1);return}

@@ -120,6 +120,12 @@ def check_pinned_picker(phone):
         for reaction in ['mad', 'cry', 'laugh', 'shock']:
             phone.tap('[data-reaction='+reaction+']')
             assert positions() == before, (w, h, reaction)
+        assert phone.evaluate("""()=>{
+            const field=$('field').getBoundingClientRect()
+            const bubble=document.querySelector('.reactionBubble').getBoundingClientRect()
+            const bar=Math.round(foot(0)[1])-unitSize('robin')-6
+            return bubble.bottom < field.top + bar*field.width/420
+        }"""), (w, h, 'top row health')
         assert phone.locator('#reactionPicker').is_visible()
         phone.tap('#reactions>button')
         assert positions() == before, (w, h, 'close')
@@ -159,7 +165,7 @@ def play(browser):
             assert preview.locator('img').get_attribute('src') == host.evaluate('portraits.mulan')
             assert host.evaluate("""()=>{
                 const [name,c,hp,atk,rng,skill,info]=cards.mulan, text=$('deckPreview').innerText
-                return [name,c+' energy',hp+' HP',atk+' ATK',rng+' RNG',skill,info].every(s=>text.includes(s))
+                return [name,c+' energy',hp+' HP',atk+' ATK','Range '+rng,skill,info].every(s=>text.includes(s))
             }""")
             host.locator('#alter').hover()
             assert preview.is_hidden()
@@ -348,9 +354,23 @@ def check_reactions(host, guest):
         receiver.get_by_role('img', name='Opponent · '+label).wait_for(timeout=1000)
         sender.click('#reactions>button')
         assert sender.locator('#reactionPicker').is_hidden()
+    # The first two-second clip can expire during the other seat's picker
+    # and replay checks. Start a fresh pair together and observe both seats.
     for page in (host, guest):
-        assert page.locator('.reaction i').count() == 2
+        page.click('#reactions>button')
+        page.wait_for_function("!document.querySelector('.reaction i')")
+    host.dispatch_event('[data-reaction=mad]', 'click')
+    guest.dispatch_event('[data-reaction=shock]', 'click')
+    for page in (host, guest):
+        page.wait_for_function("document.querySelectorAll('.reaction i').length===2")
+        assert page.evaluate("""()=>{
+            const [mine,theirs]=[...document.querySelectorAll('.reactionBubble')].map(el=>el.getBoundingClientRect())
+            const field=$('field').getBoundingClientRect(),center=field.left+field.width/2
+            return mine.right<center && theirs.left>center
+        }""")
         assert page.evaluate("mode==='deal' && state.round===1 && !summons.length")
+    for page in (host, guest):
+        page.click('#reactions>button')
     print('Both seats see simultaneous Kraken reactions', flush=True)
 
 

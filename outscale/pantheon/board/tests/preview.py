@@ -15,6 +15,6 @@ atexit.register(server.shutdown)
 base = f"http://127.0.0.1:{server.server_port}/"
 
 
-def launch(playwright):
+def launch(playwright, **options):
     chromium = os.getenv("CHROMIUM") or shutil.which("chromium")
-    return playwright.chromium.launch(executable_path=chromium)
+    return playwright.chromium.launch(executable_path=chromium, **options)

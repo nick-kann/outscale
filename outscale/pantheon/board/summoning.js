@@ -54,12 +54,12 @@ function showHand(){
  const threats=runnerWarnings(legal),playable=!card||possible(card)
  if(!card&&summons.length){
   const last=summons.at(-1)
-  attackRange(last.id,last.k)
+  summonRange(last.id,last.k)
   skin(last.k,gold,'set')
  }else if(playable){
   if(valid)skin(k,gold,'set')
   else for(const p of legal)if(!threats.includes(p))skin(p,jade,'open')
-  if(k!=null&&card)attackRange(card,k)
+  if(k!=null&&card)summonRange(card,k)
  }
  // Keep other threats visible when inspecting a range or placing several
  // recruits. A targeted square keeps its usual gold confirmation cue.

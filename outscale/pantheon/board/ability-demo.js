@@ -282,12 +282,35 @@ const abilityDemo=(()=>{
    dust(c,tx,ty,'#ffffff')
   }
  }
+ // Show the whole pattern before acting out one example. The caster is at
+ // the center, so a forward-only shot looks different from a circular one.
+ function rangeExample(pattern){
+  const r=pattern.radius,step=Math.floor(78/(2*r+1))
+  for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){
+   const x=72+dx*step,y=41+dy*step
+   const lit=withinPattern(pattern,dx,dy),w=step-2
+   pix(c,x-w/2,y-w/2,lit?'#ffda85':'#554557',w,w)
+   pix(c,x-w/2+1,y-w/2+1,lit?'#885227':'#292333',w-2,w-2)
+   if(lit&&pattern.heal)glyph(c,healMark,x,y)
+  }
+  const size=step+2
+  pix(c,72-size/2,41-size/2,blue,size,size)
+  pix(c,73-size/2,42-size/2,'#213755',size-2,size-2)
+  bitmap(battleArt.still(current.id),72,41+round(step/2),false,size)
+ }
  let current,start,timer
  function refresh(){
   clearTimeout(timer)
   if(!current||document.hidden||!$('sheet').hidden||$('signature').hidden)return
-  const still=abridge.matches,t=still?2.8:(performance.now()-start)/1000%3.6
+  const still=abridge.matches,pattern=skillPatterns[current.id]
+  const intro=pattern?1.35:0
+  const t=still?2.8:(performance.now()-start)/1000%(3.6+intro)-intro
   c.clearRect(0,0,144,82)
+  if(t<0){
+   rangeExample(pattern)
+   timer=setTimeout(refresh,-t*1000+1)
+   return
+  }
   stage(current,t,still)
   for(const u of current.actors)fighter(current,u,t,still)
   for(const e of current.events)effect(current,e,t,still)
