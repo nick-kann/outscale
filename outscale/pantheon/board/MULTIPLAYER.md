@@ -16,9 +16,11 @@ A room with two players lasts 24 hours from the last accepted action. Returning 
 
 The saved lobby keeps the latest 32 messages, each up to 240 characters. Messages disappear when the duel begins or the room is deleted. Keep the link private. Leaving the lobby closes it for both players.
 
+During play, [Kraken reactions](README.md#kraken-reactions) travel once over the authenticated room socket or in a v2 peer packet. Only the other seat receives them. Every tap restarts that player’s picture and sound on both screens. The receiver checks the game number and filters duplicate peer packets. Saved rooms cap bursts at 30 taps per second per connection. Reconnecting never replays them. They leave orders, revisions, deadlines and room expiry unchanged.
+
 ## Authority and recovery
 
-The [original architecture](../design-review.md#technology) uses a Worker and one SQLite-backed Durable Object per duel. [The Worker](rooms/worker.mjs) accepts HTTPS actions from the production origin. A hibernating WebSocket sends revision numbers. Clients fetch the latest private snapshot when the revision changes, on returning to the game and periodically if a notification is lost. WebSocket loss never advances the simulation. Bots, same-device play and animation run locally.
+The [original architecture](../design-review.md#technology) uses a Worker and one SQLite-backed Durable Object per duel. [The Worker](rooms/worker.mjs) accepts HTTPS actions from the production origin. A hibernating WebSocket carries revision numbers and live reactions. Clients fetch the latest private snapshot when the revision changes, on returning to the game and periodically if a notification is lost. WebSocket loss never advances the simulation. Bots, same-device play and animation run locally.
 
 [Room rules](rooms/game.mjs) validate both decks, shuffle on the server and verify compact orders with the shared [engine](engine.js) and [seat adapter](duel-views.mjs). Game, round and seat identify each lock. A repeated identical lock is safe. Stale or changed locks are rejected. The room serializes operations, persists before acknowledging and resolves once. The server retains the last replay until both players have advanced. The [client](saved-duel.js) receives its own hand, public state and projected replay. Neither draw pile, the rival hand, a hidden passenger during replay nor the rival's pending orders are returned.
 

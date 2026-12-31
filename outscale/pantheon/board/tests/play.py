@@ -93,7 +93,37 @@ def check_touch_preview(browser):
     box = preview.bounding_box()
     phone.touchscreen.tap(box['x'] + box['width']/2, box['y'] + box['height']/2)
     assert preview.is_hidden() and phone.evaluate('deckPick===10')
+    phone.tap('#begin')
+    mode(phone, 'deal')
+    check_pinned_picker(phone)
     phone.close()
+
+
+def check_pinned_picker(phone):
+    # Wait for the board's ResizeObserver after rotating or toggling the picker.
+    def positions():
+        return phone.evaluate("""async()=>{
+            await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))
+            const root=document.scrollingElement
+            if(scrollX||scrollY||root.scrollHeight>innerHeight||root.scrollWidth>innerWidth)
+                throw Error('The battle page must fit without scrolling')
+            return [...document.querySelectorAll(
+                'nav,#watch,#reactions>button,.audioControls,#field,#hit button,#dock,#hand,footer'
+            )].map(el=>el.getBoundingClientRect().toJSON())
+        }""")
+
+    for w,h in [(320,568),(390,844),(844,390),(768,1024),(1024,768)]:
+        phone.set_viewport_size(dict(width=w, height=h))
+        before = positions()
+        phone.tap('#reactions>button')
+        assert positions() == before, (w, h, 'open')
+        for reaction in ['mad', 'cry', 'laugh', 'shock']:
+            phone.tap('[data-reaction='+reaction+']')
+            assert positions() == before, (w, h, reaction)
+        assert phone.locator('#reactionPicker').is_visible()
+        phone.tap('#reactions>button')
+        assert positions() == before, (w, h, 'close')
+    print('Pinned reactions keep the board and hand fixed on touch screens', flush=True)
 
 
 def play(browser):
@@ -247,6 +277,7 @@ def play(browser):
     button(guest, 'Back to lobby')
     guest.goto(host.locator('#invite').input_value())
     lobby(host,guest)
+    check_reactions(host,guest)
     complete_duel(host, guest)
     assert not errors, errors
 
@@ -298,6 +329,29 @@ def lobby(host, guest):
         assert p.evaluate("valley && $('strand').hidden && $('valley').disabled")
         assert p.locator('#duelLobby').count()==0
     print('Lobby chat, deck selection and mutual readiness passed',flush=True)
+
+
+def check_reactions(host, guest):
+    # Reactions can overlap while both players are still drafting.
+    for page in (host, guest):
+        page.evaluate("reactions.receive(room,'react:42:mad');reactions.receive(room,'react:1:unknown')")
+        assert not page.locator('.reaction i').count()
+    for sender, receiver, name, label in [(host, guest, 'mad', 'Angry'), (guest, host, 'shock', 'Shocked')]:
+        sender.click('#reactions>button')
+        sender.click('[data-reaction='+name+']')
+        sender.get_by_role('img', name='You · '+label).wait_for()
+        receiver.get_by_role('img', name='Opponent · '+label).wait_for(timeout=3000)
+        assert sender.locator('#reactionPicker').is_visible()
+        receiver.evaluate("window.previousIcon=document.querySelector('.reaction.foe i')")
+        sender.click('[data-reaction='+name+']')
+        receiver.wait_for_function("!previousIcon.isConnected", timeout=1000)
+        receiver.get_by_role('img', name='Opponent · '+label).wait_for(timeout=1000)
+        sender.click('#reactions>button')
+        assert sender.locator('#reactionPicker').is_hidden()
+    for page in (host, guest):
+        assert page.locator('.reaction i').count() == 2
+        assert page.evaluate("mode==='deal' && state.round===1 && !summons.length")
+    print('Both seats see simultaneous Kraken reactions', flush=True)
 
 
 def complete_duel(host, guest):

@@ -5,8 +5,9 @@ const boardAudio=(()=>{
   try{settings[key]=(localStorage.getItem('pantheon.'+key)??localStorage.getItem('outscale:sound'))!=='off'}catch{}
  }
  const clips=new Map(),preloads=new Map(),active=new Set()
- const levels={'lock-orders':.46,summon:.59,arrow:.64,shield:.39,thunderbolt:.37,crossing:.39,confirm:.52,knockout:.48}
- let context,current,requested,playedBeat,effectEpoch=0,ready=false
+ const levels={'lock-orders':.46,summon:.59,arrow:.64,shield:.39,thunderbolt:.37,crossing:.39,confirm:.52,knockout:.48,
+  mad:.32,cry:.6,laugh:.29,shock:.19}
+ let context,current,requested,battle,playedBeat,effectEpoch=0,ready=false
 
  function theme(){
   if(!settings.music)return null
@@ -45,10 +46,10 @@ const boardAudio=(()=>{
   if(!ready||!settings.music||document.hidden||!window.AudioContext)return
   if(mode==='lobby'){
    preload('after-hours')
-   if($('premades')||$('grid')||$('duelLobby'))preload('midnight-crossing')
+   if(!battle&&($('premades')||$('grid')||$('duelLobby')))preload('midnight-opening')
   }else if(theme()==='midnight-crossing'){
-   if(!context)preload('midnight-crossing')
-   else if(current&&requested==='midnight-crossing')preload('double-play')
+   if(!context)preload('midnight-opening')
+   else if(current&&requested==='midnight-crossing'&&battle)preload('double-play')
   }
  }
  async function decode(path){
@@ -79,6 +80,28 @@ const boardAudio=(()=>{
   gain.gain.setValueAtTime(volume,context.currentTime)
   return {source,gain}
  }
+ // Both files start with the same samples. Schedule the handoff on the audio
+ // clock so slow downloads and suspended tabs never restart the opening bars.
+ async function continueBattle(opening,started){
+  preload('midnight-crossing')
+  const full=await load('music/midnight-crossing')
+  if(!full)return // Keep looping the opening if the longer download fails.
+  battle=full
+  clips.delete('music/midnight-opening')
+  if(current!==opening)return
+  const at=context.currentTime+.05
+  const offset=(at-started)%opening.source.buffer.duration
+  // A cached response can arrive while the opening is still fading in.
+  const volume=.55*Math.min(1,(at-started)/.25)
+  current=connect(full,volume,true)
+  if(at<started+.25){
+   current.gain.gain.setValueAtTime(volume,at)
+   current.gain.gain.linearRampToValueAtTime(.55,started+.25)
+  }
+  current.source.start(at,offset)
+  opening.source.stop(at)
+  prepareMusic()
+ }
  async function sync(){
   prepareMusic()
   if(!context||document.hidden)return
@@ -93,27 +116,48 @@ const boardAudio=(()=>{
    current=null
   }
   if(!name)return
-  const buffer=await load('music/'+name)
+  const inBattle=name==='midnight-crossing'
+  let buffer
+  if(inBattle){
+   buffer=battle||await load('music/midnight-opening')
+   if(!buffer&&requested===name){
+    battle=await load('music/midnight-crossing')
+    buffer=battle
+   }
+  }else buffer=await load('music/'+name)
   // A slow download can finish after a rematch or a mute.
   if(!buffer||requested!==name||current)return
   current=connect(buffer,0,true)
-  current.gain.gain.linearRampToValueAtTime(.55,context.currentTime+.25)
-  current.source.start()
-  if(name==='midnight-crossing')prepareMusic()
+  const started=context.currentTime
+  current.gain.gain.linearRampToValueAtTime(.55,started+.25)
+  current.source.start(started)
+  if(inBattle&&buffer!==battle)continueBattle(current,started)
+  else if(inBattle)prepareMusic()
  }
  function stopEffects(){
   effectEpoch++
   for(const source of active)source.stop()
   active.clear()
  }
- async function effect(name){
+ async function effect(name,signal){
   if(!context||!settings.effects||document.hidden)return
   const start=performance.now(),epoch=effectEpoch
   const buffer=await load('sounds/'+name)
-  if(!buffer||!settings.effects||document.hidden||epoch!==effectEpoch||performance.now()-start>120)return
-  const {source}=connect(buffer,levels[name],false)
+  if(!buffer||signal?.aborted||!settings.effects||document.hidden||epoch!==effectEpoch||performance.now()-start>120)return
+  const {source,gain}=connect(buffer,levels[name],false)
+  // Restart one player's reaction without cutting off combat or the other seat.
+  function cancel(){
+   const now=context.currentTime
+   gain.gain.setValueAtTime(gain.gain.value,now)
+   gain.gain.linearRampToValueAtTime(0,now+.008)
+   source.stop(now+.008)
+  }
   active.add(source)
-  source.onended=()=>active.delete(source)
+  signal?.addEventListener('abort',cancel,{once:true})
+  source.onended=()=>{
+   active.delete(source)
+   signal?.removeEventListener('abort',cancel)
+  }
   source.start()
  }
  // Use the film clock, not timers. Resizes repaint the same beat and

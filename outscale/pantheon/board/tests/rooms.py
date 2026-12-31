@@ -2,7 +2,7 @@
 import sys
 from playwright.sync_api import sync_playwright
 from preview import base,launch
-from play import button,mode,lock
+from play import button,mode,lock,check_reactions
 
 url=sys.argv[1] if len(sys.argv)>1 else base+'play/'
 with sync_playwright() as pw:
@@ -74,6 +74,7 @@ with sync_playwright() as pw:
         assert p.evaluate("valley && $('strand').hidden && $('valley').disabled")
         assert p.evaluate('room.saved && room.match.teams[1-room.side].hand.length===0')
     print('Two authenticated seats, host reload while inviting')
+    check_reactions(host,guest)
     guest.locator('[data-card=mulan]').click()
     for _ in range(2):
         guest.locator('#hit [data-k="21"]').click()

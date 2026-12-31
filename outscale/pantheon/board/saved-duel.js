@@ -59,6 +59,9 @@ function startSavedDuel(s){
   $('menuBack').onclick=exitMenu
   bindInvite(r,link)
  }
+ r.react=message=>{
+  if(live()&&socket&&socket.readyState===WebSocket.OPEN)socket.send(message)
+ }
  function watch(){
   if(!live()||socket||document.hidden)return
   lastWatch=Date.now()
@@ -66,6 +69,7 @@ function startSavedDuel(s){
    const ws=socket=new WebSocket(url.replace(/^http/,'ws'),['pantheon',s.token])
    ws.onmessage=e=>{
     if(!live()||socket!==ws)return
+    if(e.data.startsWith('react:'))return reactions.receive(r,e.data)
     seen=Math.max(seen,Number(e.data)||0)
     if(e.data==='closed'||seen>revision)sync()
    }

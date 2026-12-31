@@ -11,6 +11,7 @@ async function connectDuel(r,code){
  const auth=n=>encoder.encode(topic(n))
  const created=Date.now(),queue=[]
  let peer,direct,relay,subscribed=false,opening=false,other=null,lastSeen=0,lastSent=0
+ let reactionSent=0,reactionSeen=0
  let sent=0,received=0,stopped=false,inbox=Promise.resolve(),route=''
  let lastRelayStart=0,relayUntil=0
  const status=$('inviteState')
@@ -33,13 +34,13 @@ async function connectDuel(r,code){
    status.textContent=other?'Opponent found. Starting duel…':'Send this link to your opponent. Return here after sharing it.'
   }
  }
- async function transmit(leaving=false){
+ async function transmit(leaving=false,reaction){
   if(!live()||(!side&&!other))return
   const msg=queue[0]
   // An RTC channel can stay open in just one direction after an app
   // switch. Ask the peer still hearing us to also send via the relay.
   const retry=!!r.game&&Date.now()-lastSeen>10000
-  const packet={version,from:id,to:other,ack:received,seq:msg?.seq||0,data:msg?.data,leaving,retry}
+  const packet={version,from:id,to:other,ack:received,seq:msg?.seq||0,data:msg?.data,leaving,retry,reaction,reactId:reaction?++reactionSent:undefined}
   const iv=crypto.getRandomValues(new Uint8Array(12))
   const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:auth(side)},key,encoder.encode(JSON.stringify(packet)))
   if(!leaving&&!live())return
@@ -84,6 +85,11 @@ async function connectDuel(r,code){
    if(!r.game&&r.hall){if(first)waiting()}
    else if(!r.game)newOnlineMatch(r)
    if(!Number.isSafeInteger(ack)||ack>sent||!Number.isSafeInteger(seq))throw Error('Bad sequence')
+   // One tap can arrive on both routes during handover. Only a new tap restarts it.
+   if(packet.reaction&&Number.isSafeInteger(packet.reactId)&&packet.reactId>reactionSeen){
+    reactionSeen=packet.reactId
+    reactions.receive(r,packet.reaction)
+   }
    const advanced=queue.length&&queue[0].seq===ack
    if(advanced)queue.shift()
    if(seq===received+1){
@@ -94,6 +100,8 @@ async function connectDuel(r,code){
    if(first||seq||advanced&&queue.length)transmit()
   }).catch(()=>roomError(r,'A turn could not be verified. Start a fresh duel.'))
  }
+ // A reaction rides one packet and never enters the reliable turn queue.
+ r.react=message=>transmit(false,message)
  r.channel={send(data){
   queue.push({seq:++sent,data})
   if(queue.length===1)transmit()

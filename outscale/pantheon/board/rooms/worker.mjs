@@ -66,7 +66,7 @@ export class DuelRoom extends DurableObject {
   const socket=req.method==='GET'
   let cmd
   if(socket){
-   // Only revision notifications travel over this connection. The credential
+   // Revisions and live reactions share this connection. The credential
    // is never included in URLs, attachments or notifications.
    const [protocol,token]=req.headers.get('Sec-WebSocket-Protocol')?.split(/,\s*/)||[]
    if(protocol!=='pantheon'||!ticket(token))return fail('seat',403)
@@ -146,6 +146,23 @@ export class DuelRoom extends DurableObject {
    else await this.ctx.storage.setAlarm(r.deadline||r.expires)
   })
  }
- webSocketMessage(socket){socket.close(1008,'Notifications only')}
+ webSocketMessage(socket,message){
+  // This side channel never changes a revision, extends a deadline or writes a turn.
+  if(typeof message!=='string'||!/^react:[1-9][0-9]{0,8}:(mad|cry|laugh|shock)$/.test(message)){
+   socket.close(1008,'Invalid reaction')
+   return
+  }
+  const now=Date.now()
+  // Allow rapid taps, bounding automated floods without a per-tap cooldown.
+  let burst=socket.deserializeAttachment()
+  if(!burst||now>=burst.until)burst={until:now+1000,count:0}
+  if(burst.count>=30)return
+  burst.count++
+  socket.serializeAttachment(burst)
+  const [side]=this.ctx.getTags(socket)
+  for(const ws of this.ctx.getWebSockets(side==='0'?'1':'0')){
+   try{ws.send(message)}catch{/* Reactions expire immediately if the other seat is offline. */}
+  }
+ }
  webSocketError(socket){socket.close(1011,'Reconnect')}
 }

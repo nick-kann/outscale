@@ -22,10 +22,15 @@ AudioContext.prototype.decodeAudioData = async function(data){
  return buffer
 }
 window.ended = 0
+const stop = AudioBufferSourceNode.prototype.stop
+AudioBufferSourceNode.prototype.stop = function(when){
+ if(names.get(this.buffer)==='midnight-opening')window.openingStop=when
+ stop.call(this,when)
+}
 const play = AudioBufferSourceNode.prototype.start
 AudioBufferSourceNode.prototype.start = function(...args){
  play.apply(this,args)
- started.push({name:names.get(this.buffer),loop:this.loop})
+ started.push({name:names.get(this.buffer),loop:this.loop,duration:this.buffer.duration,when:args[0],offset:args[1]})
  window.audioClock=this.context
  if(!this.loop)this.addEventListener('ended',()=>window.ended++)
 }
@@ -53,14 +58,18 @@ def check(page):
     page.click('[data-mode-choice=bot]')
     page.click('#tools .go')
     page.wait_for_function("started.some(s=>s.loop&&s.name==='after-hours')")
-    page.wait_for_function("musicFiles.includes('midnight-crossing')")
+    page.wait_for_function("musicFiles.includes('midnight-opening')")
     assert page.evaluate("started.length===1 && musicFiles.length===2")
     page.click('#alter')
     page.click('#watch')
     page.click('#begin')
     page.wait_for_function("started.some(s=>s.loop&&s.name==='midnight-crossing')")
     page.wait_for_function("musicFiles.includes('double-play')")
-    assert page.evaluate('started.length') == 2
+    lobby, opening, full = page.evaluate('started')
+    assert page.evaluate('openingStop') == full['when']
+    assert opening['name']=='midnight-opening' and opening['loop']
+    assert 19.9 < opening['duration'] < 20.1 and 109 < full['duration'] < 111
+    assert abs(full['offset'] - (full['when'] - opening['when']) % opening['duration']) < .0001
     page.click('[data-card=mulan]')
     for _ in range(2):
         page.click('#hit [data-k="21"]')
@@ -77,8 +86,8 @@ def check(page):
     page.wait_for_function("started.some(s=>s.loop&&s.name==='double-play')")
     page.get_by_role("button", name="Rematch").click()
     page.wait_for_function("started.at(-1).name==='midnight-crossing'")
-    assert page.evaluate('musicFiles') == ['after-hours', 'midnight-crossing', 'double-play']
-    assert len(music_requests) == 3
+    assert page.evaluate('musicFiles') == ['after-hours', 'midnight-opening', 'midnight-crossing', 'double-play']
+    assert len(music_requests) == 4
     # Exercise the remaining grouped effects, including a repaint, a rescue
     # and a delayed hit whose impact is still hidden.
     page.evaluate('''()=>{
@@ -114,11 +123,36 @@ def check(page):
     page.click('#begin')
     page.wait_for_function("mode==='deal'")
     assert page.evaluate("!musicFiles.length && !started.some(s=>s.loop)")
-    assert len(music_requests) == 3
+    assert len(music_requests) == 4
     page.click('[data-audio=music]')
     page.wait_for_function("started.at(-1).name==='midnight-crossing'")
     page.wait_for_function("musicFiles.includes('double-play')")
-    assert page.evaluate('musicFiles') == ['midnight-crossing','double-play']
+    assert page.evaluate('musicFiles') == ['midnight-opening','midnight-crossing','double-play']
+
+    toggle = page.locator('#reactions>button')
+    toggle.click()
+    assert page.locator('#reactionPicker button:visible').count() == 4
+    before = page.evaluate('ended')
+    page.click('[data-reaction=mad]')
+    page.wait_for_function("started.at(-1).name==='mad'")
+    for name in ['mad', 'cry', 'laugh', 'shock']:
+        page.click('[data-reaction='+name+']')
+        page.wait_for_function('name=>started.at(-1).name===name', arg=name)
+        if name == 'mad':
+            page.wait_for_function("started.filter(s=>s.name==='mad').length===2")
+            page.wait_for_function("n=>ended===n+1", arg=before, timeout=900)
+        page.wait_for_function("document.querySelector('.reaction i').style.getPropertyValue('--frame')==='4'")
+        page.wait_for_selector('.reaction i', state='detached')
+    page.emulate_media(reduced_motion='reduce')
+    page.click('[data-audio=effects]')
+    count = page.evaluate('started.length')
+    assert page.locator('#reactionPicker').is_visible()
+    page.click('[data-reaction=cry]')
+    assert page.evaluate("document.querySelector('.reaction i').style.getPropertyValue('--frame')==='5'")
+    page.wait_for_selector('.reaction i', state='detached')
+    assert page.evaluate('started.length') == count
+    toggle.click()
+    assert page.locator('#reactionPicker').is_hidden()
 
     # A failed preload should leave the lobby usable and retry on demand.
     page.route('**/music/after-hours.mp3', lambda route: route.abort(), times=1)
@@ -127,6 +161,18 @@ def check(page):
     page.click('[data-mode-choice=bot]')
     page.wait_for_function("started.some(s=>s.name==='after-hours')")
     assert page.evaluate("musicFiles") == ['after-hours']
+    # A failed full track leaves the short loop running. Re-enabling music
+    # after the network recovers retries the handoff.
+    page.route('**/music/midnight-crossing.mp3', lambda route: route.abort(), times=2)
+    page.click('#tools .go')
+    with page.expect_event('requestfailed', predicate=lambda req: req.url.endswith('midnight-crossing.mp3')):
+        page.click('#begin')
+    page.wait_for_function("started.at(-1).name==='midnight-opening' && started.at(-1).loop")
+    page.wait_for_function("performance.getEntriesByType('resource').filter(e=>e.name.endsWith('midnight-crossing.mp3')).length===2")
+    assert page.evaluate("window.openingStop===undefined")
+    page.click('[data-audio=music]')
+    page.click('[data-audio=music]')
+    page.wait_for_function("started.at(-1).name==='midnight-crossing'")
     assert not errors, errors
     print('Staged music, fallback, victory, rematch, battle effects and preferences passed')
 

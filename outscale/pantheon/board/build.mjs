@@ -89,10 +89,12 @@ for (const [name, page] of Object.entries({practice, 'expert-lab': lab, round}))
 const dest=join(root,'dist/play')
 const copy=(source,target)=>copyFileSync(join(root,source),join(dest,target))
 for(const dir of ['motion','sprites','cards','music','sounds'])mkdirSync(join(dest,dir),{recursive:true})
-for(const name of ['after-hours','midnight-crossing','double-play']){
+for(const name of ['after-hours','midnight-opening','midnight-crossing','double-play']){
   copy('assets/music/'+name+'.mp3','music/'+name+'.mp3')
 }
-for(const name of ['lock-orders','summon','arrow','shield','thunderbolt','crossing','knockout']){
+const reactions=readJSON('assets/reactions.json')
+copy('assets/reactions.png','reactions.png')
+for(const name of [...reactions.rows,'lock-orders','summon','arrow','shield','thunderbolt','crossing','knockout']){
   copy('assets/sounds/'+name+'.mp3','sounds/'+name+'.mp3')
 }
 copy('../../sounds/card-tap.mp3','sounds/confirm.mp3')
@@ -113,11 +115,12 @@ const roomOrigin=process.env.PANTHEON_ROOMS||''
 if(roomOrigin&&!/^https:\/\/outscale-pantheon-rooms\.[a-z0-9-]+\.workers\.dev$|^http:\/\/(127\.0\.0\.1|localhost):[0-9]+$/.test(roomOrigin))throw Error('Invalid Pantheon service origin')
 const playProgram=[program,motion,'const roomOrigin='+js(roomOrigin),read('saved-duel.js'),
  read('desktop.js'),
- read('menu.js'),read('duel-lobby.js'),read('link.js'),read('friends.js'),read('audio.js'),'init()'].join('\n')
+ read('menu.js'),read('duel-lobby.js'),read('link.js'),read('friends.js'),read('audio.js'),
+ read('reactions.js').replace('REACTION_ATLAS',()=>js(reactions)),'init()'].join('\n')
 const play=read('practice.html')
  .replace('<html lang="en">','<html lang="en" data-play>')
  .replace('<title>Pantheon · Bot Trial</title>','<meta name="robots" content="noindex"><title>Pantheon Beta · OUTSCALE</title>')
- .replace('/*BOARD_STYLES*/',()=>styles+read('play.css')+read('desktop.css')+read('duel-lobby.css'))
+ .replace('/*BOARD_STYLES*/',()=>styles+read('play.css')+read('desktop.css')+read('duel-lobby.css')+read('reactions.css'))
  .replace('ASSETS',()=>js(Object.fromEntries(ids.map(id=>[id,'sprites/'+id+'.png']))))
  .replace('PORTRAITS',()=>js(urls))
  .replace('BOARD_PROGRAM',()=>playProgram)

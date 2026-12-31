@@ -1,0 +1,45 @@
+nav{z-index:1}
+#reactions{position:relative;flex:none}
+#reactions button{min-width:40px;height:40px;padding:0}
+#reactions i,.reaction i{
+ display:block;width:var(--cell);height:var(--cell);image-rendering:pixelated;
+ background:url(reactions.png) no-repeat;
+ background-size:calc(var(--cell)*12) auto;
+ background-position:calc(-1 * var(--frame,0) * var(--cell)) calc(-1 * var(--row,0) * var(--cell))
+}
+#reactions>button{--cell:34px}
+#reactions>button[aria-expanded=true],#reactions button:enabled:hover{background:#f9b95924}
+#reactionPicker{
+ position:absolute;top:50%;left:calc(100% + 2vw + 96px);transform:translateY(-50%);display:flex;gap:3px;padding:0 2px;
+ background:#17121e;border:1px solid #ba8c58;box-shadow:inset 0 0 0 3px #090811,0 5px 12px #07040bbc
+}
+#reactionPicker button{--cell:36px;height:38px;width:45px;background:#30222a;border:1px solid #64452e}
+#reactionPicker button:enabled:hover{border-color:#ffda8d}
+.reaction{
+ --cell:72px;position:absolute;top:56px;left:14px;pointer-events:none;z-index:7;
+ filter:drop-shadow(0 2px 0 #130c1a) drop-shadow(0 0 5px #91edffae)
+}
+.reaction.foe{left:auto;right:14px;filter:drop-shadow(0 2px 0 #130c1a) drop-shadow(0 0 5px #ffa248c9)}
+#play:has(.duelClock:not([hidden])) .reaction.foe{right:60px}
+/* Share the arena label's space so pinning reactions never resizes the field. */
+@media(max-width:1040px){
+ nav:has(#reactions:not([hidden])){
+  display:grid;grid-template-columns:min(18%,96px) minmax(0,200px) 40px 80px;
+  grid-template-rows:100%;gap:0
+ }
+ nav:has(#reactions:not([hidden])) #watch{
+  grid-area:1/1;min-width:0;padding:0;white-space:normal;line-height:1.05
+ }
+ nav:has(#reactions:not([hidden])) #arenaName{
+  grid-area:1/2;text-align:center;padding:0;border:0;border-inline:1px solid #a6754a75;
+  font-size:clamp(15px,4vw,19px)
+ }
+ nav:has(#reactions:not([hidden])>button[aria-expanded=true]) #arenaName{visibility:hidden}
+ #reactions{display:contents}
+ #reactions>button{grid-area:1/3}
+ #reactionPicker{
+  grid-area:1/2;position:static;transform:none;gap:1px;padding:0;border-block:0;
+  box-shadow:none
+ }
+ #reactionPicker button{flex:1;min-width:0;width:auto;--cell:clamp(30px,9vw,36px)}
+}
