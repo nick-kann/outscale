@@ -115,7 +115,7 @@ header .foe{direction:rtl;color:#ffb17e}
 header .side button{position:relative;justify-self:start;display:flex;align-items:center;gap:5px;font:550 18px/1 Book}
 #theirSide{font-size:17px}
 header .side button bdi{max-width:71px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#play[data-mode=plan] header .side button,#play[data-mode=deal] header .side button{pointer-events:auto}
+#play header .side button:enabled{pointer-events:auto}
 header .side button:before{content:"i";display:grid;place-content:center;box-sizing:border-box;border:1px solid;border-radius:50%;width:13px;height:13px;font:500 13px/1 Book;color:#ffdd9c}
 header .side button:disabled:before{visibility:hidden}
 header .side button:after{content:'';position:absolute;inset:-5px -12px -14px}

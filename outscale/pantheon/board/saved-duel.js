@@ -150,7 +150,7 @@ function startSavedDuel(s){
    const d=s.draft
    if(!data.locked&&d?.round===here.round&&d.game===r.game)restoreDraft(d)
   }
-  if(data.locked)waiting(true)
+  if(data.locked)waitForOpponent(true)
  }
  // Unsubmitted choices are private browser drafts, never a trusted lock.
  function saveDraft(){
@@ -169,11 +169,6 @@ function startSavedDuel(s){
    ready()
   }else if(d.mode==='plan')toOrders()
   else render()
- }
- function waiting(confirmed){
-  mode='waiting';sections()
-  story(confirmed?'Orders locked':'Saving orders…',[confirmed?'<p>Waiting for opponent…</p>':'<p>Waiting for confirmation…</p>'],'Round '+state.round)
-  waitingControls()
  }
  async function sync(){
   if(!live())return
@@ -240,7 +235,7 @@ function startSavedDuel(s){
   delete s.draft
   s.pending=action
   rememberSeat(s)
-  if(action.type==='lock')waiting(false)
+  if(action.type==='lock')waitForOpponent(false)
   sync()
  }
  function resume(){

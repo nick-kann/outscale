@@ -123,13 +123,13 @@ function setAction(next){
 function aimCell(o){return o?.aim??o?.k}
 function chooseCell(k){
  if(mode==='deal'){selectSlot(k);return}
- if(mode==='inspect'){
+ if(mode==='inspect'||mode==='waiting'){
   const fighter=lookup(planning(),k)
-  if(fighter&&fighter.id===inspectIds[inspecting]&&canInspectSkill(fighter)){
+  if(mode==='inspect'&&fighter&&fighter.id===inspectIds[inspecting]&&canInspectSkill(fighter)){
    inspectSkill=!inspectSkill
    render()
   }else if(fighter)inspectSide(+fighter.foe,fighter.id)
-  else closeThreat()
+  else if(mode==='inspect')closeThreat()
   return
  }
  if(mode!=='plan')return
@@ -552,7 +552,7 @@ function blockedMark(k){
 let inspectIds=[],inspecting=0,inspectReturn,inspectSkill=false
 const canInspectSkill=u=>u.ready&&!!skillPatterns[baseId(u.id)]
 function inspectSide(side,id){
- if(grab||!['deal','plan','inspect'].includes(mode)||!$('sheet').hidden)return
+ if(grab||!['deal','plan','inspect','waiting'].includes(mode)||!$('sheet').hidden)return
  inspectIds=mine(planning(),side).map(u=>u.id)
  if(!inspectIds.length){tell(side?'No rivals in play yet':'No active allies yet');return}
  inspecting=max(0,inspectIds.indexOf(id))
