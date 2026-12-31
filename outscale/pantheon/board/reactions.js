@@ -1,8 +1,9 @@
 // Live, cosmetic events only. Each seat can play one clip at a time.
 const reactions=(()=>{
- const {rows,ms}=REACTION_ATLAS
+ const {rows,ms,poses}=REACTION_ATLAS
  const labels=['Angry','Crying','Laughing','Shocked']
- const still=[3,5,5,8]
+ const still=[3,5,5,8].map(pose=>poses.indexOf(pose))
+ document.documentElement.style.setProperty('--reaction-frames',ms.length)
  // One stepped outline for both seats. Mirror only the speech bubble.
  const bubble=`<span class="reactionBubble">
   <svg aria-hidden="true" viewBox="0 0 40 32" shape-rendering="crispEdges">

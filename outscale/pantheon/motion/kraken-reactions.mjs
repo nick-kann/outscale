@@ -4,13 +4,23 @@ import {PNG} from 'pngjs'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {encode} from './ase.mjs'
 
-const {rows:names,ms:durations}=JSON.parse(readFileSync(new URL('../board/assets/reactions.json',import.meta.url)))
+const {rows:names,ms:durations,poses}=JSON.parse(readFileSync(new URL('../board/assets/reactions.json',import.meta.url)))
 const size=48,cols=durations.length
 const colors={
  k:'100e1c', s:'a44720', o:'df8026', g:'ffba48', h:'ffe491', w:'fff6d9',
  r:'ef4235', m:'871f33', p:'ff8952', t:'ff7381', d:'14538c', b:'2bbdfa', a:'a5f6ff', l:'b5bacd'
 }
-const palette=Object.values(colors).map(hex=>parseInt(hex+'ff',16))
+// Skin only, from gold through coral to red. Keep the steam, face and
+// suction cups at full contrast. Cool back down during the last two poses.
+const heat=[0,0,1,2,3,4,5,6,6,6,6,6,6,6,3,0]
+const flush={
+ g:[colors.g,'fca645','fa9242','f77e3f','f46a3b','f25638',colors.r],
+ h:[colors.h,'ffd587','ffc67c','ffb772','ffa767','ff985d',colors.p],
+ o:[colors.o,'d07028','c2602a','b3502d','a43f2f','962f31',colors.m],
+ s:[colors.s,'9f4023','9a3a26','96332a','912c2d','8c2630',colors.m]
+}
+const inks=[...new Set([...Object.values(colors),...Object.values(flush).flat()])]
+const palette=inks.map(hex=>parseInt(hex+'ff',16))
 const sheet=new PNG({width:cols*size,height:names.length*size})
 const frames=[],tags=[]
 // Arm poses from tucked to thrown up. Stagger the two sides on the second beat.
@@ -55,15 +65,17 @@ const question=['..kkkkkk..','.kwwwwwkk.','kwwkkkwwkk','kkk..kwwkk','....kwwgk.'
 const bang=['.kkkkk.','kkwwwkk','kkwwwkk','.kwwgk.','.kwwgk.','.kwggk.','.kgggk.','..kkk..','.......','..kkk..','.kwwwk.','.kwggk.','..kkk..']
 for(const [row,name] of names.entries()){
  tags.push([name,row*cols,(row+1)*cols-1])
- for(let i=0;i<cols;i++){
+ for(const [frame,i] of poses.entries()){
+  // Hold the blink and first arm lift while the skin turns red in 194 ms.
+  const shade=name==='mad'?heat[frame]:0
+  const indices=Object.fromEntries(Object.keys(colors).map(key=>[key,inks.indexOf(flush[key]?.[shade]??colors[key])]))
   const parts={}
   let layer
   function use(key){layer=parts[key]=new Int8Array(size*size).fill(-1)}
   function pixel(x,y,key){
    if(key==='.')return
    if(x<0||x>=size||y<0||y>=size)throw Error([name,i,x,y])
-   const ink=name==='mad'&&i>=2&&i<=10?({g:i===2||i===10?'p':'r',h:'p',o:'m',s:'m'}[key]||key):key
-   layer[y*size+x]=Object.keys(colors).indexOf(ink)
+   layer[y*size+x]=indices[key]
   }
   function rect(x,y,w,h,c){
    for(let v=0;v<h;v++)for(let u=0;u<w;u++)pixel(x+u,y+v,c)
@@ -201,9 +213,9 @@ for(const [row,name] of names.entries()){
   }
   const art=new Int8Array(size*size).fill(-1)
   for(const part of Object.values(parts))part.forEach((c,k)=>{if(c>=0)art[k]=c})
-  frames.push({parts,art,ms:durations[i]})
+  frames.push({parts,art,ms:durations[frame]})
   art.forEach((c,k)=>{
-   if(c>=0)sheet.data.writeUInt32BE(palette[c],4*((row*size+Math.floor(k/size))*sheet.width+i*size+k%size))
+   if(c>=0)sheet.data.writeUInt32BE(palette[c],4*((row*size+Math.floor(k/size))*sheet.width+frame*size+k%size))
   })
  }
 }

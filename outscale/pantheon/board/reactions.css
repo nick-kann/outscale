@@ -3,8 +3,8 @@ nav{z-index:1}
 #reactions button{min-width:40px;height:40px;padding:0}
 #reactions i,.reaction i{
  display:block;width:var(--cell);height:var(--cell);image-rendering:pixelated;
- background:url(reactions.png) no-repeat;
- background-size:calc(var(--cell)*12) auto;
+ background:url(reactions.png?v=2) no-repeat;
+ background-size:calc(var(--cell)*var(--reaction-frames)) auto;
  background-position:calc(-1 * var(--frame,0) * var(--cell)) calc(-1 * var(--row,0) * var(--cell))
 }
 #reactions>button{--cell:34px}
@@ -14,6 +14,8 @@ nav{z-index:1}
  background:#17121e;border:1px solid #ba8c58;box-shadow:inset 0 0 0 3px #090811,0 5px 12px #07040bbc
 }
 #reactionPicker button{--cell:36px;height:38px;width:45px;background:#30222a;border:1px solid #64452e}
+/* The crying pose has six blank rows above the head and none below. */
+#reactionPicker [data-reaction=cry] i{translate:0 -6.25%}
 #reactionPicker button:enabled:hover{border-color:#ffda8d}
 .reaction{
  --cell:52px;--from:-12px;--bounce:3px;position:absolute;top:54px;left:6px;pointer-events:none;z-index:7;

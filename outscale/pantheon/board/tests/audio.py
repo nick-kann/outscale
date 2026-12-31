@@ -161,14 +161,15 @@ def check(page):
         if name == 'mad':
             page.wait_for_function("started.filter(s=>s.name==='mad').length===2")
             page.wait_for_function("n=>ended===n+1", arg=before, timeout=900)
-        page.wait_for_function("document.querySelector('.reaction i').style.getPropertyValue('--frame')==='4'")
+        page.wait_for_function("Number(document.querySelector('.reaction i')?.style.getPropertyValue('--frame'))>=7")
         page.wait_for_selector('.reaction i', state='detached')
     page.emulate_media(reduced_motion='reduce')
     page.click('[data-audio=effects]')
     count = page.evaluate('started.length')
     assert page.locator('#reactionPicker').is_visible()
     page.click('[data-reaction=cry]')
-    assert page.evaluate("document.querySelector('.reaction i').style.getPropertyValue('--frame')==='5'")
+    assert page.evaluate("""document.querySelector('.reaction i').style.getPropertyValue('--frame') ===
+                            document.querySelector('[data-reaction=cry] i').style.getPropertyValue('--frame')""")
     page.wait_for_selector('.reaction i', state='detached')
     assert page.evaluate('started.length') == count
     toggle.click()
