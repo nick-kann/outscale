@@ -39,6 +39,7 @@ sweep = """async side=>{
  }
  const snapshot=JSON.stringify(scene),at=b.impacts[0].at
  check(film.map(b=>b.stage).join('')==='0123'&&film.at(-1).type==='attack','four stages without a duplicate hit')
+ check(film.every(b=>b.hold===340),'pause after each stage, including empty stages')
  sample(at-1)
  check(hp(target)===7&&!text(),'early arrow')
  sample(at)

@@ -106,7 +106,8 @@ function buildFilm(s){
   if(!staged)return
   if(reel.at(-1)?.stage!==stage){
    act(stageNames[stage],'idle',board,['<p>No '+['abilities','melee attacks','moves','ranged shots'][stage]+' this round</p>'],390)
-  }else reel.at(-1).hold=340
+  }
+  reel.at(-1).hold=340
  }
  attacks(s.protectedBoard)
  const stopped=s.notes.filter(note=>note.includes('canceled')||note.includes('sealed'))

@@ -10,7 +10,7 @@ For ordinary attacks, use `basicBlocker` with the shooter’s side. They can tra
 
 ## Resolution in v8
 
-After summons, the tracker above the board highlights **Abilities → Melee → Move → Ranged**. An active stage holds for 340 ms after its last animation. An empty stage displays for 390 ms. Both players still plan once per round.
+After summons, the tracker above the board highlights **Abilities → Melee → Move → Ranged**. Every stage pauses for 340 ms at the end. Empty stages display for 730 ms total, including that pause. Both players still plan once per round.
 
 - Resolve signatures and linked attacks first. Living melee fighters then strike together. A knockout cancels actions in later stages. Ares checks damage through melee. Sunrise can rescue after melee or ranged if still available.
 - Resolve movement claims before basic shots from fighters with printed range above 1, even at point-blank range. A failed step leaves the target in place. A successful step dodges if the original ray misses the interior of the new tile or the target goes out of range. Recheck sight and arena restrictions against the new positions. No retargeting. A crosser must survive the shots, displacements and delayed damage to score.
