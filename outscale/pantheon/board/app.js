@@ -39,6 +39,7 @@ function layout(force=false){
   c.canvas.width=W;c.canvas.height=(c===ground||c===ink)?H-200:H;c.imageSmoothingEnabled=false
  }
  surface()
+ if(!$('goals').hidden)openingGoals()
  if(wide)paintPanorama(fieldHeight+1)
  if(playEdition){paintDeckSky();reactions.layout()}
  if(mode==='film')paintBeat()

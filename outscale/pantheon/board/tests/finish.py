@@ -1,4 +1,4 @@
-"""Check the two edges, crossing outcomes and replay controls in both seats."""
+"""Check the opening hint, crossing outcomes and replay controls in both seats."""
 from playwright.sync_api import sync_playwright
 from preview import base, launch
 
@@ -16,21 +16,54 @@ def check(browser, width, height, side, reduced):
         arena(!!side)
         enterRound(seats.position(createMatch([starter,starter],48),side))
         cancelLab()
-        const flags=$('finish'),c=flags.getContext('2d')
+        const flags=$('goals'),c=flags.getContext('2d')
         const marked=k=>{
             const [x,y]=mid(k).map(round)
             return c.getImageData(x-10,y-10,20,20).data.some((n,i)=>i%4===3&&n)
         }
         if(flags.hidden||cells.some(k=>marked(k)!==(X(k)===6)))throw Error('Wrong goal edge')
+        const y=round((56+topY)/2)
+        const banner=c.getImageData(80,y-7,240,14).data
+        if(flags.getAttribute('aria-label')!=='Reach the flags to win'||
+           !banner.some((n,i)=>i%4===0&&n>220))throw Error('Missing pixel instruction')
         const [pulse]=flags.getAnimations()
-        const flash=pulse.effect.getKeyframes().some(frame=>+frame.opacity<1)
-        if(flash===abridge.matches)throw Error('Motion preference')
-        pulse.finish()
+        if(abridge.matches){
+            if(pulse)throw Error('Motion preference')
+        }else{
+            if(!pulse||pulse.effect.getTiming().iterations!==Infinity)throw Error('Goal timeout')
+            pulse.pause()
+            const opacity=phase=>{
+                pulse.currentTime=phase*pulse.effect.getTiming().duration
+                return +getComputedStyle(flags).opacity
+            }
+            const [peak,fall,low,rise,again]=[4.1,4.4,4.61,4.8,5].map(opacity)
+            if(!(peak>fall&&fall>low&&low>0&&low<.5&&low<rise&&rise<again&&again===peak))
+                throw Error('Expected repeating fade on flags and lettering')
+            pulse.play()
+        }
+        selectCard(hand.find(possible))
+        selectSlot(home()[0])
+        if(flags.hidden||flags.getAnimations()[0]!==pulse)throw Error('Preview interrupted hint')
     }""", side)
-    page.wait_for_function("$('finish').hidden")
+    page.wait_for_function("slot!=null&&!lift")
     page.evaluate("""side=>{
+        const goals=$('goals')
+        if(goals.hidden)throw Error('Hint missing after placement preview')
+        selectSlot(slot)
+        if(!summons.length||!goals.hidden)throw Error('Hint after summon')
+        undo()
+        if(!goals.hidden)throw Error('Undo restarted hint')
+        const fresh=()=>{enterRound(seats.position(createMatch([starter,starter],48),side));cancelLab()}
+        fresh()
+        if(goals.hidden)throw Error('Missing rematch hint')
+        // With no fighters on turn one, Bank energy skips summoning.
+        $('tools').querySelector('.go').click()
+        if(!goals.hidden)throw Error('Hint after banking')
+        fresh()
+        returnLobby()
+        if(!goals.hidden)throw Error('Hint in lobby')
         const expect=text=>{
-            if($('verdict').hidden!==!text||$('finish').hidden!==!text||
+            if(!goals.hidden||$('verdict').hidden!==!text||$('finish').hidden!==!text||
                text&&$('verdict').textContent!==text)throw Error('Expected '+text+' in '+mode)
         }
         const cross=(count,round)=>{

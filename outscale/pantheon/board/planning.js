@@ -90,7 +90,8 @@ function undo(){
 function toOrders(){
  if(mode!=='deal')return
  clearLift();finishEntrance();card=slot=hover=null
- if(!roster.length){reveal();return}
+ // Banking energy can leave the board in deal mode while the bot plans.
+ if(!roster.length){$('goals').hidden=true;reveal();return}
  mode='plan'
  selectHero(roster.find(id=>!orders[id])||roster[0])
 }

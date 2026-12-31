@@ -4,6 +4,14 @@
 #play:not([data-mode="film"]):not([data-summoning]) #weather{display:none}
 #play.laurel #breeze{height:auto;bottom:auto}
 #board,#aim{height:auto;bottom:auto}
-#finish,#verdict{position:absolute;left:0;top:0;pointer-events:none;z-index:5}
-#finish{image-rendering:pixelated}
+#goals,#finish,#verdict{position:absolute;left:0;top:0;pointer-events:none;z-index:5}
+#goals,#finish{image-rendering:pixelated}
+/* Hold for a read, then fade the flags and lettering down and back together. */
+@keyframes goalPulse{
+ 0%,22%,100%{opacity:1}
+ 61%{opacity:.32}
+}
+@media(prefers-reduced-motion:no-preference){
+ #goals{animation:goalPulse 2.2s ease-in-out infinite}
+}
 #verdict{width:100%;text-align:center;transform:translateY(-50%);font:600 26px/1 Book;color:#ffedb8}

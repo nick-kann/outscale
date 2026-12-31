@@ -22,7 +22,7 @@ function body(board){
  showRanks('rightCount',rivals)
 }
 function clean(){
- clearFinish()
+ $('finish').hidden=$('verdict').hidden=true
  rangeLabels.clear()
  battleArt.stopReveal()
  battleArt.clear()
@@ -106,6 +106,9 @@ function arenaNav(picking){
 function sections(){
  $('omens').textContent=''
  preview.dataset.mode=mode
+ // Previews clear the drawing layers repeatedly. Only retire the opening
+ // hint on a committed drop, a phase change or a restored later round.
+ if(mode!=='deal'||summons.length||state.round!==1)$('goals').hidden=true
  if(playEdition){boardAudio.sync();reactions.sync()}
  if(mode!=='plan')delete $('focusMark').dataset.fighter
  $('lobby').hidden=$('crest').hidden=mode!=='lobby'

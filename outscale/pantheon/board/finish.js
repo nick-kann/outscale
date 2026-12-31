@@ -36,23 +36,42 @@ const winnerCrown=[
  '..#wwgggggggyy#..',
  '..#############..']
 
+// Five-bit rows for the opening instruction. Draw at 2x on the same grid
+// as the flags so the edges stay sharp when the field scales.
+const goalLetters={
+ A:[14,17,17,31,17,17,17], C:[14,17,16,16,16,17,14],
+ E:[31,16,16,30,16,16,31], F:[31,16,16,30,16,16,16],
+ G:[14,17,16,23,17,17,14], H:[17,17,17,31,17,17,17],
+ I:[31,4,4,4,4,4,31], L:[16,16,16,16,16,16,31],
+ N:[17,25,25,21,19,19,17], O:[14,17,17,17,17,17,14],
+ R:[30,17,17,30,20,18,17], S:[15,16,16,14,1,1,30],
+ T:[31,4,4,4,4,4,4], W:[17,17,17,21,21,21,10]
+}
 function openingGoals(){
- const goal=$('finish'),c=goal.getContext('2d')
+ const goal=$('goals'),c=goal.getContext('2d')
  goal.height=round(btm)+8
+ const y=round((56+topY)/2)
+ const text=goal.getAttribute('aria-label').toUpperCase()
+ const width=text.length*12-2
+ const left=round((W-width-30)/2)
+ for(const [pad,color] of [[0,gold[0]],[2,gold[3]],[3,gold[1]],[4,'#1e1425']]){
+  pix(c,left-10+pad,y-18+pad,color,width+50-2*pad,36-2*pad)
+  pix(c,left-14+pad,y-14+pad,color,width+58-2*pad,28-2*pad)
+ }
+ for(let i=0;i<text.length;i++){
+  if(text[i]===' ')continue
+  goalLetters[text[i]].forEach((bits,row)=>{
+   const color=row<3?gold[5]:row<6?gold[4]:gold[3]
+   for(let col=0;col<5;col++)if(bits&(16>>col))pix(c,left+i*12+col*2,y-7+row*2,color,2,2)
+  })
+ }
+ glyph(c,pointer,left+width+21,y)
  for(let row=0;row<7;row++){
   const [x,y]=mid(at(6,row)).map(round)
   glyph(c,finishFlag,x,y)
   dust(c,x+14,y-9,gold[3])
  }
  goal.hidden=false
- const pulse=abridge.matches?[1,1]:[1,1,.36,1,1,.36,1,1,0]
- const flash=goal.animate({opacity:pulse},{duration:3000})
- flash.onfinish=()=>goal.hidden=true
-}
-function clearFinish(){
- const goal=$('finish')
- for(const flash of goal.getAnimations())flash.cancel()
- goal.hidden=$('verdict').hidden=true
 }
 function showVerdict(winner){
  const title=$('verdict'),canvas=$('finish'),c=canvas.getContext('2d')
