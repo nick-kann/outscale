@@ -13,7 +13,7 @@
 - **Readable consequences.** In the current beta, attacks can happen too fast to follow and remaining health is hard to read. Keep the attack, the health change and the resulting opening visible long enough to connect them.
 - **Same product goals.** Keep instant practice and friend duels, followed by solo progression and later competitive play. The [collection and pack ideas](concept.md#collection-packs-and-progression) and [Rewrite Fate](v1-checklist.md#rewrite-fate) remain relevant. Daily Team Draft and Gauntlet stay independent of ownership.
 
-The [playable beta](https://playoutscale.com/?pantheon=1) uses [shared board v9](board/RULES.md). The earlier eight-card game keeps its original `pantheon-1` rules. Ten cards each is the chosen deck size. The other numbers below are trial settings.
+The [playable beta](https://playoutscale.com/?pantheon=1) uses [shared board v10](board/RULES.md). The earlier eight-card game keeps its original `pantheon-1` rules. Ten cards each is the chosen deck size. The other numbers below are trial settings.
 
 ## First rules to try
 
@@ -44,11 +44,11 @@ See [Forward Volley against melee-heavy decks](playtests/arena-events.md) for ma
 
 1. **Plan privately at the same time.** Mark deployments first, then orders in any sequence. Both players use the board at round start. Edit until lock. Reveal once both are ready. There is one planning window. No player reacts to a hidden plan.
 2. **Deploy on the home edge** unless using [Trojan Horse](#trojan-horse). Use empty cells, count all existing fighters toward five and reserve the cost. During summoning, a red tile with an exclamation mark warns that an enemy two steps away has a clear forward step. Show it only when the player can summon there. If an enemy is one step from crossing, the cell straight ahead of them is closed to new recruits. An existing ally can still move to contest it. New arrivals block their squares and first act next round. Targeting and sight use the starting board. New recruits cannot take a hit or block a shot until next round.
-3. **Abilities.** Resolve protection, signature hits and linked attacks. A knockout stops a fighter’s later actions.
+3. **Abilities.** Resolve protection, signature hits and linked attacks. Then resolve any [returning hammer](#returning-hammer), Gungnir and [Heavenly Palm](#heavenly-palm) due this round. Odin hits for 3 and marks the row for 2 next round through shields and armor. A knockout stops a fighter’s later actions.
 4. **Melee.** Surviving fighters with range 1 strike together. They can knock each other out. Resolve [reactions and rescues](board-abilities.md#resolution-details).
 5. **Move survivors.** Step one square horizontally or vertically. A normal step can enter an empty square or follow an adjacent ally who also has a normal step. Order the front fighter first. The line can turn corners or follow a crossing. No swaps, loops, following enemies or following a signature. Reserve each friendly destination once. Opposing claims on one cell stop both fighters. A clash, interruption or knockout stops everyone behind that fighter, even if a casualty leaves the square empty. Fighters ahead still move. Changing a confirmed step clears all orders that depend on it. Previewing or confirming the same step keeps them.
 6. **Ranged.** Surviving ranged fighters fire together, even when aiming at adjacent tiles. A target can dodge by moving off the original shot path or leaving range. A new obstruction can block a shot. A failed move leaves the target exposed. Resolve rescues and forced displacement.
-7. **Check the goal edges.** Resolve traps, the returning hammer, Odin’s previously marked row and finally [Heavenly Palm](#heavenly-palm) before scoring. One crossing beats zero, two beat one. When counts match, remove any fighters who crossed and continue with the others. A wipe alone gives no victory. Draw if neither side has a fighter or possible reinforcement left, or if no side leads after round 20. After round 12 the remaining fighters decide the game.
+7. **Check the goal edges.** Resolve traps before scoring. One crossing beats zero, two beat one. When counts match, remove any fighters who crossed and continue with the others. A wipe alone gives no victory. Draw if neither side has a fighter or possible reinforcement left, or if no side leads after round 20. After round 12 the remaining fighters decide the game.
 
 ## Signature timing
 
@@ -71,9 +71,9 @@ Check the first two squares straight ahead of Medusa toward the opponent’s hom
 
 ### Heavenly Palm
 
-**Version A · Once per duel.** Buddha spends his order in rounds 1–19 to summon a golden palm above the entire board. Reveal the warning to both players. Keep it visible throughout the next planning window, with the expected hit on each fighter. Buddha can act normally during that round.
+**Once per duel.** Buddha spends his order in rounds 1–18 to summon a golden palm above the entire board. Reveal the warning to both players. Keep it visible for one response round, then show expected damage during impact planning. Buddha can act normally during that round.
 
-After movement and other delayed hits next round, before scoring, deal **3 damage to every enemy** regardless of distance, cover or invisibility. A fighter who chose **Hold** takes **1** instead. A blocked move does not count as Hold. Apply remaining shields and resistance. Arrivals on the impact round have the usual protection, while arrivals on the warning round face the strike. Remove casualties before counting crossings.
+Two rounds after casting, during Abilities, deal **3 damage to every enemy** regardless of distance, cover or invisibility. A fighter who chose **Hold** takes **1** instead. A blocked move does not count as Hold. Apply remaining shields and resistance. Arrivals on the impact round have the usual protection, while arrivals on the warning round face the strike. Remove casualties before counting crossings.
 
 Defeating Buddha before impact cancels the strike, even if Ra returns him. Petrification can prevent the original cast. Once summoned, the palm only requires Buddha to survive. If both palms are due, check survival together and resolve both simultaneously. No strike extends a finished duel.
 
@@ -91,7 +91,7 @@ The Genie spends his only charge on one ally within reach 2. Choose **one** of t
 
 Thor throws Mjölnir one to three squares in a cardinal direction. Deal 3 to each enemy along the path, including the landing square. Other enemies sharing an edge with a path square take 1 each. Leave the hammer visible there so both players can plan around it. It occupies no fighter slot and blocks no square.
 
-After movement next round, before scoring, trace a straight line from the hammer to Thor’s new position. Deal 2 to each enemy on that path, including the starting square. Use the [usual corner rule](#range-and-blocking). Each enemy can be hit once per pass. If Thor has fallen, the hammer disappears.
+Two rounds after casting, during Abilities, trace a straight line from the hammer to Thor’s new position. Deal 2 to each enemy on that path, including the starting square. Use the [usual corner rule](#range-and-blocking). Each enemy can be hit once per pass. If Thor has fallen, the hammer disappears. Throws in rounds 19 and 20 have no return.
 
 ### Trojan Horse
 

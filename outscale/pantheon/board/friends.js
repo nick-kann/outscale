@@ -8,10 +8,20 @@ const seal=async text=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder(
 const liveRoster={...fighters}
 function displayRoster(version){
  const rows=legacyRules(version)?priorFighters:liveRoster
+ for(const id of Object.keys(priorFighters))fighters[id]=cards[id]=cards['r-'+id]=rows[id]
+ for(const [id,info] of Object.entries({
+  odin:'Hit for 3 within 3 tiles. After movement next round, deal 3 to enemies in that row, ignoring shields and armor.',
+  thor:'Throw up to 3 tiles. Deal 3 on the path and 1 beside it. Return for 2 after movement next round.',
+  buddha:'After movement next round, deal 3 to every enemy, 1 for Hold. Buddha must survive.'
+ })){
+  if(legacyRules(version)&&priorFighters[id])continue
+  const card=liveRoster[id].slice()
+  if(!earlyReturns(version))card[6]=info
+  fighters[id]=cards[id]=cards['r-'+id]=card
+ }
  const ares=liveRoster.ares.slice()
  if(!stagedRules(version))ares[6]=ares[6].replace('After melee','After attacks')
  fighters.ares=cards.ares=cards['r-ares']=ares
- for(const id of Object.keys(priorFighters))fighters[id]=cards[id]=cards['r-'+id]=rows[id]
 }
 function leaveRoom(){
  displayRoster(rulesVersion)

@@ -47,7 +47,7 @@ function scoreEffects(reel,projected,before){
   if(b.relay)cue(b,b.relay,'relay')
   const palm=b.effects.find(e=>e.id==='buddha')
   b.warning=warned.length>0&&!palm
-  if(palm)warned=palm.phase==='next'?[]:projected.marks.filter(m=>m.kind==='palm').map(m=>m.id)
+  if(palm)warned=projected.marks.filter(m=>m.kind==='palm').map(m=>m.id)
   if(b.type==='damage'||b.type==='delayed'){
    const live=key=>b.board[key]?.hp&&!projected.saved.includes(key)
    if(warned.length&&!warned.some(live)){b.cancelPalm=true;b.warning=false}
@@ -64,8 +64,9 @@ function effectView(id,r,before,phase,mark){
  if(order.kind==='vanish')return {vanish:true,k:order.k}
  const cast=r.events.find(e=>e.id===id&&e.phase==='cast')
  const by={}
+ const positions=r.beforeReturns&&mark?.kind!=='trap'?r.beforeReturns:r.moved
  for(const u of units(r.opening)){
-  const k=next?(r.moved[u.id]?.k??u.k):u.k
+  const k=next?(positions[u.id]?.k??u.k):u.k
   by[u.id]={...u,k,x:X(k),y:Y(k),name:baseId(u.id),max:cards[u.id][2],start:u.hp,
    armor:(u.aegis||0)+(r.shields[u.id]||0),shield:r.shields[u.id]||0,final:r.hits[u.id]?.hp}
  }

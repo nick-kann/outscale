@@ -1,6 +1,6 @@
 // One illustrative outcome per signature. Coordinates are local to the little
 // stage. No match, targets, hidden information or random numbers are needed.
-export function abilityExample(id,roster,legacy=false,pull=true){
+export function abilityExample(id,roster,legacy=false,pull=true,timed=!legacy){
  const actors=[],events=[]
  function actor(type,x,foe,hp=roster[type][2]){
   const unit={type,x,foe,hp}
@@ -44,12 +44,12 @@ export function abilityExample(id,roster,legacy=false,pull=true){
  case 'blackbeard':trio().forEach((u,i)=>hit(u,2,'shot',1.25+i*.28));break
  case 'odin':
   a=enemy(2);hit(a,legacy?2:3,'arrow',1.3);note(hero,'Next',1.85)
-  hit(a,3,'sky',2.55);break
+  hit(a,timed?2:3,'sky',2.55);break
  case 'thor':
-  a=enemy(3);hit(a,legacy?2:3,'hammer',1.4);note(hero,'Next',1.8)
+  a=enemy(3);hit(a,legacy?2:3,'hammer',1.4);note(hero,timed?'+2 R':'Next',1.8)
   ray(a,hero,'hammer',2.7);change(a,-2,2.3);break
  case 'buddha':
-  note(hero,'Next',.45);trio().forEach((u,i)=>{
+  note(hero,timed?'+2 R':'Next',.45);trio().forEach((u,i)=>{
    if(i===1)note(u,'Hold',0,2)
    hit(u,i===1?1:3,'sky',2.05)
   });break

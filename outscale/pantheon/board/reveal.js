@@ -109,9 +109,31 @@ function buildFilm(s){
   }
   reel.at(-1).hold=340
  }
+ const late=s.events.filter(e=>e.loss!=null&&!['quick','hit'].includes(e.phase))
+ // A returning hammer, spear or Palm can miss the entire public board.
+ // Never infer a hidden hit from the presence or absence of its effect.
+ const scheduled=['hammer','odin','palm']
+ function effects(from,early){
+  const phases=early?[]:[...new Set(late.map(e=>e.phase).filter(p=>!scheduled.includes(p)))]
+  if(early||!s.beforeReturns)phases.push(...scheduled)
+  for(const phase of phases){
+   const hits=late.filter(e=>e.phase===phase)
+   const due=state.marks.filter(m=>m.due!==false&&m.kind===phase&&scheduled.includes(phase))
+    .map(m=>m.id||uid('odin',m.foe)).filter(id=>phase==='odin'||from[id]?.hp&&(early||!s.saved.includes(id)))
+   if(!hits.length&&!due.length)continue
+   const to=copyBoard(from)
+   for(const h of hits)to[h.target].hp=h.hp
+   const lines=hits.map(h=>eventLine(h.target,(h.loss?'−'+h.loss+' · ':h.hp?'Guard · ':'')+(h.hp?h.hp+' HP left':'Defeated')))
+   act(cards[hits[0]?.id||due[0]][5],'delayed',to,lines.length?lines:due.map(id=>eventLine(id,cards[id][5])),1500,hits)
+   Object.assign(reel.at(-1),{due,prior:from,contact:({hammer:905,odin:1240,palm:1320,trap:700,pursuit:1196,divide:1220,napoleon:1197,cerberus:1090,mowgli:1150})[phase]})
+   if(early)for(const h of hits)if(!h.hp)seen.add(h.target)
+   from=liveBoard(to)
+  }
+ }
  attacks(s.protectedBoard)
  const stopped=s.notes.filter(note=>note.includes('canceled')||note.includes('sealed'))
  if(stopped.length)act('Interrupted','quiet',s.protectedBoard,stopped.map(note=>'<p>'+note+'</p>'),1100)
+ if(s.beforeReturns)effects(s.beforeReturns,true)
  const early=staged?s.fallen.filter(id=>s.preMelee[id]?.hp===0):[]
  if(staged){
   recap(s.preMelee,early)
@@ -153,23 +175,7 @@ function buildFilm(s){
   stage=4
  }
  travel('displace')
- const late=s.events.filter(e=>e.loss!=null&&!['quick','hit'].includes(e.phase))
- // A returning hammer, spear or Palm can miss the entire public board.
- // Never infer a hidden hit from the presence or absence of its effect.
- const scheduled=['hammer','odin','palm']
- const phases=new Set(late.map(e=>e.phase).filter(p=>!scheduled.includes(p)))
- for(const phase of [...phases,...scheduled]){
-  const hits=late.filter(e=>e.phase===phase)
-  const due=state.marks.filter(m=>m.kind===phase&&scheduled.includes(phase))
-   .map(m=>m.id||uid('odin',m.foe)).filter(id=>phase==='odin'||from[id]?.hp&&!s.saved.includes(id))
-  if(!hits.length&&!due.length)continue
-  const to=copyBoard(from)
-  for(const h of hits)to[h.target].hp=h.hp
-  const lines=hits.map(h=>eventLine(h.target,(h.loss?'−'+h.loss+' · ':h.hp?'Guard · ':'')+(h.hp?h.hp+' HP left':'Defeated')))
-  act(cards[hits[0]?.id||due[0]][5],'delayed',to,lines.length?lines:due.map(id=>eventLine(id,cards[id][5])),1500,hits)
-  Object.assign(reel.at(-1),{due,prior:from,contact:({hammer:905,odin:1240,palm:1320,trap:700,pursuit:1196,divide:1220,napoleon:1197,cerberus:1090,mowgli:1150})[phase]})
-  from=to
- }
+ effects(from,false)
  for(const e of s.events)if(e.phase==='relay'&&s.final[e.target]){
   act('Divine Phalanx','quiet',s.after,[eventLine(e.target,'Shield +2 next round')],1000)
   reel.at(-1).relay=e.id
@@ -350,7 +356,7 @@ function endRound(){
  const fallen=[...scene.fallen,...scene.delayed.filter(id=>!scene.after[id].hp)]
  if(fallen.length)lines.push(...fallen.map(id=>eventLine(id,'Defeated')))
  if(!over)for(const m of scene.marks)if(m.kind!=='grave')lines.push(eventLine(m.id||uid('odin',m.foe),
-  m.lane!=null?'Gungnir hits row '+(m.lane+1)+' next round':m.kind==='palm'?'Palm next round · Hold for 1 instead of 3':cards[m.id][5]+(m.k!=null?' · '+label(m.k):'')))
+  m.due!=null?returnWarning(m,state.round+1):m.lane!=null?'Gungnir hits row '+(m.lane+1)+' next round':m.kind==='palm'?'Palm next round · Hold for 1 instead of 3':cards[m.id][5]+(m.k!=null?' · '+label(m.k):'')))
  for(const h of scene.horses)lines.push(eventLine(uid('odysseus',h.foe),'Horse · '+label(h.k)))
  for(const [id,o] of Object.entries(scene.orders))if(o.kind==='vanish'&&scene.final[id])lines.push(eventLine(id,'Revealed at '+label(scene.final[id].k)))
  if(!lines.length){

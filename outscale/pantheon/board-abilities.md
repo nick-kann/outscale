@@ -4,7 +4,7 @@
 
 **Give every fighter one moment per duel.** Ten distinct cards each. Five living fighters per side. One 7×7 board on phone and desktop. Energy buys fighters. An active signature uses that fighter’s order and its single charge. A passive spends its charge automatically. Both players can see which charges are left.
 
-These 17 cards and the other 73 compile into shared board v9. See [fighter stats](board-v6.md) and [Legendary orders and counters](board-design.md#legendary-signatures). The earlier eight-card game keeps its original rules.
+These 17 cards and the other 73 compile into shared board v10. See [fighter stats](board-v6.md) and [Legendary orders and counters](board-design.md#legendary-signatures). The earlier eight-card game keeps its original rules.
 
 ## How to read a card
 
@@ -39,12 +39,12 @@ These 17 cards and the other 73 compile into shared board v9. See [fighter stats
 
 | Fighter | Energy | Hearts | Basic | Range | Signature | An answer |
 |---|---:|---:|---:|---:|---|---|
-| Buddha | 7 | 8 | 3 | 1 | **[Heavenly Palm](board-design.md#heavenly-palm).** Warn the whole board. After movement next round, hit every enemy for 3 before scoring. Hold reduces the hit to 1. Buddha must survive until impact. | Brace, shield a runner or defeat Buddha during the warning. |
+| Buddha | 7 | 8 | 3 | 1 | **[Heavenly Palm](board-design.md#heavenly-palm).** In 2 rounds during Abilities, hit every enemy for 3. Hold that round to take 1. Buddha must survive. | Brace, shield a runner or defeat Buddha during the warning. |
 | Blackbeard | 4 | 5 | 2 | 2 | **Broadside.** Fire up to three squares in one cardinal direction. Hit every enemy along the line for 2, even beyond other fighters. | Stagger your approach so two fighters never line up. |
 | Medusa | 2 | 4 | 1 | 2 | **[Petrification](board-design.md#petrification).** Turn one enemy in clear sight one or two squares straight ahead to stone for this round. The statue cannot act or take damage and blocks movement and projectiles. | Approach from the side or put a guard between her and the runner. |
 | Zeus | 7 | 5 | 3 | 3 | **Chain Lightning.** Start with a clear shot within 3 tiles. Lightning can jump twice to touching enemies, even diagonally. Deal 4, 3, then 2. | Leave a full square between groups. Highlight the chosen path before lock. |
 | Sun Wukong | 6 | 6 | 3 | 2 | **Monkey Army.** In each adjacent row, a clone hits the rearmost enemy within two columns of Wukong for 2. His staff hits for 3 with a clear shot in his row within 2 tiles. | Put valuable fighters in his own row behind cover or move the fight toward an edge. |
-| Odin | 6 | 6 | 2 | 3 | **Gungnir.** Deal 3 with a clear shot within 3 tiles and mark the enemy’s row. After movement next round, deal 3 to all enemies in that row, ignoring shields and armor. | Move up or down after the warning. A runner with four hearts left after the initial hit can risk going straight through. |
+| Odin | 6 | 6 | 2 | 3 | **Gungnir.** Deal 3 with a clear shot within 3 tiles and mark the enemy’s row. Next round during Abilities, deal 2 to enemies in that row, ignoring shields and armor. | Sidestep during the cast. A normal step next round is too late. |
 
 ## Three positions to play by hand
 
@@ -52,15 +52,15 @@ You defend column A and score on column G. Omit every unlisted fighter. Play the
 
 1. **Which side will Mulan take?** Mulan is on F4 and the rival’s Leonidas blocks G4. She can score on G3 or G5. He can step onto G3 to contest it, or use Shield Wall to deal 2. At four hearts she survives the strike. At two hearts both diagonals are dangerous. Preview both threatened cells on her banner.
 2. **A god behind a guard.** David on C3 can hit Zeus on F3 through Tin on E3. Zeus starts on five hearts and survives with two. Robin on F5 has a clear shot at Zeus too. If he uses his basic now they deal five together. He cannot queue Thread the Needle on a healthy Zeus just because David plans to wound him.
-3. **The row is glowing.** An enemy runner with three hearts is on B4 with Odin’s warning on row 4. Advancing to A4 would put them on the goal when the spear lands. They fall before scoring. B3 or B5 escapes the spear, so defenders can try to contest a sidestep. Show the entire row glowing for the full planning window.
+3. **The row is glowing.** A runner on B4 with two hearts left falls before moving to A4. A sidestep on the cast round escapes the second hit.
 
 ## Resolution details
 
 1. Queue orders from the starting position. New deployments, including the fighter inside a [Trojan Horse](board-design.md#trojan-horse), wait until next round to act or become targets. Two teammates cannot reserve the same destination. Mulan follows the usual collision rules.
 2. Reveal both plans. Resolve Petrification before the target acts. A petrified fighter loses its order entirely. Show new Palm warnings. Apply healing and shields.
-3. Resolve signature hits and linked shots, then melee strikes from survivors. Within each volley, two fighters can knock each other out. Tin reduces piercing damage first. Carried shields absorb ordinary damage before this round’s shields. Last Hour bypasses both. Heals happen before damage, so a valid Last Hour can hit without killing.
+3. Resolve signature hits and linked shots, then any due hammer, Gungnir and Palm in that order. Gungnir persists if Odin falls. Petrified fighters are safe. Survivors then make melee strikes. Within each volley, two fighters can knock each other out. Tin reduces piercing damage first. Carried shields absorb ordinary damage before this round’s shields. Last Hour bypasses both. Heals happen before damage, so a valid Last Hour can hit without killing.
 4. Resolve God of War from damage through melee, then Sunrise before Blood Hunt. If several allies fall, rescue the one closest to scoring, then the one in the topmost row. Revival uses the same cell and roster slot. No charge resets. Blood Hunt requires a surviving attacker and a target still down.
-5. Move survivors and resolve collisions. Surviving ranged fighters fire together. A target that leaves the original shot path or range dodges. Resolve any remaining Sunrise, then displacements. Check [Static Trap](board-design.md#static-trap) on entry and [Mjölnir’s return](board-design.md#returning-hammer) after movement. Resolve the previous Gungnir warning against fighters already in play at the start of the round, including ones stepping onto the finish. This delayed hit bypasses ordinary shields, armor and rescue. The mark persists if Odin falls. Resolve Heavenly Palm last, using remaining protection. A petrified fighter is safe from both. Neither warning can start in the final round.
+5. Move survivors and resolve collisions. Surviving ranged fighters fire together. A target that leaves the original shot path or range dodges. Resolve any remaining Sunrise, then displacements. Check [Static Trap](board-design.md#static-trap) on entry.
 6. Resolve Divine Phalanx for surviving fielded allies, then check crossings. Defeats leave nonblocking graves for Hades. Clones are hit effects and occupy no cells. Each lightning path visits a fighter at most once. Each clone checks one adjacent row, above or below Wukong, and picks the eligible enemy closest to their own home edge. No effect creates a sixth fighter or extends the match.
 
 ## Showing it on a phone

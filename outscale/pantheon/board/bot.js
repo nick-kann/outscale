@@ -98,7 +98,7 @@ function volleyRisk(u,them,board,tiles){
  if(plate&&u.ready&&baseId(u.id)==='tin')damage-=2
  return Math.max(0,damage-u.aegis)
 }
-// Palm lands after orders and before scoring. Estimate protection already
+// Estimate pressure on the caster and protection already
 // in place. Search checks actual volleys, shields, interruptions and traps.
 function palmResponse(caster,us,actions){
  let damage=0
@@ -118,7 +118,7 @@ function palmResponse(caster,us,actions){
   const hp=health(u),type=baseId(u.id)
   if(goal&&hp<=3&&!stop)return 0
   if(o.kind==='hold'){
-   // At one heart even Hold is fatal. Leave a last shot available.
+   // At one heart even Hold is fatal. Keep signature attacks available.
    if(hp<=1)return w-5
    return w+(hp<=3?22:10)
   }
@@ -152,7 +152,7 @@ function orderWeight(u,o,board,style,round,marks,index,exposed){
  if(o.skill)val+=signatureValue(u,o,board,index)-2
  for(const m of marks)if(m.foe!==u.foe){
   if(m.kind==='trap'&&o.to===m.k)val-=10
-  if(m.kind==='hammer'&&board[m.id]&&(k===m.k||rays[m.k][board[m.id].k].includes(k)))val-=7
+  if(m.kind==='hammer'&&!m.due&&board[m.id]&&(k===m.k||rays[m.k][board[m.id].k].includes(k)))val-=7
  }
  if(o.kind==='walk'&&style===styles.defense&&us.length>1&&adv===0&&!pressure&&a>adv&&round<8)val-=2.2
  for(const v of them){
@@ -183,7 +183,7 @@ function orderWeight(u,o,board,style,round,marks,index,exposed){
   const v=board[h.victim]
   val+=Math.min(h.amount,v.hp)*2.5+(h.amount>=v.hp?(progressOf(v)===5?250:8):0)+progressOf(v)*.55
  }
- if(marks.some(m=>m.foe!==u.foe&&m.lane===Y(k)))val-=u.hp<=3?22:7
+ if(marks.some(m=>!m.due&&m.foe!==u.foe&&m.lane===Y(k)))val-=u.hp<=3?22:7
  return val
 }
 function candidatePlans(view,s,hand,style,rand,width){

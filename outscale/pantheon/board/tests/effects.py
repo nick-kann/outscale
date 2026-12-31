@@ -122,16 +122,17 @@ sweep = """async ([cases,side])=>{
  const add=(id,k,hp)=>{match.board[id]=spawn(id,k,id.startsWith('r-'),hp)}
  const order=(id,pick)=>legal(match.board,match.board[id],match.round).find(pick)
  add('buddha',23,1);add('ra',22);add('r-robin',24)
- match.marks=[{kind:'palm',id:'buddha',foe:false}]
+ match.marks=[{kind:'palm',id:'buddha',foe:false,due:false}]
  match.board.buddha.ready=false
  show(match,[{},{orders:{'r-robin':order('r-robin',o=>o.victim==='buddha'&&!o.skill)}}])
  check(scene.saved.length===1&&!film.some(b=>b.type==='delayed'),'revival must cancel palm')
  check(film.some(b=>b.cancelPalm),'missing cancellation')
+ match.marks[0].due=true
  add('r-buddha',25)
  match.marks.push({kind:'palm',id:'r-buddha',foe:true})
  show(match,[{},{}])
  const i=film.findIndex(b=>b.type==='delayed')
- check(film[i].effects.length===1&&film[i].due.length===2,'double Palm')
+ check(film[i].stage===0&&film[i].effects.length===1&&film[i].due.length===2,'double Palm')
  sample(i,[.25,.54])
  check(film[i].beforeContact&&!$('damage').childElementCount,'early damage')
  elapsed=1320;animateBeat(stamp)

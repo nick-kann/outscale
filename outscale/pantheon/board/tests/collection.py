@@ -40,7 +40,7 @@ with sync_playwright() as pw:
                if(i===1)u.hp=1
                s.board[u.id]=u
               }
-              s.marks=[{kind:'palm',id:'r-buddha',foe:true}]
+              s.marks=[{kind:'palm',id:'r-buddha',foe:true,due:true}]
               enterRound(s);cancelLab()
             }""")
             page.locator('#commands .skill').tap()
@@ -48,7 +48,7 @@ with sync_playwright() as pw:
             page.locator('#hit [data-k="17"]').tap()
             page.locator('#variants button').filter(has_text='Life').tap()
             page.locator('#hit [data-k="17"]').tap()
-            assert page.evaluate("""()=>orders.genie.choice==='Life' && $('omens').textContent.includes('Palm')
+            assert page.evaluate("""()=>orders.genie.choice==='Life' && $('omens').textContent.includes('Palm · R9 Abilities')
               && active==='robin' && $('focusMark').dataset.fighter===active
               && $('order-genie').getAnimations().length===0
               && document.querySelectorAll('.palm').length===5 && $('hit').children.length===49 &&

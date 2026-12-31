@@ -209,6 +209,7 @@ function orderDetail(id,o){
  if(o.tileShot)return label(o.k)+' · '+o.amount+' damage if an enemy lands here'
  const type=baseId(id)
  if(o.skill){
+  if(type==='thor'&&earlyReturns(state.version))return label(o.k)+(state.round<19?' · Returns in R'+(state.round+2)+' Abilities':' · No return before round limit')
   if(type==='hermes')return label(o.to)+' · '+short(o.link)+' to '+label(o.landing)+' · Both orders'
   if(type==='heimdall')return 'Guard '+label(o.to)+' · Clash stops both'
   if(type==='athena'&&!legacyRules(state.version))return short(o.victim)+' +4 · '+short(o.other)+' +3 (+2 next if adjacent)'
@@ -219,7 +220,8 @@ function orderDetail(id,o){
  }
  if(o.follow)return 'Follow '+short(o.follow)+' to '+label(o.to)
  if(o.kind==='hold')return 'Hold position'
- if(o.kind==='palm')return 'Next round · 3 to all enemies, 1 for Hold'
+ if(o.kind==='palm')return (earlyReturns(state.version)?'R'+(state.round+2)+' Abilities':'Next round')+' · 3 to all enemies, 1 for Hold'
+ if(o.mark!=null&&earlyReturns(state.version))return 'Hit for 3 · Row '+(o.mark+1)+' takes 2 next Abilities'
  if(o.kind==='walk')return label(start[id].k)+' → '+label(o.to)+(o.link?' with '+short(o.link):'')
  if(o.kind==='vanish')return 'Vanished'
  if(o.kind==='piper'){

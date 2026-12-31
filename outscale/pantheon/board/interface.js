@@ -201,17 +201,23 @@ function render(){
  }
 }
 
+function returnWarning(m,round){
+ const when='R'+(round+Number(!m.due))+' Abilities'
+ if(m.kind==='odin')return 'Row '+(m.lane+1)+' · −2 · '+when
+ if(m.kind==='hammer')return 'Hammer '+label(m.k)+' · '+when
+ return (m.foe?'Rival':'Your')+' Palm · '+when+(m.due?' · 3 / Hold 1':'')
+}
 function warnings(marks){
  const palms=marks.filter(m=>m.kind==='palm')
- const signals=[]
- if(palms.length){
-  signals.push((palms.length===2?'Both palms':palms[0].foe?'Rival Palm':'Your Palm')+' · 3 damage / Hold 1')
-  for(const u of units(start))if(palms.some(m=>m.foe!==u.foe)){
+ const signals=marks.filter(m=>m.due!=null).map(m=>returnWarning(m,state.round))
+ if(palms.some(m=>m.due!==false)){
+  if(palms.every(m=>m.due==null))signals.push((palms.length===2?'Both palms':palms[0].foe?'Rival Palm':'Your Palm')+' · 3 damage / Hold 1')
+  for(const u of units(start))if(palms.some(m=>m.due!==false&&m.foe!==u.foe)){
    const o=active===u.id&&pending?pending:orders[u.id]
    const n=u.foe||!o?'3/1':o.kind==='hold'?1:3
    $('u-'+u.id)?.insertAdjacentHTML('beforeend','<span class="palm">−'+n+'</span>')
   }
  }
- for(const m of marks)if(m.k!=null&&m.kind!=='grave')signals.push(m.kind+' '+label(m.k))
+ for(const m of marks)if(m.due==null&&m.k!=null&&m.kind!=='grave')signals.push(m.kind+' '+label(m.k))
  $('omens').textContent=signals.join(' · ')
 }

@@ -20,9 +20,9 @@ function tacticalBoard(v,s,index=boardIndex(v.board,v.marks,v.teams,eventAt(v.ma
   return options
  })
  const advancing=them.some(t=>cards[t.id][4]===3&&progressOf(t)>0)
- const warning=marks.find(m=>m.kind==='palm'&&Number(m.foe)!==s)
+ const warning=marks.find(m=>m.kind==='palm'&&m.due!==false&&Number(m.foe)!==s)
  const palm=warning&&board[warning.id]&&palmResponse(board[warning.id],us,all)
- const marked=k=>marks.some(m=>Number(m.foe)!==s&&m.lane===Y(k))
+ const marked=k=>marks.some(m=>!m.due&&Number(m.foe)!==s&&m.lane===Y(k))
  const memo=new Map(),exposed=[]
  function options(style,hand){
   const key=hasHorse?style.name+hand.join(','):style

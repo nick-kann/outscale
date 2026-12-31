@@ -77,16 +77,28 @@ test('Invisible Man vanishes before direct orders, still collides and takes area
  eq(next.board.invisible.k,pos('D4'));eq(next.board.invisible.hp,3)
  const rival=c.sceneFor(scene,1)
  eq(rival.steps,[]);eq(rival.orders.invisible.k,pos('C4'))
- for(const k of ['opening','preMelee','postShots','moved','after','hits'])eq(rival[k].invisible,undefined)
+ for(const k of ['opening','beforeReturns','preMelee','postShots','moved','after','hits'])eq(rival[k].invisible,undefined)
  eq(rival.final.invisible.k,pos('D4'))
  eq(play(s,vanish,walk(s,'r-blackbeard','D4')).next.board.invisible.k,pos('C4'))
  s.board.invisible.k=pos('F4')
  assert.ok(!opts(s,'invisible').some(o=>o.skill&&o.k===pos('G4')))
 })
-test('Gungnir hits the marked row after movement, including new occupants and shielded enemies',()=>{
+test('Gungnir strikes before movement, even if Odin is gone, and bypasses shields and armor',()=>{
+ const s=board(['odin','B4'],['r-leonidas','E4'],['r-mulan','F3'],['r-tin','G4'])
+ const warned=play(s,use(s,'odin','E4')).next
+ eq(warned.marks[0].due,true)
+ delete warned.board.odin
+ const {next,scene}=play(warned,use(warned,'r-leonidas'),walk(warned,'r-mulan','F4'),walk(warned,'r-tin','G5'))
+ eq(scene.preMelee['r-leonidas'].hp,2)
+ eq(next.board['r-mulan'].hp,5)
+ eq(next.board['r-tin'].hp,5)
+ eq(next.marks,[])
+})
+test('v9 Gungnir hits the marked row after movement, including new occupants and shielded enemies',()=>{
  assert.match(c.fighters.odin[6],/\brow\b/i)
  assert.doesNotMatch(c.fighters.odin[6],/\bcolumn\b/i)
  const s=board(['odin','B4'],['r-leonidas','E4'],['r-mulan','F3'],['r-tin','G4'],['r-robin','E2'])
+ s.version=c.aimRulesVersion
  const warned=play(s,use(s,'odin','E4')).next
  eq(warned.marks[0].lane,c.Y(pos('E4')))
  eq(warned.board['r-leonidas'].hp,4)
@@ -100,13 +112,16 @@ test('Palm uses actual Hold, survives petrification after cast, and checks both 
  let s=board(['buddha','B4'],['r-buddha','E4'],['r-david','D3'],['robin','B3'],['r-medusa','D4'])
  s=play(s,use(s,'buddha'),use(s,'r-buddha')).next
  eq(s.marks.length,2)
+ eq(s.marks[0].due,false)
+ s=play(s).next
+ eq(s.marks[0].due,true)
  s.board.buddha.hp=1;s.board['r-buddha'].hp=1
  let q=play(s,walk(s,'r-david','C3'),walk(s,'robin','C3'))
  eq(q.next.board.buddha,undefined);eq(q.next.board['r-buddha'],undefined)
  eq(q.next.board.robin,undefined);eq(q.next.board['r-david'],undefined)
  q=play(s,use(s,'r-medusa'))
  eq(q.next.board.buddha.hp,1);eq(q.next.board['r-david'].hp,2)
- s.round=20;s.board.buddha.ready=true
+ s.round=19;s.board.buddha.ready=true
  assert.ok(!opts(s,'buddha').some(o=>o.skill))
 })
 test('Palm cancels on knockout even with Sunrise. Warning arrivals are exposed and impact arrivals safe',()=>{
@@ -115,6 +130,7 @@ test('Palm cancels on knockout even with Sunrise. Warning arrivals are exposed a
  s=q.next
  eq(play(s,shoot(s,'r-robin','C4')).next.board.buddha.hp,3)
  eq(play(s,shoot(s,'r-robin','C4')).next.board['r-mulan'].hp,5)
+ s=play(s).next
  s.teams[1].hand=['david']
  q=c.resolveRound(s,[{},{orders:walk(s,'r-mulan','F4'),drops:[{id:'david',k:pos('G3')}]}])
  eq(q.next.board['r-mulan'].hp,2);eq(q.next.board['r-david'].hp,3)
@@ -146,7 +162,9 @@ test('Hammer traces the actual return, ignores a corner touch and disappears on 
  const s=board(['thor','B3'],['r-tin','D3'],['r-werewolf','C3'],['r-mulan','C4'])
  const q=play(s,use(s,'thor','D3')).next
  eq(q.board['r-tin'].hp,6)
- const r=play(q,walk(q,'thor','B4')).next
+ const warning=play(q,walk(q,'thor','B4')).next
+ eq(warning.board['r-tin'].hp,6)
+ const r=play(warning).next
  eq(r.board['r-tin'].hp,4);eq(r.board['r-werewolf'],undefined);eq(r.board['r-mulan'].hp,2)
  q.board.thor.hp=1
  eq(play(q,shoot(q,'r-werewolf','B3')).next.board['r-tin'].hp,6)

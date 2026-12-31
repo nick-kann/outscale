@@ -34,7 +34,7 @@ export function duelViews({eventAt,fighters,createMatch,resolveRound,sceneFor,va
  // Re-orient an already projected view without requesting private information.
  function mirror(view){
   const s={...view}
-  for(const k of ['orders','opening','preMelee','postShots','protectedBoard','hits','alive','moved','after','final'])if(s[k])s[k]=records(s[k],flip)
+  for(const k of ['orders','opening','beforeReturns','preMelee','postShots','protectedBoard','hits','alive','moved','after','final'])if(s[k])s[k]=records(s[k],flip)
   for(const k of ['damage','blocked','heals','shields'])s[k]=records(s[k],n=>n)
   for(const k of ['fired','saved','fallen','delayed'])s[k]=s[k].map(id)
   for(const k of ['drops','horses','steps','attacks','crossings','marks','events'])s[k]=s[k].map(flip)

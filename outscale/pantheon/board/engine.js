@@ -2,13 +2,14 @@
 // Coordinates rotate the paper rules sideways. A is home for seat 0, G for seat 1.
 const previousRulesVersion='pantheon-board-90-v3',lastRulesVersion='pantheon-board-90-v4',eventRulesVersion='pantheon-board-90-v5'
 const balanceRulesVersion='pantheon-board-90-v6',allyRulesVersion='pantheon-board-90-v7'
-const stageRulesVersion='pantheon-board-90-v8',rulesVersion='pantheon-board-90-v9'
+const stageRulesVersion='pantheon-board-90-v8',aimRulesVersion='pantheon-board-90-v9',rulesVersion='pantheon-board-90-v10'
 const baseId=id=>id.startsWith('r-')?id.slice(2):id
 const uid=(type,seat)=>seat?'r-'+type:type
 const bySeat=roster=>({...roster,...Object.fromEntries(Object.entries(roster).map(([key,val])=>['r-'+key,val]))})
 const cards=bySeat(fighters)
 const priorCards=bySeat({...fighters,...priorFighters})
-const tileAiming=version=>!version||version===rulesVersion
+const earlyReturns=version=>!version||version===rulesVersion
+const tileAiming=version=>earlyReturns(version)||version===aimRulesVersion
 const stagedRules=version=>tileAiming(version)||version===stageRulesVersion
 const shotsPassAllies=version=>stagedRules(version)||version===allyRulesVersion
 const legacyRules=version=>!shotsPassAllies(version)&&version!==balanceRulesVersion
@@ -55,7 +56,7 @@ function boardIndex(board,marks=[],teams=[],event=null,version=rulesVersion){
  tiles.cover=cover
  tiles.event=event
  tiles.passAllies=shotsPassAllies(version)
- return {sides,tiles,walls,marks,teams,tileAiming:tileAiming(version),legacy:legacyRules(version),straightOnly:straightOnly(version)}
+ return {sides,tiles,walls,marks,teams,early:earlyReturns(version),tileAiming:tileAiming(version),legacy:legacyRules(version),straightOnly:straightOnly(version)}
 }
 const neighbors=cells.map(k=>cells.filter(i=>distance(k,i)===1))
 function randomStream(seed){
@@ -144,7 +145,7 @@ function legal(board,u,round,index=boardIndex(board),hand=index.teams[+u.foe]?.h
  const special=(kind,target,extra={})=>options.push({skill:true,kind,k:target.k,victim:target.id,...extra})
  switch(type){
  case 'buddha':
-  if(round<20)special('palm',u)
+  if(round<(index.early?19:20))special('palm',u)
   break
  case 'medusa':
   for(const v of foes)if(Y(k)===Y(v.k)&&(X(v.k)-X(k))*(foe?-1:1)>0&&distance(k,v.k)<=4&&!blocker(board,k,v.k,tiles))special('stone',v)

@@ -18,7 +18,7 @@ function exchange(state,plans,record=true){
  const entries=Object.entries(orders),work=copyBoard(board)
  const spent=[[],[]],energy=teams.map(t=>t.energy),dead=teams.map(t=>(t.dead||[]).slice())
  const drops=[],horses=[],marks=[],fired=[],notes=[],events=[]
- const staged=stagedRules(state.version)
+ const staged=stagedRules(state.version),timed=earlyReturns(state.version)
  let stage=0
  const shields={},heals={},damage={},blocked={},attacks=[],saved=[],delayed=[],steps=[]
  const stone=new Set(),gone=new Set(),locked=new Set(),cancel=new Set(),ko=new Set()
@@ -41,7 +41,12 @@ function exchange(state,plans,record=true){
  }
  function shield(id,n){shields[id]=(shields[id]||0)+n}
  function mark(id,kind,data={}){
-  if(round<20)marks.push({id,kind,foe:board[id].foe,...data})
+  if(round>=20)return
+  if(timed&&['palm','hammer','odin'].includes(kind)){
+   if(kind!=='odin'&&round>=19)return
+   data.due=kind==='odin'
+  }
+  marks.push({id,kind,foe:board[id].foe,...data})
  }
  function drop(u,method){
   const s=+u.foe,t=typeOf(u.id)
@@ -226,7 +231,7 @@ function exchange(state,plans,record=true){
    event(phase,id,hit)
    if(phase==='hit'||phase==='quick'){
     damage[v]=(damage[v]||0)+n;blocked[v]=(blocked[v]||0)+n-loss
-   }else if(!delayed.includes(v))delayed.push(v)
+   }else if((!timed||stage!==0)&&!delayed.includes(v))delayed.push(v)
   }
   return taken
  }
@@ -313,6 +318,13 @@ function exchange(state,plans,record=true){
   }
  }
  applyVolley()
+ // A fresh Palm or hammer gives both sides a full response round.
+ // Gungnir is already due on the first round after the cast.
+ const beforeReturns=record&&timed?snapshot():null
+ if(timed){
+  for(const m of state.marks)if(m.due===false)marks.push({...m,due:true})
+  returns(state.marks.filter(m=>m.due!==false))
+ }
  counter(board)
  const preMelee=record&&staged?snapshot():null
  if(staged){
@@ -500,15 +512,18 @@ function exchange(state,plans,record=true){
    break
   }
  }
- const survives=m=>work[m.id]?.hp&&!ko.has(m.id)
- for(const m of state.marks)if(m.kind==='hammer'&&survives(m)){
-  const path=[m.k,...rays[m.k][work[m.id].k]]
-  for(const a of original)if(a.foe!==m.foe&&path.includes(work[a.id].k))late(m.id,a.id,2,'hammer')
+ function returns(pending){
+  const survives=m=>work[m.id]?.hp&&!ko.has(m.id)
+  for(const m of pending)if(m.kind==='hammer'&&survives(m)){
+   const path=[m.k,...rays[m.k][work[m.id].k]]
+   for(const a of original)if(a.foe!==m.foe&&path.includes(work[a.id].k))late(m.id,a.id,2,'hammer')
+  }
+  for(const m of pending)if(m.lane!=null)for(const a of original)
+   if(a.foe!==m.foe&&Y(work[a.id].k)===m.lane)late(m.id||uid('odin',m.foe),a.id,timed?2:3,'odin')
+  const palms=pending.filter(m=>m.kind==='palm'&&survives(m))
+  for(const m of palms)for(const a of original)if(a.foe!==m.foe)late(m.id,a.id,holding(a.id)?1:3,'palm')
  }
- for(const m of state.marks)if(m.lane!=null)for(const a of original)
-  if(a.foe!==m.foe&&Y(work[a.id].k)===m.lane)late(m.id||uid('odin',m.foe),a.id,3,'odin')
- const palms=state.marks.filter(m=>m.kind==='palm'&&survives(m))
- for(const m of palms)for(const a of original)if(a.foe!==m.foe)late(m.id,a.id,holding(a.id)?1:3,'palm')
+ if(!timed)returns(state.marks)
  for(const a of original){
   const v=work[a.id]
   v.aegis=Math.min(v.aegis,fresh[a.id]||0)
@@ -548,7 +563,7 @@ function exchange(state,plans,record=true){
   raiseRidge(final,marks)
  }
  if(!record)return result
- return {...result,preMelee,postShots,opening,protectedBoard,orders,drops,horses,fired,attacks,damage,blocked,shields,heals,hits,fallen,saved,alive,steps,moved,after,delayed,notes,crossings,score,events}
+ return {...result,beforeReturns,preMelee,postShots,opening,protectedBoard,orders,drops,horses,fired,attacks,damage,blocked,shields,heals,hits,fallen,saved,alive,steps,moved,after,delayed,notes,crossings,score,events}
 }
 
 // Playback only receives a viewer projection. Reveal the final square at
@@ -566,7 +581,7 @@ function sceneFor(scene,seat){
  for(const id of Object.keys(view.orders))if(view.orders[id].passenger){
   const {passenger,...publicOrder}=view.orders[id];view.orders[id]=publicOrder
  }
- for(const key of ['opening','preMelee','postShots','protectedBoard','hits','alive','moved','after','final']){
+ for(const key of ['opening','beforeReturns','preMelee','postShots','protectedBoard','hits','alive','moved','after','final']){
   if(!scene[key])continue
   const b=view[key]={...scene[key]}
   for(const id of passengers)delete b[id]

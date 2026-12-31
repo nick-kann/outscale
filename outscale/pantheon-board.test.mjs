@@ -150,13 +150,13 @@ test('Hard and Expert can finish Buddha with two shots and save a crossing', () 
   }
 });
 
-test('a one-heart fighter takes its last shot even when a cast cannot be canceled', () => {
+test('a lethal Palm cancels a one-heart fighter’s ranged shot', () => {
   for (const seat of [0, 1]) {
     const { state, runner, plans, buddha } = warned(seat, [['robin', 3, 3, 1]], [5, 3, 8]);
     const [plan] = plans();
     assert.equal(plan.orders[runner.id].victim, buddha.id);
     const { next } = core.resolveRound(state, seat ? [{}, plan] : [plan, {}]);
-    assert.equal(next.board[buddha.id].hp, 6);
+    assert.equal(next.board[buddha.id].hp, 8);
     assert.equal(next.board[runner.id], undefined);
   }
 });

@@ -80,7 +80,7 @@ For the next paper tests, keep all five slots occupied by living or temporarily 
 | The Third Little Pig | Brick Shelter | Build cover on an empty adjacent cell for two rounds. It blocks shots in both directions and breaks when entered. |
 | The Tooth Fairy | Lost Tooth | An ally who lost hearts last round regains 2 if they chose Hold this round. |
 | The Tortoise | Shell | Take at most 1 direct damage this exchange. Show the opponent when the shell has been spent. |
-| Thor | [Mjölnir](board-design.md#returning-hammer) | Throw up to 3 tiles in a straight line. Deal 3 on the path and 1 beside it. After movement next round, the returning hammer deals 2 along its path. |
+| Thor | [Mjölnir](board-design.md#returning-hammer) | Throw up to 3 tiles in a straight line. Deal 3 on the path and 1 beside it. In 2 rounds during Abilities, the hammer returns to Thor for 2 along its path. |
 | Tinker Bell | Pixie Dust | Tag an ally. If its step is stopped by a collision, give it a shield of 3 next round. |
 | Van Helsing | Silver Bolt | Deal 2 with a clear shot within 3 tiles. Deal 2 extra if the target regained hearts this round or last. |
 | Wicked Witch of the West | Winged Monkeys | Choose a row with at least two enemies. Strike the rearmost one for 2. |
