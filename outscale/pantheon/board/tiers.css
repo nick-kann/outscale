@@ -8,3 +8,7 @@
 #play.small #levelChoice button{min-height:41px}
 #play .labLink{font:500 19px Book;color:var(--gold);text-decoration:none;padding-block:12px}
 #play #lobby h2:before,#play #lobby h2:after{width:60px}
+/* The standalone trial also exposes the four strategies for testing. */
+html:not([data-play]) #profiles button{height:44px}
+html:not([data-play]) #profiles img{width:40px;height:40px}
+html:not([data-play]) #profiles small{margin-top:0}

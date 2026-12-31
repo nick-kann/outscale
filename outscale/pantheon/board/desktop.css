@@ -71,8 +71,10 @@
  #play[data-mode=lobby] #crest{padding-top:11px}
  #play[data-mode=lobby] #crest h1,#play[data-mode=lobby]:has(.front) #crest h1{font-size:47px;margin:1px 0}
  #play[data-mode=lobby]:has(.front) #crest small{font-size:12px}
- #play #levelChoice{width:82%;margin:7px auto 0}
- #levelChoice button{min-height:30px;min-width:76px;font-size:16px}
+ #play #lobby.front #profiles.levels{grid-template-columns:1fr;gap:2.4cqh;margin:0}
+ #play #lobby.front #profiles.levels button{height:14cqh;padding-inline:6%;gap:7%}
+ #play #lobby.front #profiles.levels img{width:26%}
+ #play #profiles.levels .glyph{width:5%;right:6%;left:auto;top:auto}
  #play #lobby{display:flex;flex-direction:column;justify-content:center;gap:5cqh}
  #play #lobby h2,#play #lobby.front h2{font-size:.86em;margin:0;letter-spacing:.12em;display:flex;align-items:center;gap:.65em}
  #play #lobby h2:before,#play #lobby h2:after{flex:1;margin:0;width:auto}

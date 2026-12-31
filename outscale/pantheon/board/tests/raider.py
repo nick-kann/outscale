@@ -1,4 +1,4 @@
-"""Check Raider, Palm and advancing shooter decisions on both layouts."""
+"""Check Raider, Marshal, Palm and advancing shooter decisions on both layouts."""
 from preview import base, launch
 from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
@@ -13,10 +13,10 @@ with sync_playwright() as pw:
         states.append(page.evaluate("""async()=>{
           const chosen=[]
           for(const level of ['easy','normal','hard','expert']){
-            for(const scenario of ['preset','melee','palm','fire']){
+            for(const scenario of ['preset','balanced','melee','palm','fire']){
               if(mode!=='lobby')returnLobby()
               const fixture=scenario==='palm'||scenario==='fire'
-              profile=fixture?'defense':'rush'
+              profile=fixture?'defense':scenario==='balanced'?'balanced':'rush'
               customRival=scenario==='melee'?'werewolf tin tortoise invisible hannibal beowulf bigfoot hercules buddha musashi'.split(' '):null
               seed=6688;levelSelect(level)
               if(labMethod!==levelTable[level])throw Error('difficulty')
@@ -33,7 +33,8 @@ with sync_playwright() as pw:
                 if(scenario==='palm'){
                   add('buddha',0,6,0).ready=false
                   match.marks=[{id:'buddha',kind:'palm',foe:false}]
-                  add('robin',1,1,1,2);add('athena',2,1,1)
+                  // Divine Phalanx needs two allies in range to protect the runner.
+                  add('robin',1,1,1,2);add('athena',2,1,1);add('tin',2,0,1)
                 }else{
                   add('robin',2,2,0);add('blackbeard',2,4,0)
                   add('robin',4,3,1);add('athena',5,3,1)

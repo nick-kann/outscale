@@ -8,7 +8,12 @@ function returnLobby(){
  render()
 }
 function startDuel(){
- seed=crypto.getRandomValues(new Uint32Array(1))[0]
+ const [deal,roll]=crypto.getRandomValues(new Uint32Array(2))
+ seed=deal
+ if(playEdition){
+  const profiles=Object.keys(styles)
+  profile=profiles[roll%profiles.length]
+ }
  enterRound(createMatch([deck,rivalDeck()],seed,valley?'valley':'strand'))
 }
 function enterRound(s){

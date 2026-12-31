@@ -20,9 +20,9 @@ const dist=require('node:path').join(__dirname,'..','dist')
 fs.mkdirSync(dist,{recursive:true})
 const latest=require('node:path').join(dist,left+'-vs-'+right+'-'+start+'.json')
 for(let g=+start;g<+start+(+count);g++){
- const block=Math.floor(g/12),d=Math.floor(g/3)%4,pi=g%3
- const lists=block%4<2?[decks[d],decks[d]]:block%4===2?[decks[d],decks[(d+1+pi)%4]]:[shuffle(9661+g*2049),shuffle(18639+g*811)]
- const stylesInPlay=[types[pi],types[(pi+(block%4===1?0:block%2+1))%3]]
+ const block=Math.floor(g/(types.length*decks.length)),d=Math.floor(g/types.length)%decks.length,pi=g%types.length
+ const lists=block%4<2?[decks[d],decks[d]]:block%4===2?[decks[d],decks[(d+1+pi)%decks.length]]:[shuffle(9661+g*2049),shuffle(18639+g*811)]
+ const stylesInPlay=[types[pi],types[(pi+(block%4===1?0:block%2+1))%types.length]]
  const deal={g,kind:block%4<2?'same deck':block%4===2?'mixed deck':'shuffled deck',styles:stylesInPlay,lists,games:[]}
  const gameSeed=(1155423+g*277357)>>>0
  for(let swap=0;swap<2;swap++){

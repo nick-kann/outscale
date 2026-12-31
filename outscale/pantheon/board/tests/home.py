@@ -4,7 +4,7 @@ from preview import base, launch
 
 with sync_playwright() as pw:
     browser = launch(pw)
-    for width, height in [(320, 568), (390, 844), (1280, 800)]:
+    for width, height in [(320, 568), (390, 844), (900, 540), (1280, 800)]:
         touch = width < 500
         page = browser.new_page(viewport=dict(width=width, height=height), is_mobile=touch, has_touch=touch)
         errors = []
@@ -65,11 +65,32 @@ with sync_playwright() as pw:
             client.send('Input.dispatchTouchEvent', dict(type='touchEnd', touchPoints=[]))
         else:
             page.mouse.up()
-        page.wait_for_selector('[data-style=rush]')
-        assert page.evaluate("""()=>!document.querySelector('.is-pressed') &&
-          !air.getImageData(0,0,W,H).data.some(Boolean) &&
-          [...document.querySelectorAll('#tools button')].every(b=>b.getBoundingClientRect().right<=innerWidth)
-        """)
+        page.wait_for_selector('#profiles [data-level=hard][aria-pressed=true]')
+        assert not page.locator('[data-style], #crest button, .is-pressed').count()
+        assert page.evaluate("""async()=>{
+          const icons=[...document.querySelectorAll('#profiles button img')]
+          await Promise.all(icons.map(img=>img.decode()))
+          const lines=[...document.querySelectorAll('#profiles button small')]
+          return lines.length===4 && lines.every(line=>
+            getComputedStyle(line).fontStyle==='italic' && line.innerText.trim() &&
+            line.getBoundingClientRect().right<line.closest('button').getBoundingClientRect().right) &&
+            new Set(icons.map(img=>img.src)).size===4 &&
+            [...document.querySelectorAll('#profiles button,#tools button')].every(b=>{
+              const r=b.getBoundingClientRect()
+              return r.right<=innerWidth && r.bottom<=innerHeight && r.top>=0
+            })
+        }""")
+        for key in ['easy', 'normal', 'hard', 'expert']:
+            choice = page.locator('#profiles [data-level='+key+']')
+            if touch:
+                choice.tap()
+            else:
+                choice.click()
+            assert choice.get_attribute('aria-pressed') == 'true'
+            assert page.locator('#profiles [aria-pressed=true]').count() == 1
+        page.click('#tools .quiet')
+        page.click('[data-mode-choice=bot]')
+        assert page.locator('[data-level=expert]').get_attribute('aria-pressed') == 'true'
         assert not errors, errors
         page.close()
     browser.close()

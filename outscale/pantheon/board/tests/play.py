@@ -144,7 +144,17 @@ def play(browser):
     host.wait_for_function("document.querySelectorAll('.animated').length===6")
     assert host.evaluate("""()=>presets.length===12&&new Set(presets.map(p=>p[0])).size===12&&
         presets.every(([,desc,list])=>desc&&createMatch([list,starter],0).teams[0].hand[0]===list[0])""")
-    for level in ('easy', 'normal', 'hard', 'expert'):
+    # Control only the independent rival roll. Keep normal deal randomness.
+    host.evaluate("""()=>{
+        const random=crypto.getRandomValues.bind(crypto)
+        const rolls=[7,4,6,5]
+        crypto.getRandomValues=values=>{
+            random(values)
+            if(values instanceof Uint32Array && values.length===2)values[1]=rolls.shift()
+            return values
+        }
+    }""")
+    for level, rival in [('easy','balanced'), ('normal','rush'), ('hard','build'), ('expert','defense')]:
         host.locator('[data-mode-choice=bot]').click()
         host.locator('[data-level='+level+']').click()
         button(host, 'Choose deck')
@@ -193,6 +203,8 @@ def play(browser):
         button(host, 'Start duel')
         mode(host, 'deal')
         assert host.evaluate("rivalLevel") == level
+        assert host.evaluate("""rival=>profile===rival && state.teams[1].captain===styles[rival].deck[0] &&
+            $('theirSide').textContent===styles[rival].name.slice(4)""", rival)
         if level == 'easy':
             assert host.evaluate("hand[0]") == 'robin'
         if level == 'expert':
@@ -200,10 +212,12 @@ def play(browser):
         host.locator('#tools .go').click()
         button(host, 'Skip')
         button(host, 'Next round')
+        assert host.evaluate('profile') == rival
         button(host, 'Guide')
         button(host, 'Leave duel')
         button(host, 'Confirm exit')
-    print("All difficulties and deck builder passed",flush=True)
+    host.evaluate("delete crypto.getRandomValues")
+    print("All difficulties, random rivals and deck builder passed",flush=True)
     # Count each confirmed attacker once, including the last order at ready.
     # Revising one order leaves the other fighter's check and sword intact.
     host.evaluate("""()=>{

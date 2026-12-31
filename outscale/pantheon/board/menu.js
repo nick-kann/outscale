@@ -1,4 +1,4 @@
-// The battle and four difficulty selectors are shared with practice.html.
+// Difficulty and the bot planners are shared with practice.html.
 const presets=[
  ['First Light','Learn the field with Mulan, Robin Hood and Athena.',starter],
  ['Wild Hunt','Rush the flanks while Robin covers your runners.',styles.rush.deck],
@@ -42,15 +42,15 @@ function openInvite(){
 }
 window.addEventListener('hashchange',openInvite)
 function frontDoor(){
- $('levelChoice').hidden=menuStep!=='bot'
- $('lobby').classList.toggle('front',menuStep!=='bot')
- if(menuStep==='bot'){levelSelect(rivalLevel);return false}
- $('lobby').querySelector('h2').textContent=menuStep==='friends'?'Two players':'Choose your game'
+ $('lobby').classList.add('front')
+ $('profiles').classList.toggle('levels',menuStep==='bot')
+ if(menuStep==='bot')return showBotMenu()
+ $('lobbyTitle').textContent=menuStep==='friends'?'Two players':'Choose your game'
  const choices=menuStep==='friends'?[
   ['Create lobby','Invite an opponent by link.','robin','invite'],
   ['Pass & play','Take turns privately on this device.','mulan','local']
  ]:[
-  ['Play a bot','Choose a rival and difficulty.','odin','bot'],
+  ['Play a bot','Choose a difficulty and deck.','odin','bot'],
   ['Two players','Invite an opponent or share a device.','leonidas','friends']
  ]
  $('profiles').innerHTML=choices.map(([title,desc,id,value])=>
@@ -74,10 +74,26 @@ function frontDoor(){
    $('tools').append(btn)
   }
  }
- return true
+}
+const levelCards={
+ easy:['david','Learn the ropes.'],
+ normal:['mulan','A fair fight.'],
+ hard:['leonidas','No mercy.'],
+ expert:['zeus','The gods rage.']
 }
 function showBotMenu(){
- footnote('Bot duel',styles[profile].name,[['Back',()=>{menuStep='home';render()},'quiet'],['Choose deck',()=>chooseDeck('bot'),'go']])
+ $('lobbyTitle').textContent='Choose difficulty'
+ $('profiles').innerHTML=Object.keys(levelTable).map(key=>{
+  const [id,line]=levelCards[key]
+  return '<button data-level="'+key+'"><img src="'+assets[id]+'" alt=""><span>'+levelName(key)+
+   '<small>'+line+'</small></span><canvas class="glyph"></canvas></button>'
+ }).join('')
+ for(const b of $('profiles').children){
+  elementGlyph(b.lastChild,pointer)
+  b.onclick=()=>levelSelect(b.dataset.level)
+ }
+ levelSelect(rivalLevel)
+ footnote('Bot duel','Random rival',[['Back',()=>{menuStep='home';render()},'quiet'],['Choose deck',()=>chooseDeck('bot'),'go']])
 }
 function chooseDeck(type){
  format=type;deckPick=0
@@ -125,7 +141,7 @@ function bindFighterPreviews(list,buttons,preview,dismiss){
 function showDeckMenu(){
  const label={
   hall:'Duel lobby',local:localFirst?'Player two':'Player one',
-  bot:rivalLevel+' · '+styles[profile].name,join:serverInvite()?.timed?'3-minute turns':'Two-player duel'
+  bot:levelName(rivalLevel)+' · Random rival',join:serverInvite()?.timed?'3-minute turns':'Two-player duel'
  }[format]
  const entries=presets.map(([name,desc,list],i)=>{
   return '<button class="preset" data-pick="'+i+'"><img src="'+portraits[list[0]]+'" alt=""><span>'+name+'<small>'+desc+'</small></span></button>'

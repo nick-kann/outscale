@@ -74,8 +74,11 @@ const styles={
  defense:{title:'Defensive',name:'The Warden',line:'Guards the finish and counterattacks.',advance:.84,material:1.12,guard:1.66,bank:.9,
  deck:['robin','tin','leonidas','athena','blackbeard','odin','david','medusa','ra','werewolf']},
  build:{title:'Strategic',name:'The Regent',line:'Banks energy and advances in formation.',advance:1.25,material:1.16,guard:1.12,bank:1.78,
- deck:['zeus','athena','mulan','david','hercules','ra','leonidas','robin','werewolf','nightingale']}
+ deck:['zeus','athena','mulan','david','hercules','ra','leonidas','robin','werewolf','nightingale']},
+ balanced:{title:'Balanced',name:'The Marshal',line:'Pairs a steady advance with cover.',advance:1.2,material:1.1,guard:1.25,bank:1,
+ deck:['leonidas','robin','mulan','david','frost','athena','blackbeard','thor','apollo','nightingale']}
 }
+const personas=Object.values(styles)
 const starter=['mulan','robin','david','leonidas','athena','medusa','blackbeard','odin','zeus','werewolf']
 function sampleRival(team,rand){
  const left=Object.keys(fighters).filter(id=>!team.played.includes(id))
@@ -244,7 +247,7 @@ function chooseBot(view,profile,seed){
  const ours=candidatePlans(view,s,view.hand,style,rand,10)
  if(ours.length===1)return {orders:ours[0].orders,drops:ours[0].drops}
  const replies=[]
- for(const other of Object.values(styles)){
+ for(const other of personas){
   const guess=sampleRival(view.teams[1-s],rand)
   const group=candidatePlans(view,1-s,guess,other,rand,5)
   for(let j=0;j<5;j++)replies.push(group[j%group.length])
@@ -253,7 +256,7 @@ function chooseBot(view,profile,seed){
   const result=exchange(view,s?[reply,plan]:[plan,reply])
   return positionScore(result,view,s,style,plan)
  }))
- const {mix}=equilibrium(matrix,32,3)
+ const {mix}=equilibrium(matrix,32,personas.length)
  let roll=rand(),chosen=ours.at(-1)
  for(let i=0;i<ours.length;i++)if((roll-=mix[i])<=0){chosen=ours[i];break}
  return {orders:chosen.orders,drops:chosen.drops}

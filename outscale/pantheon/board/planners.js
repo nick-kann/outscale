@@ -2,7 +2,6 @@
 // player's own original deck list (unordered), and an independent search seed.
 const policies=['current','tactics','lookahead','mcts']
 const botNames={current:'Current',tactics:'Tactics',lookahead:'Lookahead',mcts:'Tree search'}
-const personas=Object.values(styles)
 const bestIndex=arr=>arr.reduce((i,x,j)=>x>arr[i]?j:i,0)
 const leftOf=g=>g.foe?6:0
 function tacticalBoard(v,s,index=boardIndex(v.board,v.marks,v.teams,eventAt(v.map,v.round))){
@@ -123,7 +122,7 @@ function tacticalPlans(ctx,hand,style,rand,limit,mixed=false,light=false){
  const choicesByFighter=[],reserved=[]
  for(let i=0;i<attempts;i++){
   const rule=seeds[i]||{}
-  const which=mixed?personas[(i+personas.indexOf(style))%3]:style,opts=options(which,hand)
+  const which=mixed?personas[(i+personas.indexOf(style))%personas.length]:style,opts=options(which,hand)
   const incoming={},orders={},drops=[]
   const ids=i?sample(indices,indices.length,rand):indices
   if(rule.forced){ids.splice(ids.indexOf(rule.i),1);ids.unshift(rule.i)}

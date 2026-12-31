@@ -22,20 +22,20 @@
   0 var(--depth) var(--rim),0 calc(var(--depth) + 2px) #090610,0 7px 9px #06040da1;
 }
 #lobby.front #profiles button::before{content:'';position:absolute;inset:-5px 0 -3px}
-#lobby.front #profiles button:nth-child(2){--rim:#28515b;--shine:#9deaff55;background:linear-gradient(110deg,#18424d,#102631 72%,#11151d);border-color:#609ba5}
+#lobby.front #profiles button[data-mode-choice]:nth-child(2){--rim:#28515b;--shine:#9deaff55;background:linear-gradient(110deg,#18424d,#102631 72%,#11151d);border-color:#609ba5}
 #lobby.front #profiles img{width:64px;height:70px;filter:drop-shadow(1px 3px 1px #060612)}
-#profiles:has(button[data-style]){display:grid;gap:5px;margin-inline:14px}
-#profiles button[data-style]{height:54px;padding:0 10px;gap:8px}
-#profiles button[data-style],#levelChoice button{
- border:1px solid #644637;border-image:none;background:#1b131dd9;
- box-shadow:inset 0 2px #ffcf8820,0 2px #432b28;
+#lobby.front #profiles.levels{grid-template-columns:repeat(2,minmax(0,1fr));margin-inline:16px;gap:10px}
+#lobby.front #profiles.levels button{
+ --rim:#472f2d;--shine:#cfb99845;background:linear-gradient(110deg,#352530,#18121c);
+ border-color:#876345;padding:0 8px;gap:6px;color:#f0dfcb;
 }
-#profiles button[data-style][aria-pressed=true],#levelChoice button[aria-pressed=true]{
- background:linear-gradient(110deg,#4e3024,#261920);border-color:#cd9659;
+#lobby.front #profiles.levels button[aria-pressed=true]{
+ --rim:#a66b32;--shine:#ffde8580;background:linear-gradient(110deg,#714123,#3d2220);
+ border-color:#ffda87;color:#ffe8aa;
 }
-#profiles button[data-style]:is(:active,.is-pressed),#levelChoice button:is(:active,.is-pressed){
- box-shadow:inset 0 2px #120c17;
-}
+#lobby.front #profiles.levels img{width:32%;height:88%;flex:none}
+#profiles.levels .glyph{position:absolute;width:12px;left:6px;top:6px}
+#lobby.front #profiles.levels small{font-style:italic;font-size:.78em;margin-top:5px}
 #play[data-mode=lobby] #tools :is(button,.homeLink){
  display:flex;align-items:center;padding:.46em .64em;min-height:44px;border:1px solid #916643;background:#291b20;
  box-shadow:inset 0 2px #f5c39135,0 3px #58372a,0 4px #090610;
@@ -45,15 +45,15 @@
 #play[data-mode=lobby] #tools :is(button,.homeLink):is(:active,.is-pressed){
  transform:none;box-shadow:inset 0 2px #140c17,0 1px #58372a;
 }
-#play[data-mode=lobby] :is(#profiles button,#levelChoice button,#tools>*,#premades button,.links button),
+#play[data-mode=lobby] :is(#profiles button,#tools>*,#premades button,.links button),
 body:has(#play[data-mode=lobby]) nav button{
  transition:translate .15s,filter .15s,box-shadow .15s;touch-action:manipulation;
 }
 @media (hover:hover){
- #lobby #profiles button:hover,#levelChoice button:hover,#premades button:hover{border-color:#ffe7ad}
+ #lobby #profiles button:hover,#premades button:hover{border-color:#ffe7ad}
  #lobby.front #profiles button:hover{translate:0 -1px}
 }
-#play[data-mode=lobby] :is(#profiles button,#levelChoice button,#tools>*,#premades button,.links button):not(:disabled):is(:active,.is-pressed),
+#play[data-mode=lobby] :is(#profiles button,#tools>*,#premades button,.links button):not(:disabled):is(:active,.is-pressed),
 body:has(#play[data-mode=lobby]) nav button:enabled:is(:active,.is-pressed){
  translate:0 2px;opacity:1;filter:brightness(.88);transition-duration:60ms;
 }
@@ -62,7 +62,7 @@ body:has(#play[data-mode=lobby]) nav button:enabled:is(:active,.is-pressed){
 #play[data-mode=lobby] #desc:empty{display:none}
 #play:has(.front):has(#tools .homeLink) #tools{margin:auto}
 @media(prefers-reduced-motion:reduce){
- #play[data-mode=lobby] :is(#profiles button,#tools>*,#premades button,.links button,#levelChoice button),
+ #play[data-mode=lobby] :is(#profiles button,#tools>*,#premades button,.links button),
  body:has(#play[data-mode=lobby]) nav button{translate:none!important}
 }
 .homeLink{display:block;color:#e1cba9;text-decoration:none;font:500 18px Book;padding:10px 12px}

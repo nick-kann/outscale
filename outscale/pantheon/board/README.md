@@ -38,7 +38,7 @@ Open **Pantheon Beta** on the OUTSCALE picker. Both solo and friend play offer t
 
 - **Two players → Create lobby** — Copy the private link, then choose a deck while you wait. The host picks the map. Both players can chat, inspect fighters and change decks in the lobby. Changing maps resets ready confirmations. The arena stays fixed during play. Select **Ready up** to confirm. When both players are ready the duel starts. [Saved duels](MULTIPLAYER.md) use Cloudflare rooms when the service is configured. In v3, use **Resume duel** in the same browser for 24 hours after the last action. Leave the optional timer off for relaxed play. Earlier v2 links need both tabs to remain loaded.
 - **Pass & play** — Choose decks separately. Pass the device at each privacy screen. Both players plan toward the right and see their own playback. The second viewer keeps the device to begin the next round.
-- **Play a bot** — Choose Easy, Normal, Hard or Expert, then a rival style. Bot duels and same-device play do not contact the invite service.
+- **Play a bot** — Choose Easy, Normal, Hard or Expert, then pick a deck. Each duel and rematch draws one rival style at random from Aggressive, Defensive, Strategic and Balanced. Bot duels and same-device play do not contact the invite service.
 
 ### Legacy peer links
 
@@ -122,7 +122,7 @@ The [effects builder](effect-build.mjs) packages drawing functions and timings f
 ## Where to make changes
 
 - [Roster](roster.cjs) compiles the documented cards. [Engine](engine.js) owns planning, validation and observations. [Additional orders](abilities.js) and [resolution](exchange.js) serve all four levels and playback. [Core](core.cjs) assembles the same engine and planner sources for Node, the worker and the browser fallback. A fast search skips intermediate replay snapshots.
-- [Bot evaluation](bot.js), [search](planners.js) and [levels](tiers.js) handle the three play styles and four difficulties. [Difficulty controls](difficulty.js) send one request per round to the [worker](worker.js), discard stale responses and handle fallback. Hard is the initial selection. The [build](build.mjs) supplies the chosen Expert budget of 672.
+- [Bot evaluation](bot.js), [search](planners.js) and [levels](tiers.js) handle four play styles and four difficulties. [Difficulty controls](difficulty.js) send one request per round to the [worker](worker.js), discard stale responses and handle fallback. Hard is the initial selection. The [build](build.mjs) supplies the chosen Expert budget of 672.
 - The [playtest menu](menu.js) selects decks and opponents. [Motion](motion.js) samples the animation study’s manifest and player at the existing replay time, with static fallbacks, reduced motion and separate entrance effects.
 - The [desktop layout](desktop.css) and [panoramic scenery](desktop.js) ship in the public build. Keep the mobile command markup, selection arrow and ability info marker on both layouts. At 900 × 540 or larger with an aspect ratio of at least 6∶5, the battlefield and controls scale independently. Use the field’s 420-unit coordinates for all board effects, including the card that travels across both columns.
 - [Lobby](lobby.js), [orders](planning.js), [spacing](spacing.js) and [playback](reveal.js) use the same board on all devices. The [summoning controls](summoning.js), [entrances](arrivals.js) and [battle effects](effects.js) share the board canvases. [Storm](storm.js) retains the original lightning reference.

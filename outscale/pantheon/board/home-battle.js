@@ -1,5 +1,5 @@
-// A silent exhibition on the mode picker. The bot picker shows the actual
-// decks instead. The positions below are relative to the six starting tiles.
+// A silent exhibition on the game and difficulty pickers. Movement is
+// relative to the six starting tiles, independent of the next matchup.
 const homeLineup=[['mulan','robin','athena'],['leonidas','zeus','werewolf']]
 function homeBattle(actors){
  const cast={}

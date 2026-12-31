@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs')
-const {legal,at,styles,starter,publicView,units,spawn,createMatch,resolveRound}=require('../core.cjs')
+const {legal,at,starter,publicView,units,spawn,createMatch,resolveRound}=require('../core.cjs')
 const before=process.argv[2]==='--before'
-const {chooseLevel}=before?require('../../playtests/counterplay.cjs').old:require('../core.cjs')
+const {chooseLevel,styles}=before?require('../../playtests/counterplay.cjs').old:require('../core.cjs')
 // Closed deployment positions played from both ends of the board.
 // Unless specified, an order must work against every legal reply.
 const cases=[
@@ -41,7 +41,8 @@ function fixture(spec,seat){
  })
  return {state,deck:decks[seat]}
 }
-const N=4,out=[]
+const N=4,out=[],profiles=Object.keys(styles)
+const runsPerCase=2*profiles.length*N
 for(const spec of cases){
  const scores={}
  for(const method of ['easy','tactics','lookahead','84','168','336','672']){
@@ -51,7 +52,7 @@ for(const spec of cases){
    const {state,deck}=fixture(spec,seat)
    const enemy=units(state.board).find(u=>Number(u.foe)!==seat)
    const replies=enemy?legal(state.board,enemy,state.round).map(o=>({orders:{[enemy.id]:o}})):[{}]
-   for(const profile of Object.keys(styles))for(let i=0;i<N;i++){
+   for(const profile of profiles)for(let i=0;i<N;i++){
     const seed=17531+13223*i
     const plan=chooseLevel(actual,publicView(state,seat),profile,seed,deck,null,budget)
     const pass=replies.every(reply=>{
@@ -67,10 +68,10 @@ for(const spec of cases){
    }
   }
   scores[method]=wins
-  assert.equal(total,N*6)
+  assert.equal(total,runsPerCase)
  }
  console.log(spec.name,scores);out.push({name:spec.name,scores})
 }
 const dist=require('node:path').join(__dirname,'..','dist')
 fs.mkdirSync(dist,{recursive:true})
-fs.writeFileSync(require('node:path').join(dist,before?'puzzles-before.json':'puzzles.json'),JSON.stringify({cases:out,runsPerCase:N*6},null,2))
+fs.writeFileSync(require('node:path').join(dist,before?'puzzles-before.json':'puzzles.json'),JSON.stringify({cases:out,runsPerCase},null,2))

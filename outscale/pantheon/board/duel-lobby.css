@@ -2,6 +2,7 @@
 #play #lobby.front #profiles button span{font-weight:600;text-transform:uppercase;letter-spacing:.045em}
 #play #lobby.front #profiles button small{letter-spacing:normal;text-transform:none;font-weight:400}
 #play #lobby.front #profiles button{font-size:23px}
+#play #lobby.front #profiles:where(.levels) button{font-size:21px}
 #play[data-mode=lobby] :is(#tools button,.links.tail button,#proceed){text-transform:uppercase;letter-spacing:.035em}
 #play[data-mode=lobby] #sheet .links.tail button{font-size:16px;padding-inline:9px}
 @media (min-width:900px) and (min-height:540px) and (min-aspect-ratio:6/5){

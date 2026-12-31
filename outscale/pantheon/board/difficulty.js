@@ -1,6 +1,7 @@
 // Loaded by the opt-in duel only. Use a dedicated worker to keep touch input
 // and rendering responsive. A reply is accepted only for its original round.
 const levelTable={easy:'easy',normal:'tactics',hard:'lookahead',expert:'mcts'}
+const levelName=key=>key[0].toUpperCase()+key.slice(1)
 let rivalLevel=Object.hasOwn(levelTable,params.get('level'))?params.get('level'):'hard'
 const defaultBudget=EXPERT_BUDGET
 const labBudget=!playEdition&&[84,168,336,672].includes(Number(params.get('budget')))?Number(params.get('budget')):defaultBudget
@@ -9,9 +10,11 @@ function levelSelect(key){
  if(mode!=='lobby'||!Object.hasOwn(levelTable,key))return
  rivalLevel=key
  labMethod=levelTable[rivalLevel]
- for(const b of $('levelChoice').children)b.setAttribute('aria-pressed',b.dataset.level===key)
+ const box=playEdition?$('profiles'):$('levelChoice')
+ for(const b of box.children)b.setAttribute('aria-pressed',b.dataset.level===key)
+ if(playEdition)return
  const alt=key==='expert'&&labBudget!==defaultBudget
- $('lobby').querySelector('h2').textContent=alt?'Expert trial · '+labBudget+' simulations':'Choose your rival'
+ $('lobbyTitle').textContent=alt?'Expert trial · '+labBudget+' simulations':'Choose your rival'
 }
 const labWorkerSource=WORKER_CODE
 let labWorker=null,labPending=null,labSeq=0,workerUnavailable=false
@@ -72,7 +75,7 @@ function setupLab(){
  for(const key of Object.keys(levelTable)){
   const b=document.createElement('button')
   b.dataset.level=key
-  b.innerHTML='<canvas class="glyph"></canvas>'+key[0].toUpperCase()+key.slice(1)
+  b.innerHTML='<canvas class="glyph"></canvas>'+levelName(key)
   elementGlyph(b.firstChild,pointer)
   b.onclick=()=>levelSelect(key)
   box.append(b)
@@ -98,4 +101,5 @@ function awaitLab(){
  labPending.notify=setTimeout(()=>tell('Rival is planning…'),150)
  return true
 }
-setupLab()
+if(playEdition)$('crest').lastElementChild.remove()
+else setupLab()
