@@ -37,6 +37,7 @@ function tell(msg){
  clearTimeout(alertTimer);alertTimer=setTimeout(()=>$('message').hidden=true,1700)
 }
 function footnote(title,info,controls=[]){
+ dismissSummonHint?.()
  $('desc').classList.remove('compact')
  $('desc').innerHTML='<b>'+title+'</b><span>'+info+'</span>'
  $('tools').replaceChildren()

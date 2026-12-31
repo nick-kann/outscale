@@ -42,6 +42,18 @@ def check(browser, guest):
         return ink.getImageData(x-8,y-9,16,18).data.some((n,i)=>i%4===3&&n)
     }""")
     press('[data-card=mulan]')
+    press('#hit [data-k="24"]')
+    assert page.evaluate("""()=>{
+        const c=$('summonHint').getContext('2d')
+        return cells.filter(k=>X(k)===0).every(k=>{
+            const [x,y]=view(1,Y(k)+.5).map(round)
+            const arrow=c.getImageData(x-16,y-3,16,6).data.some((v,i)=>i%4===3&&v===255)
+            const [cx,cy]=mid(k).map(round)
+            const gold=c.getImageData(cx-12,cy-11,4,4).data.some((v,i)=>i%4===3&&v)
+            return arrow===home().includes(k) && gold===(home().includes(k)&&!runnerWarnings().includes(k))
+        })
+    }""")
+    assert marked() == [21, 42]
     press('#hit [data-k="21"]')
     assert page.evaluate("slot===21 && !summons.length")
     press('#hit [data-k="21"]')

@@ -29,6 +29,7 @@ function cardTexture(id){
  return c.canvas
 }
 function clearLift(){
+ dismissSummonHint?.()
  if(lift){cancelAnimationFrame(lift.frame);lift.finish?.();lift=null}
  $('fly').replaceChildren()
  for(let c of $('hand').children)c.classList.remove('lifting','carried')
@@ -47,6 +48,39 @@ function squareUnder(x,y){
  const col=floor((x-left)/step)
  if(col<0||col>6)return null
  return at(col,row)
+}
+// The goal ribbon owns the top of the field. Paint a separate strip once
+// so hovering a tile can redraw the range without restarting either pulse.
+let dismissSummonHint=null
+function summonHint(message,tiles=[]){
+ dismissSummonHint?.()
+ $('message').hidden=true
+ const note=$('desc').querySelector('span'),previous=note.textContent
+ note.textContent=message
+ note.classList.add('summonWarning')
+ let strip
+ if(tiles.length){
+  strip=makeCanvas(round(view(1,0)[0])+16,round(btm)+8)
+  strip.id='summonHint'
+  strip.setAttribute('aria-hidden','true')
+  const ctx=strip.getContext('2d'),threats=runnerWarnings(tiles)
+  for(const k of tiles){
+   // Keep the red runner marker and point to it just like any other opening.
+   const threatened=threats.includes(k)
+   if(!threatened)inlay(0,Y(k),gold,'set',ctx)
+   const [x,y]=view(1,Y(k)+.5)
+   glyph(ctx,pointer,round(x)-(threatened?4:12),round(y),2)
+  }
+  $('board').after(strip)
+ }
+ dismissSummonHint=()=>{
+  clearTimeout(timer)
+  strip?.remove()
+  note.textContent=previous
+  note.classList.remove('summonWarning')
+  dismissSummonHint=null
+ }
+ const timer=setTimeout(dismissSummonHint,1800)
 }
 function showHand(){
  const k=hover??slot,legal=canAdd()?home():[],valid=legal.includes(k)
@@ -119,12 +153,13 @@ function release(e){
  // Some touchscreens coalesce a very fast swipe into a down and an up.
  if(!live&&k==null)return
  ignoreClickUntil=performance.now()+280
- if(home().includes(k)){
+ const legal=home()
+ if(legal.includes(k)){
   if(!live)selectCard(id)
   placeNow(id,k)
  }else{
   clearLift();card=slot=hover=null;render()
-  tell(homeReason(k))
+  summonHint(homeReason(k),legal)
  }
 }
 function updateTile(s,k){
@@ -250,9 +285,10 @@ function placeNow(id,k){
 function selectSlot(k){
  const u=lookup(planning(),k)
  if(u){inspectSide(+u.foe,u.id);return}
- if(!card){tell('Choose a card first');return}
+ if(!card){summonHint('Choose a card first');return}
  if(!possible(card))return
- if(!home().includes(k)){tell(homeReason(k));return}
+ const legal=home()
+ if(!legal.includes(k)){summonHint(homeReason(k),legal);return}
  if(lift?.to===k||slot===k){placeNow(card,k);return}
  carryTo(k)
 }

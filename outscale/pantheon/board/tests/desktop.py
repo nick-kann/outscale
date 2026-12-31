@@ -96,6 +96,17 @@ with sync_playwright() as pw:
     card = page.locator('[data-card=mulan]')
     card.hover()
     assert 'Mulan' in page.inner_text('#detail')
+    # A missed drag gives a temporary footer hint while the goal pulse continues.
+    instruction = page.inner_text('#desc')
+    pulse = page.evaluate_handle("$('goals').getAnimations()[0]")
+    page.mouse.down()
+    page.mouse.move(*center(page.locator('#hit [data-k="24"]')), steps=8)
+    page.mouse.up()
+    assert page.inner_text('#desc span') == 'Summon on the left edge'
+    assert page.evaluate("""pulse=>!summons.length && $('message').hidden && $('summonHint') &&
+        !$('goals').hidden && $('goals').getAnimations()[0]===pulse""", pulse)
+    page.wait_for_selector('#summonHint', state='detached')
+    assert page.inner_text('#desc') == instruction
     for tile in [0,42]:
         check_board(page)
         page.mouse.move(*center(card))

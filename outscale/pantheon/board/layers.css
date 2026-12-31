@@ -11,7 +11,14 @@
  0%,22%,100%{opacity:1}
  61%{opacity:.32}
 }
+#summonHint{position:absolute;left:0;top:0;pointer-events:none;image-rendering:pixelated}
+#desc .summonWarning{color:var(--gold);font-weight:600}
+@keyframes summonPulse{
+ 0%,100%{opacity:.12}
+ 32%,55%{opacity:1}
+}
 @media(prefers-reduced-motion:no-preference){
+ #summonHint{animation:summonPulse .9s ease-in-out 2 forwards}
  #goals{animation:goalPulse 2.2s ease-in-out infinite}
 }
 #verdict{width:100%;text-align:center;transform:translateY(-50%);font:600 26px/1 Book;color:#ffedb8}

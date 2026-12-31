@@ -42,7 +42,16 @@ def check(browser, width, height, side, reduced):
             pulse.play()
         }
         selectCard(hand.find(possible))
+        selectSlot(24)
+        const hint=$('summonHint')
+        if(!hint||!$('message').hidden||!$('desc').innerText.includes('Summon on the left edge'))
+            throw Error('Expected placement help in the footer')
+        const [flash]=hint.getAnimations()
+        if(abridge.matches?flash:flash?.effect.getTiming().iterations!==2)
+            throw Error('Expected two gold pulses or a steady hint')
+        if(flags.hidden||flags.getAnimations()[0]!==pulse)throw Error('Misplaced tap interrupted goals')
         selectSlot(home()[0])
+        if($('summonHint')||$('desc').querySelector('.summonWarning'))throw Error('Stale hint')
         if(flags.hidden||flags.getAnimations()[0]!==pulse)throw Error('Preview interrupted hint')
     }""", side)
     page.wait_for_function("slot!=null&&!lift")
@@ -56,6 +65,10 @@ def check(browser, width, height, side, reduced):
         const fresh=()=>{enterRound(seats.position(createMatch([starter,starter],48),side));cancelLab()}
         fresh()
         if(goals.hidden)throw Error('Missing rematch hint')
+        selectCard(hand.find(possible))
+        selectSlot(24)
+        selectCard(null)
+        if($('summonHint'))throw Error('Hint after returning to hand')
         // With no fighters on turn one, Bank energy skips summoning.
         $('tools').querySelector('.go').click()
         if(!goals.hidden)throw Error('Hint after banking')

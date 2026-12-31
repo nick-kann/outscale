@@ -210,8 +210,8 @@ function light(c,x,y,size,col){
 }
 const ground=$('board').getContext('2d'),ink=$('aim').getContext('2d'),air=$('flight').getContext('2d')
 // Cut brass or verdigris corners with a little chipped stone still visible.
-function inlay(x,y,pal,mode){
- const c=ground,points=[view(x,y),view(x+1,y),view(x+1,y+1),view(x,y+1)]
+function inlay(x,y,pal,mode,c=ground){
+ const points=[view(x,y),view(x+1,y),view(x+1,y+1),view(x,y+1)]
  const cx=view(x+.5,y+.5)[0]
  const high=mode==='set',quiet=mode==='open'
  const top=round(points[0][1]),height=round(points[3][1])-top
