@@ -3,6 +3,14 @@ const reactions=(()=>{
  const {rows,ms}=REACTION_ATLAS
  const labels=['Angry','Crying','Laughing','Shocked']
  const still=[3,5,5,8]
+ // One stepped outline for both seats. Mirror only the speech bubble.
+ const bubble=`<span class="reactionBubble">
+  <svg aria-hidden="true" viewBox="0 0 40 32" shape-rendering="crispEdges">
+   <path fill="#100e1c" d="M11 0H35V1H37V2H38V3H39V5H40V27H39V29H38V30H37V31H35V32H11V31H9V30H8V29H7V27H6V15H5V14H4V13H3V12H2V10H1V8H0V6H3V7H6V5H7V3H8V2H9V1H11Z"/>
+   <path fill="#bcc0d5" d="M11 1H35V2H37V3H38V5H39V26H38V28H37V29H35V30H11V29H9V28H8V26H7V14H5V13H4V12H3V10H2V8H7V5H8V3H9V2H11Z"/>
+   <path fill="#fff" d="M11 1H35V2H37V3H38V5H39V24H38V26H37V27H35V28H11V27H9V26H8V24H7V13H6V12H4V11H3V10H2V8H7V5H8V3H9V2H11Z"/>
+  </svg><i role="img"></i>
+ </span>`
  const dock=document.createElement('div')
  dock.id='reactions'
  dock.hidden=true
@@ -35,10 +43,9 @@ const reactions=(()=>{
   function play(row){
    if(row<0||dock.hidden||document.hidden)return false
    clear()
-   const icon=document.createElement('i')
-   icon.setAttribute('role','img')
+   slot.innerHTML=bubble
+   const icon=slot.querySelector('i')
    icon.setAttribute('aria-label',(foe?'Opponent':'You')+' · '+labels[row])
-   slot.append(icon)
    sound=new AbortController()
    boardAudio.effect(rows[row],sound.signal)
    function next(i){
@@ -78,6 +85,11 @@ const reactions=(()=>{
  }
  document.addEventListener('visibilitychange',sync)
  return {sync,
+  layout(){
+   // Clear the highest possible health bar even on a short, wide field.
+   const bar=round(foot(0)[1])-unitSize('robin')-6
+   $('field').style.setProperty('--bubble-scale',min(1,(bar-56)/64))
+  },
   receive(r,message){
    if(room!==r||!r.game||typeof message!=='string')return
    other.play(rows.findIndex(name=>message==='react:'+r.game+':'+name))

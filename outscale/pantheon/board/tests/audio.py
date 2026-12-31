@@ -32,10 +32,29 @@ AudioBufferSourceNode.prototype.start = function(...args){
  play.apply(this,args)
  started.push({name:names.get(this.buffer),loop:this.loop,duration:this.buffer.duration,when:args[0],offset:args[1]})
  window.audioClock=this.context
+ if(names.get(this.buffer)==='after-hours')console.log('Lobby music queued')
  if(!this.loop)this.addEventListener('ended',()=>window.ended++)
 }
 }
 """
+
+
+def check_blocked(page):
+    page.set_default_timeout(6500)
+    page.add_init_script(observe)
+    # Evaluating JS through Playwright during startup can itself grant activation.
+    for target in ['[data-audio=music]', '#arena']:
+        with page.expect_event('console', predicate=lambda msg: msg.text == 'Lobby music queued'):
+            page.goto(base+'play/')
+        assert page.evaluate("audioClock.state==='suspended' && audioClock.currentTime===0")
+        note = page.locator('nav [data-audio=music]')
+        assert note.get_attribute('title') == 'Play music'
+        page.tap(target)
+        page.wait_for_function("audioClock.state==='running' && audioClock.currentTime>0")
+        assert note.get_attribute('title') == 'Mute music'
+        assert page.evaluate("started.length===1 && mode==='lobby' && !localStorage.getItem('pantheon.music')")
+        assert page.locator('[data-mode-choice=bot]').is_visible()
+    print('Blocked autoplay resumes with one tap on the note or the arena')
 
 
 def check(page):
@@ -47,14 +66,15 @@ def check(page):
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.goto(base+'play/')
     page.wait_for_selector('[data-mode-choice=bot]')
+    page.wait_for_function("window.audioClock?.currentTime>0 && started[0].name==='after-hours'")
+    assert page.evaluate("started.length===1 && started[0].loop && musicFiles.length===1")
+    assert page.evaluate("!performance.getEntriesByType('resource').some(e=>e.name.includes('/sounds/'))")
     for width in [320, 375, 390, 412, 1280]:
         page.set_viewport_size(dict(width=width, height=800))
         assert page.evaluate("""[...document.querySelectorAll('nav button')].every(b=>{
           const r=b.getBoundingClientRect()
           return r.left>=0 && r.right<=innerWidth && b.scrollWidth<=b.clientWidth
         })"""), width
-    page.wait_for_function("musicFiles.includes('after-hours')")
-    assert page.evaluate("!started.length && musicFiles.length===1")
     page.click('[data-mode-choice=bot]')
     page.click('#tools .go')
     page.wait_for_function("started.some(s=>s.loop&&s.name==='after-hours')")
@@ -179,7 +199,12 @@ def check(page):
 
 if __name__ == '__main__':
     with sync_playwright() as playwright:
-        browser = launch(playwright)
+        browser = launch(playwright, args=['--autoplay-policy=document-user-activation-required'])
+        try:
+            check_blocked(browser.new_page(has_touch=True, viewport=dict(width=390, height=800)))
+        finally:
+            browser.close()
+        browser = launch(playwright, args=['--autoplay-policy=no-user-gesture-required'])
         try:
             check(browser.new_page())
         finally:

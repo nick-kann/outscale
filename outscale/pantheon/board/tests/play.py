@@ -120,6 +120,12 @@ def check_pinned_picker(phone):
         for reaction in ['mad', 'cry', 'laugh', 'shock']:
             phone.tap('[data-reaction='+reaction+']')
             assert positions() == before, (w, h, reaction)
+        assert phone.evaluate("""()=>{
+            const field=$('field').getBoundingClientRect()
+            const bubble=document.querySelector('.reactionBubble').getBoundingClientRect()
+            const bar=Math.round(foot(0)[1])-unitSize('robin')-6
+            return bubble.bottom < field.top + bar*field.width/420
+        }"""), (w, h, 'top row health')
         assert phone.locator('#reactionPicker').is_visible()
         phone.tap('#reactions>button')
         assert positions() == before, (w, h, 'close')
@@ -357,6 +363,11 @@ def check_reactions(host, guest):
     guest.dispatch_event('[data-reaction=shock]', 'click')
     for page in (host, guest):
         page.wait_for_function("document.querySelectorAll('.reaction i').length===2")
+        assert page.evaluate("""()=>{
+            const [mine,theirs]=[...document.querySelectorAll('.reactionBubble')].map(el=>el.getBoundingClientRect())
+            const field=$('field').getBoundingClientRect(),center=field.left+field.width/2
+            return mine.right<center && theirs.left>center
+        }""")
         assert page.evaluate("mode==='deal' && state.round===1 && !summons.length")
     for page in (host, guest):
         page.click('#reactions>button')

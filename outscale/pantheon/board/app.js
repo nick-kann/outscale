@@ -14,6 +14,9 @@ function layout(force=false){
  let next,fieldHeight
  if(wide){
   const scale=arena.clientWidth/W
+  // The viewport can widen without changing the scaled board dimensions.
+  const edge=viewport.getBoundingClientRect().left-arena.getBoundingClientRect().left
+  field.style.setProperty('--reaction-left',edge/scale+'px')
   field.style.transform='scale('+scale+')'
   // Both arena painters reserve about 300px below the board for mobile.
   // Leave a short strip of scenery below the last row instead.
@@ -37,7 +40,7 @@ function layout(force=false){
  }
  surface()
  if(wide)paintPanorama(fieldHeight+1)
- if(playEdition)paintDeckSky()
+ if(playEdition){paintDeckSky();reactions.layout()}
  if(mode==='film')paintBeat()
  else if(mode==='end')endRound()
  else if(mode==='waiting'){clean();body(planning())}

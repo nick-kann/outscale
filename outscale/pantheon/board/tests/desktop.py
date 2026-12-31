@@ -80,6 +80,19 @@ with sync_playwright() as pw:
     page.evaluate('arena(false)')
     assert page.evaluate('valley')
     check_ranks(page, [0, 0], [3, 3])
+    # Widen just the scenery, then switch layouts with a reaction showing.
+    page.click('#reactions>button')
+    for w,h,desktop in [(1512,824,True),(1920,824,True),(390,844,False),(1366,768,True)]:
+        resize(page,w,h,desktop)
+        page.click('[data-reaction=mad]')
+        bubble = page.locator('.reaction:not(.foe) .reactionBubble')
+        bubble.evaluate('el=>Promise.all(el.getAnimations().map(a=>a.finished))')
+        x = bubble.bounding_box()['x']
+        if desktop:
+            assert abs(x-page.locator('#viewport').bounding_box()['x'])<1, (w,h,x)
+        else:
+            assert x>page.locator('#field').bounding_box()['x']
+    page.click('#reactions>button')
     card = page.locator('[data-card=mulan]')
     card.hover()
     assert 'Mulan' in page.inner_text('#detail')
