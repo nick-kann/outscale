@@ -114,9 +114,11 @@ function ferryman(c,s,field,x,y,t){
   for(const side of [-1,1]){
     const q=pulse(t,.06,.32,.67,.91)
     alpha(c,q,()=>{
-      for(let i=0;i<6;i++){
-        const u=210+side*(90+17*i+R(11*t)),v=90+R(sin(i*4+t*4)*14)
-        path(c,'#09232b',[u-6,v-2,u-2,v-1,u,v+2,u+3,v-2,u+7,v-3],2)
+      for(let i=0;i<4;i++){
+        const u=210+side*(80+29*i+R(31*t)),v=86+R(sin(i*4+t*4)*21)
+        const wings=cos(t*21+i)>0?['kk..........kk','bkkk......kkkb','.bbbkk..kkbbb.','...bbbbbbbb...']:['.....kkkk.....','...kkbbbbkk...','.kkbb....bbkk.','kb..........bk']
+        stamp(c,{k:'#040c1a',b:'#29606b'},wings,u-7,v)
+        rect(c,'#050918',u-1,v+1,3,5)
       }
     })
   }

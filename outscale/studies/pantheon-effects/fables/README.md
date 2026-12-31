@@ -21,9 +21,9 @@ Commons use 620 ms for one local gesture. Rares have 830 ms for a second beat wi
 | Amelia Earhart | A red aircraft and its passing shadow | Reconnaissance guides Robin's arrow over Leonidas. Compare a clear hit, armor and interruption by Medusa. |
 | Hannibal Barca | An elephant standard rises in the dust | Over the Alps clears a rival or ally on the flank. Competing steps prevent the landing. |
 | Leonardo da Vinci | A winged mechanism unfolds | Pulley draws Mulan one or two rows on a winch. A prior step can occupy the landing. |
-| Arsène Lupin | A calling card flips away | The Heist transfers actual protection before the club lands. Compare 3, 1 and 0. |
+| Arsène Lupin | A stolen jewel disappears into a silk hat | The Heist transfers actual protection before the club lands. Compare 3, 1 and 0. |
 | Mowgli | Ferns part for the pair | Wolf Pack guards an ally, bites an entering enemy or watches the other flank. |
-| The Mummy | Linen unwinds over sand | Binding Wraps arrests a retreat or sidestep. A club swing still lands. |
+| The Mummy | Linen unravels beneath a gold burial mask | Binding Wraps arrests a retreat or sidestep. A club swing still lands. |
 | The Third Little Pig | Brick courses fall into place | Brick Shelter builds, crumbles on entry or expires after its second round. |
 | Pied Piper | Rats follow the first notes | Follow Me marks a square and previews a pull. The same target can move first or be blocked. |
 | Puss in Boots | A coin flips from the bag | Wide Eyes strips shield and weakens the basic. Compare no armor and Hold. |
@@ -39,7 +39,7 @@ Commons use 620 ms for one local gesture. Rares have 830 ms for a second beat wi
 | Odysseus | Striped sail and banks of oars | Trojan Horse stays sealed until the separately selected planning example. A contested horse never deploys. |
 | Peter Pan | He catches up with his lost shadow | Happy Thought lifts Mulan over Tin in two directions. A prior step can block the landing. |
 | The Snow Queen | A crystal throne rises and breaks | Ice Wall closes two adjacent tiles across or along a lane. Thaw shows the following round end. |
-| Wicked Witch of the West | A twister sheds roof tiles | Winged Monkeys pass the front guard and hit the rearmost fighter. Compare lanes and armor. |
+| Wicked Witch of the West | Green smoke curls from a bubbling cauldron | Winged Monkeys pass the front guard and hit the rearmost fighter. Compare lanes and armor. |
 
 ## Integration and fighter handoff
 

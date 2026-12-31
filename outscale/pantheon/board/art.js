@@ -35,7 +35,7 @@ const battleArt=(()=>{
    c.imageSmoothingEnabled=false
    if(foe){c.translate(W,0);c.scale(-1,1)}
    c.drawImage(canvas,0,0,W,btm+16,0,0,W,468)
-   // Reuse the study's palette swaps and reflection strips for Thor and Wukong.
+   // Reuse the study's palette swaps and reflection strips for Thor.
    let illuminate
    fields[i]={source,light(...args){
     illuminate??=art.field.lighting(c,valley)

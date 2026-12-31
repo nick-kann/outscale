@@ -23,7 +23,15 @@ function tin(c,x,y,t){
 function sea(c,x,y,t){
   const q=smooth(t,.04,.44),s=ramp(t,.2,.93)
   alpha(c,sin(t*PI),()=>{
-    oval(c,'#163952c2',x,y,23,5)
+    // A whale fluke breaks the surface behind the captain.
+    const a=x+18+17*s,b=y-24-29*sin(PI*s)
+    stamp(c,{k:ink,h:ice,w:sun,b:'#427ca5',d:'#193e60'},[
+      'kk..................kk','khhkk.............kkhk','.kwhhkkk.......kkkhhk',
+      '.kbhhhhhkk...kkhhhhbk','..kdbbbbhhk.khhbbbddk','...kkddbbbhkhbbbddkk',
+      '.....kkkdbbhbbdkkk','........kdbbbdk','.........kbddk','.........khbdk',
+      '........khbbdk','........khbbbdk','.......khhhbbbdk'
+    ],a-22,b,2)
+    oval(c,'#163952c2',x,y,29,5)
     for(let i=0;i<7;i++)rect(c,i%2?ice:'#589cbc',x+sin(12*i+t)*17,y+sin(i*3)*3,7)
   })
   actor(c,'ahab',x,y,q,-6*(1-q))
@@ -55,11 +63,23 @@ function moon(c,x,y,t){
     for(const [i,j,w] of [[-15,-7,4],[-9,-10,2],[-14,3,2],[-1,5,3],[2,0,1]])
       oval(c,'#c5babe',x+i,b+j,w,w*.7)
     for(let j=0;j<6;j++)rect(c,'#52607ab0',x-24+sin(j*7+t*4)*12,b+6+j*2,22+j*3,2)
+    // The silhouette howls into the moon before the wolf lands.
+    stamp(c,{k:'#151930',h:'#637998',b:'#324461',w:red},[
+      '...........kk','.........kkhk','.....k.kkhhk','....khkkwkk','...khbkkk.kk',
+      '...kbbkkkkk','..khbbkkk','..khbkkkk','.khbbkkkkk','khbk.kkk.kk','k....kk'
+    ],x-19,b-12,2)
     light(c,x,y,25,'#aeccff75',.34)
   })
   const f=smooth(t,.21,.57)
   actor(c,'werewolf',x,y,f,-7*sin(PI*f),t<.42?'#111127ef':'')
   for(const d of [-1,1])vapor(c,x+d*(10+t*10),y+3,ramp(t,.29,.99),'#6679a0',5)
+  alpha(c,sin(PI*ramp(t,.41,.89)),()=>{
+    for(let i=0;i<3;i++){
+      const a=x+12+i*6,b=y-33+i*5,u=smooth(t,.41,.62)
+      path(c,'#581e39',[a,b,a+7*u,b-17*u,a+19*u,b-29*u],4)
+      path(c,'#ff664b',[a,b,a+7*u,b-17*u,a+19*u,b-29*u],2)
+    }
+  })
   glint(c,x+9,y-40,4*sin(PI*ramp(t,.43,.81)),red)
 }
 function banner(c,x,y,t){

@@ -245,7 +245,7 @@ function jaws(c,s,v,at){
     const start={x:p.x+17-abs(d)*3,y:p.y-25+d*11}
     const a=reach*relax
     const x=R(mix(start.x,b.x-5+(d===0?7:d*4),a)),y=R(mix(start.y,b.y-20-d*2,a))
-    const gap=R(3+9*reach-12*smooth(t,968,1096))
+    const gap=R(4+14*reach-18*smooth(t,968,1096))
     alpha(c,a,()=>{
       light(c,b.x,b.y,23,'#f852228c',.4)
       const X=start.x,Y=start.y
@@ -257,7 +257,12 @@ function jaws(c,s,v,at){
       for(const [k,w] of [['#331c33',10],['#984043',7],['#ff6525',3]]){
         path(c,k,neck.map(n=>n-F(w/2)),w)
       }
-      for(let j=2;j<16;j+=6)rect(c,gold,neck[j],neck[j+1]-3,3,2)
+      // Each neck has its own ragged fire mane. The contact frame
+      // closes the teeth while the embers continue past the bite.
+      for(let j=2;j<20;j+=6){
+        const u=neck[j],v=neck[j+1]+sin(t*.023+j)*3
+        stamp(c,wolf,['.....r','...ro','..roy.r','.royyro','rooyyyo','.rroor'],u-9,v-12,2)
+      }
       // Hinged jaw. Leave an opening around the fighter until contact.
       const j=y+gap+1
       poly(c,wolf.k,[x-14,y-4,x-4,j-4,x+15,j-3,x+12,j+3,x-5,j+3,x-18,y+1])
@@ -268,6 +273,11 @@ function jaws(c,s,v,at){
         poly(c,sun,[z-2,j-2,z+1,j-(i===3?8:5),z+2,j-2])
       }
       stamp(c,wolf,snout,x-28,y-23,2)
+      rect(c,sun,x-4,y-9,5,2)
+      if(hit&&t>1030)for(let i=0;i<6;i++){
+        const u=ramp(t,1030,1365)
+        rect(c,i%2?gold:red,x+13+u*(9+3*i),y-3+u*(i-3)*9,4,2)
+      }
       if(t>1000&&t<1190)glint(c,x+8,y-2,hit?8*sin(PI*ramp(t,1000,1190)):3,'#ff7523')
     })
     if(t>=1090&&t<1380&&hit)flecks(c,b.x,b.y-21,ramp(t,1090,1380),'#fa522e',14,7)

@@ -3,7 +3,7 @@
 import {R,F,min,max,sin,cos,PI,smooth,ramp,alpha,rect,line,path,poly,oval,stamp} from './pixels.js'
 import {foot,tile,glint,pose,drawCel} from './field.js'
 import {base} from './events.js'
-import {span,pulse,mix,grit,wing,spill,light,shield,blade,sun,ink,gold,sky,mint,brass,red} from './props.js'
+import {span,pulse,mix,grit,spill,light,shield,blade,sun,ink,gold,sky,mint,brass,red} from './props.js'
 export const cell=(s,k)=>foot(s.day,k%7,Math.floor(k/7))
 const mark=(c,s,k,col)=>tile(c,s.day,k%7,Math.floor(k/7),col,col+'21')
 const colors=['#d9445f','#ff9842','#ffda53','#6dd6a0','#5bb7df','#9781ff']
@@ -79,9 +79,13 @@ function earth(c,s,e,at){
     }
     const r=(second?23:31)*u+4
     alpha(c,1-u,()=>{
-      for(let j=0;j<6;j++){
-        const a=j*PI/3
-        poly(c,j%2?sun:gold,[x,y-22,x+r*cos(a),y-22+r*sin(a),x+r*.5*cos(a+.37),y-22+r*.5*sin(a+.37)])
+      // Chunks of sunlit stone kick up from the moving fault.
+      for(let j=0;j<8;j++){
+        const X=x+sin(j*7)*(r+7),Y=y-9-(17+(j*11)%37)*sin(PI*u)-j
+        stamp(c,{k:ink,b:'#95442f',h:'#ffd882',s:'#cd7952'},[
+          '..kkk','.khhhk','khhsssk','kssbbbk','.kbbbk','..kkk'
+        ],X-6,Y-5,j%3?2:3)
+        rect(c,sun,X+3,Y-7,3,2)
       }
     })
     grit(c,x,y,u,i?21:39)
@@ -129,13 +133,21 @@ function gust(c,s,e,at){
   alpha(c,f,()=>{
     for(const [i,m] of steps.entries()){
       const a=at[m.id],d=i?1:-1,b=a.y-a.lift
-      wing(c,a.x+d*9,b-11,d,37,20+15*sin(t*.019))
+      // A golden sandal beats its wing at each moving fighter's heel.
+      c.save();c.translate(R(a.x+d*11),R(b-8));c.scale(d,1)
+      const flap=R(sin(t*.019)*6)
+      stamp(c,{k:ink,g:gold,w:sun,b:brass,h:'#ffe8b1'},[
+        '...........kk','.........kkwk','.......kkwwhk','.....kkwwhhk','....kwwhhkkwk',
+        '...kwwhkwwwhk','..kwhkwwwhhk','.kghwwhhkkk','kggwhkkwwk','kbgghhwhk','.kbgggkk','..kkkk'
+      ],0,-24+flap,2)
+      stamp(c,{k:ink,g:gold,w:sun,b:brass},[
+        '........kggk','......kkgbbk','...kkkkggbgk','..kwwggbbggk','kgwggbbggbbk','.kbbbbbbkkk','..kkkkkk'
+      ],-13,-7,2)
+      c.restore()
       const p=cell(s,m.from)
-      for(let j=0;j<8;j++){
-        const q=j/9,X=mix(a.x,p.x,q)+d*13*sin(j*5+t*.009),Y=mix(b,p.y,q)-4
-        const w=d*(7-j*.6)
-        poly(c,gold,[X,Y,X+w,Y-7,X+w-1,Y-2,X+1,Y+2])
-        rect(c,sun,X,Y-1,2)
+      for(let j=0;j<7;j++){
+        const q=j/8,X=mix(a.x,p.x,q)+d*13*sin(j*5+t*.009),Y=mix(b,p.y,q)-4
+        stamp(c,{w:sun,g:gold},['...w','..wg','.wwg','.wg','g'],X,Y,j<3?2:1)
       }
     }
   })
@@ -144,7 +156,7 @@ function gust(c,s,e,at){
     grit(c,z.x,z.y,ramp(t,1112,1492),21)
   }
 }
-// Draw a segmented bridge in perspective. The guarded end remains broken
+// Weave six bands of aurora. The guarded end remains broken
 // in the contested recording. Only the landing lights, never a second pawn.
 function bifrost(c,s,e,t){
   const m=e.steps.find(m=>m.id===e.cast.id)
@@ -152,33 +164,36 @@ function bifrost(c,s,e,t){
   const a=cell(s,m.from),b=cell(s,m.to)
   const q=span(t,103,397,1005,1375)
   alpha(c,q,()=>{
-    for(let j=0;j<18;j++){
-      const u=j/18,v=(j+.91)/18
-      const f=span(t,175+j*24,249+j*24,860+j*8,1190+j*7)
-      if(!f||(m.clash&&j>=14))continue
-      const pt=(n,w)=>[mix(a.x,b.x,n)+w*.54,mix(a.y,b.y,n)-42*sin(PI*n)-w*.93]
+    const n=max(48,R(Math.hypot(a.x-b.x,a.y-b.y)))
+    for(let j=0;j<=n;j++){
+      const u=j/n,f=span(t,175+u*432,249+u*432,860+u*144,1190+u*126)
+      if(!f||(m.clash&&u>.77))continue
+      const x=mix(a.x,b.x,u),y=mix(a.y,b.y,u)-36*sin(PI*u)
       alpha(c,f,()=>{
         for(let i=0;i<6;i++){
-          const w=i*4-12
-          if((i*7+j*11)%9<2)continue
-          poly(c,colors[i],[...pt(u,w),...pt(v,w-1),...pt(v,w+3),...pt(u,w+4)])
-          if((j+i)%4===0)rect(c,sun,...pt(u,w),3)
+          const w=i*4-12,h=sin(13*u+i+t*.009)*3
+          const X=x+w*.7+h,Y=y-w*.71+h
+          rect(c,colors[i],X,Y,5,5)
+          if((j+i*7+F(t*.026))%17<3)rect(c,sun,X,Y,3,1)
         }
       })
     }
-    for(const [i,end] of [a,b].entries()){
+    for(const end of [a,b]){
       for(let j=0;j<27;j++){
         const h=(j*13+t*.045)%66
         const x=end.x+16*sin(j*8+h*.07)
         rect(c,colors[j%6],x,end.y-h,2,1+j%5)
         if(j%4===0)rect(c,sun,x-1,end.y-h,2)
       }
+      // Plumes of light rise from the carved dragon heads at either end.
       for(const d of [-1,1]){
-        const x=end.x+d*23,y=end.y
-        path(c,ink,[x,y,x,y-53,end.x,y-78],6)
-        path(c,'#4f77a6',[x,y,x,y-53,end.x,y-78],4)
-        path(c,gold,[x,y,x,y-53,end.x,y-78])
-        for(let j=0;j<4;j++)rect(c,sky,x+1,y-j*12-8,3,5)
+        c.save();c.translate(R(end.x+d*17),R(end.y-27));c.scale(d,1)
+        stamp(c,{k:ink,g:gold,h:sun,b:brass,s:'#365b89',l:sky},[
+          '.........g','.......ggk','....kkghk','.kkkhggk','khghksggk','kggggssggk',
+          '.kkkgbksggk','....kkklsgk','......klssk','......kssgk','.....klsgk',
+          '.....ksggk','....kssgk','....klsgk','....kssggk','....kkgggk'
+        ],-8,-22,2)
+        c.restore()
       }
       glint(c,end.x,end.y-77,6,sky)
     }

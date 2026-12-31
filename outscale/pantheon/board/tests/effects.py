@@ -36,6 +36,21 @@ sweep = """async ([cases,side])=>{
    }
   }
  })
+ // The beam must reach the lotus on every home row and clear on replay.
+ checked('Buddha',()=>{
+  for(let row=0;row<7;row++){
+   const k=row*7+(side?6:0),[left,top]=foot(k)
+   battleArt.arrive(uid('buddha',side),k,.48,{style:{left,top}})
+   const shaft=weather.getImageData(Math.round(left),0,1,Math.floor(top-60)).data
+   let lit=0
+   for(let i=0;i<shaft.length;i+=4){
+    if(shaft[i]>220&&shaft[i+1]>175&&shaft[i+3]>170)lit++
+   }
+   check(lit>shaft.length/4*.85,'missing descending beam '+k)
+   battleArt.clear()
+   check(!weather.getImageData(Math.round(left),1,1,1).data[3],'beam residue '+k)
+  }
+ })
  // A solid source pixel must never blend with the next row during projection.
  for(const first of [false,true]){
   air.clearRect(0,0,W,H)

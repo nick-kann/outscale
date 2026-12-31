@@ -1,7 +1,7 @@
 import {R,F,min,max,sin,cos,abs,PI,stamp,rect,oval,line,path,poly,alpha,random,ramp,smooth} from './pixels.js'
 import {foot,tile,glint,fragments} from './field.js'
 import {atCell,impact,healing} from './events.js'
-import {mix,sun,gold,ink,brass,mint,ice,steel,red,light,dust,shield,flecks,feather,vapor,lily,snake,sunDisk,ribbon} from './detail.js'
+import {mix,sun,gold,ink,brass,mint,ice,steel,red,light,dust,shield,flecks,feather,vapor,lily,ribbon} from './detail.js'
 const pos=(s,k)=>foot(s.day,...atCell(k))
 export function backdrop(c,s,v,at){
   const {day,id,time:t}=s,u=v.caster
@@ -155,10 +155,19 @@ function armor(c,s,v,at){
   const x=a.x+6,y=a.y-20
   alpha(c,q,()=>{
     for(const d of [-1,1]){
-      const X=x-14+d*R((1-q)*15)
-      c.save();c.beginPath();c.rect(X+(d>0?14:0),y-15,14,29);c.clip()
-      stamp(c,{k:ink,g:gold,w:'#ebf8ff',m:'#8c9cc6',a:'#506183',s:'#35364b',d:'#1c2239'},plate,X,y-14,2)
+      const X=x-21+d*R((1-q)*21)
+      c.save();c.beginPath();c.rect(X+(d>0?21:0),y-21,21,42);c.clip()
+      stamp(c,{k:ink,g:gold,w:'#ebf8ff',m:'#8c9cc6',a:'#506183',s:'#35364b',d:'#1c2239'},plate,X,y-21,3)
       c.restore()
+    }
+    if(t>506){
+      stamp(c,{k:ink,r:'#ac263e',g:'#fb6147',w:sun},[
+        '.kk..kk','kwrkkggk','krggggrk','krgggrrk','.kgrrrk','..krrk','...kk'
+      ],x-8,y-8,2)
+      for(const d of [-1,1]){
+        const X=x+15*d,Y=y+7
+        oval(c,ink,X,Y,4,4);oval(c,gold,X,Y,3,3);rect(c,sun,X-1,Y-2,3,2)
+      }
     }
     glint(c,x-9,y-8,7*sin(PI*ramp(t,497,721)),ice)
     if(t>790){
@@ -356,6 +365,22 @@ function blow(c,s,v,at){
   fragments(c,b.x,b.y,ramp(t,891,1432),'#efa36c',14,24)
   dust(c,b.x,b.y,ramp(t,891,1430),'#b18f74',19)
 }
+// A single sunbird opens its wings as Apollo draws, then bursts into
+// smaller feather tips at contact.
+function sunbird(c,x,y,spread){
+  for(const d of [-1,1]){
+    c.save();c.translate(R(x),R(y));c.scale(d,1)
+    stamp(c,{k:'#923528',b:'#e45f21',g:gold,w:sun},[
+      '.........g','........wg','......gwgk','....ggggbg','...gwwbggk',
+      '..gwgbggkk','..ggggbbg','.gwgbggbk','gggbbbkk','bbggkk'
+    ],R(2+spread*12),-12-R(spread*7),2)
+    c.restore()
+  }
+  stamp(c,{k:ink,b:'#ca5122',g:gold,w:sun},[
+    '...gg','..gwwgk','.ggwkgkk','.ggggb','.gwwgb','bgwggb','bgggbk','.bggb','..gb','..g'
+  ],x-6,y-10,2)
+  glint(c,x,y,5,sun)
+}
 function arrow(c,s,v,at){
   const t=s.time,p=at(v.caster),b=at(v.target)
   const rise=sin(PI*ramp(t,84,733))
@@ -367,20 +392,22 @@ function arrow(c,s,v,at){
         const a=x+sin(i*5)*(9+13*q),h=y+28-31*q
         rect(c,i%2?gold:sun,a,h,1+i%3,2)
       }
-      sunDisk(c,x,y,12,t*.0007)
+      sunbird(c,x,y,1-rise)
       feather(c,p.x+10,p.y-31,1)
     })
   }
   const q=ramp(t,575,1042)
   const point=f=>[mix(p.x+21,b.x-(v.target.armor?15:0),f),mix(p.y-30,b.y-24,f)-24*sin(PI*f)]
   if(q>0&&q<1){
-    for(let i=0;i<18;i++){
-      const u=max(0,q-i*.027)
-      if(!u)continue
-      const [x,y]=point(u),[X,Y]=point(u-.032)
-      line(c,i>10?'#ffc55086':'#dc671f',x,y,X,Y,5-i*.21)
-      line(c,i>9?gold:sun,x,y,X,Y,3-i*.14)
-      if(i%4===0)rect(c,gold,x-4,y-5,2,2)
+    // Feathered tongues of sunlight peel off the arrow in flight.
+    for(let i=10;i>0;i--){
+      const u=q-i*.036
+      if(u<=0)continue
+      const [x,y]=point(u),w=9-i*.68
+      const h=y+sin(i*3+t*.023)*i*.75
+      oval(c,'#a63e24',x,h,w+1,w*.72)
+      oval(c,'#ff8a23',x,h-1,w,w*.65)
+      oval(c,sun,x+2,h-2,w*.6,w*.42)
     }
     const [x,y]=point(q)
     rect(c,sun,x-4,y-1,6,2)
@@ -391,12 +418,20 @@ function arrow(c,s,v,at){
     poly(c,'#883920',[...pt(9,0),...pt(-8,-7),...pt(-5,0),...pt(-8,7)])
     poly(c,gold,[...pt(8,0),...pt(-6,-5),...pt(-4,0),...pt(-6,5)])
     line(c,sun,...pt(7,0),...pt(-11,0),2)
-    glint(c,x,y,4)
+    for(const d of [-1,1]){
+      const a=pt(-3,4*d)
+      c.save();c.translate(R(a[0]),R(a[1]));c.scale(1,d)
+      stamp(c,{k:'#9c4221',g:gold,w:sun},[
+        '.......kkk','....kkkwwk','..kkwwwggk','kkwwgggkk','..kkgkk','....k'
+      ],-18,0,2)
+      c.restore()
+    }
+    glint(c,x,y,6)
   }
   sparks(c,b,t,1042)
   if(t>1042&&t<1442){
     const f=ramp(t,1042,1442)
-    alpha(c,1-f,()=>sunDisk(c,b.x-5,b.y-24,6+17*f,.7*f))
+    alpha(c,1-f,()=>sunbird(c,b.x-5,b.y-24-16*f,f))
   }
 }
 function frenzy(c,s,v,at){
@@ -442,7 +477,17 @@ function exchange(c,s,v,at){
     }
     alpha(c,collapse,()=>{
       light(c,b.x,b.y,28,'#62ffac78',.36)
-      snake(c,pts,i?1:-1)
+      ribbon(c,pts,5,'#147561','#8ddc90')
+      const X=pts.at(-2),Y=pts.at(-1)
+      c.save();c.translate(R(X),R(Y));c.scale(d,1)
+      stamp(c,{k:ink,g:'#137056',b:'#0f4550',h:mint,w:sun,y:gold},[
+        '..kkkkkk','.khhhhggkk','khgggyygggkk','kgggykyhhhhhkk','kbgggggggggggk',
+        '.kbbhhkkkkkkkk','..kbggw...w','...kbgghhhhk','....kkkkkkk'
+      ],-11,-10,2)
+      const fork=F(t/75)%2
+      path(c,red,[11,2,18,2,24,2+3*fork],2)
+      rect(c,red,20,-1,3,2)
+      c.restore()
       for(let j=4;j<pts.length-1;j+=10){
         rect(c,gold,pts[j]+2,pts[j+1]+1,2,2)
         rect(c,mint,pts[j]+4,pts[j+1],2)

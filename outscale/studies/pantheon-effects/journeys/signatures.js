@@ -297,6 +297,17 @@ function advance(c,s,v,at){
 function bolt(c,s,v,at){
   const a=at(v.caster),b=at(v.target),t=s.time,f=ramp(t,604,1015)
   const powered=v.hits[0].amount===4
+  alpha(c,pulse(t,246,766),()=>{
+    // The arms of the crossbow flex, then the string springs forward.
+    const X=a.x+19,Y=a.y-35
+    stamp(c,{k:ink,b:brass,g:gold,h:ice,s:steel},[
+      '.....kk','......ksk','.......khk','........kgk','........kgk',
+      '...kkkkkkgkkk','kkgbbhhhhhhhhkk','kbgbgbbbgggbkk','kkkbbkkkkgkk',
+      '..kk....kgk','.......khk','......ksk','.....kk'
+    ],X-14,Y-12,2)
+    const pull=14*(1-smooth(t,591,655))
+    path(c,ice,[X-3,Y-11,X-pull,Y,X-3,Y+11])
+  })
   if(powered)for(const d of [-1,1])alpha(c,pulse(t,171,904),()=>bat(c,b.x+19*d,b.y-39-10*sin(t*.009),t*.001,d))
   if(f>0&&f<1){
     const x=mix(a.x+16,b.x-6,f),y=mix(a.y-35,b.y-21,f)
@@ -305,7 +316,11 @@ function bolt(c,s,v,at){
       'ff..................so','offf................wso',
       '..offfoo...........owwss','..obbbbbbbbbbbbbbboowwwwws',
       '.offfooooooooooooooowsss','off.................sso','....................so'
-    ],x-23,y-3)
+    ],x-39,y-7,2)
+    for(let i=1;i<=5;i++){
+      const u=max(0,f-.053*i)
+      rect(c,i%2?ice:sun,mix(a.x+8,b.x-12,u),mix(a.y-35,b.y-21,u)+sin(i*7+t*.016)*6,5,2)
+    }
     if(powered)glint(c,x-1,y,6,ice)
   }
 }
@@ -604,9 +619,14 @@ function windows(c,s,v,at){
     const x=p.x,y=p.y
     alpha(c,f*(active?1:.6),()=>{
       const h=56*f
-      const pts=[x-18,y,x-18,y-h*.72,x-11,y-h*.91,x,y-h,x+11,y-h*.91,x+18,y-h*.72,x+18,y]
-      poly(c,'#262c5fa6',pts)
-      path(c,'#624fab',pts,4);path(c,'#9cb9ef',pts,2)
+      // Visions surface in violet smoke, with a gap for the walking pose.
+      for(let j=0;j<13;j++){
+        const u=j/12,w=6+sin(j*3+t*.009)*3
+        const X=x+21*cos(PI*u),Y=y-4-h*sin(PI*u)
+        oval(c,'#403479',X,Y,w+3,w+4)
+        oval(c,'#7866b3',X,Y-2,w+1,w+1)
+        rect(c,'#b49afa',X-3,Y-w,5,2)
+      }
       const u=x+sin(t*.008+i)*4
       alpha(c,f*.62,()=>drawCel(c,pose(v.target.name,'walk',t,'#8989ff88'),u,y,v.target.foe,.75))
       for(let j=0;j<9;j++)rect(c,j%2?ice:'#cfabff',x+sin(j*13)*14,y-h*((j*.31+t*.001)%1),1+j%3,2)
@@ -620,11 +640,14 @@ function foresight(c,s,v,at){
   const q=pulse(t,40,824)
   if(q>0)alpha(c,q,()=>{
     book(c,p.x+17,p.y-20,13,t*.001)
-    const x=b.x,y=b.y-49
-    poly(c,'#25183d',[x-17,y,x,y-9,x+17,y,x,y+9])
-    poly(c,ice,[x-13,y,x,y-6,x+13,y,x,y+6])
-    oval(c,'#5240a3',x,y,5,6);oval(c,ink,x,y,2,5)
-    glint(c,x+3,y-3,3,ice)
+    const x=b.x,y=b.y-65
+    stamp(c,{k:ink,h:ice,s:'#8762c8',g:gold,b:'#483e87',w:sun},[
+      '.........g','.....g...g...g','..g...gbbbbbg...g','...gbbssssssbbg',
+      '..kbshhhhwhhhsbk','.kbwwhbbwwbhwwsbk','kbwwhsbkkbshwwwsbk',
+      '.kbwwhbkkbhwwwhbk','..kbswhbbhwwhsbk','....kbsshhssbk',
+      '......kbbbbk','........gg'
+    ],x-27,y-18,3)
+    glint(c,x+3,y-3,4,ice)
   })
   if(v.steps.length){
     const a=point(s,v.landing),f=ramp(t,289,748)

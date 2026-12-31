@@ -245,26 +245,25 @@ function swords(c,s,v,at){
   flash(c,b.x-12,b.y-24,ramp(t,909,1137),ice)
 }
 function seal(c,x,y){
-  rect(c,'#441d32',x-8,y-8,17,17);rect(c,'#f9ce84',x-7,y-7,15,15);rect(c,'#ac2434',x-6,y-6,13,13)
-  for(const [a,b] of [[-6,2],[4,5],[1,-6],[5,-3],[-4,-5]]){
-    rect(c,'#d9804b',x+a,y+b,2,1)
-    rect(c,'#8f2731',x+a,y+b+1,1,2)
-  }
-  path(c,'#ffefbd',[x-5,y-4,x+3,y-4,x+3,y+5],2)
-  path(c,'#ffefbd',[x-4,y+5,x-4,y,x,y,x,y+4],2)
+  // A command scroll with two wooden rollers and a wax seal.
+  stamp(c,{k:ink,r:'#ae2936',g:gold,h:sun,b:brass,w:'#e3ae63'},[
+    '.kkkkkkkkkkk','kgbwwwwwwwbgk','.kbhhhhhhhbk','.kwhrhhhhrwk','.kwhrhrrhrwk',
+    '.kwhrhrhhrwk','.kwhrhhhrhwk','.kwhhhhhhwwk','.kwhhrrrwwwk','kgbwrrgrrwbgk',
+    '.kkkrrrrrkkk','....rr.rr','....r...r'
+  ],x-12,y-12,2)
 }
 function divide(c,s,v,at){
   const a=at(v.caster),b=at(v.target),z=at(v.other),t=s.time
   const q=ramp(t,182,500),pair=!!v.hits.length
   if(t<182||t>1550)return
   // Command ribbons to the units' outside edges keep both faces unobscured.
-  const dots=[b,z].map((p,i)=>[p.x-21,p.y-28+i*7])
+  const dots=[b,z].map((p,i)=>[p.x-12,p.y-55+i*4])
   alpha(c,1-smooth(t,912,1034),()=>{
     for(const [x,y] of dots){
       const pts=[]
       for(let j=0;j<15;j++){
         const f=j/14*q
-        pts.push(mix(a.x+13,x,f),mix(a.y-26,y,f)-9*sin(f*PI))
+        pts.push(mix(a.x+13,x,f),mix(a.y-26,y,f)-18*sin(f*PI)+5*sin(f*10+t*.015))
       }
       trace(c,pts,'#963140','#f7b972',2)
     }
@@ -452,15 +451,17 @@ function guardian(c,s,v,at){
       for(const d of [-1,1]){
         // Close around the protected fighter, then turn the tips outward.
         const X=b.x+d*18,Y=b.y-28
-        // Fan the primaries upward like two cupped hands, leaving a gap
-        // in the middle for the recipient's eyes and weapon.
-        for(let j=0;j<7;j++){
-          const u=j/6
-          const x=b.x+d*(11+6*u),y=b.y-14-13*u
-          const tip=b.x+d*(22+u*9+spread*(9+5*sin(j*3)))
-          const h=b.y-(8+35*u+6*spread)
-          feather(c,x,y,tip,h,4.9,j%2?'#fff5cd':'#fffef4')
-        }
+        // Fold a bank of white primaries over the bronze shoulder.
+        c.save();c.translate(R(b.x+d*(9+5*spread)),R(b.y-17));c.scale(d,1)
+        stamp(c,{k:'#543342',b:'#ac6641',g:gold,w:'#ffffdf',h:'#e2b991'},[
+          '..............kk','............kkwk','..........kkwwwk','.........kwwwwhk',
+          '........kwwwhhkk','.......kwwhhkkwk','.....kkwwhkwwwwk','....kwwhhwwwwhkk',
+          '...kwwhwwwhhkkk','..kwhhwwhkwwwk','.kghwwhwwwwhk','kggwhwhwwhhkk',
+          'kgwhhwwhhkwk','kghwwhhwwhk','kbghhhwhhk','.kbggghhk','..kkkkkk'
+        ],0,-35-8*spread,3)
+        c.restore()
+        const drift=ramp(t,699,1404)
+        if(drift>0)feather(c,X+16*d,Y+21*drift,X+d*(25+8*drift),Y-13+16*drift,4,sun)
         const p=[b.x+d*8,b.y-10,b.x+13*d,b.y-13,X,Y,X+4*d,Y-9]
         trace(c,p,'#b46827',gold,3)
         glint(c,X,Y,4)

@@ -180,7 +180,16 @@ function cumulus(c,x,y,size,night){
 }
 function cloudRide(c,x,y,t,day,field){
   const f=smooth(t,.01,.39)*(1-smooth(t,.62,1))
-  field.light(c,.74*f,'warm',210,250)
+  // The travelling light follows his cloud instead of painting a cone.
+  const flare=smooth(t,.29,.56)*(1-smooth(t,.76,.96))
+  const sunX=210+(x-210)*smooth(t,.5,.81)
+  alpha(c,flare,()=>{
+    for(let j=0;j<36;j++){
+      const a=sunX+sin(j*19)*68,b=140+((j*37+t*251)%300)
+      rect(c,'#ff99295c',a,b,5+j%19,3)
+      rect(c,'#ffe67fbd',a,b,2+j%8)
+    }
+  })
   const at=p=>{
     const b=smooth(p,.04,.75),turn=smooth(p,.33,.74)
     return [452+(x-452)*b,55+(y-55)*turn-29*sin(PI*turn)+12*sin(b*PI*2)]
@@ -211,7 +220,18 @@ function cloudRide(c,x,y,t,day,field){
       oval(c,'#311228',u+dx,gy+dy,w,h)
     }
   })
-  const ride=.55+.45*smooth(t,.15,.63)
+  // A long crimson sash streams off the Monkey King's shoulders.
+  alpha(c,f,()=>{
+    for(let j=1;j<68;j++){
+      const [a,b]=at(max(.04,t-j*.0019))
+      const X=a+8+j*.43,Y=b-35+6*sin(j*.16-t*29)+j*.12
+      const h=j<48?7:4
+      rect(c,'#571e34',X,Y,4,h+2)
+      rect(c,'#ec3c24',X,Y+1,4,h)
+      rect(c,j>56?gold:'#ff9653',X,Y+1,4,2)
+    }
+  })
+  const ride=.7+.3*smooth(t,.15,.63)
   const land=smooth(t,.7,.9)
   const force=sin(PI*land)
   shadow(c,x,y,smooth(t,.56,.79))

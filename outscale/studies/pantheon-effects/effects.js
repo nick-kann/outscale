@@ -194,6 +194,34 @@ export function dawn(c,unit,t){
   const {x,y}=unit, f=smooth(t,.02,.38)*(1-smooth(t,.63,1))
   const r=random(3733)
   alpha(c,f,()=>{
+    // A descending shaft opens into the lotus. Broken bands of warm
+    // reflected light share the flower's footprint on the stones.
+    const reach=smooth(t,.015,.34),base=R(y*reach)
+    const width=18+15*smooth(t,.19,.44)-12*smooth(t,.59,.93)
+    for(let j=0;j<base;j+=3){
+      const depth=j/y,fall=F(t*42)
+      const w=width*(.77+depth*.48)+2*sin(j*.08-fall*.6)
+      // Round both ends of one span. Two independently rounded halves
+      // can leave a one-pixel seam on a projected home tile.
+      const band=(k,l,r=l)=>rect(c,k,R(x-l),j,R(x+r)-R(x-l),3)
+      const edge=d=>w+3*sin(j*.21+d*fall)+2*cos(j*.57+d)
+      band('#ff832327',edge(-1)+10,edge(1)+10)
+      band('#ffac3564',edge(-1),edge(1))
+      band('#ffdb597b',w*.74+sin(j*.07-fall)*3,w*.74+sin(j*.07+fall)*3)
+      band('#fff1a5ac',w*.44+sin(j*.12+fall*.3)*2)
+      band('#fffbe794',w*.21)
+    }
+    const gleams=random(65)
+    for(let i=0;i<26;i++){
+      const X=x+gleams(85)-42,Y=(gleams(540)+t*680)%540
+      const length=9+gleams(42)
+      if(Y<base)rect(c,i%3?'#fffda49a':white,X,Y,1+i%3,min(base-Y,length))
+    }
+    if(reach>.95)for(let i=0;i<22;i++){
+      const X=x-57+gleams(94),Y=y+gleams(13)-6
+      rect(c,'#ffaf32ad',X,Y,gleams(22)+7,3)
+      rect(c,white,X+1,Y,gleams(13)+2)
+    }
     // Pollen rises in the draft over the opening flower.
     for(let i=0;i<41;i++){
       const q=(t*1.5+r(100)/100)%1

@@ -2,7 +2,7 @@
 import {R,F,abs,sin,cos,PI,min,max,rect,line,path,poly,oval,alpha,random,stamp,ramp,smooth} from './pixels.js'
 import {shadow,foot,tile,glint,fragments} from './field.js'
 import {atCell} from './events.js'
-import {linen,mix,ink,sun,gold,brass,mint,red,steel,ice,amethyst,dust,star,leaf,splash,bat,vapor,rivet,flame,pool,fade,pulse,reflection,gleam,plane,pennon,feather,brickwork,wheel,hut,shard,tune,horse,winged} from './detail.js'
+import {linen,mix,ink,sun,gold,brass,mint,red,steel,ice,amethyst,dust,star,leaf,splash,bat,vapor,rivet,flame,pool,fade,pulse,reflection,gleam,plane,pennon,feather,brickwork,wheel,hut,tune,horse} from './detail.js'
 const cell=(s,k)=>foot(s.day,...atCell(k))
 const mark=(c,s,k,col=gold)=>{if(k!=null)tile(c,s.day,...atCell(k),col,col+'25')}
 const ward='#86e5ff',scarlet='#ff6b52',lime='#98f086'
@@ -63,12 +63,20 @@ function snowbank(c,x,y,g,t){
   if(!g)return
   alpha(c,g,()=>{
     reflection(c,x,y,26,'#8fdcfdba')
-    const side=sin(x)>.1?1:-1
-    for(const [i,h,w,tilt] of [[-14,28,10,-4],[5,39,10,2],[17,22,7,4],[-5,17,8,-3],[10,14,6,2]]){
-      const X=x+i*side,H=(h+5*sin(i+x))*g
-      shard(c,X,y-5,w,H,ice,tilt*side)
-      rect(c,'#e2fffc',X-4,y-6,3+w*.5,2)
-      gleam(c,X+tilt*side,y-H-5,4*max(0,sin(t*.015+i*2)),ice)
+    // Build a bank of overlapping frost-covered boulders from bottom to top.
+    const blocks=[[-16,0,10],[-2,0,12],[14,0,11],[-12,12,11],[7,13,13],
+      [17,18,7],[-2,26,12],[-15,25,6],[5,36,7]]
+    for(const [dx,h,w] of blocks){
+      const q=smooth(g,h/61,.35+h/61)
+      if(!q)continue
+      const X=x+dx,Y=y-5-h*q,H=(w+4)*q
+      oval(c,'#182849',X,Y-H*.48,w+1,H*.73)
+      oval(c,'#3469a0',X,Y-H*.57,w,H*.58)
+      oval(c,'#83cef0',X-2,Y-H*.71,w-2,H*.42)
+      rect(c,'#e7ffff',X-w+3,Y-H,w+2,3)
+      rect(c,ice,X-w+2,Y-H+2,3,6*q)
+      rect(c,'#b5ffff',X+w-4,Y-H+1,2,4*q)
+      gleam(c,X+1,Y-H,4*max(0,sin(t*.015+dx)),ice)
     }
   })
 }
@@ -147,12 +155,17 @@ export function backdrop(c,s,v,at){
   if(id==='hannibal'){
     const z=cell(s,caster.k),to=cell(s,o.to)
     alpha(c,fade(t,31,235,806,1193),()=>{
-      for(const [dx,dy,h,w] of [[39,-9,39,32],[70,-5,25,22],[6,-2,21,25],[28,4,27,26],[57,7,17,23],[86,0,14,18]]){
+      for(const [dx,dy,h,w] of [[39,-9,68,32],[70,-5,44,22],[6,-2,34,25],[28,4,27,26],[57,7,17,23],[86,0,14,18]]){
         const X=z.x+dx,Y=z.y-16+dy,T=Y-h
         poly(c,'#293252',[X-w,Y-3,X-w*.56,T+h*.4,X-8,T+9,X-2,T,X+5,T+4,X+9,T+13,X+w*.6,Y-10,X+w,Y,X+6,Y+4])
         poly(c,'#647790',[X-w,Y-3,X-8,T+10,X-2,T,X+1,T+9,X-6,Y-8,X-17,Y-4])
         poly(c,'#d1e2e7',[X-11,T+13,X-2,T,X+5,T+4,X+9,T+13,X+3,T+9,X+1,T+14,X-4,T+7])
         rect(c,sun,X-3,T,4,2)
+        for(let i=0;i<4;i++){
+          const q=(t*.0016+i*.24)%1
+          const a=X+q*w-6,b=T+10+q*(h-12)
+          oval(c,'#b1cce0',a,b,6,4);oval(c,sun,a-1,b-2,4,2)
+        }
       }
     })
     dust(c,z.x,z.y,ramp(t,230,701),'#dac399')
@@ -189,14 +202,21 @@ function spot(c,s,v,a,b){
   const f=smooth(t,99,821),X=mix(a.x-40,b.x+64,f),Y=mix(a.y-61,b.y-58,f)-25*sin(PI*f)
   alpha(c,fade(t,41,204,645,922),()=>{
     oval(c,'#12152e7f',X,b.y-4,23,4)
-    plane(c,X,Y,t*.001)
+    for(let i=1;i<8;i++){
+      const u=max(0,f-.04*i)
+      const x=mix(a.x-40,b.x+64,u),y=mix(a.y-61,b.y-58,u)-25*sin(PI*u)
+      oval(c,'#dee8dfaa',x-29,y+4,i+4,i*.5+2)
+    }
+    plane(c,X,Y,t*.001,1,3)
   })
   alpha(c,fade(t,347,486,935,1250),()=>{
-    for(const d of [-1,1])for(const j of [0,1]){
-      const x=b.x+d*(22+6*(1-f)),y=b.y-44+39*j
-      const pts=[x-d*9,y,x,y,x,y+(j?-1:1)*7]
-      path(c,ink,pts,4);path(c,gold,pts,2)
-    }
+    // A pair of brass binoculars locks onto the scouted target.
+    const X=b.x,Y=b.y-59-6*pulse(t,475,882)
+    stamp(c,{k:ink,b:brass,g:gold,h:sun,s:'#34749a',l:ice},[
+      '..kkkk...kkkk','..khgk...khgk','.kggbbkkkggbbk','.kgggbgggbggbk',
+      '.kkkkkkgkkkkkk','kgghggkkkgghggk','kgslsskgkgsllsk','kglssskgkglsssk',
+      'kgsssbkkkgsssbk','.kggbk...kggbk','..kkk.....kkk'
+    ],X-22,Y-16,3)
     gleam(c,b.x-12,b.y-38,6*pulse(t,412,808))
   })
 }
@@ -249,13 +269,20 @@ function bindings(c,s,v,a,b){
     })
     // The first fold disappears behind the ribs. The other comes
     // around the hip a beat later and drops a ragged end on the left.
-    const w=20-9*h,x=b.x-2,y=b.y-24
+    const w=25-7*h,x=b.x-2,y=b.y-24
     alpha(c,h,()=>linen(c,[x-w,y-7,x-6,y-3,x+3,y-2,x+w,y-5,x+w+1,y-9]))
     const wrap=smooth(t,653,979)
     alpha(c,wrap,()=>{
       const hip=y+14-5*wrap
+      // The loose end flicks twice before the gold scarab pins the binding.
+      const fold=[]
+      for(let i=0;i<20;i++)fold.push(x-w+2-i,hip+sin(i*.32-t*.017)*4+i*.55)
+      linen(c,fold)
       linen(c,[x+w,hip-6,x+6,hip-2,x-4,hip,x-w,hip-1,x-w-4,hip+5])
     })
+    alpha(c,wrap,()=>stamp(c,{k:ink,g:gold,w:sun,b:'#126574',h:mint},[
+      '...ggg','.kgwwwgk','kgbbgbbgk','kgwhghbgk','.kbhghbk','..kgggk','...kkk'
+    ],x-7,y-5,2))
     gleam(c,b.x-12,b.y-18,pulse(t,677,966)*6)
   })
   const to=v.view.orders[v.target.id]?.to
@@ -280,21 +307,20 @@ function follow(c,s,v,a,b){
 function plead(c,v,a,b){
   const {time:t}=v
   alpha(c,fade(t,94,345,656,972),()=>{
-    const X=a.x+5,Y=a.y-53
+    const X=a.x+5,Y=a.y-67-4*sin(t*.008)
+    stamp(c,{k:ink,o:'#c05127',g:'#f6a944',p:'#e98981',w:sun},[
+      'k.................k','kgk.............kgk','kpgkkkkkkkkkkkkkgpk',
+      'koggoogogogogogggok','kggggggogogoggggggk','kgggggggogogggggggk',
+      'kggggggggoggggggggk','kgggggggggggggggggk','kgggggggggggggggggk',
+      '.kgggggggggggggggk.','..kgggggwwwgggggk','...kggwwpppwwggk',
+      '....kwwwwkwwwwk','.....kkwwwwwkk','.......kkkkk'
+    ],X-28,Y-24,3)
     for(const d of [-1,1]){
-      const x=X+8*d
-      poly(c,ink,[X,Y+8,X+19*d,Y+3,X+23*d,Y-11+3*sin(t*.009),X+9*d,Y-11,X,Y-12])
-      poly(c,'#bd6326',[X,Y+6,X+17*d,Y+2,X+20*d,Y-9+3*sin(t*.009),X+9*d,Y-9,X,Y-10])
-      oval(c,gold,x,Y,8,9);oval(c,'#121329',x,Y,7,8)
-      rect(c,sun,x-3,Y-5,5,4);rect(c,sun,x+3,Y+2,2,2)
+      const x=X+12*d,r=5+5*smooth(t,205,467)
+      oval(c,ink,x,Y,r,r+1)
+      rect(c,sun,x-5,Y-6,6,5);rect(c,sun,x+3,Y+2,3,3)
+      for(let j=0;j<2;j++)line(c,sun,X+9*d,Y+11+j*3,X+31*d,Y+9+j*8,2)
     }
-    for(const d of [-1,1]){
-      oval(c,ink,X+d*5,Y+8,7,5)
-      oval(c,'#ffdfab',X+d*5,Y+8,6,4)
-      line(c,sun,X+d*8,Y+7,X+d*19,Y+6)
-      line(c,sun,X+d*8,Y+9,X+d*17,Y+12)
-    }
-    rect(c,'#b34a43',X-2,Y+5,5,3);rect(c,ink,X,Y+8,1,3)
     heart(c,b.x-8,b.y-46,pulse(t,304,901))
   })
   if(v.target.aegis)breakShield(c,b.x-14,b.y-22,v.target.aegis,ramp(t,521,923))
@@ -357,7 +383,11 @@ function blow(c,s,v,a){
       }
       const x=p[0]+8*sin(q*11+j),y=p[1]+10*cos(j*9)
       line(c,'#c58b45',x,y,x+7,y+4*sin(q*14),2)
-      leaf(c,p[0],p[1],j%2?-1:1,7,'#d5a642')
+      if(j%2===0)stamp(c,{b:'#6c8286',h:'#b3dfd4',w:sun},[
+        '......hhwww','....hww...ww','...hw......wh','..hw...hh..wh','.hw...hww..hb',
+        '.hw...h..whb','..hw....hhb','...hwwwhhb','.....bbb'
+      ],p[0]-19,p[1]-15,3)
+      leaf(c,p[0],p[1],j%2?-1:1,11,'#d5a642')
     })
   }
   for(const u of v.units)if(u.aegis&&Object.hasOwn(v.view.shields,u.id)){
@@ -420,9 +450,13 @@ function drain(c,v,a,b){
   })
   alpha(c,fade(t,416,668,760,938),()=>{
     for(const d of [-1,1]){
-      const X=b.x-6+d*6,Y=b.y-40+14*smooth(t,473,702)
-      poly(c,ink,[X-6,Y-6,X+6,Y-6,X+1,Y+11,X-3,Y+6])
-      poly(c,sun,[X-4,Y-4,X+3,Y-4,X,Y+8])
+      const X=b.x+d*10,Y=b.y-62+27*smooth(t,473,702)
+      c.save();c.translate(R(X),R(Y));c.scale(d,1)
+      stamp(c,{k:ink,r:'#9e223b',g:'#fe5541',w:sun,h:'#b98c89'},[
+        'kkkkkkkk','rggggrrk','rrrrrrkk','kwwwwhk','.kwwwhk','.kwwwhk',
+        '..kwwhk','..kwwhk','..kwhk','..kwk','..kk'
+      ],-11,-12,3)
+      c.restore()
     }
   })
   if(hit.loss)for(let j=0;j<hit.loss;j++){
@@ -467,7 +501,15 @@ function monkeys(c,v,a,b){
     const y=mix(a.y-36,b.y-26,q)-sin(q*PI)*(37+j*16)+j*6-48*leave
     alpha(c,min(1,4*q,3*(1-leave)),()=>{
       oval(c,'#1413297e',x,mix(a.y,b.y,q)-2,12,3)
-      winged(c,x,y-3,t*(.023+j*.002)+j*1.4,1,'#7572ad')
+      const up=sin(t*.018+j*1.8)>0
+      for(const d of [-1,1]){
+        c.save();c.translate(R(x),R(y-3));c.scale(d,up?1:-1)
+        stamp(c,{k:ink,h:'#dec6f2',b:'#8c78bc',s:'#524680'},[
+          '.........kkk','......kkkhhk','....kkhhhbk','...khhbbskkk','..khhbbbhhbk',
+          '.khbbbbbskk','kbbbsbbbhk','kbbssbkkk','.ksskk','..kk'
+        ],1,-16,2)
+        c.restore()
+      }
       const k='#241831'
       path(c,k,[x-3,y+2,x-8,y+8,x-14,y+7,x-15,y+3,x-11,y+2],3)
       oval(c,k,x,y,6,8)
@@ -526,6 +568,17 @@ export function foreground(c,s,v,at){
       break
     }
     case 'mowgli':pack(c,s,v,at);break
+    case 'hannibal':{
+      // Snow kicks up at the elephant's feet in the pass.
+      alpha(c,fade(t,193,401,820,1100),()=>{
+        for(let i=0;i<7;i++){
+          const x=a.x-6-6*i,y=a.y-6-i*3+4*sin(i+t*.015)
+          oval(c,'#7893ac',x,y,9-i,6-i*.6)
+          oval(c,'#eaffff',x-2,y-2,7-i,4-i*.48)
+        }
+      })
+      break
+    }
     case 'mummy':bindings(c,s,v,a,b);break
     case 'piper':follow(c,s,v,a,b);break
     case 'puss':plead(c,v,a,b);break

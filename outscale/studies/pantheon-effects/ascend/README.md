@@ -1,6 +1,6 @@
 # Pantheon · Legendary effects and extended Mythic summons
 
-This standalone study uses OUTSCALE's board v3 viewer recordings and fighter art. The local redesign checkout was fast-forwarded to main at `4db0461`. No study files are imported by the beta or the board engine.
+This standalone study uses OUTSCALE's board v3 viewer recordings and fighter art. The local redesign checkout was fast-forwarded to main at `4db0461`. The [board build](../../../pantheon/board/effect-build.mjs) packages the drawing modules for Pantheon Beta. The standalone review pages stay local.
 
 ## Review
 
@@ -20,7 +20,7 @@ Mythic notes are stored locally by fighter, version, browser and origin. They ar
 
 ## Visual direction
 
-The 1.16 s Legendary arrivals use the 420 × 468 board and local scenery. Loki casts false reflections, Ares breaks a shield wall, Hermes banks into a skid and Athena rises through olive branches as the owl sheds leaves. Apollo's plucked strings catch a small sunrise with broken reflections. Poseidon rolls in on the surf, Hades parts chained gates, Anubis raises a winged scarab and Michael descends through colored glass. Hercules forces bronze pillars apart. Merlin calls a dragon from his book. Santa's sleigh scatters snow and a parcel skids out.
+The 1.16 s Legendary arrivals use the 420 × 468 board and local scenery. Loki summons two doubles in green foxfire, Ares breaks a shield wall, Hermes banks into a skid and Athena rises through olive branches as the owl sheds leaves. Apollo's plucked strings catch a small sunrise with broken reflections. Poseidon rolls in on the surf, Hades parts chained gates, Anubis raises a winged scarab and Michael descends through colored glass. Hercules forces bronze pillars apart. Merlin calls a dragon from his book. Santa's sleigh scatters snow and a parcel skids out.
 
 The extended Mythic passes use a separate elapsed fraction (`reel`) so the new anticipation and environmental beats have their own timing. The original arrival clock is remapped around the reveal. These are proposed review durations. They do not extend a game turn.
 
@@ -31,7 +31,7 @@ The extended Mythic passes use a separate elapsed fraction (`reel`) so the new a
 | Ra | 1.66 s | 2.86 s | A dark disk uncovers the winged sun. Obelisks cast long shadows and daylight reaches the terrace. |
 | Grim Reaper | 1.66 s | 3.10 s | A moving edge of night covers the arena. A scythe rises behind the cowl. Night holds over the full board around 1.0–2.1 s and retreats as he takes shape. The UI sits above the veil. |
 | Sun Wukong | 1.66 s | 2.80 s | His staff extends above a ridge during the first cloud pass. He banks back and sends low clouds out on landing. |
-| Buddha | 2.40 s | 2.95 s | A great lotus opens between temple roofs. Petals scatter across the banks and the foreground lotus releases Buddha. |
+| Buddha | 2.40 s | 2.95 s | A great lotus opens between temple roofs. A shaft of gold light descends onto the foreground lotus as it releases Buddha. |
 
 The Buddha comparison deliberately keeps the earlier 576 × 576 temple study and its own two arena paintings. Its native aspect ratio is preserved. Both cuts use the same underlying summon art, including the earlier Wukong and Buddha sheets. No Mythic ability has changed.
 

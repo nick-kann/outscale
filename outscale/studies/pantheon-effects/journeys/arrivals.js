@@ -97,12 +97,18 @@ function shere(c,x,y,t){
 }
 function spartacus(c,x,y,t){
   appear(c,'spartacus',x,y,t,0,0,true)
-  const f=smooth(t,.27,.71)
-  alpha(c,pulse(t,.03,.94),()=>{
+  // The shackles snap apart, then the loose ends hit the floor.
+  const f=ramp(t,.26,.85)
+  alpha(c,pulse(t,.01,.97),()=>{
     for(const d of [-1,1]){
-      const q=d<0?f:f*f,a=x+d*(3+17*q),b=y-23+21*q*q
-      linked(c,a,b,x+19*d,y-8+6*f)
-      rivet(c,a,b,3,'#6a625e')
+      const q=d<0?f:f*.89,a=x+d*(5+35*q),b=y-25+23*q*q-17*sin(q*PI)
+      linked(c,x+13*d,y-20,a,b)
+      c.save();c.translate(R(a),R(b));c.scale(d,1)
+      stamp(c,{k:ink,s:'#635669',h:ice,w:sun},[
+        '..kkkkk','.khwwwhk','khskkkss','khk...k','ksk','ksskk.kh','.kshhhsk','..kkkkk'
+      ],-2,-8,2)
+      c.restore()
+      for(let i=0;i<4;i++)rect(c,i%2?gold:sun,x+d*f*(10+7*i),y-23-22*sin(f*PI+i*.54),3,2)
     }
   })
   glint(c,x,y-22,pulse(t,.16,.44)*6)
@@ -144,34 +150,40 @@ function bigfoot(c,x,y,t){
   dust(c,x,y,ramp(t,.42,.98),'#a18151',14)
 }
 function monster(c,x,y,t){
-  const f=pulse(t,.02,.93)
+  // The charge leaps from the copper coil down to the neck bolts.
+  const f=smooth(t,.01,.17)*(1-smooth(t,.62,.94)),frame=F(t*13)
   alpha(c,f,()=>{
-    for(const d of [-1,1]){
-      const X=x+d*20
-      line(c,ink,X,y,X,y-36,4);line(c,'#9996a3',X,y,X,y-35)
-      rivet(c,X,y-36,3,'#bbb5b6')
-    }
-    const step=F(t*16),j=4*sin(step*12),b=y-36
-    const p=[x-19,b,x-12,b+j,x-7,b-5+j,x-8,b-7,x+4,b+j,x+3,b+j+4,x+12,b+3-j,x+20,b]
-    path(c,'#42689c',p,4);path(c,ice,p,2)
-    path(c,'#fffceb',p.slice(0,10))
-    const a=step%2?1:-1
-    path(c,ice,[x+4,b+j,x+6*a,b-7,x+12*a,b-9,x+10*a,b-16])
-    rect(c,sun,x-10,b-6,4,3)
-    light(c,x,y,24,'#87d8ebb0',.36)
+    light(c,x,y-28,36,'#318ec6ac')
+    stamp(c,{k:ink,w:sun,g:gold,b:brass,s:'#85b1c7'},[
+      '....kkk','...kwwgk','....ksk','..kkkkkkk','.kwwggggbk','..kbbbbbk',
+      '.kwgggggbk','..kbbbbbk','.kwgggggbk','..kkkkkkk','...kssk','..ksssskk','..kkkkkkk'
+    ],x+22,y-70,2)
+    const a=x+32,b=y-69,j=frame%3*4
+    const arc=[a,b,a-7-j,b-5,a-18,b+3,a-15+j,b+4,x-2,b+17,x+7,b+15,x+1,y-38]
+    path(c,'#315ca7',arc,6);path(c,'#63e4ff',arc,4);path(c,sun,arc,2)
+    path(c,ice,[a-18,b+3,a-29,b-7,a-33-j,b-4,a-40,b-9-j],2)
+    glint(c,a,b,4+j,ice)
   })
-  appear(c,'monster',x,y,t,0,0,false,t>.23&&t<.35?'#cafffb91':'')
+  appear(c,'monster',x,y,t,0,-3*pulse(t,.29,.48),false,t>.25&&t<.42?'#cafffbba':'')
+  for(const d of [-1,1])alpha(c,pulse(t,.28,.76),()=>{
+    const a=x+13*d,b=y-40
+    path(c,ice,[a,b,a+7*d,b+3,a+5*d,b+9,a+12*d,b+16+frame%3*4],2)
+    glint(c,a,b,5,sun)
+  })
 }
 function tortoise(c,x,y,t){
   const f=smooth(t,.03,.63)
   alpha(c,pulse(t),()=>{
     pool(c,x,y,26,t)
-    for(const d of [-1,1]){
-      const a=x+d*18
-      oval(c,'#225640',a,y-3,10,4);oval(c,'#83b945',a,y-4,9,3)
-      poly(c,'#216668',[a,y-4,a+10*d,y-6,a+10*d,y-3])
-      rect(c,'#ffadbe',a,y-9,4,5);rect(c,sun,a-2,y-8,7,2)
-    }
+    // A frog springs off the pad as the shell pushes through the reeds.
+    const leap=ramp(t,.21,.8)
+    const a=x+23,b=y-3+2*sin(t*11)
+    stamp(c,{k:'#163544',g:'#45804e',h:'#a6d754',p:'#e76f89',w:sun},[
+      '.....p','...pwp.p','..ppwwwp','...pppp','..hhhhhhh..hh','kggghhhhhhhgk','.kkgggggggkk','...kkkkkkk'
+    ],a-10,b-10,2)
+    stamp(c,{k:ink,g:'#509b40',h:'#cff66c',w:sun},[
+      '...kk.kk','..khgkhwk','.khgggggk','kgghhhhhk','kgkgkkk','.kk.k.k'
+    ],a-4+32*leap,b-19-25*sin(PI*leap),2)
   })
   appear(c,'tortoise',x,y,t,-10*(1-f),-3*pulse(t),true)
   splash(c,x-2,y,ramp(t,.13,.8),7)
@@ -181,21 +193,18 @@ function alexander(c,x,y,t){
   const g=smooth(t,.01,.38)*(1-smooth(t,.49,.96)),b=y-41-12*g
   alpha(c,g,()=>{
     light(c,x,y,32,'#ffca768a',.41)
-    const X=x+15,Y=b-29
-    rect(c,ink,X-1,Y,4,y-Y)
-    rect(c,gold,X,Y,1,y-Y)
-    rivet(c,X,Y,3)
-    for(let j=0;j<29;j++){
-      const v=Y+3+R(2*sin(j*.24-t*10))
-      rect(c,ink,X+j,v,1,21-j%3)
-      rect(c,j<6||j>18?'#8c2034':'#bf3336',X+j,v+1,1,17)
-      rect(c,gold,X+j,v+17,1,2)
-    }
-    stamp(c,{a:gold,w:sun},[
-      '......a......','.a....w....a.','..w.a.w.a.w..','...wwwawww...',
-      '..a.awwwa.a..','....wwwww....','aawwawwwawwaa','....wwwww....',
-      '..a.awwwa.a..','...wwwawww...','..w.a.w.a.w..','.a....w....a.','......a......'
-    ],X+8,Y+5+R(2*sin(3-t*10)))
+    const X=x+16,Y=b-34
+    rect(c,ink,X-2,Y,5,y-Y)
+    rect(c,gold,X-1,Y,2,y-Y)
+    pennant(c,X+1,Y+2,1,t,red,46)
+    pennant(c,X+1,Y+19,1,t,'#922334',34)
+    // Gilded warhorse finial, mane trailing over the two pennants.
+    stamp(c,{k:ink,g:gold,h:sun,b:brass},[
+      '....k....k','...khkkkggk','..khhhhgggk','.kgbggggkggk',
+      'kkbbggggggggk','..kbgghgkkgbk','.kbggghk..kk','kkbgghhk',
+      '.kbggggk','kbbbbbbbk','kghhhhhgk','.kkkkkkk'
+    ],X-11,Y-18,2)
+    glint(c,X+2,Y-14,5*pulse(t,.1,.55))
   })
   appear(c,'alexander',x,y,t,-18*(1-smooth(t,.04,.55)),0,true)
   dust(c,x,y,ramp(t,.29,.95),'#c79357')
@@ -204,20 +213,18 @@ function beowulf(c,x,y,t){
   const f=smooth(t,0,.49)
   alpha(c,pulse(t,0,.98),()=>{
     for(const d of [-1,1]){
-      const hinge=x+d*(21+8*f)
-      for(const [off,z,h] of [[5,2,6],[12,3,11],[17,7,6],[23,13,19]]){
-        const a=x+d*(off+6*f),b=y-z,u=a-4*d
-        poly(c,ink,[a-4,b,u,b-h-3,a+2,b-h*.55,a+4,b])
-        poly(c,'#edbd8a',[a-2,b,u,b-h,a+2,b])
-        line(c,sun,u,b-h,a,b-3)
-      }
-      const p=[x+f*d*5,y-2,x+d*16,y-4,hinge,y-12,hinge-d*2,y-20]
-      path(c,ink,p,6);path(c,'#99423b',p,4)
-      oval(c,ink,hinge+2,y-17,5,6)
-      oval(c,'#c8714c',hinge+1,y-18,3,3)
+      const a=x+d*(18+20*f),b=y-4-(d>0?36:22)*sin(PI*f)
+      // Grendel's claw peels away in two halves.
+      c.save();c.translate(R(a),R(b));c.scale(d,1)
+      stamp(c,{k:ink,h:sun,b:'#96393c',g:'#d86d45',s:'#51253b'},[
+        '...kk','..khhk','..kkhhk..kk','...kbgk.khhk','.k.kbgk.kkhk',
+        'khkkgbkkkbgk','khkggbbgbbgk','kggbssbbbssk','kgbsssssssk',
+        '.kbbssbssk','..kkbbbbsk','....ksssk','.....kkk'
+      ],-12,-24,2)
+      c.restore()
     }
   })
-  appear(c,'beowulf',x,y,t,0,-11*(1-f))
+  appear(c,'beowulf',x,y,t,0,-18*(1-f))
   fragments(c,x,y,ramp(t,.41,.96),'#f4c88e',8,17)
 }
 function wheel(c,x,y,r,f){
@@ -304,18 +311,19 @@ function frost(c,x,y,t){
 function perseus(c,x,y,t){
   const q=smooth(t,.02,.41),g=q*(1-smooth(t,.51,.92))
   alpha(c,g,()=>{
-    for(const d of [-1,1])for(let j=0;j<3;j++){
+    for(const d of [-1,1])for(let j=0;j<2;j++){
       const p=[]
       for(let i=0;i<=17;i++){
         const f=i/17
-        p.push(x+d*(9+j*7+5*sin(f*9+t*9+d*j)),y-f*(53-8*j+d*4)*g)
+        p.push(x+d*(20+j*12+7*sin(f*8+t*9+d*j)),y-f*(69-19*j+d*4)*g)
       }
       path(c,ink,p,6);path(c,t>.44?'#767686':'#31755d',p,4);path(c,t>.44?'#aea9ab':'#7eb676',p)
       const a=p.at(-2),b=p.at(-1)
       c.save();c.translate(R(a),R(b));c.scale(j===1?-d:d,1)
       stamp(c,{k:ink,h:t>.44?'#98939b':'#398059',w:t>.44?ice:gold},[
-        '.kkkkk','khhhhkkk','khhwhhhhkk','khhhhhhkhk','.khhkkkkkk','..khhhhk'
-      ],-4,-4)
+        '..kkkkkk','.khhhhhhk','khhkkhwhhkk','khhhhhhhhhk','.khhkkkkkkk',
+        '.khhk.w..w','..khhkkkkk','..khhhhhhk','...kkkkkk'
+      ],-5,-10,2)
       c.restore()
     }
   })
@@ -327,30 +335,20 @@ function perseus(c,x,y,t){
 function heimdall(c,x,y,t){
   const rise=smooth(t,.02,.48),g=rise*(1-smooth(t,.54,.95))
   alpha(c,g,()=>{
-    for(let j=0;j<3;j++)for(let i=0;i<57;i++){
-      const a=x-32+i*2,b=y-83-j*11+9*sin(i*.14+t*5+j)+4*cos(i*.33)
-      const w=3+R(6*(1+sin(i*.31+j+t*9)))
-      rect(c,colors[(j+F(i/13))%6]+'77',a,b-w,2,w)
-      if(i%7)rect(c,'#cdffe7ba',a,b,2)
+    // Aurora spills from a curling horn. Staggered trails catch the rider.
+    for(let j=5;j>=0;j--)for(let i=0;i<94*rise;i++){
+      const a=x+95-i,b=y-88-j*3+3*sin(i*.13+j+t*7)+.01*i*i
+      if(i>62&&i%7===j)continue
+      rect(c,colors[j]+'ba',a,b,3,4+j%2)
+      if((i+11*j+F(27*t))%27===0)rect(c,sun,a,b,3,2)
     }
-    for(const d of [-1,1]){
-      const a=x+d*23
-      poly(c,ink,[a-6,y-2,a-5,y-61,a,y-77,a+6,y-61,a+7,y-2])
-      rect(c,'#306889',a-4,y-60,9,57);rect(c,gold,a-5,y-59,2,56)
-      for(let j=0;j<4;j++)rect(c,ice,a,y-15-j*13,3,7)
-      path(c,gold,[a-5,y-56,a,y-72,a+6,y-56],3)
-      glint(c,a,y-68,5)
-    }
-    // Shared corners keep the coloured facets connected on the descent.
-    const edge=(u,d)=>[x+101*(1-u)+d*(5+6*u),y-97*(1-u)-20*sin(u*PI)+d*4]
-    for(let j=0;j<18*rise;j++){
-      const u=j/18,v=min(rise,(j+1)/18)
-      const a=edge(u,-1),b=edge(u,1),h=edge(v,-1),k=edge(v,1)
-      poly(c,'#473468',[...a,...b,...k,...h])
-      poly(c,colors[F(j/3)],[...a,...b,...h])
-      alpha(c,.67,()=>poly(c,colors[min(5,F((j+1)/3))],[...h,...k,...b]))
-      if(j%3)rect(c,sun,...edge(u,sin(j*7)*.7),2+j%4)
-    }
+    stamp(c,{k:ink,g:gold,h:sun,b:'#b86030',s:'#467493',w:ice},[
+      '....................kk','..................kkhgk','................kkghbbk',
+      '..............kkhhgggbk','.............kswggbbbk','............kswssbggbk',
+      '..kk.......khssskggbk','.khgk.....khgbskggbk','khgbgkkkkkhhgbkggbk',
+      '.kbhhhhhhgggbkbbbk','..kkggggggbbkbbkk','....kkbbbbbbkkk','......kkkkkk'
+    ],x+37,y-117,3)
+    glint(c,x+94,y-109,6,sun)
   })
   const f=smooth(t,.24,.66)
   appear(c,'heimdall',x,y,smooth(t,.23,.69),42*(1-f),-47*(1-f),true)

@@ -332,10 +332,19 @@ export function winterNight(c,s,x,y,t){
       rect(c,'#5bc3bb62',i*3,v-1,3,1)
     }
   }
-  for(let i=0;i<7;i++)for(let j=0;j<7;j++){
-    const [X,Y]=vertex(s.day,i+.02,j),[U]=vertex(s.day,i+.98,j)
-    if(Y<h-62)rect(c,'#3565738a',X,Y,U-X,1)
-  }
+  // Souls emerge from the shroud and stream towards the summoning tile.
+  alpha(c,wave,()=>{
+    for(let i=0;i<7;i++){
+      const q=ramp(u,.13+i*.037,.66+i*.031)
+      const a=mix(29+i*57,x,q)+17*sin(q*10+i),b=mix(108,y-15,q)+sin(i*3+q*9)*14
+      alpha(c,sin(q*PI),()=>{
+        stamp(c,{k:'#10273a',b:'#2d686c',g:'#68c8ad',w:'#d1ffcf'},[
+          '.....bbb','...bbgggb','..bgwwwggb','..bgwgwgwb','..bgkkgkkb',
+          '..bggkgkgb','..bggggggb','..bggggbb','.bgwggb.b','.bggb','bg.b','b'
+        ],a-8,b-10,2)
+      })
+    }
+  })
   alpha(c,rise(u,.11,.29,.57,.89),()=>{
     // Scythe shaft is behind the cowl. Silver blade turns across the sky.
     const X=R(312+33*(1-smooth(u,.14,.46))),Y=R(27+12*sin(u*8))

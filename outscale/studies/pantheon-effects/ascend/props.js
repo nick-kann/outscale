@@ -198,9 +198,14 @@ export function pillars(c,x,y,t){
           rect(c,dark,X-5,Y+b,11,3)
           rect(c,copper,X-4,Y+b+1,9)
         }
-        path(c,dark,[X,Y+19,X+5,Y+26,X,Y+33,X-5,Y+26,X,Y+19],2)
-        path(c,gold,[X,Y+19,X+5,Y+26,X,Y+33,X-5,Y+26,X,Y+19])
+        // The stone splits under the push.
+        if(push>.1)path(c,dark,[X-6,Y+16,X+1,Y+22,X-3,Y+27,X+5,Y+32],2)
         c.restore()
+        if(push>.12)for(let i=0;i<4;i++){
+          const q=ramp(push,.12+i*.1,1)
+          const a=X+d*(6+q*(11+i*4)),b=Y+23+q*48-sin(q*PI)*(21+i*3)
+          stamp(c,{k:dark,b:patina,h:edge,g:copper},['.kkk','khhgk','kbbbk','.kbk','..k'],a-4,b-5,2)
+        }
         if(scratch>0&&scratch<1)for(let i=0;i<3;i++){
           const u=scratch*(1+i*.18)
           if(u>1)continue
@@ -211,6 +216,12 @@ export function pillars(c,x,y,t){
       })
     }
   }
+  // The Nemean lion relief rises above the broken lintel.
+  alpha(c,m,()=>stamp(c,{k:ink,b:brass,g:gold,h:sun},[
+    '..kk..kkkkk..kk','.kggkkgggggkkggk','.kbgghhhghhhggbk','..kbggbgggbggbk',
+    '.kbggkkgggkkggbk','kbbgghhkgkhhggbbk','.kbgbgggggggbgbk','.kbgghhkkkhhggbk',
+    '..kbgghhkhhggbk','..kbbgkkhkkgbbk','...kbghhhhhgbk','....kbbgggbbk','......kgbgk','.......kbk'
+  ],x-25,y-67-29*push,3))
   const step=smooth(t,.3,.71)
   if(step>0){
     shadow(c,x,y,step)

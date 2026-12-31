@@ -13,34 +13,25 @@ function emerge(c,id,x,y,q){
   hero(c,id,x,y,1,-49*(1-q))
   c.restore()
 }
-// Two false arrivals are reflected in staggered panes, never in the HP layer.
+// Green foxfire carries two false Lokis into the real one.
 function trick(c,x,y,t){
-  const g=span(t,0,.21,.62,.82),snap=smooth(t,.43,.68)
+  const g=span(t,0,.21,.62,.9),snap=smooth(t,.34,.68)
   alpha(c,g,()=>{
     for(const d of [-1,1]){
-      const X=x+26+(27+d*11)*(1-snap),Y=y+d*37*(1-snap)-10
-      const k=d>0?'#108770':'#25616a'
-      poly(c,'#0e1d31b0',[x-10,y-2,X-30,Y+2,X+24,Y+5,x+18,y+2])
-      path(c,'#65c784',[x,y,X-8,Y+6,X+26,Y+3],2)
-      const w=(d<0?16:24)*(1-snap),tip=Y-(64+d*5)*(1-snap)
-      const rim=[X-w,Y-4,X-w+6*d,tip+16,X+7*d,tip,X+w,tip+12,X+w-3*d,Y-9,X,Y]
-      poly(c,k,rim);path(c,'#102032',rim,3)
-      if(snap<.89){
-        alpha(c,1-snap,()=>drawCel(c,pose('loki','walk',t*821,'#53d79a88'),X,Y-4,d<0))
-        path(c,mint,rim.slice(2,8),2)
-        path(c,'#beffdc',[X+7*d,tip,X-3*d,tip+13,X+4*d,tip+17,X+d,tip+25])
-        path(c,'#67bfbf',[X-3*d,tip+13,X+8*d,tip+11,X+12*d,tip+16])
-        rect(c,mint,X-w,Y-13,2,7)
+      const X=x+(55+19*d)*(1-snap),Y=y+d*32*(1-snap)
+      alpha(c,(1-snap)*.83,()=>drawCel(c,pose('loki','walk',t*821,'#29cca3ae'),X,Y,d<0))
+      for(let i=0;i<4;i++){
+        const u=(t*1.9+i*.27)%1
+        const a=X+10*d+sin(t*14+i*3)*16,b=Y-u*53
+        alpha(c,sin(u*PI),()=>{
+          stamp(c,{b:'#13434c',g:'#168975',h:'#51dfa5',w:mint},[
+            '.....g','...gg','..gh...g','..ghg.gg','.ghhhghg','.ghwhhhg',
+            'bghwwwhgb','bghwwwhgb','.bghhhgb','..bbbbb'
+          ],a-9,b-18,2)
+        })
       }
     }
   })
-  const u=ramp(t,.44,.96)
-  if(u&&u<1)for(let i=0;i<11;i++){
-    const z=x+16+(14+(i*37)%69)*u,Y=y-46+((i*31)%55-30)*(1-u)+u*u*42
-    const w=(3+i%6)*(1-u),d=i%2?1:-1
-    poly(c,'#102539',[z-w,Y,z+w,Y-8*d*(1-u),z+3,Y+9*d*(1-u)])
-    poly(c,i%2?mint:'#3ba47a',[z-w+1,Y,z+w-1,Y-6*d*(1-u),z+2,Y+6*d*(1-u)])
-  }
   const f=smooth(t,.37,.65)
   alpha(c,pulse(t,.24,.94),()=>spill(c,x,y,72,'#0a392e77','#77ffc088'))
   hero(c,'loki',x,y,f,4*(1-f),'idle',0,t<.55?'#a1ffcc7a':'')
@@ -169,40 +160,36 @@ const owlSweep=[
  '.xxxxxxdttttbbdxxddx','..xffttttbbxddbbxxx','...xxxdbbbddxtbx',
  '....xttddxxxtbdx','...xtffxxxtbbdx','....xxx..xxxx']
 function owl(c,x,y,t){
-  const q=span(t,.01,.37,.58,.96),z=y-48-35*q
+  const q=span(t,.01,.28,.62,.93),z=y-51-39*q
   alpha(c,q,()=>{
     dapple(c,x,y,t,true)
-    for(const d of [-1,1]){
-      const p=[]
-      for(let i=0;i<=15;i++){
-        const u=i*q/15,a=x+d*(9+sin(u*2.7)*24),b=y-u*67
-        p.push(a,b)
-        if(i%2){
-          const n=d*((i%4===1)?1:-1)
-          poly(c,'#183d36',[a,b,a+n*3,b-9,a+n*13,b-13,a+n*10,b-3])
-          poly(c,'#75a04b',[a,b-1,a+n*4,b-8,a+n*11,b-11,a+n*7,b-4])
-          line(c,gold,a,b,a+n*9,b-9)
-        }
-      }
-      path(c,'#684323',p,3);path(c,gold,p)
+    // A single crooked olive bough leaves the shield side open.
+    const branch=[x-14,y,x-24,y-17,x-21,y-35,x-28,y-53,x-23,y-71,x-16,y-76]
+    path(c,'#372635',branch,4);path(c,'#b78342',branch,2)
+    for(let j=0;j<6;j++){
+      const a=x-25+sin(j*2)*4,b=y-13-j*10
+      stamp(c,{k:'#193731',h:'#d8dc62',g:'#639846',b:'#28314a'},[
+        'khggk.....kgk','.khggk...kghk','..kkggk.kghk','....kkgkggk','.....kbkgk','.....kbbk'
+      ],a-12,b-8,2)
     }
     // The owl passes over the crown. Lead with its shadow.
     const X=x+10+64*(1-smooth(t,.04,.36))+74*smooth(t,.55,.92)
     const Y=z-15*sin(PI*ramp(t,.48,.91))
     oval(c,'#17142780',X,y-4,17,3)
     for(const d of [-1,1]){
-      const wing=cos(t*14+d*.76)>0?owlLift:owlSweep
+      const wing=cos(t*17+d*.46)>0?owlLift:owlSweep
       c.save();c.translate(R(X),R(Y+d*3));c.scale(-d,1)
       stamp(c,owlInk,wing,-50,wing===owlLift?-22:-4,2)
       c.restore()
     }
     stamp(c,owlInk,[
-      'x...........x','xbxx.....xxbx','xdttxxxxxttdx',
-      'xbtffftffftbx','xdwxxfdfxxwdx','xbxgfxbxfgxbx','xdwxxfgfxxwdx',
-      '.xdfffgfffdx.','.xbddfffddbx.','.xttffwffttx.',
-      '.xdwbtwtbwdx.','..xbfwfwfbx..','..xdwbtbwdx..','...xtfwftx...',
-      '...xdtttdx...','..xggxdxggx..','..x.xxxx.xx..'
-    ],X-12,Y-14,2)
+      'x.................x','xbxx...........xxbx','xdttxxxxxxxxxxxttdx',
+      '.xbtttffffffftttbx.','.xtfffwffgffwffftx.','.xfwxxxwfdwxxxwfx.',
+      '.xfwxwgxbgxgwxwfx.','.xtwxxxfgfgxxxwtx.','..xtffftgftffftx..',
+      '...xbttfgftttbx...','...xdtffffftbdx...','...xtwbwtwtwftx...',
+      '....xbfwwwwfbx....','....xdwbtwbwdx....','.....xtfwfttx.....',
+      '.....xdttttdx.....','....xggxdxdggx....','....x.xxxxx.xx....'
+    ],X-18,Y-20,2)
   })
   fallenLeaves(c,x,y,t)
   hero(c,'athena',x,y,smooth(t,.27,.61))
@@ -345,24 +332,20 @@ function tomb(c,x,y,t){
       rect(c,'#9c4c2e',a,v,4+r(13),3)
       rect(c,j%3?'#e69946':'#ffe595',a,v-1,1+r(8))
     }
+    // A lapis scarab lifts out of the sand, legs folding underneath.
     for(const d of [-1,1]){
-      const X=x+d*29,h=R(73*g)
-      for(let j=0;j<7;j++)rect(c,'#42203394',X-4+j*2,y-1+r(4),r(12)+4,2)
-      part(c,X,y-2,d,1,(fill,edge)=>{
-        fill(ink,[-9,0,-6,-h*.86,0,-h,6,-h*.86,9,0])
-        fill('#17665d',[-7,-1,-5,-h*.83,1,-h*.83,2,-1])
-        fill('#b85a22',[-6,-h*.84,0,-h,6,-h*.84])
-        fill(sun,[-6,-h*.84,0,-h,2,-h*.84])
-        edge(gold,[-6,-1,-5,-h*.83,4,-h*.83])
-        edge(gold,[-8,-6,8,-6],2)
-      })
-      if(h>48)stamp(c,{a:gold,b:sun},['.bbb.','b...a','b...a','.aaa.','..a..','bbaaa','..a..','..a..','..a..','.....','a.a.a','.aaa.','..a..','..a..','.....','aaaaa','.a.a.','..a..'],X-2,y-h*.75,1)
-      wing(c,x+10*d,b+2,d,39,13+6*sin(t*12),['#291830','#185358','#21968e',gold])
+      wing(c,x+10*d,b+2,d,36,16+12*sin(t*18),['#291830','#185358','#21968e',gold])
+      for(let j=0;j<3;j++){
+        const X=x+17*d,Y=b+j*8-10
+        path(c,gold,[x+6*d,Y,X,Y-3,X+d*4,Y+sin(j+t*16)*6],2)
+      }
     }
-    oval(c,ink,x,b,18,18);oval(c,brass,x,b,16,16);oval(c,gold,x,b-2,15,14);oval(c,sun,x,b-3,10,10)
-    oval(c,ink,x,b+10,7,9);oval(c,'#1a988f',x,b+11,5,6)
-    line(c,gold,x,b+5,x,b+17)
-    glint(c,x-6,b-11,5)
+    stamp(c,{k:ink,g:gold,h:sun,b:'#17435e',t:'#1b968c',l:mint},[
+      '...k....k','...kgkkgk','....kggk','..kkghhgkk','.kttggggttk',
+      '.kllttttltk','kggggggggggk','kltbbggbttbk','kltbtggbttbk',
+      'ktttbggbtbbk','.kttbggbbbk','.ktbbggbbbk','..kbbggbbk','...kkggkk','.....kk'
+    ],x-18,b-21,3)
+    glint(c,x-7,b-8,5)
   })
   emerge(c,'anubis',x,y,rise)
   alpha(c,g,()=>{
@@ -477,18 +460,28 @@ function winter(c,x,y,t){
     const Y=y-85
     oval(c,'#31375a',x+15,Y,31,31);oval(c,'#b4d8fc',x+15,Y-1,29,29)
     oval(c,'#fffbd8',x+17,Y-2,26,26)
+    for(const [dx,dy,w] of [[0,-12,5],[5,-16,3],[26,10,6],[29,4,3],[8,14,4]])
+      oval(c,'#e9d9b9',x+dx,Y+dy,w,w*.72)
+    // The distant pine tops scroll below the sleigh.
+    for(let j=0;j<5;j++){
+      const a=x+31+j*15-t*19,b=y-22-(j*13)%28
+      stamp(c,{k:'#202248',b:'#435c85',h:'#afd7ff',w:sun},[
+        '....w','...whh','...hbb','..whhbb','...bbk','..whbbk','.whhbbkk',
+        '...bkk','..whbbk','.whhbbkk','whhbbkkkk','...kkk'
+      ],a,b,2)
+    }
     const haze=random(381)
     for(let i=0;i<21;i++){
       const a=x+haze(107)-51*t,b=Y+7+haze(22)
       rect(c,'#58628b96',a,b,8+haze(19),3)
       rect(c,'#dfefff',a+2,b-1,2+haze(9))
     }
-    const X=x-52+211*t,b=Y+7+5*sin(t*11)
+    const X=x-42+167*t,b=Y-7+8*sin(t*11)
     oval(c,'#10132770',X+11,y-14,33,6)
-    sleigh(c,X,b,t)
-    path(c,sky,[X-18,b+5,X+9,b+5,X+14,b],2)
-    path(c,sun,[X+18,b-6,X+29,b-8,X+35,b-15,X+41,b-15])
-    glint(c,X+43,b-12,3,'#ff3639')
+    c.save();c.translate(R(X),R(b));c.scale(2,2)
+    sleigh(c,0,0,t)
+    c.restore()
+    glint(c,X+84,b-25,5,'#ff3639')
     const r=random(151)
     for(let j=0;j<18;j++)rect(c,j%3?sun:sky,x-34+r(128),y-((r(90)+100-t*94)%91),2,2)
     for(const [dx,w,h] of [[-22,15,5],[-6,13,8],[9,15,4],[31,20,5],[51,9,9],[63,13,7]]){

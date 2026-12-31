@@ -32,8 +32,13 @@ function common(c,id,x,y,t){
     const X=x-40+138*t,Y=y-52-16*sin(PI*t)-22*t
     alpha(c,g,()=>{
       oval(c,'#1a182780',X-6,y+2,18,3)
-      path(c,'#faf3df81',[X-57,Y+7,X-41,Y+5,X-33,Y+3,X-15,Y+3],2)
+      for(let i=0;i<8;i++){
+        const u=X-31-i*6,v=Y+4+sin(i*1.1+t*12)*3+i*1.4
+        oval(c,'#8085a099',u,v,4+i,2+i*.55)
+        oval(c,'#ffefced6',u-1,v-2,3+i*.64,1+i*.47)
+      }
       plane(c,X,Y,t)
+      gleam(c,X+12,Y-6,4*pulse(t,.2,.6),sun)
     })
     reveal(c,id,x,y,t)
     gleam(c,x+4,y-44,5*pulse(t,.48,.83),ice)
@@ -78,19 +83,17 @@ function common(c,id,x,y,t){
   if(id==='lupin'){
     reveal(c,id,x,y,t,.2,.45)
     alpha(c,g,()=>{
-      const X=x+45*smooth(t,.4,.84),Y=y-22-17*sin(t*6)
-      const w=R(3+10*abs(cos(t*11)))
-      oval(c,'#21192c86',X-6,y,13,3)
-      const tilt=R(5*sin(t*9))
-      for(let j=-w;j<=w;j++){
-        const h=Y-16+tilt*j/w
-        rect(c,ink,X+j,h,1,32)
-        if(abs(j)<w)rect(c,'#fff1cf',X+j,h+1,1,30)
-        if(abs(j)<w-2)rect(c,'#145958',X+j,h+3,1,26)
-      }
-      if(w>=8)stamp(c,{w:sun,r:red,g:gold},[
-        '.wwwwww.','.wgwwwg.','..gwww..','..rrrr..','wwwwwwww','..g..g..','...ww...'
-      ],X-7,Y-8,2)
+      // A stolen jewel vanishes under the brim of a silk hat.
+      const X=x+23+16*sin(PI*t),Y=y-28-33*sin(PI*t)
+      stamp(c,{k:ink,b:'#205052',h:'#4fa392',g:gold,r:red,w:sun},[
+        '..kkkkkkkkkk','..khhbbbbbbk','..khbbkkkkbk','..khbbkkkkbk','..khbbkkkkbk',
+        '..krrrgggrrk','..krrrgwgrrk','kkkkkkkkkkkkkk','khhbbbbbbbbbbk','.kkkkkkkkkkkk'
+      ],X-14,Y-10,2)
+      const b=Y+7+R(24*(1-smooth(t,.24,.67)))
+      if(t<.67)stamp(c,{k:ink,g:'#38ada6',w:sun,m:mint},[
+        '..kkkkk','.kwmmggk','kwmmggggk','.kmggggk','..kmgkk','...kgk','....k'
+      ],X-9,b,2)
+      gleam(c,X-4,b+2,pulse(t,.37,.76)*8,mint)
     })
     gleam(c,x+10,y-33,6*pulse(t,.47,.78),mint)
   }
@@ -107,13 +110,25 @@ function common(c,id,x,y,t){
     alpha(c,g,()=>{for(let i=0;i<4;i++)leaf(c,x-19+i*12,y+1,i%2?-1:1,9*g)})
   }
   if(id==='mummy'){
-    const h=y-9-q*18
-    alpha(c,g,()=>linen(c,[x-15,h+2,x-13,h-9,x+8,h-16,x+16,h-12,x+17,h-6]))
+    alpha(c,g,()=>{
+      // A painted burial mask lifts clear as the linen unravels.
+      const X=x+34*smooth(t,.25,.66),Y=y-47-26*q
+      stamp(c,{k:ink,b:'#215079',g:gold,s:'#b5592b',w:sun,t:'#55cebd'},[
+        '....kkkkk','..kkggwggkk','.kbbggtggbbk','kgggggwgggggk','kbbkwwgggkbbk',
+        'kgggkkgkkgggk','kbbgswgsggbbk','kggsggsggsggk','kbbksgggskbbk',
+        'kggbksgskbggk','kbbbkgtgkbbbk','kggbkgsgkbggk','.kkk.kgk.kkk'
+      ],X-19,Y-12,3)
+    })
     reveal(c,id,x,y,t,.08,.55)
     alpha(c,g,()=>{
-      const end=x+19+q*27,b=h-16+sin(t*16)*8
-      linen(c,[x-16,h-2,x-9,h+2,x+10,h-3,x+16,h-9,x+13,h-14])
-      linen(c,[x-14,h-10,x-5,h-8,x+11,h-14,end-10,b-5,end,b])
+      for(let j=0;j<2;j++){
+        const p=[]
+        for(let i=0;i<=12;i++){
+          const u=i/12
+          p.push(x-18+u*(32+36*q),y-9-j*11-20*q*u+6*sin(u*8-14*t+j))
+        }
+        linen(c,p)
+      }
     })
     dust(c,x,y,ramp(t,.31,.9),'#cf9a56')
   }
@@ -182,10 +197,17 @@ function common(c,id,x,y,t){
         'abccccccbcccccba.','aabccbbccccccbaa.','.acbbbcbbbbbbca..',
         'aa.aaaaaaaaaa.aa.'
       ],x-19,b-8,3)
-      oval(c,'#924a28',x-6,b-8,6,4);oval(c,gold,x-6,b-9,5,3)
-      gleam(c,x-7,b-11,4,sun)
-      stamp(c,{o:'#9d4c68',s:'#e7c7b6',w:sun},['.oo..oo.','owwoowwo','owwwwwwo','oswwwwso','.owwwwo.','.oswwo.','.os..so.','.o....o.'],x+3,b-20,2)
-      gleam(c,x+15,b-17,4,gold)
+      const lift=sin(PI*ramp(t,.02,.79)),X=x+18+13*q,Y=b-21-43*lift
+      if(t<.54)stamp(c,{k:'#683455',s:'#e09da4',h:'#a5d6ef',w:'#fffeed'},[
+        '..kk...kk','.kwwkkkwwk','kwwwwwwwwwk','kwhwwwwwwwk','khhwwwwwwhk',
+        '.khwwwwwhk','.kswwhwhhk','.kshhkwhhk','..khk.khsk','..kk...kk'
+      ],X-10,Y-9,2)
+      else{
+        oval(c,'#87383c',X,Y,10,11);oval(c,gold,X,Y-1,8,9)
+        oval(c,brass,X,Y,6,6);oval(c,gold,X,Y-1,5,5)
+        rect(c,sun,X-5,Y-8,6,2)
+      }
+      gleam(c,X-5,Y-7,9*pulse(t,.39,.74),sun)
     })
     reveal(c,id,x,y,t,.26,.57)
     gleam(c,x+11,y-39,6*pulse(t,.49,.82),'#ffb4e8')
@@ -208,14 +230,13 @@ function rare(c,id,x,y,t){
     alpha(c,g,()=>{
       pool(c,x,y,39,g)
       const X=x+8+28*z,Y=y-22-7*sin(t*7)
-      for(const [w,k] of [[25,ink],[23,'#b95025'],[21,gold],[19,'#74311f'],[17,'#267170'],[14,'#15394b']])oval(c,k,X,Y,w,w)
-      for(let j=0;j<12;j++){
-        const a=j*PI/6+q
-        const b=X+cos(a)*19,h=Y+sin(a)*19
-        rect(c,gold,b-1,h-1,2,2)
-        line(c,'#fab636',X+cos(a)*5,Y+sin(a)*5,X+cos(a+.31)*13,Y+sin(a+.31)*13,2)
-      }
-      rivet(c,X,Y,6)
+      // A bronze shield with a repoussé horse, swept up out of the surf.
+      for(const [w,k] of [[25,ink],[23,'#a54b25'],[21,gold],[18,'#74311f'],[16,'#184555']])oval(c,k,X,Y,w,w)
+      stamp(c,{k:ink,g:gold,b:'#ad5732',h:sun},[
+        '.....g..h','....hgggg','...hghgkg','..hgbhgggg','.hgbbhgkggg',
+        '..gbghgk.hg','..bghgg....','.bghgggb','..hggggbg','..ggbbbbgg'
+      ],X-11,Y-12,2)
+      path(c,sun,[X-21,Y-4,X-17,Y-12,X-11,Y-18,X-4,Y-21],2)
       gleam(c,X+15*cos(q*4),Y-19*sin(q*4),7*g)
     })
     reveal(c,id,x,y,t,.32,.57)
@@ -358,23 +379,20 @@ function rare(c,id,x,y,t){
   if(id==='witch'){
     alpha(c,g,()=>{
       oval(c,'#2414349e',x+4,y,23,5)
-      // Broken turns share a moving spine, with loose dirt at the rim.
-      for(let i=0;i<39;i++){
-        const u=i/38,a=x+8+12*sin(u*5+t*9),b=y-63*u
-        const w=4+u*u*22+3*sin(13*u+t*16)
-        oval(c,i%3?'#23394a':'#294e50',a,b,w,4)
+      // Green smoke curls from a bubbling cauldron.
+      for(let i=0;i<12;i++){
+        const u=(i/12+t*1.5)%1,a=x+6+27*u+sin(u*9+t*6)*13,b=y-13-u*67
+        const w=4+8*sin(u*PI)
+        oval(c,'#193648',a,b,w+2,w)
+        oval(c,'#316054',a,b-1,w,w*.87)
+        oval(c,'#73ac52',a-2,b-3,w*.68,w*.53)
+        rect(c,'#beed71',a-3,b-w+2,4,2)
       }
-      for(let i=0;i<96;i++){
-        const u=i/95,r=22*u-t*18
-        if(cos(r)<-.35||i%17===0)continue
-        const a=x+8+12*sin(u*5+t*9)+sin(r)*(5+u*u*22),b=y-63*u
-        rect(c,'#427864',a-4,b,7,3)
-        rect(c,i%3?'#69ab79':'#a2d687',a-2,b-1,3+i%5)
-      }
-      for(let j=0;j<8;j++){
-        const a=j*4+t*16,b=y-6-j*9,X=x+13+(j*3+12)*sin(a)
-        rect(c,'#441f35',X,b,8,5);rect(c,'#bd6e52',X,b,7,2)
-      }
+      stamp(c,{k:ink,s:'#473651',h:'#81718a',g:'#9fdb50',w:sun},[
+        '....g...gg','..ggwggggggg','kkkkkkkkkkkkkk','khhhhhhhsssssk',
+        '.kksssssssskk','.khhssssssssk','khhsssssssskkk','khssssssskkkkk',
+        '.kssssskkkkkk','..kksskkkkkk','..kk.kkkk.kk'
+      ],x+10,y-22,2)
     })
     const u=smooth(t,.28,.71)
     shadow(c,x,y,u);alpha(c,u,()=>drawCel(c,pose(id),x+19*(1-u),y-34*(1-u)))
