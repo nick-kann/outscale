@@ -6,5 +6,5 @@ const source = 'const fighters='+JSON.stringify(require('./roster.cjs'))+'\n'+mo
 const api = `fighters, cards, styles, starter, policies, botNames, runBot, chooseLevel,
  publicView, chooseBot, resolveRound, validate, legal, exchange, progressOf, units,
  mine, spawn, at, X, Y, label, randomStream, createMatch, rootChoices, moveKey,
- rulesVersion, optionKey, sceneFor, tacticalPlans, tacticalBoard, boardIndex, baseId, cells, rays, lookup, distance, blocker, freeHomes, passive`
+ rulesVersion, eventAt, optionKey, sceneFor, tacticalPlans, tacticalBoard, boardIndex, baseId, cells, rays, lookup, distance, blocker, freeHomes, passive`
 module.exports = {...Function(source + '\nreturn {' + api + '}')(), source}

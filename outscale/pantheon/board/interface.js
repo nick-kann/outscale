@@ -58,7 +58,7 @@ const unitSize=id=>round(min(49+(baseId(id)==='robin'?4:0),(btm-topY)/7+6+(baseI
 const foot=k=>feet(X(k),Y(k)),mid=k=>view(X(k)+.5,Y(k)+.5)
 const skin=(k,pal,type)=>inlay(X(k),Y(k),pal,type)
 const planning=()=>({...start,...Object.fromEntries(summons.map(u=>[u.id,u]))})
-const planIndex=()=>boardIndex(start,state.marks,state.teams)
+const planIndex=()=>boardIndex(start,state.marks,state.teams,eventAt(state.map,state.round))
 const reservedBy=(k,except)=>Object.entries(orders).some(([id,o])=>id!==except&&destinations(o).includes(k))
 const home=()=>freeHomes(start,0,planIndex()).filter(k=>!lookup(planning(),k)&&!reservedBy(k))
 const used=id=>summons.some(u=>u.id===id)||orders.odysseus?.passenger===id
@@ -101,7 +101,8 @@ function showBank(id,count){
 function arenaNav(picking){
  for(const id of ['strand','valley'])$(id).hidden=$(id).disabled=!picking
  $('arenaName').hidden=picking
- if(!picking)$('arenaName').textContent=$(valley?'valley':'strand').textContent
+ if(!picking)arenaEvents.sync()
+ else arenaEvents.stop()
 }
 function sections(){
  $('omens').textContent=''

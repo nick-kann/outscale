@@ -15,7 +15,7 @@ export function gameService(core){
  function start(r,now){
   delete r.lobby
   r.game++
-  r.match=core.createMatch(r.decks,crypto.getRandomValues(new Uint32Array(1))[0])
+  r.match=core.createMatch(r.decks,crypto.getRandomValues(new Uint32Array(1))[0],r.version===core.rulesVersion?r.map:undefined)
   r.match.version=r.version
   r.review=null
   r.locks=[null,null]
@@ -29,7 +29,7 @@ export function gameService(core){
    tokens:[token],invite,decks:[null,null],timed:false,lobby:{ready:[false,false],chat:[]}}
   requireRule(valid(cmd.deck),'deck')
   return {version:core.rulesVersion,game:0,revision:1,expires:now+inviteLife,
-   tokens:[token],invite,decks:[cmd.deck],timed:cmd.timed===true}
+   map:cmd.map==='valley'?'valley':'strand',tokens:[token],invite,decks:[cmd.deck],timed:cmd.timed===true}
  }
  function resolve(r,timeout){
   const before=r.match

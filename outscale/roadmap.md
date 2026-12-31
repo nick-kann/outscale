@@ -47,6 +47,8 @@ The default [`relics-5` calendar](balance/relics-v5.json) uses [proposal 8](rost
 
 ## Devlog and backlog
 
+- [x] **Pantheon arena events in v5** — [Round timing](pantheon/board-design.md#arena-events) and the [forecast](pantheon/board/arena-events.js) use a one-round event every fourth round. The countdown appears briefly above the board every round. Tap the icon beside the map name to reopen the forecast. The [Ash Storm example](pantheon/board/event-demo.js) shows Robin moving next to Tin while basic attacks are disabled for both sides. The [matched trials](pantheon/playtests/arena-events.md) track Forward Volley with and without Tin on the opposing side. Next, test how shot direction affects ranged stacks, individual shooters and rush on both maps.
+
 - [x] **Pantheon combat playback** — [Damage feedback](pantheon/board/impacts.js) starts on contact. Lost HP drains over a quarter second. Full blocks show Guard and simultaneous hits share a number. Confirmed both views, rescues, rewinds, reduced motion, delayed damage and all 90 signature effects in Chromium. The local multiplayer check now observes both Kraken reactions during playback and passed through rematch. In the next playtest, ask who took damage and how much before opening the log.
 
 - [x] **Pantheon range previews** — [Board controls](pantheon/board/README.md) show attack and skill range with no extra buttons. Inspect a fighter and tap again to switch ranges for 23 abilities. Checked placement, blocked shots, healing, target confirmation and both viewing directions in Chromium on phone and desktop layouts. In the next first-time playtest, ask a player to point out where Florence can heal and which angled shot Zeus can start before they place either fighter.

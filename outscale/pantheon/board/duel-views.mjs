@@ -1,7 +1,7 @@
 // Both clients resolve in host coordinates, including deterministic hit ties.
 // Flip only at the UI boundary. Undrawn cards, rival hand and pending plans
 // never need to cross the wire.
-export function duelViews({fighters,createMatch,resolveRound,sceneFor,validate,baseId,spawn,legal,boardIndex,optionKey}){
+export function duelViews({eventAt,fighters,createMatch,resolveRound,sceneFor,validate,baseId,spawn,legal,boardIndex,optionKey}){
  const cell=k=>k+6-2*(k%7)
  const id=v=>v.startsWith('r-')?baseId(v):'r-'+v
  const seat=s=>s===0||s===1?1-s:s
@@ -43,8 +43,8 @@ export function duelViews({fighters,createMatch,resolveRound,sceneFor,validate,b
   s.winner=seat(s.winner)
   return s
  }
- function initial(deck,seed,side){
-  const s=createMatch([deck,deck],seed)
+ function initial(deck,seed,side,map){
+  const s=createMatch([deck,deck],seed,map)
   const other=s.teams[1-side]
   other.hand=[];other.pile=[];other.captain=null
   return s
@@ -67,7 +67,7 @@ export function duelViews({fighters,createMatch,resolveRound,sceneFor,validate,b
    if(team.played.length+claimed.length>10||claimed.some(k=>typeof k!=='string'||!Object.hasOwn(fighters,k)||team.played.includes(k)))throw Error('Bad recruit')
    team.hand=claimed
   }
-  const idx=boardIndex(s.board,s.marks,teams)
+  const idx=boardIndex(s.board,s.marks,teams,eventAt(s.map,s.round))
   const out={orders:{},drops:drops.map(([key,k])=>spawn(key,k,!!side))}
   const seen=new Set()
   for(const [key,signature,passenger,assist] of orders){

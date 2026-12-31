@@ -1,3 +1,14 @@
+// A ridge displaces each center fighter once. Never pass the home edge.
+function raiseRidge(board,marks){
+ const blocked=new Set(marks.filter(m=>m.kind==='cover'||m.kind==='wall').map(m=>m.k))
+ for(const u of units(board))blocked.add(u.k)
+ for(const u of units(board))if(X(u.k)===3){
+  for(let i=1;i<=3;i++){
+   const k=u.k+(u.foe?i:-i)
+   if(!blocked.has(k)){u.k=k;break}
+  }
+ }
+}
 // One resolver for the worker, tournament and duel. Intermediate boards and
 // cues exist only for playback. Never mutate a position cached by search.
 function exchange(state,plans,record=true){
@@ -452,6 +463,10 @@ function exchange(state,plans,record=true){
  const exhausted=round>=12||teams.every((t,i)=>t.played.length+spent[i].length===10)
  const winner=score[0]!==score[1]?(score[0]>score[1]?0:1):round>=20||exhausted&&!units(final).length?-1:null
  const result={final,marks,winner,dead,spent,energy}
+ if(winner===null&&eventAt(state.map,round+1)==='ridge'){
+  if(record)result.beforeRidge=copyBoard(final)
+  raiseRidge(final,marks)
+ }
  if(!record)return result
  return {...result,opening,protectedBoard,orders,drops,horses,fired,attacks,damage,blocked,shields,heals,hits,fallen,saved,alive,steps,moved,after,delayed,notes,crossings,score,events}
 }

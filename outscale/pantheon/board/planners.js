@@ -5,7 +5,7 @@ const botNames={current:'Current',tactics:'Tactics',lookahead:'Lookahead',mcts:'
 const personas=Object.values(styles)
 const bestIndex=arr=>arr.reduce((i,x,j)=>x>arr[i]?j:i,0)
 const leftOf=g=>g.foe?6:0
-function tacticalBoard(v,s,index=boardIndex(v.board,v.marks,v.teams)){
+function tacticalBoard(v,s,index=boardIndex(v.board,v.marks,v.teams,eventAt(v.map,v.round))){
  const {board,marks,round}=v,us=index.sides[s],them=index.sides[1-s]
  const goals=new Set()
  for(const u of them)if(progressOf(u)===5)
@@ -272,7 +272,7 @@ function nextPosition(v,boardResult,ownHand,otherHand,a,b,deck,rand){
  const s=v.seat
  const us=futureHand(v.teams[s],ownHand,boardResult,s,deck,v.round,rand)
  const enemy=futureHand(v.teams[1-s],otherHand,boardResult,1-s,unknownPool,v.round,rand)
- return {round:v.round+1,board:boardResult.final,marks:boardResult.marks,seat:s,
+ return {map:v.map,round:v.round+1,board:boardResult.final,marks:boardResult.marks,seat:s,
   hand:us.hand,rival:enemy.hand,teams:s?[enemy.team,us.team]:[us.team,enemy.team]}
 }
 function sampleIndex(probs,r){
@@ -369,7 +369,7 @@ function treePlan(v,root,style,deck,rand,stats,iterations=672){
   if(!arms.has(key)){
    // A history fixes the board, marks and energy. Cache their legal choices
    // locally, keeping sampled hands and bandit rewards separate.
-   h.index??=boardIndex(p.board,p.marks,p.teams)
+   h.index??=boardIndex(p.board,p.marks,p.teams,eventAt(p.map,p.round))
    h.tactics[side]??=tacticalBoard(p,side,h.index)
    const plans=tacticalPlans(h.tactics[side],hand,side===s?style:styles.rush,rand,3,false,true)
    arms.set(key,band(plans))

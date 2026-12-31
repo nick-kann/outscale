@@ -4,7 +4,7 @@
 
 Choose **Two players → Create lobby**. Use **Copy link** to invite an opponent. The first guest to open the link takes the second seat. Unclaimed invites expire after ten minutes.
 
-The host picks **Ashen Strand** or **Laurel Falls** in the lobby. Both players see the same arena. Switching maps keeps your deck selection and clears both ready confirmations. The arena stays fixed through the duel, reloads and rematches.
+The host picks **Ashen Strand** or **Laurel Falls** in the lobby. Both players see the same arena. Switching maps keeps your deck selection and clears both ready confirmations. The arena stays fixed through the duel, reloads and rematches. In new rooms, the map determines the [event every fourth round](../board-design.md#arena-events). Both seats see the same forecast. The ridge pushes fighters before either player plans the new round.
 
 Use the arrows to select a preset, or open **Browse decks** for the full list and custom deck editor. Both players can choose before or after the guest joins. Hover over a lobby portrait or a deck sprite to read the fighter’s card. Click or tap to keep it open. Press Escape or tap outside to close it. Your opponent sees your ready status and chat messages. Your deck stays private. Choose **Ready up** to confirm, or **Unready** to change your deck before the other player confirms. The duel begins as soon as both players are ready.
 
@@ -24,7 +24,7 @@ The [original architecture](../design-review.md#technology) uses a Worker and on
 
 [Room rules](rooms/game.mjs) validate both decks, shuffle on the server and verify compact orders with the shared [engine](engine.js) and [seat adapter](duel-views.mjs). Game, round and seat identify each lock. A repeated identical lock is safe. Stale or changed locks are rejected. The room serializes operations, persists before acknowledging and resolves once. The server retains the last replay until both players have advanced. The [client](saved-duel.js) receives its own hand, public state and projected replay. Neither draw pile, the rival hand, a hidden passenger during replay nor the rival's pending orders are returned.
 
-Each browser generates a private random credential and keeps it in local storage. The server stores only its digest. The invite and seat credentials differ. Reopening an invite cannot reclaim another person's seat. The service sees private game data, so do not log request bodies, invites, credentials or raw snapshots. One alarm per room handles deadlines and cleanup. Room transport v3 and the board rules version are separate. New rooms use board v4. The Worker accepts board v3 clients for existing v3 rooms, which keep their version through subsequent turns and rematches. Updated clients hide follow moves in those rooms. New peer matches require matching board versions.
+Each browser generates a private random credential and keeps it in local storage. The server stores only its digest. The invite and seat credentials differ. Reopening an invite cannot reclaim another person's seat. The service sees private game data, so do not log request bodies, invites, credentials or raw snapshots. One alarm per room handles deadlines and cleanup. Room transport v3 and the board rules version are separate. New rooms use board v5. Existing v3 and v4 rooms keep their original rules through turns and rematches, without arena events. New clients can finish older rooms. Updated clients hide follow moves in v3 rooms. New peer matches require matching board versions.
 
 ## Deployment and cost
 

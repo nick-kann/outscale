@@ -281,7 +281,13 @@ function planUI(){
  for(const b of $('commands').children){
   const a=b.dataset.action;b.setAttribute('aria-pressed',a===action)
   if(a==='skill')b.lastChild.textContent=id==='hades'?'Underworld':power
-  const unavailable=a!=='hit'&&choices(id,a).length===0
+  // Spotting can still grant a shot through a signature.
+  if(a==='hit'){
+   const storm=eventAt(state.map,state.round)==='storm'
+   b.disabled=storm&&!choices(id,a).length
+   b.lastChild.textContent=storm?(b.disabled?'Attack · Storm':'Spotted shot'):'Attack'
+  }
+  const unavailable=a==='hit'?b.disabled:choices(id,a).length===0
   b.classList.toggle('unavailable',unavailable)
   b.setAttribute('aria-label',(a==='skill'?power+' details':b.textContent)+(unavailable?', unavailable':''))
  }
@@ -390,6 +396,7 @@ function attackRange(id,k,targets=[]){
  for(const tile of cells){
   if(tile===k||distance(k,tile)>r*r)continue
   if(targets.some(o=>o.k===tile)){rangeLabels.set(tile,', Attack target');continue}
+  if(!eventAllows(index.tiles.event,k,tile))continue
   const occupant=index.tiles[tile]
   if(blocker(start,k,tile,index.tiles)){
    if(occupant&&occupant.foe!==foe)blockedMark(tile)
@@ -546,7 +553,8 @@ function showThreat(){
  abilityDetails(id,u)
  const controls=[['‹ Back',closeThreat,'quiet']]
  if(inspectIds.length>1)controls.push(['Next',()=>inspectSide(+u.foe,inspectIds[(inspecting+1)%inspectIds.length]),'go'])
- let title=start[id]?'Basic attack range':'Acts next round'
+ const storm=eventAt(state.map,state.round)==='storm'
+ let title=start[id]?(storm?short(id):'Basic attack range'):'Acts next round'
  if(canInspectSkill(u))title=pressVerb()+' '+short(id)+' for '+(inspectSkill?'attack':'skill')+' range'
  if(!inspectSkill&&u.foe&&inspectReturn==='plan'&&action==='hit'){
   const from=start[active].k,obstacle=blocker(start,from,u.k,planIndex().tiles)
@@ -555,5 +563,5 @@ function showThreat(){
  }
  const pattern=skillPatterns[baseId(id)]
  const reach=inspectSkill?pattern.radius+(pattern.shape==='diagonal'?' diagonal steps':' tiles'):''
- footnote(title,inspectSkill?'Skill range · '+reach:fighterStats(u),controls)
+ footnote(title,inspectSkill?'Skill range · '+reach:storm&&start[id]?'Ash Storm · No basic attacks':fighterStats(u),controls)
 }

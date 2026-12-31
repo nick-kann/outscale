@@ -1,4 +1,4 @@
-const seats=duelViews({fighters,createMatch,resolveRound,sceneFor,validate,baseId,spawn,legal,boardIndex,optionKey})
+const seats=duelViews({eventAt,fighters,createMatch,resolveRound,sceneFor,validate,baseId,spawn,legal,boardIndex,optionKey})
 let room=null
 const randomSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0]
 const hex=buf=>Array.from(new Uint8Array(buf),n=>n.toString(16).padStart(2,'0')).join('')
@@ -28,7 +28,7 @@ function hideTurn(title,go,button='Ready'){
 }
 function startLocal(first,second){
  const r=room={local:true,side:0,decks:[first,second]}
- r.match=createMatch(r.decks,randomSeed())
+ r.match=createMatch(r.decks,randomSeed(),currentMap())
  hideTurn('Player one',()=>enterRound(r.match))
 }
 function nextDuelRound(){
@@ -71,7 +71,7 @@ function newOnlineMatch(r){
  r.hall?.remove()
  closeSheet()
  r.game++;r.again=r.otherAgain=false
- r.match=seats.initial(deck,randomSeed(),r.side)
+ r.match=seats.initial(deck,randomSeed(),r.side,currentMap())
  enterRound(seats.position(r.match,r.side))
 }
 function openRoom(join,lobby=false){
@@ -81,6 +81,8 @@ function openRoom(join,lobby=false){
  }
  const r=room={local:false,side:join?1:0,game:0}
  const code=join||ticket()
+ // Direct legacy links have no map handshake. Both seats use the default arena.
+ if(!lobby)arena(false)
  const link=location.origin+location.pathname+'#duel=v2-'+code
  if(lobby)openPeerLobby(r,link+'-lobby')
  else{

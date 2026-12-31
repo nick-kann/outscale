@@ -1,8 +1,10 @@
 # Pantheon board prototype
 
-The shared board source, optimized bots, two arenas and review demos are here on `main`. The [handoff](../PANTHEON-HANDOFF.md) tracks gameplay decisions and [tournament results](../playtests/board-90.md). See the [Raider trials](../playtests/raider.md) and [Heavenly Palm and advancing ranged armies](../playtests/counterplay.md) for bot decisions, matchups, seeds and replay commands. The [retired eight-card game](../README.md#agent-handoff) stays local. Pages publishes only `dist/play/` from this directory, under `/pantheon/`.
+The shared board source, optimized bots, two arenas and review demos are here on `main`. The [handoff](../PANTHEON-HANDOFF.md) tracks gameplay decisions and [tournament results](../playtests/board-90.md). See the [arena event trials](../playtests/arena-events.md), [Raider trials](../playtests/raider.md) and [Heavenly Palm and advancing ranged armies](../playtests/counterplay.md) for bot decisions, matchups, seeds and replay commands. The [retired eight-card game](../README.md#agent-handoff) stays local. Pages publishes only `dist/play/` from this directory, under `/pantheon/`.
 
 **Standalone bot trial.** All 90 fighters are available in Edit deck. Choose Edit rival deck before changing cards to give any bot a custom lineup for this session. Reset in that view restores its preset. Choose secondary options such as a passenger or wish before confirming the tile. [Implementation notes](RULES.md) describe the current rulings, effect events and seat-specific playback. The standalone trial retains its original sprites for comparisons. The new picker entry uses the [90-fighter animation library](../motion/README.md).
+
+**Arena events** · Tap the event icon beside the map name for the [rules](../board-design.md#arena-events) and a [short example](event-demo.js). A short countdown appears above the board at the start of each round and pulses three times before it fades. The device’s Reduce Motion setting keeps the badge steady for the same duration. The icon keeps the count, shows an exclamation mark one round ahead and lights up during the event. Every fourth round, Ash Storm disables basic attacks for both sides on Ashen Strand. Movement and signatures still work. On Laurel Falls, Rising Ridge pushes fighters back from the middle and blocks basic shots across it.
 
 **Runner warning** · During summoning, a red tile with an exclamation mark shows where to block a runner two steps away. It turns gold when targeted. The warning only appears if the next step is clear and you can deploy on that tile. Once the runner advances to one step away, that tile closes to new summons.
 
@@ -131,7 +133,7 @@ The [effects builder](effect-build.mjs) packages drawing functions and timings f
 From the repository root, run the focused board, Palm and archived practice tests. The board tests cover 2,401 sight lines, the baseline abilities, hidden hands and forecast agreement with full playback.
 
 ```sh
-node --test outscale/pantheon-legendary.test.mjs outscale/pantheon-friends.test.mjs outscale/pantheon-collection.test.mjs outscale/pantheon-board.test.mjs outscale/pantheon-palm.test.mjs outscale/pantheon.test.mjs
+node --test outscale/pantheon-events.test.mjs outscale/pantheon-legendary.test.mjs outscale/pantheon-friends.test.mjs outscale/pantheon-collection.test.mjs outscale/pantheon-board.test.mjs outscale/pantheon-palm.test.mjs outscale/pantheon.test.mjs
 ```
 
 For additional checks, run the following from `outscale/pantheon/board/` after building. The browser scripts use Python 3, Playwright and Chromium. They start temporary loopback servers. Set `CHROMIUM` to override the browser path. The [playtest flow](tests/play.py) substitutes a local channel for the PeerJS network layer. Use the [saved-room test](MULTIPLAYER.md#local-verification) for v3. For an opt-in [external relay test](tests/link.py), run `python3 tests/link.py` after building or `python3 tests/link.py https://playoutscale.com/pantheon/` after deploy. It isolates two Chromium profiles, blocks guest WebRTC, drops the socket, plays to a win, rematches, simulates two minutes away with a dead socket and checks that the same locked orders resolve on return. Separately test a real invite on two devices, including a rematch and leaving.
@@ -144,6 +146,7 @@ python3 tests/follow.py
 python3 tests/runner_warning.py
 python3 tests/finish.py
 python3 tests/ranges.py
+python3 tests/arena_events.py
 python3 tests/desktop.py
 python3 tests/legendary.py
 python3 tests/effects.py

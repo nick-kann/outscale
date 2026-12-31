@@ -1,7 +1,41 @@
+// The ability and arena readers share the same stage, portraits and health bars.
+function exampleStage(c){
+ function tile(x,y,w,tint){
+  pix(c,x-w+2,y-5,'#161525',2*w-3,14)
+  pix(c,x-w+1,y-4,'#655166',2*w-1,10)
+  pix(c,x-w,y-2,'#403649',2*w+1,7)
+  pix(c,x-w+2,y-4,'#504052',2*w-3,3)
+  pix(c,x-w+3,y+6,'#392c3e',2*w-5,2)
+  pix(c,x-w+2,y+5,tint||'#866675',2*w-3)
+  if(tint){
+   pix(c,x-w+1,y+3,tint,2,3);pix(c,x+w-2,y+3,tint,2,3)
+   pix(c,x-w+3,y-4,tint,2*w-5)
+  }
+ }
+ function bitmap(img,x,y,flip,size,opacity=1){
+  if(!img.naturalWidth||opacity<=0)return
+  c.save();c.globalAlpha=opacity
+  c.translate(x,y);c.scale(flip?-1:1,1)
+  c.drawImage(img,-size/2,-round(size*1.125),size,round(size*1.125))
+  c.restore()
+ }
+ function health(x,y,full,hp,foe){
+  const barY=max(18,y-44),step=full>5?5:6,left=x-floor(step*full/2)
+  pix(c,left-1,barY-1,'#100d18',step*full+1,6)
+  for(let i=0;i<full;i++){
+   pix(c,left+i*step,barY,i<hp?foe?'#da623a':'#368bc8':'#463646',step-1,4)
+   if(i<hp)pix(c,left+i*step,barY,foe?'#ffbf75':'#9df5ff',step-1,2)
+  }
+  return barY
+ }
+ return {tile,bitmap,health}
+}
+
 // Pocket-sized examples in the ability reader. Only the caster needs an
 // animation sheet. Training partners use the same small bitmaps as the board.
 const abilityDemo=(()=>{
  const c=$('abilityDemo').getContext('2d')
+ const {tile,bitmap,health}=exampleStage(c)
  c.imageSmoothingEnabled=false
  c.textAlign='center'
  c.lineJoin='round'
@@ -20,18 +54,6 @@ const abilityDemo=(()=>{
   c.fillStyle=color
   c.fillText(s,x,y)
   c.restore()
- }
- function tile(x,y,w,tint){
-  pix(c,x-w+2,y-5,'#161525',2*w-3,14)
-  pix(c,x-w+1,y-4,'#655166',2*w-1,10)
-  pix(c,x-w,y-2,'#403649',2*w+1,7)
-  pix(c,x-w+2,y-4,'#504052',2*w-3,3)
-  pix(c,x-w+3,y+6,'#392c3e',2*w-5,2)
-  pix(c,x-w+2,y+5,tint||'#866675',2*w-3)
-  if(tint){
-   pix(c,x-w+1,y+3,tint,2,3);pix(c,x+w-2,y+3,tint,2,3)
-   pix(c,x-w+3,y-4,tint,2*w-5)
-  }
  }
  function stage(ex,t,still){
   const {id,hero,columns}=ex,w=spread[columns]/2-1
@@ -71,13 +93,6 @@ const abilityDemo=(()=>{
   }
   if(u.bump)x+=u.bump*18*sin(PI*ramp((t-.85)/.88))
   return {x:round(x),y:round(y),p}
- }
- function bitmap(img,x,y,flip,size,opacity=1){
-  if(!img.naturalWidth||opacity<=0)return
-  c.save();c.globalAlpha=opacity
-  c.translate(x,y);c.scale(flip?-1:1,1)
-  c.drawImage(img,-size/2,-round(size*1.125),size,round(size*1.125))
-  c.restore()
  }
  // Ra, Anubis and Hades share one carved stone. Rasterize it only on first use.
  let headstone
@@ -205,13 +220,7 @@ const abilityDemo=(()=>{
    }
   }
   // Keep numbers clear of faces, even on the upper step of a diagonal.
-  const foe=u.foe!==ex.rival
-  const barY=max(18,y-44),step=full>5?5:6,left=x-floor(step*full/2)
-  pix(c,left-1,barY-1,'#100d18',step*full+1,6)
-  for(let i=0;i<full;i++){
-   pix(c,left+i*step,barY,i<hp?foe?'#da623a':'#368bc8':'#463646',step-1,4)
-   if(i<hp)pix(c,left+i*step,barY,foe?'#ffbf75':'#9df5ff',step-1,2)
-  }
+  const barY=health(x,y,full,hp,u.foe!==ex.rival)
   if(shield){
    const sx=x-8,sy=barY-16
    for(let i=0;i<10;i++){

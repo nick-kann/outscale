@@ -1,6 +1,6 @@
 # Pantheon shared board handoff
 
-**Shared board v4** — [All 90 fighters](board/README.md) are playable from [Pantheon Beta](https://playoutscale.com/pantheon/) on the OUTSCALE picker. See [the tournament](playtests/board-90.md), [the Raider follow-up](playtests/raider.md), [Palm and ranged counterplay](playtests/counterplay.md) and [implementation assumptions and replay contract](board/RULES.md). Next, review counterplay and the draft rulings with people. The game loads the finished fighter clips. Both board builds use the summon and ability drawings from the effects studies.
+**Shared board v5** — [All 90 fighters](board/README.md) are playable from [Pantheon Beta](https://playoutscale.com/pantheon/) on the OUTSCALE picker. See [the tournament](playtests/board-90.md), [the Raider follow-up](playtests/raider.md), [Palm and ranged counterplay](playtests/counterplay.md) and [implementation assumptions and replay contract](board/RULES.md). Next, review counterplay and the draft rulings with people. The game loads the finished fighter clips. Both board builds use the summon and ability drawings from the effects studies.
 
 | If you are working on… | Start here |
 |---|---|
@@ -12,6 +12,8 @@
 Keep the shared board on its own rules version. Publish only `board/dist/play/` at `/pantheon/`. The homepage Beta button and old practice bookmarks with `?pantheon=1` lead to the shared board. Keep the eight-card game and its replays local. See the [Pages file list](../../.github/workflows/pages.yml). Team Draft and Gauntlet remain independent.
 
 ## Rules and roster sources
+
+**Arena rules in v5.** [Arena events](board-design.md#arena-events) apply to new mapped games. On Ashen Strand, check that Ash Storm disables basic attacks for both sides even at point-blank range. Movement and signatures stay available. The [event reader](board/event-demo.js) shares its stage with fighter abilities. [Arena art](board/arena-art.js) draws the ash and the mossy limestone used in the ridge example and on the field. Build the client and room worker together before release. Existing v3 and v4 rooms retain their original rules. Check the round countdown, event icon, reduced motion and mirrored positions with `python3 tests/arena_events.py` from the board folder and `node --test outscale/pantheon-events.test.mjs` from the root. See the [event trials](playtests/arena-events.md) for current scores, the earlier prototypes and the next balance checks. Straight shots, reduced damage up close and experimental card edits are outside v5.
 
 **Range previews.** [Skill patterns](board/ranges.js) describe open-board geometry. The planning view checks current sight and draws target arrows from legal orders. When changing reach, check the card text, the pattern and the sample animation together. Build and run `python3 tests/ranges.py` from the board folder. Try Florence on A4, inspect her twice and check that the two-tile heal crosses an ally. Check Zeus at D4 with no enemies, then add cover. The blue attack and gold skill previews use the same distance rule.
 

@@ -50,6 +50,7 @@ const goalLetters={
 function openingGoals(){
  const goal=$('goals'),c=goal.getContext('2d')
  goal.height=round(btm)+8
+ goal.style.setProperty('--flag-top',floor(topY)+'px')
  const y=round((56+topY)/2)
  const text=goal.getAttribute('aria-label').toUpperCase()
  const width=text.length*12-2

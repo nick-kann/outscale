@@ -9,9 +9,10 @@ function returnLobby(){
 }
 function startDuel(){
  seed=crypto.getRandomValues(new Uint32Array(1))[0]
- enterRound(createMatch([deck,rivalDeck()],seed))
+ enterRound(createMatch([deck,rivalDeck()],seed,valley?'valley':'strand'))
 }
 function enterRound(s){
+ const before=scene?.final
  const horses=s.round>1&&scene?scene.horses:[]
  lastDraw=state&&s.round>1?s.teams[0].hand.find(k=>!state.teams[0].hand.includes(k)):null
  state=s;ignoreClickUntil=0;serial++;stopTimer();cancelAnimationFrame(frameId)
@@ -22,6 +23,8 @@ function enterRound(s){
  mode='deal';makeHand();render()
  if(s.round===1)openingGoals()
  if(!hand.some(possible)&&roster.length)toOrders()
+ arenaEvents.displace(before)
+ arenaEvents.announce()
  if(horses.length)battleArt.uncover(horses.map(h=>lookup(start,h.k)).filter(Boolean),true)
 }
 function reveal(){

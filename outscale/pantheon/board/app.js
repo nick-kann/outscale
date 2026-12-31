@@ -39,6 +39,7 @@ function layout(force=false){
   c.canvas.width=W;c.canvas.height=(c===ground||c===ink)?H-200:H;c.imageSmoothingEnabled=false
  }
  surface()
+ if(state&&['film','ready','waiting'].includes(mode))arenaEvents.sync()
  if(!$('goals').hidden)openingGoals()
  if(wide)paintPanorama(fieldHeight+1)
  if(playEdition){paintDeckSky();reactions.layout()}
@@ -100,7 +101,7 @@ async function init(){
  $('theirSide').onclick=()=>inspectSide(1)
  $('strand').onclick=()=>arena(false);$('valley').onclick=()=>arena(true)
  window.addEventListener('keydown',e=>{
-  if(e.repeat)return
+  if(e.repeat||$('eventCard').open)return
   if(e.key==='Escape'){
    if(!$('sheet').hidden)dismissSheet()
    else if(grab)cancelGrab()

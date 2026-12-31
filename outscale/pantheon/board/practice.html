@@ -114,13 +114,25 @@ footer{left:22px;right:22px}
 </style></head>
 <body>
 <nav aria-label="Arena">
-<span id="arenaName" hidden></span>
+<span id="arenaName" hidden><span id="mapTitle"></span><button id="eventInfo" hidden aria-haspopup="dialog" aria-controls="eventCard"><canvas width="19" height="16" aria-hidden="true"></canvas></button></span>
 <button id="strand" aria-pressed="true">Ashen Strand</button><button id="watch"></button><button id="valley" aria-pressed="false">Laurel Falls</button>
 </nav>
+<dialog id="eventCard" aria-labelledby="eventName">
+<div class="forecastTime"><canvas width="19" height="16" aria-hidden="true"></canvas><small id="eventWhen"></small></div>
+<h2 id="eventName"></h2>
+<figure>
+ <canvas id="eventDemo" width="288" height="144" aria-hidden="true"></canvas>
+ <figcaption id="eventCaption"></figcaption>
+</figure>
+<p id="eventRule"></p>
+<p>Movement and signatures work as usual.</p>
+<small>Every fourth round · Lasts one round</small>
+<form method="dialog"><button>Got it</button></form>
+</dialog>
 <main id="viewport">
 <div id="play">
 <div id="arena"><div id="field">
-<canvas id="world"></canvas><canvas id="vista" aria-hidden="true" hidden></canvas><canvas id="breeze" aria-hidden="true"></canvas><canvas id="weather" aria-hidden="true"></canvas><canvas id="board"></canvas><div id="sparks"></div><div id="bodies"></div><div id="cover"></div><canvas id="aim"></canvas><canvas id="focusMark" hidden aria-hidden="true"></canvas><canvas id="cue" width="36" height="36" hidden aria-hidden="true"></canvas><div id="hit"></div>
+<canvas id="world"></canvas><canvas id="vista" aria-hidden="true" hidden></canvas><canvas id="breeze" aria-hidden="true"></canvas><canvas id="weather" aria-hidden="true"></canvas><canvas id="terrain" aria-hidden="true" hidden></canvas><canvas id="board"></canvas><div id="sparks"></div><div id="bodies"></div><div id="cover"></div><canvas id="aim"></canvas><canvas id="focusMark" hidden aria-hidden="true"></canvas><canvas id="cue" width="36" height="36" hidden aria-hidden="true"></canvas><div id="hit"></div>
 <canvas id="goals" width="420" hidden role="img" aria-label="Reach the flags to win"></canvas>
 <canvas id="finish" width="420" hidden aria-hidden="true"></canvas>
 <div id="verdict" hidden role="status"></div>
@@ -135,7 +147,9 @@ footer{left:22px;right:22px}
   <button id="theirSide">Rival</button><small id="rightBank"></small>
   <div class="record"><div class="fighters"><span class="ranks" aria-hidden="true"></span><span class="rankLabel">Fighters </span><b><span id="rightCount"></span>/5</b></div><span class="losses">Lost <b id="rightLost">0</b></span></div>
  </div>
-</header><div id="omens"></div>
+</header>
+<button id="forecast" hidden aria-haspopup="dialog"><canvas width="19" height="16" aria-hidden="true"></canvas><span></span><small></small></button>
+<div id="omens"></div>
 <div id="crest" hidden><small>O U T S C A L E</small><h1>Pantheon</h1><div>Cross the field. Hold your line.</div></div>
 <canvas id="flight"></canvas><div id="impact"></div><div id="damage"></div>
 </div></div>

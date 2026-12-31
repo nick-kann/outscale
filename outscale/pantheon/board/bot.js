@@ -88,7 +88,7 @@ function volleyRisk(u,them,board,tiles){
  let damage=0,plate=false
  for(const v of them){
   const d=distance(u.k,v.k)
-  if(v.sleep||d>cards[v.id][4]**2||blocker(board,v.k,u.k,tiles))continue
+  if(v.sleep||d>cards[v.id][4]**2||!eventAllows(tiles.event,v.k,u.k)||blocker(board,v.k,u.k,tiles))continue
   damage+=cards[v.id][3]+(v.bonus||0)
   if(d>1)plate=true
  }
@@ -184,7 +184,7 @@ function candidatePlans(view,s,hand,style,rand,width){
 }
 function positionScore(result,view,s,style,plan){
  if(result.winner!==null)return result.winner===-1?0:result.winner===s?5000:-5000
- const {tiles,sides}=boardIndex(result.final,result.marks),own=sides[s],other=sides[1-s]
+ const {tiles,sides}=boardIndex(result.final,result.marks,[],eventAt(view.map,view.round+1)),own=sides[s],other=sides[1-s]
  // Compare every candidate against the same public threat. Looking only
  // at surviving archers would reward leaving the last one alive.
  const counter=style!==styles.rush&&view.teams[1-s].played.some(id=>{
@@ -203,7 +203,7 @@ function positionScore(result,view,s,style,plan){
   for(const u of us){
    const [,cost,maxHp,atk,r]=cards[u.id],p=progressOf(u)
    const lane=them.some(v=>Y(v.k)===Y(u.k)&&X(v.k)*(u.foe?-1:1)>X(u.k)*(u.foe?-1:1))
-   const contact=them.some(v=>distance(u.k,v.k)<=r*r&&!blocker(result.final,u.k,v.k,tiles))
+   const contact=them.some(v=>distance(u.k,v.k)<=r*r&&eventAllows(tiles.event,u.k,v.k)&&!blocker(result.final,u.k,v.k,tiles))
    const value=u.hp*1.7+(atk+(u.bonus||0))*2+r*1.25+(u.ready?1.65:0)+u.aegis+2
    score+=value*(self?style.material:1)
    score+=p*(staging&&p>=2?-1.2:2.45)*weight+(p>=3?(p-2)*4:0)
@@ -281,7 +281,7 @@ function signatureValue(u,o,board,index){
   }
  case 'heimdall':return them.some(t=>runner(t)&&Y(t.k)===Y(o.to))?15:-16
  case 'ares':return o.targets.reduce((n,t)=>{
-   const e=board[t],shoots=shooting(e),hit=us.some(a=>a!==u&&distance(a.k,e.k)<=cards[a.id][4]**2&&!blocker(board,a.k,e.k,tiles))
+   const e=board[t],shoots=shooting(e),hit=us.some(a=>a!==u&&distance(a.k,e.k)<=cards[a.id][4]**2&&eventAllows(tiles.event,a.k,e.k)&&!blocker(board,a.k,e.k,tiles))
    return n+(shoots&&hit?10:shoots||hit?7:0)
   },0)
  case 'hades':return o.hits.length===2?5:1

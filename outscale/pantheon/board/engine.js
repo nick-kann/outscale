@@ -1,6 +1,6 @@
 // Pantheon board playtest. This module contains no rendering or player input.
 // Coordinates rotate the paper rules sideways. A is home for seat 0, G for seat 1.
-const previousRulesVersion='pantheon-board-90-v3',rulesVersion='pantheon-board-90-v4'
+const previousRulesVersion='pantheon-board-90-v3',lastRulesVersion='pantheon-board-90-v4',rulesVersion='pantheon-board-90-v5'
 const baseId=id=>id.startsWith('r-')?id.slice(2):id
 const uid=(type,seat)=>seat?'r-'+type:type
 const cards={...fighters,...Object.fromEntries(Object.entries(fighters).map(([key,val])=>['r-'+key,val]))}
@@ -19,8 +19,19 @@ function copyBoard(b){
  for(const id of Object.keys(b))result[id]={...b[id]}
  return result
 }
+const eventPeriod=4
+function eventAt(map,round){
+ if(round%eventPeriod)return null
+ return map==='strand'?'storm':map==='valley'?'ridge':null
+}
+// Only ordinary attacks use this gate. Signatures have their own targeting.
+function eventAllows(event,a,b){
+ if(event==='storm')return false
+ if(event==='ridge')return (X(a)-3)*(X(b)-3)>=0
+ return true
+}
 // Only index immutable positions. Moving fighters invalidates this lookup.
-function boardIndex(board,marks=[],teams=[]){
+function boardIndex(board,marks=[],teams=[],event=null){
  const sides=[[],[]],tiles=new Array(49)
  for(const u of units(board)){
   sides[Number(u.foe)].push(u)
@@ -32,6 +43,7 @@ function boardIndex(board,marks=[],teams=[]){
   if(m.kind==='cover')cover.add(m.k)
  }
  tiles.cover=cover
+ tiles.event=event
  return {sides,tiles,walls,marks,teams}
 }
 const neighbors=cells.map(k=>cells.filter(i=>distance(k,i)===1))
@@ -58,7 +70,7 @@ function blocker(board,a,b,tiles){
  for(const k of rays[a][b]){const u=tiles?tiles[k]:lookup(board,k);if(u)return u;if(tiles?.cover.has(k))return {k,cover:true}}
  return null
 }
-function createMatch(decks,seed){
+function createMatch(decks,seed,map){
  const rand=randomStream(seed)
  const teams=decks.map(deck=>{
   if(deck.length!==10||new Set(deck).size!==10||deck.some(id=>!Object.hasOwn(fighters,id)))throw Error('Choose ten distinct fighters')
@@ -66,7 +78,7 @@ function createMatch(decks,seed){
   for(let i=pile.length-1;i>0;i--){let j=Math.floor(rand()*(i+1));[pile[i],pile[j]]=[pile[j],pile[i]]}
   return {captain:deck[0],pile,played:[],dead:[],losses:0,hand:[deck[0],...pile.splice(0,3)],energy:3}
  })
- return {version:rulesVersion,teams,board:{},round:1,marks:[],winner:null}
+ return {version:rulesVersion,map,teams,board:{},round:1,marks:[],winner:null}
 }
 function freeHomes(board,seat,index=boardIndex(board)){
  const homes=[]
@@ -90,7 +102,7 @@ function legal(board,u,round,index=boardIndex(board),hand=index.teams[+u.foe]?.h
  function attack(v,power,skill=false,extra={}){
   options.push({kind:'hit',k:v.k,victim:v.id,skill,hits:[hit(v,power)],...extra})
  }
- for(const v of foes)if(distance(k,v.k)<=rng*rng&&!blocker(board,k,v.k,tiles))attack(v,atk+(u.bonus||0))
+ for(const v of foes)if(distance(k,v.k)<=rng*rng&&eventAllows(tiles.event,k,v.k)&&!blocker(board,k,v.k,tiles))attack(v,atk+(u.bonus||0))
  if(!u.ready||passive(id))return options
  const special=(kind,target,extra={})=>options.push({skill:true,kind,k:target.k,victim:target.id,...extra})
  switch(type){
@@ -191,7 +203,7 @@ function canFollow(orders,id,leader){
 }
 function validate(state,s,plan){
  if(state.winner!==null)throw Error('Match finished')
- const {board,round,teams,marks}=state,index=boardIndex(board,marks,teams)
+ const {board,round,teams,marks}=state,index=boardIndex(board,marks,teams,eventAt(state.map,round))
  const team=teams[s],free=freeHomes(board,s,index),taken=new Set(),types=new Set()
  const drops=plan.drops||[],orders={},raw=plan.orders||{}
  let left=team.energy,slots=index.sides[s].length
@@ -259,11 +271,16 @@ function resolveRound(state,raw){
   t.energy=Math.min(9,t.energy+3)
   if(t.hand.length<5&&t.pile.length)t.hand.push(t.pile.shift())
  }
- const next={version:state.version??rulesVersion,teams,winner,board:scene.final,round:round+Number(winner===null),marks:scene.marks}
+ const next={map:state.map,version:state.version??rulesVersion,teams,winner,board:scene.final,round:round+Number(winner===null),marks:scene.marks}
+ // Playback ends before the next round's terrain changes.
+ if(scene.beforeRidge){
+  scene.final=scene.beforeRidge
+  delete scene.beforeRidge
+ }
  return {scene,next}
 }
 function publicView(state,s){
  const t=state.teams[s]
- return {round:state.round,marks:state.marks.map(m=>({...m})),board:copyBoard(state.board),
+ return {map:state.map,round:state.round,marks:state.marks.map(m=>({...m})),board:copyBoard(state.board),
   hand:t.hand.slice(),seat:s,teams:state.teams.map(t=>({energy:t.energy,played:t.played.slice(),dead:t.dead?.slice()||[],count:t.hand.length,captain:t.captain}))}
 }

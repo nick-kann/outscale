@@ -13,7 +13,7 @@
 - **Readable consequences.** In the current beta, attacks can happen too fast to follow and remaining health is hard to read. Keep the attack, the health change and the resulting opening visible long enough to connect them.
 - **Same product goals.** Keep instant practice and friend duels, followed by solo progression and later competitive play. The [collection and pack ideas](concept.md#collection-packs-and-progression) and [Rewrite Fate](v1-checklist.md#rewrite-fate) remain relevant. Daily Team Draft and Gauntlet stay independent of ownership.
 
-The [playable beta](https://playoutscale.com/?pantheon=1) uses [shared board v4](board/RULES.md). The earlier eight-card game keeps its original `pantheon-1` rules. Ten cards each is the chosen deck size. The other numbers below are trial settings.
+The [playable beta](https://playoutscale.com/?pantheon=1) uses [shared board v5](board/RULES.md). The earlier eight-card game keeps its original `pantheon-1` rules. Ten cards each is the chosen deck size. The other numbers below are trial settings.
 
 ## First rules to try
 
@@ -30,6 +30,15 @@ The [playable beta](https://playoutscale.com/?pantheon=1) uses [shared board v4]
 | Finish | First side with more crossings in an exchange wins. If both sides cross with the same number, remove those fighters and keep playing. Continue through round 20 at most. |
 
 Five in hand is a proposed interface and draw rule. Each player can also have up to five fighters on the board at once. A side can field more than five different fighters over the duel. In the [deck comparison](playtests/board-and-decks.md#deck-size), ending reinforcements was the main reason large decks produced fewer draws.
+
+## Arena events
+
+Tap the icon beside the map name for the countdown and rules. A badge appears above the board at the start of each round for 2.4 seconds, or 3.2 seconds for the warning and active rounds. The badge pulses three times before fading. With reduced motion enabled, it stays steady and disappears on schedule. The icon keeps the count, shows an exclamation mark one round ahead and lights up during the event. Events last for rounds 4, 8, 12, 16 and 20 only. Movement, signatures and shots granted by signatures keep their usual rules.
+
+- **Ashen Strand · Ash Storm** disables basic attacks for both sides, including attacks on adjacent fighters.
+- **Laurel Falls · Rising Ridge** pushes fighters in column D toward their own home edge once, before planning. Use the nearest open square in the same row. Skip occupied squares, walls and cover. Stay put if none is open. Basic shots cannot cross from A–C to E–G or vice versa. They can start or end in D. Fighters can step back onto the ridge.
+
+See [Forward Volley against melee-heavy decks](playtests/arena-events.md) for matched tests of both events. Ordinary attacks retain their existing range and damage outside event restrictions.
 
 ## One round
 
