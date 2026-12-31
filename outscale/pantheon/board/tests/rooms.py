@@ -2,7 +2,7 @@
 import re,sys
 from playwright.sync_api import sync_playwright
 from preview import base,launch
-from play import button,mode,lock,check_reactions,check_battle_chat,send_chat
+from play import button,mode,lock,check_reactions,check_battle_chat,send_chat,inspect_locked
 
 url=sys.argv[1] if len(sys.argv)>1 else base+'play/'
 with sync_playwright() as pw:
@@ -149,6 +149,8 @@ with sync_playwright() as pw:
             assert guest.locator('#muteNotices').get_attribute('aria-pressed')=='true'
             assert host.locator('#muteNotices').get_attribute('aria-pressed')=='false'
             print('Reload after locking retained the move')
+        if i==4:
+            inspect_locked(guest)
         if i==1:
             guest.context.set_offline(True)
         if i==2:

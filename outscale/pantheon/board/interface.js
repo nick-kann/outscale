@@ -125,13 +125,13 @@ function sections(){
  $('deal').style.visibility=reading?'hidden':''
  $('plan').hidden=mode!=='plan'||!!reading
  $('story').hidden=!['ready','film','end','waiting'].includes(mode)
- $('hit').style.display=['plan','deal','inspect'].includes(mode)?'':'none'
+ $('hit').style.display=['plan','deal','inspect','waiting'].includes(mode)?'':'none'
  $('watch').textContent=!$('sheet').hidden?'Close':mode==='lobby'?'How to play':mode==='film'?'Replay log':'Guide'
  $('strand').setAttribute('aria-pressed',!valley)
  $('valley').setAttribute('aria-pressed',valley)
  arenaNav(mode==='lobby'&&$('sheet').hidden)
  $('watch').disabled=mode==='ready'
- $('ownSide').disabled=$('theirSide').disabled=!['deal','plan'].includes(mode)
+ $('ownSide').disabled=$('theirSide').disabled=!['deal','plan','waiting'].includes(mode)
  const names=playEdition&&room?.names
  const own=names&&names[room.side]||'You'
  const rival=playEdition&&room?names?.[1-room.side]||'Opponent':styles[profile].name.slice(4)
@@ -186,6 +186,11 @@ function render(){
  clean();sections()
  if(mode==='lobby'){showLobby();return}
  if(mode==='inspect'){showThreat();return}
+ if(mode==='waiting'){
+  body(planning());markLanes(state.marks);orderPins();placeTargets()
+  waitingControls()
+  return
+ }
  if(mode==='plan'||mode==='deal'){
   body(planning())
   markLanes(state.marks)

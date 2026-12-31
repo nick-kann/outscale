@@ -445,16 +445,47 @@ def check_reactions(host, guest):
     print('Both seats see simultaneous Kraken reactions', flush=True)
 
 
+def inspect_locked(page, rival=False):
+    mode(page, 'waiting')
+    snapshot = page.evaluate('JSON.stringify([orders,summons,room.secret])')
+    tile = page.locator('#hit button[aria-label*="Mulan"]')
+    tile.click()
+    mode(page, 'inspect')
+    assert page.inner_text('#powerInfo') == page.evaluate('cards.mulan[6]')
+    assert ('Rival' in page.text_content('#identity')) == rival
+    assert page.locator('#commands').is_hidden()
+    page.locator('#tools .quiet').click()
+    mode(page, 'waiting')
+    assert 'Orders locked' in page.inner_text('#chapter')
+    page.locator('#hit [data-k="0"]').click()
+    mode(page, 'waiting')
+    page.click('#theirSide' if rival else '#ownSide')
+    mode(page, 'inspect')
+    page.keyboard.press('Escape')
+    mode(page, 'waiting')
+    assert page.evaluate('JSON.stringify([orders,summons,room.secret])') == snapshot
+    # Leave the card open when the other player locks.
+    tile.click()
+    mode(page, 'inspect')
+
+
 def complete_duel(host, guest):
     for i in range(7):
         print("Link round",i+1,flush=True)
-        lock(guest, i)
-        mode(guest, 'waiting')
-        assert guest.inner_text('#theirSide') == 'Opponent'
-        assert guest.inner_text('#events') == 'Waiting for opponent…'
-        host.wait_for_function('room.theirs')
-        assert host.evaluate('room.match.teams[1].hand') == []
-        lock(host)
+        if i == 2:
+            lock(host)
+            inspect_locked(host, rival=True)
+            lock(guest, i)
+        else:
+            lock(guest, i)
+            mode(guest, 'waiting')
+            assert guest.inner_text('#theirSide') == 'Opponent'
+            assert guest.inner_text('#events') == 'Waiting for opponent…'
+            host.wait_for_function('room.theirs')
+            assert host.evaluate('room.match.teams[1].hand') == []
+            if i == 1:
+                inspect_locked(guest)
+            lock(host)
         for p in (guest, host):
             button(p, 'Skip')
             if i < 6:

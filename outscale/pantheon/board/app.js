@@ -45,7 +45,6 @@ function layout(force=false){
  if(playEdition){paintDeckSky();reactions.layout()}
  if(mode==='film')paintBeat()
  else if(mode==='end')endRound()
- else if(mode==='waiting'){clean();body(planning())}
  else if(mode==='ready'){clean();body(planning());markLanes(state.marks);orderPins()}
  else render()
 }

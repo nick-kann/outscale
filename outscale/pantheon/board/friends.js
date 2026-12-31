@@ -128,9 +128,7 @@ function lockTurn(){
  const key={game:r.game,round:r.match.round}
  // A random salt prevents guessing a small set of legal moves from the seal.
  r.secret=JSON.stringify({...key,salt:ticket(),packet})
- mode='waiting';sections()
- story('Orders locked',['<p>Waiting for opponent…</p>'],'Round '+state.round)
- waitingControls()
+ waitForOpponent(true)
  seal(r.secret).then(hash=>{
   if(r!==room)return
   r.sealed=true
@@ -138,10 +136,16 @@ function lockTurn(){
   if(r.theirs)sendTurn(r)
  }).catch(()=>roomError(r,'Connection lost.'))
 }
+function waitForOpponent(confirmed){
+ story(confirmed?'Orders locked':'Saving orders…',[confirmed?'<p>Waiting for opponent…</p>':'<p>Waiting for confirmation…</p>'],'Round '+state.round)
+ // An acknowledgement can arrive while the player is reading a fighter.
+ if(mode==='inspect'&&inspectReturn==='waiting')return
+ mode='waiting';render()
+}
 function waitingControls(){
  // Leave occupies the same spot as Lock in. A second tap must not
  // accidentally end the duel for both players.
- footnote('Link duel','Orders are private',[['Leave',()=>{
+ footnote('Link duel',units(planning()).length?pressVerb()+' a fighter to inspect':'Orders are private',[['Leave',()=>{
   footnote('Leave duel?','Ends the game for both players',[['Exit',returnLobby,'quiet'],['Stay',waitingControls,'quiet']])
  },'quiet']])
 }
