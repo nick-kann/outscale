@@ -90,8 +90,7 @@ function openRoom(join,lobby=false){
  const code=join||ticket()
  // Direct legacy links have no map handshake. Both seats use the default arena.
  if(!lobby)arena(false)
- const link=location.origin+location.pathname+'#duel=v2-'+code
- if(lobby)openPeerLobby(r,link+'-lobby')
+ if(lobby)openPeerLobby(r,location.origin+location.pathname+peerFragment(code))
  else{
   showSheet('<div class="interlude"><img src="'+assets.robin+'" alt=""><h2>Join duel</h2><p id="inviteState">Connecting…</p><button id="menuBack">Cancel</button></div>')
   $('menuBack').onclick=exitMenu

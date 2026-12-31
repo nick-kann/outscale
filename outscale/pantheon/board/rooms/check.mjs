@@ -1,10 +1,11 @@
 // Use a disposable private duel to verify the actual Worker and SQLite binding.
+import {newRoomCode} from '../duel-identity.mjs'
 import assert from 'node:assert/strict'
 import {randomBytes} from 'node:crypto'
 import core from '../core.cjs'
 const origin=process.argv[2]
 const id=()=>randomBytes(16).toString('hex')
-const url=origin+'/v3/'+id()
+let url=origin+'/v3/'+id()
 const host=id(),guest=id(),invite=id()
 async function send(token,type,extra={},status=200){
  const res=await fetch(url,{method:'POST',headers:{Origin:'https://playoutscale.com','Content-Type':'application/json'},
@@ -35,3 +36,26 @@ assert.equal(result.scene.final.mulan.k,21)
 await send(host,'leave',{game:1})
 await send(guest,'sync',{},410)
 console.log('Two seats, privacy, durable lock, duplicate requests, resolution and cleanup passed.')
+
+url=origin+'/v3/'+newRoomCode()
+await send(host,'create',{lobby:true})
+await send(id(),'create',{lobby:true},409)
+await send(host,'chat',{game:0,id:id(),text:'Host lobby'})
+await send(host,'name',{game:0,name:'Selene'})
+const waiting=await send(guest,'join',{lobby:true})
+assert.ok(waiting.waiting)
+assert.equal(waiting.chat,undefined)
+assert.equal(waiting.names,undefined)
+await send(guest,'name',{game:0,name:'Atlas'})
+await send(guest,'chat',{game:0,id:id(),text:'Pending'},409)
+await send(guest,'admit',{game:0,request:waiting.waiting,accept:true},409)
+const pending=await send(host,'sync')
+assert.equal(pending.request,waiting.waiting)
+assert.equal(pending.requestName,'Atlas')
+await send(host,'admit',{game:0,request:pending.request,accept:true})
+const accepted=await send(guest,'sync')
+assert.ok(accepted.joined)
+assert.deepEqual(accepted.names,['Selene','Atlas'])
+assert.equal(accepted.chat[0].text,'Host lobby')
+await send(host,'leave',{game:0})
+console.log('Short code, host approval and lobby privacy passed.')

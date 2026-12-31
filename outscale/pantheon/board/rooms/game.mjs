@@ -1,3 +1,4 @@
+import {duelName} from '../duel-identity.mjs'
 import {duelViews} from '../duel-views.mjs'
 
 export const inviteLife=10*60_000, matchLife=24*60*60_000, turnLife=180_000
@@ -26,7 +27,7 @@ export function gameService(core){
   // Existing v3 invitations already include a deck and use the original handshake.
   if(cmd.lobby===true)return {version:core.rulesVersion,game:0,revision:1,expires:now+inviteLife,
    map:cmd.map==='valley'?'valley':'strand',
-   tokens:[token],invite,decks:[null,null],timed:false,lobby:{ready:[false,false],chat:[]}}
+   tokens:[token],invite,approval:cmd.approval===true,decks:[null,null],timed:false,lobby:{ready:[false,false],chat:[]}}
   requireRule(valid(cmd.deck),'deck')
   return {version:core.rulesVersion,game:0,revision:1,expires:now+inviteLife,
    map:cmd.map==='valley'?'valley':'strand',tokens:[token],invite,decks:[cmd.deck],timed:cmd.timed===true}
@@ -52,9 +53,37 @@ export function gameService(core){
   try{return core.validate(s,side,seats.unpack(s,side,packet))}
   catch{throw new Rejected('plan')}
  }
+ function readName(cmd){
+  const name=duelName(cmd.name)
+  requireRule(name!==null&&cmd.game===0,'stale')
+  return name
+ }
+ function request(r,cmd){
+  requireRule(r.approval&&r.lobby&&r.tokens.length===1,'full')
+  if(cmd.type==='join'){
+   requireRule(!r.request||r.request.token===cmd.token,'pending')
+   if(!r.request){
+    r.request={token:cmd.token,id:crypto.randomUUID()}
+    r.revision++
+   }
+  }else{
+   requireRule(cmd.type==='sync'||cmd.type==='leave'||cmd.type==='name','seat')
+   requireRule(r.request?.token===cmd.token,'declined')
+   if(cmd.type==='name'){
+    r.request.name=readName(cmd)
+    r.revision++
+   }
+   if(cmd.type==='leave'){
+    delete r.request
+    r.revision++
+    return {left:true}
+   }
+  }
+  return {waiting:r.request.id,name:r.request.name,side:1,game:0,revision:r.revision,expires:r.expires}
+ }
  function update(r,side,cmd,now){
   if(cmd.type==='join'){
-   requireRule(!r.game&&r.tokens.length===1&&side===1,'full')
+   requireRule(!r.approval&&!r.game&&r.tokens.length===1&&side===1,'full')
    if(r.lobby)requireRule(cmd.lobby===true,'version')
    else requireRule(valid(cmd.deck),'deck')
    r.tokens.push(cmd.token)
@@ -66,7 +95,20 @@ export function gameService(core){
   }else if(r.lobby){
    const {ready,chat}=r.lobby
    requireRule(r.tokens[side]&&cmd.game===0,'stale')
-   if(cmd.type==='map'){
+   if(cmd.type==='admit'){
+    requireRule(side===0&&r.request&&r.request.id===cmd.request&&typeof cmd.accept==='boolean','stale')
+    if(cmd.accept){
+     r.tokens.push(r.request.token)
+     r.names??=['','']
+     r.names[1]=r.request.name||''
+    }
+    delete r.request
+   }else if(cmd.type==='name'){
+    const name=readName(cmd)
+    if(name===(r.names?.[side]||''))return false
+    r.names??=['','']
+    r.names[side]=name
+   }else if(cmd.type==='map'){
     requireRule(side===0&&(cmd.map==='strand'||cmd.map==='valley'),'stale')
     if(cmd.map===r.map)return false
     r.map=cmd.map
@@ -127,7 +169,9 @@ export function gameService(core){
  }
  function view(r,side){
   const out={version:r.version,game:r.game,side,map:r.map??'strand',revision:r.revision,timed:r.timed,expires:r.expires,deadline:r.deadline}
-  if(r.lobby)return {...out,joined:r.tokens.length===2,ready:r.lobby.ready.slice(),
+  if(r.names)out.names=r.names.slice()
+  if(r.lobby)return {...out,request:side===0?r.request?.id:undefined,requestName:side===0?r.request?.name:undefined,
+   joined:r.tokens.length===2,ready:r.lobby.ready.slice(),
    chat:r.lobby.chat.map(({side,text})=>({side,text})),deck:r.decks[side]}
   if(!r.game)return out
   const review=r.review
@@ -144,5 +188,5 @@ export function gameService(core){
   }
   return out
  }
- return {create,update,view,tick}
+ return {create,request,update,view,tick}
 }

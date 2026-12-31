@@ -24,16 +24,17 @@ const presets=[
 ]
 let menuStep='home',format='bot',deckPick=0,localFirst=null
 let personal=savedDeck?.slice()||null
-const guestInvite=()=>/^#duel=v2-([0-9a-f]{32})$/.exec(location.hash)?.[1]
+const duelHash=()=>/^#(?:(duel|resume|p)=|[a-zA-Z0-9]{8}$)/.test(location.hash)
 function openInvite(){
  if(mode!=='lobby'||room)return false
- const saved=resumeLink(),peerLobby=/^#duel=v2-([0-9a-f]{32})-lobby$/.exec(location.hash)
+ const join=duelInvite(location.hash)
+ const saved=savedSeat(join?.id||/^#resume=(.+)$/.exec(location.hash)?.[1])
  if(saved)startSavedDuel(saved)
- else if(serverInvite()?.lobby&&roomOrigin)createSavedDuel(serverInvite())
- else if(serverInvite()&&roomOrigin)chooseDeck('join')
- else if(peerLobby)openRoom(peerLobby[1],true)
- else if(guestInvite())chooseDeck('join')
- else if(/^#(duel|resume)=/.test(location.hash)){
+ else if(join&&(join.peer||roomOrigin)){
+  if(!join.lobby)chooseDeck('join')
+  else if(join.peer)openRoom(join.invite,true)
+  else createSavedDuel(join)
+ }else if(duelHash()){
   history.replaceState(null,'',location.pathname+location.search)
   curtain('Invite expired','Ask your opponent to refresh Pantheon and send a new link.',exitMenu,'Back to lobby')
   $('menuBack').hidden=true
@@ -61,10 +62,24 @@ function frontDoor(){
   else if(choice==='invite'){if(roomOrigin)createSavedDuel();else openRoom(null,true)}
   else chooseDeck(choice)
  }
+ // Opening the phone keyboard can resize the board while a code is being typed.
+ if(menuStep==='friends'&&$('codeForm'))return
  $('tools').replaceChildren()
  $('desc').textContent=''
- if(menuStep==='friends')footnote('Two-player duel','Both pick a deck',[['Back',()=>{menuStep='home';render()},'quiet']])
- else{
+ if(menuStep==='friends'){
+  footnote('Two-player duel','Both pick a deck',[['Back',()=>{menuStep='home';render()},'quiet']])
+  if(roomOrigin){
+   $('desc').innerHTML='<form id="codeForm"><input id="joinCode" placeholder="Room code" aria-label="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button>Join</button></form>'
+   $('codeForm').onsubmit=e=>{
+    e.preventDefault()
+    const code=$('joinCode').value.trim().split('#').pop().toUpperCase()
+    if(!isRoomCode(code)){tell('Enter the 8-character room code');return}
+    const saved=savedSeat(code)
+    if(saved)startSavedDuel(saved)
+    else createSavedDuel({id:code,lobby:true})
+   }
+  }
+ }else{
   $('tools').innerHTML='<a class="homeLink mode-link" href="/">Back to OUTSCALE</a>'
   const saved=latestDuel()
   if(saved){
@@ -141,7 +156,7 @@ function bindFighterPreviews(list,buttons,preview,dismiss){
 function showDeckMenu(){
  const label={
   hall:'Duel lobby',local:localFirst?'Player two':'Player one',
-  bot:levelName(rivalLevel)+' · Random rival',join:serverInvite()?.timed?'3-minute turns':'Two-player duel'
+  bot:levelName(rivalLevel)+' · Random rival',join:duelInvite(location.hash)?.timed?'3-minute turns':'Two-player duel'
  }[format]
  const entries=presets.map(([name,desc,list],i)=>{
   return '<button class="preset" data-pick="'+i+'"><img src="'+portraits[list[0]]+'" alt=""><span>'+name+'<small>'+desc+'</small></span></button>'
@@ -169,8 +184,12 @@ function showDeckMenu(){
      personal=null
      curtain('Player two','Pick your deck in private.',()=>chooseDeck('local'),'Choose deck')
     }else startLocal(localFirst,deck)
-   }else if(roomOrigin&&!guestInvite())createSavedDuel(serverInvite())
-   else openRoom(format==='join'?guestInvite():null)
+   }else{
+    const join=duelInvite(location.hash)
+    if(join?.peer)openRoom(join.invite)
+    else if(join&&roomOrigin)createSavedDuel(join)
+    else exitMenu()
+   }
   }
  }
  for(const b of $('premades').children)b.onclick=()=>select(+b.dataset.pick)
@@ -190,7 +209,7 @@ function exitMenu(){
  render()
 }
 function clearMenu(){
- if(/^#(duel|resume)=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)
+ if(duelHash())history.replaceState(null,'',location.pathname+location.search)
  menuStep='home';format='bot';localFirst=null;deckPick=0
  deck=(savedDeck||starter).slice()
  personal=savedDeck?.slice()||null

@@ -295,7 +295,9 @@ def play(browser):
     guest.goto(base+'play/#duel='+'1'*32)
     guest.get_by_text('Invite expired', exact=True).wait_for()
     button(guest, 'Back to lobby')
-    guest.goto(host.locator('#invite').input_value())
+    link=host.locator('#invite').input_value()
+    assert '#p=' in link and len(link.split('#p=')[1])==22
+    guest.goto(link)
     lobby(host,guest)
     check_reactions(host,guest)
     complete_duel(host, guest)
@@ -307,6 +309,10 @@ def lobby(host, guest):
         p.locator('#inviteState').get_by_text('2 / 2 players').wait_for()
         assert p.evaluate("!room.game && $('duelLobby').open")
         assert p.locator('#readyUp').text_content() == 'Select First Light'
+    guest.click('#editName')
+    guest.fill('#playerName','Atlas')
+    guest.press('#playerName','Enter')
+    host.wait_for_function("$('rivalName').textContent==='Atlas'")
     portrait = host.locator('#lineup button').first
     portrait.hover()
     assert 'Mulan' in host.inner_text('#lineupPreview')
@@ -320,7 +326,7 @@ def lobby(host, guest):
     guest.fill('#chatText','<b>Good luck!</b>')
     guest.press('#chatText','Enter')
     host.wait_for_function("""$('messages').textContent.includes('<b>Good luck!</b>')""")
-    assert host.locator('#messages b').count()==1
+    assert host.locator('#messages b').text_content()=='Atlas'
     assert host.locator('#premades').is_visible()
     host.click('[data-pick="0"]')
     host.click('#begin')

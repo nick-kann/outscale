@@ -1,5 +1,6 @@
 import {DurableObject} from 'cloudflare:workers'
 import * as core from '../dist/room-core.mjs'
+import {isRoomCode} from '../duel-identity.mjs'
 import {gameService,Rejected} from './game.mjs'
 
 const service=gameService(core)
@@ -35,7 +36,7 @@ export default {
    'Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'86400',Vary:'Origin'}
   if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors})
   const room=url.pathname.slice(4)
-  if(!url.pathname.startsWith('/v3/')||!ticket(room))return fail('path',404)
+  if(!url.pathname.startsWith('/v3/')||(!ticket(room)&&!isRoomCode(room)))return fail('path',404)
   const socket=req.headers.get('Upgrade')?.toLowerCase()==='websocket'
   const ip=req.headers.get('CF-Connecting-IP')||'local'
   const run=async()=>{
@@ -48,9 +49,15 @@ export default {
    if(!ticket(cmd?.token)||cmd.version!==core.rulesVersion&&
       (![core.previousRulesVersion,core.lastRulesVersion,core.eventRulesVersion,core.balanceRulesVersion].includes(cmd.version)||cmd.type==='create'))return fail('version')
    if(cmd.type==='create'||cmd.type==='join'){
-    if(!ticket(cmd.invite)||cmd.invite===cmd.token)return fail('invite')
+    cmd.approval=isRoomCode(room)
+    if(cmd.approval){
+     if(cmd.lobby!==true)return fail('invite')
+     delete cmd.invite
+    }else{
+     if(!ticket(cmd.invite)||cmd.invite===cmd.token)return fail('invite')
+     cmd.invite=await digest(cmd.invite)
+    }
     if(cmd.type==='create'&&!allow('create/'+ip,12))return fail('busy',429)
-    cmd.invite=await digest(cmd.invite)
    }
    cmd.token=await digest(cmd.token)
    return stub.fetch('https://room/action',{method:'POST',body:JSON.stringify(cmd)})
@@ -96,6 +103,15 @@ export class DuelRoom extends DurableObject {
   if(!versions.includes(r.version)||cmd.type!=='watch'&&versions.indexOf(cmd.version)<versions.indexOf(r.version))return fail('version',409)
   let side=r.tokens.indexOf(cmd.token)
   if(side===-1){
+   if(cmd.type==='create')return fail('taken',409)
+   // A request is not a seat. Never send the room view or open a socket
+   // until the host admits this exact request.
+   if(r.approval&&r.tokens.length===1&&cmd.type!=='watch'){
+    const revision=r.revision
+    const result=service.request(r,cmd)
+    if(revision!==r.revision)await this.save(r)
+    return json({...result,now})
+   }
    if(cmd.type!=='join')return fail('seat',403)
    if(r.tokens.length===2)return fail('full',409)
    if(r.invite!==cmd.invite)return fail('invite',403)

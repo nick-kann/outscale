@@ -1,13 +1,9 @@
-// The invite grants a guest seat once. The private seat credential stays
+// The host approves a room code request. The private seat credential stays
 // in this browser, separate from the invite and the safe reload URL.
 const savedKey=id=>'pantheon.duel.3.'+id
 const validTicket=s=>typeof s==='string'&&/^[a-f0-9]{32}$/.test(s)
-function serverInvite(){
- const m=/^#duel=v3-([a-f0-9]{32})-([a-f0-9]{32})(-timed|-lobby)?$/.exec(location.hash)
- return m&&{id:m[1],invite:m[2],timed:m[3]==='-timed',lobby:m[3]==='-lobby'}
-}
 function savedSeat(id){
- if(!roomOrigin||!validTicket(id))return
+ if(!roomOrigin||(!validTicket(id)&&!isRoomCode(id)))return
  try{
   const s=JSON.parse(localStorage.getItem(savedKey(id)))
   if(s?.id===id&&validTicket(s.token)&&s.expires>Date.now())return s
@@ -17,9 +13,6 @@ function savedSeat(id){
 function latestDuel(){
  try{return savedSeat(localStorage.getItem(savedKey('latest')))}catch{}
 }
-function resumeLink(){
- return savedSeat(serverInvite()?.id||/^#resume=([a-f0-9]{32})$/.exec(location.hash)?.[1])
-}
 function rememberSeat(s){
  try{
   localStorage.setItem(savedKey(s.id),JSON.stringify(s))
@@ -28,7 +21,7 @@ function rememberSeat(s){
  }catch{return false}
 }
 function createSavedDuel(join){
- const s={id:join?.id||ticket(),invite:join?.invite||ticket(),token:ticket(),timed:!!join?.timed,lobby:!join||join.lobby,
+ const s={id:join?.id||newRoomCode(),invite:join?.invite,token:ticket(),timed:!!join?.timed,lobby:!join||join.lobby,
   expires:Date.now()+600000,guest:!!join}
  s.pending={map:join?undefined:currentMap(),type:join?'join':'create',lobby:s.lobby,deck:s.lobby?undefined:deck.slice(),invite:s.invite,timed:s.timed}
  if(!rememberSeat(s)){
@@ -42,8 +35,9 @@ function startSavedDuel(s){
  if(room)return
  const r=room={local:false,saved:true,game:0,side:+s.guest}
  const url=roomOrigin+'/v3/'+s.id
- const link=location.origin+location.pathname+'#duel=v3-'+s.id+'-'+s.invite+(s.lobby?'-lobby':s.timed?'-timed':'')
- history.replaceState(null,'',location.pathname+location.search+'#resume='+s.id)
+ const fragment=isRoomCode(s.id)?'#'+s.id:'#duel=v3-'+s.id+'-'+s.invite+(s.lobby?'-lobby':s.timed?'-timed':'')
+ const link=location.origin+location.pathname+fragment
+ history.replaceState(null,'',location.pathname+location.search+(isRoomCode(s.id)?fragment:'#resume='+s.id))
  const live=()=>room===r&&!stopped
  let stopped=false,keepSeat=false,forget=false,revision=0,phase='',seen=0,busy=false,queued=false
  let socket,lastWatch=0,lastCheck=0,nextTry=0,failures=0,deadline=0
@@ -63,7 +57,7 @@ function startSavedDuel(s){
   if(live()&&socket&&socket.readyState===WebSocket.OPEN)socket.send(message)
  }
  function watch(){
-  if(!live()||socket||document.hidden)return
+  if(!live()||socket||document.hidden||s.waiting)return
   lastWatch=Date.now()
   try{
    const ws=socket=new WebSocket(url.replace(/^http/,'ws'),['pantheon',s.token])
@@ -92,6 +86,7 @@ function startSavedDuel(s){
  }
  function renderSaved(data){
   displayRoster(data.version||data.position?.version)
+  r.names=data.names
   const previous=r.game
   r.game=data.game;r.side=data.side;r.finished=data.next?.winner!=null
   deadline=data.deadline?Date.now()+data.deadline-data.now:0
@@ -100,6 +95,10 @@ function startSavedDuel(s){
    if(!previous&&data.map)arena(data.map==='valley')
   }
   if(!data.game&&r.hall){
+   if(data.waiting){
+    r.hall.update({...data,names:['',data.name],ready:[false,false],chat:[],joined:false})
+    return
+   }
    if(!data.ready){end('Update Pantheon to join this lobby.');return}
    r.hall.update(data)
    return
@@ -184,13 +183,16 @@ function startSavedDuel(s){
      queued=true
      return
     }
-    const reason={expired:'This duel expired or your opponent left.',seat:'Open the game in the browser where you joined.',
+    const reason={pending:'The host is reviewing another request. Try again shortly.',
+     declined:'The host declined your request.',taken:'That code is already in use. Create another lobby.',
+     expired:'This duel expired or your opponent left.',seat:'Open the game in the browser where you joined.',
      full:'Both seats are taken. Ask for a new invite.',invite:'This invite is invalid.',version:'Refresh Pantheon to update the rules.'}
     end(reason[data.error]||'Unable to open this duel. Please create a fresh link.')
     return
    }
    failures=0;nextTry=0;badge.hidden=true
    if(action===s.pending)delete s.pending
+   s.waiting=!!data.waiting
    revision=data.revision
    s.expires=Date.now()+data.expires-data.now
    if(data.game){delete s.invite;delete s.lobby;delete s.pick}
@@ -240,7 +242,7 @@ function startSavedDuel(s){
    const left=Math.max(0,Math.ceil((deadline-now)/1000))
    clock.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')
   }
-  const interval=socket?.readyState===1?45000:5000
+  const interval=s.waiting?1500:socket?.readyState===1?45000:5000
   if(!busy&&now>=nextTry&&(failures||now-lastCheck>=interval||deadline&&now>=deadline&&now-lastCheck>1000))sync()
  },1000)
  document.addEventListener('visibilitychange',resume)

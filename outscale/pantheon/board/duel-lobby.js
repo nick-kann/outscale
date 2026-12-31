@@ -4,7 +4,10 @@ function bindInvite(r,link){
  $('invite').onclick=e=>e.target.select()
  $('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText(link);if(room===r&&$('copy'))$('copy').textContent='Link copied'}
-  catch{if(room===r&&$('copy')){$('invite').select();$('copy').textContent='Select & copy'}}
+  catch{if(room===r&&$('copy')){
+   if($('roomCode'))$('roomCode').hidden=true
+   $('invite').hidden=false;$('invite').select();$('copy').textContent='Select & copy'
+  }}
  }
 }
 
@@ -20,6 +23,10 @@ function mountDuelLobby(r,link,seat={}){
   <div id="lineupPreview" class="card" aria-live="polite" hidden></div>
   <div class="hallSky"><canvas aria-hidden="true"></canvas></div>
   <div class="hallNav">
+   <form id="nameForm" hidden>
+    <input id="playerName" aria-label="Your name" placeholder="Your name" maxlength="16" autocomplete="off" spellcheck="false" dir="auto">
+    <button>Save</button><button id="cancelName" type="button">Cancel</button>
+   </form>
    <button id="leaveLobby">Leave lobby</button>
    <h1 id="duelTitle">Duel lobby</h1>
    <label class="timed" hidden><input type="checkbox" id="timed">3-minute turns</label>
@@ -31,13 +38,17 @@ function mountDuelLobby(r,link,seat={}){
    <span id="guestMap" aria-live="polite"></span>
   </div>
   <div class="matchup" aria-live="polite">
-   <div class="seat"><div>You<small id="ownStatus"></small></div><img id="ownChampion" alt=""></div>
+   <div class="seat"><div><button id="editName" dir="auto">Set name</button><small id="ownStatus"></small></div><img id="ownChampion" alt=""></div>
    <strong>VS</strong>
-   <div class="seat rival"><div>Opponent<small id="otherStatus"></small></div><img id="opponentChampion" alt=""></div>
+   <div class="seat rival"><div><bdi id="rivalName">Opponent</bdi><small id="otherStatus"></small></div><img id="opponentChampion" alt=""></div>
   </div>
   <div id="inviteActions" hidden>
-   <label for="invite">Private link</label><input id="invite" readonly aria-label="Private duel link">
+   <strong id="roomCode" hidden></strong><label for="invite">Private link</label><input id="invite" readonly aria-label="Private duel link">
    <button id="copy">Copy link</button>
+  </div>
+  <div id="admission" aria-live="polite" hidden>
+   <span id="requestLabel"></span>
+   <button id="declineGuest">Decline</button><button id="acceptGuest">Accept</button>
   </div>
   <div class="hallBody">
    <div class="hallDeck">
@@ -60,7 +71,8 @@ function mountDuelLobby(r,link,seat={}){
  boardAudio.controls(el.querySelector('.hallMap'))
  el.oncancel=e=>{
   e.preventDefault()
-  $('lineupDismiss').click()
+  if(!$('nameForm').hidden)closeName()
+  else $('lineupDismiss').click()
  }
  const sky=el.querySelector('.hallSky canvas')
  function paint(){
@@ -84,10 +96,42 @@ function mountDuelLobby(r,link,seat={}){
  const clock=$('timed'),input=$('chatText')
  for(const id of ['prevDeck','nextDeck'])elementGlyph($(id).firstChild,pointer)
  bindInvite(r,link)
+ if(isRoomCode(seat.id)){
+  $('roomCode').textContent=seat.id
+  $('roomCode').hidden=false
+  $('invite').hidden=true
+  $('inviteActions').querySelector('label').hidden=true
+ }
+ for(const accept of [false,true]){
+  const button=$(accept?'acceptGuest':'declineGuest')
+  button.hidden=!!side
+  button.onclick=()=>submit({type:'admit',request:data.request,accept})
+ }
+ const editName=$('editName'),nameForm=$('nameForm'),nameInput=$('playerName')
+ // A legacy peer host does not understand name events.
+ const canName=r.saved||!location.hash.startsWith('#duel=v2-')
+ editName.onclick=()=>{
+  nameInput.value=data.names?.[side]||''
+  nameForm.hidden=false
+  nameInput.focus()
+  nameInput.select()
+ }
+ function closeName(){
+  nameForm.hidden=true
+  editName.focus()
+ }
+ $('cancelName').onclick=closeName
+ nameForm.onsubmit=e=>{
+  e.preventDefault()
+  const name=duelName(nameInput.value)
+  if(name===null||busy||!connected)return
+  closeName()
+  if(name!==(data.names?.[side]||''))submit({type:'name',name})
+ }
  $('leaveLobby').onclick=returnLobby
  $('opponentChampion').src=assets.leonidas
  function updateSend(){
-  sendButton.disabled=busy||!connected||!input.value.trim()||(!r.saved&&!data.joined)
+  sendButton.disabled=!!data.waiting||busy||!connected||!input.value.trim()||(!r.saved&&!data.joined)
  }
  function render(){
   const ready=data.ready[side],other=data.ready[1-side]
@@ -98,19 +142,37 @@ function mountDuelLobby(r,link,seat={}){
    btn.disabled=busy||!connected
    if(side&&active)$('guestMap').textContent=btn.textContent
   }
+  const mine=data.names?.[side],rival=data.names?.[1-side]||data.requestName
+  editName.textContent=mine||(canName?'Set name':'You')
+  editName.title=mine?'Change name · '+mine:'Set name'
+  editName.disabled=!canName||busy||!connected
+  nameForm.querySelector('button').disabled=busy||!connected
+  $('rivalName').textContent=rival||'Opponent'
+  $('rivalName').title=rival||''
   $('ownStatus').textContent=ready?'Ready':choice?'Deck selected':'Choosing deck'
-  $('otherStatus').textContent=!data.joined?'Waiting to join':other?'Ready':'In lobby'
+  $('otherStatus').textContent=data.waiting?'Host':data.request?'Wants to join':!data.joined?'Waiting to join':other?'Ready':'In lobby'
   $('ownStatus').classList.toggle('confirmed',ready)
   $('otherStatus').classList.toggle('confirmed',other)
   $('opponentChampion').classList.toggle('absent',!data.joined)
-  $('inviteActions').hidden=!!side||data.joined||!connected
+  const request=data.request||data.waiting
+  $('inviteActions').hidden=!!side||data.joined||!connected||!!request
+  $('admission').hidden=!request
+  if(request){
+   const badge=request.slice(0,4).toUpperCase()
+   const label=side?'Guest '+badge+' · Waiting for host':'Guest '+badge
+   if($('requestLabel').textContent!==label)$('requestLabel').textContent=label
+  }
+  $('acceptGuest').disabled=$('declineGuest').disabled=busy
+  if(!el.open&&!$('sheet').hidden&&!side)$('watch').textContent=data.request?'Join request':'Close'
+  input.disabled=!!data.waiting
   const hostClock=r.saved&&!side
   clock.parentElement.hidden=!hostClock
   $('timeRule').hidden=hostClock
   clock.checked=!!data.timed
   clock.disabled=busy||!connected||data.ready.some(Boolean)
-  $('timeRule').textContent=data.timed?'3-minute turns':'Relaxed'
-  $('inviteState').textContent=!connected?'Connecting…':data.joined?'2 / 2 players':r.saved?'Invite valid for 10 minutes':'Keep this tab open'
+  $('guestMap').hidden=!side||!!data.waiting
+  $('timeRule').textContent=data.waiting?'':data.timed?'3-minute turns':'Relaxed'
+  $('inviteState').textContent=!connected?'Connecting…':data.waiting?'Awaiting approval':data.joined?'2 / 2 players':r.saved?'Invite valid for 10 minutes':'Keep this tab open'
   const list=choice||starter
   if(lastDeck!==list){
    lastDeck=list
@@ -131,10 +193,11 @@ function mountDuelLobby(r,link,seat={}){
   }
   for(const id of ['prevDeck','nextDeck','browseDeck'])$(id).disabled=locked
   readyButton.textContent=ready?'Unready':choice?'Ready up':'Select '+presets[0][0]
-  readyButton.disabled=busy||!!choice&&!connected
+  if(data.waiting&&choice)readyButton.textContent='Waiting for host'
+  readyButton.disabled=busy||!!choice&&(!connected||!!data.waiting)
   readyButton.classList.toggle('ready',ready)
   updateSend()
-  const key=JSON.stringify(data.chat)
+  const key=JSON.stringify([data.waiting,data.names,data.chat])
   if(chatKey===key)return
   chatKey=key
   const log=$('messages'),atEnd=log.scrollTop+log.clientHeight>=log.scrollHeight-15
@@ -142,12 +205,13 @@ function mountDuelLobby(r,link,seat={}){
   if(!data.chat.length){
    const tip=document.createElement('p')
    tip.className='chatHint'
-   tip.textContent='Messages are shared only in this lobby and disappear when the duel starts.'
+   tip.textContent=data.waiting?'Choose a deck while you wait. Chat opens when the host accepts.':'Messages are shared only in this lobby and disappear when the duel starts.'
    log.append(tip)
   }
   for(const msg of data.chat){
    const p=document.createElement('p'),author=document.createElement('b')
-   author.textContent=msg.side===side?'You':'Opponent'
+   author.dir='auto'
+   author.textContent=data.names?.[msg.side]||(msg.side===side?'You':'Opponent')
    if(msg.side!==side)author.className='rival'
    p.append(author,document.createTextNode(msg.text))
    log.append(p)
@@ -175,7 +239,7 @@ function mountDuelLobby(r,link,seat={}){
   choose(lists[(index+step+lists.length)%lists.length])
  }
  function submit(action){
-  if(!connected||busy)return
+  if(!connected||busy||(data.waiting&&action.type!=='name'))return
   busy=true
   render()
   r.command({...action,game:0})
@@ -227,7 +291,8 @@ function mountDuelLobby(r,link,seat={}){
 // the existing reliable channel. Decks stay local, including on ready-up.
 function openPeerLobby(r,link){
  mountDuelLobby(r,link)
- const state={map:currentMap(),joined:false,ready:[false,false],chat:[]}
+ const state={map:currentMap(),joined:false,ready:[false,false],chat:[],names:['','']}
+ r.names=state.names
  let announced=false
  r.connected=joined=>{
   if(!r.side&&!announced){
@@ -244,6 +309,10 @@ function openPeerLobby(r,link){
    if(side!==0||!['strand','valley'].includes(event.select))throw Error('Invalid map')
    state.map=event.select
    state.ready.fill(false)
+  }else if(event.name!==undefined){
+   const name=duelName(event.name)
+   if(name===null)throw Error('Invalid player name')
+   state.names[side]=name
   }else if(typeof ready==='boolean'){
    // A guest may have confirmed just before the host changed arenas.
    if(ready&&event.map!==state.map)event.ready=false
@@ -261,6 +330,7 @@ function openPeerLobby(r,link){
   const event={type:'lobby',side:r.side}
   if(action.type==='map')event.select=action.map
   else if(action.type==='ready'){event.ready=action.ready;event.map=action.map}
+  else if(action.type==='name')event.name=action.name
   else event.text=action.text
   if(r.side)r.channel.send(event)
   else apply(event)

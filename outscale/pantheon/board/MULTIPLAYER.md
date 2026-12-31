@@ -2,7 +2,11 @@
 
 ## How to play
 
-Choose **Two players → Create lobby**. Use **Copy link** to invite an opponent. The first guest to open the link takes the second seat. Unclaimed invites expire after ten minutes.
+Choose **Two players → Create lobby**. Share the eight-character room code or use **Copy link**. The guest can open the link or enter the code under **Two players** and press **Join**. Lowercase works too.
+
+The host has ten minutes from room creation to accept a guest. Both screens show the same four-character guest ID. Check the ID with your opponent if the link may have been forwarded. Only one request can wait at a time. **Decline** clears the request and leaves the code active until it expires. A waiting guest can browse decks and set a name. **Accept** opens chat and lets the guest ready up.
+
+Select **Set name** on your side of the arena. Enter up to 16 characters and choose **Save**. Select your name again to change it or save an empty field to clear it. Names appear in the lobby, chat and battle header for this duel and its rematches. The host sees a waiting guest’s chosen name. Anyone can choose a display name.
 
 The host picks **Ashen Strand** or **Laurel Falls** in the lobby. Both players see the same arena. Switching maps keeps your deck selection and clears both ready confirmations. The arena stays fixed through the duel, reloads and rematches. In new rooms, the map determines the [event every fourth round](../board-design.md#arena-events). Both seats see the same forecast. The ridge pushes fighters before either player plans the new round.
 
@@ -12,9 +16,9 @@ A room with two players lasts 24 hours from the last accepted action. Returning 
 
 - **Relaxed** is the default. Neither player forfeits for going offline. A clock is optional. With **3-minute turns**, the host can set the clock while neither player is ready. The first countdown starts when both players are ready and subsequent countdowns start when both players advance. A missed lock holds all fighters and skips summons. The players can still resume.
 - **Orders locked** means the server has saved the move. **Saving orders** means this browser will retry the same submission. Unsent drafts are local to the player. Use the same phone and browser. Private windows, clearing site data or changing browsers can lose the private key. Closing a tab does not end a match.
-- A saved room has a `#duel=v3-` invite. Existing `v2` invitations use the earlier peer protocol. Those matches require both original tabs. An old match has no server snapshot to import.
+- New saved links end in an eight-character fragment such as `#K7M4X2Q9`. Existing `#duel=v3-` invitations keep their original join flow. A build without the room service uses a `#p=` link with a 22-character key. Those and earlier `#duel=v2-` peer links connect directly and require both tabs to stay open.
 
-The saved lobby keeps the latest 32 messages, each up to 240 characters. Messages disappear when the duel begins or the room is deleted. Keep the link private. Leaving the lobby closes it for both players.
+The saved lobby keeps the latest 32 messages, each up to 240 characters. Messages disappear when the duel begins or the room is deleted. Keep the link private. Leaving before approval withdraws your request. Leaving after approval closes the lobby for both players.
 
 During play, [Kraken reactions](README.md#kraken-reactions) travel once over the authenticated room socket or in a v2 peer packet. Only the other seat receives them. Every tap restarts that player’s picture and sound on both screens. The receiver checks the game number and filters duplicate peer packets. Saved rooms cap bursts at 30 taps per second per connection. Reconnecting never replays them. They leave orders, revisions, deadlines and room expiry unchanged.
 
@@ -24,7 +28,7 @@ The [original architecture](../design-review.md#technology) uses a Worker and on
 
 [Room rules](rooms/game.mjs) validate both decks, shuffle on the server and verify compact orders with the shared [engine](engine.js) and [seat adapter](duel-views.mjs). Game, round and seat identify each lock. A repeated identical lock is safe. Stale or changed locks are rejected. The room serializes operations, persists before acknowledging and resolves once. The server retains the last replay until both players have advanced. The [client](saved-duel.js) receives its own hand, public state and projected replay. Neither draw pile, the rival hand, a hidden passenger during replay nor the rival's pending orders are returned.
 
-Each browser generates a private random credential and keeps it in local storage. The server stores only its digest. The invite and seat credentials differ. Reopening an invite cannot reclaim another person's seat. The service sees private game data, so do not log request bodies, invites, credentials or raw snapshots. One alarm per room handles deadlines and cleanup. Room transport v3 and the board rules version are separate. New rooms use [board v7](RULES.md). Saved v6 rooms keep the [v6 roster](../board-v6.md) and friendly blocking through rematches. Existing v5 rooms keep arena events with their original attacks and cards. Existing v3 and v4 rooms keep their original rules through turns and rematches, without arena events. New clients can finish older rooms. Updated clients hide follow moves in v3 rooms. New peer matches require matching board versions.
+Each browser generates a private random credential and keeps it in local storage. The server stores only its digest. The room code identifies the room. Only the host can promote a pending request to a seat. Until then the guest polls for the decision and receives no room snapshot or socket. Reopening an invite cannot reclaim another person's seat. The service sees private game data, so do not log request bodies, invites, credentials or raw snapshots. One alarm per room handles deadlines and cleanup. Room transport v3 and the board rules version are separate. New rooms use [board v7](RULES.md). Saved v6 rooms keep the [v6 roster](../board-v6.md) and friendly blocking through rematches. Existing v5 rooms keep arena events with their original attacks and cards. Existing v3 and v4 rooms keep their original rules through turns and rematches, without arena events. New clients can finish older rooms. Updated clients hide follow moves in v3 rooms. New peer matches require matching board versions.
 
 ## Deployment and cost
 
@@ -45,10 +49,10 @@ node rooms/build.mjs
 In another terminal in this folder run the following checks.
 
 ```sh
-node --test ../../pantheon-rooms.test.mjs ../../pantheon-friends.test.mjs
+node --test ../../pantheon-invites.test.mjs ../../pantheon-rooms.test.mjs ../../pantheon-friends.test.mjs
 node rooms/check.mjs http://127.0.0.1:8792
 PANTHEON_ROOMS=http://127.0.0.1:8792 node build.mjs
 python3 tests/rooms.py
 ```
 
-The [mobile browser test](tests/rooms.py) uses isolated profiles, restores a draft, reloads after locking, takes a seat offline, closes its tab, returns from the lobby, reloads during replay and rematch, and retries a submission lost offline. After a successful Worker deployment, run `python3 tests/rooms.py https://playoutscale.com/pantheon/`. Check real phone sleep, app switching and Wi-Fi to cellular separately. A build without `PANTHEON_ROOMS` runs the peer tests offline.
+The [mobile browser test](tests/rooms.py) uses isolated profiles, tests code entry and link approval, checks names across reloads, restores a draft, reloads after locking, takes a seat offline, closes its tab, returns from the lobby, reloads during replay and rematch, and retries a submission lost offline. After a successful Worker deployment, run `python3 tests/rooms.py https://playoutscale.com/pantheon/`. Check real phone sleep, app switching and Wi-Fi to cellular separately. A build without `PANTHEON_ROOMS` runs the peer tests offline.

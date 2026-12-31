@@ -1,5 +1,5 @@
 """Private server rooms. Start local Wrangler first or pass the deployed board URL."""
-import sys
+import re,sys
 from playwright.sync_api import sync_playwright
 from preview import base,launch
 from play import button,mode,lock,check_reactions
@@ -19,7 +19,13 @@ with sync_playwright() as pw:
     host.locator('[data-mode-choice=invite]').click()
     host.wait_for_selector('#inviteActions')
     invite=host.locator('#invite').input_value()
-    assert '#duel=v3-' in invite
+    code=invite.split('#')[-1]
+    assert re.fullmatch('[A-HJ-NP-Z2-9]{8}',code)
+    assert host.inner_text('#roomCode')==code and host.url==invite
+    host.click('#editName')
+    host.fill('#playerName','Selene')
+    host.click('#nameForm button:first-of-type')
+    host.wait_for_function("$('editName').textContent==='Selene'")
     host.click('[data-map=valley]')
     host.wait_for_function('valley')
     host.click('#browseDeck')
@@ -30,13 +36,44 @@ with sync_playwright() as pw:
     host.reload()
     host.wait_for_selector('#inviteActions')
     assert host.evaluate('valley')
+    assert host.inner_text('#editName')=='Selene'
     assert host.locator('#selectedName').text_content()=='First Light'
     assert host.locator('#readyUp').text_content()=='Unready'
     host.click('#readyUp')
     host.wait_for_function("$('ownStatus').textContent==='Deck selected'")
     host.click('#browseDeck')
     assert host.locator('#invite').input_value()==invite
+    declined=player()
+    declined.goto(url)
+    declined.click('[data-mode-choice=friends]')
+    declined.fill('#joinCode',code.lower())
+    declined.set_viewport_size({'width':375,'height':600})
+    declined.wait_for_function("document.activeElement===$('joinCode') && $('joinCode').value.length===8")
+    declined.press('#joinCode','Enter')
+    declined.wait_for_selector('#admission')
+    host.wait_for_function("$('requestLabel').textContent.includes('Guest')")
+    host.click('#menuBack')
+    host.click('#declineGuest')
+    declined.get_by_text('The host declined your request.',exact=True).wait_for()
+    declined.close()
+    host.wait_for_selector('#inviteActions')
     guest.goto(invite)
+    guest.wait_for_selector('#admission')
+    assert guest.locator('#chatText').is_disabled()
+    guest.click('#editName')
+    guest.fill('#playerName','Atlas')
+    guest.press('#playerName','Enter')
+    host.wait_for_function("$('rivalName').textContent==='Atlas'")
+    assert guest.inner_text('#rivalName')=='Opponent'
+    guest.click('#nextDeck')
+    assert guest.locator('#readyUp').is_disabled()
+    guest.reload()
+    guest.wait_for_selector('#admission')
+    assert guest.inner_text('#editName')=='Atlas'
+    host.wait_for_selector('#acceptGuest')
+    assert guest.inner_text('#requestLabel').startswith(host.inner_text('#requestLabel'))
+    host.click('#acceptGuest')
+    host.click('#browseDeck')
     guest.wait_for_function("$('inviteState')?.textContent==='2 / 2 players'")
     assert guest.evaluate('valley')
     assert guest.locator('[data-map]:visible').count()==0
@@ -45,9 +82,15 @@ with sync_playwright() as pw:
     assert 'Mulan' in guest.inner_text('#lineupPreview')
     guest.touchscreen.tap(185,300)
     assert guest.locator('#lineupPreview').is_hidden()
+    assert guest.inner_text('#rivalName')=='Selene'
+    guest.click('#editName')
+    guest.fill('#playerName','Écho')
+    guest.press('#playerName','Enter')
+    guest.wait_for_function("$('editName').textContent==='Écho'")
     guest.fill('#chatText','Ready?')
     guest.press('#chatText','Enter')
     host.wait_for_function("$('messages').textContent.includes('Ready?')")
+    assert host.locator('#messages b').text_content()=='Écho'
     assert host.locator('#premades').is_visible()
     host.click('[data-pick="0"]')
     host.click('#begin')
@@ -73,7 +116,9 @@ with sync_playwright() as pw:
         mode(p,'deal')
         assert p.evaluate("valley && $('strand').hidden && $('valley').disabled")
         assert p.evaluate('room.saved && room.match.teams[1-room.side].hand.length===0')
-    print('Two authenticated seats, host reload while inviting')
+    assert host.inner_text('#ownSide')==guest.inner_text('#theirSide')=='Selene'
+    assert guest.inner_text('#ownSide')==host.inner_text('#theirSide')=='Écho'
+    print('Two authenticated seats, named requests and reload while inviting')
     check_reactions(host,guest)
     guest.locator('[data-card=mulan]').click()
     for _ in range(2):
@@ -93,6 +138,7 @@ with sync_playwright() as pw:
             guest.reload()
             mode(guest,'waiting')
             assert guest.evaluate('valley && room.match.round===1')
+            assert guest.inner_text('#ownSide')=='Écho'
             print('Reload after locking retained the move')
         if i==1:
             guest.context.set_offline(True)

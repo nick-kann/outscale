@@ -131,9 +131,13 @@ function sections(){
  arenaNav(mode==='lobby'&&$('sheet').hidden)
  $('watch').disabled=mode==='ready'
  $('ownSide').disabled=$('theirSide').disabled=!['deal','plan'].includes(mode)
- $('theirSide').textContent=playEdition&&room?'Opponent':styles[profile].name.slice(4)
- $('ownSide').setAttribute('aria-label','You · Inspect allies')
- $('theirSide').setAttribute('aria-label',$('theirSide').textContent+' · Inspect rivals')
+ const names=playEdition&&room?.names
+ const own=names&&names[room.side]||'You'
+ const rival=playEdition&&room?names?.[1-room.side]||'Opponent':styles[profile].name.slice(4)
+ $('ownSide').firstElementChild.textContent=own
+ $('theirSide').firstElementChild.textContent=rival
+ $('ownSide').setAttribute('aria-label',own+' · Inspect allies')
+ $('theirSide').setAttribute('aria-label',rival+' · Inspect rivals')
  if(!state||mode==='lobby')return
  $('roundNo').textContent=state.round
  $('roundNo').classList.toggle('double',state.round>=10)
