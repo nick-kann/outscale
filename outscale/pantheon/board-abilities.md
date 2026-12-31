@@ -18,11 +18,11 @@ These 17 cards and the other 73 compile into shared board v4. See the [Legendary
 | Fighter | Energy | Hearts | Basic | Range | Signature | An answer |
 |---|---:|---:|---:|---:|---|---|
 | Mulan | 2 | 4 | 2 | 1 | **Flank.** Step one square diagonally forward. It can win the duel. | Cover both landing squares or move a defender into her chosen square to cause a collision. |
-| David | 1 | 3 | 1 | 2 | **Giant Slayer.** Deal 3 to a fighter costing 5 or more. Reach 3. | Lead with a cheap fighter. Approach David with your expensive one after he spends the stone. |
-| Robin Hood | 3 | 3 | 2 | 3 | **Thread the Needle.** Deal 3 to a wounded enemy. Reach 3. | Keep a wounded runner four squares away or shield them. A guard alone cannot stop this arrow. |
+| David | 1 | 3 | 1 | 2 | **Giant Slayer.** Deal 3 to a fighter costing 5 or more. Within 3 tiles, even through cover. | Lead with a cheap fighter. Approach David with your expensive one after he spends the stone. |
+| Robin Hood | 3 | 3 | 2 | 3 | **Thread the Needle.** Deal 3 to a wounded enemy. Within 3 tiles, even through cover. | Keep a wounded runner four squares away or shield them. A guard alone cannot stop this arrow. |
 | Hercules | 5 | 7 | 3 | 1 | **Earthshaker.** Hit an adjacent enemy for 3 and push them one square away after movement. If an enemy starts directly behind them, deal 4 and 1 instead. | Stagger your front line. A blocked push leaves the target in place. |
 | Werewolf | 2 | 5 | 2 | 1 | **Blood Hunt · passive.** After his basic hits an enemy who falls, heal him for 2 if he survived the hits. This spends the charge even at full health. | Make him spend it at full health or protect his target. |
-| Grim Reaper | 5 | 5 | 3 | 2 | **Last Hour.** Deal 3 through shields to an enemy with at most 3 hearts. Reach 3. | Heal above three before damage. Tin’s armor can help even when a shield cannot. |
+| Grim Reaper | 5 | 5 | 3 | 2 | **Last Hour.** Deal 3 through shields to an enemy with at most 3 hearts. Within 3 tiles, even through cover. | Heal above three before damage. Tin’s armor can help even when a shield cannot. |
 
 ## Keep someone standing
 
@@ -30,9 +30,9 @@ These 17 cards and the other 73 compile into shared board v4. See the [Legendary
 |---|---:|---:|---:|---:|---|---|
 | Leonidas | 3 | 6 | 2 | 1 | **Shield Wall.** Shield himself for 3 and each adjacent ally for 2. He may also strike one adjacent enemy for 2 as part of this order. | Shoot outside the wall or use the exchange to pass around it. |
 | Tin Woodman | 4 | 7 | 2 | 1 | **Riveted Plate · passive.** The first round a hit comes from farther than one square away, reduce total direct damage by 2. | Spend a small ranged hit first, or fight him up close. |
-| Florence Nightingale | 1 | 3 | 1 | 1 | **Field Dressing.** Heal another wounded ally for 3 before hits land. Reach 2. | Switch targets. Florence cannot treat herself. |
-| Athena | 3 | 5 | 2 | 1 | **Divine Phalanx.** Pick two allies within reach 2. Shield the first for 3 this round. If they finish side by side, shield the second for 2 next round. | Separate them or attack the second fighter before the shield passes. |
-| Ra | 4 | 5 | 2 | 2 | **Sunrise · passive.** If Ra survives, return one ally felled within reach 2 to 3 hearts in place. They lose their step. | Strike Ra too, or separate the runner from him. |
+| Florence Nightingale | 1 | 3 | 1 | 1 | **Field Dressing.** Heal another wounded ally within 2 tiles in any direction. Restore 3 before hits land. | Switch targets. Florence cannot treat herself. |
+| Athena | 3 | 5 | 2 | 1 | **Divine Phalanx.** Pick two allies within 2 tiles in any direction. Shield the first for 3 this round. If they finish side by side, shield the second for 2 next round. | Separate them or attack the second fighter before the shield passes. |
+| Ra | 4 | 5 | 2 | 2 | **Sunrise · passive.** If Ra survives, return one ally felled within 2 tiles to 3 hearts in place. They lose their step. | Strike Ra too, or separate the runner from him. |
 
 ## Change the shape of a fight
 
@@ -41,9 +41,9 @@ These 17 cards and the other 73 compile into shared board v4. See the [Legendary
 | Buddha | 7 | 8 | 3 | 1 | **[Heavenly Palm](board-design.md#heavenly-palm).** Warn the whole board. After movement next round, hit every enemy for 3 before scoring. Hold reduces the hit to 1. Buddha must survive until impact. | Brace, shield a runner or defeat Buddha during the warning. |
 | Blackbeard | 4 | 5 | 2 | 3 | **Broadside.** Fire up to three squares in one cardinal direction. Hit every enemy along the line for 2, even beyond other fighters. | Stagger your approach so two fighters never line up. |
 | Medusa | 2 | 4 | 1 | 2 | **[Petrification](board-design.md#petrification).** Turn one enemy in clear sight one or two squares straight ahead to stone for this round. The statue cannot act or take damage and blocks movement and projectiles. | Approach from the side or put a guard between her and the runner. |
-| Zeus | 7 | 5 | 3 | 3 | **Chain Lightning.** Start on an enemy in line 3. Lightning jumps automatically to up to two more touching enemies, diagonals included. Deal 3, 2, then 1. | Leave a full square between groups. Highlight the chosen path before lock. |
-| Sun Wukong | 6 | 6 | 3 | 2 | **Monkey Army.** In each adjacent row, a clone hits the rearmost enemy within two columns of Wukong for 2. His staff can also hit an enemy in his row for 3 in line 2. | Put valuable fighters in his own row behind cover or move the fight toward an edge. |
-| Odin | 6 | 6 | 2 | 3 | **Gungnir.** Hit an enemy in line 3 for 2 and mark their row. After movement next round, deal 3 to all enemies in that row, ignoring shields and armor. | Move up or down after the warning. A runner with four hearts left after the initial hit can risk going straight through. |
+| Zeus | 7 | 5 | 3 | 3 | **Chain Lightning.** Start with a clear shot within 3 tiles. Lightning can jump twice to touching enemies, even diagonally. Deal 3, 2, then 1. | Leave a full square between groups. Highlight the chosen path before lock. |
+| Sun Wukong | 6 | 6 | 3 | 2 | **Monkey Army.** In each adjacent row, a clone hits the rearmost enemy within two columns of Wukong for 2. His staff hits for 3 with a clear shot in his row within 2 tiles. | Put valuable fighters in his own row behind cover or move the fight toward an edge. |
+| Odin | 6 | 6 | 2 | 3 | **Gungnir.** Deal 2 with a clear shot within 3 tiles and mark the enemy’s row. After movement next round, deal 3 to all enemies in that row, ignoring shields and armor. | Move up or down after the warning. A runner with four hearts left after the initial hit can risk going straight through. |
 
 ## Three positions to play by hand
 

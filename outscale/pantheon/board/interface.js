@@ -22,6 +22,7 @@ function body(board){
  showRanks('rightCount',rivals)
 }
 function clean(){
+ rangeLabels.clear()
  battleArt.stopReveal()
  battleArt.clear()
  for(let ctx of [ground,air,ink])ctx.clearRect(0,0,W,H)

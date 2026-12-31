@@ -53,13 +53,20 @@ const fighterMotion=(()=>{
     const travel=elapsed-b.duration*.17
     if(abridge.matches||travel>=0&&elapsed<b.duration*.81)return ['walk',Math.max(0,travel)]
    }
+   const hit=currentImpact(b,id)
+   if(hit?.loss){
+    const age=ms-hit.at
+    if(b.type==='delayed'&&!u.hp)return ['defeat',age+120]
+    // Skip the neutral lead-in so the first recoil is on the contact frame.
+    if(abridge.matches||age<430)return ['damage',age+atlas.fighters[baseId(id)].damage.sequence[0][1]]
+    return [hit.after*2<=cards[id][2]?'wounded':'idle',age]
+   }
    if(b.type==='attack'&&b.data.some(a=>a.id===id)){
     const lead={hercules:107,hades:19,wukong:480}[baseId(id)]||0
     return ['attack',Math.max(0,ms-lead)]
    }
    if(b.type==='cast'&&b.data.includes(id)&&!scene.attacks.some(a=>a.id===id))return ['attack',ms]
-   if(b.type==='damage'&&b.data.includes(id)&&scene.damage[id]>(scene.blocked[id]||0)||
-      b.type==='delayed'&&!b.beforeContact&&b.data.some(e=>e.target===id&&e.loss))return [u.hp?'damage':'defeat',Math.max(0,ms-(b.contact||0))]
+   if(b.type==='damage'&&!u.hp)return ['defeat',ms]
    if(b.type==='score'&&b.data.some(t=>t.id===id)&&scene.winner===Number(u.foe))return ['victory',ms]
    ms+=filmOffset
   }

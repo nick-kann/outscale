@@ -91,13 +91,15 @@ Tap a hand card to see its ability, stats and cost, even if you lack the energy 
 
 Tap a rival on the board or use the **i** by the team name. While inspecting, tap another fighter to switch or use **Next**. Orange tiles show a rival’s basic attack range. A basic attack aimed at a rival shows their ability before you confirm.
 
-The tiny board beside an ability name shows [one example](ability-examples.mjs) of that ability. It uses sample fighters and health. It never predicts an opponent’s order. Rival examples play from right to left. The [reader](ability-demo.js) reuses the caster’s animation sheet and draws at most 12 frames per second while visible. Reduced motion shows a still, and the standalone trial uses the original sprites.
+For the [mapped abilities](ranges.js), tap the fighter you’re inspecting again to switch between attack and skill range. Tap an empty tile to leave inspection. During placement, gold marks show skill reach over the blue attack preview. Florence’s plus signs mark her healing area. A clear shot that uses the same range as the basic attack shares its blue preview. When aiming a skill, gold tiles show reach even without a target. Arrows indicate eligible choices. Tap the caster to return to orders unless the caster is a target.
+
+The tiny board beside an ability name shows [one example](ability-examples.mjs) of that ability. For mapped abilities, the animation starts with the full pattern on an open board. It uses sample fighters and health. It never predicts an opponent’s order. Rival examples play from right to left. The [reader](ability-demo.js) reuses the caster’s animation sheet and draws at most 12 frames per second while visible. Reduced motion shows a still, and the standalone trial uses the original sprites.
 
 Cyan corners frame the fighter receiving orders. Its outline and name match the tile. The larger fighter by the controls shows the same idle or wounded pose. The frame stays visible while aiming, including when a move straight up is legal.
 
 Blue tiles show the latest summon’s range and return when you select **Attack**, even without a target. Orange reticles mark legal attack targets. A cross marks a blocked shot. Sight uses the starting board, so new arrivals only block shots next round.
 
-Tap the ability name beside the circled **i** to read its full description in the controls. Tap a highlighted tile to preview the effect and tap again to confirm. **‹ Orders** or Escape returns to the previous action and target. You can also read a passive or spent ability this way.
+Tap the ability name beside the circled **i** to read its full description in the controls. Tap a marked target to preview the effect and tap again to confirm. **‹ Orders** or Escape returns to the previous action and target. You can also read a passive or spent ability this way.
 
 Tap a target to preview your order. Tap again to confirm. A small green check appears at the fighter’s feet beside the action icon, and the frame moves to the next fighter. Tap a checked ally to revise that order. Each enemy shows one sword per confirmed attacker. For example, three swords mean three of your fighters are aiming at that enemy. Changing one order updates the count. Checks and swords clear for playback. Reduced motion keeps the checks and skips the brief emphasis on confirmation.
 
@@ -106,6 +108,8 @@ The hand shows bronze for Common, blue for Rare, gold for Legendary and a multic
 ## Summons and signatures
 
 The [effects builder](effect-build.mjs) packages drawing functions and timings from the [effects studies](../../studies/pantheon-effects/README.md). Keep the original studies available at build time. Preview pages, recorded battles and alternate landscapes stay out of the game. Ascend supplies six extended Mythic arrivals, twelve revised Legendary arrivals and six revised signatures. The seven deferred Rare entrances keep their animation timing independently of the card border.
+
+[Hit feedback](impacts.js) follows the film clock. Each impact uses the HP loss visible to the viewer. The target recoils, the number appears and lost segments flash pale for 60 ms before draining by 250 ms. Hits on the same target within one frame share a number. A full block shows Guard. Chain Lightning updates each target as the bolt arrives. Reduced motion shows a still result. The short recap covers defeats, rescues and triggered passives.
 
 [Board art](art.js) supplies the current camera, cached terrain, mirrored drawing and fighter cels. [Signature playback](signatures.js) joins cues to the viewer's projected events by fighter instance. Use the existing film clock for animation. The resolver still owns damage, shield transfers, contested landings, scoring and survival. A Hercules collision recoils and returns to its original cell. The hand strikes at 1,320 ms on the Palm resolution beat. Skip, interruption and reduced motion must always settle on the same public board.
 
@@ -136,6 +140,7 @@ node tests/tier-games.cjs 672 lookahead 2 288
 python3 tests/play.py
 python3 tests/follow.py
 python3 tests/runner_warning.py
+python3 tests/ranges.py
 python3 tests/desktop.py
 python3 tests/legendary.py
 python3 tests/effects.py
@@ -145,6 +150,7 @@ python3 tests/test_ui.py
 node tests/performance.cjs
 python3 tests/collection.py
 python3 tests/playback.py
+python3 tests/impacts.py
 python3 tests/ambient.py
 ```
 

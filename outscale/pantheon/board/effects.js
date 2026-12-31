@@ -133,6 +133,7 @@ function flyText(k,text,t,soft=false){
  if(soft)el.className='guarded'
  let [x,y]=foot(k);position(el,x,y-52-round(t*8))
  $('damage').append(el)
+ return el
 }
 // Short, stepped branches between consecutive Chain Lightning victims.
 function chainArc(a,b,t){

@@ -13,6 +13,8 @@ Keep the shared board on its own rules version. Publish only `board/dist/play/` 
 
 ## Rules and roster sources
 
+**Range previews.** [Skill patterns](board/ranges.js) describe open-board geometry. The planning view checks current sight and draws target arrows from legal orders. When changing reach, check the card text, the pattern and the sample animation together. Build and run `python3 tests/ranges.py` from the board folder. Try Florence on A4, inspect her twice and check that the two-tile heal crosses an ally. Check Zeus at D4 with no enemies, then add cover. The blue attack and gold skill previews use the same distance rule.
+
 **Follow orders in v4.** Use [movement timing](board-design.md#one-round) and the [planning contract](board/RULES.md#plan-and-event-contract). Confirm the front step before choosing its tile with a teammate. Check that changing the middle step releases the entire tail while the front keeps its order. Run `python3 tests/follow.py` from the built board folder. Existing v3 saved rooms retain their rules. The restriction on summoning directly ahead of a runner stays in force. A red warning marks open home tiles one step earlier during summoning. Check both seat orientations with `python3 tests/runner_warning.py`.
 
 Use `main` in `nick-kann/outscale` as the shared starting point for Pantheon. If you already have work in progress, keep your changes and check for updates on `main` before integrating them. The [seven signature revisions](https://github.com/nick-kann/outscale/commit/5771b0060e7084f4e7c5e347c62ebcb1ead0eb35) are included in the rules below.
@@ -128,6 +130,8 @@ Once a range-three opponent advances, all three personalities consider combined 
 | [Heavenly Palm A](playtests/heavenly-palm.md) | Across 9,000 matched deals per condition with 17 fighters, saving immediately scored 49.59 against the best tested reply. Delaying Buddha scored 57.80. Check whether Hold feels compulsory and whether the caster can actually be reached. |
 
 ## Art and playback
+
+**Damage on contact.** [Impact timing](board/impacts.js) uses projected loss events and the existing film clock. Keep projectile endpoints, signature timing and HP changes together. After building, run `python3 tests/impacts.py` from the board folder for both viewpoints, pause, rewind, skip, reduced motion, Quick Draw, Chain Lightning and delayed damage. For Kraken reactions, [the duel test](board/tests/play.py) opens both pickers before checking overlap. Each clip lasts two seconds, so waiting through both replay checks can miss a valid overlap.
 
 **Keep the approved interaction direction.** Use the side-facing board and compact lower controls from the round study. Keep all 49 cells and both goals readable at 320 × 568 and 390 × 844 as well as desktop. Reflow controls to avoid scrolling during a turn. Stagger crowded ranks, layer by foot height and move health bars aside. Preserve fighter size through a flank and facing through vertical steps.
 

@@ -172,7 +172,7 @@ const boardAudio=(()=>{
    if(b.data.some(item=>b.board[item.target||item]?.hp===0))name='knockout'
   }
   if(b.type==='attack'){
-   if(!abridge.matches&&t<.58)return
+   if(!abridge.matches&&t<(b.impacts?.[0]?.at/b.duration||.58))return
    if(b.data.some(a=>a.skill))name='thunderbolt'
    else if(b.data.some(a=>distance(a.origin??b.board[a.source].k,b.board[a.v].k)===1))name='shield'
    else name='arrow'
