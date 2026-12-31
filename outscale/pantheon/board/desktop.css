@@ -9,6 +9,7 @@
  }
  #arena,#dock{position:relative;inset:auto;height:auto;min-width:0}
  #field{width:420px;transform-origin:0 0}
+ .reaction:not(.foe){left:var(--reaction-left);--from:-80px}
  #vista{position:absolute;top:0;pointer-events:none;image-rendering:pixelated}
  #world{visibility:hidden}
  #weather,#flight,#fly canvas{height:auto}

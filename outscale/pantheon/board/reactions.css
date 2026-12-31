@@ -16,10 +16,23 @@ nav{z-index:1}
 #reactionPicker button{--cell:36px;height:38px;width:45px;background:#30222a;border:1px solid #64452e}
 #reactionPicker button:enabled:hover{border-color:#ffda8d}
 .reaction{
- --cell:72px;position:absolute;top:56px;left:14px;pointer-events:none;z-index:7;
- filter:drop-shadow(0 2px 0 #130c1a) drop-shadow(0 0 5px #91edffae)
+ --cell:52px;--from:-12px;--bounce:3px;position:absolute;top:54px;left:6px;pointer-events:none;z-index:7;
+ transform:scale(var(--bubble-scale,1));transform-origin:left top
 }
-.reaction.foe{left:auto;right:14px;filter:drop-shadow(0 2px 0 #130c1a) drop-shadow(0 0 5px #ffa248c9)}
+.reaction.foe{left:auto;right:6px;--from:12px;--bounce:-3px;transform-origin:right top}
+.reactionBubble{display:block;position:relative;width:80px;height:64px}
+.reactionBubble svg{display:block;width:100%;height:100%}
+.reaction.foe svg{transform:scaleX(-1)}
+.reactionBubble i{position:absolute;left:20px;top:4px}
+.reaction.foe i{left:8px}
+@media(prefers-reduced-motion:no-preference){
+ .reactionBubble{animation:reactionIn 160ms steps(4)}
+ @keyframes reactionIn{
+  from{transform:translateX(var(--from));opacity:0}
+  75%{transform:translateX(var(--bounce));opacity:1}
+  to{transform:translateX(0)}
+ }
+}
 #play:has(.duelClock:not([hidden])) .reaction.foe{right:60px}
 /* Share the arena label's space so pinning reactions never resizes the field. */
 @media(max-width:1040px){
