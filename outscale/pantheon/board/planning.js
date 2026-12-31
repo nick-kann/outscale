@@ -210,8 +210,9 @@ function orderDetail(id,o){
  if(o.skill){
   if(type==='hermes')return label(o.to)+' · '+short(o.link)+' to '+label(o.landing)+' · Both orders'
   if(type==='heimdall')return 'Guard '+label(o.to)+' · Clash stops both'
+  if(type==='athena'&&!legacyRules(state.version))return short(o.victim)+' +4 · '+short(o.other)+' +3 (+2 next if adjacent)'
   if(type==='athena')return short(o.victim)+' +3 now · '+short(o.other)+' +2 if adjacent'
-  if(type==='hercules')return o.other?short(o.victim)+' −4 · '+short(o.other)+' −1':short(o.victim)+' −3 · Push away'
+  if(type==='hercules'&&!o.other)return short(o.victim)+' −3 · Push away'
   if(type==='ares')return o.targets.map(short).join(' + ')+' · 0, 2 or 3 each'
   if(type==='hades')return o.hits.map(h=>label(h.grave)+' '+short(h.spirit)+' → '+short(h.victim)+' −'+h.amount).join(' · ')
  }
@@ -222,6 +223,7 @@ function orderDetail(id,o){
  if(o.kind==='vanish')return 'Vanished'
  if(o.kind==='piper'){
   const v=start[o.victim]
+  if(o.preview===v.k)return short(o.victim)+' · path blocked'
   return short(o.victim)+' '+label(v.k)+' → '+label(o.preview)+(lookup(start,o.preview)?' · blocked':goalFor(v,o.preview)?' · cannot score':progressOf({...v,k:o.preview})>progressOf(v)?' · toward goal':'')
  }
  if(o.passenger)return short(o.passenger)+' · '+cards[o.passenger][1]+' energy · '+label(o.k)
@@ -229,8 +231,8 @@ function orderDetail(id,o){
  if(o.second!=null)return label(o.k)+' + '+label(o.second)
  if(o.link&&isBasic(o.order))return short(o.link)+' shoots '+short(o.victim)
  if(o.targets)return [o.choice,...o.targets.map(short)].filter(Boolean).join(' · ')
- if(o.other)return short(o.victim)+' + '+short(o.other)
  if(o.hits?.length)return o.hits.map(h=>short(h.victim)+' −'+h.amount).join(' · ')
+ if(o.other)return short(o.victim)+' + '+short(o.other)
  return [o.choice,o.victim!==id?short(o.victim):label(o.k),o.landing!=null?'→ '+label(o.landing):'',o.link?'Hold':''].filter(Boolean).join(' ')
 }
 function describe(id,o){
@@ -298,6 +300,7 @@ function planUI(){
  }
  const title=action==='hold'?'Hold position':action==='walk'?'Move':'Attack · Range '+range
  let desc=action==='walk'?choices(id,'walk').length?'Choose a lit square':'No free tiles':choices(id,'hit').length?'Choose a target':'No clear targets in range'
+ if(action==='hit'&&range>1&&!legacyRules(state.version))desc=choices(id,'hit').length?'Straight shots · −1 up close (min 1)':'No clear shot in a row or column'
  if(action==='walk'&&choices(id,'walk').some(o=>o.follow))desc='Choose a tile or follow a moving ally'
  let hint=''
  if(pending){
@@ -319,7 +322,8 @@ function fighterStats(u){
 function abilityDetails(id,u){
  const panel=$('signature'),[,,hp,atk,range,power,info]=cards[id]
  panel.classList.toggle('rival',!!u?.foe)
- abilityDemo.show(baseId(id),!!u?.foe)
+ const wave=mode==='plan'&&active===id&&pending?.kind==='poseidon'
+ abilityDemo.show(baseId(id),!!u?.foe,wave?pending.choice.startsWith('Pull'):undefined)
  $('powerName').classList.toggle('long',power.length>20)
  const status=!u?'HP '+hp+' · ATK '+atk+' · Range '+range:
   label(u.k)+(u.foe||mode==='inspect'?' · '+(!start[id]?'New':!u.ready?'Spent':passive(id)?'Passive':'Ready'):'')
@@ -333,6 +337,7 @@ function showSignature(id,u){
  abilityDetails(id,u)
  let title='Aim',desc=({
   athena:'Choose the first ally, then their shield partner',
+  poseidon:'Choose the middle tile of the wave',
   hades:'Choose a target, then one or two grave shots',
   hermes:'Pick a landing · Your ally also spends an order',
   heimdall:'Choose a home tile to contest',
@@ -396,7 +401,7 @@ function attackRange(id,k,targets=[]){
  for(const tile of cells){
   if(tile===k||distance(k,tile)>r*r)continue
   if(targets.some(o=>o.k===tile)){rangeLabels.set(tile,', Attack target');continue}
-  if(!eventAllows(index.tiles.event,k,tile))continue
+  if(!index.legacy&&!straight(k,tile)||!eventAllows(index.tiles.event,k,tile))continue
   const occupant=index.tiles[tile]
   if(blocker(start,k,tile,index.tiles)){
    if(occupant&&occupant.foe!==foe)blockedMark(tile)
@@ -413,7 +418,27 @@ function boardOrders(){
  if(action==='skill'&&u.ready&&!pending)skillRange(id,k,opts)
  if(pending?.preview!=null){
   skin(pending.preview,gold,'set')
-  route(ink,start[pending.victim].k,pending.preview,gold)
+  if(start[pending.victim].k!==pending.preview)route(ink,start[pending.victim].k,pending.preview,gold)
+ }
+ if(pending?.kind==='poseidon'){
+  const d=waveAxis(pending),{tiles,walls}=planIndex()
+  for(const t of [pending.k-d,pending.k,pending.k+d])skin(t,gold,'set')
+  for(const target of pending.targets){
+   const v=start[target],to=waveLanding(u,v.k,pending)
+   if(to==null||tiles[to]||walls.has(to)||goalFor(v,to))blockedMark(v.k)
+   else{
+    skin(to,sky,'open')
+    const [x,y]=mid(to)
+    glyph(ink,step,round(x),round(y),moveFacing(v.k,to),sky)
+   }
+  }
+ }
+ if(action==='skill'&&baseId(id)==='cerberus')for(const t of cells){
+  if(inBiteZone(u,t,legacyRules(state.version)))skin(t,gold,'open')
+ }
+ if(pending?.hits&&pending.to!=null){
+  skin(pending.to,gold,'set')
+  route(ink,k,pending.to,gold)
  }
  if(pending?.targets)for(const t of pending.targets)skin(start[t].k,gold,'set')
  if(pending?.link)skin(start[pending.link].k,sky,'set')
@@ -434,6 +459,7 @@ function boardOrders(){
  commandFocus(u)
  orderPins()
  for(const o of new Map(opts.map(o=>[o.k,o])).values()){
+  if(pending?.kind==='poseidon'&&pending.k!==o.k)continue
   const lit=aimCell(pending)===o.k
   if(o.kind==='walk'){
    let [px,py]=mid(o.to),q=moveFacing(k,o.to)
@@ -467,7 +493,7 @@ function boardOrders(){
   }else{
    const p=o.skill?gold:amber,[a,b]=foot(o.k)
    skin(o.k,p,lit?'set':'aim')
-   if((lit||opts.length===1)&&o.kind!=='hades')route(ink,k,o.k,p)
+   if((lit||opts.length===1)&&!['hades','poseidon'].includes(o.kind))route(ink,k,o.k,p)
    if(lit){
     baseRing(ground,a,b,22,4,p)
     hoverCue(focus,a,b-unitSize(o.victim)-18,0,p)
@@ -559,6 +585,7 @@ function showThreat(){
  if(!inspectSkill&&u.foe&&inspectReturn==='plan'&&action==='hit'){
   const from=start[active].k,obstacle=blocker(start,from,u.k,planIndex().tiles)
   if(distance(from,u.k)>cards[active][4]**2)title='Out of range'
+  else if(!legacyRules(state.version)&&!straight(from,u.k))title='Aim along a row or column'
   else if(obstacle)title='Blocked by '+(obstacle.cover?'cover':short(obstacle.id))+' on '+label(obstacle.k)
  }
  const pattern=skillPatterns[baseId(id)]

@@ -1,9 +1,11 @@
-"""Tap the actual v3 orders on small and large screens, then play each reel."""
+"""Tap the Legendary orders on small and large screens, then play each reel."""
 from playwright.sync_api import sync_playwright
 from preview import base, launch
 
 cases = [
-    ('hercules', [['hercules',23],['r-tin',24],['r-mulan',25]], 24, '', "scene.hits['r-tin'].hp===3 && scene.hits['r-mulan'].hp===3"),
+    ('poseidon', [['poseidon',22],['r-robin',25]], 25, 'Pull · Vertical', "scene.final['r-robin'].k===24"),
+    ('poseidon', [['poseidon',22],['r-robin',25]], 25, 'Push · Across', "scene.final['r-robin'].k===26"),
+    ('hercules', [['hercules',23],['r-tin',24],['r-mulan',25]], 24, '', "scene.hits['r-tin'].hp===3 && scene.hits['r-mulan'].hp===2"),
     ('athena', [['athena',23],['robin',24],['tin',31]], 24, '', "scene.final.tin.aegis===2"),
     ('hermes', [['hermes',9],['hercules',10],['r-tin',17]], 30, '', "scene.final.hercules.k===31 && scene.final.hermes.k===30"),
     ('heimdall', [['heimdall',25],['r-tin',8]], 7, '', "scene.steps.every(m=>m.clash) && scene.steps.length===2"),
@@ -51,6 +53,10 @@ with sync_playwright() as pw:
             target.tap()
             if variant:
                 page.locator('#variants button').filter(has_text=variant).last.tap()
+            if who=='hercules':
+                assert 'Tin −4 · Mulan −3' in page.inner_text('#desc')
+            if who=='poseidon':
+                assert page.evaluate("pending.choice")==variant
             assert page.evaluate("pending?.skill && document.documentElement.scrollWidth<=innerWidth"),who
             assert page.locator('.attackPin').count()==0
             target.tap()
@@ -68,6 +74,6 @@ with sync_playwright() as pw:
             assert page.evaluate(check),who
             assert not errors,errors
             page.evaluate('returnLobby()')
-        print(width,'all six passed')
+        print(width,'Legendary orders passed')
         page.close()
     browser.close()

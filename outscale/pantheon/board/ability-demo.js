@@ -61,11 +61,11 @@ const abilityDemo=(()=>{
   for(let i=0;i<columns;i++){
    const x=center(ex,i)
    let tint=i===hero.x?(ex.rival?red:blue):ex.actors.some(a=>a.foe&&a.x===i)?(ex.rival?blue:red):null
-   if(i===1&&['tesla','frost','cerberus','piper','napoleon'].includes(id)&&t>.55){
+   if((i===1||i===2&&id==='cerberus'&&!ex.legacy)&&['tesla','frost','cerberus','piper','napoleon'].includes(id)&&t>.55){
     tint=id==='frost'?blue:cream
     if(t<2.1||still)for(let j=-1;j<=1;j++)dust(c,x+j*10,59-round(3*sin(8*t+j)),tint)
    }
-   if(paired||id==='mulan'){
+   if(paired||id==='mulan'&&ex.legacy){
     const offset=paired?19:13
     tile(x-offset,53,19,paired?tint:i?cream:null)
     tile(x+offset,70,19,paired?tint:i?null:tint)
@@ -83,7 +83,7 @@ const abilityDemo=(()=>{
  function position(ex,u,t){
   const m=u.move,p=m?ramp((t-m.at)/.78):0
   let x=center(ex,u.x),y=64+9*(u.row||0)
-  if(ex.id==='alexander'||ex.id==='bigfoot'||ex.id==='mulan'){
+  if(ex.id==='alexander'||ex.id==='bigfoot'||ex.id==='mulan'&&ex.legacy){
    x+=(ex.id==='mulan'?13:19)*u.row;y-=3
   }
   if(m){
@@ -307,13 +307,17 @@ const abilityDemo=(()=>{
   pix(c,73-size/2,42-size/2,'#213755',size-2,size-2)
   bitmap(battleArt.still(current.id),72,41+round(step/2),false,size)
  }
- let current,start,timer
+ let current,start,timer,waveChoice
  function refresh(){
   clearTimeout(timer)
   if(!current||document.hidden||!$('sheet').hidden||$('signature').hidden)return
   const still=abridge.matches,pattern=skillPatterns[current.id]
   const intro=pattern?1.35:0
   const t=still?2.8:(performance.now()-start)/1000%(3.6+intro)-intro
+  if(current.id==='poseidon'&&!current.legacy){
+   const pull=waveChoice??(still||floor((performance.now()-start)/3600)%2===0)
+   if(current.pull!==pull)current={...abilityExample('poseidon',fighters,false,pull),rival:current.rival}
+  }
   c.clearRect(0,0,144,82)
   if(t<0){
    rangeExample(pattern)
@@ -326,9 +330,11 @@ const abilityDemo=(()=>{
   // Give the result a short, motionless hold before the next example.
   if(!still)timer=setTimeout(refresh,t<3?1000/12:(3.6-t)*1000)
  }
- function show(id,rival){
-  if(current?.id===id&&current.rival===rival)return
-  current=abilityExample(id,fighters)
+ function show(id,rival,choice){
+  const legacy=legacyRules(state?.version)
+  if(current?.id===id&&current.rival===rival&&current.legacy===legacy&&waveChoice===choice)return
+  waveChoice=choice
+  current=abilityExample(id,fighters,legacy,choice)
   current.rival=rival
   c.setTransform(rival?-2:2,0,0,2,rival?288:0,0)
   start=performance.now()

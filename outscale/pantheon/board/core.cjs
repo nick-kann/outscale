@@ -2,9 +2,9 @@
 const {readFileSync} = require('node:fs')
 const {join} = require('node:path')
 const modules = ['engine.js', 'abilities.js', 'exchange.js', 'bot.js', 'planners.js', 'tiers.js']
-const source = 'const fighters='+JSON.stringify(require('./roster.cjs'))+'\n'+modules.map(file => readFileSync(join(__dirname, file), 'utf8')).join('\n')
+const source = 'const priorFighters='+JSON.stringify(require('./roster-v5.json'))+'\nconst fighters='+JSON.stringify(require('./roster.cjs'))+'\n'+modules.map(file => readFileSync(join(__dirname, file), 'utf8')).join('\n')
 const api = `fighters, cards, styles, starter, policies, botNames, runBot, chooseLevel,
  publicView, chooseBot, resolveRound, validate, legal, exchange, progressOf, units,
  mine, spawn, at, X, Y, label, randomStream, createMatch, rootChoices, moveKey,
- rulesVersion, eventAt, optionKey, sceneFor, tacticalPlans, tacticalBoard, boardIndex, baseId, cells, rays, lookup, distance, blocker, freeHomes, passive`
+ rulesVersion, previousRulesVersion, lastRulesVersion, eventRulesVersion, eventAt, optionKey, sceneFor, tacticalPlans, tacticalBoard, boardIndex, baseId, cells, rays, lookup, distance, blocker, freeHomes, passive`
 module.exports = {...Function(source + '\nreturn {' + api + '}')(), source}

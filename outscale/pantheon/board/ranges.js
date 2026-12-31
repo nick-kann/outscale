@@ -62,6 +62,6 @@ function summonRange(id,k){
  attackRange(id,k)
  const pattern=skillPatterns[id]
  // A clear shot with the same radius already has exactly the blue footprint.
- if(!pattern||!eventAt(state.map,state.round)&&pattern.sight&&!pattern.shape&&pattern.radius===cards[id][4])return
+ if(!pattern||legacyRules(state.version)&&!eventAt(state.map,state.round)&&pattern.sight&&!pattern.shape&&pattern.radius===cards[id][4])return
  skillRange(id,k,[],true)
 }

@@ -136,7 +136,7 @@ function drawDeck(){
  $('grid').scrollTop=scroll
  for(const el of $('grid').children)el.onclick=()=>{detailId=el.dataset.unit;drawDeck()}
 }
-let obstacles=new Set([16]),sightEnd=24
+let obstacles=new Set([16,9]),sightEnd=10
 function openGuide(){
  if(!$('sheet').hidden){dismissSheet();return}
  if(mode==='film'){showLog();return}
@@ -149,9 +149,10 @@ function openGuide(){
  '<p><b>One order each.</b> Select a tile twice to confirm. Attacks land before moves. Two moves to one tile cancel. Hold skips your action. Each gold diamond grants one signature use.</p>'+
  (!state||state.map?'<p><b>Arena events.</b> Every fourth round, Ash Storm stops basic attacks for both sides on Ashen Strand. You can still move and use signatures. On Laurel Falls, Rising Ridge pushes fighters out of the center and blocks basic shots across it. Tap the event icon beside the map name for details.</p>':'')+
  (state?.version===previousRulesVersion?'':'<p><b>Follow an ally.</b> Confirm the front fighter’s move first. Choose Move on a neighbor, then select the ally’s tile twice. If the leader stops, the line stops. Changing a move clears the orders behind it.</p>')+
+ (legacyRules(state?.version)?'':'<p><b>Basic attacks.</b> Aim along a clear row or column. Range 2 and 3 fighters deal 1 less damage on adjacent tiles, minimum 1. Signatures and linked shots follow their own rules.</p>')+
  '<p><b>Scout.</b> Blue tiles show attack range. Gold marks show skill range. When inspecting, select the same fighter to switch where available. Lost counts fallen fighters, even after revival.</p></div>'+
  '<div class="sheetTop small">Line of sight <button id="angle"></button></div>'+
- '<div id="sight"><div id="rayGrid"></div><div><b id="result"></b><p>Select a tile to add or remove a fighter. Either side blocks a shot. Touching a corner is fine. Reach ignores cover.</p></div></div>'+
+ '<div id="sight"><div id="rayGrid"></div><div><b id="result"></b><p>Select a tile to add or remove a fighter. Either side blocks a shot. Signatures can use other angles. Reach ignores cover.</p></div></div>'+
  '<div class="links tail">'+(mode==='lobby'?'':'<button id="quit">Leave duel</button>')+'<button id="back">'+(mode==='lobby'?'Got it':'Resume')+'</button></div>')
  $('back').onclick=closeSheet
  if(mode==='lobby'&&!playEdition)$('back').insertAdjacentHTML('beforebegin','<a class=labLink href=expert-lab.html>Compare bots</a>')
@@ -167,7 +168,11 @@ function openGuide(){
 }
 function drawSight(){
  const tiles=$('rayGrid'),board={}
- const swap=sightEnd===24?17:24
+ const old=legacyRules(state?.version),ends=old?[24,17]:[10,22]
+ if(!ends.includes(sightEnd))sightEnd=ends[0]
+ const swap=ends[Number(sightEnd===ends[0])]
+ tiles.classList.toggle('horizontal',sightEnd===10)
+ tiles.classList.toggle('vertical',sightEnd===22)
  $('angle').textContent='Try B2 → '+label(swap)
  $('angle').onclick=()=>{sightEnd=swap;obstacles.delete(swap);drawSight()}
  tiles.classList.toggle('shallow',sightEnd===17)

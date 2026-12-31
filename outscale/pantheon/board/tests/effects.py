@@ -104,10 +104,24 @@ sweep = """async ([cases,side])=>{
   check(b.data.length===2,'missing double arrival '+id)
   for(const u of b.data)sample(drop,[.21,.43,.65,.84,1].map(t=>(u.offset+u.duration*t)/b.duration))
  }
+ // Additional v6 casts outside the single example per fighter.
+ for(const [id,target,choice] of [['poseidon',25,'Pull · Vertical'],['poseidon',25,'Push · Across'],
+   ['perseus',25],['mulan',24],['achilles',24],['minotaur',25]]){
+  const s=createMatch([starter,starter],43)
+  const a=spawn(id,22),v=spawn('robin',target,true)
+  s.board={[id]:a,[v.id]:v}
+  const skill=legal(s.board,a,1).find(o=>o.skill&&(choice?o.k===target&&o.choice===choice:id==='perseus'||o.to!=null&&o.hits))
+  const shot=legal(s.board,v,1).find(o=>!o.skill&&o.victim===id)
+  check(skill&&shot,'missing v6 orders '+id)
+  show(s,[{orders:{[id]:skill}},{orders:{[v.id]:shot}}])
+  const i=film.findIndex(b=>b.effects.some(e=>e.key===uid(id,side)))
+  check(i>=0,'missing v6 cue '+id)
+  sample(i,[.18,.33,.5,.71,.95])
+ }
  const match=createMatch([starter,starter],69)
  const add=(id,k,hp)=>{match.board[id]=spawn(id,k,id.startsWith('r-'),hp)}
  const order=(id,pick)=>legal(match.board,match.board[id],match.round).find(pick)
- add('buddha',23,2);add('ra',22);add('r-robin',24)
+ add('buddha',23,1);add('ra',22);add('r-robin',24)
  match.marks=[{kind:'palm',id:'buddha',foe:false}]
  match.board.buddha.ready=false
  show(match,[{},{orders:{'r-robin':order('r-robin',o=>o.victim==='buddha'&&!o.skill)}}])

@@ -95,7 +95,7 @@ def check(browser, phone):
     tile(13)
     assert marked('Petrification range') == [11, 12]
     tile(24)
-    assert len(marked('Attack range')) == 28
+    assert marked('Attack range') == [3,10,17,21,22,23,25,26,27,31,38,45]
     press('#tools .go')
     assert page.evaluate("!inspectSkill && inspectIds[inspecting]==='athena'")
 

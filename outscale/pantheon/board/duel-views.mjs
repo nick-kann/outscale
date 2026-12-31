@@ -67,7 +67,7 @@ export function duelViews({eventAt,fighters,createMatch,resolveRound,sceneFor,va
    if(team.played.length+claimed.length>10||claimed.some(k=>typeof k!=='string'||!Object.hasOwn(fighters,k)||team.played.includes(k)))throw Error('Bad recruit')
    team.hand=claimed
   }
-  const idx=boardIndex(s.board,s.marks,teams,eventAt(s.map,s.round))
+  const idx=boardIndex(s.board,s.marks,teams,eventAt(s.map,s.round),s.version)
   const out={orders:{},drops:drops.map(([key,k])=>spawn(key,k,!!side))}
   const seen=new Set()
   for(const [key,signature,passenger,assist] of orders){

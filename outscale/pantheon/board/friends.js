@@ -4,7 +4,14 @@ const randomSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0]
 const hex=buf=>Array.from(new Uint8Array(buf),n=>n.toString(16).padStart(2,'0')).join('')
 const ticket=()=>hex(crypto.getRandomValues(new Uint8Array(16)))
 const seal=async text=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))
+// The collection and planning panels both read the roster in this tab.
+const liveRoster={...fighters}
+function displayRoster(version){
+ const rows=legacyRules(version)?priorFighters:liveRoster
+ for(const id of Object.keys(priorFighters))fighters[id]=cards[id]=cards['r-'+id]=rows[id]
+}
 function leaveRoom(){
+ displayRoster(rulesVersion)
  const r=room
  r?.hall?.remove()
  r?.disconnect?.()

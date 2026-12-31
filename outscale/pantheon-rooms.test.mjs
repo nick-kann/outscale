@@ -158,10 +158,12 @@ test('Existing v3 rooms keep their movement rules while new rooms accept a follo
  }
 })
 
-test('server preserves the arena across reloads and applies events only to new games',()=>{
- for(const legacy of [false,true]){
+test('server preserves the room version across reloads and applies events from v5 onward',()=>{
+ for(const version of [core.lastRulesVersion,core.eventRulesVersion,core.rulesVersion]){
   const r=service.create('host','invite',{lobby:true,map:'valley'},0)
-  if(legacy)r.version='pantheon-board-90-v4'
+  r.version=version
+  const legacy=version===core.lastRulesVersion
+  assert.equal(service.view(r,0).version,version)
   service.update(r,1,{type:'join',lobby:true,token:'guest'},100)
   for(const side of [0,1])service.update(r,side,{type:'ready',game:0,timed:false,ready:true,deck:decks[side],map:'valley'},101)
   r.match.round=3
@@ -172,6 +174,7 @@ test('server preserves the arena across reloads and applies events only to new g
    assert.equal(service.view(restored,side).scene.final.tin.k,24)
    service.update(restored,side,{type:'advance',game:1,round:3},103)
    const {position}=service.view(restored,side)
+   assert.equal(position.version,version)
    assert.equal(position.map,legacy?undefined:'valley')
    assert.equal(position.board.tin.k,legacy?24:23)
   }

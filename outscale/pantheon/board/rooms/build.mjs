@@ -5,6 +5,6 @@ const root=new URL('../',import.meta.url)
 mkdirSync(new URL('dist/',root),{recursive:true})
 const source=['engine','abilities','exchange'].map(name=>readFileSync(new URL(name+'.js',root),'utf8')).join('\n')
 writeFileSync(new URL('dist/room-core.mjs',root),[
- 'const fighters='+JSON.stringify(fighters),source,
- 'export {fighters,eventAt,lastRulesVersion,rulesVersion,previousRulesVersion,createMatch,resolveRound,sceneFor,validate,baseId,spawn,legal,boardIndex,optionKey}'
+ 'const priorFighters='+readFileSync(new URL('roster-v5.json',root),'utf8'),'const fighters='+JSON.stringify(fighters),source,
+ 'export {fighters,eventAt,eventRulesVersion,lastRulesVersion,rulesVersion,previousRulesVersion,createMatch,resolveRound,sceneFor,validate,baseId,spawn,legal,boardIndex,optionKey}'
 ].join('\n'))

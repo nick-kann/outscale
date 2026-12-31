@@ -85,7 +85,8 @@ function effectView(id,r,before,phase,mark){
   if(id==='genie'&&order.choice==='Power')return e.id===target.id&&e.phase==='hit'
   if(id==='einstein')return e.id===link.id
   if(id==='athena')return e.target===target.id
-  if(id==='tin'||id==='tortoise'||id==='perseus'||id==='cheshire')return e.target===id
+  if(id==='perseus')return e.target===id||e.id===id
+  if(id==='tin'||id==='tortoise'||id==='cheshire')return e.target===id
   if(id==='leonidas'||id==='arthur'||id==='joan')return !find(e.target).foe&&r.shields[e.target]
   return e.id===id
  }
@@ -111,7 +112,7 @@ function effectView(id,r,before,phase,mark){
   horses:r.horses.filter(h=>!h.foe),before:prior,marks}
  const end=Object.fromEntries(Object.keys(by).map(key=>[key,r.final[key]||r.after[key]||r.hits[key]]))
  const reply=r.orders[target?.id]
- const d=order.choice==='Across'?1:7
+ const d=id==='poseidon'?waveAxis(order):7
  const reflected=list.find(u=>u.foe&&r.orders[u.id]?.victim===id&&['mummy','beowulf','sandman'].includes(u.name)&&r.orders[u.id].skill)
  const collision=id==='hercules'&&other&&hits.some(h=>h.unit===target)&&hits.some(h=>h.unit===other)
   ?{first:target.id,blocker:other.id,punch:695,impact:905,land:1225}:null
@@ -122,7 +123,7 @@ function effectView(id,r,before,phase,mark){
  const v={caster,target,other,link,by,find,units:list,order,cast,steps,hits,gains,group,view,end,
   saved,returned,ally,reflected,changes,collision,relay,marks,orders:incoming,
   fired:r.fired.includes(id),landing:order.landing,choice:order.choice,line:order.line,
-  wall:!caster?[]:list.filter(u=>!u.foe&&distance(u.k,caster.k)<=1),strip:[order.k-d,order.k,order.k+d],
+  deepBite:!legacyRules(state.version),wall:!caster?[]:list.filter(u=>!u.foe&&distance(u.k,caster.k)<=(legacyRules(state.version)?1:4)),strip:[order.k-d,order.k,order.k+d],
   score:r.crossings.some(u=>u.id===id),hints:[],reply:reply?.skill?'signature':reply?.kind,
   energy:[energy==null?0:max(0,energy-(midas?2:0)),energy||0],
   chain:(order.hits||[]).map(h=>hits.find(e=>e.target===h.victim)?.unit).filter(Boolean),
@@ -134,7 +135,7 @@ function effectView(id,r,before,phase,mark){
  if(['mulan','gingerbread','houdini','nemo'].includes(id)&&!steps.length)return
  if(['reaper','wukong','bunyan','helsing','genghis','dracula'].includes(id)&&!hits.length)return
  if(id==='odin'&&!next&&!hits.length)return
- if(id==='perseus'&&!reflected)v.noReflection=true
+ if(id==='perseus'&&!reflected&&!hits.some(h=>h.id===id))v.noReflection=true
  if(id==='genie'&&order.choice==='Power'&&!hits.length)return
  return v
 }
@@ -179,6 +180,18 @@ function paintEffects(b){
     const lift={hermes:30,heimdall:15,peter:46,aladdin:34,hannibal:40,pegasus:37,baba:16,leonardo:7}
     if(lift[id])el.style.translate='0 -'+round(lift[id]*arc*(m.clash?.38:1))+'px'
     if(id==='nemo'||id==='houdini')el.style.opacity=1-min(1,arc*3)
+   }
+  }
+  if(id==='perseus'&&time<1130){
+   // Each reflected shot has its own attacker, including simultaneous volleys.
+   for(const h of v.hits)if(h.id===id){
+    const a=point(v.caster),b=point(h.unit)
+    const q=phaseAt(time,50,480)-phaseAt(time,510,858)
+    const x=b.x+(a.x+10-b.x)*q,y=b.y-23+(a.y-b.y)*q
+    layer(air,foe,c=>{
+     if(time<858)art.field.glint(c,x,y,6,'#ffe899')
+     art.field.glint(c,a.x+10,a.y-23,14*sin(PI*phaseAt(time,274,755)),'#acefff')
+    })
    }
   }
   if(v.noReflection){

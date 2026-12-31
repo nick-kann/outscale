@@ -15,7 +15,7 @@ const presets=[
   'tortoise tin leonidas athena monster werewolf invisible joan nightingale hercules'.split(' ')],
  ['Last Rites','Let Hades fire from fallen allies’ graves.',
   'hades david blackbeard helsing nightingale dracula odin reaper robin tin'.split(' ')],
- ['Floodgate','Block lanes with ice. Push runners back with Poseidon.',
+ ['Floodgate','Block lanes with ice. Push or pull with Poseidon.',
   'poseidon snowqueen tesla frost heimdall thor piper medusa david napoleon'.split(' ')],
  ['Trojan Gambit','Hide a recruit in the Horse near the front.',
   'odysseus wukong gilgamesh aladdin achilles earhart apollo sandman mulan alice'.split(' ')],

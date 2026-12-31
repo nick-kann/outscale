@@ -88,8 +88,8 @@ function volleyRisk(u,them,board,tiles){
  let damage=0,plate=false
  for(const v of them){
   const d=distance(u.k,v.k)
-  if(v.sleep||d>cards[v.id][4]**2||!eventAllows(tiles.event,v.k,u.k)||blocker(board,v.k,u.k,tiles))continue
-  damage+=cards[v.id][3]+(v.bonus||0)
+  if(v.sleep||d>cards[v.id][4]**2||!straight(v.k,u.k)||!eventAllows(tiles.event,v.k,u.k)||blocker(board,v.k,u.k,tiles))continue
+  damage+=basicPower(v,u.k)
   if(d>1)plate=true
  }
  if(plate&&u.ready&&baseId(u.id)==='tin')damage-=2
@@ -203,7 +203,7 @@ function positionScore(result,view,s,style,plan){
   for(const u of us){
    const [,cost,maxHp,atk,r]=cards[u.id],p=progressOf(u)
    const lane=them.some(v=>Y(v.k)===Y(u.k)&&X(v.k)*(u.foe?-1:1)>X(u.k)*(u.foe?-1:1))
-   const contact=them.some(v=>distance(u.k,v.k)<=r*r&&eventAllows(tiles.event,u.k,v.k)&&!blocker(result.final,u.k,v.k,tiles))
+   const contact=them.some(v=>distance(u.k,v.k)<=r*r&&straight(u.k,v.k)&&eventAllows(tiles.event,u.k,v.k)&&!blocker(result.final,u.k,v.k,tiles))
    const value=u.hp*1.7+(atk+(u.bonus||0))*2+r*1.25+(u.ready?1.65:0)+u.aegis+2
    score+=value*(self?style.material:1)
    score+=p*(staging&&p>=2?-1.2:2.45)*weight+(p>=3?(p-2)*4:0)
@@ -281,7 +281,7 @@ function signatureValue(u,o,board,index){
   }
  case 'heimdall':return them.some(t=>runner(t)&&Y(t.k)===Y(o.to))?15:-16
  case 'ares':return o.targets.reduce((n,t)=>{
-   const e=board[t],shoots=shooting(e),hit=us.some(a=>a!==u&&distance(a.k,e.k)<=cards[a.id][4]**2&&eventAllows(tiles.event,a.k,e.k)&&!blocker(board,a.k,e.k,tiles))
+   const e=board[t],shoots=shooting(e),hit=us.some(a=>a!==u&&distance(a.k,e.k)<=cards[a.id][4]**2&&straight(a.k,e.k)&&eventAllows(tiles.event,a.k,e.k)&&!blocker(board,a.k,e.k,tiles))
    return n+(shoots&&hit?10:shoots||hit?7:0)
   },0)
  case 'hades':return o.hits.length===2?5:1
@@ -298,7 +298,7 @@ function signatureValue(u,o,board,index){
   return p+cards[o.passenger][1]+gain(o.k)*3+(p>=3?5:0)
  }
  case 'anubis':return 8+cards[o.revive][3]+cards[o.revive][4]
- case 'piper':return goalFor(v,o.preview)||tiles[o.preview]||gain(o.preview)<0?-25:gain(o.preview)*8+(runner(v)?12:0)
+ case 'piper':return o.preview===v.k?-25:cards[v.id][4]>1?12:4
  case 'tesla':case 'snowqueen':return them.some(t=>[o.k,o.second].includes(inFront(t)))?10:-2
  case 'einstein':return (blocker(board,board[o.link].k,v.k,tiles)||distance(board[o.link].k,v.k)>cards[o.link][4]**2)?9+(v.hp<=cards[o.link][3]?10:0):-6
  case 'earhart':return us.some(a=>a!==u&&distance(a.k,o.k)<=cards[a.id][4]**2&&blocker(board,a.k,o.k,tiles))?10:-4
@@ -318,7 +318,8 @@ function signatureValue(u,o,board,index){
  case 'wolf':return them.some(t=>Y(t.k)===Y(k)&&t.aegis)?9:index.tiles.cover.size?4:-6
  case 'bigfoot':return danger(v)&&v.hp<=2?11:0
  case 'billy':case 'midas':case 'musashi':return shooting(v)?(type==='billy'&&v.hp<=2?17:10):-5
- case 'ahab':case 'hook':return runner(v)?110:gain(type==='hook'?o.landing:k)>0?6:-4
+ case 'hook':return runner(v)?110:cards[v.id][4]>1?15:4
+ case 'ahab':return runner(v)?110:gain(k)>0?6:-4
  case 'cerberus':return them.filter(t=>Math.abs(Y(t.k)-Y(k))<=1&&[1,2].includes((X(t.k)-X(k))*f)).length*6
  case 'jekyll':return !danger(u)&&progressOf(u)>=1&&progressOf(u)<4&&them.some(t=>distance(t.k,k)<=9)?9:-8
  case 'dracula':return hurt(u)?6:0
@@ -330,8 +331,8 @@ function signatureValue(u,o,board,index){
  case 'loki':return nearGoal(v)||nearGoal(board[o.other])?7:2
  case 'mowgli':return them.some(t=>inFront(t)===o.k)||tiles[o.k]?.foe===u.foe&&danger(tiles[o.k])?9:0
  case 'napoleon':return danger(v)&&v.hp<=2&&them.some(t=>distance(v.k,t.k)===1)?9:0
- case 'perseus':return them.some(t=>t.ready&&['beowulf','mummy','sandman'].includes(baseId(t.id))&&distance(t.k,k)<=9)?9:0
- case 'poseidon':return o.targets.reduce((n,id)=>n+(runner(board[id])?110:5),0)
+ case 'perseus':return danger(u)?15:them.some(t=>t.ready&&['beowulf','mummy','sandman'].includes(baseId(t.id))&&distance(t.k,k)<=9)?9:0
+ case 'poseidon':return o.targets.reduce((n,id)=>n+(runner(board[id])?110:cards[id][4]>1?6:1),0)
  case 'puss':return shooting(v)?6+3*v.aegis:1
  case 'santa':return o.targets.length*4
  case 'holmes':return o.choice===(shooting(v)?'Attack':v.ready&&danger(u)?'Skill':'Move')&&danger(u)?9:2

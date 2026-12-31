@@ -209,7 +209,7 @@ def play(browser):
     host.evaluate("""()=>{
         const s=createMatch([starter,starter],42)
         s.round=13
-        for(const u of [spawn('leonidas',23),spawn('robin',36,false,1),spawn('tin',24,true)])s.board[u.id]=u
+        for(const u of [spawn('leonidas',23),spawn('robin',38,false,1),spawn('tin',24,true)])s.board[u.id]=u
         enterRound(s);cancelLab()
     }""")
     # A wounded fighter occupies one slot, just like a full-health fighter.

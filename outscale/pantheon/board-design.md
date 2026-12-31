@@ -2,7 +2,7 @@
 
 **Working design for the next playtest.** Get a fighter to the opponent’s home edge. You can rush an open row, bring a group forward together or keep a defender home and counterattack. The important decision is when to leave a fight and run for the line.
 
-[Shared board handoff](PANTHEON-HANDOFF.md) · [All 90 fighters](playtests/fighter-results.md) · [Pair and deck results](playtests/full-roster.md) · [First 17 signatures](board-abilities.md) · [Board and deck trials](playtests/board-and-decks.md) · [Earlier practice handoff](README.md#agent-handoff) · [Frozen beta rules](pantheon-1.md) · [Product vision](concept.md#playing-alone-and-with-friends)
+[Shared board handoff](PANTHEON-HANDOFF.md) · [Current stats](board-v6.md) · [Pair and deck results](playtests/full-roster.md) · [First 17 signatures](board-abilities.md) · [Board and deck trials](playtests/board-and-decks.md) · [Earlier practice handoff](README.md#agent-handoff) · [Frozen beta rules](pantheon-1.md) · [Product vision](concept.md#playing-alone-and-with-friends)
 
 ## What carries forward
 
@@ -13,7 +13,7 @@
 - **Readable consequences.** In the current beta, attacks can happen too fast to follow and remaining health is hard to read. Keep the attack, the health change and the resulting opening visible long enough to connect them.
 - **Same product goals.** Keep instant practice and friend duels, followed by solo progression and later competitive play. The [collection and pack ideas](concept.md#collection-packs-and-progression) and [Rewrite Fate](v1-checklist.md#rewrite-fate) remain relevant. Daily Team Draft and Gauntlet stay independent of ownership.
 
-The [playable beta](https://playoutscale.com/?pantheon=1) uses [shared board v5](board/RULES.md). The earlier eight-card game keeps its original `pantheon-1` rules. Ten cards each is the chosen deck size. The other numbers below are trial settings.
+The [playable beta](https://playoutscale.com/?pantheon=1) uses [shared board v6](board/RULES.md). The earlier eight-card game keeps its original `pantheon-1` rules. Ten cards each is the chosen deck size. The other numbers below are trial settings.
 
 ## First rules to try
 
@@ -38,7 +38,7 @@ Tap the icon beside the map name for the countdown and rules. A badge appears ab
 - **Ashen Strand · Ash Storm** disables basic attacks for both sides, including attacks on adjacent fighters.
 - **Laurel Falls · Rising Ridge** pushes fighters in column D toward their own home edge once, before planning. Use the nearest open square in the same row. Skip occupied squares, walls and cover. Stay put if none is open. Basic shots cannot cross from A–C to E–G or vice versa. They can start or end in D. Fighters can step back onto the ridge.
 
-See [Forward Volley against melee-heavy decks](playtests/arena-events.md) for matched tests of both events. Ordinary attacks retain their existing range and damage outside event restrictions.
+See [Forward Volley against melee-heavy decks](playtests/arena-events.md) for matched tests of both events. The [v6 comparison](playtests/board-v6.md) keeps these events on both maps.
 
 ## One round
 
@@ -52,12 +52,12 @@ See [Forward Volley against melee-heavy decks](playtests/arena-events.md) for ma
 
 ### Legendary signatures
 
-**Adopted in shared board v3.** Each costs the fighter’s order and one charge for the duel. Keep all base stats and Mythics. See the [382,068-game study](playtests/legendary/README.md) and [replay examples](playtests/effect-fixtures.json). An adjacent square shares an edge. Reach 2 uses circular distance. Sideways means changing lanes without moving closer to either finish.
+**Adopted in shared board v3.** Each costs the fighter’s order and one charge for the duel. The table includes the [v6 balance changes](board-v6.md). See the [382,068-game study](playtests/legendary/README.md) and [replay examples](playtests/effect-fixtures.json). An adjacent square shares an edge. Reach 2 uses circular distance. Sideways means changing lanes without moving closer to either finish.
 
 | Fighter | Order and timing | Counterplay |
 |---|---|---|
-| Hercules · Earthshaker | Choose an adjacent enemy. If another enemy begins immediately behind them along the punch, hit for 4 and 1 with no push. Otherwise hit for 3 and push the survivor one cell in the punch direction from their post-move position, before traps and scoring. A blocked push fails. | Stagger defenders. Dodging or redirecting the punch also prevents the collision hit. |
-| Athena · Divine Phalanx | Choose two distinct teammates within reach 2 of Athena. The first gains 3 shield for this round only. After movement and delayed damage, if both remain alive on the field and orthogonally adjacent, the second gets 2 shield for the following round. | Disrupt their formation or attack the second ally before the handoff. |
+| Hercules · Earthshaker | Choose an adjacent enemy. If another enemy begins immediately behind them along the punch, hit for 4 and 3 with no push. Otherwise hit for 3 and push the survivor one cell in the punch direction from their post-move position, before traps and scoring. A blocked push fails. | Stagger defenders. Dodging or redirecting the punch also prevents the collision hit. |
+| Athena · Divine Phalanx | Choose two distinct teammates within reach 2 of Athena. The first gains 4 shield and the second gains 3 this round. After movement and delayed damage, if both remain alive on the field and orthogonally adjacent, the second gets 2 shield for the following round. | Disrupt their formation or attack the second ally before the handoff. |
 | Hermes · Wings of Olympus | Choose an adjacent teammate. Move the pair one to three lanes sideways, jumping intervening cells and preserving their relative positions. Both spend their orders. The passenger keeps their charge and cannot attack. Both destinations must be empty at planning. A clash on either, or either fighter becoming unable to move, cancels the entire flight. | Contest one landing or take out the passenger before movement. |
 | Heimdall · Bifröst | Teleport from any lane to one empty tile on your home edge during movement. An existing defender can contest a threatened tile where a new summon is forbidden. An opposing claim leaves both in place. A missed guess still sends him home. | Split two runners or hold back to draw him out of position. |
 | Ares · God of War | Mark one or two enemies within reach 2. After the opening hits and Guardian Wings, check actual hearts dealt and lost. Each surviving mark takes 0 for neither, 2 for one, 3 for both. Resolve both teams’ marks from one snapshot before rescues. Shielded damage, the War hits themselves and later hazards cannot start another trigger. | Shield the marked fight or disengage. |
@@ -87,7 +87,7 @@ The Genie spends his only charge on one ally within reach 2. Choose **one** of t
 
 ### Returning hammer
 
-Thor throws Mjölnir one to three squares in a cardinal direction. Deal 2 to each enemy along the path, including the landing square. Leave the hammer visible there so both players can plan around it. It occupies no fighter slot and blocks no square.
+Thor throws Mjölnir one to three squares in a cardinal direction. Deal 3 to each enemy along the path, including the landing square. Other enemies sharing an edge with a path square take 1 each. Leave the hammer visible there so both players can plan around it. It occupies no fighter slot and blocks no square.
 
 After movement next round, before scoring, trace a straight line from the hammer to Thor’s new position. Deal 2 to each enemy on that path, including the starting square. Use the [usual corner rule](#range-and-blocking). Each enemy can be hit once per pass. If Thor has fallen, the hammer disappears.
 
@@ -111,13 +111,15 @@ Hide his movement and destination from the opponent until the round ends. Reveal
 
 ## Range and blocking
 
-Use center-to-center distance. An offset is in range if `dx² + dy² ≤ range²`. Range 3 includes two across and two up, and excludes three across and one up. Another fighter on either side blocks a shot if the segment passes through the interior of their square. A corner touch alone is clear. Highlight obstructed targets separately from targets outside the radius.
+Basic attacks require a clear row or column on the starting board. Friendly and enemy fighters both block the shot. A fighter with printed range above 1 deals 1 less basic damage against an adjacent target, minimum 1. Blackbeard and Napoleon have range 2. Robin Hood, Apollo, Odin and Zeus keep range 3. Signatures and shots linked to Earhart or Einstein follow their own rules.
+
+For signatures with a radius, use center-to-center distance. An offset is in range if `dx² + dy² ≤ range²`. Range 3 includes two across and two up, and excludes three across and one up. Another fighter on either side blocks a shot if the segment passes through the interior of their square. A corner touch alone is clear. Highlight obstructed targets separately from targets outside the radius.
 
 Tap a playable card and a home square to preview its reach. Hover offers the same preview. Tap a target to queue an attack, even when only one is in range. Keep Hold available. A player may want to stay in formation or leave a low-health enemy blocking a stronger one.
 
 ### One position to put on the table
 
-Label columns A–G and rows 1–7. You defend column A. Your Mulan is on F5, Robin on D4 and Leonidas on A1. Their wounded Tin is on G4 with 2 hearts. Their Werewolf is on B2. The opponent has privately ordered Tin to G5 and Werewolf to A2.
+Label columns A–G and rows 1–7. You defend column A. Your Mulan is on F5, Robin on D4 and Leonidas on A1. Their wounded Tin is on G4 with 2 hearts and Riveted Plate already spent. Their Werewolf is on B2. The opponent has privately ordered Tin to G5 and Werewolf to A2.
 
 - Mulan moves to G5. Tin wants the same cell, so Mulan needs help.
 - Robin can shoot Tin for 2 along row 4. Tin falls before moving. Robin gives up his own advance.
@@ -171,5 +173,5 @@ Aim for a duel within ten minutes after learning. Measure thinking and playback 
 
 1. **Test the last call.** Play the same deal with and without the round-12 cutoff. Can players anticipate the final deployment and explain why they held a fighter back? Check whether a player who loses their last fighter can still see a reason to watch the finish.
 2. **Try different captains and built decks.** The first scripts mostly guaranteed Robin. Compare fast, slow and mixed lineups with both players free to adapt. Record voluntary rematches and whether a player missed a favorite.
-3. **Try the [full-roster findings](playtests/full-roster.md) with people.** The simulations used earlier abilities. Keep the original base stats and use the current signatures. Try [The Tortoise’s melee lineup against ranged defense](playtests/melee-vs-range.md). Swap sides, then let the ranged player advance earlier. Play Mulan’s contested diagonal, Odin’s marked finish and the Pied Piper’s pull. Show the Pied Piper’s predicted landing cell before lock and the actual landing after movement. Check whether both players can explain the difference.
+3. **Try the [full-roster findings](playtests/full-roster.md) with people.** The simulations used earlier abilities. Use the [v6 stats](board-v6.md) and the current signatures. Try [The Tortoise’s melee lineup against ranged defense](playtests/melee-vs-range.md). Swap sides, then let the ranged player advance earlier. Play Mulan’s contested diagonal, Odin’s marked finish and the Pied Piper’s pull. Show the Pied Piper’s predicted landing cell before lock and the actual landing after movement. Check whether both players can explain the difference.
 4. **Observe the same position on phone and desktop.** Ask a newcomer to show Robin’s range, order a sidestep, explain a blocked crossing, and find the survivors’ health without opening the log. Record confusion and elapsed time before changing the layout.

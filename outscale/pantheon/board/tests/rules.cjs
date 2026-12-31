@@ -36,7 +36,7 @@ for(const a of cells)for(const b of cells){
  }
 }
 let s=match(fig('robin','B2'),fig('r-zeus','D4',4),fig('david','C2'),fig('r-hercules','B3'))
-assert.ok(hit(s,'robin','D4'))
+assert.equal(get(s,'robin','hit','D4'),undefined)
 for(const id of ['tin','r-tin']){
  s.board[id]=fig(id,'C3')
  assert.equal(get(s,'robin','hit','D4'),undefined)
@@ -52,7 +52,7 @@ let q=resolveRound(s,[{drops:[fig('mulan','A2')]},{drops:[fig('r-mulan','G2')]}]
 eq(q.next.teams[0].energy,4);eq(q.next.teams[0].hand.length,4)
 eq(units(q.next.board).length,2)
 q.next.board.mulan.hp=1
-eq(q.next.board['r-mulan'].hp,4)
+eq(q.next.board['r-mulan'].hp,5)
 for(let i=0;i<11;i++)s=play(s).next
 eq(s.round,12);eq(s.teams[0].energy,9);eq(s.teams[0].hand.length,5)
 eq(play(s).next.winner,-1)
@@ -74,11 +74,11 @@ s.round=20;eq(play(s).next.winner,-1)
 s=match(fig('mulan','F4',2),fig('r-leonidas','G4'))
 q=play(s,walk(s,'mulan','G3',true),hit(s,'r-leonidas','F4',true))
 eq(q.next.winner,null);assert.ok(!q.next.board.mulan)
-s=match(fig('robin','B2',1),fig('r-robin','C3',1))
-q=play(s,hit(s,'robin','C3'),hit(s,'r-robin','B2'));eq(q.next.board,{})
+s=match(fig('robin','B2',1),fig('r-robin','C2',1))
+q=play(s,hit(s,'robin','C2'),hit(s,'r-robin','B2'));eq(q.next.board,{})
 eq(q.next.teams.map(t=>t.losses),[1,1])
 eq(play(q.next).next.teams.map(t=>t.losses),[1,1])
-s=match(fig('mulan','F4',3),fig('r-odin','E4'))
+s=match(fig('mulan','F4',4),fig('r-odin','E4'))
 q=play(s,{},hit(s,'r-odin','F4',true));eq(q.next.marks.length,1)
 let n=q.next
 q=play(n,walk(n,'mulan','G4'))
@@ -102,7 +102,7 @@ eq(q.next.marks[0].kind,'palm')
 eq(play(q.next).next.board['r-zeus'].hp,4)
 s=match(fig('zeus','C3'),fig('r-athena','D3'),fig('r-mulan','E4'),fig('r-david','F5'))
 q=play(s,hit(s,'zeus','D3',true))
-eq(q.scene.attacks.map(a=>a.amount),[3,2,1])
+eq(q.scene.attacks.map(a=>a.amount),[4,3,2])
 assert.ok(!get(q.next,'zeus','hit','D3',true))
 s=match(fig('werewolf','C3',2),fig('r-mulan','C4',1))
 eq(play(s,hit(s,'werewolf','C4')).next.board.werewolf.hp,4)

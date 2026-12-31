@@ -22,4 +22,11 @@ for(const [name,,numbers] of stats){
  if(!entry||!id||result[id]||values.length!==4||!values.every(Number.isInteger))throw Error('Invalid board recruit '+name)
  result[id]=[name,...values,plain(entry[1]),entry[2]]
 }
+const updates=rows('board-v6').filter(r=>/^\d+$/.test(r[1]))
+if(updates.length!==15||new Set(updates.map(r=>r[0])).size!==15)throw Error('Check v6 balance rows')
+for(const [id,...numbers] of updates){
+ const values=numbers.map(Number)
+ if(!result[id]||values.length!==4||!values.every(v=>Number.isInteger(v)&&v>0))throw Error('Invalid v6 stats for '+id)
+ result[id].splice(1,4,...values)
+}
 module.exports=result

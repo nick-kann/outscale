@@ -91,6 +91,7 @@ function startSavedDuel(s){
   roomError(r,message)
  }
  function renderSaved(data){
+  displayRoster(data.version||data.position?.version)
   const previous=r.game
   r.game=data.game;r.side=data.side;r.finished=data.next?.winner!=null
   deadline=data.deadline?Date.now()+data.deadline-data.now:0

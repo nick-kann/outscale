@@ -13,6 +13,7 @@ function raiseRidge(board,marks){
 // cues exist only for playback. Never mutate a position cached by search.
 function exchange(state,plans,record=true){
  const {board,round,teams}=state,original=units(board)
+ const legacy=legacyRules(state.version),cards=rosterFor(state.version)
  const orders={...plans[0].orders,...plans[1].orders}
  const entries=Object.entries(orders),work=copyBoard(board)
  const spent=[[],[]],energy=teams.map(t=>t.energy),dead=teams.map(t=>(t.dead||[]).slice())
@@ -77,7 +78,7 @@ function exchange(state,plans,record=true){
   switch(type){
   case 'odysseus':case 'anubis':
    if(!casts.some(c=>c.id!==id&&(c.o.passenger||c.o.revive)&&c.o.k===o.k)){
-    drop(o.passenger?spawn(o.passenger,o.k,s):spawn(o.revive,o.k,s,3),o.passenger?'horse':'revive')
+    drop(o.passenger?spawn(o.passenger,o.k,s,cards[o.passenger][2]):spawn(o.revive,o.k,s,3),o.passenger?'horse':'revive')
    }else if(record)notes.push('Contested arrival · '+label(o.k))
    break
   case 'buddha':mark(id,'palm');break
@@ -94,16 +95,21 @@ function exchange(state,plans,record=true){
    break
   case 'santa':for(const t of o.targets)heal(t,1);break
   case 'toothfairy':if(holding(v))heal(v,2);break
-  case 'athena':shield(v,3);break
-  case 'leonidas':for(const t of original)if(t.foe===u.foe&&distance(u.k,t.k)<=1)shield(t.id,t.id===id?3:2);break
+  case 'athena':
+   shield(v,legacy?3:4)
+   if(!legacy)shield(o.other,3)
+   break
+  case 'leonidas':
+   for(const t of original)if(t.foe===u.foe&&distance(u.k,t.k)<=(legacy?1:4))shield(t.id,legacy?(t.id===id?3:2):4)
+   break
   case 'alexander':
    for(const t of original)if(t.foe===u.foe&&X(t.k)===X(u.k)&&distance(t.k,u.k)===1&&orders[t.id]?.to===t.k+forward(u))shield(t.id,2)
    break
-  case 'michael':shield(v,2);wings[v]=id;break
-  case 'joan':for(const t of o.targets)shield(t,progressOf(board[t])>progressOf(u)?2:1);break
-  case 'arthur':for(const t of o.targets)shield(t,Math.min(3,o.targets.length-1));break
+  case 'michael':shield(v,legacy?2:4);wings[v]=id;break
+  case 'joan':for(const t of o.targets)shield(t,(progressOf(board[t])>progressOf(u)?2:1)*(legacy?1:2));break
+  case 'arthur':for(const t of o.targets)shield(t,legacy?Math.min(3,o.targets.length-1):Math.min(4,o.targets.length+1));break
   case 'baba':if(holding(v))shield(v,1);break
-  case 'gilgamesh':shield(id,1);break
+  case 'gilgamesh':shield(id,legacy?1:3);break
   case 'mowgli':for(const t of original)if(t.foe===u.foe&&t.k===o.k)shield(t.id,2);break
   case 'monster':redirect[v]=id;break
   case 'cheshire':decoy.add(id);break
@@ -137,6 +143,7 @@ function exchange(state,plans,record=true){
   }
   if(!direct(v))continue
   switch(type){
+  case 'piper':case 'hook':if(!legacy&&basic(v))cancel.add(v);break
   case 'lupin':shield(id,strip(v,3));break
   case 'puss':strip(v);power[v]=(power[v]||0)-1;break
   case 'zorro':weak[v]=2;break
@@ -238,6 +245,11 @@ function exchange(state,plans,record=true){
  function queue(id,v,n,special=true,pierce=false,area=false,shade){
   const origin=shade?.grave??board[id].k
   if(ignored(v,area)||typeOf(v)==='alice'&&skill(v)&&distance(origin,board[v].k)>1)return
+  if(!legacy&&!special&&mirror(v)&&distance(origin,board[v].k)>1){
+   if(n>0)volley.push({id:v,v:id,n,special:true,pierce:false,area:false,origin:board[v].k})
+   if(record)notes.push('Mirror Shield · reflected '+short(id)+'’s shot')
+   return
+  }
   if(special)n-=weak[id]||0
   if(n>0)volley.push({id,v,n,special,pierce,area,origin,spirit:shade?.spirit})
  }
@@ -370,11 +382,16 @@ function exchange(state,plans,record=true){
   case 'spartacus':if(!t.hp)push(id,o.k,id);break
   case 'ahab':if(direct(v)&&!missed.has(v))push(v,offset(t.k,toward(t.k,u.k)),id);break
   case 'hook':if(direct(v))push(v,o.landing,id);break
-  case 'piper':if(direct(v)&&t.k!==o.k&&distance(t.k,o.k)<=4)push(v,t.k+toward(t.k,o.k),id);break
+  case 'piper':
+   if(direct(v)&&distance(t.k,o.k)<=(legacy?4:9)){
+    const dest=lureTarget(t,o.k,k=>occupied(k)||blockedCell(k),legacy)
+    if(dest!==t.k)push(v,dest,id)
+   }
+   break
   case 'poseidon':
    for(const a of original)if(a.foe!==u.foe&&work[a.id].hp&&!(gone.has(a.id)&&typeOf(a.id)==='nemo')){
-    const d=o.choice==='Across'?1:7
-    if([o.k-d,o.k,o.k+d].includes(work[a.id].k))push(a.id,offset(work[a.id].k,forward(u)),id)
+    const d=waveAxis(o)
+    if([o.k-d,o.k,o.k+d].includes(work[a.id].k))push(a.id,waveLanding(u,work[a.id].k,o),id)
    }
    break
   }
@@ -413,7 +430,7 @@ function exchange(state,plans,record=true){
   case 'napoleon':case 'cerberus':case 'mowgli':
    for(const a of original)if(a.foe!==u.foe){
     const k=work[a.id].k
-    if(type==='cerberus'&&X(k)===X(u.k)+forward(u)&&Math.abs(Y(k)-Y(u.k))<=1||
+    if(type==='cerberus'&&inBiteZone(u,k,legacy)||
        type==='napoleon'&&progressOf(t)<progressOf(board[v])&&distance(k,o.k)===1||
        type==='mowgli'&&visited.get(o.k)===a.id)late(id,a.id,n,type)
    }

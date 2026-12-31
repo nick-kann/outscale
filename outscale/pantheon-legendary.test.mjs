@@ -46,11 +46,11 @@ for(const flip of [0,1])test('Legendary signatures, counters and mirrored orders
  }
  let s=board(['hercules','C3'],['r-tin','D3'],['r-mulan','E3'])
  let n=play(s,[['hercules','use']],'collision')
- eq(unit(n,'r-tin').hp,3);eq(unit(n,'r-mulan').hp,3);eq(unit(n,'r-tin').k,pos('D3'))
+ eq(unit(n,'r-tin').hp,3);eq(unit(n,'r-mulan').hp,2);eq(unit(n,'r-tin').k,pos('D3'))
  // No collision damage behind a target that escapes before the volley.
  s=board(['hercules','C3'],['r-invisible','D3'],['r-mulan','E3'])
  n=play(s,[['hercules','use'],['r-invisible','use','D4']])
- eq(unit(n,'r-mulan').hp,4)
+ eq(unit(n,'r-mulan').hp,5)
  s=board(['hercules','C3'],['r-tin','D3'])
  s.marks.push({id:id('tesla'),foe:!!flip,kind:'trap',k:pos('E3')})
  n=play(s,[['hercules','use']],'knockback')

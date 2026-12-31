@@ -30,7 +30,7 @@ test('each signature has a self-contained sprite example with valid positions an
  assert.ok(shot.unit.hp<c.fighters[shot.unit.type][2])
  assert.equal(robin.events.find(e=>e.unit===shot.unit&&e.hp).hp,-3)
  const chain=abilityExample('zeus',c.fighters)
- eq(chain.events.filter(e=>e.hp).map(e=>e.hp),[-3,-2,-1])
+ eq(chain.events.filter(e=>e.hp).map(e=>e.hp),[-4,-3,-2])
 })
 
 const pos=str=>c.at(str.charCodeAt(0)-65,+str[1]-1)
@@ -42,7 +42,7 @@ const board=(...rows)=>{
  }
  return s
 }
-const opts=(s,id)=>c.legal(s.board,s.board[id],s.round,c.boardIndex(s.board,s.marks,s.teams))
+const opts=(s,id)=>c.legal(s.board,s.board[id],s.round,c.boardIndex(s.board,s.marks,s.teams,c.eventAt(s.map,s.round),s.version))
 const order=(s,id,kind='skill',at,extra={})=>{
  const o=opts(s,id).find(o=>(kind==='skill'?o.skill:!o.skill&&o.kind===kind)&&(!at||o.k===pos(at))&&Object.keys(extra).every(k=>o[k]===extra[k]))
  assert.ok(o,[id,kind,at,JSON.stringify(extra)].join(' '))
@@ -71,7 +71,7 @@ test('Invisible Man vanishes before direct orders, still collides and takes area
  const s=board(['invisible','C4'],['r-robin','C3'],['r-blackbeard','E4'])
  const vanish=use(s,'invisible','D4')
  const {scene,next}=play(s,vanish,shoot(s,'r-robin','C4'),use(s,'r-blackbeard'))
- eq(next.board.invisible.k,pos('D4'));eq(next.board.invisible.hp,2)
+ eq(next.board.invisible.k,pos('D4'));eq(next.board.invisible.hp,3)
  const rival=c.sceneFor(scene,1)
  eq(rival.steps,[]);eq(rival.orders.invisible.k,pos('C4'))
  for(const k of ['opening','moved','after','hits'])eq(rival[k].invisible,undefined)
@@ -89,7 +89,7 @@ test('Gungnir hits the marked row after movement, including new occupants and sh
  eq(warned.board['r-leonidas'].hp,4)
  const {next}=play(warned,use(warned,'r-leonidas'),walk(warned,'r-mulan','F4'),walk(warned,'r-tin','G5'))
  eq(next.board['r-leonidas'].hp,1)
- eq(next.board['r-mulan'].hp,1)
+ eq(next.board['r-mulan'].hp,2)
  eq(next.board['r-tin'].hp,7)
  eq(next.board['r-robin'].hp,3)
 })
@@ -107,14 +107,14 @@ test('Palm uses actual Hold, survives petrification after cast, and checks both 
  assert.ok(!opts(s,'buddha').some(o=>o.skill))
 })
 test('Palm cancels on knockout even with Sunrise. Warning arrivals are exposed and impact arrivals safe',()=>{
- let s=board(['buddha','C4',2],['ra','B4'],['r-robin','D4'])
+ let s=board(['buddha','C4',2],['ra','B4'],['r-robin','E4'])
  let q=c.resolveRound(s,[{orders:use(s,'buddha')},{drops:[{id:'mulan',k:pos('G4')}]}])
  s=q.next
  eq(play(s,shoot(s,'r-robin','C4')).next.board.buddha.hp,3)
- eq(play(s,shoot(s,'r-robin','C4')).next.board['r-mulan'].hp,4)
+ eq(play(s,shoot(s,'r-robin','C4')).next.board['r-mulan'].hp,5)
  s.teams[1].hand=['david']
  q=c.resolveRound(s,[{},{orders:walk(s,'r-mulan','F4'),drops:[{id:'david',k:pos('G3')}]}])
- eq(q.next.board['r-mulan'].hp,1);eq(q.next.board['r-david'].hp,3)
+ eq(q.next.board['r-mulan'].hp,2);eq(q.next.board['r-david'].hp,3)
 })
 test('Medusa needs a clear forward file, cancels a signature and allows mutual stone',()=>{
  const s=board(['medusa','B3'],['r-medusa','D3'],['r-david','C3'],['r-buddha','B4'])
@@ -129,11 +129,11 @@ test('Medusa needs a clear forward file, cancels a signature and allows mutual s
  eq(play(s,use(s,'medusa'),use(s,'r-buddha')).next.marks,[])
 })
 test('Three Wishes are distinct, single-charge choices. No scoring or contested landing',()=>{
- const s=board(['genie','E2'],['robin','F2',1],['r-robin','E3'])
+ const s=board(['genie','E2'],['robin','F2',1],['r-robin','F4'])
  const wish=choice=>use(s,'genie','F2',{choice})
  let q=play(s,wish('Life'),shoot(s,'r-robin','F2'))
  eq(q.next.board.robin.hp,1);eq(q.next.board.genie.ready,false)
- eq(play(s,wish('Power'),shoot(s,'robin','E3')).next.board['r-robin'],undefined)
+ eq(play(s,wish('Power'),shoot(s,'robin','F4')).next.board['r-robin'],undefined)
  const hop=use(s,'genie','F2',{choice:'Freedom',landing:pos('F3')})
  eq(play(s,hop).next.board.robin.k,pos('F3'))
  eq(play(s,hop,walk(s,'r-robin','F3')).next.board.robin.k,pos('F2'))
@@ -142,14 +142,14 @@ test('Three Wishes are distinct, single-charge choices. No scoring or contested 
 test('Hammer traces the actual return, ignores a corner touch and disappears on a knockout',()=>{
  const s=board(['thor','B3'],['r-tin','D3'],['r-werewolf','C3'],['r-mulan','C4'])
  const q=play(s,use(s,'thor','D3')).next
- eq(q.board['r-tin'].hp,7)
+ eq(q.board['r-tin'].hp,6)
  const r=play(q,walk(q,'thor','B4')).next
- eq(r.board['r-tin'].hp,5);eq(r.board['r-werewolf'].hp,1);eq(r.board['r-mulan'].hp,2)
+ eq(r.board['r-tin'].hp,4);eq(r.board['r-werewolf'],undefined);eq(r.board['r-mulan'].hp,2)
  q.board.thor.hp=1
- eq(play(q,shoot(q,'r-werewolf','B3')).next.board['r-tin'].hp,7)
+ eq(play(q,shoot(q,'r-werewolf','B3')).next.board['r-tin'].hp,6)
  const diagonal=board(['thor','B2'],['r-mulan','B3'],['r-werewolf','C3'])
  diagonal.marks=[{id:'thor',kind:'hammer',foe:false,k:pos('D4')}]
- eq(play(diagonal).next.board['r-mulan'].hp,4)
+ eq(play(diagonal).next.board['r-mulan'].hp,5)
 })
 test('Horse pays once, conceals passenger, respects slots, refunds both opposing claims',()=>{
  const s=board(['odysseus','C3'],['r-odysseus','E3'])
@@ -193,11 +193,11 @@ test('adopted vault, spent revival, pursuit, pull and assisted shot',()=>{
  eq([z.ready,z.hp],[false,3])
  s=board(['horseman','D3'],['piper','E4'],['r-tin','D4',5])
  const pull=use(s,'piper','E3')
- eq(pull.piper.preview,pos('D3'))
+ eq(pull.piper.preview,pos('D4'))
  const n=play(s,pull,use(s,'horseman'),walk(s,'r-tin','D5')).next
- eq(n.board['r-tin'].hp,4)
+ eq(n.board['r-tin'].hp,5)
  s=board(['einstein','B2'],['robin','B3'],['tin','C3'],['r-mulan','F3'])
- eq(play(s,use(s,'einstein')).next.board['r-mulan'].hp,2)
+ eq(play(s,use(s,'einstein')).next.board['r-mulan'].hp,3)
  assert.throws(()=>play(s,use(s,'einstein'),walk(s,'robin','B4')))
 })
 
@@ -220,7 +220,7 @@ test('Quick Draw interrupts a lethal basic, but a shielded shooter fires and a s
  const quick=use(s,'billy','E4'),shot=shoot(s,'r-robin','D4')
  eq(play(s,quick,shot).next.board.billy.hp,3)
  const q=play(s,quick,shot,use(s,'r-athena','E4'))
- eq(q.next.board.billy.hp,1);eq(q.next.board['r-robin'].hp,2)
+ eq(q.next.board.billy.hp,2);eq(q.next.board['r-robin'].hp,2)
  s.board.billy.hp=2
  eq(play(s,quick,use(s,'r-robin','D4')).next.board.billy,undefined)
 })
@@ -228,8 +228,8 @@ test('Duel requires reciprocal basics and the target can decline',()=>{
  const s=board(['achilles','D4'],['r-hercules','E4'])
  const n=play(s,use(s,'achilles')).next
  const q=play(n,shoot(n,'achilles','E4'),shoot(n,'r-hercules','D4'))
- eq(q.next.board.achilles.hp,6);eq(q.next.board['r-hercules'].hp,2)
- eq(play(n,shoot(n,'achilles','E4')).next.board['r-hercules'].hp,4)
+ eq(q.next.board.achilles.hp,7);eq(q.next.board['r-hercules'].hp,1)
+ eq(play(n,shoot(n,'achilles','E4')).next.board['r-hercules'].hp,3)
 })
 test('assisted basics have a real source and interruption removes the benefit',()=>{
  const s=board(['earhart','D2'],['robin','D3'],['tin','E3'],['r-medusa','F2'],['r-zeus','F3'])
@@ -271,5 +271,74 @@ test('the fast planner spends Break the Line for a lethal advance and can save t
   assert.ok(p.orders[id].skill)
   assert.ok(!p.orders[side?'r-odysseus':'odysseus'].passenger)
   eq(c.resolveRound(s,side?[{},p]:[p,{}]).next.board[id].k,side?48-pos('E3'):pos('E3'))
+ }
+})
+
+test('v6 restricts ordinary attacks while v5 rooms retain old damage, diagonals and recruits',()=>{
+ for(const id of ['robin','odin','zeus','apollo','napoleon','blackbeard']){
+  const s=board([id,'B3'],['r-hercules','C4'],['r-mulan','C3'],['r-tin','B6'])
+  const hits=()=>opts(s,id).filter(o=>o.kind==='hit'&&!o.skill)
+  eq(hits().some(o=>o.k===pos('C4')),false)
+  eq(hits().some(o=>o.k===pos('B6')),!['napoleon','blackbeard'].includes(id))
+  eq(play(s,shoot(s,id,'C3')).next.board['r-mulan'].hp,5-Math.max(1,c.cards[id][3]-1))
+  s.version=c.eventRulesVersion
+  const old=shoot(s,id,'C4')
+  eq(play(s,old).next.board['r-hercules'].hp,7-c.cards[id][3])
+  eq(play(s,shoot(s,id,'C3')).next.board['r-mulan'].hp,5-c.cards[id][3])
+  s.version=c.rulesVersion
+  assert.throws(()=>play(s,old),/Illegal order/)
+ }
+ const s=board()
+ s.teams[0].hand=['mulan','apollo']
+ s.teams[0].energy=6
+ const plans=[{drops:[{id:'mulan',k:0},{id:'apollo',k:7}]},{}]
+ assert.throws(()=>c.resolveRound(s,plans),/energy/)
+ s.version=c.eventRulesVersion
+ eq(c.resolveRound(s,plans).next.board.mulan.hp,4)
+})
+
+test('Breaking Wave selects a push or pull on the same strip, then uses post-move positions',()=>{
+ for(const axis of ['Across','Vertical']){
+  const s=board(['poseidon','B4'],['r-robin','E4'])
+  const wave=mode=>use(s,'poseidon','E4',{choice:mode+' · '+axis})
+  eq(play(s,wave('Push')).next.board['r-robin'].k,pos('F4'))
+  eq(play(s,wave('Pull')).next.board['r-robin'].k,pos('D4'))
+  const n=play(s,wave('Pull'),walk(s,'r-robin','E5')).next
+  eq(n.board['r-robin'].k,pos(axis==='Vertical'?'E4':'E5'))
+  s.board.tin=c.spawn('tin',pos('D4'))
+  eq(play(s,wave('Pull')).next.board['r-robin'].k,pos('E4'))
+  s.version=c.eventRulesVersion
+  eq(play(s,use(s,'poseidon','E4',{choice:axis})).next.board['r-robin'].k,pos('F4'))
+ }
+})
+
+test('pulls interrupt basic fire and Mirror Shield returns each distant shot',()=>{
+ for(const id of ['hook','piper']){
+  const s=board([id,'B4'],['r-robin','E4'])
+  const n=play(s,use(s,id,id==='hook'?'E4':'C4'),shoot(s,'r-robin','B4')).next
+  eq(n.board['r-robin'].k,pos('C4'))
+  eq(n.board[id].hp,c.cards[id][2])
+ }
+ const s=board(['perseus','C3'],['r-robin','E3'],['r-zeus','C5'])
+ const n=play(s,use(s,'perseus'),shoot(s,'r-robin','C3'),shoot(s,'r-zeus','C3')).next
+ eq(n.board.perseus.hp,c.cards.perseus[2])
+ eq(n.board['r-robin'].hp,1)
+ eq(n.board['r-zeus'].hp,2)
+})
+
+test('extended lunges need a target and an open path, and new area attacks punish clusters',()=>{
+ for(const [id,k,to,n] of [['mulan','D4','C4',3],['achilles','D4','C4',4],['minotaur','E4','D4',4]]){
+  const s=board([id,'B4'],['r-hercules',k])
+  const out=play(s,use(s,id,k)).next
+  eq(out.board[id].k,pos(to))
+  eq(out.board['r-hercules'].hp,7-n)
+  s.board.tin=c.spawn('tin',pos('C4'))
+  assert.ok(!opts(s,id).some(o=>o.skill&&o.k===pos(k)))
+ }
+ for(const [id,a,b] of [['thor',3,1],['gilgamesh',3,2],['cerberus',2,2]]){
+  const s=board([id,'B4'],['r-hercules','D4'],['r-mulan','D3'])
+  const n=play(s,use(s,id,id==='cerberus'?undefined:'D4')).next
+  eq(n.board['r-hercules'].hp,7-a)
+  eq(n.board['r-mulan'].hp,5-b)
  }
 })

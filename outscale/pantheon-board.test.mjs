@@ -60,7 +60,7 @@ function raid(seat, allies, enemies) {
 test('Raider weighs combined fire before walking and respects shields and blocked rays', () => {
   for (const seat of [0, 1]) {
     const { state, tile, plans, runner } = raid(seat, [['robin', 4, 3]],
-      [['robin', 5, 2], ['blackbeard', 5, 5]]);
+      [['robin', 4, 1], ['blackbeard', 4, 5]]);
     const pick = () => plans()[0].orders[runner.id];
     assert.ok(pick().hits);
     runner.aegis = 3;
@@ -73,7 +73,7 @@ test('Raider weighs combined fire before walking and respects shields and blocke
 
 test('Raider considers clearing an interceptor as well as racing for the goal', () => {
   for (const seat of [0, 1]) {
-    const { tile, plans, runner } = raid(seat, [['robin', 5, 3]], [['mulan', 6, 2]]);
+    const { tile, plans, runner } = raid(seat, [['robin', 5, 3]], [['mulan', 6, 2, 3]]);
     const choices = plans(10).map(p => p.orders[runner.id]);
     assert.equal(choices[0].to, tile(6, 3));
     assert.ok(choices.some(o => o.hits?.length));
@@ -164,7 +164,7 @@ test('a one-heart fighter takes its last shot even when a cast cannot be cancele
 test('a threatened shooter gets Divine Phalanx against an advancing ranged pair', () => {
   for (const seat of [0, 1]) {
     const { state, runner } = raid(seat, [['robin', 2, 3], ['athena', 1, 3], ['tin', 0, 3]],
-      [['robin', 4, 2], ['blackbeard', 4, 4]]);
+      [['robin', 4, 3], ['blackbeard', 2, 5]]);
     const v = core.publicView(state, seat);
     const context = core.tacticalBoard(v, seat);
     const [plan] = core.tacticalPlans(context, v.hand, core.styles.defense, core.randomStream(27), 1, false, true);
@@ -176,6 +176,6 @@ test('a threatened shooter gets Divine Phalanx against an advancing ranged pair'
       orders[enemy.id] = core.legal(state.board, enemy, state.round).find(o => !o.skill && o.victim === runner.id);
     }
     const { next } = core.resolveRound(state, seat ? [{ orders }, plan] : [plan, { orders }]);
-    assert.equal(next.board[runner.id].hp, 2);
+    assert.equal(next.board[runner.id].hp, 3);
   }
 });

@@ -143,6 +143,8 @@ header .losses{direction:ltr;color:#fff0cd}
 #desc.compact span{line-height:1.02}
 #angle{position:relative;color:#ffdc95;font:500 17px Book}
 #angle:after{content:'';position:absolute;inset:-10px 0}
+#rayGrid.horizontal:after{width:88px;transform:none}
+#rayGrid.vertical:after{width:88px;transform:rotate(90deg)}
 #rayGrid.shallow:after{width:98px;transform:rotate(26.565deg)}
 #rayGrid:after{height:2px;top:65px;opacity:.82}
 #rayGrid button{display:flex;align-items:flex-start;justify-content:flex-start;padding:1px 0 0 4px;font-size:15px}

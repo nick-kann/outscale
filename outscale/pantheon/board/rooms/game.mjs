@@ -15,7 +15,7 @@ export function gameService(core){
  function start(r,now){
   delete r.lobby
   r.game++
-  r.match=core.createMatch(r.decks,crypto.getRandomValues(new Uint32Array(1))[0],r.version===core.rulesVersion?r.map:undefined)
+  r.match=core.createMatch(r.decks,crypto.getRandomValues(new Uint32Array(1))[0],[core.eventRulesVersion,core.rulesVersion].includes(r.version)?r.map:undefined)
   r.match.version=r.version
   r.review=null
   r.locks=[null,null]
@@ -126,7 +126,7 @@ export function gameService(core){
   return {...s,teams:s.teams.map((t,i)=>({...t,hand:i===side?t.hand:[],pile:[]}))}
  }
  function view(r,side){
-  const out={game:r.game,side,map:r.map??'strand',revision:r.revision,timed:r.timed,expires:r.expires,deadline:r.deadline}
+  const out={version:r.version,game:r.game,side,map:r.map??'strand',revision:r.revision,timed:r.timed,expires:r.expires,deadline:r.deadline}
   if(r.lobby)return {...out,joined:r.tokens.length===2,ready:r.lobby.ready.slice(),
    chat:r.lobby.chat.map(({side,text})=>({side,text})),deck:r.decks[side]}
   if(!r.game)return out

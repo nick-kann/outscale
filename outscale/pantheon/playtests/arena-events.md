@@ -46,7 +46,7 @@ These separate prototypes changed several rules together. Their scores cannot be
 
 ## Reproduce the v5 comparison
 
-Run from the repository root with Node 24.22.3. The [runner](arena-events.cjs) reads the game presets, uses Raider on both sides and resolves every order through the board engine. Hard uses lookahead. Expert uses 672 simulations. Each opponent gets ten Hard deals or two Expert deals starting at 9400000, hashed as in the earlier [counterplay trial](counterplay.cjs). Decks, hands and planner seeds follow the player on the return leg. The control omits the map. The melee group includes three presets and three custom decks named for their captains. The rows share deals, so avoid treating the games as independent trials.
+Use commit `63e3871` for this historical baseline. See the [v6 results](board-v6.md) for the current comparison. Run from the repository root with Node 24.22.3. The [runner](arena-events.cjs) reads the game presets, uses Raider on both sides and resolves every order through the board engine. Hard uses lookahead. Expert uses 672 simulations. Each opponent gets ten Hard deals or two Expert deals starting at 9400000, hashed as in the earlier [counterplay trial](counterplay.cjs). Decks, hands and planner seeds follow the player on the return leg. The control omits the map. The melee group includes three presets and three custom decks named for their captains. The rows share deals, so avoid treating the games as independent trials.
 
 ```sh
 for arena in none strand valley

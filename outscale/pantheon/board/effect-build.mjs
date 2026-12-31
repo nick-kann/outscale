@@ -55,9 +55,28 @@ modules['journeys/signatures']=read('journeys/signatures')
  .replaceAll("v.find('mulan')","v.ally").replace('v.find("r-hercules")','v.frozen')
  .replace("v.find('r-sandman')",'v.reflected').replace("v.find(sleepDust?'r-sandman':'r-mummy')",'v.reflected')
 modules['fables/signatures']=read('fables/signatures')
+ .replace('shield(c,a.x-13,a.y-19,1,gold)','shield(c,a.x-13,a.y-19,v.caster.shield,gold)')
  .replace("v.by['r-medusa']",'v.interrupter').replace('v.end[v.target.id].sleep','v.end[v.target.id]?.sleep')
 const field=read('second/field')
-modules['eight/signatures']=read('eight/signatures').replace('if(!v.fooled&&t>573','if(from&&!v.fooled&&t>573')
+// The historical studies are frozen. Adapt their cues for the playable board.
+modules['legends/signatures']=patch(read('legends/signatures'),
+ ['const z=mix(head.x-25,toe.x+52,sweep)',`const pull=v.choice.startsWith('Pull')
+  const z=mix(head.x-25,toe.x+52,pull?1-sweep:sweep)`],
+ ['breaker(c,z,head.y-2,1,','breaker(c,z,head.y-2,pull?-1:1,'],
+ ['(blocked?-7:42)*crash','(blocked?-7:pull?-42:42)*crash'])
+modules['ascend/spells']=patch(read('ascend/spells'),
+ ['if(t<end)ward(c,b.x-18,b.y-26,3)',`if(t<end){
+      ward(c,b.x-18,b.y-26,e.view.shields[e.cast.target]||3)
+      const partner=e.order.other,other=at[partner]
+      if(other&&e.view.shields[partner])ward(c,other.x-18,other.y-26,e.view.shields[partner])
+    }`])
+// Draw the real guard footprint, clipped at board edges.
+modules['eight/signatures']=patch(read('eight/signatures'),
+ ['t<842?(center?3:2):u.shield','u.shield'],
+ ['for(let j=-1;j<=1;j++){\n        tile(c,s.day,u.x+1,u.y+j',`for(let dx=1;dx<=(v.deepBite?2:1);dx++)for(let j=-1;j<=1;j++){
+        if(u.x+dx>6||u.y+j<0||u.y+j>6)continue
+        tile(c,s.day,u.x+dx,u.y+j`],
+ ['foot(s.day,u.x+1,u.y+j)','foot(s.day,u.x+dx,u.y+j)']).replace('if(!v.fooled&&t>573','if(from&&!v.fooled&&t>573')
 modules.field=field.split('\n')[0]+'\n'+
  'const {vertex,base,atCell,cel}=host,W=420,H=468\n'+
  field.slice(field.indexOf('export function foot'),field.indexOf('export function terrain'))+

@@ -1,9 +1,13 @@
 // Pantheon board playtest. This module contains no rendering or player input.
 // Coordinates rotate the paper rules sideways. A is home for seat 0, G for seat 1.
-const previousRulesVersion='pantheon-board-90-v3',lastRulesVersion='pantheon-board-90-v4',rulesVersion='pantheon-board-90-v5'
+const previousRulesVersion='pantheon-board-90-v3',lastRulesVersion='pantheon-board-90-v4',eventRulesVersion='pantheon-board-90-v5',rulesVersion='pantheon-board-90-v6'
 const baseId=id=>id.startsWith('r-')?id.slice(2):id
 const uid=(type,seat)=>seat?'r-'+type:type
-const cards={...fighters,...Object.fromEntries(Object.entries(fighters).map(([key,val])=>['r-'+key,val]))}
+const bySeat=roster=>({...roster,...Object.fromEntries(Object.entries(roster).map(([key,val])=>['r-'+key,val]))})
+const cards=bySeat(fighters)
+const priorCards=bySeat({...fighters,...priorFighters})
+const legacyRules=version=>!!version&&version!==rulesVersion
+const rosterFor=version=>legacyRules(version)?priorCards:cards
 const heroName=id=>cards[id][0],short=id=>({robin:'Robin',reaper:'Reaper',tin:'Tin',wukong:'Wukong',nightingale:'Florence',monster:'Monster',jekyll:'Jekyll',michael:'Michael',mermaid:'Mermaid',horseman:'Horseman',invisible:'Invisible',pigs:'Pig',gingerbread:'Gingerbread',alexander:'Alexander',witch:'Witch',cyclops:'Cyclops',minotaur:'Minotaur'}[baseId(id)]||heroName(id))
 const passive=id=>['ra','werewolf','tin'].includes(baseId(id))
 const at=(x,y)=>7*y+x,X=k=>k%7,Y=k=>Math.floor(k/7)
@@ -31,7 +35,7 @@ function eventAllows(event,a,b){
  return true
 }
 // Only index immutable positions. Moving fighters invalidates this lookup.
-function boardIndex(board,marks=[],teams=[],event=null){
+function boardIndex(board,marks=[],teams=[],event=null,version=rulesVersion){
  const sides=[[],[]],tiles=new Array(49)
  for(const u of units(board)){
   sides[Number(u.foe)].push(u)
@@ -44,7 +48,7 @@ function boardIndex(board,marks=[],teams=[],event=null){
  }
  tiles.cover=cover
  tiles.event=event
- return {sides,tiles,walls,marks,teams}
+ return {sides,tiles,walls,marks,teams,legacy:legacyRules(version)}
 }
 const neighbors=cells.map(k=>cells.filter(i=>distance(k,i)===1))
 function randomStream(seed){
@@ -88,7 +92,13 @@ function freeHomes(board,seat,index=boardIndex(board)){
  }
  return homes
 }
+// Linked shots and signatures keep their own geometry and power.
+function basicPower(u,target){
+ const card=cards[u.id],close=card[4]>1&&distance(u.k,target)===1
+ return Math.max(1,card[3]+(u.bonus||0)-Number(close))
+}
 function legal(board,u,round,index=boardIndex(board),hand=index.teams[+u.foe]?.hand||[]){
+ const {legacy}=index,cards=legacy?priorCards:rosterFor()
  const {id,k,foe}=u,type=baseId(id),[,cost,hp,atk,rng]=cards[id]
  const {tiles,sides}=index,foes=sides[Number(!foe)],friends=sides[Number(foe)]
  const options=[{kind:'hold',k}]
@@ -102,7 +112,8 @@ function legal(board,u,round,index=boardIndex(board),hand=index.teams[+u.foe]?.h
  function attack(v,power,skill=false,extra={}){
   options.push({kind:'hit',k:v.k,victim:v.id,skill,hits:[hit(v,power)],...extra})
  }
- for(const v of foes)if(distance(k,v.k)<=rng*rng&&eventAllows(tiles.event,k,v.k)&&!blocker(board,k,v.k,tiles))attack(v,atk+(u.bonus||0))
+ for(const v of foes)if((legacy||straight(k,v.k))&&distance(k,v.k)<=rng*rng&&eventAllows(tiles.event,k,v.k)&&!blocker(board,k,v.k,tiles))
+  attack(v,legacy?atk+(u.bonus||0):basicPower(u,v.k))
  if(!u.ready||passive(id))return options
  const special=(kind,target,extra={})=>options.push({skill:true,kind,k:target.k,victim:target.id,...extra})
  switch(type){
@@ -112,16 +123,19 @@ function legal(board,u,round,index=boardIndex(board),hand=index.teams[+u.foe]?.h
  case 'medusa':
   for(const v of foes)if(Y(k)===Y(v.k)&&(X(v.k)-X(k))*(foe?-1:1)>0&&distance(k,v.k)<=4&&!blocker(board,k,v.k,tiles))special('stone',v)
   break
- case 'mulan':
+ case 'mulan':{
+  const gap=offset(k,forward(u)),target=gap==null?null:tiles[offset(gap,forward(u))]
+  if(!legacy&&!u.frozen&&target&&target.foe!==foe&&!tiles[gap]&&!index.walls.has(gap))attack(target,3,true,{to:gap})
   for(const to of cells)if(X(to)-X(k)===(foe?-1:1)&&Math.abs(Y(to)-Y(k))===1&&!tiles[to]&&!index.walls.has(to)&&!u.frozen)
    options.push({kind:'walk',k:to,to,skill:true})
   break
+ }
  case 'leonidas':
   special('wall',u)
   for(const v of foes)if(distance(k,v.k)===1)attack(v,2,true)
   break
  case 'nightingale':
-  for(const v of friends)if(v.id!==id&&distance(k,v.k)<=4&&hurt(v))special('heal',v)
+  for(const v of friends)if(v.id!==id&&distance(k,v.k)<=4&&hurt(v,cards))special('heal',v)
   break
  case 'athena':{
   const allies=friends.filter(v=>v.id!==id&&distance(k,v.k)<=4)
@@ -154,20 +168,21 @@ function legal(board,u,round,index=boardIndex(board),hand=index.teams[+u.foe]?.h
    if(type==='reaper'&&d<=9&&v.hp<=3)attack(v,3,true,{pierce:true})
    if(type==='hercules'&&d===1){
     const back=tiles[offset(v.k,v.k-k)]
-    if(back&&back.foe===v.foe)attack(v,4,true,{hits:[hit(v,4),hit(back,1)],other:back.id})
+    if(back&&back.foe===v.foe)attack(v,4,true,{hits:[hit(v,4),hit(back,legacy?1:3)],other:back.id})
     else attack(v,3,true)
    }
    if(d>9||blocker(board,k,v.k,tiles))continue
-   if(type==='odin'&&round<20)attack(v,2,true,{mark:Y(v.k)})
+   if(type==='odin'&&round<20)attack(v,legacy?2:3,true,{mark:Y(v.k)})
    if(type==='zeus'){
     // Choose the longest chain for this first target. Ties prefer lethal jumps.
-    let best=[hit(v,3)],score=0
+    const power=legacy?3:4
+    let best=[hit(v,power)],score=0
     for(const second of foes)if(second!==v&&distance(v.k,second.k)<=2){
      const third=foes.filter(t=>t!==v&&t!==second&&distance(t.k,second.k)<=2).sort((a,b)=>a.hp-b.hp)[0]
-     const value=(third?10:1)+(second.hp<=2?2:0)+(third?.hp===1?1:0)
-     if(value>score){score=value;best=[hit(v,3),hit(second,2)];if(third)best.push(hit(third,1))}
+     const value=(third?10:1)+(second.hp<=power-1?2:0)+(third?.hp<=power-2?1:0)
+     if(value>score){score=value;best=[hit(v,power),hit(second,power-1)];if(third)best.push(hit(third,power-2))}
     }
-    attack(v,3,true,{hits:best})
+    attack(v,power,true,{hits:best})
    }
   }
   break
@@ -185,10 +200,10 @@ const isBasic=o=>o?.kind==='hit'&&!o.skill
 function linkedShot(o,id){return o.order&&{...o.order,assist:id}}
 // Spotting can grant more than one shot. Reconstruct conditional basics from
 // the selected spotter, never from attack data supplied by a client.
-function spotted(u,o,board){
+function spotted(u,o,board,cards=rosterFor()){
  const v=board[o.victim]
  if(v&&u.foe!==v.foe&&distance(u.k,v.k)<=cards[u.id][4]**2)
-  return {...basicOrder(u,v),assist:uid('earhart',u.foe)}
+  return {...basicOrder(u,v,cards),assist:uid('earhart',u.foe)}
 }
 // A conditional step must end in a plain walk into an initially empty cell.
 // Planning and validation use the same test, independent of packet order.
@@ -203,7 +218,8 @@ function canFollow(orders,id,leader){
 }
 function validate(state,s,plan){
  if(state.winner!==null)throw Error('Match finished')
- const {board,round,teams,marks}=state,index=boardIndex(board,marks,teams,eventAt(state.map,round))
+ const {board,round,teams,marks}=state,index=boardIndex(board,marks,teams,eventAt(state.map,round),state.version)
+ const cards=rosterFor(state.version)
  const team=teams[s],free=freeHomes(board,s,index),taken=new Set(),types=new Set()
  const drops=plan.drops||[],orders={},raw=plan.orders||{}
  let left=team.energy,slots=index.sides[s].length
@@ -242,13 +258,13 @@ function validate(state,s,plan){
  }
  for(const [id,o] of Object.entries(raw))if(o.assist){
   const source=orders[o.assist]
-  if(source?.kind==='earhart')orders[id]=spotted(board[id],source,board)
+  if(source?.kind==='earhart')orders[id]=spotted(board[id],source,board,cards)
   if(!orders[id]||optionKey(orders[id])!==optionKey(o))throw Error('Invalid assisted order')
  }
  for(const [id,o] of Object.entries(orders))if(o.follow){
   if(state.version===previousRulesVersion||!canFollow(orders,id,o.follow))throw Error('Invalid follow')
  }
- return {orders,drops:drops.map(u=>spawn(u.id,u.k,!!s))}
+ return {orders,drops:drops.map(u=>spawn(u.id,u.k,!!s,cards[u.id][2]))}
 }
 
 // A revival removes a grave without undoing the earlier defeat.
