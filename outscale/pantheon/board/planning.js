@@ -330,7 +330,6 @@ function showStats(panel,id,u){
  attack.classList.toggle('up',bonus>0)
  attack.classList.toggle('down',bonus<0)
  reach.textContent=range
- reach.parentElement.querySelector('small').textContent=mode==='inspect'&&inspectSkill?'Atk range':'Range'
 }
 function abilityDetails(id,u){
  const panel=$('signature'),[,,,,,power,info]=cards[id]
@@ -344,6 +343,10 @@ function abilityDetails(id,u){
  $('identity').firstElementChild.textContent=plateName(baseId(id))
  $('identity').lastElementChild.textContent=status.join(' · ')
  $('powerName').textContent=power
+ const pattern=skillPatterns[baseId(id)]
+ $('powerReach').hidden=!pattern
+ $('powerReach').textContent=pattern?skillReach(pattern):''
+ panel.classList.toggle('skillView',mode==='inspect'&&inspectSkill)
  $('powerInfo').textContent=info
  panel.classList.toggle('dense',info.length>145)
 }
@@ -621,9 +624,6 @@ function showThreat(){
   else if(straightOnly(state.version)&&!straight(from,u.k))title='Aim along a row or column'
   else if(obstacle)title='Blocked by '+(obstacle.cover?'cover':short(obstacle.id))+' on '+label(obstacle.k)
  }
- const pattern=skillPatterns[baseId(id)]
- const reach=inspectSkill?pattern.radius+(pattern.shape==='diagonal'?' diagonal steps':' tiles'):''
- const detail=inspectSkill?'Skill range · '+reach:storm&&start[id]?'Ash Storm · No basic attacks':'Attack range'
+ const detail=inspectSkill?'Showing skill range':storm&&start[id]?'Ash Storm · No basic attacks':'Showing attack range'
  footnote(title,detail,controls)
- $('desc').classList.toggle('skillView',inspectSkill)
 }

@@ -68,13 +68,21 @@ def check(browser, phone):
     page.evaluate("start['r-jekyll'].bonus=2")
     tile(20)
     stats = page.locator('#readStats b')
+    labels = page.locator('#readStats small')
+    assert labels.all_text_contents() == ['Health', 'Attack', 'Attack range']
+    assert page.inner_text('#powerReach') == 'Skill range · 3 tiles'
+    assert 'Showing attack range' in page.inner_text('#desc')
     assert stats.all_text_contents() == ['3/3', '1', '2']
     assert 'HP' not in page.inner_text('#desc')
     assert marked('Attack range')
     tile(20)
     assert stats.all_text_contents() == ['3/3', '1', '2']
+    assert labels.all_text_contents() == ['Health', 'Attack', 'Attack range']
+    assert page.inner_text('#powerReach') == 'Skill range · 3 tiles'
+    assert 'Showing skill range' in page.inner_text('#desc')
     assert marked('Giant Slayer range') and not marked('Attack range')
     tile(13)
+    assert page.locator('#powerReach').is_hidden()
     assert stats.all_text_contents() == ['2/4', '3', '2']
     assert page.locator('#readStats .down').inner_text() == '2/4'
     assert page.locator('#readStats .up').inner_text() == '3'
@@ -90,7 +98,8 @@ def check(browser, phone):
             abilityDetails(u.id,u)
             const strip=box('readStats')
             return strip.top<0 || strip.bottom>box('abilityDemo').top+1 ||
-                strip.bottom>box('powerName').top || box('powerInfo').bottom>footer.top
+                strip.bottom>box('powerHeading').top || box('powerHeading').bottom>box('powerInfo').top+1 ||
+                box('powerInfo').bottom>footer.top
         })
     }""")
     assert not overflow, overflow
@@ -108,7 +117,7 @@ def check(browser, phone):
     tile(21)
     assert not marked('Field Dressing range')
     tile(21)
-    assert 'Skill range · 2 tiles' in page.inner_text('#desc')
+    assert 'Skill range · 2 tiles' in page.inner_text('#powerReach')
     assert len(marked('Field Dressing range')) == 8 and not marked('Attack range')
     tile(21)
     assert marked('Attack range') == [14, 22, 28]

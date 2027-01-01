@@ -9,6 +9,10 @@ const skillPatterns={
  apollo:{radius:4,sight:true,shape:'diagonal'},blackbeard:{radius:3,shape:'straight'},
  thor:{radius:3,shape:'straight'},cyclops:{radius:2,shape:'lob'}
 }
+function skillReach({radius,shape}){
+ const unit=shape==='diagonal'?' diagonal steps':shape==='ahead'?' tiles ahead':shape==='straight'?' tiles straight':' tiles'
+ return 'Skill range · '+(shape==='lob'?'exactly ':'')+radius+unit
+}
 function withinPattern(pattern,dx,dy){
  if(!dx&&!dy)return false
  const r=pattern.radius

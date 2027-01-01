@@ -58,7 +58,7 @@ async function init(){
  grass()
  drawRankTrim()
  for(const strip of document.querySelectorAll('.stats')){
-  for(const [name,art,palette] of [['Health',heartMark,scarlet],['Attack',bladeMark,gold],['Range',sightMark,sky]]){
+  for(const [name,art,palette] of [['Health',heartMark,scarlet],['Attack',bladeMark,gold],['Attack range',sightMark,sky]]){
    const stat=document.createElement('span')
    stat.innerHTML='<small>'+name+'</small><canvas aria-hidden="true"></canvas><b></b>'
    elementGlyph(stat.querySelector('canvas'),art,palette)
