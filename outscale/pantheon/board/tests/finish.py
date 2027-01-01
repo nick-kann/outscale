@@ -93,8 +93,10 @@ def check(browser, width, height, side, reduced):
             showResult(resolveRound(s,plans),side)
             pauseFilm()
             expect('')
-            changeBeat(1)
-            if(film[beat].type!=='score')throw Error('Missing crossing')
+            // The number of stages before the crossing varies by rules version.
+            const score=film.findIndex(b=>b.type==='score')
+            if(score<1)throw Error('Missing crossing')
+            changeBeat(score)
         }
         const result=side?'Defeat':'Victory'
         cross(1,6)
@@ -105,7 +107,7 @@ def check(browser, width, height, side, reduced):
         expect(result)
         replay()
         expect('')
-        pauseFilm();changeBeat(1);changeBeat(1)
+        pauseFilm();changeBeat(film.length-1);changeBeat(1)
         expect(result)
         cross(3,6)
         expect(result)
@@ -124,9 +126,25 @@ def check(browser, width, height, side, reduced):
         expect('Draw')
         endRound()
         expect('Draw')
-        returnLobby()
-        expect('')
     }""", side)
+    pick = page.tap if width < 500 else page.click
+    before = page.evaluate('JSON.stringify([scene,nextState])')
+    pick('#tools button:text-is("Log")')
+    pick('.log section:has-text("Breakthrough") .event:first-of-type')
+    pick('#filmTap')
+    assert page.evaluate("mode==='film' && paused && film[beat].type==='score'")
+    assert page.locator('#filmTap').get_attribute('aria-label') == 'Resume replay'
+    pick('#filmTap')
+    assert page.evaluate('!paused')
+    pick('#watch')
+    assert page.evaluate('paused') and page.locator('#filmTap').is_hidden()
+    page.press('.log [data-beat="0"] button', 'Enter')
+    assert page.evaluate("mode==='film' && !paused && beat===0 && $('verdict').hidden")
+    pick('#tools button:text-is("Skip")')
+    assert page.evaluate("mode==='end' && $('verdict').textContent==='Draw'")
+    assert page.evaluate('JSON.stringify([scene,nextState])') == before
+    page.evaluate('returnLobby()')
+    assert page.evaluate("$('verdict').hidden && $('goals').hidden && $('finish').hidden")
     assert not errors, errors
     page.close()
     print(width, 'goal flags and crossing outcomes passed for seat', side)

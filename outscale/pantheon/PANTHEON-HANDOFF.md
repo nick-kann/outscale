@@ -17,7 +17,11 @@ Keep the next action where the player is already looking and touching. When a pl
 
 Use the [menu shortcuts](board/README.md#menu-shortcuts) as examples. Keep the target in place during preview, preserve scroll and filters, and clear the first tap when the player scrolls, cancels or switches choices. Default highlights count as zero taps. Keep saving, clearing, joining, readying up, locking orders and leaving explicit. Preserve pass-and-play privacy screens.
 
-Check [quick picks](board/tests/quick_picks.py) and [two-player setup](board/tests/play.py) after changing these menus. During phone playtests, watch where a player has to stop, search for a control or move their grip.
+Use a single tap when the target has one clear action. The star on a deck member makes them captain and the deck name in a friend lobby opens the picker. A full deck needs one more decision. Show all ten options, mark the captain and explain who inherits the role. Cancel returns to the same card and filter. Save stays explicit.
+
+In [orders and replay](board/README.md#orders-and-replay), the same field responds to the current phase. At **Orders ready**, tapping an ally with an order stops the reveal timer and opens that fighter for edits. Once locked, revisions still require **Cancel lock** where available. During playback, tapping the field pauses or resumes. Log entries play from their group of simultaneous events using the current player's view of the round.
+
+Check [quick picks](board/tests/quick_picks.py), [two-player setup](board/tests/play.py), [order edits](board/tests/follow.py) and [replay controls](board/tests/finish.py) on desktop and phone layouts. During phone playtests, watch where a player has to stop, search for a control or move their grip.
 
 ## Rules and roster sources
 

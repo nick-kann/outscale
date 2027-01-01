@@ -55,7 +55,7 @@ function mountDuelLobby(r,link,seat={}){
     <div class="hallHeading"><h2>Your deck</h2><button id="browseDeck" autofocus>Browse decks</button></div>
     <div class="deckPreview">
      <button id="prevDeck" aria-label="Previous deck"><canvas></canvas></button>
-     <div><h3 id="selectedName"></h3><div id="lineup"></div><p id="deckBlurb"></p></div>
+     <div><button id="selectedName" aria-haspopup="dialog" title="Browse decks"></button><div id="lineup"></div><p id="deckBlurb"></p></div>
      <button id="nextDeck" aria-label="Next deck"><canvas></canvas></button>
     </div>
     <button id="readyUp"></button>
@@ -191,7 +191,7 @@ function mountDuelLobby(r,link,seat={}){
    }))
    bindFighterPreviews(list,$('lineup').querySelectorAll('button'),$('lineupPreview'),$('lineupDismiss'))
   }
-  for(const id of ['prevDeck','nextDeck','browseDeck'])$(id).disabled=locked
+  for(const id of ['prevDeck','nextDeck','browseDeck','selectedName'])$(id).disabled=locked
   readyButton.textContent=ready?'Unready':choice?'Ready up':'Select '+presets[0][0]
   if(data.waiting&&choice)readyButton.textContent='Waiting for host'
   readyButton.disabled=busy||!!choice&&(!connected||!!data.waiting)
@@ -237,7 +237,7 @@ function mountDuelLobby(r,link,seat={}){
   el.close()
   showDeckMenu()
  }
- $('browseDeck').onclick=browse
+ $('selectedName').onclick=$('browseDeck').onclick=browse
  for(const [id,step] of [['prevDeck',-1],['nextDeck',1]])$(id).onclick=()=>{
   const lists=presets.map(p=>p[2])
   if(personal)lists.push(personal)

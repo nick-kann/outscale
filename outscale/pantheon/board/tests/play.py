@@ -96,6 +96,15 @@ def check_touch_preview(browser):
     phone.tap('#begin')
     mode(phone, 'deal')
     check_pinned_picker(phone)
+    phone.set_viewport_size(dict(width=320, height=568))
+    phone.route("**/peerjs-1.5.5.min.js", lambda route: route.fulfill(
+        content_type='application/javascript', body=transport))
+    phone.reload()
+    phone.tap('[data-mode-choice=friends]')
+    phone.tap('[data-mode-choice=invite]')
+    phone.tap('#selectedName')
+    phone.wait_for_selector('#premades')
+    assert phone.evaluate('!room.game')
     phone.close()
 
 
@@ -188,15 +197,15 @@ def play(browser):
             assert preview.is_hidden() and fighters.first.is_visible()
             host.locator('[data-pick="0"]').click()
             host.locator('.custom').click()
-            assert host.locator('#grid button').count() == 90
+            assert host.locator('#grid [data-unit]').count() == 90
             for tier, count in [('Common', 45), ('Rare', 24), ('Legendary', 15), ('Mythic', 6)]:
                 host.locator('#reachFilter').select_option(tier)
-                assert host.locator('#grid button:visible').count() == count
+                assert host.locator('#grid [data-unit]:visible').count() == count
             host.locator('[data-unit=zeus]').click()
             assert host.locator('#inspect [data-rarity=Mythic]').is_visible()
             host.locator('#reachFilter').select_option('1')
             host.locator('#searchFighter').fill('mulan')
-            assert host.locator('#grid button:visible').count() == 1
+            assert host.locator('#grid [data-unit]:visible').count() == 1
             button(host, 'Cancel')
             button(host, 'Customize')
             host.locator('[data-unit=robin]').click()
@@ -328,7 +337,7 @@ def lobby(host, guest):
     host.keyboard.press('Escape')
     host.wait_for_selector('#lineupPreview',state='hidden')
     assert host.locator('#readyUp').text_content()=='Select First Light'
-    host.click('#browseDeck')
+    host.click('#selectedName')
     guest.fill('#chatText','<b>Good luck!</b>')
     guest.press('#chatText','Enter')
     host.wait_for_function("""$('messages').textContent.includes('<b>Good luck!</b>')""")
@@ -339,6 +348,7 @@ def lobby(host, guest):
     assert host.locator('#readyUp').text_content()=='Ready up'
     assert host.locator('#ownStatus').text_content()=='Deck selected'
     host.click('#readyUp')
+    host.wait_for_selector('#selectedName:disabled')
     guest.wait_for_function("$('otherStatus').textContent==='Ready'")
     assert guest.evaluate('!room.game')
     host.click('#readyUp')

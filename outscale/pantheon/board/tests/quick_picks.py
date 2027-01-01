@@ -61,12 +61,26 @@ def check(browser, width, height):
     pick(shield)
     assert page.evaluate("mode==='lobby' && deckPick===7")
     pick('#alter')
+    page.fill('#searchFighter', 'wolf')
     twice(wolf)
-    assert 'make room' in page.inner_text('#message')
+    assert page.locator('#replacement [data-replace]').count() == 10
+    pick('#cancelReplace')
+    assert page.input_value('#searchFighter') == 'wolf'
     assert page.evaluate('draft.length===10 && !draft.includes("wolf")')
-    twice('[data-unit=tin]')
+    pick('#toggle')
+    page.keyboard.press('Escape')
+    assert page.locator('#grid').is_visible() and page.locator('#replacement').count() == 0
     twice(wolf)
+    pick('[data-replace=tin]')
     assert page.evaluate('draft.length===10 && draft.includes("wolf") && !draft.includes("tin")')
+    assert page.evaluate('draft[0] === "tortoise"')
+    pick('[data-captain=wolf]')
+    assert page.locator('[data-captain=wolf]').get_attribute('aria-pressed') == 'true'
+    assert page.evaluate('draft.length===10 && draft[0]==="wolf"')
+    page.fill('#searchFighter', 'tin')
+    twice('[data-unit=tin]')
+    pick('[data-replace=wolf]')
+    assert page.evaluate('draft[0]==="tin" && new Set(draft).size===10')
     assert page.evaluate('localStorage.getItem(storeKey)') is None
     pick('#back')
     twice(shield)

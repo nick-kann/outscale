@@ -40,13 +40,14 @@ function layout(force=false){
   c.canvas.width=W;c.canvas.height=(c===ground||c===ink)?H-200:H;c.imageSmoothingEnabled=false
  }
  surface()
+ $('filmTap').style.height=btm+'px'
  if(state&&['film','ready','waiting'].includes(mode))arenaEvents.sync()
  if(!$('goals').hidden)openingGoals()
  if(wide)paintPanorama(fieldHeight+1)
  if(playEdition){paintDeckSky();reactions.layout()}
  if(mode==='film')paintBeat()
  else if(mode==='end')endRound()
- else if(mode==='ready'){clean();body(planning());markLanes(state.marks);orderPins()}
+ else if(mode==='ready')paintReview()
  else render()
 }
 function arena(next){
@@ -97,11 +98,12 @@ async function init(){
  window.addEventListener('blur',cancelGrab)
  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelGrab()})
  $('watch').onclick=openGuide
+ $('filmTap').onclick=()=>{if(mode==='film'&&$('sheet').hidden)pauseFilm()}
  $('ownSide').onclick=()=>inspectSide(0)
  $('theirSide').onclick=()=>inspectSide(1)
  $('strand').onclick=()=>arena(false);$('valley').onclick=()=>arena(true)
  window.addEventListener('keydown',e=>{
-  if(e.repeat||$('eventCard').open)return
+  if(e.repeat||$('eventCard').open||$('replacement')?.open)return
   if(e.key==='Escape'){
    if(!$('sheet').hidden)dismissSheet()
    else if(grab)cancelGrab()

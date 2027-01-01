@@ -35,7 +35,7 @@ function bindQuickPicks(group,select,confirm){
  let last=null
  const clear=()=>{last=null}
  group.onscroll=group.onpointercancel=clear
- for(const button of group.children){
+ for(const button of group.querySelectorAll('button:not([data-captain])')){
   button.onblur=clear
   button.onclick=pick
  }
@@ -52,15 +52,15 @@ function bindQuickPicks(group,select,confirm){
  }
 }
 function filterDeck(){
- for(const b of $('grid').children){
+ for(const b of $('grid').querySelectorAll('[data-unit]')){
   const id=b.dataset.unit
-  b.hidden=!heroName(id).toLowerCase().includes(collectionQuery.trim().toLowerCase())||
+  b.parentElement.hidden=!heroName(id).toLowerCase().includes(collectionQuery.trim().toLowerCase())||
    (collectionRange==='chosen'?!draft.includes(id):
     collectionRange!=='all'&&collectionRange!==rarity[id]&&collectionRange!==String(cards[id][4]))
  }
- const match=$('grid').querySelector('button:not([hidden])')
+ const match=$('grid').querySelector('.deckSlot:not([hidden])')
  $('grid').classList.toggle('noMatches',!match)
- const filtered=$('grid').querySelector('.selected').hidden
+ const filtered=$('grid').querySelector('.selected').parentElement.hidden
  $('inspect').style.visibility=filtered?'hidden':''
  if(filtered){
   $('toggle').disabled=$('captain').disabled=true
@@ -114,13 +114,17 @@ function inspectDeckFighter(button){
  $('inspect').innerHTML='<div><img src="'+assets[id]+'" alt=""><span>'+name+'<small>'+c+' energy &nbsp; · &nbsp; '+hp+' HP &nbsp; · &nbsp; '+atk+' ATK &nbsp; · &nbsp; Range '+rng+'</small></span></div><b><small data-rarity="'+rarity[id]+'">'+rarity[id]+'</small>'+skill+'</b>'+info
  $('inspect').scrollTop=0
  $('toggle').disabled=false
- $('toggle').textContent=owned?'Remove':'Add to deck'
+ $('toggle').textContent=owned?'Remove':draft.length===10?'Replace…':'Add to deck'
  $('captain').disabled=captain||!owned
  $('captain').textContent=captain?'★ Captain':'Make captain'
 }
 function drawDeck(){
  const scroll=$('grid')?.scrollTop||0
- const slots=Object.keys(fighters).map(k=>'<button data-unit="'+k+'" data-rarity="'+rarity[k]+'" class="'+(draft.includes(k)?'inDeck':'')+'" aria-label="'+heroName(k)+'" aria-description="'+rarity[k]+'" aria-pressed="'+draft.includes(k)+'"><img src="'+assets[k]+'" alt=""><span>'+plateName(k)+'</span><b>'+cards[k][1]+'</b><em>'+(draft[0]===k?'★':draft.includes(k)?'◆':'')+'</em></button>').join('')
+ const slots=Object.keys(fighters).map(id=>{
+  const owned=draft.includes(id),captain=id===draft[0]
+  const star=owned?'<button data-captain="'+id+'" aria-pressed="'+captain+'" aria-label="Make '+heroName(id)+' captain" title="'+(captain?'Captain':'Make captain')+'">'+(captain?'★':'☆')+'</button>':''
+  return '<div class="deckSlot"><button data-unit="'+id+'" data-rarity="'+rarity[id]+'" class="'+(owned?'inDeck':'')+'" aria-label="'+heroName(id)+'" aria-description="'+rarity[id]+'" aria-pressed="'+owned+'"><img src="'+assets[id]+'" alt=""><span>'+plateName(id)+'</span><b>'+cards[id][1]+'</b></button>'+star+'</div>'
+ }).join('')
  showSheet('<div class="sheetTop">'+(editingRival?'Rival deck':'Your deck')+' <small>'+draft.length+' / 10</small></div><div class="sub">Captain starts in hand · <button id="switchDeck">'+(editingRival?'Edit your deck':'Edit rival deck')+'</button></div><div id="grid">'+slots+
  '</div><div id="inspect"></div><div class="links"><button id="toggle"></button><button id="captain"></button><button id="resetDeck">Reset</button></div>'+
  '<div class="links tail"><button id="back">Cancel</button><button id="save" '+(draft.length===10?'':'disabled')+'>'+(draft.length===10?'Save deck':'Choose '+(10-draft.length)+' more')+'</button></div>')
@@ -165,13 +169,42 @@ function drawDeck(){
  }
  $('toggle').onclick=()=>{
   if(draft.includes(detailId))draft=draft.filter(k=>k!==detailId)
-  else if(draft.length===10){tell('Remove one fighter to make room');return}
+  else if(draft.length===10){chooseReplacement(detailId);return}
   else draft.push(detailId)
   drawDeck()
  }
- $('captain').onclick=()=>{draft=[detailId,...draft.filter(k=>k!==detailId)];drawDeck()}
+ function promote(id){
+  if(draft[0]===id)return
+  detailId=id
+  draft=[id,...draft.filter(k=>k!==id)]
+  drawDeck()
+  $('grid').querySelector('[data-captain="'+id+'"]').focus({preventScroll:true})
+ }
+ $('captain').onclick=()=>promote(detailId)
+ for(const star of $('grid').querySelectorAll('[data-captain]'))star.onclick=()=>promote(star.dataset.captain)
  $('grid').scrollTop=scroll
  bindQuickPicks($('grid'),inspectDeckFighter,()=>$('toggle').click())
+}
+// Keep the editor mounted so Cancel preserves the filter, scroll and inspected card.
+function chooseReplacement(incoming){
+ const picker=document.createElement('dialog')
+ picker.id='replacement'
+ picker.setAttribute('aria-labelledby','replaceTitle')
+ picker.innerHTML='<h2 id="replaceTitle">Make room for '+plateName(incoming)+'</h2>'+
+  '<p>Choose who leaves. Replacing the ★ captain makes '+plateName(incoming)+' captain.</p><div>'+
+  draft.map((id,i)=>'<button data-replace="'+id+'" aria-label="Replace '+heroName(id)+(i===0?', captain':'')+'"><img src="'+assets[id]+'" alt=""><span>'+(i===0?'★ ':'')+plateName(id)+'</span></button>').join('')+
+  '</div><button id="cancelReplace" autofocus>Cancel</button>'
+ $('sheet').append(picker)
+ picker.onclose=()=>picker.remove()
+ $('cancelReplace').onclick=()=>picker.close()
+ for(const button of picker.querySelectorAll('[data-replace]'))button.onclick=()=>{
+  const outgoing=button.dataset.replace
+  draft[draft.indexOf(outgoing)]=incoming
+  picker.close()
+  drawDeck()
+  tell(plateName(incoming)+' replaced '+plateName(outgoing))
+ }
+ picker.showModal()
 }
 let obstacles=new Set([16,9]),sightEnd=10
 function openGuide(){
@@ -187,6 +220,7 @@ function openGuide(){
  (!state||state.map?'<p><b>Arena events.</b> Every fourth round, Ash Storm stops basic attacks for both sides on Ashen Strand. You can still move and use signatures. On Laurel Falls, Rising Ridge pushes fighters out of the center and blocks basic shots across it. Tap the event icon beside the map name for details.</p>':'')+
  (state?.version===previousRulesVersion?'':'<p><b>Follow an ally.</b> Confirm the front fighter’s move first. Choose Move on a neighbor, then select the ally’s tile twice. If the leader stops, the line stops. Changing a move clears the orders behind it.</p>')+
  (legacyRules(state?.version)?'':'<p><b>Basic attacks.</b> '+(stagedRules(state?.version)?'Aim in any direction. '+(tileAiming(state?.version)?'Tap an empty blue tile twice to shoot whoever moves there. Allies are safe. ':'')+'Step off the shot’s path to dodge. Moving along it can still get you hit.':'Aim along a clear row or column.')+' Range 2 and 3 fighters deal 1 less damage on adjacent tiles, minimum 1. Signatures and linked shots follow their own rules.</p>')+
+ '<p><b>Review the round.</b> At Orders ready, select one of your fighters to edit its order. During replay, tap the field to pause or resume. Select an event in the log to watch from there.</p>'+
  '<p><b>Scout.</b> Blue tiles show attack range. Gold marks show skill range. When inspecting, select the same fighter to switch where available. Lost counts fallen fighters, even after revival.</p></div>'+
  '<div class="sheetTop small">Line of sight <button id="angle"></button></div>'+
  '<div id="sight"><div id="rayGrid"></div><div><b id="result"></b><p>Select a tile to add or remove '+(shotsPassAllies(state?.version)?'an enemy. Basic shots pass through allies. Enemies and cover block them.':'a fighter. Either side blocks a shot.')+' Reach ignores cover.</p></div></div>'+

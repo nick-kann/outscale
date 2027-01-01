@@ -77,7 +77,8 @@
 #duelLobby .deckPreview>button{height:100%}
 .deckPreview canvas{image-rendering:pixelated;width:100%;max-width:29px}
 #prevDeck canvas{transform:scaleX(-1)}
-#selectedName{font:500 1.45em/1.1 Book}
+#duelLobby #selectedName{font:500 1.45em/1.1 Book;letter-spacing:normal;text-transform:none;color:var(--cream);min-height:max(40px,1.35em);padding-inline:.5em}
+#selectedName:enabled::after{content:'▾';margin-left:.4em;color:var(--gold);font-size:.65em}
 #deckBlurb{font:400 .94em/1.15 Book;text-wrap:balance;color:#e9d8bf}
 #lineup{display:flex;justify-content:center;gap:1%;margin:1.6vh 0}
 #lineup button{width:9%;min-width:0}
@@ -140,7 +141,7 @@
  }
  .hallHeading{min-height:2.1em}
  #duelLobby #browseDeck{min-height:2.1em}
- #selectedName{font-size:1.22em}
+ #duelLobby #selectedName{font-size:1.22em}
  #lineup{margin:.65vh 0}
  #lineup img{max-height:7vh}
  #duelLobby #readyUp{min-height:2.3em}

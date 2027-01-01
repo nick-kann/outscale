@@ -14,7 +14,7 @@ with sync_playwright() as pw:
             page.goto(base+'practice.html?'+arena)
             page.wait_for_selector('#profiles button')
             page.get_by_text('Edit deck', exact=True).tap()
-            assert page.locator('#grid button').count()==90
+            assert page.locator('#grid [data-unit]').count()==90
             page.locator('[data-unit=zeus]').tap()
             page.get_by_text('Remove', exact=True).tap()
             page.locator('[data-unit=genie]').tap()

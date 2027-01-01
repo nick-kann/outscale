@@ -211,9 +211,9 @@ function buildFilm(s){
  scheduleImpacts(reel,s)
  return reel
 }
-function replay(){
+function replay(index=0){
  $('message').hidden=true
- mode='film';paused=false;beat=elapsed=0;serial++
+ mode='film';paused=false;beat=index;elapsed=0;serial++
  if(playEdition)boardAudio.resetCue()
  sections();paintBeat()
 }
@@ -251,7 +251,8 @@ function paintBeat(){
  stamp=performance.now();animateBeat(stamp)
 }
 function filmControls(){
- footnote('Round '+state.round,paused?'Paused':'Both sides',paused?[
+ $('filmTap').setAttribute('aria-label',paused?'Resume replay':'Pause replay')
+ footnote('Round '+state.round,paused?'Paused':pressVerb()+' field to pause',paused?[
   ['Back',()=>changeBeat(-1),'quiet'],['Play',pauseFilm,'go'],['Next',()=>changeBeat(1)],['Skip',endRound,'quiet']
  ]:[['Pause',pauseFilm],['Skip',endRound,'quiet']])
 }
@@ -360,8 +361,14 @@ function animateBeat(now){
 }
 function showLog(){
  if(mode==='film'&&!paused)pauseFilm()
- showSheet('<div class="sheetTop">Round '+state.round+'<small>Battle log</small></div><div class="log">'+film.map(b=>'<h3>'+b.name+'</h3>'+b.lines.join('')).join('')+
+ // Each group of simultaneous events shares one point in the viewer's replay.
+ const entries=film.map((b,i)=>'<section data-beat="'+i+'"><h3><button aria-label="Play from '+b.name+'">'+b.name+'</button></h3>'+b.lines.join('')+'</section>')
+ showSheet('<div class="sheetTop">Round '+state.round+'<small>Battle log · '+pressVerb()+' to replay</small></div><div class="log">'+entries.join('')+
  scene.notes.filter(msg=>!msg.includes('canceled')&&!msg.includes('sealed')).map(msg=>'<p>'+msg+'</p>').join('')+'</div><div class="links tail"><button id="back">Back</button></div>')
+ for(const b of $('sheet').querySelectorAll('[data-beat]'))b.onclick=()=>{
+  closeSheet()
+  replay(+b.dataset.beat)
+ }
  $('back').onclick=closeSheet
 }
 function endRound(){

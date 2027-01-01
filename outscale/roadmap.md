@@ -49,6 +49,7 @@ The default [`relics-5` calendar](balance/relics-v5.json) uses [proposal 8](rost
 
 ## Devlog and backlog
 
+- [x] **Pantheon shortcuts for deck building and battle** — [Choose a replacement in a full deck](pantheon/board/README.md#menu-shortcuts), tap a star to name the captain and open the picker from the lobby deck name. [Edit an ally’s order on the field](pantheon/board/README.md#orders-and-replay), tap the field to pause or resume and jump to a replay event from the log. Keep saving, readying up and locking orders explicit.
 - [x] **Pantheon menu shortcuts** — [Preview and act in the same place](pantheon/PANTHEON-HANDOFF.md#mobile-navigation). Double-tap a difficulty, a deck or a fighter to continue, choose the deck or edit the lineup. [Mouse and touch checks](pantheon/board/tests/quick_picks.py) cover browsing, full decks and canceled taps.
 - [x] **Retire the original games.** Remove old entry points, imported portraits, rosters, source art and puzzle generation. Keep commercial save keys and challenge links. The [build check](../scripts/check-site.mjs) verifies the staged public files and their dependencies.
 

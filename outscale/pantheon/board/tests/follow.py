@@ -71,6 +71,13 @@ def check(browser, phone):
     }""")
     tile(25)
     tile(24)
+    # In review, choose the leader directly even when the last order was the follower.
+    tile(24, False)
+    assert page.evaluate("mode==='plan' && active==='mulan' && orders.robin.follow==='mulan'")
+    tile(25)
+    assert page.evaluate("mode==='ready' && orders.robin.follow==='mulan'")
+    tile(23, False)
+    tile(24)
     press('#tools .quiet')
     assert page.evaluate("active==='robin' && orders.robin.follow==='mulan'")
     tile(24, False)

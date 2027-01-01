@@ -125,7 +125,7 @@ function sections(){
  $('deal').style.visibility=reading?'hidden':''
  $('plan').hidden=mode!=='plan'||!!reading
  $('story').hidden=!['ready','film','end','waiting'].includes(mode)
- $('hit').style.display=['plan','deal','inspect','waiting'].includes(mode)?'':'none'
+ $('hit').style.display=['plan','deal','inspect','waiting','ready'].includes(mode)?'':'none'
  $('watch').textContent=!$('sheet').hidden?'Close':mode==='lobby'?'How to play':mode==='film'?'Replay log':'Guide'
  $('strand').setAttribute('aria-pressed',!valley)
  $('valley').setAttribute('aria-pressed',valley)
