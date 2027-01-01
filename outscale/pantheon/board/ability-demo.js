@@ -36,6 +36,8 @@ function exampleStage(c){
 const abilityDemo=(()=>{
  const c=$('abilityDemo').getContext('2d')
  const {tile,bitmap,health}=exampleStage(c)
+ // Compose full pixels before fitting the wall onto the smaller stage.
+ const wall=makeCanvas(48,44).getContext('2d')
  c.imageSmoothingEnabled=false
  c.textAlign='center'
  c.lineJoin='round'
@@ -84,12 +86,17 @@ const abilityDemo=(()=>{
     tile(x-offset,53,19,paired?tint:i?cream:null)
     tile(x+offset,70,19,paired?tint:i?null:tint)
    }else tile(x,64+(id==='apollo'?9-i*6:0),w,tint)
-   if(i>0&&(id==='pigs'||id==='snowqueen'||id==='wolf'&&i===1&&t<1.5)){
-    const ice=id==='snowqueen',h=round((ice?7:5)*(id==='wolf'?1:ramp((t-.75)*2)))
+   if(i>0&&id==='snowqueen'){
+    wall.clearRect(0,0,48,44)
+    battleArt.art['fables/signatures'].iceWall(wall,24,39,ramp((t-.75)*2),i===2)
+    c.drawImage(wall.canvas,x-19,33,38,35)
+   }
+   if(i>0&&(id==='pigs'||id==='wolf'&&i===1&&t<1.5)){
+    const h=round(5*(id==='wolf'?1:ramp((t-.75)*2)))
     for(let j=0;j<h;j++){
-     pix(c,x-13,60-j*4,ice?'#6bb8e2':'#ba6950',26,4)
-     pix(c,x-13,60-j*4,ice?'#d6fffd':'#ffbd86',26)
-     pix(c,x-9+(j%2)*9,60-j*4,ice?'#4083cb':'#683841',2,4)
+     pix(c,x-13,60-j*4,'#ba6950',26,4)
+     pix(c,x-13,60-j*4,'#ffbd86',26)
+     pix(c,x-9+(j%2)*9,60-j*4,'#683841',2,4)
     }
    }
   }

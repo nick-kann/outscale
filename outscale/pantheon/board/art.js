@@ -159,13 +159,15 @@ const battleArt=(()=>{
      }
      case 'trap':art['second/spells'].coils(c,s,{trap:cell});break
      case 'cover':art['fables/detail'].brickwork(c,x,y-6,1);break
-     case 'wall':
+     case 'wall':{
+      const second=objects.find(w=>w.kind==='wall'&&w.id===m.id)!==m
       c.save()
       c.translate(x,y)
-      c.scale(.8,.7)
-      art['fables/signatures'].snowbank(c,0,0,1,0)
+      if(m.foe)c.scale(-1,1)
+      art['fables/signatures'].iceWall(c,0,0,1,second)
       c.restore()
       break
+     }
      case 'ice':art['journeys/signatures'].iceField(c,s,{caster:m});break
     }
    }

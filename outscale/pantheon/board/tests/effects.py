@@ -103,7 +103,23 @@ sweep = """async ([cases,side])=>{
   if(['thor','pigs','tesla','snowqueen','frost','odin','odysseus'].includes(id)){
    const marks=scene.marks.filter(m=>m.id===key)
    check(id==='odysseus'?scene.horses.length===1:marks.length&&marks.every(m=>film.at(-1).props.includes(m)),'placement '+key)
+   // The two ice sections keep their silhouettes when the cast hands
+   // off to the ground layer, including in the mirrored guest view.
+   const icePixels=(ctx,m)=>{
+    const [x,y]=foot(m.k).map(round)
+    return ctx.getImageData(x-20,y-31,40,30).data
+   }
+   const castIce=id==='snowqueen'&&marks.map(m=>icePixels(weather,m))
    sample(film.length-1,[.5])
+   if(castIce)marks.forEach((m,j)=>{
+    const data=icePixels(ground,m)
+    let solid=0,same=0
+    for(let p=0;p<data.length;p+=4)if(data[p+3]===255){
+     solid++
+     if(data[p]===castIce[j][p]&&data[p+1]===castIce[j][p+1]&&data[p+2]===castIce[j][p+2])same++
+    }
+    check(solid>300&&same>solid*.9,'ice shifted after cast '+key+' '+j+' '+same+'/'+solid)
+   })
    for(const m of [...marks,...scene.horses]){
     const [x,y]=mid(m.k??at(3,m.lane)).map(round)
     const data=ground.getImageData(x-23,y-18,46,36).data

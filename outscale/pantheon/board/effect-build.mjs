@@ -58,7 +58,11 @@ modules['journeys/signatures']=read('journeys/signatures')
  .replace('if(v.hits.length)return','if(v.hits.length||v.noReflection)return')
  .replaceAll("v.find('mulan')","v.ally").replace('v.find("r-hercules")','v.frozen')
  .replace("v.find('r-sandman')",'v.reflected').replace("v.find(sleepDust?'r-sandman':'r-mummy')",'v.reflected')
-modules['fables/signatures']=patch(read('fables/signatures'),
+// Replace the study's rounded snowbank only in the playable builds.
+const iceWall=readFileSync(new URL('ice-wall.js',import.meta.url),'utf8')
+const fables=read('fables/signatures').replace(/function snowbank[\s\S]*?\n}/,()=>iceWall)
+modules['fables/signatures']=patch(fables,
+ ['snowbank(c,x,y,q,reduced?0:t)','iceWall(c,x,y,q,i===1)'],
  ['horse(c,X,y,t/1190)','host.horse(c,X,y,t/1190)'])
  .replace('shield(c,a.x-13,a.y-19,1,gold)','shield(c,a.x-13,a.y-19,v.caster.shield,gold)')
  .replace("v.by['r-medusa']",'v.interrupter').replace('v.end[v.target.id].sleep','v.end[v.target.id]?.sleep')
@@ -122,7 +126,7 @@ export function effectProgram(ids){
  include('first/effects',['entrance','lotus','dawn','unweave'])
  include('first/palm',['warning','stoneHand','cracks','debris'])
  include('second/entrances',['entrance'])
- include('fables/signatures',['terrain','snowbank','challenge'])
+ include('fables/signatures',['terrain','iceWall','challenge'])
  include('journeys/signatures',['iceField','sleep','bonus'])
  include('mythics/signatures',['warning'])
  include('second/spells',['traceHammer','gaze','coils','discharge','statue','monkeyArmy','monkeyGround'])
