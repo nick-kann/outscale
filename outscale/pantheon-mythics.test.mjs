@@ -337,7 +337,25 @@ for (const seat of [0, 1]) {
       assert.equal(p.state.winner, action === 'goal' ? seat : null);
       assert.equal(c.mine(p.state.board, seat).length, Number(action !== 'goal'));
       if (action === 'enemy') assert.ok(p.now(monkey).hp < monkey.hp);
-      if (action === 'attack') assert.ok(p.now(rival).hp < rival.hp);
+      if (action === 'attack') assert.equal(p.now(rival), undefined);
+    }
+  });
+
+  test('Monte adds 2 damage per decoy still present when the real one fires · seat ' + seat, () => {
+    for (const pop of [false,true]) {
+      const {p, tiles} = monte(2);
+      const target = p.foe('hercules', 5, 4);
+      const archer = p.foe('robin', 1, 3);
+      p.play();
+      if (pop) {
+        p.hit(archer, c.lookup(p.state.board, tiles[0]));
+        p.play();
+      }
+      p.hit(c.lookup(p.state.board, tiles[2]),target);
+      const scene = p.play();
+      const bonus = pop ? 2 : 4;
+      assert.equal(scene.events.find(e=>e.phase==='bluff').amount,bonus);
+      assert.equal(scene.damage[target.id],3 + bonus);
     }
   });
 

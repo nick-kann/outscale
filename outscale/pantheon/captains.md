@@ -1,6 +1,6 @@
 # Pantheon captain progression and fighter reworks
 
-**Playable solo experiment.** [Build and open Captain Lab](board/README.md#build-and-play) to try any of the 90 fighters or [read the collection tests](playtests/collections.md). The [live game](board/RULES.md) and friend rooms still create v12 matches. Keep their card tables and saved rules intact.
+**Playable solo experiment.** [Build and open Captain Lab](board/README.md#build-and-play) to try any of the 90 fighters or [compare the latest changes](playtests/payoffs.md). The [live game](board/RULES.md) and friend rooms still create v12 matches. Keep their card tables and saved rules intact.
 
 [Backlog](../roadmap.md#devlog-and-backlog) · [Shared board handoff](PANTHEON-HANDOFF.md) · [Current match settings](board-design.md#match-settings)
 
@@ -13,7 +13,7 @@
 
 ## First fighter drafts
 
-The first six drafts became working kits. The roster browser shows price, base stats, XP condition, all four ranks, partners and a counter. Filter by rarity or class, or check **Show reworked base abilities only** to see all 37 mechanical changes from v12. Use **Recently updated** for Achilles, Jack Frost, the Monster, Sun Wukong and Dracula. Expand **Compare with v12** on a changed card. The Genie also has a wording clarification.
+The first six drafts became working kits. The roster browser shows price, base stats, XP condition, all four ranks, partners and a counter. Filter by rarity or class, or check **Show reworked base abilities only** to see all 37 mechanical changes from v12. Use **Recently updated** for Achilles, Jack Frost, the Monster and Sun Wukong. Expand **Compare with v12** on a changed card. The Genie also has a wording clarification.
 
 | Roster | First deck to try | Source |
 |---|---|---|
@@ -23,11 +23,22 @@ The first six drafts became working kits. The roster browser shows price, base s
 
 **Keep the fantasy easy to read.** Start from one thing the fighter does well. Make the next form reward that same play, and give the rival an answer they can find on the board. Reaper’s additional resource buys a decision between sustained attack and a delayed strike. Most fighters can get by with a familiar action, positioning or timing.
 
-**Make support repeatable.** [Eleven ordinary recruits](support.md) can heal or shield teammates repeatedly. Let a healer help while the team advances. Holding position can still pay more when several allies are hurt. Use the forecast to decide whether to risk a formation and the [replay measurements](playtests/captains-2.md#support-in-56-infirmary-games) to distinguish a grant from HP actually saved.
+**Make support repeatable.** [Twelve ordinary recruits](support.md) can heal or shield teammates repeatedly. Let a healer help while the team advances. Holding position can still pay more when several allies are hurt. Use the forecast to decide whether to risk a formation and the [replay measurements](playtests/captains-2.md#support-in-56-infirmary-games) to distinguish a grant from HP actually saved.
+
+## Seventh pass
+
+The solo lab uses `pantheon-captains-7` and `pantheon-bases-7`. Keep v12 rooms and saves separate. Read the [matched comparisons](playtests/payoffs.md) and [playable examples](playtests/trick-ideas.md).
+
+- **Achilles** blocks damage straight ahead from rank I, then all forward angles at III. At IV only hits from behind can hurt him. The three marked rear tiles remain lethal to a named basic. Spear and its two refreshes stay. Control and movement effects still work.
+- **Sun Wukong** can reveal with a basic worth +2 damage per surviving decoy. The enemy can still spoil the split or remove the copies before he fires.
+- **Frankenstein’s Monster** can take parts from either side. Even an ordinary melee fighter supplies 3 ATK. A rival on the grave denies collection.
+- **Jack Frost** gains 2 shield for laying ice and gives 2 shield to friendly riders. Both sides can still ride it.
+
+A favorite partner being a widely available Common is acceptable. Mulan can stay a strong reason to play Odysseus. Use substitutions to spot a collection barrier, then factor in how hard the cards are to obtain. Keep the coffin as it is until there is stronger evidence that Dracula dominates.
 
 ## Sixth pass
 
-The solo lab uses `pantheon-captains-6` and `pantheon-bases-6`. Try [Highway, Parts, Monte and Coffin](playtests/trick-ideas.md). Achilles also exposes the two rear diagonals. Target him from a marked tile with a basic to kill through shields. Melee can reach those diagonals. His front guard, vulnerable sides, Spear and promotions stay the same.
+The earlier lab used `pantheon-captains-6` and `pantheon-bases-6`. Try [Highway, Parts, Monte and Coffin](playtests/trick-ideas.md). Achilles also exposes the two rear diagonals. Target him from a marked tile with a basic to kill through shields. Melee can reach those diagonals. His front guard, vulnerable sides, Spear and promotions stay the same.
 
 **Build around one recognizable play.** Give the fighter a memorable action, a visible warning and a counter. A few natural partners can form a core. Leave room for players to discover how they want to use it. Test whether the team can still compete and perform the trick when real collections are missing cards. Remove an important partner, then several teammates, and play the same deals with affordable replacements. Designing multiple named playstyles is optional. A balanced team score alone can hide a trick that rarely happens. Record setup opportunities, attempts and payoffs separately wherever possible. See [the two studies](playtests/collections.md).
 

@@ -39,7 +39,7 @@ Active signatures take an order and one charge. Unlocking an order opens it for 
 
 ## Sun Wukong
 
-- **Three-Card Monte.** Choose two neighboring open interior tiles and secretly pick the real body among three. All three can step for two rounds. Only the real one can attack or score. Damage pops a fake. A real attack or a hit through the real body’s shield ends the bluff.
+- **Three-Card Monte.** Choose two neighboring open interior tiles and secretly pick the real body among three. All three can step for two rounds. Only the real one can attack or score. Damage pops a fake. His basic gains 2 damage per surviving decoy at ranged fire. A real attack or a hit through the real body’s shield ends the bluff.
 - **III · Golden Fur.** Each new body gains 1 shield.
 - **IV · Great Sage.** Restore the charge. Each new body gains 2 shield instead.
 

@@ -97,7 +97,7 @@ for(let s=0;s<2;s++){
   const behind=play(jump,['r-aladdin','C3'])
   assert.equal(behind.next.board[key('achilles')].hp,11)
   assert.equal(play(behind.next,['r-aladdin','D3','hit']).next.board[key('achilles')],undefined)
-  assert.equal(side.next.board[key('achilles')].hp,9)
+  assert.equal(side.next.board[key('achilles')].hp,11)
  }
 
  // Vanish

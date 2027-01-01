@@ -4,7 +4,7 @@
 
 These are the experimental cards. A repeatable effect can trigger on different rounds without spending a second promotion. A one-time recharge when a fighter ascends is a bonus use. Adjacent fighters share an edge. Shields protect against damage, while healing restores lost HP up to the fighter’s maximum. A heal at round end requires the patient to survive.
 
-## Eleven teammates with repeatable support at base
+## Twelve teammates with repeatable support at base
 
 | Fighter | What repeats | How to use it |
 |---|---|---|
@@ -18,6 +18,7 @@ These are the experimental cards. A repeatable effect can trigger on different r
 | Tin Woodman | Give the lowest-HP adjacent teammate 1 shield each round. | Walk beside a fragile shooter or runner. He keeps shielding after spending his own armor charge. |
 | Alexander the Great | An ordinary forward step gives 1 shield to teammates within 2 even when they stand still. | Advance while a nearby shooter fires. His charged march gives 2 instead. The orders count even if movement fails. |
 | Napoleon Bonaparte | Give 1 shield to teammates ordered sideways or back. | Sidestep to change lanes. His charged mark also punishes enemies beside the vacated tile. |
+| Jack Frost | Laying ice or sliding on friendly ice grants 2 shield through the next round. | Open a lane and move aside. A rival can use your ice without gaining the shield. |
 | Leonidas | Give 1 shield to teammates directly one tile above or below him. | March abreast. Shield Wall adds 4 in a crisis. |
 
 **Read the forecast.** Captain Lab shows team support under the current orders if the rival Holds. The battle log records actual healing and shield grants after both plans lock. A shield can expire unused. For Florence, Tooth Fairy and Tin, compare HP at planning time, then break ties by who is closest to crossing and finally by the upper row. New summons join the formation next round.

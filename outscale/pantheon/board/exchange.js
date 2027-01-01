@@ -175,7 +175,16 @@ function exchange(state,plans,record=true){
   banked[id]=(banked[id]||0)+n
   if(supporter&&supporter!==id&&n&&round<20)event('support',supporter,{target:id,carry:n})
  }
- const context=evolved?{state,round,board,work,orders,original,casts,marks,shield,heal,event,mark,
+ // An ice maker can also ride an older stretch in the same step.
+ const skaters=new Set()
+ function skate(id,u){
+  if(skaters.has(u.id))return
+  skaters.add(u.id)
+  u.aegis+=2
+  fresh[u.id]=(fresh[u.id]||0)+2
+  event('skate',id,{target:u.id,k:u.k,amount:2})
+ }
+ const context=evolved?{state,round,board,work,orders,original,casts,marks,shield,heal,event,mark,skate,
    active,holding,basic,skill,stone,gone,trigger,power,shields,redirect,ko,entered,clashes,
    cancel,weak,damageLog,used,promoted,carry,late}:null
  function kitPhase(phase){
@@ -255,8 +264,7 @@ function exchange(state,plans,record=true){
  function wound(id,v,n,phase,pierce=false,bypass=false,origin,spirit,basic=false,heel=false){
   const t=work[v]
   if(!t||stone.has(v)||n<=0)return 0
-  const frontal=evolved&&basic&&!heel&&typeOf(v)==='achilles'&&straightAhead(t,work[id].k)
-  const guard=frontal?Math.min(n,t.rank===4?n:2):0
+  const guard=evolved&&!heel&&typeOf(v)==='achilles'&&achillesGuards(t,origin??work[id]?.k)?n:0
   let loss=n-guard
   if(!bypass){
    if(typeOf(v)==='tin'&&t.ready&&distance(origin??(work[id]||board[id]||t).k,t.k)>1){
@@ -648,9 +656,17 @@ function exchange(state,plans,record=true){
   const slides=claims.filter(a=>!clashes.has(a.source)&&!orders[a.source].skill).map(({id,to})=>
    ({id,route:highwayRoute(board[id],to,state.marks,blocked)}))
   // Leave contested path tiles empty, regardless of order entry.
-  for(const rider of slides)for(const k of rider.route){
-   if(slides.some(other=>other!==rider&&other.route.includes(k)))break
-   move(rider.id,k,rider.id,'slide')
+  for(const rider of slides){
+   const u=work[rider.id],start=u.k
+   for(const k of rider.route){
+    if(slides.some(other=>other!==rider&&other.route.includes(k)))break
+    move(rider.id,k,rider.id,'slide')
+   }
+   if(start===u.k)continue
+   const ice=state.marks.find(m=>m.kind==='highway'&&m.k===start)
+   if(ice.foe!==u.foe)continue
+   // One grant per actual slide. Only what survives this volley carries over.
+   skate(ice.id,u)
   }
  }
 
@@ -799,7 +815,11 @@ function exchange(state,plans,record=true){
  // A revival consumes the grave. A later defeat may leave a new one.
  if(round<20)for(const g of state.marks)if(g.kind==='grave'&&!work[g.id])marks.push(g)
  if(evolved)resolveCoffins(context,dead)
- if(evolved&&marks.some(g=>g.kind==='grave'))kitPhase('graft')
+ if(evolved&&marks.some(g=>g.kind==='grave')){
+  context.grafts=[]
+  kitPhase('graft')
+  settleParts(context)
+ }
  const after=record?snapshot():null
  if(record)for(const id of fallen)delete after[id]
  if(evolved&&(original.some(a=>a.monte)||casts.some(a=>a.o.kind==='monte'))){

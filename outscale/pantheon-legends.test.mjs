@@ -144,7 +144,7 @@ test('Earthshaker punches through shields and a pinned basic gains damage only w
  s.board['r-monster'].aegis=8
  const {next}=play(s,{hercules:cast('D4')})
  eq(next.board['r-monster'].hp,2)
- eq(next.board['r-achilles'].hp,3)
+ eq(next.board['r-achilles'].hp,7)
  eq(play(s,{hercules:hit('D4')}).scene.damage['r-monster'],7)
  s.board['r-achilles'].k=tile('E5')
  eq(play(s,{hercules:hit('D4')}).scene.damage['r-monster'],5)
@@ -198,18 +198,35 @@ test('Thor cannot throw twice while his hammer is still in flight',()=>{
  eq(play(warning).next.board.thor.ready,true)
 })
 
-test('Achilles only guards basics down his row. An aimed shot also checks the impact row',()=>{
+test('Achilles guards frontal hits, including skills, and gains side protection at IV',()=>{
  const rows=[['achilles','C4'],['r-hercules','D4'],['r-mulan','C3']]
  const trade={achilles:hit('D4'),'r-hercules':hit('C4'),'r-mulan':hit('C4')}
  const ordinary=play(setup(1,rows),trade)
- eq(ordinary.next.board.achilles.hp,7-(c.cards.hercules[3]-2)-2)
- eq(ordinary.scene.blocked.achilles,2)
+ eq(ordinary.next.board.achilles.hp,5)
+ eq(ordinary.scene.blocked.achilles,c.cards.hercules[3])
  const ascended=play(setup(4,rows),trade)
- eq(ascended.next.board.achilles.hp,9)
- eq(ascended.scene.blocked.achilles,c.cards.hercules[3])
- eq(play(setup(4,rows),{'r-hercules':cast('C4')}).scene.damage.achilles,3)
+ eq(ascended.next.board.achilles.hp,11)
+ eq(ascended.scene.blocked.achilles,c.cards.hercules[3]+2)
+ eq(play(setup(1,rows),{'r-hercules':cast('C4')}).next.board.achilles.hp,7)
+ eq(play(setup(3,rows),trade).next.board.achilles.hp,7)
  const aim=setup(4,[['achilles','C3'],['r-robin','F4']])
  eq(play(aim,{achilles:step('C4'),'r-robin':{...hit('C4'),tileShot:true}}).scene.blocked.achilles,2)
+})
+test('The guard widens on promotion. A rear shot still hurts and control still works',()=>{
+ for(const foe of [false,true]){
+  const key=foe?'r-achilles':'achilles',attacker=foe?'robin':'r-robin'
+  const diagonal=foe?'C3':'E3',rear=foe?'F4':'B4'
+  for(const rank of [1,2,3,4]){
+   const s=setup(rank,[[key,'D4'],[attacker,diagonal]])
+   eq(play(s,{[attacker]:hit('D4')}).scene.blocked[key],rank>=3?2:0)
+   s.board[attacker].k=tile(rear)
+   eq(play(s,{[attacker]:hit('D4')}).scene.blocked[key],0)
+  }
+ }
+ const promo=setup(2,[['achilles','D4'],['r-robin','E3']])
+ eq(play(promo,{'r-robin':hit('D4')},0).scene.blocked.achilles,2)
+ const pin=setup(4,[['achilles','D4'],['r-medusa','E4']])
+ eq(play(pin,{achilles:step('D3'),'r-medusa':cast('D4')}).next.board.achilles.k,tile('D4'))
 })
 test('Spear hits before melee and refreshes only when promoted to III or IV',()=>{
  const s=setup(2,[['achilles','C4'],['r-beowulf','E4']])

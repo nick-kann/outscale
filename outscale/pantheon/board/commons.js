@@ -44,16 +44,33 @@ function highwayLanding(u,to,marks,blocked){
  const route=highwayRoute(u,to,marks,blocked)
  return route.length?route[route.length-1]:to
 }
+const armPower=id=>Math.min(4,Math.max(3,cards[id][3]))
 function monsterParts(u,k,marks,board){
  const parts=[]
  for(const g of marks){
-  if(g.kind!=='grave'||g.foe!==u.foe||distance(g.k,k)>4||g.id===u.arms||g.id===u.eyes)continue
+  if(g.kind!=='grave'||distance(g.k,k)>4||g.id===u.arms||g.id===u.eyes)continue
   if(board&&units(board).some(v=>v.hp&&v.foe!==u.foe&&v.k===g.k))continue
-  const donor=cards[g.id],attack=Math.min(4,donor[3]),range=Math.min(3,donor[4])
-  if(!u.arms&&attack>cards[u.id][3])parts.push({donor:g.id,distance:distance(g.k,k),part:'arms',choice:attack+' ATK · '+short(g.id)})
-  if(!u.eyes&&range>cards[u.id][4])parts.push({donor:g.id,distance:distance(g.k,k),part:'eyes',choice:range+' range · '+short(g.id)})
+  const donor=cards[g.id],name=(g.foe===u.foe?'':'Enemy ')+short(g.id)
+  const range=Math.min(3,donor[4])
+  if(!u.arms&&(range===1||donor[3]>2))parts.push({donor:g.id,distance:distance(g.k,k),part:'arms',choice:armPower(g.id)+' ATK · '+name})
+  if(!u.eyes&&range>1)parts.push({donor:g.id,distance:distance(g.k,k),part:'eyes',choice:range+' range · '+name})
  }
  return parts.sort((a,b)=>a.distance-b.distance).map(({distance,...p})=>p)
+}
+// Both Monsters choose from the same graves. A contested donor stays put.
+function settleParts(c){
+ for(const pick of c.grafts){
+  const {u,donor,part}=pick
+  if(c.grafts.some(p=>p!==pick&&p.donor===donor)){
+   c.event('contested',u.id,{donor})
+   continue
+  }
+  u[part]=donor
+  if(part==='arms')u.bonus=(u.bonus||0)+armPower(donor)-cards[u.id][3]
+  else u.reach=Math.min(3,cards[donor][4])
+  c.marks.splice(c.marks.findIndex(g=>g.kind==='grave'&&g.id===donor),1)
+  c.event('graft',u.id,{part,donor,k:u.k})
+ }
 }
 const commonKits={
  ahab:{
@@ -237,7 +254,7 @@ const commonKits={
  },
  frost:{
   class:'Commander',title:'Ice Highway',
-  base:'Steps leave permanent ice. Either team stepping onto it slides to dry ground, stopping before blockers or goal. Once, retreat and leave a trap that freezes the first enemy for a round.',
+  base:'Steps leave permanent ice. Both teams slide to dry ground, stopping before blockers or goal. Lay ice or slide on friendly ice for 2 shield through next round. Once, retreat and leave a trap that freezes the first enemy for a round.',
   awaken:'Ordinary retreats also leave a freezing trap.',
   ascend:'Your basic hits also freeze their target for the next round.',
   plan:'Walk down a lane, then step aside to launch a teammate.',
@@ -245,7 +262,10 @@ const commonKits={
   move(c,u){
    const k=c.board[u.id].k,o=c.orders[u.id]
    if(o?.kind!=='walk'||o.skill||!c.entered.some(e=>e.id===u.id&&e.source===u.id&&e.stage===2))return
-   if(!c.marks.some(m=>m.kind==='highway'&&m.k===k))c.mark(u.id,'highway',{k})
+   if(!c.marks.some(m=>m.kind==='highway'&&m.k===k)){
+    c.mark(u.id,'highway',{k})
+    if(u.hp)c.skate(u.id,u)
+   }
    if(commonAwake(c,u)&&o.to===k-forward(u))c.mark(u.id,'ice',{k})
   },
   end(c,u){
@@ -429,10 +449,10 @@ const commonKits={
  },
  monster:{
   class:'Commander',title:'Spare Parts',
-  base:'End within 2 of an allied grave to consume it for higher printed ATK (max 4) or range (max 3). One donor per stat. Once, take the largest direct hit for a nearby ally.',
+  base:'End within 2 of either team’s grave to take one part. Melee gives at least 3 ATK, ranged gives its range. Each stat fills once. Once, take the largest direct hit for a nearby ally.',
   awaken:'At reveal, gain 1 shield per adjacent ally.',
   ascend:'When you survive losing hearts, heal 2 and ready the redirect.',
-  plan:'Collect a shooter’s range and a bruiser’s attack from two graves.',
+  plan:'Take a shooter’s eyes and a bruiser’s arms. A 3+ ATK shooter can give either part.',
   counter:'Stand on the grave to block collection, or pull him out of reach.',
   orders(options,u,board,round,index){
    if(u.arms&&u.eyes)return
@@ -449,13 +469,7 @@ const commonKits={
    if(!u.hp||!c.active(u.id)||u.arms&&u.eyes)return
    const parts=monsterParts(u,u.k,c.marks,c.work),o=c.orders[u.id]
    const pick=o?.part?parts.find(p=>p.donor===o.donor&&p.part===o.part):parts[0]
-   if(!pick)return
-   const {part,donor}=pick
-   u[part]=donor
-   if(part==='arms')u.bonus=(u.bonus||0)+Math.min(4,cards[donor][3])-cards[u.id][3]
-   else u.reach=Math.min(3,cards[donor][4])
-   c.marks.splice(c.marks.findIndex(g=>g.kind==='grave'&&g.id===donor),1)
-   c.event('graft',u.id,{part,donor,k:u.k})
+   if(pick)c.grafts.push({u,...pick})
   },
   protect(c,u){
    if(commonAwake(c,u))c.shield(u.id,commonNearby(c,u).length)

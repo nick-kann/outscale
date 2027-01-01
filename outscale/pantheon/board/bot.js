@@ -152,17 +152,22 @@ function orderWeight(u,o,board,style,round,marks,index,exposed){
  if(!o.skill&&o.kind==='walk'&&adv<2&&a<adv)val-=2
  if(evolutionRules(index.version)&&!o.skill){
   const type=baseId(u.id)
+  if(u.king&&isBasic(o))val+=us.filter(isCopy).length*4
+  if(slide&&k!==o.to&&marks.some(m=>m.kind==='highway'&&m.k===o.to&&m.foe===u.foe))val+=3
   if(type==='frost'&&a>adv&&us.some(v=>progressOf(v)<adv&&Y(v.k)===Y(u.k)))val+=4
   if(type==='monster'&&(!u.arms||!u.eyes)){
    let gain=0
-   for(const g of marks)if(g.kind==='grave'&&g.foe===u.foe&&monsterParts(u,g.k,[g],board).length){
+   for(const g of marks)if(g.kind==='grave'&&monsterParts(u,g.k,[g],board).length){
     if(distance(g.k,k)<=4)gain=Math.max(gain,12+(o.part==='eyes'?2:0))
     else if(distance(k,g.k)<distance(u.k,g.k)&&distance(k,g.k)<=9)gain=Math.max(gain,4)
    }
    val+=gain
   }
   for(const t of them)if(baseId(t.id)==='achilles'){
-   if(isBasic(o)&&o.victim===t.id&&atHeel(t,u.k))val+=100
+   if(isBasic(o)&&o.victim===t.id){
+    if(atHeel(t,u.k))val+=100
+    else if(achillesGuards(t,u.k))val-=25
+   }
    if(o.to!=null&&atHeel(t,k))val+=8
   }
   // Value only public formation opportunities. Keep the normal incentive

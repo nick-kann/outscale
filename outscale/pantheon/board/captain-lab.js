@@ -17,8 +17,8 @@ const presetParam=key=>{
 const initialDeck=presetParam('deck')
 if(initialDeck){deck=presets[initialDeck].slice();pick=deck[0]}
 opponent=presetParam('rival')||opponent
-const revised=new Set(['achilles','wukong','dracula','frost','monster'])
-const supporters=new Set(['mermaid','nightingale','santa','bigfoot','toothfairy','tin','leonidas','napoleon','alexander','leonardo','michael'])
+const revised=new Set(['achilles','wukong','frost','monster'])
+const supporters=new Set(['mermaid','nightingale','santa','bigfoot','toothfairy','tin','leonidas','napoleon','alexander','leonardo','michael','frost'])
 let updated=false,supportOnly=false
 let duel,plan,focus,mode,log,seed,busy=false,choices=[]
 const button=(action,text,cls='',off=false)=>`<button data-do="${action}" class="${cls}" ${off?'disabled':''}>${text}</button>`
@@ -39,10 +39,16 @@ const kitOf=id=>fighterKits[baseId(id)]
 const titleOf=id=>kitOf(id).title||cards[id][5]
 function mixedCard(id){
  if(revised.has(baseId(id))){
-  const [name,r]=Object.entries(collectionTrial.decks).find(([name])=>presets[name][0]===baseId(id))
+  const [name,r]=Object.entries(payoffTrial.decks).find(([name])=>presets[name]?.[0]===baseId(id))
   return `<details><summary>Collection test · ${name}</summary>
-   <p>Team score · ${r.full.score}% with the original deck, ${r.one.score}% without ${short(presets[name][1])} and ${r.four.score}% with four substitutions.</p>
+   <p>Team score · ${r.after.full}% with the original deck and ${r.after.four}% with four Common replacements.</p>
    <small>64 Hard games per group. Includes games spent in hand. See Results for the full comparison.</small></details>`
+ }
+ if(baseId(id)==='dracula'){
+  const r=collectionTrial.decks.Coffin
+  return `<details><summary>Earlier collection test · Coffin</summary>
+   <p>Team score · ${r.full.score}% with the original deck, ${r.one.score}% without Leonidas and ${r.four.score}% with four substitutions.</p>
+   <small>Pass six · 64 Hard games per group. Dracula’s kit is unchanged.</small></details>`
  }
  if(['mermaid','leonardo'].includes(baseId(id))){
   const r=songTrial.groups[baseId(id)]
@@ -83,9 +89,9 @@ function catalog(){
  $('count').textContent=ids.length+' fighters'
 }
 const strategies={
- Highway:'Walk Jack down a lane and turn aside. Step onto the blue ice with a teammate. Leave a guard in case the rival rides it back.',
- Parts:'End within 2 of a friendly grave marked †. Robin gives 3 range and Thor gives 4 attack. Any stronger donor works.',
- Monte:'Pick two open tiles and the real Wukong. Only you see the crown. Send the decoys toward different lanes while the real one slips past.',
+ Highway:'Walk Jack down a lane and turn aside. Lay ice or slide along friendly ice for 2 shield through the next round. Leave a guard in case the rival rides it back.',
+ Parts:'End within 2 of a grave marked † from either team. Robin gives 3 range and Thor gives 4 attack. Even Alice gives 3 attack.',
+ Monte:'Pick two open tiles and the real Wukong. Only you see the crown. Protect the decoys for a +4 basic or sneak the real one across.',
  Coffin:'Dracula leaves a coffin on his first interior tile. Keep enemies off it and clear it for his return. Each return costs a round.',
  Trojan:'Save a slot and 2 energy. Hide Mulan in a horse one step from the goal, then Flank diagonally. Medusa can stop her once she emerges.',
  Fishhook:'Pull a shooter with Hook or Piper while Ahab is on the board. Even if he Holds, Ahab deals 1 to an enemy your team drags. Block the landing to stop Hook.',
@@ -93,7 +99,7 @@ const strategies={
  Icebox:'At III, step away with Snow Queen, set Tesla’s trap on her ice, then lure a fighter onto it with Piper. Change lanes while Tesla arms the trap to escape.',
  Tripwire:'Mark a Tesla trap beside Piper. Pull an enemy exactly onto it for extra damage at III. Stay more than 2 steps from the trap to avoid the combo.',
  Vanish:'Send Invisible Man down one lane and Cheshire down another. Vanish to dodge a direct shot. A broadside can still catch him, and he must be visible to cross.',
- Duel:'Hook a defender into Achilles’s lane. Guard all three rear tiles. A spear dash may leave a gap for a jumper.',
+ Duel:'Hook a defender into Achilles’s lane. Guard all three rear tiles. At III all forward angles are safe. At IV only rear attacks hurt.',
  Phalanx:'March Achilles with Tin and Alexander. Cover his rear diagonals. Force the formation apart with pulls.',
  Breakaway:'Push straight with Achilles while Peter and Aladdin jump down the other lane. Watch for a rival landing behind Achilles.',
  Flankers:'Jump over Achilles with Aladdin or Peter. Next round, attack from any marked rear tile to kill through shields. He can dash out of reach.',
@@ -238,10 +244,12 @@ const rearTiles=u=>[u.k-forward(u),u.k-forward(u)-7,u.k-forward(u)+7].filter(k=>
 function heelWarnings(index){
  return units(duel.board).filter(u=>baseId(u.id)==='achilles').map(u=>{
   const rear=rearTiles(u)
-  if(!rear.length)return ''
+  const rank=(u.rank||1)+Number(!u.foe&&!!plan.promote)
+  const guard=rank===4?'Only hits from behind hurt':rank===3?'Blocks all front angles':'Blocks straight ahead'
+  if(!rear.length)return `<small class="notice heelHint">${who(u.id)} · ${guard}</small>`
   const v=rear.map(k=>index.tiles[k]).find(t=>t&&t.foe!==u.foe&&
    legal(duel.board,t.monte&&t.foe?{...t,king:true}:t,duel.round,index,[]).some(o=>isBasic(o)&&o.victim===u.id))
-  return `<small class="notice heelHint">${who(u.id)} · Heel ${rear.map(label).join(' ')} · ${v?short(v.id)+(v.monte&&v.foe?' if real':'')+' can land a lethal basic':'A basic from here kills through shields'}</small>`
+  return `<small class="notice heelHint">${who(u.id)} · ${guard} · Heel ${rear.map(label).join(' ')} · ${v?short(v.id)+(v.monte&&v.foe?' if real':'')+' can land a lethal basic':'A basic from here kills through shields'}</small>`
  }).join('')
 }
 function boardHTML(index,replay=false){
@@ -252,11 +260,11 @@ function boardHTML(index,replay=false){
   const drop=!replay&&plan.drops.find(d=>d.k===k),u=index.tiles[k]||drop
   const marks=index.marks.filter(m=>m.k===k)
   const danger=index.marks.some(m=>!['grave','highway','coffin'].includes(m.kind)&&(m.k===k||m.lane===Y(k)||m.column===X(k)||u&&m.target===u.id))
-  const heel=heels.includes(k),ice=marks.some(m=>m.kind==='highway'),coffin=marks.find(m=>m.kind==='coffin')
+  const heel=heels.includes(k),ice=marks.find(m=>m.kind==='highway'),coffin=marks.find(m=>m.kind==='coffin')
   const grave=salvage.some(v=>monsterParts(v,k,marks).length)
-  const features=[heel&&'Achilles heel',ice&&'Slide',coffin&&'Coffin',grave&&'Spare parts',u?.monte&&!u.foe&&(u.king?'Real':'Decoy')].filter(Boolean)
+  const features=[heel&&'Achilles heel',ice&&(ice.foe?'Rival ice':'Friendly ice'),coffin&&'Coffin',grave&&'Spare parts',u?.monte&&!u.foe&&(u.king?'Real':'Decoy')].filter(Boolean)
   const badge=(ice?'❄':'')+(coffin?'⚰':'')+(grave?'†':'')
-  const css=['tile',heel&&'heel',ice&&'highway',coffin&&'coffin',X(k)===0?'home':X(k)===6?'goal':X(k)===3&&index.tiles.event==='ridge'?'ridge':'',danger&&'mark',
+  const css=['tile',heel&&'heel',ice&&'highway',ice?.foe&&'enemyIce',coffin&&'coffin',X(k)===0?'home':X(k)===6?'goal':X(k)===3&&index.tiles.event==='ridge'?'ridge':'',danger&&'mark',
     index.walls.has(k)&&'wall',legalTiles.includes(k)&&'target',!replay&&u&&u.id===focus&&'active',drop&&'drop',u?.foe&&'rival',!replay&&plan.orders[u?.id]&&'planned'].filter(Boolean).join(' ')
   const hp=u?.monte?(u.foe?'?':u.king?'♛'+u.hp:'Fake'):u?.hp
   return `<button class="${css}" ${replay?'tabindex="-1"':'data-do="tile '+k+'"'} aria-label="${[label(k),u?who(u.id):'empty',...features].join(' · ')}">${heel?'<b aria-hidden="true">!</b>':''}${u?sprite(u.id)+'<span>'+hp+'</span>'+(u.rank?'<em>'+ranks[u.rank]+'</em>':''):''}${badge?'<i aria-hidden="true">'+badge+'</i>':''}</button>`
@@ -264,9 +272,9 @@ function boardHTML(index,replay=false){
 }
 function fieldHints(index){
  const hints=[]
- if(index.marks.some(m=>m.kind==='highway'))hints.push('❄ Step onto ice to slide. Either team can use it.')
+ if(index.marks.some(m=>m.kind==='highway'))hints.push('❄ Lay or slide on blue ice for 2 shield through next round. Rivals get shield on pink ice.')
  for(const u of index.sides.flat())if(baseId(u.id)==='monster'){
-  const choices=index.marks.filter(m=>m.kind==='grave'&&m.foe===u.foe).flatMap(m=>monsterParts(u,m.k,[m]).map(p=>label(m.k)+' '+p.choice))
+  const choices=index.marks.filter(m=>m.kind==='grave').flatMap(m=>monsterParts(u,m.k,[m]).map(p=>label(m.k)+' '+p.choice))
   if(choices.length)hints.push('† '+who(u.id)+' · End within 2 · enemy on grave blocks · '+choices.join(' / '))
  }
  return hints.map(line=>'<small>'+line+'</small>').join('')
@@ -294,7 +302,13 @@ function supportPreview(){
  const scene=exchange(guessMonte(publicView(duel,0),seed+duel.round),[validate(duel,0,plan),{drops:[],orders:{}}])
  const view=sceneFor(scene,0)
  const gifts=view.events.filter(e=>e.phase==='support'&&!duel.board[e.id].foe).map(supportLine)
- for(const e of view.events)if(e.phase==='graft'&&!duel.board[e.id].foe)gifts.push('Monster · '+e.part+' from '+short(e.donor))
+ for(const e of view.events)if(e.phase==='graft'&&!duel.board[e.id].foe)gifts.push('Monster · '+e.part+' from '+(owner(e.id)===owner(e.donor)?'':'enemy ')+short(e.donor))
+ for(const e of view.events){
+  if(e.phase==='skate'&&!duel.board[e.target].foe)gifts.push(short(e.target)+' · 2 ice shield through next round')
+  if(e.phase==='bluff'&&!duel.board[e.id].foe)gifts.push('Wukong · +'+e.amount+' damage from decoys')
+  if(e.phase==='contested'&&!duel.board[e.id].foe)gifts.push(short(e.donor)+' · both Monsters want this grave')
+  if(e.guard&&duel.board[e.target].foe)gifts.push('Achilles blocks '+e.guard+' damage')
+ }
  const slides=new Map()
  for(const e of view.steps)if(e.phase==='slide'&&!duel.board[e.id].foe)slides.set(e.id,e.to)
  for(const [id,k] of slides)gifts.push(short(id)+' slides to '+label(k))
@@ -355,14 +369,17 @@ function record(scene,next){
   }
   const name=who(e.id)
   if(e.phase==='coffin')lines.push(name+' · coffin '+label(e.k)+' · '+e.action)
-  if(e.phase==='graft')lines.push(name+' took '+e.part+' from '+short(e.donor))
+  if(e.phase==='graft')lines.push(name+' took '+e.part+' from '+(owner(e.id)===owner(e.donor)?'':'enemy ')+short(e.donor))
+  if(e.phase==='skate')lines.push(who(e.target)+' gained 2 ice shield through next round')
+  if(e.phase==='bluff')lines.push(name+' · +'+e.amount+' damage from decoys')
+  if(e.phase==='contested')lines.push(name+' could not claim '+short(e.donor)+'’s contested grave')
   if(e.phase==='promotion')lines.push(name+' promoted to '+ranks[e.rank])
   if(e.phase==='xp')lines.push(name+' reached '+e.xp+' XP')
   if(e.phase==='arrival')lines.push(name+' arrived at '+label(e.k))
   if(e.phase==='cast')lines.push(name+' used '+describe(scene.orders[e.id],e.id))
   if(e.phase==='score')lines.push(name+' crossed')
   if(e.heel)lines.push(name+' struck the heel of '+short(e.target)+' · lethal through shields')
-  if(e.guard)lines.push(who(e.target)+' blocked '+e.guard+' from the front')
+  if(e.guard)lines.push(who(e.target)+' blocked '+e.guard+' damage')
   if(e.loss!=null)lines.push(name+' → '+short(e.target)+' · '+(e.loss?'−'+e.loss+' HP':'blocked'))
  }
  for(const note of scene.notes)if(note.startsWith('Wukong'))lines.push(note)
@@ -521,7 +538,18 @@ function results(){
  const {poolSingle:single,poolWide:wide,flankersWide}=flankTrial
  const groups=collectionTrial.decks
  const count=(name,key)=>Object.values(groups[name]).reduce((n,r)=>n+r[key],0)
- popup(`<div class="eyebrow">Missing teammates · ${collectionTrial.games.toLocaleString('en-US')} Hard games</div>
+ const study7=payoffTrial.decks
+ const {Duel,Highway,Monte,Parts,Flank}=study7
+ popup(`<div class="eyebrow">Seventh pass · ${payoffTrial.games.toLocaleString('en-US')} Hard games</div>
+  <h2>Did the tricks pay off?</h2>
+  ${table(Object.entries(study7).map(([name,r])=>[name==='Flank'?'Duel vs Flankers':name,pct(r.before.score),pct(r.after.score)]),'Before','Now')}
+  <small>Same deals and seats. Each deck played 64 games with its full list and 64 with four Common replacements per version. Duel also played 64 games against Flankers with its full list. Draws count half. Small differences can easily reverse.</small>
+  <h3>What changed?</h3>
+  <p><b>Achilles</b> blocked damage in ${Duel.after.guarded} games and reached IV in ${Duel.after.fourth}. Rivals landed ${Duel.after.heel} heel executions, previously ${Duel.before.heel}. Flankers landed another ${Flank.after.heel} in the separate matchup.</p>
+  <p><b>Jack Frost</b> gave ice shields in ${Highway.after.iceShield} games. Teammates rode his road in ${Highway.after.ride}, rivals in ${Highway.after.rivalRide}.</p>
+  <p><b>Wukong</b> split in ${Monte.after.split} games and gained extra attack from his decoys in ${Monte.after.tricked}. Bots guess one identity. A human bluff may play out differently.</p>
+  <p><b>Monster</b> took a part in ${Parts.after.graft} games, up from ${Parts.before.graft}. He got both parts in ${Parts.after.both}, up from ${Parts.before.both}.</p>
+  <div class="eyebrow">Earlier rules · Missing teammates · ${collectionTrial.games.toLocaleString('en-US')} Hard games</div>
   <h2>Can I swap a partner?</h2>
   <p>We replayed 32 deals from both sides. First we replaced the first teammate in each list with a Common. Then we replaced four teammates, including that partner. The other side kept its original cards.</p>
   <table class="scorecard"><tr><th>Deck</th><th>Full</th><th>1 swap</th><th>4 swaps</th></tr>

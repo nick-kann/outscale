@@ -225,12 +225,21 @@ const mythicKits={
  },
  wukong:{
   class:'Conqueror',title:'Three-Card Monte',
-  base:'Once, add two Monkeys on empty neighboring interior tiles, diagonals allowed. Secretly choose the real one. For two rounds all can step. Only the real one can attack or score. Damage pops a fake. Attacking or taking damage reveals the real one.',
+  base:'Once, add two Monkeys on empty neighboring interior tiles, diagonals allowed. Secretly choose the real one. For two rounds all can step. Only the real one can attack or score. Damage pops a fake. Attack to reveal and hit for +2 per surviving fake. Taking damage also reveals you.',
   awaken:'Golden Fur · All three start with 1 shield.',
   ascend:'Great Sage · Ready Monte again. Each body starts with 2 shield instead.',
-  plan:'Shield a decoy with Athena or move a Monkey with Tinker Bell.',
+  plan:'Protect the decoys for a +4 strike or send the real one across.',
   counter:'Occupy either tile to stop the split, or hit several bodies with Broadside.',
-  orders:monteOrders,end:readyAscension
+  orders:monteOrders,end:readyAscension,
+  volley(c,u){
+   if(!u.king||c.stage!==3)return
+   const hit=commonShot(c,u)
+   if(!hit)return
+   const copies=mine(c.work,+u.foe).filter(v=>isCopy(v)&&v.hp&&progressOf(v)<6).length
+   if(!copies)return
+   hit.n+=2*copies
+   c.event('bluff',u.id,{target:hit.v,amount:2*copies})
+  }
  },
  ra:{
   class:'Commander',title:'Sunrise',

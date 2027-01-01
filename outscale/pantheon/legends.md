@@ -30,7 +30,7 @@ The captain starts on the left and advances from A toward G. Assume IV, a ready 
 
 | Captain | Try this | A rival’s answer |
 |---|---|---|
-| Achilles ★ | Face D4 from C4 to block their basic at IV. Use Spear to strike for 4 before melee. Watch B3, B4 and B5. | Jump from D4 to B4 with Aladdin. Next round a basic that lands from any of those three tiles kills through shields, even in melee. Side attacks and signatures also work normally. |
+| Achilles ★ | Face D4 from C4 to block their damage at I. At III all columns ahead are safe. At IV only rear damage connects. Use Spear to strike for 4 before melee. Watch B3, B4 and B5. | Jump from D4 to B4 with Aladdin. Next round a basic that lands from any of those three tiles kills through shields, even in melee. Side damage works until IV. Pulls and freezes still work. |
 | King Arthur | Stay at B2 while an ally moves B3 to C3. That ally banks 2 shield. Even one ally within 2 gets the IV attack bonus at reveal. | Contest C3 to deny the marching shield. |
 | Baba Yaga ★ | Swap B2 with a wounded ally on Hold at C2. Both gain 3 shield. The ally heals 2 at round end and the hut is ready again. | Pull Baba away to contest the swap. |
 | Cerberus | Hold at B3 to bite a runner entering D2 for 2 after Move. | Reach D1 instead or shoot from outside the zone. |

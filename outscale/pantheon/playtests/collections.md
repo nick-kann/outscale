@@ -1,5 +1,7 @@
 # Captain Lab · Can the trick survive missing cards?
 
+**Pass six.** See the [seventh pass](payoffs.md) for the new guard, ice shields, decoy attacks and grave rules.
+
 [Build and play](../board/README.md#build-and-play) · [How to play each trick](trick-ideas.md) · [New presets](../board/collection-decks.json) · [Other starting lists](../board/trick-decks.json)
 
 The goal is a recognizable trick that a player can put together with the cards they have. A captain can have favorite partners. Give the rival a reason to change their plan, let the owner adapt when the obvious counter arrives and leave the variations to players. Check how often the play happens alongside team score. A deck can be carried by the other nine cards.
@@ -97,7 +99,7 @@ Each column covers 64 games per captain. The totals include games in which the c
 
 ## Reproduce both comparisons
 
-Run with Node 24 and Bash at the repository root. Both trials accept a zero-based shard and a shard count. The files below are the unsharded runs. The old engine is used only for the isolated heel comparison.
+Run with Node 24 and Bash at the repository root at revision `d7d0944`. Both trials accept a zero-based shard and a shard count. The files below are the unsharded runs. The old engine is used only for the isolated heel comparison.
 
 ```bash
 suite=outscale/pantheon/playtests

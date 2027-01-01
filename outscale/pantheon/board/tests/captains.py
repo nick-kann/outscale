@@ -49,8 +49,13 @@ with sync_playwright() as pw:
         }""")
         settled()
         assert page.locator('.tile.heel').count() == 6
+        assert 'Blocks straight ahead' in page.locator('.heelHint').first.inner_text()
         assert 'Heel C3' in page.locator('.heelHint').first.inner_text()
         assert 'lethal basic' in page.locator('.heelHint').last.inner_text()
+        page.evaluate("() => {duel.board.achilles.rank=3; battle()}")
+        assert 'Blocks all front angles' in page.locator('.heelHint').first.inner_text()
+        page.evaluate("() => {duel.board.achilles.rank=4; battle()}")
+        assert 'Only hits from behind hurt' in page.locator('.heelHint').first.inner_text()
         tap('tile 34')
         tap('mode Attack')
         tap('tile 33')
@@ -86,6 +91,14 @@ with sync_playwright() as pw:
         tap('tile 24')
         assert 'Real' in page.locator('#orders').inner_text()
         page.evaluate("""() => {
+            duel.board['r-hercules']=spawn('r-hercules',25,true)
+            battle()
+        }""")
+        tap('mode Attack')
+        tap('tile 25')
+        assert '+4 damage from decoys' in page.locator('#support').inner_text()
+        page.evaluate("""() => {
+            delete duel.board['r-hercules']
             duel.board = Object.fromEntries(units(duel.board).map(u=>{
                 const id='r-'+u.id
                 return [id,{...u,id,foe:true}]
@@ -110,7 +123,7 @@ with sync_playwright() as pw:
         page.evaluate("""() => {
             duel.board = {monster:spawn('monster',15),frost:spawn('frost',29)}
             duel.marks = [
-                {kind:'grave',id:'zeus',foe:false,k:17},
+                {kind:'grave',id:'r-zeus',foe:true,k:17},
                 {kind:'highway',id:'frost',foe:false,k:30},
                 {kind:'coffin',id:'dracula',foe:false,k:36,pending:true,returns:1}
             ]
@@ -124,9 +137,10 @@ with sync_playwright() as pw:
         tap('tile 15')
         tap('mode Hold')
         page.get_by_role('dialog').get_by_text('3 range', exact=False).first.tap()
-        assert 'eyes from Zeus' in page.locator('#support').inner_text()
+        assert 'eyes from enemy Zeus' in page.locator('#support').inner_text()
         tap('tile 29')
         tap('tile 30')
+        assert '2 ice shield' in page.locator('#support').inner_text()
         assert 'slides to D5' in page.locator('#support').inner_text()
         settled()
         tap('exit')
@@ -135,6 +149,7 @@ with sync_playwright() as pw:
         assert 'once on awakening' in page.locator('#card').inner_text()
         assert 'linked basic' in page.locator('#card').inner_text()
         tap('results')
+        assert 'Did the tricks pay off?' in page.locator('dialog').inner_text()
         assert 'Can I swap a partner?' in page.locator('dialog').inner_text()
         assert '1,344 Hard games' in page.locator('dialog').text_content()
         assert 'Who guards the heel?' in page.locator('dialog').inner_text()
@@ -150,10 +165,10 @@ with sync_playwright() as pw:
         assert page.locator('dialog').evaluate('d => d.scrollWidth <= d.clientWidth')
         page.locator('dialog form button').tap()
         page.locator('#revised').check()
-        assert page.locator('#catalog button').count() == 5
+        assert page.locator('#catalog button').count() == 4
         page.locator('#revised').uncheck()
         page.locator('#supportOnly').check()
-        assert page.locator('#catalog button').count() == 11
+        assert page.locator('#catalog button').count() == 12
         tap('view bigfoot')
         page.get_by_text('Mixed deck results', exact=True).tap()
         assert 'of 16 games' in page.locator('#card').inner_text()

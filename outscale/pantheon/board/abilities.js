@@ -13,6 +13,13 @@ const offset=(k,d)=>k+d>=0&&k+d<49&&distance(k,k+d)===1?k+d:null
 // The rear arc faces home. Compare coordinates so edges never wrap.
 const atHeel=(u,k)=>X(k)===X(u.k)-forward(u)&&Math.abs(Y(k)-Y(u.k))<=1
 const straightAhead=(u,k)=>Y(k)===Y(u.k)&&(k-u.k)*forward(u)>0
+// A standing attacker or a remote attack origin sets the angle at impact.
+// Hazards without a surviving source cannot bypass the final form.
+function achillesGuards(u,k){
+ if(k==null)return u.rank===4
+ const depth=(X(k)-X(u.k))*forward(u)
+ return u.rank===4?depth>=0:u.rank===3?depth>0:straightAhead(u,k)
+}
 const waveAxis=o=>o.choice.endsWith('Across')?1:7
 function waveLanding(caster,k,o){
  return offset(k,o.choice.startsWith('Pull')?toward(k,caster.k):forward(caster))

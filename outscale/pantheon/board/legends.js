@@ -363,11 +363,11 @@ const legendKits={
  // Rare captains
  achilles:{
   class:'Warrior',title:'Achilles’ Heel',
-  base:'Take 2 less from basics straight ahead. A basic from any of the three tiles behind you kills through shields. Even melee can hit those diagonals. Spear hits for 4 one tile ahead, or two with a dash into the empty gap.',
-  awaken:'Ready Spear again.',
-  ascend:'Block all basics from straight ahead. Ready Spear again.',
+  base:'Block all damage from straight ahead in your row. A basic from any of the three tiles behind you kills through shields. Even melee can hit those diagonals. Spear hits for 4 one tile ahead, or two with a dash into the empty gap.',
+  awaken:'Block damage from anywhere in front, including diagonals. Ready Spear.',
+  ascend:'Only damage from behind can hurt you. The three heel tiles stay lethal. Ready Spear.',
   plan:'Hug the edge to expose fewer tiles. Cover your rear before you dash.',
-  counter:'Leap over him, then attack from his heel next round. Side attacks and skills still work.',
+  counter:'Leap over him, then attack from his heel next round. Side hits work until IV. Pulls and freezes still work.',
   end(c,u){if(u.rank>=3&&c.promoted.has(u.id))u.ready=true}
  },
  arthur:{
