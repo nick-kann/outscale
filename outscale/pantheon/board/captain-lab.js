@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id)
 const ranks=['','I','II','III','IV']
 const earn={
  Warrior:'Damage enemy HP.',
- Commander:'Spend a signature charge.',
+ Commander:'Gain 1 XP per charge your team spends, even in the same round.',
  Conqueror:'Reach midfield or beyond by friendly movement. Each fighter counts once.'
 }
 let deck=presets.Harvest.slice(),pick='reaper',query='',tier='All',role='All',changed=false,opponent='Warband',arena='valley',level='tactics'
@@ -382,7 +382,7 @@ function record(scene,next){
   if(e.phase==='bluff')lines.push(name+' · +'+e.amount+' damage from decoys')
   if(e.phase==='contested')lines.push(name+' could not claim '+short(e.donor)+'’s contested grave')
   if(e.phase==='promotion')lines.push(name+' promoted to '+ranks[e.rank])
-  if(e.phase==='xp')lines.push(name+' reached '+e.xp+' XP')
+  if(e.phase==='xp')lines.push(name+' gained '+e.gain+' XP · '+e.xp+' total')
   if(e.phase==='arrival')lines.push(name+' arrived at '+label(e.k))
   if(e.phase==='cast')lines.push(name+' used '+describe(scene.orders[e.id],e.id))
   if(e.phase==='score')lines.push(name+' crossed')
@@ -482,7 +482,7 @@ document.addEventListener('click',e=>{
  <p><b>Plan</b> · Tap a fighter, select an action and tap a glowing tile. Unassigned fighters Hold. Select a planned fighter again to edit it. Skills spend one charge unless passive. Healing and shielding can repeat. Your plan previews team support if the rival Holds. The battle log shows shields granted even when no one attacks.</p>
  <p><b>Resolve</b> · Abilities, melee, movement, ranged fire. Every fourth round the ridge pushes fighters out of midfield and blocks basic fire across it in Valley, or a storm blocks basic attacks on the Strand.</p>
  <h2>Promote your captain</h2>
- <p>Earn at most 1 XP per round. The first point can come in hand. Further points require the captain on the field at round start.</p>
+ <p>Only the first XP can come in hand. To earn more, your captain must start the round on the field. Warriors and Conquerors earn at most 1 XP per round. Commanders can earn several, up to 3 total XP.</p>
  <p>${Object.entries(earn).map(([a,b])=>'<b>'+a+'</b> · '+b).join('</p><p>')}</p>
  <p>At 1, 2 and 3 total XP pay 2, 2 and 3 energy to advance. Promote once per planning round, even after recruitment ends. Pick an order with your current form. Stats and passive effects apply at reveal. Newly unlocked orders become available next round.</p>
  <p>Try <b>Suggest</b> to preview a bot plan. Review or edit it before locking.</p>`);return

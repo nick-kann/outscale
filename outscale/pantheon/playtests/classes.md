@@ -2,7 +2,7 @@
 
 [Captain rules](../captains.md#progression-to-test) · [Promotion study](promotions.md) · [Results](class-results.json) · [Earlier replay checks](class-audit.json)
 
-**Keep all three XP rules for the first human test.** Warriors had the easiest path to Ascension. Switching the same decks to Warrior or Conqueror XP made a much smaller difference to match scores. Check whether Commanders get enough chances to use their unique upgrades, particularly when they deploy late.
+**The initial study favored keeping all three XP rules.** A [follow-up](duo.md) led to [counting every charge for deployed Commanders](../captains.md#eleventh-pass). Warriors had the easiest path to Ascension. Switching the same decks to Warrior or Conqueror XP made a much smaller difference to match scores. Check whether Commanders get enough chances to use their unique upgrades, particularly when they deploy late.
 
 ## What happened to the missing third XP?
 
@@ -53,10 +53,10 @@ We tested a second XP in the same round if two different fighters spend charges 
 
 | Only the eight Commander captains · 128 games each | Earned 3 XP | Awakened | Ascended | Score |
 |---|---:|---:|---:|---:|
-| Current | 59 | 66 | 36 | 41.4% |
+| One per round | 59 | 66 | 36 | 41.4% |
 | Two spenders can earn 2 XP | 74 | 70 | 44 | 39.1% |
 
-The extra point bought eight more Ascensions, with the same median purchase round of 10. In 121 of the 128 paired starts, the match result stayed the same. Two results improved and five got worse. That is too few changed outcomes to conclude the rule weakens Commanders. It offers a way to show more final forms if humans find that too rare. It also gives players a reason to spend two charges at once. Keep the one-point rule for now.
+The extra point bought eight more Ascensions, with the same median purchase round of 10. In 121 of the 128 paired starts, the match result stayed the same. Two results improved and five got worse. That is too few changed outcomes to conclude the rule weakens Commanders. It offers a way to show more final forms if humans find that too rare. It also gives players a reason to spend two charges at once.
 
 ## Scope and reproduction
 

@@ -41,7 +41,7 @@ On the original deals Mermaid entered 109 of 128 games under another captain wit
 
 ## Reproduce
 
-Run from the repository root with Bash and Node 24. The [trial](duo-trial.cjs) loads [pass nine](https://github.com/nick-kann/outscale/tree/6297d4154d500f3e951822196da37d1a34abd11e) for the control and the current engine for the buff. The [report](mermaid-report.cjs) checks both sides, opponents, maps and draw order. For parallel runs, use a zero-based shard number and count in place of 0 and 1. Pass all old files before `--after` and all new files after it.
+Use the [pass ten checkout](https://github.com/nick-kann/outscale/tree/553af8766dafdbde2b57daeadf540e81dc3c11f5) to reproduce these results before the Commander XP change. Run from the repository root with Bash and Node 24. The [trial](duo-trial.cjs) loads [pass nine](https://github.com/nick-kann/outscale/tree/6297d4154d500f3e951822196da37d1a34abd11e) for the control and the pass ten engine for the buff. The [report](mermaid-report.cjs) checks both sides, opponents, maps and draw order. For parallel runs, use a zero-based shard number and count in place of 0 and 1. Pass all old files before `--after` and all new files after it.
 
 ```bash
 suite=outscale/pantheon/playtests

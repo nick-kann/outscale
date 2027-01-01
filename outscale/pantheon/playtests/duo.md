@@ -2,7 +2,7 @@
 
 [Captain checklist](../captains.md#review-checklist) · [Earlier class study](classes.md) · [Counts and matched outcomes](duo-results.json)
 
-**Keep Monster’s kit. Revisit the Little Mermaid’s early turns.** Unlimited Commander XP is a good candidate for human testing if players feel punished for coordinating abilities. The alternative remains in the simulator. No game rules changed.
+**Keep Monster’s kit. Revisit the Little Mermaid’s early turns.** [Pass eleven](../captains.md#eleventh-pass) adopted the unlimited variant for deployed Commanders in Captain Lab. The baseline here awards at most 1 XP per round.
 
 [Pass ten](mermaid.md) tests the subsequent Mermaid buff. This study uses her earlier abilities.
 
@@ -12,19 +12,19 @@ We replayed the earlier eight Commanders with two decks each, changing only the 
 
 | Points possible per round once deployed | Earned 3 XP | Awakened | Ascended | Score |
 |---|---:|---:|---:|---:|
-| One · current rules | 59 | 66 | 36 | 41.4% |
+| One · baseline | 59 | 66 | 36 | 41.4% |
 | Up to two | 74 | 70 | 44 | 39.1% |
 | Every charge counts | 75 | 70 | 44 | 39.1% |
 
-**The only difference between two and unlimited occurs at zero XP with three or more simultaneous spends.** That happened three times. Jack Frost ascended a round sooner. Holmes and Monster still finished below IV. All 128 match outcomes were identical between the two alternatives. Compared with today’s one point, unlimited gave eight more Ascensions. The median purchase round stayed at 10. These bots rarely plan a three-skill combo.
+**The only difference between two and unlimited occurs at zero XP with three or more simultaneous spends.** That happened three times. Jack Frost ascended a round sooner. Holmes and Monster still finished below IV. All 128 match outcomes were identical between the two alternatives. Compared with the one-point baseline, unlimited gave eight more Ascensions. The median purchase round stayed at 10. These bots rarely plan a three-skill combo.
 
-**Deliberate opening.** We checked both seats against an opponent who Holds. Play Monster on round 1 and Alice, Tortoise and Tinker Bell on round 2. Spend all three helpers’ charges on round 3. Unlimited XP gives all three points immediately. Promotions still cost energy on rounds 4, 5 and 6. With the current rule, spending one charge each round from 3 through 5 gets the same rank IV on round 6. Spending them all on round 3 under the current rule leaves Monster at one point until another charge is spent.
+**Deliberate opening.** We checked both seats against an opponent who Holds. Play Monster on round 1 and Alice, Tortoise and Tinker Bell on round 2. Spend all three helpers’ charges on round 3. Unlimited XP gives all three points immediately. Promotions still cost energy on rounds 4, 5 and 6. With the baseline rule, spending one charge each round from 3 through 5 gets the same rank IV on round 6. Spending them all on round 3 under the baseline rule leaves Monster at one point until another charge is spent.
 
 ## What makes each captain work?
 
 Each cell below gives team score and the number of Ascensions in 128 games. The swap column tracks the replacement captain’s Ascensions. The XP grant tests what happens when earning XP stops being a constraint. Promotions still cost energy and each takes a turn.
 
-| Captain | Current | Teammate leads | Every charge counts | All XP on deployment | Wait until at least round 3 |
+| Captain | Baseline | Teammate leads | Every charge counts | All XP on deployment | Wait until at least round 3 |
 |---|---:|---:|---:|---:|---:|
 | Monster | 47.7% · 30 | 34.4% · 51 | 50.8% · 43 | 58.2% · 100 | 46.9% · 71 |
 | Little Mermaid | 34.0% · 39 | 43.8% · 46 | 33.6% · 42 | 32.8% · 69 | 30.1% · 56 |
@@ -64,11 +64,11 @@ The individual study has 1,280 games. Each of eight lineups faced eight opponent
 
 We matched hands, draw order, opponent, map, bot level, seeds and seats across five conditions.
 
-- **Lead** uses the current rules with Monster or Mermaid as captain.
+- **Lead** uses the baseline rules with Monster or Mermaid as captain.
 - **Swap** gives command to a teammate. The original captain stays in hand as a regular fighter. The alternate leader uses their own XP rule.
 - **All** gives the original captain XP for every charge once fielded.
 - **Grant** supplies all three XP on recruitment. The bot must still decide whether to spend energy and keep the captain on the field for three promotions. This is a diagnostic for XP timing. It can change the bot’s choices from the opening.
-- **Wait** keeps the current rules. The test bot leaves the captain in hand through round 2 so teammates can go first. This is a separate follow-up prompted by early losses in the Normal games.
+- **Wait** keeps the baseline rules. The test bot leaves the captain in hand through round 2 so teammates can go first. This is a separate follow-up prompted by early losses in the Normal games.
 
 Scores give half credit for a draw. The tested side’s score can fall above or below 50% because the rival decks remain fixed. Each deck array in the results contains points, games where the designated captain reached IV, and games where Monster gained a part or Mermaid restored ally HP, in that order. Ascension rates include every start. Skill and survival statistics track the named fighter even when a teammate leads.
 

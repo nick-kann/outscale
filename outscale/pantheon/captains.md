@@ -6,16 +6,17 @@
 
 ## Review checklist
 
-**Done in the solo lab.** All 90 fighters have playable captain upgrades. Ten rounds of development and bot testing cover the economy, ability changes, support and trick decks. [Pass eight](playtests/guard.md) removed Spear. Keep Hook and Monster unchanged for now. A score below 50% alone is no reason to buff a deck.
+**Done in the solo lab.** All 90 fighters have playable captain upgrades. Eleven passes of development and bot testing cover the economy, ability changes, support and trick decks. [Pass eight](playtests/guard.md) removed Spear. Keep Hook and Monster unchanged for now. A score below 50% alone is no reason to buff a deck.
 
 ### Before integration
 
 - [x] **Review the economy and match settings.** [Six fighter slots](playtests/economy.md) are now in the lab. Keep all other settings for human testing.
 - [x] **Review XP thresholds and promotion prices.** [The six-slot comparison](playtests/promotions.md) supports keeping 1/2/3 cumulative XP and 2/2/3 energy.
 - [x] **Investigate Commander XP.** [Matched XP tests](playtests/classes.md) separate access to final forms from winning. Keep the three triggers for human testing.
-- [x] **Test uncapped Commander XP, Monster and Mermaid.** [The follow-up](playtests/duo.md) compares four lineups each, captain swaps, delayed deployment and guaranteed XP. All variants stay in simulation.
+- [x] **Test uncapped Commander XP, Monster and Mermaid.** [The follow-up](playtests/duo.md) compares four lineups each, captain swaps, delayed deployment and guaranteed XP.
 - [x] **Buff Mermaid and retest.** [Checked her shield and Awakening](playtests/mermaid.md) on four teams. Check her early positioning in human games.
-- [ ] **Review unclear or underwhelming kits.** Give the six-slot rules a broad balance test with both seats and maps. Include several lineups for each captain under review.
+- [x] **Count every charge for deployed Commanders.** [Pass eleven](#eleventh-pass) removes the incentive to stagger skills for XP.
+- [ ] **Review unclear or underwhelming kits.** Run a broad six-slot balance test with the revised Mermaid and Commander XP on both maps and from both seats. Include several lineups for each captain under review.
 - [ ] **Review the draft for integration.** Keep the existing Beta available. Bring the experimental rules into the main game as a separate option for human playtesting. The exact menu label is open. Use versioned rooms and saves, preserve private plans, show promotions and effects in the replay, and verify both players’ perspectives. See the [implementation handoff](#implementation-handoff).
 
 ### Main game playtests
@@ -23,7 +24,7 @@
 The standalone lab can preview these matchups now. Run the human tests in the main game once the experimental option supports friend duels.
 
 - [ ] **Defend against Mulan.** Choose Pins against Stack. Save Medusa’s stone for the turn Mulan can cross diagonally with Flank again. Repeat with Hunters, an all-Common team. Record who actually crosses and whether defending Mulan exposed another lane. [Earlier bots stopped Mulan more often but still lost to her team](playtests/focus.md#can-opponents-adapt).
-- [ ] **Check Commander XP.** Play Florence and Zeus. If either stalls at two XP, did the team run out of charges, did the captain go down or did the match end first? Save a charge for a later round in the rematch. Note whether earning XP meant wasting a skill or missing a crossing.
+- [ ] **Check Commander XP.** Play Florence and Zeus. If either stalls at two XP, did the team run out of charges, did the captain go down or did the match end first? Try spending two or three charges together, then stagger them in a rematch. Can both players anticipate the next promotion?
 - [ ] **Check healing, shields and energy.** Play Infirmary with Florence, then make Mulan captain without changing the other cards. Can Florence and Tin keep a moving ally alive? Note the round of each promotion, a summon you delayed to afford it and whether the rival’s next upgrade was clear. Check whether waiting for Mythics still feels too easy.
 - [ ] **Test the trick decks from both sides.** Try Duel against Flankers and swap sides. Can you threaten Achilles’s heel without conceding a crossing? Try Breakaway for speed. Check whether people see how to stop Hook, Piper and the Trojan Horse. Try [ice, graves, decoys and the coffin](playtests/trick-ideas.md) with missing partners. Keep Mulan in the Odysseus core when swapping other cards.
 - [ ] **Review individual kits.** Try both suggested decks for Leonardo, Mermaid, Holmes and Nemo. Can the rival defend Pulley? Does Mermaid sing often enough? [Leonardo’s last two promotion buffs](playtests/song.md) came after his dedicated comparison. His targeted balance retest remains optional.
@@ -53,9 +54,15 @@ The first six drafts became working kits. The roster browser shows price, base s
 
 **Make support repeatable.** [Twelve ordinary recruits](support.md) can heal or shield teammates repeatedly. Let a healer help while the team advances. Holding position can still pay more when several allies are hurt. Use the forecast to decide whether to risk a formation and the [replay measurements](playtests/captains-2.md#support-in-56-infirmary-games) to distinguish a grant from HP actually saved.
 
+## Eleventh pass
+
+The solo lab uses `pantheon-captains-11` and `pantheon-bases-10`. When a Commander starts the round on the board, each ability charge the team spends earns 1 XP. Players can coordinate skills without giving up progression. In the [earlier comparison](playtests/duo.md#one-xp-per-charge), 44 of 128 Commander starts reached IV with this rule, up from 36. The median Ascension round held at 10.
+
+We replayed the Monster opening from both seats in this build. Spending three charges in round 3 earned all 3 XP. Spreading the charges across rounds 3–5 also worked. Both plans reached IV on round 6 because promotions still cost 2/2/3 energy and take separate turns.
+
 ## Tenth pass
 
-The solo lab uses `pantheon-captains-10` and `pantheon-bases-10`. Mermaid gains one shield at reveal if at least one teammate is within song range. Awakening extends that range from 2 to 3 and readies Siren Song once at the end of the turn. Her healing amounts, Encore and the Commander XP rules stay the same. [Matched games and fresh hands](playtests/mermaid.md) cover her as captain and teammate.
+That pass used `pantheon-captains-10` and `pantheon-bases-10`. Mermaid gains one shield at reveal if at least one teammate is within song range. Awakening extends that range from 2 to 3 and readies Siren Song once at the end of the turn. Her healing amounts, Encore and the Commander XP rules stay the same. [Matched games and fresh hands](playtests/mermaid.md) cover her as captain and teammate.
 
 ## Ninth pass
 
@@ -131,12 +138,12 @@ The six Mythics keep their first-pass kits. Economy, classes, timing and limits 
 
 ## Progression to test
 
-These are the trial values. Each fighter has one fixed class. Award at most 1 XP at round end, even if several allies qualify. The captain can earn the first point in hand. Further points require a captain already on the board at round start.
+These are the trial values. Each fighter has one fixed class. Award XP at round end up to 3 total. Warriors and Conquerors earn at most 1 XP per round. The captain can earn the first point in hand. Further points require a captain already on the board at round start.
 
 | Class | Team action that earns 1 XP |
 |---|---|
 | Warrior | Cause actual enemy HP loss. Fully blocked hits do not count. |
-| Commander | Spend a charge, including a triggered passive or interrupted cast. Free support effects grant no XP. |
+| Commander | Count each team charge spent, including triggered passives and interrupted casts. Free support effects grant no XP. |
 | Conqueror | Reach midfield or beyond by a step or friendly ability. Each fighter counts once. Enemy displacement, terrain and arrivals do not count. |
 
 | Rank | Total XP needed | Energy paid for this step | Gain at this step |

@@ -276,6 +276,7 @@ with sync_playwright() as pw:
         tap('quit')
         page.locator('#preset').select_option('Crossfire')
         assert 'Siren Song' in page.locator('#card').inner_text()
+        assert '1 XP per charge' in page.locator('#card').inner_text()
         tap('start')
         page.evaluate("""() => {
             duel.round = 6

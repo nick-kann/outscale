@@ -98,6 +98,64 @@ for(const seat of [0,1]){
   assert.equal(next.board[tin.id].hp,tin.hp)
   assert.equal(next.teams[seat].xp,1)
  })
+ test('Commander stacks distinct charges, including a passive, and still buys one rank · seat '+seat,()=>{
+  const s=make('leonidas')
+  const cap=enter(s,'leonidas',at(2,0),seat)
+  const alice=enter(s,'alice',at(2,1),seat)
+  const tin=enter(s,'tin',at(2,5),seat)
+  const shot=enter(s,'robin',at(4,5),1-seat)
+  const orders={[cap.id]:order(s,cap.id,o=>o.skill),[alice.id]:order(s,alice.id,o=>o.skill)}
+  const attack={orders:{[shot.id]:order(s,shot.id,o=>o.victim===tin.id&&!o.skill)}}
+  assert.equal(play(s,{orders}).teams[seat].xp,2)
+  const plans=seat?[attack,{orders}]:[{orders},attack]
+  const {scene,next}=c.resolveRound(s,plans)
+  assert.equal(next.teams[seat].xp,3)
+  assert.equal(next.teams[1-seat].xp,0)
+  assert.equal(next.teams[seat].rank,1)
+  assert.equal(play(next,{promote:true}).teams[seat].rank,2)
+  assert.deepEqual(c.exchange(s,plans.map((p,i)=>c.validate(s,i,p)),false).progress,scene.progress)
+  for(const viewer of [0,1]){
+   assert.equal(c.publicView(next,viewer).teams[seat].xp,3)
+   assert.deepEqual(c.sceneFor(scene,viewer).events.filter(e=>e.phase==='xp'),
+    [{phase:'xp',id:cap.id,xp:3,gain:3}])
+  }
+  s.teams[seat].xp=2
+  const capped=c.resolveRound(s,plans)
+  assert.equal(capped.next.teams[seat].xp,3)
+  assert.equal(capped.scene.events.find(e=>e.phase==='xp').gain,1)
+ })
+ test('Commander can bank only one XP before entering, and none after leaving · seat '+seat,()=>{
+  const s=make('leonidas')
+  const t=s.teams[seat]
+  const orders={}
+  for(const [y,id] of ['alice','tortoise'].entries()){
+   const u=enter(s,id,at(1,y),seat)
+   orders[u.id]=order(s,u.id,o=>o.skill)
+  }
+  assert.equal(play(s,{orders}).teams[seat].xp,1)
+  const recruit={orders,drops:[c.spawn('leonidas',at(0,3),seat)]}
+  assert.equal(play(s,recruit).teams[seat].xp,1)
+  t.xp=1
+  assert.equal(play(s,recruit).teams[seat].xp,1)
+  t.xp=0
+  t.played.push(t.captain)
+  t.hand=[]
+  assert.equal(play(s,{orders}).teams[seat].xp,0)
+ })
+ test('Commander counts an interrupted cast with another skill, never free support · seat '+seat,()=>{
+  const s=make('mermaid')
+  const cap=enter(s,'mermaid',at(1,2),seat)
+  const ally=enter(s,'leonidas',at(2,2),seat)
+  const other=enter(s,'alice',at(1,1),seat)
+  const enemy=enter(s,'medusa',at(3,2),1-seat)
+  const hold=play(s,{})
+  assert.equal(hold.teams[seat].xp,0)
+  const orders={[ally.id]:order(s,ally.id,o=>o.skill),[other.id]:order(s,other.id,o=>o.skill)}
+  const next=play(s,{orders},{orders:{[enemy.id]:order(s,enemy.id,o=>o.skill&&o.victim===ally.id)}})
+  assert.equal(next.teams[seat].xp,2)
+  assert.equal(next.teams[1-seat].xp,1)
+  assert.equal(next.board[cap.id].ready,true)
+ })
  test('one paid rank per round after recruitment closes, including point blank · seat '+seat,()=>{
   const s=make('david'),t=s.teams[seat]
   s.round=13

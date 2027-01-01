@@ -1,6 +1,6 @@
 // Experimental match types are opt-in. The ordinary game and its saved rooms
 // keep the original cards, version string, order vocabulary and economy.
-const baseTrialVersion='pantheon-bases-10',captainRulesVersion='pantheon-captains-10'
+const baseTrialVersion='pantheon-bases-10',captainRulesVersion='pantheon-captains-11'
 const evolutionRules=v=>v===baseTrialVersion||v===captainRulesVersion
 const deploymentLimit=version=>evolutionRules(version)?6:5
 const fighterKits={...commonKits,...legendKits,...mythicKits}
@@ -36,12 +36,20 @@ function captainProgress(c){
   let xp=t.xp
   // The guaranteed captain is in hand until recruited. Never gain bench
   // progress on an eliminated captain or on a tied crosser.
-  if(xp<3&&(captainBody(board,t.captain,s)||(!xp&&!t.played.includes(t.captain)))){
-   const role=fighterKits[t.captain]?.class
-   const earns=role==='Warrior'?damageLog.some(e=>+e.id.startsWith('r-')===s&&+e.target.startsWith('r-')!==s)
-    :role==='Commander'?[...used].some(key=>+board[key].foe===s)
-    :role==='Conqueror'&&arrivals[s]
-   if(earns){xp++;c.event('xp',id,{xp})}
+  const fielded=captainBody(board,t.captain,s)
+  if(xp<3&&(fielded||(!xp&&!t.played.includes(t.captain)))){
+   const role=fighterKits[t.captain].class
+   let gain=0
+   if(role==='Commander'){
+    // Each fighter spends at most one charge, even on a multi-target cast.
+    for(const key of used)if(+board[key].foe===s)gain++
+   }else if(role==='Warrior'){
+    if(damageLog.some(e=>+e.id.startsWith('r-')===s&&+e.target.startsWith('r-')!==s))gain=1
+   }else if(role==='Conqueror'&&arrivals[s])gain=1
+   if(gain){
+    xp=Math.min(fielded?3:1,xp+gain)
+    c.event('xp',id,{xp,gain:xp-t.xp})
+   }
   }
   return {rank,xp,crossed:crossed[s]}
  })
