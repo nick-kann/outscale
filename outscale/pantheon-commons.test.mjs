@@ -481,6 +481,52 @@ for (const seat of [0, 1]) {
     equal(q.unit('mulan').ready, true)
   })
 
+  check('Workshop can save a wounded archer. Periscope can bank a Dive for a boosted shot.', () => {
+    const workshop = table('leonardo', {
+      leonardo: 'B3', santa: 'A3', david: ['D3', {hp: 1}], 'r-robin': 'F3',
+    }, 3)
+    const guard = workshop.play([['r-robin', 'hit', 'D3']])
+    equal(guard.blocked[key('david')], 2)
+    equal(workshop.unit('david').hp, 2)
+    const periscope = table('nemo', {nemo: 'B2', napoleon: 'A3', 'r-monster': 'D4'})
+    periscope.play([['nemo', 'use', 'B4']])
+    equal(periscope.unit('nemo').aegis, 2)
+    equal(periscope.unit('nemo').ready, false)
+    const hit = periscope.play([['nemo', 'hit', 'D4']])
+    equal(hit.damage[key('r-monster')], 5)
+    equal(periscope.unit('nemo').ready, true)
+  })
+
+  check('Mulan can Flank around a goal guard. Medusa can cancel the crossing before movement.', () => {
+    const line = {mulan: 'F3', tin: 'F4', 'r-medusa': 'G3'}
+    const dash = ['mulan', 'use', 'G2']
+    const win = table('mulan', line).play([dash])
+    equal(win.winner, seat)
+    equal(win.crossings[0].id, key('mulan'))
+    const p = table('mulan', line)
+    const stop = p.play([dash, ['r-medusa', 'use', 'F3']])
+    equal(stop.crossings.length, 0)
+    equal(p.unit('mulan').k, tile('F3'))
+    equal(p.unit('mulan').ready, false)
+    equal(p.unit('r-medusa').ready, false)
+  })
+
+  check('Broadside hits through the first enemy and Sleep Dust interrupts a shot but allows a signature', () => {
+    const line = {blackbeard: 'C3', 'r-monster': 'D3', 'r-tin': ['F3', {ready: false}]}
+    const blast = table('robin', line).play([['blackbeard', 'use', 'D3']])
+    equal(blast.damage[key('r-monster')], 2)
+    equal(blast.damage[key('r-tin')], 2)
+    const duel = {sandman: 'C3', 'r-helsing': 'E3'}
+    const dust = ['sandman', 'use', 'E3']
+    const p = table('robin', duel)
+    p.play([dust, ['r-helsing', 'hit', 'C3']])
+    equal(p.unit('sandman').hp, 4)
+    const q = table('robin', duel)
+    q.play([dust, ['r-helsing', 'use', 'C3']])
+    equal(q.unit('sandman').hp, 2)
+    equal(q.unit('r-helsing').sleep, true)
+  })
+
   check('The Mummy must Hold to freeze. Musashi needs a lone opponent.', () => {
     const p = table('mummy', {mummy: 'C3', 'r-monster': 'D3'})
     p.play([['r-monster', 'hit']])

@@ -2,7 +2,7 @@
 
 **Shared board v12** — [All 90 fighters](board/README.md) are playable from [Pantheon Beta](https://playoutscale.com/pantheon/) on the OUTSCALE picker. See [the tournament](playtests/board-90.md), [the Raider follow-up](playtests/raider.md), [Palm and ranged counterplay](playtests/counterplay.md) and [implementation assumptions and replay contract](board/RULES.md). Continue human checks of counterplay and the draft rulings. The game loads the finished fighter clips. Both board builds use the summon and ability drawings from the effects studies.
 
-**Review the [Captain Lab](captains.md#third-pass).** All 90 fighters have playable evolution paths in an opt-in solo duel. Read the [mixed deck study](playtests/mixed.md) before tuning. Compare three Common lineups and inspect each card’s deployment. Try splitting lanes against Stack, compare Guard with Relief and test escorting Florence. Use the [support guide](support.md) to compare forecasts with actual grants. Keep old rooms and the live game on v12. Track next steps in the [backlog](../roadmap.md#devlog-and-backlog).
+**Review the [Captain Lab](captains.md#third-pass).** The [follow-up](playtests/focus.md) tests Mulan, the lowest-scoring Commons and eight decks built around four captains. In the solo lab, inspect a captain to load either of their decks. Compare the same lineup under its second fighter. Test Hunters and Pins against Stack and try saving Medusa’s stone for Flank. Read the [original mixed deck study](playtests/mixed.md) and [support guide](support.md) for context. Keep experimental changes separate from live v12 and existing saves. [Backlog](../roadmap.md#devlog-and-backlog).
 
 | If you are working on… | Start here |
 |---|---|

@@ -6,6 +6,8 @@
 
 All scores are team points per game. A draw earns half a point. Parentheses in the first table show game counts. The study includes 3,656 bot games, many sharing the same deals. Treat these as leads for playtesting. The bots have fixed strategies and the per-fighter samples are small.
 
+See the [follow-up study](focus.md) before tuning. It checks the apparent outliers using more teams and separates Mulan’s own protection and mobility from her teammates’ shields.
+
 ## One slot at a time
 
 The candidate started in hand. As an ordinary teammate, a Common was fielded in 623/720 games (86.5%). The other group appeared in 172/192 games. Bench games stay in the score. For instance, Alexander’s side scored 40.6% in the teammate slot and summoned him just twice. That tells us little about his actual play.

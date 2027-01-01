@@ -25,6 +25,9 @@ with sync_playwright() as pw:
         settled()
         assert page.locator('#catalog button').count() == 90
         tap('results')
+        assert 'Who should lead?' in page.locator('dialog').inner_text()
+        assert 'Periscope' in page.locator('dialog').inner_text()
+        page.locator('dialog summary').first.tap()
         assert '3,656' in page.locator('dialog').inner_text()
         assert 'How do Commons fit?' in page.locator('dialog').inner_text()
         assert page.locator('dialog').evaluate('d => d.scrollWidth <= d.clientWidth')
@@ -38,11 +41,18 @@ with sync_playwright() as pw:
         page.get_by_text('Mixed deck results', exact=True).tap()
         assert 'of 16 games' in page.locator('#card').inner_text()
         page.locator('#supportOnly').uncheck()
+        page.locator('#preset').select_option('Periscope')
+        assert 'Athena' in page.locator('#strategy').inner_text()
+        tap('build Regatta')
+        assert page.locator('#preset').input_value() == 'Regatta'
+        assert 'midfield' in page.locator('#strategy').inner_text()
+        page.locator('#rival').select_option('Hunters')
         page.locator('#preset').select_option('Relief')
         tap('start')
         settled()
         tap('exit')
         tap('quit')
+        page.locator('#rival').select_option('Warband')
         page.locator('#preset').select_option('Harvest')
         page.locator('#changed').check()
         assert page.locator('#catalog button').count() == 33

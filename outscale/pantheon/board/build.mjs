@@ -137,7 +137,8 @@ const captainPage=read('captain-lab.html')
  .replace('<!--WORDMARK-->',()=>read('../../brand/wordmark.svg'))
  .replace('/*DATA*/',()=>[
    'const sprites='+images('.png'), 'const portraits='+images('.webp'),
-   'const tiers='+js(rarity), 'const presets='+js({...readJSON('captain-decks.json'),...readJSON('mixed-decks.json')}),
+   'const tiers='+js(rarity), 'const presets='+js({...readJSON('captain-decks.json'),...readJSON('mixed-decks.json'),...readJSON('focus-decks.json')}),
+   'const followup='+js(readJSON('../playtests/focus-results.json')),
    'const study='+js(readJSON('../playtests/mixed-results.json')),
    'const trials='+js(readJSON('../playtests/captain-results-2.json')),
    core.source,read('captain-lab.js')].join('\n'))

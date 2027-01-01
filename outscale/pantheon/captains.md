@@ -1,6 +1,6 @@
 # Pantheon captain progression and fighter reworks
 
-**Playable solo experiment.** [Build and open Captain Lab](board/README.md#build-and-play) to try any of the 90 fighters or [read the bot results](playtests/mixed.md). The [live game](board/RULES.md) and friend rooms still create v12 matches. Keep their card tables and saved rules intact.
+**Playable solo experiment.** [Build and open Captain Lab](board/README.md#build-and-play) to try any of the 90 fighters or [read the bot results](playtests/focus.md). The [live game](board/RULES.md) and friend rooms still create v12 matches. Keep their card tables and saved rules intact.
 
 [Backlog](../roadmap.md#devlog-and-backlog) · [Shared board handoff](PANTHEON-HANDOFF.md) · [Current match settings](board-design.md#match-settings)
 
@@ -91,6 +91,8 @@ Exploratory Hard bot trials used [v12 at d15d0eb](https://github.com/nick-kann/o
 - The 348 current-income games lasted a median 15 rounds. The 512 captains present for at least one planning round had a median seven turns in play. Applying each XP trigger separately to these histories while preserving recorded summons put III around round 9 for those who could afford it. About 52–57% could reach III. Lowering IV from 4 XP to 3 raised estimated access from 11–24% to 22–31%, leaving a median 3–4 active rounds including the purchase. Most had spent their signature by then. These are timing estimates with unchanged decisions and survival.
 
 ## Balance and playtesting
+
+- [Captain and Common follow-up](playtests/focus.md) covers Mulan’s shield and Flank, two decks built around each of Leonardo, Holmes, Nemo and Mermaid, and a fresh comparison for Blackbeard and Sandman. From a fighter’s card, choose a suggested deck to see the plan. Pick its second card and make them captain to try the same comparison. The simulation variants are confined to the test script.
 
 - [Third pass](playtests/mixed.md) compares all 45 Commons in mixed lineups and tests different sources of team support.
 - [Second pass results, trial commands and limits](playtests/captains-2.md) cover both maps, seat swaps, base-only comparisons, paid progression, early spending and a captain swap. Current bots can reserve a promotion and compare it with recruiting. They still use general tactics.

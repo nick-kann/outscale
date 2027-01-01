@@ -262,6 +262,16 @@ test('Genghis rewards closing the flank and Gilgamesh prefers a lane to himself'
  g.board.mulan=c.spawn('mulan',tile('B4'))
  eq(play(g,{gilgamesh:hit('D4')}).scene.damage,{'r-monster':5})
 })
+test('Manhunt lets Holmes predict a dash off Odin’s mark. A normal step happens too late.',()=>{
+ const s=setup(4,[['holmes','C3'],['odin','B4'],['r-mulan','E4']])
+ s.marks=[{kind:'odin',id:'odin',foe:false,lane:3}]
+ const predict={holmes:cast('E4',{choice:'Skill'})}
+ const dash=play(s,{...predict,'r-mulan':cast('D3')})
+ eq(dash.next.board['r-mulan'].hp,2)
+ eq(dash.next.board['r-mulan'].k,tile('D3'))
+ const walk=play(s,{...predict,'r-mulan':step('E3')})
+ eq(walk.next.board['r-mulan'].hp,3)
+})
 test('Holmes hits on a correct prediction. IV recovers even from a miss',()=>{
  const s=setup(4,[['holmes','B2'],['r-hercules','D2']])
  const order={holmes:cast('D2',{choice:'Move'})}

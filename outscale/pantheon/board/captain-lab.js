@@ -60,18 +60,34 @@ function catalog(){
  draw($('catalog'),picker(ids,'view',pick)||'No matches')
  $('count').textContent=ids.length+' fighters'
 }
+const strategies={
+ Workshop:'Keep Leonardo behind the front line. His row gets a shield before attacks and Santa heals survivors in his row afterward.',
+ Switchyard:'Use Pulley to move a waiting runner around a blocker. Save Baba’s swap for the next obstacle.',
+ Crossfire:'Send Robin or David ahead. Aim their basic, then use Undertow to fire before melee and retreat.',
+ Undercurrent:'Step sideways or back under Napoleon’s protection. After III, Mermaid adds another shield before shots. Try Jack Frost’s retreat.',
+ Manhunt:'Mark a lane with Odin. Predict Skill if the rival can dash clear next round. Ordinary steps happen too late to dodge the mark.',
+ Decoy:'Threaten a crossing with Mulan. Predict how the defender will stop her or use Hook to pull the defender aside.',
+ Periscope:'Change rows at III to bank shield. At IV, fire the next round while protected. Athena can pass shield to Nemo too.',
+ Regatta:'Rush midfield with different runners for XP. Dive past danger, change lanes and line up a protected basic at IV.',
+ Hunters:'Against Stack, use Van Helsing on freshly healed enemies. Save Beowulf for the runner and use Wolf or Lupin to strip shields.',
+ Pins:'Save Medusa’s stone for a runner about to cross. Use Hook and Poseidon to pull apart the formation.'
+}
 function setup(){
  duel=null
  const current=deck[0]===pick
+ const selected=Object.keys(presets).find(n=>presets[n].join()===deck.join())||'custom'
+ const ideas=Object.keys(strategies).filter(n=>presets[n][0]===pick&&n!==selected)
  draw(main,`<div class="layout"><article class="panel" id="card">
   <div class="row quick">${button('toDeck','My deck')}${button('browse','Roster')}${button('start','Play '+short(deck[0]),'primary grow')}</div>
   ${powers(pick)}
   <div class="buttons">${button('captain',current?'★ Your captain':'Make captain','primary',current)}
   ${!deck.includes(pick)?button('replace','Add as teammate'):''}
   ${button('browse','Browse fighters')}</div>
+  ${ideas.length?`<p>Try a deck led by ${heroName(pick)}</p><div class="buttons">${ideas.map(n=>button('build '+n,n)).join('')}</div>`:''}
  </article><div><section class="panel" id="myDeck">
- <div class="row"><h2>Your deck</h2>${select('preset',{custom:'Custom deck',...named(Object.keys(presets))},Object.keys(presets).find(n=>presets[n].join()===deck.join())||'custom')}</div>
+ <div class="row"><h2>Your deck</h2>${select('preset',{custom:'Custom deck',...named(Object.keys(presets))},selected)}</div>
  <small>★ ${heroName(deck[0])} starts in hand. Tap a fighter to inspect.</small>
+ ${strategies[selected]?`<div class="group" id="strategy">${strategies[selected]}</div>`:''}
  <div class="picks">${picker(deck,'view',pick,true)}</div>
  <div class="row"><label>Rival${select('rival',named(Object.keys(presets)),opponent)}</label>
  <label>Arena${select('arena',{valley:'Valley',strand:'Strand'},arena)}</label>
@@ -352,6 +368,7 @@ document.addEventListener('click',e=>{
   const offset=$('catalog').scrollTop
   pick=arg;setup();$('catalog').scrollTop=offset;window.scrollTo(0,0);return
  }
+ case 'build':deck=presets[arg].slice();pick=deck[0];setup();$('myDeck').scrollIntoView();return
  case 'toDeck':$('myDeck').scrollIntoView();return
  case 'browse':$('browse').scrollIntoView();$('search').focus({preventScroll:true});return
  case 'replace':popup('<h2>Replace a teammate</h2><div class="picks">'+picker(deck.slice(1),'swap')+'</div>');return
@@ -397,7 +414,21 @@ function results(){
  const compare=(name,f)=>[name,f(hard,'lookahead'),f(expert,'mcts')]
  const {Common,Comparison}=study.current
  const medic=study.florence
- popup(`<div class="eyebrow">Third playtest · ${study.total.toLocaleString('en-US')} bot duels</div>
+ const {builds,allies,fresh}=followup
+ popup(`<div class="eyebrow">Follow-up · ${followup.total.toLocaleString('en-US')} Hard games</div>
+  <h2>Who should lead?</h2>
+  <p>Two decks per captain. Each pair kept all ten cards, the same opening hand members and the same rivals. Both possible leaders started in hand.</p>
+  ${['leonardo','mermaid','holmes','nemo'].map(id=>`<h3>${heroName(id)}</h3>`+
+    Object.keys(strategies).filter(k=>presets[k][0]===id).map(k=>{
+     const b=builds[k],swap=builds[k+'Swap']
+     return `<div class="group"><b>${k} · ${pct(b.score)}</b><p>${strategies[k]}</p><small>Reached IV in ${b.IV}/${b.games} games. With ${short(presets[k][1])} leading · ${pct(swap.score)}</small></div>`
+    }).join('')).join('')}
+  <small>32 games per leader. Draws count half. Small samples and bot choices can make a big difference.</small>
+  <h3>Mulan and eight supports</h3>
+  <p>Over 32 new deals from both seats, Stack scored ${pct(fresh.Stack.score)} with Mulan and ${pct(fresh.Robin.score)} with Robin. Try Hunters or Pins against Stack.</p>
+  <h3>Commons in mixed decks</h3>
+  <p>In 64 games each, teams with Blackbeard scored ${pct(allies.blackbeard.score)} and teams with Sandman scored ${pct(allies.sandman.score)}. Both did better here than in the smaller Normal test.</p>
+  <details><summary>Previous results · pass three</summary><div class="eyebrow">Third playtest · ${study.total.toLocaleString('en-US')} bot duels</div>
   <h2>How do Commons fit?</h2>
   ${table([['45 Commons',pct(Common.ally.score),pct(Common.captain.score)],['12 others',pct(Comparison.ally.score),pct(Comparison.captain.score)]],'Ally','Captain')}
   <p>One slot changed at a time. Each fighter started in hand for 16 Normal games per role. The comparison includes ten Rares and two Legendaries. Open a fighter’s mixed deck results to see how often they played.</p>
@@ -409,7 +440,7 @@ function results(){
   <small>56 games per deck. Draws count half. The last column counts games that reached round 20.</small>
   <p>Try three all-Common teams first. Then compare Guard’s four original supports with Relief’s four new ones. Stack brings all eight and gives up four attackers.</p>
   <p>Mulan crossed in ${study.teams.fresh.Stack.winsWithCaptainCrossing} of Stack’s ${study.teams.fresh.Stack.wins} wins. With Robin leading the same ten cards, Stack scored ${pct(study.stack.controls.Robin.score)}. Replacing the four new supports with equally priced David, Billy, Aladdin and Loki under Mulan scored ${pct(study.stack.controls.Split.score)}. Try racing the other lane.</p>
-  <div class="group"><b>Protect Florence</b><p>Keep a teammate ahead within two tiles for 1 shield. Across the same 56 Infirmary games, Florence reached IV ${medic.after.IV} times, up from ${medic.before.IV}. Both her abilities and the bot’s positioning changed.</p></div>
+  <div class="group"><b>Protect Florence</b><p>Keep a teammate ahead within two tiles for 1 shield. Across the same 56 Infirmary games, Florence reached IV ${medic.after.IV} times, up from ${medic.before.IV}. Both her abilities and the bot’s positioning changed.</p></div></details>
   <details><summary>Previous results · pass two</summary><div class="eyebrow">Second playtest · ${games.toLocaleString('en-US')} bot duels</div>
   <h2>Captain results</h2>
   <p>Promotions gave energy a second use. Both bots wasted less income.</p>
