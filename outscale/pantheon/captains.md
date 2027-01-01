@@ -11,7 +11,8 @@
 ### Before integration
 
 - [x] **Review the economy and match settings.** [Six fighter slots](playtests/economy.md) are now in the lab. Keep all other settings for human testing.
-- [x] **Review XP thresholds and promotion prices.** [The six-slot comparison](playtests/promotions.md) supports keeping 1/2/3 cumulative XP and 2/2/3 energy. Check whether Commanders have enough chances to spend charges in ordinary play.
+- [x] **Review XP thresholds and promotion prices.** [The six-slot comparison](playtests/promotions.md) supports keeping 1/2/3 cumulative XP and 2/2/3 energy.
+- [x] **Investigate Commander XP.** [Matched XP tests](playtests/classes.md) separate access to final forms from winning. Keep the three triggers for human testing.
 - [ ] **Review unclear or underwhelming kits.** Give the six-slot rules a broad balance test with both seats and maps. Include several lineups for each captain under review.
 - [ ] **Review the draft for integration.** Keep the existing Beta available. Bring the experimental rules into the main game as a separate option for human playtesting. The exact menu label is open. Use versioned rooms and saves, preserve private plans, show promotions and effects in the replay, and verify both players’ perspectives. See the [implementation handoff](#implementation-handoff).
 
@@ -20,7 +21,7 @@
 The standalone lab can preview these matchups now. Run the human tests in the main game once the experimental option supports friend duels.
 
 - [ ] **Defend against Mulan.** Choose Pins against Stack. Save Medusa’s stone for the turn Mulan can cross diagonally with Flank again. Repeat with Hunters, an all-Common team. Record who actually crosses and whether defending Mulan exposed another lane. [Earlier bots stopped Mulan more often but still lost to her team](playtests/focus.md#can-opponents-adapt).
-- [ ] **Check Commander XP.** Play Florence and Zeus. If either stalls at two XP, did the team run out of charges, did the captain go down or did the match end first? Save a charge for a later round in the rematch.
+- [ ] **Check Commander XP.** Play Florence and Zeus. If either stalls at two XP, did the team run out of charges, did the captain go down or did the match end first? Save a charge for a later round in the rematch. Note whether earning XP meant wasting a skill or missing a crossing.
 - [ ] **Check healing, shields and energy.** Play Infirmary with Florence, then make Mulan captain without changing the other cards. Can Florence and Tin keep a moving ally alive? Note the round of each promotion, a summon you delayed to afford it and whether the rival’s next upgrade was clear. Check whether waiting for Mythics still feels too easy.
 - [ ] **Test the trick decks from both sides.** Try Duel against Flankers and swap sides. Can you threaten Achilles’s heel without conceding a crossing? Try Breakaway for speed. Check whether people see how to stop Hook, Piper and the Trojan Horse. Try [ice, graves, decoys and the coffin](playtests/trick-ideas.md) with missing partners. Keep Mulan in the Odysseus core when swapping other cards.
 - [ ] **Review individual kits.** Try both suggested decks for Leonardo, Mermaid, Holmes and Nemo. Can the rival defend Pulley? Does Mermaid sing often enough? [Leonardo’s last two promotion buffs](playtests/song.md) came after his dedicated comparison. His targeted balance retest remains optional.
@@ -54,7 +55,7 @@ The first six drafts became working kits. The roster browser shows price, base s
 
 The solo lab uses `pantheon-captains-9` and `pantheon-bases-9`. Both allow six fighters per side. A summon, a Trojan Horse passenger and an Anubis revival each need a slot. A pending coffin return reserves one. Wukong’s decoys take no extra slots. Live Beta stays at five.
 
-[900 games across five promotion settings](playtests/promotions.md) put Awakening at round 9 and Ascension at round 10 for the median buyer under the current rules. Keep the promotion schedule. Check how often a Commander can earn the third point after spending abilities early.
+[900 games across five promotion settings](playtests/promotions.md) put Awakening at round 9 and Ascension at round 10 for the median buyer under the current rules. Keep the promotion schedule. The [XP follow-up](playtests/classes.md) compares the three triggers with the same captains and tests a second point for two different charge spenders.
 
 ## Eighth pass
 

@@ -32,6 +32,8 @@ Keep the third XP point. Requiring four cuts into time spent playing the final f
 
 ## Check Commanders first
 
+[Follow-up with 24 captains](classes.md) revisits all 35 stalls at two XP and compares the three XP triggers on identical teams.
+
 | Class · 120 players each | Earned 2 XP | Earned 3 XP | Bought III | Bought IV |
 |---|---:|---:|---:|---:|
 | Commander | 98 | 63 | 73 | 38 |

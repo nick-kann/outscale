@@ -52,8 +52,9 @@ The default [`relics-6` calendar](balance/relics-v6.json) uses [proposal 8](rost
 - [x] **Team Draft at $15** — [Relics 6](balance/relics-v6.md) uses 504 newly screened shops and 10,000 simulated finishes per shop. It keeps the 90 recruits, ratings, prices and relic effects. Older challenge links and saves use their original rules.
 - [ ] **Next Team Draft playtest** — Check whether players lean on three $5 recruits or still mix prices and equip relics.
 
-- [ ] **Next Pantheon decisions** — Review unclear kits and Commander progression, then run a broad balance test with six slots. Follow the [Captain Lab checklist](pantheon/captains.md#review-checklist).
+- [ ] **Next Pantheon decisions** — Review unclear kits, then run a broad balance test with six slots. Follow the [Captain Lab checklist](pantheon/captains.md#review-checklist).
 - [ ] **Pantheon human playtests** — Plan a separate experimental option alongside Beta in the main game. Support bots and friend rooms. Test Mulan’s Stack against Pins and Hunters, energy choices, support and trick decks once integrated.
+- [x] **Captain Lab · class XP** — [Replayed 35 Commander stalls and compared XP rules in 1,280 games](pantheon/playtests/classes.md). Keep the current triggers for human testing.
 - [x] **Captain Lab · ninth pass** — Raised the fighter cap to six in the solo lab. [Compared promotion costs and XP requirements in 900 games](pantheon/playtests/promotions.md). Keep the existing schedule. Beta stays at five.
 - [x] **Captain Lab · economy review** — [Compared income, deployment slots, deck size, recruitment timing and Mythic openings](pantheon/playtests/economy.md). No gameplay changes.
 - [x] **Captain Lab · eighth pass** — Removed Spear and both refreshes. [Compared passive Achilles, two Hook teams and Monster with Common replacements](pantheon/playtests/guard.md).
