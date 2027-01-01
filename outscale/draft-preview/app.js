@@ -6,6 +6,25 @@ import { statIcon } from '../../src/shared/stat-icons.js'
 import { draw, sample } from '../pantheon/motion/preview/player.js'
 
 const $ = q=>document.querySelector(q)
+// Keep the original comparison and its shared links intact.
+const pixelReview = new URLSearchParams(location.search).has('pixel')
+const layouts = pixelReview ? {
+ pixel: 'pixel living4',
+ lens: 'pixel living3 lens',
+ view: 'pixel living4 view'
+} : {
+ stage: 'stage',
+ full: 'full',
+ full4: 'full full4 living4',
+ pop: 'full full4 living4 pop',
+ summon: 'summon living4',
+ pixel: 'pixel living4'
+}
+if(pixelReview){
+ document.title='Pixel card preview · OUTSCALE'
+ document.documentElement.classList.add('pixel-review')
+ $('nav').innerHTML='<a href="#pixel">Inspect</a><a href="#lens">Lens 3</a><a href="#view">View card</a>'
+}
 async function json(url) {
   const response = await fetch(url)
   if (!response.ok) throw new Error('Could not load ' + url)
@@ -30,13 +49,12 @@ const left=()=>game.budget-game.cost(team.picks)-game.price(team)
 const src=id=>'/pantheon/sprites/'+id+'.png'
 const short={alexander:'Alexander',earhart:'Earhart',puss:'Puss in Boots',cyclops:'Cyclops',nightingale:'Nightingale',witch:'Wicked Witch',genghis:'Genghis Khan',mummy:'Mummy'}
 const compact={genghis:'Genghis',puss:'Puss',witch:'Witch',arthur:'Arthur'}
-const layouts = {
- stage: 'stage',
- full: 'full',
- full4: 'full full4 living4',
- pop: 'full full4 living4 pop',
- summon: 'summon living4',
- pixel: 'pixel living4'
+const lensIcon=$('#inspect svg').outerHTML
+const viewIcon='<svg viewBox="0 0 16 18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 4h2v11h9v2H0zM4 1h12v12H4z"/><path fill="#302230" d="M6 3h8v8H6z"/><path fill="currentColor" d="M9 4h2v2h2v2h-2v2H9V8H7V6h2z"/></svg>'
+function inspectionHelp(){
+ if(style==='lens')return 'Tap the magnifying glass on a recruit to view their card.'
+ if(style==='view')return 'Tap View card below a recruit to see their portrait.'
+ return 'Turn on Inspect to browse by tapping. Tap Done to return to drafting.'
 }
 const portrait=c=>variant('../'+c.portrait,384)
 const name=c=>(layouts[style].includes('living4')&&compact[c.id])||short[c.id]||c.name
@@ -71,14 +89,18 @@ let actors=[]
 const metal=price=>price<3?'neutral':price<5?'bronze':price<7?'silver':'gold'
 function cardMarkup(c,i){
  const tier=metal(c.price)
- const motes=style==='pixel'?`<div class="sparks" style="--delay:-${i*0.33}s"></div>`:''
+ const spriteOnly=document.body.classList.contains('pixel')
+ const action=style==='lens'||style==='view'
+   ? `<button class="open-card" data-act="inspect" data-id="${c.index}" aria-label="View card for ${c.name}" aria-haspopup="dialog">${style==='lens'?lensIcon:viewIcon+'View card'}</button>`
+   : ''
+ const motes=spriteOnly?`<div class="sparks" style="--delay:-${i*0.33}s"></div>`:''
  const border=style!=='summon'?`<div class="fillet"><i></i><i></i><i></i><i></i></div>`:''
- const ink=style==='pixel'?'':`<div class="art"><img src="${portrait(c)}" alt="" draggable="false"></div>`
+ const ink=spriteOnly?'':`<div class="art"><img src="${portrait(c)}" alt="" draggable="false"></div>`
  return `<div class="unit"><button data-hero="${c.id}" class="card ${realm[c.id]||'red'}" data-metal="${tier}" data-act="pick" data-id="${c.index}">
   <div class="sides"><div class="pair">${ink}<div class="scene">${motes}<canvas width="112" height="96"></canvas></div></div></div>
   <em>$${c.price}</em><span class="assigned"></span>
   <div class="plate"><strong>${name(c)}</strong></div>${border}
- </button>
+ </button>${action}
  </div>`
 }
 const reader=$('#reader')
@@ -202,7 +224,9 @@ function render(){
  clearTimeout(timer)
  $('aside').classList.remove('show')
  const mode=location.hash.slice(1)
- style=Object.hasOwn(layouts,mode)?mode:'pop'
+ style=Object.hasOwn(layouts,mode)?mode:(pixelReview?'pixel':'pop')
+ $('#inspect').hidden=style==='lens'||style==='view'
+ if(inspecting && $('#inspect').hidden)setInspect(false)
  document.body.className='frost living '+layouts[style]
  document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.body).getPropertyValue('--base').trim()
  document.querySelectorAll('nav a').forEach(el=>el.setAttribute('aria-current',el.hash==='#'+style))
@@ -269,10 +293,11 @@ document.addEventListener('click',e=>{
  const n=+el.dataset.id
  switch(el.dataset.act){
  case 'close':modal.close();break
- case 'help':show('Team Draft',`<p>Spend $15 to take down Fenrir across three missions. Pick an opening route, then tap a recruit for the highlighted phase. Hold a recruit to flip the card, or turn on Inspect to browse by tapping. Tap Done to return to drafting. Browsing portraits won’t change your team.</p><p>The $2 tier is neutral. Bronze costs $3–4, silver $5–6 and gold $7–8.</p><p>Each diamond gives that stat more weight. Ratings stay hidden until you lock in.</p><p>The next empty phase lights up automatically. Tap a phase to add backup, or tap a drafted card to remove it. You can equip one relic.</p><p>Each phase is worth 15 points. Score 12 to clear it. Your strongest fit leads, and backups add a fraction of their score.</p><button class="primary" data-act="close">Back to draft</button>`);break
+ case 'help':show('Team Draft',`<p>Spend $15 to take down Fenrir across three missions. Pick an opening route, then tap a recruit for the highlighted phase. Hold a recruit to flip the card. ${inspectionHelp()} Browsing portraits won’t change your team.</p><p>The $2 tier is neutral. Bronze costs $3–4, silver $5–6 and gold $7–8.</p><p>Each diamond gives that stat more weight. Ratings stay hidden until you lock in.</p><p>The next empty phase lights up automatically. Tap a phase to add backup, or tap a drafted card to remove it. You can equip one relic.</p><p>Each phase is worth 15 points. Score 12 to clear it. Your strongest fit leads, and backups add a fraction of their score.</p><button class="primary" data-act="close">Back to draft</button>`);break
  case 'route':team.route=n;missions();break
  case 'slot':if(active===n&&team.picks[n].length){review();break}
  case 'phase':modal.close();active=n;missions();refresh();break
+ case 'inspect':inspect(n);break
  case 'toggle-inspect':setInspect(!inspecting);break
  case 'previous':browse(-1);break
  case 'next':browse(1);break
@@ -336,7 +361,7 @@ document.addEventListener('pointerdown',e=>{
  if(!e.isPrimary||e.button!==0||!grid.contains(e.target))return
  const unit=e.target.closest('.unit')
  if(!unit)return
- const button=e.target.closest('button')
+ const button=e.target.closest('.card')
  if(!button)return
  const id=e.pointerId
  button.setPointerCapture(id)
