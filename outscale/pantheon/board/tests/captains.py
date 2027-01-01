@@ -28,14 +28,38 @@ with sync_playwright() as pw:
         tap('build Trojan')
         assert 'Mulan' in page.locator('#strategy').inner_text()
         assert 'Trojan Horse' in page.locator('#card').inner_text()
-        for name in ['Fishhook', 'Icebox', 'Vanish', 'Duel', 'Mirrors', 'Keelhaul', 'Tripwire', 'Shellgame']:
+        for name in ['Fishhook', 'Icebox', 'Vanish', 'Duel', 'Mirrors', 'Keelhaul', 'Tripwire', 'Shellgame', 'Broadside', 'Stowaway', 'Flankers', 'Breakaway', 'Phalanx']:
             page.locator('#preset').select_option(name)
             assert page.locator('#strategy').inner_text()
             settled()
+        assert 'Achilles’ Heel' in page.locator('#card').inner_text()
+        tap('build Breakaway')
+        tap('start')
+        page.evaluate("""() => {
+            duel.round = 6
+            duel.board.achilles = spawn('achilles', 17, false)
+            duel.board['r-aladdin'] = spawn('r-aladdin', 16, true)
+            duel.board['r-achilles'] = spawn('r-achilles', 33, true)
+            duel.board.aladdin = spawn('aladdin', 34, false)
+            for (const team of duel.teams) team.played.push('achilles','aladdin')
+            battle()
+        }""")
+        settled()
+        assert page.locator('.tile.heel').count() == 2
+        assert 'Heel C3' in page.locator('.heelHint').first.inner_text()
+        assert 'lethal basic' in page.locator('.heelHint').last.inner_text()
+        tap('tile 34')
+        tap('mode Attack')
+        tap('tile 33')
+        assert page.locator('[data-do="clear aladdin"]').count() == 1
+        tap('exit')
+        tap('quit')
         page.locator('#preset').select_option('Workshop')
         assert 'once on awakening' in page.locator('#card').inner_text()
         assert 'linked basic' in page.locator('#card').inner_text()
         tap('results')
+        assert 'Who guards the heel?' in page.locator('dialog').inner_text()
+        assert 'Hercules' in page.locator('dialog').inner_text()
         assert 'Does the trick help?' in page.locator('dialog').inner_text()
         assert 'Tripwire' in page.locator('dialog').inner_text()
         assert '640 Hard games' in page.locator('dialog').text_content()
@@ -47,7 +71,7 @@ with sync_playwright() as pw:
         assert page.locator('dialog').evaluate('d => d.scrollWidth <= d.clientWidth')
         page.locator('dialog form button').tap()
         page.locator('#revised').check()
-        assert page.locator('#catalog button').count() == 2
+        assert page.locator('#catalog button').count() == 3
         page.locator('#revised').uncheck()
         page.locator('#supportOnly').check()
         assert page.locator('#catalog button').count() == 11
@@ -69,7 +93,7 @@ with sync_playwright() as pw:
         page.locator('#rival').select_option('Warband')
         page.locator('#preset').select_option('Harvest')
         page.locator('#changed').check()
-        assert page.locator('#catalog button').count() == 33
+        assert page.locator('#catalog button').count() == 34
         page.locator('#search').fill('Florence')
         tap('view nightingale')
         assert 'On a step or basic' in page.locator('#card').inner_text()

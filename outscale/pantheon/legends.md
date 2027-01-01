@@ -2,7 +2,7 @@
 
 Use these examples to review the [captain trial](captains.md) with a friend. Read one row, cover the last column and ask how the other player could answer. The examples describe the experimental rules. The [shared board](board/RULES.md) keeps v12.
 
-The [card definitions](board/legends.js) supply the trial’s class, deck plan, counter, Awakening and Ascension. Current base cards come from [board abilities](board-abilities.md) and [collection ideas](collection-ideas.md). Ten base mechanics change in this group, marked **★** below. The Genie’s shorter wording allows for a second wish at IV. All stats and prices stay the same.
+The [card definitions](board/legends.js) supply the trial’s class, deck plan, counter, Awakening and Ascension. Current base cards come from [board abilities](board-abilities.md) and [collection ideas](collection-ideas.md). Eleven base mechanics change in this group, marked **★** below. The Genie’s shorter wording allows for a second wish at IV. All stats and prices stay the same.
 
 The captain starts on the left and advances from A toward G. Assume IV, a ready charge, open terrain and surviving fighters unless specified. Examples at III use the same position without the IV effect. Ordinary steps happen after melee. A jump or teleport happens before melee. Adjacency requires a shared edge. Touching includes diagonals.
 
@@ -30,7 +30,7 @@ The captain starts on the left and advances from A toward G. Assume IV, a ready 
 
 | Captain | Try this | A rival’s answer |
 |---|---|---|
-| Achilles | Trade basics from C4 against an enemy on D4. Achilles deals 7 and blocks theirs. | Attack with a second fighter from C3 or use a signature. |
+| Achilles ★ | Face D4 from C4 to block their basic at IV. Use Spear to strike for 4 before melee. Protect B4 with a teammate. | Jump from D4 to B4 with Aladdin. Next round a basic that lands from B4 kills through shields. Side attacks and signatures also work normally. |
 | King Arthur | Stay at B2 while an ally moves B3 to C3. That ally banks 2 shield. Even one ally within 2 gets the IV attack bonus at reveal. | Contest C3 to deny the marching shield. |
 | Baba Yaga ★ | Swap B2 with a wounded ally on Hold at C2. Both gain 3 shield. The ally heals 2 at round end and the hut is ready again. | Pull Baba away to contest the swap. |
 | Cerberus | Hold at B3 to bite a runner entering D2 for 2 after Move. | Reach D1 instead or shoot from outside the zone. |

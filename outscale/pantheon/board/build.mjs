@@ -137,8 +137,9 @@ const captainPage=read('captain-lab.html')
  .replace('<!--WORDMARK-->',()=>read('../../brand/wordmark.svg'))
  .replace('/*DATA*/',()=>[
    'const sprites='+images('.png'), 'const portraits='+images('.webp'),
-   'const tiers='+js(rarity), 'const tricks='+js(readJSON('trick-decks.json')),
+   'const tiers='+js(rarity), 'const tricks='+js({...readJSON('trick-decks.json'),...readJSON('formation-decks.json')}),
    'const presets={...'+js({...readJSON('captain-decks.json'),...readJSON('mixed-decks.json'),...readJSON('focus-decks.json')})+',...tricks}',
+   'const heelTrial='+js(readJSON('../playtests/heel-results.json')),
    'const trickTrial='+js(readJSON('../playtests/trick-results.json')),
    'const songTrial='+js(readJSON('../playtests/song-results.json')),
    'const followup='+js(readJSON('../playtests/focus-results.json')),

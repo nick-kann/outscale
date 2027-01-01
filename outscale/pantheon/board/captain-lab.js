@@ -8,7 +8,7 @@ const earn={
  Conqueror:'Reach midfield or beyond by friendly movement. Each fighter counts once.'
 }
 let deck=presets.Harvest.slice(),pick='reaper',query='',tier='All',role='All',changed=false,opponent='Warband',arena='valley',level='tactics'
-const revised=new Set(['mermaid','leonardo'])
+const revised=new Set(['mermaid','leonardo','achilles'])
 const supporters=new Set(['mermaid','nightingale','santa','bigfoot','toothfairy','tin','leonidas','napoleon','alexander','leonardo','michael'])
 let updated=false,supportOnly=false
 let duel,plan,focus,mode,log,seed,busy=false,choices=[]
@@ -29,7 +29,7 @@ function popup(html){
 const kitOf=id=>fighterKits[baseId(id)]
 const titleOf=id=>kitOf(id).title||cards[id][5]
 function mixedCard(id){
- if(revised.has(baseId(id))){
+ if(['mermaid','leonardo'].includes(baseId(id))){
   const r=songTrial.groups[baseId(id)]
   return `<details><summary>Mixed deck results</summary>
    ${baseId(id)==='leonardo'?'<small>Before the latest III and IV buffs</small>':''}
@@ -74,7 +74,12 @@ const strategies={
  Icebox:'At III, step away with Snow Queen, set Tesla’s trap on her ice, then lure a fighter onto it with Piper. Change lanes while Tesla arms the trap to escape.',
  Tripwire:'Mark a Tesla trap beside Piper. Pull an enemy exactly onto it for extra damage at III. Stay more than 2 steps from the trap to avoid the combo.',
  Vanish:'Send Invisible Man down one lane and Cheshire down another. Vanish to dodge a direct shot. A broadside can still catch him, and he must be visible to cross.',
- Duel:'Challenge a defender with Achilles and dare them to trade attacks. Use Genghis to surround them. Hit Achilles with a second fighter to bypass his parry.',
+ Duel:'Hook a defender into Achilles’s lane. Cover the heel with Florence. A spear dash may leave a gap for a jumper.',
+ Phalanx:'March Achilles with Tin and Alexander. Follow him into the marked tile to guard his heel. Force the formation apart with pulls.',
+ Breakaway:'Push straight with Achilles while Peter and Aladdin jump down the other lane. Watch for a rival landing behind Achilles.',
+ Flankers:'Jump over Achilles with Aladdin or Peter. Next round, attack from his marked heel to kill through shields. He can dash out of reach.',
+ Broadside:'Let Hook, Ahab and Piper bring enemies together. Sweep the group with Thor or Cerberus. Avoid lining up.',
+ Stowaway:'Let Odysseus deliver Cerberus to bite a crowd, or sneak in a runner if they spread out. Keep one slot free.',
  Mirrors:'Walk Perseus into a firing lane. Reflect a distant basic with Mirror Shield while Aladdin jumps past. Wait out the mirror or strike up close.',
  Shellgame:'Get Baba ahead of a runner, then swap with them while they Hold. They take the lead with 3 shield. A rival pull can disrupt the swap.',
  Workshop:'Slide Robin into Leonardo’s row while he shoots. He gets 2 shield now and row protection next round.',
@@ -104,7 +109,10 @@ function setup(){
  <div class="row"><h2>Your deck</h2>${select('preset',{custom:'Custom deck',...named(Object.keys(presets))},selected)}</div>
  <details id="trickList"><summary>Try a trick deck</summary>
  <small>Choose a preset to load ten cards and see how to pull off the trick.</small>
- <div class="buttons">${Object.keys(tricks).map(n=>button('build '+n,n)).join('')}</div></details>
+ ${['achilles','odysseus','hook',null].map(id=>{
+  const names=Object.keys(tricks).filter(k=>id?tricks[k][0]===id:!['achilles','odysseus','hook'].includes(tricks[k][0]))
+  return '<small>'+(id?heroName(id):'More tricks')+'</small><div class="buttons">'+names.map(n=>button('build '+n,n)).join('')+'</div>'
+ }).join('')}</details>
  <small>★ ${heroName(deck[0])} starts in hand. Tap a fighter to inspect.</small>
  ${strategies[selected]?`<div class="group" id="strategy">${strategies[selected]}</div>`:''}
  <div class="picks">${picker(deck,'view',pick,true)}</div>
@@ -119,7 +127,7 @@ function setup(){
  <label>Class${select('role',named(['All',...Object.keys(earn)]),role)}</label></div>
  <label class="toggle"><input type="checkbox" id="supportOnly" ${supportOnly?'checked':''}> Repeatable team heals or shields at base</label>
  <label class="toggle"><input type="checkbox" id="changed" ${changed?'checked':''}> Show reworked base abilities only</label>
- <label class="toggle"><input type="checkbox" id="revised" ${updated?'checked':''}> Updated in pass four · ${revised.size} fighters</label>
+ <label class="toggle"><input type="checkbox" id="revised" ${updated?'checked':''}> Recently updated · ${revised.size} fighters</label>
  <div class="picks" id="catalog"></div></section></div></div>`)
  $('search').value=query
  $('search').oninput=e=>{query=e.target.value;catalog()}
@@ -177,6 +185,7 @@ const owner=id=>id.startsWith('r-')?'Rival':'You'
 const who=id=>owner(id)+' · '+short(id)
 function describe(o,id){
  if(o.kind==='hold')return 'Hold'
+ if(o.skill&&baseId(id)==='achilles')return 'Spear · '+label(o.k)
  if(o.kind==='leonardo')return `Pulley · ${short(o.victim)} to ${label(o.landing)} · ${o.other?'Attack '+short(o.other)+' '+label(o.order.k):'Hold'}`
  if(o.kind==='vanish')return 'Vanish'
  const act=o.skill?(o.kind==='sentence'?'Death Sentence':titleOf(id)):o.follow?'Follow':o.tileShot?'Aim':category(o)
@@ -202,14 +211,23 @@ function warning(m){
  const tiles=[m.k!=null&&label(m.k),m.lane!=null&&'row '+(m.lane+1),m.column!=null&&'column '+label(m.column)[0]].filter(Boolean)
  return [who(m.id),m.kind==='sentence'?'Death Sentence −'+m.amount:m.kind,m.target&&short(m.target),...tiles,m.due===true?'due now':m.due===false?'next round':''].filter(Boolean).join(' · ')
 }
+function heelWarnings(index){
+ return units(duel.board).filter(u=>baseId(u.id)==='achilles'&&heelTile(u)!=null).map(u=>{
+  const k=heelTile(u),v=index.tiles[k]
+  const threat=v&&v.foe!==u.foe&&legal(duel.board,v,duel.round,index,[]).some(o=>isBasic(o)&&o.victim===u.id)
+  return `<small class="notice heelHint">${who(u.id)} · Heel ${label(k)} · ${threat?short(v.id)+' can land a lethal basic':'A basic from here kills through shields'}</small>`
+ }).join('')
+}
 function boardHTML(index,replay=false){
+ const heels=index.sides.flat().filter(u=>baseId(u.id)==='achilles').map(heelTile)
  const legalTiles=replay?[]:targets().map(o=>o.k)
  return cells.map(k=>{
   const drop=!replay&&plan.drops.find(d=>d.k===k),u=index.tiles[k]||drop
   const danger=!replay&&duel.marks.some(m=>m.kind!=='grave'&&(m.k===k||m.lane===Y(k)||m.column===X(k)||u&&m.target===u.id))
-  const css=['tile',X(k)===0?'home':X(k)===6?'goal':X(k)===3&&index.tiles.event==='ridge'?'ridge':'',danger&&'mark',
+  const heel=heels.includes(k)
+  const css=['tile',heel&&'heel',X(k)===0?'home':X(k)===6?'goal':X(k)===3&&index.tiles.event==='ridge'?'ridge':'',danger&&'mark',
     index.walls.has(k)&&'wall',legalTiles.includes(k)&&'target',!replay&&u&&u.id===focus&&'active',drop&&'drop',u?.foe&&'rival',!replay&&plan.orders[u?.id]&&'planned'].filter(Boolean).join(' ')
-  return `<button class="${css}" ${replay?'tabindex="-1"':'data-do="tile '+k+'"'} aria-label="${label(k)} ${u?who(u.id):'empty'}">${u?sprite(u.id)+'<span>'+u.hp+'</span>'+(u.rank?'<em>'+ranks[u.rank]+'</em>':''):''}</button>`
+  return `<button class="${css}" ${replay?'tabindex="-1"':'data-do="tile '+k+'"'} aria-label="${label(k)} ${u?who(u.id):'empty'}${heel?' · Achilles heel':''}">${heel?'<b aria-hidden="true">!</b>':''}${u?sprite(u.id)+'<span>'+u.hp+'</span>'+(u.rank?'<em>'+ranks[u.rank]+'</em>':''):''}</button>`
  }).join('')
 }
 function slots(){
@@ -249,6 +267,7 @@ function battle(){
  <div class="row"><b>Round ${round}/20</b><small>${terrain}</small>${button('exit','Decks')}</div>
  <div class="row">${teams.map(capTile).join('')}</div>
  <div class="board">${boardHTML(index)}</div>
+ ${done?'':heelWarnings(index)}
  ${marks.filter(m=>m.kind!=='grave').map(m=>'<small class="notice">'+warning(m)+'</small>').join('')}
  ${done?`<h2>${end}</h2><div class="buttons">${button('start','Rematch','primary')}${button('exit','Change deck')}</div>`:
  `<div class="row"><b>${balance()} energy · ${slots()}/5</b>${next||'<small>'+kit.class+' · '+t.xp+' XP</small>'}</div>
@@ -294,6 +313,8 @@ function record(scene,next){
   if(e.phase==='arrival')lines.push(name+' arrived at '+label(e.k))
   if(e.phase==='cast')lines.push(name+' used '+describe(scene.orders[e.id],e.id))
   if(e.phase==='score')lines.push(name+' crossed')
+  if(e.heel)lines.push(name+' struck the heel of '+short(e.target)+' · lethal through shields')
+  if(e.guard)lines.push(who(e.target)+' blocked '+e.guard+' from the front')
   if(e.loss!=null)lines.push(name+' → '+short(e.target)+' · '+(e.loss?'−'+e.loss+' HP':'blocked'))
  }
  for(const {id,to,clash} of scene.steps)lines.push(who(id)+(clash?' clashed at ':' → ')+label(to))
@@ -437,8 +458,21 @@ function results(){
  const g=songTrial.groups
  const builds={...followup.builds,...g},allies=followup.allies
  const song=g.Crossfire,duet=g.Undercurrent,shop=g.Workshop,yard=g.Switchyard
- popup(`<div class="eyebrow">Trick decks · ${trickTrial.games} Hard games</div>
+ const {builds:variants,cores}=heelTrial
+ const teams=['Duel','Phalanx','Breakaway'].map(name=>variants[name])
+ const total=field=>teams.reduce((n,t)=>n+t[field],0)
+ popup(`<div class="eyebrow">Deck variants · ${heelTrial.games} Hard games</div>
+  <h2>Who guards the heel?</h2>
+  <p>Keep ${cores.achilles.map(short).join(', ')}. Change the other six cards. Each version played the same 64 games. Hercules has the same price, stats and XP class.</p>
+  ${table(['Duel','Phalanx','Breakaway'].map(k=>[k,pct(variants[k].score),pct(variants[k].hercules.score)]),'Achilles','Hercules')}
+  <p>Across ${total('games')} games, rivals had a legal basic from the heel in ${total('open')} rounds. They landed ${total('kills')} lethal hits. Try playing Flankers against Phalanx.</p>
+  <h3>Two builds per captain</h3>
+  ${['hook','odysseus'].map(id=>'<p>'+cores[id].map(short).join(' · ')+'</p><small>'+
+    Object.keys(variants).filter(k=>presets[k][0]===id).map(k=>k+' '+pct(variants[k].score)).join(' · ')+'</small>').join('')}
+  <small>64 games per team. Different hands and bot choices can swing the scores.</small>
+  <div class="eyebrow">Trick decks · ${trickTrial.games} Hard games</div>
   <h2>Does the trick help?</h2>
+  <small>Earlier test · Achilles used the old Duel ability here.</small>
   <p>Same deals, both sides. The second score shows what happened when the captain couldn’t use their signature. Teammates kept all their abilities.</p>
   ${table(Object.entries(trickTrial.decks).map(([name,r])=>[name+' · '+r.games,pct(r.score),pct(r.without)]),'With','Without')}
   <small>Games per version beside each deck. Draws count half. Removing a skill changes the bot’s choices and can slow promotions. Use the deck menu to try each trick and its counter.</small>

@@ -1,0 +1,250 @@
+{
+  "games": 1088,
+  "builds": {
+    "Duel": {
+      "games": 64,
+      "score": 55.47,
+      "wins": 35,
+      "draws": 1,
+      "used": 43,
+      "exposed": 3,
+      "active": 56,
+      "fielded": 59,
+      "turns": 389,
+      "uses": 59,
+      "open": 3,
+      "attempts": 1,
+      "kills": 1,
+      "guards": 30,
+      "prevented": 68,
+      "fell": 7,
+      "crossed": 21,
+      "old": {
+        "score": 56.25,
+        "better": 5,
+        "worse": 6
+      },
+      "hercules": {
+        "score": 53.13,
+        "better": 13,
+        "worse": 12
+      }
+    },
+    "Phalanx": {
+      "games": 64,
+      "score": 50,
+      "wins": 30,
+      "draws": 4,
+      "used": 44,
+      "exposed": 2,
+      "active": 56,
+      "fielded": 60,
+      "turns": 432,
+      "uses": 59,
+      "open": 2,
+      "attempts": 2,
+      "kills": 2,
+      "guards": 34,
+      "prevented": 77,
+      "fell": 5,
+      "crossed": 19,
+      "old": {
+        "score": 50,
+        "better": 7,
+        "worse": 5
+      },
+      "hercules": {
+        "score": 35.94,
+        "better": 14,
+        "worse": 10
+      }
+    },
+    "Breakaway": {
+      "games": 64,
+      "score": 73.44,
+      "wins": 46,
+      "draws": 2,
+      "used": 34,
+      "exposed": 1,
+      "active": 46,
+      "fielded": 51,
+      "turns": 251,
+      "uses": 51,
+      "open": 1,
+      "attempts": 1,
+      "kills": 0,
+      "guards": 19,
+      "prevented": 44,
+      "fell": 2,
+      "crossed": 11,
+      "old": {
+        "score": 75,
+        "better": 3,
+        "worse": 3
+      },
+      "hercules": {
+        "score": 63.28,
+        "better": 11,
+        "worse": 7
+      }
+    },
+    "Keelhaul": {
+      "games": 64,
+      "score": 54.69,
+      "wins": 33,
+      "draws": 4,
+      "used": 54,
+      "exposed": 0,
+      "active": 64,
+      "fielded": 64,
+      "turns": 587,
+      "uses": 64,
+      "open": 0,
+      "attempts": 0,
+      "kills": 0,
+      "guards": 0,
+      "prevented": 0,
+      "fell": 42,
+      "crossed": 7
+    },
+    "Broadside": {
+      "games": 64,
+      "score": 47.66,
+      "wins": 29,
+      "draws": 3,
+      "used": 54,
+      "exposed": 0,
+      "active": 64,
+      "fielded": 64,
+      "turns": 553,
+      "uses": 69,
+      "open": 0,
+      "attempts": 0,
+      "kills": 0,
+      "guards": 0,
+      "prevented": 0,
+      "fell": 32,
+      "crossed": 5
+    },
+    "Trojan": {
+      "games": 64,
+      "score": 46.09,
+      "wins": 28,
+      "draws": 3,
+      "used": 63,
+      "exposed": 0,
+      "active": 64,
+      "fielded": 64,
+      "turns": 619,
+      "uses": 63,
+      "open": 0,
+      "attempts": 0,
+      "kills": 0,
+      "guards": 0,
+      "prevented": 0,
+      "fell": 34,
+      "crossed": 7
+    },
+    "Stowaway": {
+      "games": 64,
+      "score": 47.66,
+      "wins": 30,
+      "draws": 1,
+      "used": 64,
+      "exposed": 0,
+      "active": 64,
+      "fielded": 64,
+      "turns": 575,
+      "uses": 64,
+      "open": 0,
+      "attempts": 0,
+      "kills": 0,
+      "guards": 0,
+      "prevented": 0,
+      "fell": 28,
+      "crossed": 7
+    }
+  },
+  "flankers": {
+    "Duel": {
+      "games": 64,
+      "score": 50.78,
+      "wins": 32,
+      "draws": 1,
+      "used": 32,
+      "exposed": 1,
+      "active": 42,
+      "fielded": 50,
+      "turns": 281,
+      "uses": 45,
+      "open": 1,
+      "attempts": 1,
+      "kills": 1,
+      "guards": 18,
+      "prevented": 35,
+      "fell": 2,
+      "crossed": 13
+    },
+    "Phalanx": {
+      "games": 64,
+      "score": 42.19,
+      "wins": 27,
+      "draws": 0,
+      "used": 34,
+      "exposed": 3,
+      "active": 44,
+      "fielded": 52,
+      "turns": 301,
+      "uses": 50,
+      "open": 3,
+      "attempts": 3,
+      "kills": 3,
+      "guards": 16,
+      "prevented": 32,
+      "fell": 4,
+      "crossed": 12
+    }
+  },
+  "cores": {
+    "achilles": [
+      "achilles",
+      "hook",
+      "leonidas",
+      "nightingale"
+    ],
+    "hook": [
+      "hook",
+      "ahab",
+      "piper"
+    ],
+    "odysseus": [
+      "odysseus",
+      "mulan",
+      "peter"
+    ]
+  },
+  "repeat": {
+    "games": 64,
+    "score": 63.28,
+    "wins": 39,
+    "draws": 3,
+    "used": 33,
+    "exposed": 1,
+    "active": 43,
+    "fielded": 51,
+    "turns": 232,
+    "uses": 47,
+    "open": 1,
+    "attempts": 0,
+    "kills": 0,
+    "guards": 18,
+    "prevented": 41,
+    "fell": 0,
+    "crossed": 7,
+    "hercules": {
+      "score": 64.84,
+      "better": 8,
+      "worse": 12
+    }
+  }
+}

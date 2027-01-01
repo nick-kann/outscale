@@ -124,7 +124,7 @@ function exchange(state,plans,record=true){
   case 'tesla':mark(id,'trap',{k:o.k});break
   case 'snowqueen':for(const k of [o.k,o.second])mark(id,'wall',{k});break
   case 'pigs':mark(id,'cover',{k:o.k,life:2});break
-  case 'achilles':if(direct(v))mark(id,'duel',{target:v});break
+  case 'achilles':if(!evolved&&direct(v))mark(id,'duel',{target:v});break
   case 'nightingale':heal(v,3);break
   case 'genie':
    if(o.choice==='Life')heal(v,4)
@@ -248,10 +248,12 @@ function exchange(state,plans,record=true){
  const retaliation=new Set(),launched=new Set()
  const warActive=casts.some(c=>c.type==='ares')
  const dealt=warActive&&new Set(),received=warActive&&new Set()
- function wound(id,v,n,phase,pierce=false,bypass=false,origin,spirit,basic=false){
+ function wound(id,v,n,phase,pierce=false,bypass=false,origin,spirit,basic=false,heel=false){
   const t=work[v]
   if(!t||stone.has(v)||n<=0)return 0
-  let loss=n
+  const frontal=evolved&&basic&&!heel&&typeOf(v)==='achilles'&&straightAhead(t,work[id].k)
+  const guard=frontal?Math.min(n,t.rank===4?n:2):0
+  let loss=n-guard
   if(!bypass){
    if(typeOf(v)==='tin'&&t.ready&&distance(origin??(work[id]||board[id]||t).k,t.k)>1){
     trigger(v);armor[v]=2
@@ -280,6 +282,8 @@ function exchange(state,plans,record=true){
   }
   if(record){
    const hit={target:v,k:t.k,amount:n,loss:taken,hp:t.hp}
+   if(heel&&taken)hit.heel=true
+   if(guard)hit.guard=guard
    if(spirit)Object.assign(hit,{origin,spirit})
    if(first)hit.stage=stage
    event(phase,id,hit)
@@ -290,12 +294,19 @@ function exchange(state,plans,record=true){
   return taken
  }
  function strike(id,v,n,special=true,pierce=false,phase='hit',origin,spirit){
+  // Only a named basic from the visible starting square can execute.
+  // Check after dodges, interrupts and redirects, before applying shields.
+  const heel=evolved&&!special&&n>0&&typeOf(v)==='achilles'&&orders[id]?.victim===v&&board[id].k===heelTile(board[v])
+  if(heel){
+   n=work[v].hp
+   pierce=true
+  }
   if(record){
    const attack={id,v,stage,amount:n,skill:special,pierce,phase}
    if(spirit)Object.assign(attack,{origin,spirit})
    attacks.push(attack)
   }
-  return wound(id,v,n,phase,pierce,false,origin,spirit,!special)
+  return wound(id,v,n,phase,pierce,false,origin,spirit,!special,heel)
  }
  const canMove=id=>work[id]?.hp&&!locked.has(id)&&!stone.has(id)&&!saved.includes(id)
  const occupied=k=>units(work).some(t=>t.hp&&t.k===k)

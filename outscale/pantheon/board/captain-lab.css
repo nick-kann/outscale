@@ -71,6 +71,9 @@ dialog .buttons{margin:7px 0}
 .tile em{background:#211f29;color:#ffdb84;top:0;left:0;right:auto;bottom:auto;font-size:11px}
 .tile.planned:before{content:'✓';color:#9cffe4;background:#15161c;position:absolute;top:0;right:0;padding:0 2px;z-index:1}
 .tile.drop img{opacity:.6}
+.tile.heel{outline:2px dashed #ffc278;outline-offset:-3px}
+.tile.heel b{position:absolute;bottom:0;left:0;z-index:1;background:#ffbf67;color:#291709;font:bold 12px/1.25 system-ui;padding:0 4px;border-radius:3px}
+.heelHint{display:block;margin-top:4px}
 .battle .panel{padding:12px}
 .battle .picks{margin:6px 0}
 .battle .picks img{max-width:48px}

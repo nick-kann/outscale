@@ -1,6 +1,6 @@
 # Pantheon captain progression and fighter reworks
 
-**Playable solo experiment.** [Build and open Captain Lab](board/README.md#build-and-play) to try any of the 90 fighters or [read the trick deck results](playtests/tricks.md). The [live game](board/RULES.md) and friend rooms still create v12 matches. Keep their card tables and saved rules intact.
+**Playable solo experiment.** [Build and open Captain Lab](board/README.md#build-and-play) to try any of the 90 fighters or [read the deck comparisons](playtests/heel.md). The [live game](board/RULES.md) and friend rooms still create v12 matches. Keep their card tables and saved rules intact.
 
 [Backlog](../roadmap.md#devlog-and-backlog) · [Shared board handoff](PANTHEON-HANDOFF.md) · [Current match settings](board-design.md#match-settings)
 
@@ -13,7 +13,7 @@
 
 ## First fighter drafts
 
-The first six drafts became working kits. The roster browser shows price, base stats, XP condition, all four ranks, partners and a counter. Filter by rarity or class, or check **Show reworked base abilities only** to see all 33 mechanical changes from v12. Use **Updated in pass four** for The Little Mermaid and Leonardo da Vinci. Expand **Compare with v12** on a changed card. The Genie also has a wording clarification.
+The first six drafts became working kits. The roster browser shows price, base stats, XP condition, all four ranks, partners and a counter. Filter by rarity or class, or check **Show reworked base abilities only** to see all 34 mechanical changes from v12. Use **Recently updated** for Achilles, The Little Mermaid and Leonardo da Vinci. Expand **Compare with v12** on a changed card. The Genie also has a wording clarification.
 
 | Roster | First deck to try | Source |
 |---|---|---|
@@ -25,9 +25,15 @@ The first six drafts became working kits. The roster browser shows price, base s
 
 **Make support repeatable.** [Eleven ordinary recruits](support.md) can heal or shield teammates repeatedly. Let a healer help while the team advances. Holding position can still pay more when several allies are hurt. Use the forecast to decide whether to risk a formation and the [replay measurements](playtests/captains-2.md#support-in-56-infirmary-games) to distinguish a grant from HP actually saved.
 
+## Fifth pass
+
+The lab uses `pantheon-captains-5` and `pantheon-bases-5`. Achilles replaces the old Duel mark with a lethal weak spot. The homeward tile is marked at planning. A named basic from there that connects kills him through shields. A newly created flank has to wait until the next plan. Only basics from straight ahead get reduced. See [the rules, counters and team tests](playtests/heel.md).
+
+**Build a family of decks.** A recognizable trick should leave room for different teams. Keep the captain and a few partners, then change the remaining cards to pursue a different way to win. Check whether the trick still works, whether the opponent can answer it, and whether the captain is actually doing the work. One outstanding list can hide an overly narrow role. See [ideas for review](playtests/trick-ideas.md).
+
 ## Fourth pass
 
-The lab currently uses `pantheon-captains-4.1` and `pantheon-bases-4`. Siren Song and the option to attack during Pulley work for ordinary recruits. The [640 Hard games](playtests/song.md) predate the small captain buff to Leonardo. They repeat the earlier deals with the revised abilities and bot decisions.
+The previous rules used `pantheon-captains-4.1` and `pantheon-bases-4`. Siren Song and the option to attack during Pulley work for ordinary recruits. The [640 Hard games](playtests/song.md) predate the small captain buff to Leonardo. They repeat the earlier deals with the revised abilities and bot decisions.
 
 - **The Little Mermaid** replaces Undertow with Siren Song. Choose Skill and tap her tile to heal every teammate within 2 for 2 before attacks. Each surviving teammate who dealt HP damage with a basic and ends within 2 heals 1 while she survives. At III, both heals reach 3. At IV, Encore readies the song on promotion and each time her own basic deals HP damage.
 - **Leonardo da Vinci** lets the passenger Hold or make one legal basic from the starting tile during Pulley. The slide and 2 shield still work. Both sides can slide directly into his row. At III he still protects his row for 2 and now readies Pulley once when he awakens. At IV the linked basic also deals 1 extra damage. He retains the round-by-round refresh and the passenger’s 2 shield next round. These promotion changes have rules tests only.

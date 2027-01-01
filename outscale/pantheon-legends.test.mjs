@@ -198,13 +198,61 @@ test('Thor cannot throw twice while his hammer is still in flight',()=>{
  eq(play(warning).next.board.thor.ready,true)
 })
 
-test('Achilles blocks his trading partner while a second attacker still deals damage',()=>{
- const s=setup(4,[['achilles','C4'],['r-hercules','D4']])
- const trade={achilles:hit('D4'),'r-hercules':hit('C4')}
- eq(play(s,trade).scene.damage,{'r-hercules':7})
- s.board['r-mulan']=c.spawn('mulan',tile('C3'),true)
- eq(play(s,trade).scene.damage,{'r-hercules':7})
- eq(play(s,{...trade,'r-mulan':hit('C4')}).scene.damage,{'r-hercules':7,achilles:2})
+test('Achilles only guards basics down his row. An aimed shot also checks the impact row',()=>{
+ const rows=[['achilles','C4'],['r-hercules','D4'],['r-mulan','C3']]
+ const trade={achilles:hit('D4'),'r-hercules':hit('C4'),'r-mulan':hit('C4')}
+ const ordinary=play(setup(1,rows),trade)
+ eq(ordinary.next.board.achilles.hp,7-(c.cards.hercules[3]-2)-2)
+ eq(ordinary.scene.blocked.achilles,2)
+ const ascended=play(setup(4,rows),trade)
+ eq(ascended.next.board.achilles.hp,9)
+ eq(ascended.scene.blocked.achilles,c.cards.hercules[3])
+ eq(play(setup(4,rows),{'r-hercules':cast('C4')}).scene.damage.achilles,3)
+ const aim=setup(4,[['achilles','C3'],['r-robin','F4']])
+ eq(play(aim,{achilles:step('C4'),'r-robin':{...hit('C4'),tileShot:true}}).scene.blocked.achilles,2)
+})
+test('Spear hits before melee and refreshes only when promoted to III or IV',()=>{
+ const s=setup(2,[['achilles','C4'],['r-beowulf','E4']])
+ const p=play(s,{achilles:cast('E4')},0)
+ eq(p.next.board.achilles.k,tile('D4'))
+ eq(p.next.board.achilles.ready,true)
+ eq(p.next.board['r-beowulf'].hp,3)
+ eq(p.next.marks.some(m=>m.kind==='duel'),false)
+ const q=play(p.next,{achilles:cast('E4'),'r-beowulf':hit('D4')})
+ eq(q.next.board['r-beowulf'],undefined)
+ eq(q.next.board.achilles.ready,false)
+ eq(play(q.next,{},0).next.board.achilles.ready,true)
+})
+test('The heel kills through shields, even for a weak ranged basic. Skills and longer shots are ordinary hits',()=>{
+ for(const version of [c.captainRulesVersion,c.baseTrialVersion,c.rulesVersion]){
+  const s=setup(1,[['achilles','D4'],['r-david','C4']])
+  s.version=version
+  s.board.achilles.aegis=6
+  const p=play(s,{'r-david':hit('D4')})
+  const heel=version!==c.rulesVersion
+  eq(!p.next.board.achilles,heel)
+  eq(p.scene.events.some(e=>e.heel),heel)
+  eq(play(s,{'r-david':cast('D4')}).next.board.achilles.hp,7)
+ }
+ const long=setup(4,[['achilles','D4'],['r-robin','B4']])
+ eq(play(long,{'r-robin':hit('D4')}).next.board.achilles.hp,9)
+})
+test('A canceled or redirected hit never transfers a heel execution. A dash can leave melee range',()=>{
+ const s=setup(4,[['achilles','D4'],['r-mulan','C4'],['monster','D3'],['r-beowulf','F4'],['medusa','B4']])
+ const attack={'r-mulan':hit('D4')}
+ const guarded=play(s,{...attack,monster:cast('D4')})
+ eq(guarded.next.board.monster.hp,c.cards.monster[2]-2)
+ eq(guarded.next.board.achilles.hp,11)
+ eq(play(s,{...attack,medusa:cast('C4')}).next.board.achilles.hp,11)
+ eq(play(s,{...attack,achilles:cast('F4')}).next.board.achilles.hp,11)
+})
+test('A same-round displacement cannot set up a surprise execution',()=>{
+ const s=setup(4,[['achilles','D4'],['r-robin','B4'],['r-leonardo','B3']])
+ // A ranged basic still connects as Achilles walks back toward Robin.
+ const p=play(s,{achilles:step('C4'),'r-robin':hit('D4')})
+ eq(p.next.board.achilles.k,tile('C4'))
+ eq(p.next.board.achilles.hp,9)
+ eq(p.scene.events.some(e=>e.heel),false)
 })
 test('Arthur rewards synchronized advances and Joan rewards the allies still ahead',()=>{
  const s=setup(4,[['arthur','B2'],['mulan','B3'],['robin','B4'],['r-monster','D4']])

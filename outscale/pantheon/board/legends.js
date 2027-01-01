@@ -318,19 +318,13 @@ const legendKits={
  },
  // Rare captains
  achilles:{
-  class:'Warrior',
-  awaken:'Deal 2 extra when trading basic attacks with your target.',
-  ascend:'Block the basic attack of the enemy you trade with.',
-  plan:'Challenge a frontliner while Robin covers the other lane.',
-  counter:'Attack with someone Achilles is ignoring or use a signature.',
-  protect(c,u){
-   if(!crownUp(c,u))return
-   const id=c.orders[u.id]?.victim
-   if(id&&c.basic(id)&&c.basic(u.id)&&c.orders[id].victim===u.id){
-    crownBonus(c,u.id,2)
-    if(u.rank===4)c.cancel.add(id)
-   }
-  }
+  class:'Warrior',title:'Achilles’ Heel',
+  base:'Take 2 less from basics straight ahead. A basic from the tile directly behind you kills through shields. Spear hits for 4 one tile ahead, or two with a dash into the empty gap.',
+  awaken:'Ready Spear again.',
+  ascend:'Block all basics from straight ahead. Ready Spear again.',
+  plan:'March behind your spear with a teammate covering the marked heel. A dash can leave it open.',
+  counter:'Leap over him, then attack from his heel next round. Side attacks and skills still work.',
+  end(c,u){if(u.rank>=3&&c.promoted.has(u.id))u.ready=true}
  },
  arthur:{
   class:'Conqueror',

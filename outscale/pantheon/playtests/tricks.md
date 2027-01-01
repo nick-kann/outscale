@@ -2,6 +2,8 @@
 
 [Play the solo lab](../board/README.md#build-and-play) · [Nine decks](../board/trick-decks.json) · [Scores and counts](trick-results.json) · [Earlier Holmes games](focus.md#captains-in-decks-built-around-them)
 
+**Pass four archive.** Use [revision 71f6bf9](https://github.com/nick-kann/outscale/tree/71f6bf98f4a83bcc9089dff5bc682452818b6834) to reproduce these tests, including the original Duel. The lab now uses [Achilles’ Heel](heel.md) and includes alternate builds for three captains.
+
 **Start with Keelhaul.** The roster already has enough tricks for a few different playstyles. Hook has the clearest evidence that his trick helps his team win. Odysseus and Piper can pull off their signature plays regularly, with less consistent results. An earlier test of Holmes’s **Decoy** scored 53.1% in 32 games, with Deduction used in 31. That gives players a prediction deck alongside the pulls, traps and hidden arrivals.
 
 Open **Try a trick deck** under **Your deck**. Each preset includes a play and a way to answer it. For a first human check, tell the opponent the trick in advance. See whether the deck still has a good second plan once the opponent knows what to stop. Keep the visible warning and the counter understandable from the board.
