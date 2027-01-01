@@ -1,6 +1,6 @@
 # OUTSCALE · Pantheon board redesign
 
-**Working design for the next playtest.** Get a fighter to the opponent’s home edge. You can rush an open row, bring a group forward together or keep a defender home and counterattack. The important decision is when to leave a fight and run for the line.
+**Shared board rules.** Get a fighter to the opponent’s home edge. You can rush an open row, bring a group forward together or keep a defender home and counterattack. The important decision is when to leave a fight and run for the line.
 
 [Shared board handoff](PANTHEON-HANDOFF.md) · [Current stats](board-v6.md) · [Pair and deck results](playtests/full-roster.md) · [First 17 signatures](board-abilities.md) · [Board and deck trials](playtests/board-and-decks.md) · [Earlier practice handoff](README.md#agent-handoff) · [Frozen beta rules](pantheon-1.md) · [Product vision](concept.md#playing-alone-and-with-friends)
 
@@ -13,23 +13,23 @@
 - **Readable consequences.** In the current beta, attacks can happen too fast to follow and remaining health is hard to read. Keep the attack, the health change and the resulting opening visible long enough to connect them.
 - **Same product goals.** Keep instant practice and friend duels, followed by solo progression and later competitive play. The [collection and pack ideas](concept.md#collection-packs-and-progression) and [Rewrite Fate](v1-checklist.md#rewrite-fate) remain relevant. Daily Team Draft and Gauntlet stay independent of ownership.
 
-The current build uses [shared board v12](board/RULES.md). The earlier eight-card game keeps its original `pantheon-1` rules. Ten cards each is the chosen deck size. The other numbers below are trial settings.
+The current build uses [shared board v12](board/RULES.md). The earlier eight-card game keeps its original `pantheon-1` rules. Ten cards each is the chosen deck size. The settings below describe new matches. Future captain upgrades are listed separately.
 
-## First rules to try
+## Match settings
 
-| Decision | Proposed setting |
+| Decision | Current setting |
 |---|---|
 | Field | One shared 7×7 board. Start empty and defend opposite edges. |
 | Deck | Exactly 10 cards per player. Name one captain. No rarity limit or deck budget. |
 | Hand | Open with the captain and three shuffled teammates. The captain has ordinary stats and may wait. |
 | Draw | Before rounds 2–12, draw one if fewer than five cards are in hand and cards remain. A full hand pauses the draw. Keep the next card on top. |
-| Economy | Start at zero. Add 3 energy at the start of each deployment round, capped immediately at 9. Bank the rest. Only recruitment costs energy in the proposed rules. |
-| Reinforcements | Deploy from hand in rounds 1–12, including the first round. Skip or play several if energy and spaces allow. Each card may enter once. Round 12 is the proposed last call. |
+| Economy | Start round 1 with 3 energy. Add 3 each round through round 12, capped at 9. Bank unused energy. Only recruitment costs energy. |
+| Reinforcements | Deploy from hand in rounds 1–12, including the first round. Skip or play several if energy and spaces allow. Each card may enter once. Round 12 is the last call. |
 | Orders | One per fighter already on the board. Move one square, attack one target, use a signature when available, or hold. No order means hold. |
 | Signatures | One charge per fighter. Both players see remaining charges. Use the [first 17 cards](board-abilities.md) and [other 73](collection-ideas.md), including the [latest playtest rules](#signature-timing). |
 | Finish | First side with more crossings in an exchange wins. If both sides cross with the same number, remove those fighters and keep playing. Continue through round 20 at most. |
 
-Five in hand is a proposed interface and draw rule. Each player can also have up to five fighters on the board at once. A side can field more than five different fighters over the duel. In the [deck comparison](playtests/board-and-decks.md#deck-size), ending reinforcements was the main reason large decks produced fewer draws.
+The hand limit is five. Each player can also have up to five fighters on the board at once. A side can field more than five different fighters over the duel. In the [deck comparison](playtests/board-and-decks.md#deck-size), ending reinforcements was the main reason large decks produced fewer draws.
 
 ## Arena events
 
@@ -125,7 +125,7 @@ Label columns A–G and rows 1–7. You defend column A. Your Mulan is on F5, Ro
 
 - Mulan can use Flank to reach G5 before Tin steps.
 - If Mulan holds, Tin steps off row 4 and dodges Robin. If Mulan takes G5, Tin stays on G4 and Robin’s shot defeats him.
-- If Leonidas holds, Werewolf crosses and wins. If Leonidas steps sideways into A2, both stay put and Mulan can win this round.
+- If Leonidas holds, Werewolf crosses. That ties a successful Flank or wins if Mulan stays back. If Leonidas steps into A2, he and Werewolf clash and Mulan can win this round.
 
 Let the players choose without showing the rival’s orders. Replay with a different defense. This constructed example explains why a sideways move can matter more than another attack.
 
@@ -180,7 +180,7 @@ Aim for a duel within ten minutes after learning. Measure thinking and playback 
 
 ### OUTSCALE captain progression
 
-**Proposal for a future rules version.** In v11, the captain always starts in hand. The idea is to give players a reason to weigh early board pressure against saving a stronger captain for later. Healing is scarce, so requiring a captain to fight every round could put melee captains at a disadvantage.
+**Proposal for a future rules version.** In v12, the captain starts in hand and has no stat bonus. The idea is to give players a reason to weigh early board pressure against saving a stronger captain for later. Healing is scarce, so requiring a captain to fight every round could put melee captains at a disadvantage.
 
 - **Team experience.** Earn 1 XP for the captain in any round when the captain or an ally damages an enemy. Three hits in one round still earn just 1 XP. Progress counts both in hand and on the board. XP thresholds are open.
 - **Round-based alternative.** Award upgrades automatically at the start of rounds 5, 9, 13 and 17. A captain held until the last recruitment round (12) would enter with the first two upgrades.

@@ -12,7 +12,7 @@ The shared board source, optimized bots, two arenas and review demos are here on
 
 **Follow an ally** · Confirm a normal move for the front fighter. Choose Move on a neighbor and select the leader’s square twice. The paired arrow marks a follow. On the first tap, use Edit to change the leader’s order instead. Changing a step clears the line behind it. If a fighter fails to move, followers stay put. See [movement timing](../board-design.md#one-round).
 
-**Current rules** · [Six Legendary signatures](../board-design.md#legendary-signatures) are active in the player, worker and friend duels. Use [v3 playback cues](RULES.md#legendary-playback) for effects. The standalone round study and the older beta remain historical references.
+**Current rules** · [Six Legendary signatures](../board-design.md#legendary-signatures) are active in the player, worker and friend duels. Use [the current playback cues](RULES.md#legendary-playback) for effects. The standalone round study and the older beta remain historical references.
 
 ## Build and play
 
@@ -134,10 +134,12 @@ The [effects builder](effect-build.mjs) packages drawing functions and timings f
 
 ## Regression and simulation checks
 
-From the repository root, run the focused board, Palm and archived practice tests. The board tests cover 2,401 sight lines, the baseline abilities, hidden hands and forecast agreement with full playback.
+From the repository root, build both targets and run all Pantheon tests, including multiplayer and archived practice. The board tests cover 2,401 sight lines, the baseline abilities, hidden hands and forecast agreement with full playback.
 
 ```sh
-node --test outscale/pantheon-events.test.mjs outscale/pantheon-legendary.test.mjs outscale/pantheon-friends.test.mjs outscale/pantheon-collection.test.mjs outscale/pantheon-board.test.mjs outscale/pantheon-palm.test.mjs outscale/pantheon.test.mjs
+node outscale/pantheon/board/build.mjs
+node outscale/pantheon/board/rooms/build.mjs
+node --test outscale/pantheon*.test.mjs
 ```
 
 For additional checks, run the following from `outscale/pantheon/board/` after building. The browser scripts use Python 3, Playwright and Chromium. They start temporary loopback servers. Set `CHROMIUM` to override the browser path. The [playtest flow](tests/play.py) substitutes a local channel for the PeerJS network layer. Use the [saved-room test](MULTIPLAYER.md#local-verification) for v3. For an opt-in [external relay test](tests/link.py), run `python3 tests/link.py` after building or `python3 tests/link.py https://playoutscale.com/pantheon/` after deploy. It isolates two Chromium profiles, blocks guest WebRTC, drops the socket, plays to a win, rematches, simulates two minutes away with a dead socket and checks that the same locked orders resolve on return. Separately test a real invite on two devices, including a rematch and leaving.

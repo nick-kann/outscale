@@ -4,9 +4,9 @@
 
 ## Board redesign
 
-**Start with the [shared board handoff](PANTHEON-HANDOFF.md)** for current roster sources and the next balance tournament. The [90-fighter board and optimized bots](board/README.md) build directly from this checkout. The sections from [Agent handoff](#agent-handoff) onward cover the retired `pantheon-1` practice game.
+**Start with the [shared board handoff](PANTHEON-HANDOFF.md)** for current rules, roster sources and open checks. See the [v12 rush comparison](playtests/board-v12.md) for the latest timing test. The [90-fighter board and optimized bots](board/README.md) build directly from this checkout. The sections from [Agent handoff](#agent-handoff) onward cover the retired `pantheon-1` practice game.
 
-In the [board rules](board-design.md), get more fighters than your opponent to the far row in the same exchange. Both players bring exactly ten different fighters and can field up to five at once. Phone and desktop share one 7×7 board. See the [board and deck results](playtests/board-and-decks.md) and [melee counterplay revisions](playtests/melee-vs-range.md).
+In the [board rules](board-design.md), get more fighters than your opponent to the opposing home edge in the same exchange. Both players bring exactly ten different fighters and can field up to five at once. Phone and desktop share one 7×7 board. See the [board and deck results](playtests/board-and-decks.md) and [melee counterplay revisions](playtests/melee-vs-range.md).
 
 Use the [latest signature rules](board-design.md#signature-timing) for Medusa, the Genie, Thor, Odysseus, Tesla and Invisible Man. Buddha now uses [Heavenly Palm A](board-design.md#heavenly-palm). See the [bot comparisons](playtests/heavenly-palm.md) before testing the warning with players. All seven revisions still need human playtests. See the [earlier 90-fighter balance study](playtests/full-roster.md), [stats and results by fighter](playtests/fighter-results.md), [first 17 signatures](board-abilities.md) and [other 73 signatures](collection-ideas.md).
 
