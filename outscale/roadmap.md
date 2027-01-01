@@ -6,7 +6,7 @@
 
 **Routes** — The [homepage](https://playoutscale.com/) links to [Team Draft](https://playoutscale.com/team-draft), [Gauntlet](https://playoutscale.com/gauntlet) and [Pantheon Beta](https://playoutscale.com/?pantheon=1). See the [shared board handoff](pantheon/PANTHEON-HANDOFF.md). Pages copies the Team Draft and Gauntlet HTML entries from this directory to the site root.
 
-**Pantheon Beta** — [Current rules](pantheon/board/RULES.md) and [agent handoff](pantheon/PANTHEON-HANDOFF.md#rules-and-roster-sources). New v12 games resolve Abilities → Melee → Move → Ranged. Within Abilities, protection precedes movement, then damage. Cloudflare room protocol v3 is separate from the board rules version.
+**Pantheon Beta** — [Current rules](pantheon/board/RULES.md) and [agent handoff](pantheon/PANTHEON-HANDOFF.md#rules-and-roster-sources). New v12 games resolve Abilities → Melee → Move → Ranged. Within Abilities, protection precedes movement, then damage. Cloudflare room protocol v3 is separate from the board rules version. [Replay highlights](pantheon/board/README.md#orders-and-replay) skip empty stages, show full details on pause and keep the recap visible until the player continues.
 
 **Local milestone — 90 recruits in both modes.** Run `npm run dev` and open the [local shop](http://127.0.0.1:4173/team-draft). Team Draft and Gauntlet share the striped loading bar and show the date as a label. Keep dated challenge links playable. [Original 72 portraits](previews/tides-roster.jpg) · [18 additions](previews/expansion-cast.png) · [Boss banners](previews/tides-banners.png) · [Playback](previews/tides-playback.png) · [Integration checks](balance/relics-v6.md).
 
@@ -49,6 +49,15 @@ The default [`relics-6` calendar](balance/relics-v6.json) uses [proposal 8](rost
 
 ## Devlog and backlog
 
+- [x] **[Pixel inspection review](https://playoutscale.com/outscale/draft-preview/?pixel)** — Compare the Inspect toggle, a magnifying glass on each card in Lens 3 and [Lens 4](https://playoutscale.com/outscale/draft-preview/?pixel#lens4), and a View card button below each card. All four layouts support holding to inspect and share picks during the session.
+- [x] **[Team Draft review](https://playoutscale.com/outscale/draft-preview/)** — Compare Stage, Full 3, Full 4, Pop, Summon and Pixel on the same Fenrir shop. Pop brings larger sprites over the lower edge of the Full 4 portraits. Hold a card or use Inspect for a portrait and a short identity clue. This unlisted page has no daily saves or analytics.
+
+- [x] **Pantheon fighter stats** — [Inspect a fighter](pantheon/board/README.md#reading-the-board) to see health, attack and range above the ability. Blue tiles show basic attacks and gold marks show skill reach.
+
+- [x] **Pantheon board clarity** — Movement arrows sit behind health bars. Mythic arrivals preserve the original fighter pixels. [Persistent board art](pantheon/PANTHEON-HANDOFF.md#art-and-playback) shows objects, marked rows and fighter conditions while they remain active.
+
+- [x] **Pantheon desktop and mobile playthrough** — Keep the selected deck visible, undo a cleared draft and widen small touch targets. [Explain passing and energy](pantheon/board/README.md#passing-a-round) in the footer and expandable guide. [Revise orders from the list](pantheon/board/README.md#orders-and-replay), distinguish attacker and target, dim unavailable attacks, collapse empty log stages and show the round number once on results.
+
 - [x] **Team Draft at $15** — [Relics 6](balance/relics-v6.md) uses 504 newly screened shops and 10,000 simulated finishes per shop. It keeps the 90 recruits, ratings, prices and relic effects. Older challenge links and saves use their original rules.
 - [ ] **Next Team Draft playtest** — Check whether players lean on three $5 recruits or still mix prices and equip relics.
 
@@ -60,8 +69,8 @@ The default [`relics-6` calendar](balance/relics-v6.json) uses [proposal 8](rost
 - [x] **Captain Lab · thirteenth pass** — Mulan now earns Flank by dealing basic attack damage at IV. Keep healing and shielding unchanged for human play. Friend duels remain on Beta.
 - [x] **Pantheon Ascension integration** — Added [an optional ruleset](pantheon/board/README.md#pantheon-ascension) for bots and friends, separate deck saves, a public captain reveal and private promotion orders. All 90 fighters are temporarily available. Beta remains the default.
 - [x] **Pantheon Ascension visuals** — Added individual rank IV effects for the remaining 68 captains. Updated combat cues for 37 changed base kits and the animated examples for all 90 fighters. The [local gallery](pantheon/board/README.md#visual-review) stays outside Pages.
-- [ ] **Review Pantheon Ascension before deployment** — Check both captains, promotion cues, crowded boards and rank IV playback on phones. Wait for approval to merge and deploy. Follow the [review checklist](pantheon/captains.md#review-checklist).
-- [ ] **Pantheon human playtests** — Test Mulan’s Stack against Pins and Hunters, energy choices, support and trick decks in Ascension. Try substitute teammates. Verify live room links, rematches and reconnection on two devices after release.
+- [x] **Approve Pantheon Ascension for deployment** — Retain the current stat display, order editing, persistent effects and highlights. Keep Beta as the default. Follow the [review checklist](pantheon/captains.md#review-checklist).
+- [ ] **Pantheon human playtests** — Check both captains, promotion cues, crowded boards and rank IV playback on phones. Test Mulan’s Stack against Pins and Hunters, energy choices, support and trick decks in Ascension. Try substitute teammates. Verify live room links, rematches and reconnection on two devices after release.
 - [x] **Captain Lab · eleventh pass** — Deployed Commanders earn 1 XP per team charge. [Monster reached IV on round 6](pantheon/captains.md#eleventh-pass) with simultaneous or staggered skills from either seat.
 - [x] **Captain Lab · tenth pass** — Added a shield near allies and a song recharge at III for Mermaid. [She survived and healed more often on two sets of deals](pantheon/playtests/mermaid.md). Wins were mixed.
 - [x] **Captain Lab · Monster and Mermaid** — [Compared uncapped Commander XP and tested four teams per fighter](pantheon/playtests/duo.md). Keep Monster. Faster XP alone did little for Mermaid.
@@ -82,10 +91,11 @@ The default [`relics-6` calendar](balance/relics-v6.json) uses [proposal 8](rost
 - [x] **Pantheon captain trials** — [Compared v12, the base reworks and paid promotions](pantheon/playtests/captains.md) on both maps, including controlled opening and support tests. Kept the 20-round limit.
 
 - [x] **Pantheon shortcuts for deck building and battle** — [Choose a replacement in a full deck](pantheon/board/README.md#menu-shortcuts), tap a star to name the captain and open the picker from the lobby deck name. [Edit an ally’s order on the field](pantheon/board/README.md#orders-and-replay), tap the field to pause or resume and jump to a replay event from the log. Keep saving, readying up and locking orders explicit.
-- [x] **Pantheon menu shortcuts** — [Preview and act in the same place](pantheon/PANTHEON-HANDOFF.md#mobile-navigation). Double-tap a difficulty, a deck or a fighter to continue, choose the deck or edit the lineup. [Mouse and touch checks](pantheon/board/tests/quick_picks.py) cover browsing, full decks and canceled taps.
+- [x] **Pantheon menu shortcuts** — [Select, then confirm in place](pantheon/PANTHEON-HANDOFF.md#mobile-navigation). Tap or click the same difficulty, deck or fighter again whenever ready. [Mouse and touch checks](pantheon/board/tests/quick_picks.py) cover reading delays, portrait inspection, scrolling, full decks and canceled gestures.
 - [x] **Retire the original games.** Remove old entry points, imported portraits, rosters, source art and puzzle generation. Keep commercial save keys and challenge links. The [build check](../scripts/check-site.mjs) verifies the staged public files and their dependencies.
 
 - [x] **Homepage Play buttons** — Press anywhere on a [game card](../index.html) to depress its Play button. Reduced motion keeps the change in brightness without moving the button. Checked mouse, emulated touch, canceled taps and keyboard navigation in Chromium.
+
 - [x] **Pantheon arena events in v5** — [Round timing](pantheon/board-design.md#arena-events) and the [forecast](pantheon/board/arena-events.js) use a one-round event every fourth round. The countdown appears briefly above the board every round. Tap the icon beside the map name to reopen the forecast. The [Ash Storm example](pantheon/board/event-demo.js) shows Robin moving next to Tin while basic attacks are disabled for both sides. The [matched trials](pantheon/playtests/arena-events.md) track Forward Volley with and without Tin on the opposing side.
 - [x] **Pantheon v7** — Basic shots pass through teammates. [Paired bot tests](pantheon/playtests/board-v7.md) compare both maps and opponents with and without Tin.
 - [x] **Pantheon ranged balance in v6** — [Straight basic shots and fighter updates](pantheon/board-v6.md) include a Push or Pull choice for Poseidon. Compare the [paired Hard and Expert results](pantheon/playtests/board-v6.md) with the v5 event baseline.

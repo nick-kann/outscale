@@ -41,18 +41,29 @@
 #play #sheet:has(.captainIntro){font-size:18px}
 #play.small #sheet:has(.captainIntro){font-size:16px}
 #play .card img.handCrown{position:absolute;top:-2px;left:auto;right:2px;width:26px;height:auto;image-rendering:pixelated;filter:none}
-#rankReference{position:absolute;right:6px;top:2px;width:144px;height:100px;padding-top:79px;color:#ffde98;font-size:16px}
-#play.ascending #signature:has(#rankReference) :is(h2,small){max-width:226px}
-#play.ascending #signature:has(#rankReference) h2{font-size:25px;line-height:1.02;min-height:52px;margin:6px 0 14px;text-wrap:balance}
-#play.ascending #signature:has(#rankReference){padding-top:14px;overflow:auto;overscroll-behavior:contain;bottom:70px;scrollbar-width:thin}
+#rankReference{color:#ffde98;font:500 16px/1 Book;white-space:nowrap;padding:4px}
+#play.ascending #signature{overflow:auto;overscroll-behavior:contain;bottom:70px;scrollbar-width:thin;grid-template-rows:27px 46px 64px auto}
+#play.ascending #signature.dense{top:-17px;grid-template-rows:27px 44px 62px auto}
+#play.ascending #readStats{font-size:25px}
+#play.ascending #identity{font-size:19px;gap:.4em}
+#play.ascending #signature h2{font-size:24px;text-wrap:balance}
+#play.ascending #signature .long{font-size:21px}
+#play.ascending #signature p{font-size:17px;line-height:1.1}
+#play.ascending #signature.dense p{font-size:16px}
+#play.ascending #abilityDemo{pointer-events:auto;cursor:pointer}
 #variants.monteVariants div,#variants.backupVariants{display:grid;grid-template-columns:repeat(4,1fr);align-items:center;gap:0 5px}
 #variants.monteVariants strong{color:#9eedff}
 #variants.backupVariants button,#variants.monteVariants button{font-size:18px;text-align:center}
 #variants.backupVariants button:first-child{grid-column:span 2}
 @media (min-width:900px) and (min-height:540px) and (min-aspect-ratio:6/5){
- #play.ascending #signature:has(#rankReference){bottom:0;padding-top:0}
- #play.ascending #signature:has(#rankReference) :is(h2,small){max-width:100%;margin:0;min-height:0}
- #rankReference{position:static;font-size:.92em;padding:0;height:auto;min-height:1.7em}
+ #play.ascending #signature,#play.ascending #signature.dense{top:0;bottom:18%;gap:1.15cqh}
+ #play.ascending #readStats{font-size:1.36em}
+ #play.ascending #identity{font-size:min(1.17em,6.6cqw)}
+ #play.ascending #signature h2{font-size:1.36em}
+ #play.ascending #signature p{font-size:1em}
+ #play.ascending #signature.dense p{font-size:.9em}
+ #rankReference{font-size:.75em}
+
 }
 
 #play.ascending .compactBank .bankUnit{position:absolute;clip-path:inset(50%);white-space:nowrap}

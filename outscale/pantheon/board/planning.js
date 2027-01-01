@@ -34,12 +34,15 @@ function dealUI(){
  cardDetail(null)
  const buttons=[]
  if(summons.length)buttons.push(['Undo',undo,'quiet'])
- buttons.push([roster.length?(summons.length?'Orders':'Skip summon'):summons.length?(playEdition&&room?'Lock in':'Reveal'):state.round>12||!hand.length||count===9?'Pass':'Bank energy',toOrders,'go'])
+ buttons.push([roster.length?(summons.length?'Orders':'Skip summon'):summons.length?(playEdition&&room?'Lock in':'Reveal'):'Pass round',toOrders,'go'])
  if(summons.length){
   const last=summons[summons.length-1]
   footnote('Summoned · '+label(last.k),heroName(last.id),buttons)
  }
- else footnote('Round '+state.round+(state.round<=12&&hand.length===5?' · Full hand':''),state.round===1?'Reach the right edge':state.round>12?'Final push':state.round===12?'Last call':(13-state.round)+' summon rounds left',buttons)
+ else if(!roster.length&&state.round<12&&hand.length){
+  footnote(state.round===1?'Reach the right edge':hand.length===5?'Full hand':'No fighters in play',
+   count===9?'Energy full · 9 max':'Keep '+count+' energy · '+Math.min(9,count+3)+' next round',buttons)
+ }else footnote('Round '+state.round+(state.round<=12&&hand.length===5?' · Full hand':''),state.round>12?'Final push':state.round===12?'Last call':(13-state.round)+' summon rounds left',buttons)
  if(!hand.length||state.round>12)$('hand').innerHTML='<div class="emptyHand">'+(state.round>12?'Final push':'Deck exhausted')+'</div>'
 }
 function cardDetail(id){
@@ -289,14 +292,18 @@ function paintReview(){
 }
 function ready(){
  mode='ready';sections();paintReview()
- const details=roster.map(id=>eventLine(id,describe(id,orders[id])))
+ const details=roster.map(id=>eventLine(id,describe(id,orders[id]),true))
  if(promoteQueued)details.unshift(eventLine(state.teams[0].captain,'Promote to '+rankNumber[state.teams[0].rank+1]+' · '+promotionCost(state,0)+' energy'))
  story('Orders ready',details,roster.length+' / '+roster.length)
+ for(const row of $('events').querySelectorAll('[data-edit]'))row.onclick=()=>{
+  if(mode==='ready')edit(row.dataset.edit)
+ }
+ const hint=pressVerb()+' a fighter or order to edit'
  if(playEdition&&room){
-  footnote('Round '+state.round,pressVerb()+' a fighter to edit',[['Edit',edit,'quiet'],['Lock in',reveal,'go']])
+  footnote('Round '+state.round,hint,[['Edit',edit,'quiet'],['Lock in',reveal,'go']])
   return
  }
- footnote('Auto-reveal · Round '+state.round,pressVerb()+' a fighter to edit',[['Edit',edit,'quiet'],['Reveal',reveal,'go']])
+ footnote('Auto-reveal',hint,[['Edit',edit,'quiet'],['Reveal',reveal,'go']])
  $('time').getAnimations().forEach(a=>a.cancel())
  if(!abridge.matches)$('time').animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],3100)
  editTimer=setTimeout(reveal,3100)
@@ -312,7 +319,7 @@ function edit(id=active){
  selectHero(active)
 }
 function planUI(){
- const id=active,u=start[id],hp=maxHearts(u),atk=cards[id][3]+rankDamage(u),range=basicRange(u),power=actionTitle(id,u)
+ const id=active,u=start[id],range=basicRange(u,rosterFor(state.version)),power=actionTitle(id,u)
  if(action==='skill'){
   showSignature(id,u)
   return
@@ -323,23 +330,24 @@ function planUI(){
   const heel=inAscension()&&baseId(enemy.id)==='achilles'
   const detail=heel&&atHeel(enemy,u.k)?'Heel strike · Lethal through shields':
    heel&&fighterKits.achilles.guards(enemy,u.k)?'Guarded from this angle':fighterStats(enemy)
-  footnote(plateName(id)+' · '+pressVerb()+' again to attack',detail,[['‹ Orders',()=>setAction('hit'),'backOrders']])
+  const attack='<em class="attacker">'+plateName(id)+'</em> → <em class="target">'+plateName(baseId(enemy.id))+'</em>'
+  footnote(attack+' <em>'+pressVerb()+' again to attack</em>',heel?detail:'Target '+fighterStats(enemy),[['‹ Orders',()=>setAction('hit'),'backOrders']])
   return
  }
  $('actor').src=assets[id]
  document.querySelector('.heroTitle').textContent=short(id)
  document.querySelector('.role').textContent=label(u.k)+' · '+chargeLabel(u)+(u.aegis?' · '+u.aegis+' ward':'')
- document.querySelector('.stats').innerHTML='<span><small>HP</small>'+u.hp+'/'+hp+'</span><span><small>ATK</small>'+(atk+(u.bonus||0))+'</span><span><small>Range</small>'+range+'</span>'
+ showStats($('bio'),id,u)
  for(const b of $('commands').children){
   const a=b.dataset.action;b.setAttribute('aria-pressed',a===action)
   if(a==='skill')b.lastChild.textContent=id==='hades'?'Underworld':power
-  // Spotting can still grant a shot through a signature.
+  // Count aimed shots at empty tiles and attacks granted by spotting.
+  const unavailable=choices(id,a).length===0
   if(a==='hit'){
    const storm=eventAt(state.map,state.round)==='storm'
-   b.disabled=storm&&!choices(id,a).length
+   b.disabled=storm&&unavailable
    b.lastChild.textContent=storm?(b.disabled?'Attack · Storm':'Spotted shot'):'Attack'
   }
-  const unavailable=a==='hit'?b.disabled:choices(id,a).length===0
   b.classList.toggle('unavailable',unavailable)
   b.setAttribute('aria-label',(a==='skill'?power+' details':b.textContent)+(unavailable?', unavailable':''))
  }
@@ -367,23 +375,40 @@ function backToDeal(){
  pending=active=null;mode='deal';render()
 }
 function fighterStats(u){
- const hp=maxHearts(u),atk=cards[u.id][3]+rankDamage(u),range=basicRange(u)
+ const roster=rosterFor(state.version),hp=maxHearts(u,roster),atk=roster[u.id][3]+rankDamage(u),range=basicRange(u,roster)
  return 'HP '+u.hp+'/'+hp+' · ATK '+(atk+(u.bonus||0))+' · Range '+range
 }
+function showStats(panel,id,u){
+ const roster=rosterFor(state.version),[,,baseHP,atk,range]=roster[id]
+ const hp=u?maxHearts(u,roster):baseHP
+ const [health,attack,reach]=panel.querySelectorAll('.stats b')
+ const current=u?.hp??hp,bonus=u?rankDamage(u)+(u.bonus||0):0
+ health.textContent=current+'/'+hp
+ health.classList.toggle('down',current<hp)
+ health.classList.toggle('up',current>hp)
+ attack.textContent=atk+bonus
+ attack.classList.toggle('up',bonus>0)
+ attack.classList.toggle('down',bonus<0)
+ reach.textContent=u?basicRange(u,roster):range
+}
 function abilityDetails(id,u){
- const panel=$('signature'),[,,hp,atk,range]=cards[id],power=actionTitle(id,u)
+ const panel=$('signature'),power=actionTitle(id,u)
  const info=power==='Death Sentence'?fighterKits.reaper.ascend.split(' · ')[1]:skillCopy(id)
+ showStats(panel,id,u)
  panel.classList.toggle('rival',!!u?.foe)
  const wave=mode==='plan'&&active===id&&pending?.kind==='poseidon'
  abilityDemo.show(baseId(id),!!u?.foe,wave?pending.choice.startsWith('Pull'):undefined,u?.rank||0)
  skillReference(id,u)
  $('powerName').classList.toggle('long',power.length>20)
- const status=!u?'HP '+hp+' · ATK '+atk+' · Range '+range:
-  label(u.k)+(u.foe||mode==='inspect'?' · '+(!start[id]?'New':chargeLabel(u)):'')
- $('identity').textContent=(u?.foe?'Rival · ':'')+plateName(baseId(id))+' · '+status
+ const status=u?[u.foe?'Rival':'Ally',label(u.k)]:[]
+ if(u&&(u.foe||mode==='inspect'))status.push(!start[id]?'New':chargeLabel(u))
+ $('identity').firstElementChild.textContent=plateName(baseId(id))
+ $('identity').lastElementChild.textContent=status.join(' · ')
  $('powerName').textContent=power
+ showSkillReach(skillPattern(id))
+ panel.classList.toggle('skillView',mode==='inspect'&&inspectSkill)
  $('powerInfo').textContent=info
- panel.classList.toggle('dense',info.length>165)
+ panel.classList.toggle('dense',info.length>145)
 }
 function showSignature(id,u){
  const options=choices(id,'skill')
@@ -396,7 +421,7 @@ function showSignature(id,u){
   heimdall:'Choose a home tile to contest',
   hercules:'Strike and push · Line up two for a collision',
   ares:'Mark one or two enemies who may trade blows'
- })[id]||(options.every(o=>o.k===u.k)?pressVerb()+' '+short(id)+' to preview':pressVerb()+(skillPatterns[id]?' a target with an arrow':' a lit tile to preview'))
+ })[id]||(options.every(o=>o.k===u.k)?pressVerb()+' '+short(id)+' to preview':pressVerb()+(skillPattern(id)?' a target with an arrow':' a lit tile to preview'))
  if(!options.length){
   title='Signature'
   desc=!u.ready?'Already used':chargeLabel(u)==='Passive'?'Triggers automatically':'No eligible target'
@@ -456,7 +481,7 @@ function orderPins(){
 // Summons don't block shots until the next round. Use the same starting
 // position and sight test as legal(), even while previewing reserved tiles.
 function attackRange(id,k,targets=[]){
- const r=start[id]?basicRange(start[id]):cards[id][4],index=planIndex()
+ const roster=rosterFor(state.version),r=start[id]?basicRange(start[id],roster):roster[id][4],index=planIndex()
  const foe=start[id]?.foe??false
  for(const tile of cells){
   if(tile===k)continue
@@ -467,7 +492,7 @@ function attackRange(id,k,targets=[]){
   if(basicBlocker(start,k,tile,index.tiles,foe)){
    if(occupant&&occupant.foe!==foe)blockedMark(tile)
   }else{
-   skin(tile,foe?amber:sky,'open')
+   skin(tile,sky,'open')
    rangeLabels.set(tile,', Attack range')
   }
  }
@@ -477,7 +502,7 @@ function crownClearance(id){
 }
 function boardOrders(){
  const id=active,u=start[id],k=u.k,[x,y]=foot(k),size=unitSize(id)
- const opts=choices(active,action)
+ const opts=choices(active,action),board=planning()
  if(action==='hit')attackRange(id,k,opts)
  if(action==='skill'&&u.ready&&!pending)skillRange(id,k,opts)
  if(pending?.preview!=null){
@@ -493,7 +518,7 @@ function boardOrders(){
    else{
     skin(to,sky,'open')
     const [x,y]=mid(to)
-    glyph(ink,step,round(x),round(y),moveFacing(v.k,to),sky)
+    glyph(ground,step,round(x),round(y),moveFacing(v.k,to),sky)
    }
   }
  }
@@ -549,7 +574,7 @@ function boardOrders(){
     const side=X(o.to)>3?-1:1
     const cx=round(a+side*18),cy=round(b-18)
     if(lit)hoverCue(followArrow,cx,cy,q,gold)
-    else glyph(ink,followArrow,cx,cy,q,jade)
+    else glyph(ground,followArrow,cx,cy,q,jade)
     continue
    }
    let art=step,lift=2
@@ -560,12 +585,18 @@ function boardOrders(){
     py=min(py,edge+free/2+1)
    }
    if(o.to===k+7)py=max(py,y+17)
+   // Leave room for the bar of a fighter in the next row, even on short screens.
+   const neighbor=lookup(board,o.to+7)
+   if(neighbor&&neighbor.id!==id){
+    const p=pose(neighbor,board)
+    if(!p.crowded)py=min(py,p.y-p.size-6-(lit?12:7))
+   }
    if(o.skill&&id==='mulan'){
     const below=Y(o.to)>Y(k)
     if(lit)hoverCue(diagonal,px,py,below?1:0,gold,lift)
-    else glyph(ink,bend,round(px),round(py),below?1:0,jade)
+    else glyph(ground,bend,round(px),round(py),below?1:0,jade)
    }else if(lit)hoverCue(art,px,py,q,gold,lift)
-   else glyph(ink,lead,round(px),round(py),q,jade)
+   else glyph(ground,lead,round(px),round(py),q,jade)
   }else if(o.kind==='hold'||o.kind==='wall'||o.kind==='clones'||o.k===k){
    const arrowY=y-size-19-crownClearance(id)
    if(lit)hoverCue(o.kind==='hold'?hourglass:focus,x,arrowY)
@@ -611,9 +642,12 @@ function placeTargets(board=planning()){
   el.setAttribute('aria-current',String(current))
   const order=mode==='plan'&&u&&!current&&orders[u.id]
   const follow=order&&action==='walk'&&choices(active,'walk').find(o=>o.follow===u.id)
+  const status=u&&$('u-'+u.id)?.querySelector('.conditions')?.getAttribute('aria-label')
   const count=u?.foe&&$('attacks-'+u.id)?.dataset.count
   el.setAttribute('aria-label',(current&&mode==='plan'?'Commanding ':'')+(on?'Confirm ':'')+(u?(u.foe?'Rival ':'')+heroName(u.id)+' '+u.hp+' HP, ':grave?heroName(grave.id)+' grave, ':'')+label(k)+
    (rangeLabels.get(k)||'')+
+   state.marks.filter(m=>m.kind!=='grave'&&(m.k===k||m.lane===Y(k))).map(m=>', '+skillTitle(m.id||uid('odin',m.foe))).join('')+
+   (status?', '+status:'')+
    (current&&mode==='inspect'&&canInspectSkill(u)?', select again for '+(inspectSkill?'attack':skillTitle(u.id))+' range':'')+
    (threats.includes(k)?', Runner two steps away, summon here to block':'')+
    (follow?', '+describe(active,follow):'')+(order?', Order set, '+describe(u.id,order):'')+(count?', '+count+(count==='1'?' attacker':' attackers')+' confirmed':''))
@@ -668,21 +702,20 @@ function showThreat(){
  skin(u.k,gold,'set')
  baseRing(ink,...foot(u.k),21,4,gold)
  if(baseId(id)==='gingerbread'&&u.ready&&start[id])for(const o of legal(start,u,state.round,planIndex()))if(o.skill)skin(o.k,gold,'aim')
+ battleArt.props(state.marks.filter(m=>m.k!=null))
  placeTargets(board)
  abilityDetails(id,u)
  const controls=[['‹ Back',closeThreat,'quiet']]
  if(inspectIds.length>1)controls.push(['Next',()=>inspectSide(+u.foe,inspectIds[(inspecting+1)%inspectIds.length]),'go'])
  const storm=eventAt(state.map,state.round)==='storm'
- let title=start[id]?(storm?short(id):'Basic attack range'):'Acts next round'
- if(heel)title='Red tiles · Achilles’ heel'
- if(canInspectSkill(u))title=pressVerb()+' '+short(id)+' for '+(inspectSkill?'attack':'skill')+' range'
+ let title=start[id]?plateName(baseId(id)):'Acts next round'
+ if(canInspectSkill(u))title=pressVerb()+' '+plateName(baseId(id))+' for '+(inspectSkill?'attack':'skill')+' range'
  if(!inspectSkill&&u.foe&&inspectReturn==='plan'&&action==='hit'){
   const from=start[active].k,obstacle=basicBlocker(start,from,u.k,planIndex().tiles,start[active].foe)
-  if(distance(from,u.k)>basicRange(start[active])**2)title='Out of range'
+  if(distance(from,u.k)>basicRange(start[active],rosterFor(state.version))**2)title='Out of range'
   else if(straightOnly(state.version)&&!straight(from,u.k))title='Aim along a row or column'
   else if(obstacle)title='Blocked by '+(obstacle.cover?'cover':short(obstacle.id))+' on '+label(obstacle.k)
  }
- const pattern=skillPattern(id)
- const reach=inspectSkill?pattern.radius+(pattern.shape==='diagonal'?' diagonal steps':' tiles'):''
- footnote(title,inspectSkill?'Skill range · '+reach:storm&&start[id]?'Ash Storm · No basic attacks':fighterStats(u),controls)
+ const detail=heel?'Red tiles · Achilles’ heel':inspectSkill?'Showing skill range':storm&&start[id]?'Ash Storm · No basic attacks':'Showing attack range'
+ footnote(title,detail,controls)
 }

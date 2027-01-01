@@ -244,6 +244,8 @@ def play(browser):
     target.click()
     assert host.inner_text('#powerInfo') == host.evaluate('cards.tin[6]')
     assert host.evaluate("pending.victim==='r-tin' && !orders.leonidas")
+    assert host.text_content('#desc b').startswith('Leonidas → Tin')
+    assert host.text_content('#desc span').startswith('Target HP ')
     host.locator('.backOrders').click()
     assert host.evaluate("action==='hit' && !pending && !orders.leonidas")
     target.click()

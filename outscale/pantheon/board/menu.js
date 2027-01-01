@@ -2,7 +2,7 @@
 const presets=[
  ['First Light','Learn the field with Mulan, Robin Hood and Athena.',starter],
  ['Wild Hunt','Rush the flanks while Robin covers your runners.',styles.rush.deck],
- ['Thunderhead','Bank energy for Zeus, then advance together.',styles.build.deck],
+ ['Thunderhead','Save energy for Zeus, then advance together.',styles.build.deck],
  ['Iron Guard','Block a crossing and counterattack with Leonidas.',styles.defense.deck],
  ['Heavenly Palm','Hold out for Buddha and punish crowded armies.',
   'buddha zeus suntzu blackbeard robin david tin ra werewolf odin'.split(' ')],
@@ -97,8 +97,9 @@ const levelCards={
  hard:['leonidas','No mercy.'],
  expert:['zeus','The gods rage.']
 }
-const doublePress=()=>matchMedia('(pointer:coarse)').matches?'Double-tap':'Double-click'
 function showBotMenu(){
+ // Layout changes can redraw the lobby while a level is selected.
+ if($('profiles').querySelector('[data-level]'))return
  $('lobbyTitle').textContent='Choose difficulty'
  $('profiles').innerHTML=Object.keys(levelTable).map(key=>{
   const [id,line]=levelCards[key]
@@ -106,10 +107,12 @@ function showBotMenu(){
    '<small>'+line+'</small></span><canvas class="glyph"></canvas></button>'
  }).join('')
  for(const b of $('profiles').children)elementGlyph(b.lastChild,pointer)
- const next=()=>chooseDeck('bot')
- bindQuickPicks($('profiles'),b=>levelSelect(b.dataset.level),next)
+ const next=()=>{resetPick();chooseDeck('bot')}
  levelSelect(rivalLevel)
- footnote(ascensionSelected()?'Ascension':'Bot duel',doublePress()+' a level',[['Back',()=>{menuStep='home';render()},'quiet'],['Choose deck',next,'go']])
+ footnote(ascensionSelected()?'Ascension':'Bot duel',pickVerb()+' a level',[['Back',()=>{menuStep='home';render()},'quiet'],['Choose deck',next,'go']])
+ const resetPick=bindPicks($('profiles'),b=>levelSelect(b.dataset.level),next,picked=>{
+  $('desc').querySelector('span').textContent=pickVerb()+(picked?' again to continue':' a level')
+ })
 }
 function chooseDeck(type){
  format=type;deckPick=0
@@ -173,13 +176,14 @@ function showDeckMenu(swaps={}){
  const prompt=ascensionSelected()?'All 90 unlocked for the trial. Pick ten.':'Pick ten. Your captain starts in hand.'
  const custom=swaps[presets.length]||personal
  entries.push('<button class="preset custom" data-pick="'+presets.length+'">'+(custom?'<img src="'+portraits[custom[0]]+'" alt="">':'<span class="addDeck">+</span>')+'<span>'+(custom?'My deck':'Build your own')+'<small>'+(custom?'Captain · '+heroName(custom[0]):prompt)+'</small></span></button>')
- const hint=format==='join'?'':'<span class="pickHint">'+doublePress()+(format==='bot'?' to start':' to select')+'</span>'
+ const hint=format==='join'?'':'<span class="pickHint"></span>'
  const title=ascensionSelected()?'Ascension':'Choose a deck'
- showSheet('<div class="sheetTop">'+title+' <small>'+label+hint+'</small></div><div id="premades">'+entries.join('')+'</div>'+(ascensionSelected()?'<div id="captainLabel" aria-live="polite"></div>':'')+'<button id="deckDismiss" aria-label="Close fighter card" tabindex="-1" hidden></button><div id="deckStrip"></div><div class="links tail"><button id="menuBack">Back</button><button id="alter"></button><button id="begin"></button></div>')
+ showSheet('<div class="sheetTop">'+title+' <small>'+label+hint+'</small></div><div id="premades">'+entries.join('')+'</div><div id="deckName" aria-live="polite"></div>'+(ascensionSelected()?'<div id="captainLabel" aria-live="polite"></div>':'')+'<button id="deckDismiss" aria-label="Close fighter card" tabindex="-1" hidden></button><div id="deckStrip"></div><div class="links tail"><button id="menuBack">Back</button><button id="alter"></button><button id="begin"></button></div>')
  function select(i){
   if(i===presets.length&&!personal){editPreset([]);return}
   deckPick=i
   let list=swaps[i]||presets[i]?.[2]||personal
+  $('deckName').textContent=presets[i]?.[0]||'My deck'
   for(const b of $('premades').children)b.setAttribute('aria-pressed',+b.dataset.pick===i)
   function appoint(id){
    list=swaps[i]=[id,...list.filter(k=>k!==id)]
@@ -214,8 +218,12 @@ function showDeckMenu(swaps={}){
   }
  }
  // Choosing a lobby deck is local. Joining a legacy invite still needs an explicit click.
- bindQuickPicks($('premades'),b=>select(+b.dataset.pick),()=>{
+ bindPicks($('premades'),b=>select(+b.dataset.pick),()=>{
   if(format!=='join')$('begin').click()
+ },picked=>{
+  if(!hint)return
+  const action=format==='bot'||format==='local'&&localFirst?'start':'select'
+  $('sheet').querySelector('.pickHint').textContent=pickVerb()+(picked?' again to '+action:' a deck to preview')
  })
  $('menuBack').onclick=()=>{
   if(format==='hall')room.hall.back()

@@ -129,6 +129,7 @@ function chargeLabel(u){
 // The small action example doubles as a shortcut to the full rank card.
 function skillReference(id,u){
  $('rankReference')?.remove()
+ $('abilityDemo').onclick=null
  if(!inAscension())return
  const button=document.createElement('button')
  button.id='rankReference'
@@ -136,6 +137,7 @@ function skillReference(id,u){
  button.textContent=(rank?'Rank '+rankNumber[rank]:'Ranks')+' ›'
  button.setAttribute('aria-haspopup','dialog')
  button.onclick=()=>showCaptainCard(id,rank)
- $('abilityDemo').after(button)
+ $('identity').firstElementChild.after(button)
+ $('abilityDemo').onclick=button.onclick
  $('signature').scrollTop=0
 }

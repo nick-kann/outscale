@@ -69,23 +69,36 @@ Both players commit a salted digest before revealing orders. The [seat adapter](
 
 ## Menu shortcuts
 
-Tap or click once to preview. Double-tap or double-click the same choice to act on it. The buttons stay available if you prefer to take your time.
+Tap or click once to select and preview a choice. Select it again to confirm whenever you're ready. There's no time limit. A default highlight, hovering or moving keyboard focus doesn't count as the first selection. Keyboard users can preview a choice and use the labeled action button to confirm.
 
-| Choice | Second quick tap or click |
+| Choice | Tap or click the selected item again |
 |---|---|
 | Difficulty | Open the deck picker at that level. Back returns to difficulty with your selection intact. |
 | Preset or saved deck | Start a bot duel, continue pass and play through the privacy screen, or select your deck in a friend lobby. **Ready up** stays separate. |
 | Fighter in the deck editor | Add the fighter or remove them if they're already in the deck. With ten fighters, choose who to replace or cancel to keep the lineup. |
 
-For example, double-tap **Hard**, then **Shield March** to start a bot duel. To edit that deck first, tap **Shield March** once and choose **Customize**. Double-tap **Wolf** and pick **Tin** to swap them. Replacing the captain gives the incoming fighter that role. Tap the hollow star on any fighter in your deck to make them captain. The filled star marks who starts in hand. **Save deck** applies the edits.
+For example, tap **Hard**, then tap it again to choose a deck. Tap **Shield March**, inspect its fighters and scroll through the list. Tap **Shield March** again to start. Picking another deck changes the selection.
+
+To edit **Shield March** instead, select it once and choose **Customize**. Tap **Wolf**, read its ability and tap **Wolf** again. Pick **Tin** to swap them. Replacing the captain gives the incoming fighter that role. Tap the hollow star on any fighter in your deck to make them captain. The filled star marks who starts in hand. **Save deck** applies the edits.
+
+The selected deck name stays above the ten fighters while you scroll. In the editor, **Clear** empties the draft. **Undo clear** restores the lineup, captain, selected fighter, search, filter and scroll position until you add a fighter or leave the editor.
 
 In a friend lobby, tap the deck name to browse decks. You can change your pick until you ready up. Choose **Unready** to make changes while waiting for your opponent.
 
+## Passing a round
+
+When you have no fighters to order and have selected no summons, **Pass round** ends your turn. Your opponent still acts. Unspent energy always carries over. You gain 3 at the start of each new round through round 12, up to 9. Passing with 3 in round one leaves you with 6 in round two. Spending 2 on Mulan instead leaves you with 1, so you start round two with 4.
+
+If you already have fighters to command, **Skip summon** goes straight to their orders. Open **Guide** for a quick introduction, then expand **Energy, cards and passing** or another topic for details.
+
 ## Orders and replay
 
-- At **Orders ready**, tap one of your fighters on the field to revise its order. This stops the solo reveal countdown. In multiplayer, **Lock in** stays a separate step.
-- During playback, tap the battlefield to pause and tap again to resume. **Pause**, **Play** and the step controls remain available.
-- Open **Replay log** during playback or **Log** after the round. Tap a heading or an event beneath it to play from that moment. Simultaneous events replay together.
+- A dim **Attack** means there is no legal shot. Ranged fighters can still aim at empty blue tiles when the rules allow it. For a direct attack, the arrow points from your fighter to the opponent. The target line shows the opponent’s HP, attack and range.
+- At **Orders ready**, tap a fighter on the field or their row in the list to revise that order. This stops the solo reveal countdown. In multiplayer, **Lock in** stays a separate step.
+- Watch the field during resolution. The stage marker skips empty phases. **Highlights** keeps up to two recent moments in view, including signatures, blocks, defeats, revivals and fighters nearing the far edge.
+- Tap the field to pause and read every action in the current group. Scroll the rows if needed. **Back** and **Next** step between actions. Tap the field again or choose **Play** to resume.
+- The recap stays until you continue. It shows up to three rows, grouping losses by team when needed. Check **Log** for individual results and next-round effects.
+- Open **Replay log** during playback or **Log** after the round. Tap a heading or an event beneath it to play from that moment. Simultaneous events replay together. Expand **Empty stages** to inspect a stage with no actions. The battle header keeps the round number visible on the results screen.
 
 ## New premade decks
 
@@ -128,7 +141,7 @@ The [pixel drawings](../motion/kraken-reactions.mjs) use a 48 × 48 grid and [sh
 
 After locking orders in an online duel, select any visible fighter or either player’s name to inspect stats, abilities and ranges. Back returns to the waiting screen. Orders stay locked and combat starts automatically when both players are ready.
 
-At the start of a duel, seven checkered flags and “Reach the flags to win” pulse together until you summon a fighter or skip summoning by banking energy. Move a fighter there and survive the round. If both teams cross, the side with more crossings that round wins. A ribbon above the board shows the result, and a crown marks each winning crossing. Equal crossings keep the duel going unless the game ends in a draw. Reduced motion keeps the flags and result still.
+At the start of a duel, seven checkered flags and “Reach the flags to win” pulse together until you summon a fighter or [pass the round](#passing-a-round). Move a fighter there and survive the round. If both teams cross, the side with more crossings that round wins. A ribbon above the board shows the result, and a crown marks each winning crossing. Equal crossings keep the duel going unless the game ends in a draw. Reduced motion keeps the flags and result still.
 
 On wide screens the arena extends under your hand, orders and replay controls. The playable tiles stay on the left. The same gold arrow marks your current action on desktop and mobile. Hover over a card to see its stats. Drag it onto the left edge of the arena, or select the card and choose the same home square twice. Smaller and portrait windows keep the controls below the board. You can resize the window while previewing a summon or an order.
 
@@ -138,9 +151,9 @@ A wounded fighter still occupies one slot. The bars on individual fighters show 
 
 Tap a hand card to see its ability, stats and cost, even if you lack the energy to summon it. Choose a lit home tile to preview its range and tap again to reserve the summon. **‹ Hand** cancels the preview. Dragging a card straight to a tile still works.
 
-Tap a rival on the board or use the **i** by the team name. While inspecting, tap another fighter to switch or use **Next**. Orange tiles show a rival’s basic attack range. A basic attack aimed at a rival shows their ability before you confirm.
+Tap a rival on the board or use the **i** by the team name. While inspecting, tap another fighter to switch or use **Next**. The red heart shows current and maximum health, the sword shows basic attack damage and the blue crosshair shows basic range. Blue tiles show basic attack range for either side. Gold marks show skill range. A basic attack aimed at a rival shows their ability before you confirm.
 
-For the [mapped abilities](ranges.js), tap the fighter you’re inspecting again to switch between attack and skill range. Tap an empty tile to leave inspection. During placement, gold marks show skill reach over the blue attack preview. Florence’s plus signs mark her healing area. A signature can reach diagonally even when it has the same printed radius as the straight basic attack. When aiming a skill, gold tiles show reach even without a target. Arrows indicate eligible choices. Tap the caster to return to orders unless the caster is a target.
+For [mapped abilities](ranges.js), the skill range appears under the ability name. Tap the fighter again to switch the board highlight between the two ranges. The underline follows the highlighted range. Tap an empty tile to leave inspection. During placement, gold marks show skill reach over the blue attack preview. Florence’s plus signs mark her healing area. A signature can reach diagonally even when it has the same printed radius as the straight basic attack. When aiming a skill, gold tiles show reach even without a target. Arrows indicate eligible choices. Tap the caster to return to orders unless the caster is a target.
 
 The tiny board beside an ability name shows [an example](ability-examples.mjs) of that ability. For mapped abilities, the animation starts with the full pattern on an open board. It uses sample fighters and health. It never predicts an opponent’s order. Breaking Wave alternates between pulling and pushing. Rival examples play from right to left. The [reader](ability-demo.js) reuses the caster’s animation sheet and draws at most 12 frames per second while visible. Reduced motion shows a still, and the standalone trial uses the original sprites.
 
@@ -157,6 +170,8 @@ The hand shows bronze for Common, blue for Rare, gold for Legendary and a multic
 ## Summons and signatures
 
 The [effects builder](effect-build.mjs) packages drawing functions and timings from the [effects studies](../../studies/pantheon-effects/README.md). Keep the original studies available at build time. Preview pages, recorded battles and alternate landscapes stay out of the game. Ascend supplies six extended Mythic arrivals, twelve revised Legendary arrivals and six revised signatures. The seven deferred Rare entrances keep their animation timing independently of the card border.
+
+[Replay highlights](highlights.js) use only the viewer’s projected film. Keep the full rows for pause and the log. Show blocks at contact and edge warnings after movement. Preserve normal animation speed and add a short hold for defeats, rescues and crossings. Rebuild the same highlights on replay, seek and resize. Use [the finish check](tests/finish.py) for ten simultaneous moves, crowded recaps and log navigation.
 
 [Hit feedback](impacts.js) follows the film clock. Each impact uses the HP loss visible to the viewer. The target recoils, the number appears and lost segments flash pale for 60 ms before draining by 250 ms. Hits on the same target within one frame share a number. A full block shows Guard. Chain Lightning updates each target as the bolt arrives. Reduced motion shows a still result. The short recap covers defeats, rescues and triggered passives.
 

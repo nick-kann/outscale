@@ -1,6 +1,6 @@
 # Pantheon captain progression and fighter reworks
 
-**Pantheon Ascension is ready for review in the main client.** Choose Ascension before picking an opponent. The [playtest guide](board/README.md#pantheon-ascension) covers bot, pass-and-play and friend games. Beta remains the default and has its own saved deck. [Captain Lab](board/README.md#build-and-play) still has the matchup presets and simulation reports. The integrated build is awaiting approval for deployment.
+**Pantheon Ascension is ready for review in the main client.** Choose Ascension before picking an opponent. The [playtest guide](board/README.md#pantheon-ascension) covers bot, pass-and-play and friend games. Beta remains the default and has its own saved deck. [Captain Lab](board/README.md#build-and-play) still has the matchup presets and simulation reports. The integrated build is approved for deployment.
 
 [Backlog](../roadmap.md#devlog-and-backlog) · [Shared board handoff](PANTHEON-HANDOFF.md) · [Current match settings](board-design.md#match-settings)
 
@@ -20,7 +20,8 @@
 - [x] **Run the broad balance test.** [Pass twelve](playtests/field.md) checks all 90 captains, four Common replacements, XP, 42 preset lineups, specific counters and the three promotion buffs. Keep the six-slot settings for human testing.
 - [x] **Integrate Pantheon Ascension as an option alongside Beta.** Keep all 90 fighters available for this trial. Reveal the captains to both players when the match starts. Show public progression, private promotion choices and both replay perspectives. See the [implementation handoff](#implementation-handoff).
 - [x] **Update combat art and animated examples.** [Review all 90 fighters](board/README.md#visual-review), including the 37 reworked base kits. Compare the examples with live outcomes, especially when several allies heal together.
-- [ ] **Review before release.** Check captain selection, first-round reveal, upgrade timing and rank IV effects on a phone. Get approval before merging or deploying. After release, verify invitations from two separate devices and resume a saved Beta match.
+- [x] **Approve Ascension for release.** Keep Beta as the default. New production friend games use the server-managed rooms.
+- [ ] **Check real devices.** Verify captain selection, first-round reveal, upgrade timing and rank IV effects on a phone. Test an invitation across two devices and resume a saved Beta match.
 
 ### Main game playtests
 

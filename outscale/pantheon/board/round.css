@@ -140,11 +140,10 @@ footer{left:17px;right:17px;gap:6px}
 .pawn.stacked i b.lost{background:#423043}
 
 /* Native-grid captain pennants stay attached through a walk or a flank. */
-.pawn :is(.captainRank,.captainAura,.frostPin){position:absolute;image-rendering:pixelated;pointer-events:none}
+.pawn :is(.captainRank,.captainAura){position:absolute;image-rendering:pixelated;pointer-events:none}
 .pawn .captainRank{bottom:calc(100% + 6px);left:calc(50% - 15px);z-index:5}
 .pawn.stacked .captainRank{bottom:calc(100% - 11px)}
 .pawn .captainAura{bottom:-8px;left:calc(50% - 34px)}
-.pawn .frostPin{bottom:35%;left:0;z-index:3}
 
 .promotionLine{display:flex;align-items:center;gap:8px;padding-block:4px;color:#f1dfc7;font-size:15px;line-height:1.08}
 .promotionLine+.promotionLine{border-top:1px solid;border-image:var(--line) 1}

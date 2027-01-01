@@ -33,12 +33,9 @@ button:focus-visible{outline:2px solid #ffa;outline-offset:-2px}button:active{op
 
 #dock{position:absolute;inset:auto 0 0;height:280px;isolation:isolate;background:linear-gradient(0deg,#0a0912fc,#0a0913bb 58%,#0b091100);--tint:#e6bd7e}
 #dock:before{content:'';position:absolute;inset:0 0 0;z-index:-1;background:radial-gradient(ellipse 99% 80% at 33% 98%,#25161b4f,transparent)}
-#bio,#commands,#heroBox,.stats,.heroTitle,.role,footer{position:absolute}
+#bio,#commands,#heroBox,.heroTitle,.role,footer{position:absolute}
 .heroTitle{margin:0;font:500 31px/1.06 Book;white-space:nowrap}
-.stats{display:flex;gap:14px;white-space:nowrap;font-size:19px}
-.stats span{display:flex;align-items:baseline;gap:4px}
-.stats small,.role{font:500 12px Book;letter-spacing:1px;color:var(--gold);text-transform:uppercase}
-.role{letter-spacing:2px}
+.role{font:500 12px Book;letter-spacing:2px;color:var(--gold);text-transform:uppercase}
 #heroBox{pointer-events:none}
 #heroBox img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 1px #090610) drop-shadow(0 0 8px #ffa94024)}
 #heroBox:before{content:'';position:absolute;bottom:-6px;left:-14%;width:134%;height:13%;background:radial-gradient(ellipse,#000c,transparent 74%)}
@@ -66,7 +63,7 @@ footer:before{content:'';position:absolute;top:-6px;width:100%;height:1px;backgr
 #bio{left:207px;top:118px;width:196px;text-align:center}
 .heroTitle{width:100%;top:18px;font-size:30px}
 .role{width:100%;font-size:11px;letter-spacing:2px}
-.stats{width:100%;justify-content:center;top:54px;font-size:18px;gap:11px}
+#bio .stats{position:absolute;top:53px;font-size:21px}
 #desc b{color:#efcf91}
 
 #heroBox canvas{position:absolute;pointer-events:none;bottom:-8px;left:50%;transform:translateX(-50%);width:196px;height:110px;z-index:-1;image-rendering:pixelated}
@@ -166,8 +163,12 @@ footer{left:22px;right:22px}
 <div id="bio" aria-live="polite" aria-atomic="true"><div class="role"></div><h1 class="heroTitle"></h1><div class="stats"></div></div>
 <div id="commands" role="group" aria-label="Orders"></div>
 </section>
-<section id="signature" hidden tabindex="-1" aria-labelledby="identity powerName" aria-describedby="powerInfo">
-<canvas id="abilityDemo" width="288" height="164" aria-hidden="true"></canvas><small id="identity"></small><h2 id="powerName"></h2><p id="powerInfo"></p>
+<section id="signature" hidden tabindex="-1" aria-labelledby="identity powerName" aria-describedby="readStats powerReach powerInfo">
+<div id="identity"><strong></strong><span></span></div>
+<div class="stats" id="readStats"></div>
+<canvas id="abilityDemo" width="288" height="164" aria-hidden="true"></canvas>
+<div id="powerHeading"><h2 id="powerName"></h2><div id="powerReach" hidden></div></div>
+<p id="powerInfo"></p>
 </section>
 <section id="story"><div id="chapter"></div><div id="events"></div></section>
 <footer aria-live="polite" aria-atomic="true"><div id="desc"></div><div id="tools"></div></footer>

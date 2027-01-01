@@ -23,10 +23,16 @@ def check(browser, width, height):
     pick('[data-mode-choice=bot]')
     hard = '[data-level=hard]'
     # Hard is highlighted by default. Browsing between levels must still be safe.
+    if not touch:
+        page.hover(hard)
     pick(hard)
+    assert 'again' in page.inner_text('#desc')
     pick('[data-level=expert]')
     assert page.locator('[data-level=expert]').get_attribute('aria-pressed') == 'true'
-    twice(hard)
+    pick(hard)
+    page.wait_for_timeout(700)
+    page.focus('#tools .go')
+    pick(hard)
     assert page.locator('#premades').is_visible()
     pick('#menuBack')
     assert page.locator(hard).get_attribute('aria-pressed') == 'true'
@@ -40,26 +46,34 @@ def check(browser, width, height):
     page.fill('#searchFighter', 'wolf')
     pick(wolf)
     assert 'Big Bad Wolf' in page.inner_text('#inspect') and page.evaluate('draft') == []
-    page.wait_for_timeout(550)
+    assert 'again to add' in page.inner_text('.pickHint')
+    # A canceled gesture does not act. Hiding a fighter clears its selection.
+    page.locator(wolf).dispatch_event('pointercancel')
+    assert page.evaluate('draft') == []
+    page.fill('#searchFighter', 'zeus')
+    page.fill('#searchFighter', 'wolf')
     pick(wolf)
     assert page.evaluate('draft') == []
-    page.locator(wolf).dispatch_event('pointercancel')
+    page.wait_for_timeout(700)
     pick(wolf)
-    assert page.evaluate('draft') == []
-    page.locator(wolf).dispatch_event('pointercancel')
-    twice(wolf)
     assert page.evaluate('draft') == ['wolf']
     assert page.input_value('#searchFighter') == 'wolf'
     assert page.locator('#save').is_disabled()
-    twice(wolf)
+    pick(wolf)
+    assert 'again to remove' in page.inner_text('.pickHint')
+    page.wait_for_timeout(700)
+    pick(wolf)
     assert page.evaluate('draft') == []
     pick('#back')
 
     shield = '[data-pick="7"]'
-    pick(shield)
-    page.locator('#premades').dispatch_event('scroll')
+    pick('[data-pick="0"]')
+    assert page.evaluate("mode==='lobby' && deckPick===0")
     pick(shield)
     assert page.evaluate("mode==='lobby' && deckPick===7")
+    page.evaluate("$('premades').scrollTop=0")
+    assert page.inner_text('#deckName') == 'Shield March'
+    assert page.locator('#deckName').bounding_box()['y'] < page.locator('#deckStrip').bounding_box()['y']
     pick('#alter')
     page.fill('#searchFighter', 'wolf')
     twice(wolf)
@@ -69,7 +83,8 @@ def check(browser, width, height):
     assert page.evaluate('draft.length===10 && !draft.includes("wolf")')
     pick('#toggle')
     page.keyboard.press('Escape')
-    assert page.locator('#grid').is_visible() and page.locator('#replacement').count() == 0
+    page.locator('#replacement').wait_for(state='detached')
+    assert page.locator('#grid').is_visible()
     twice(wolf)
     pick('[data-replace=tin]')
     assert page.evaluate('draft.length===10 && draft.includes("wolf") && !draft.includes("tin")')
@@ -77,13 +92,33 @@ def check(browser, width, height):
     pick('[data-captain=wolf]')
     assert page.locator('[data-captain=wolf]').get_attribute('aria-pressed') == 'true'
     assert page.evaluate('draft.length===10 && draft[0]==="wolf"')
+    if touch:
+        assert page.locator('[data-captain=wolf]').bounding_box()['width'] >= 36
+    lineup = page.evaluate('draft')
+    page.select_option('#reachFilter', 'chosen')
+    pick('#resetDeck')
+    assert page.evaluate('draft.length===0') and page.inner_text('#resetDeck') == 'Undo clear'
+    pick('#resetDeck')
+    assert page.evaluate('draft') == lineup
+    assert page.input_value('#searchFighter') == 'wolf' and page.input_value('#reachFilter') == 'chosen'
+    assert page.evaluate('detailId==="wolf"')
+    page.select_option('#reachFilter', 'all')
     page.fill('#searchFighter', 'tin')
     twice('[data-unit=tin]')
     pick('[data-replace=wolf]')
     assert page.evaluate('draft[0]==="tin" && new Set(draft).size===10')
     assert page.evaluate('localStorage.getItem(storeKey)') is None
     pick('#back')
-    twice(shield)
+    # Inspect a portrait and scroll away. Coming back to the same selection
+    # should still confirm, even well beyond the old double-click interval.
+    pick(shield)
+    assert 'again to start' in page.inner_text('.pickHint')
+    pick('#deckStrip button:first-child')
+    assert page.locator('#deckPreview').is_visible()
+    pick('#deckDismiss')
+    page.evaluate("$('premades').scrollTop=0")
+    page.wait_for_timeout(700)
+    pick(shield)
     assert page.evaluate("mode==='deal' && rivalLevel==='hard' && hand[0]==='tortoise'")
     page.close()
     print(width, 'quick picks passed', flush=True)

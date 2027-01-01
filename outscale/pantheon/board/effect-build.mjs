@@ -42,9 +42,13 @@ modules['second/entrances']=extra+patch(read('second/entrances'),
  ['cloudRide(c,x,y,t,s.day,field)','cloudRide(c,x,y,t,s.day,field,s)'],
  ['  for(let i=9;i>0;i--){','  extra.summit(c,s,x,y,s.reel,cumulus,drawCel,pose)\n  for(let i=9;i>0;i--){'])
 modules['first/effects']=extra+patch(read('effects'),
+ ['  c.translate(R(x),R(y))\n  c.scale(facing,1)',`  if(host.arrivalCel(c,image,x,y,1,ax,ay)){c.restore();return}
+  c.translate(R(x),R(y))
+  c.scale(facing,1)`],
  ['function dawn(c,unit,t){','function dawn(c,unit,t,state){\n extra.sanctuary(c,state,state.reel,flower)'])
 modules['first/palm']=read('palm')
-modules['second/spells']=read('second/scene').split('function bar(')[0].replace(',load}', '}').replace(/^import .*events.js'$/m,'')
+modules['second/spells']=patch(read('second/scene'),
+ ['const p=foot(s.day,...view.hammer)','const p=host.hammerFoot(view.hammer)']).split('function bar(')[0].replace(',load}', '}').replace(/^import .*events.js'$/m,'')
 modules['mythics/signatures']=patch(read('mythics/signatures'),
  ["portrait.src='assets/scene-zeus.webp'","portrait.src=portraits.zeus"],
  ['function warning(c,s,v,amount){','function warning(c,s,v,amount){\n  if(v.lane==null)return'],
@@ -60,7 +64,12 @@ modules['twelve/signatures']=patch(read('twelve/signatures'),
  ['if(rise>0){','if(rise>0&&!v.secondary){'])
 modules['crossroads/signatures']=patch(read('crossroads/signatures'),
  ['const flank=p.amount===4','const flank=v.ascension?p.amount>=3:p.amount===4'])
-modules['fables/signatures']=patch(read('fables/signatures'),
+// Replace the study's rounded snowbank only in the playable builds.
+const iceWall=readFileSync(new URL('ice-wall.js',import.meta.url),'utf8')
+const fables=read('fables/signatures').replace(/function snowbank[\s\S]*?\n}/,()=>iceWall)
+modules['fables/signatures']=patch(fables,
+ ['snowbank(c,x,y,q,reduced?0:t)','iceWall(c,x,y,q,i===1)'],
+ ['horse(c,X,y,t/1190)','host.horse(c,X,y,t/1190)'],
  ["if(id==='wolf')for(let n=1;n<=3;n++)","if(id==='wolf')for(let n=1;n<=3&&(!v.ascension||caster.x+n<7);n++)"],
  ['shield(c,b.x-14,b.y-19,1,mint)','shield(c,b.x-14,b.y-19,v.ascension?3:1,mint)'],
  ['const saved=v.end[v.target.id]?.aegis','const saved=!v.ascension&&v.end[v.target.id]?.aegis'])
@@ -90,6 +99,8 @@ modules.field=field.split('\n')[0]+'\n'+
  'const {vertex,base,atCell,cel}=host,W=420,H=468\n'+
  field.slice(field.indexOf('export function foot'),field.indexOf('export function terrain'))+
  patch(field.slice(field.indexOf('const cache=')),
+ ['const w=R(80*scale),h=R(69*scale)',`if(host.arrivalCel(c,art,x,y,scale)){c.restore();return}
+  const w=R(80*scale),h=R(69*scale)`],
  ['const {frame}=sample(atlas.fighters[id][action],max(0,time))','const {frame,image,paint}=cel(id,action,max(0,time))'],
  ['draw(c,table.get(id),atlas,frame,56,96)', 'if(!image?.naturalWidth)return c.canvas\n  paint(c)'],
  ['cache.set(key,c.canvas)', `if(tint.startsWith('#')){
@@ -124,7 +135,9 @@ export function effectProgram(ids){
  include('first/effects',['entrance','lotus','dawn','unweave'])
  include('first/palm',['warning','stoneHand','cracks','debris'])
  include('second/entrances',['entrance'])
- include('fables/signatures',['terrain'])
+ include('fables/signatures',['terrain','iceWall','challenge'])
+ include('journeys/signatures',['iceField','sleep','bonus'])
+ include('mythics/signatures',['warning'])
  include('second/spells',['traceHammer','gaze','coils','discharge','statue','monkeyArmy','monkeyGround'])
  for(const group of groups.slice(1)){
   if(group==='ascend'){

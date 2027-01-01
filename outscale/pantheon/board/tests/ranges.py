@@ -63,6 +63,54 @@ def check(browser, phone):
         }
     }""")
 
+    # A skill preview changes the highlighted tiles, not the basic stats.
+    setup([['david',20,True], ['jekyll',13,True,2]])
+    page.evaluate("start['r-jekyll'].bonus=2")
+    tile(20)
+    stats = page.locator('#readStats b')
+    labels = page.locator('#readStats small')
+    assert labels.all_text_contents() == ['Health', 'Attack', 'Attack range']
+    assert page.inner_text('#powerReach') == 'SKILL RANGE · 3 tiles'
+    assert page.evaluate('''()=>{
+        const size=el=>parseFloat(getComputedStyle(el).fontSize)
+        return size($('powerReach'))>size($('powerInfo')) &&
+            size($('powerReach').querySelector('b'))>size($('powerReach'))
+    }''')
+    assert 'Showing attack range' in page.inner_text('#desc')
+    assert stats.all_text_contents() == ['3/3', '1', '2']
+    assert 'HP' not in page.inner_text('#desc')
+    assert marked('Attack range')
+    tile(20)
+    assert stats.all_text_contents() == ['3/3', '1', '2']
+    assert labels.all_text_contents() == ['Health', 'Attack', 'Attack range']
+    assert page.inner_text('#powerReach') == 'SKILL RANGE · 3 tiles'
+    assert 'Showing skill range' in page.inner_text('#desc')
+    assert marked('Giant Slayer range') and not marked('Attack range')
+    tile(13)
+    assert page.locator('#powerReach').is_hidden()
+    assert stats.all_text_contents() == ['2/4', '3', '2']
+    assert page.locator('#readStats .down').inner_text() == '2/4'
+    assert page.locator('#readStats .up').inner_text() == '3'
+    tile(20)
+    assert not page.locator('#readStats :is(.up,.down)').count()
+
+    # Every ability must fit between the stat strip and the footer.
+    overflow = page.evaluate("""()=>{
+        const box=id=>$(id).getBoundingClientRect()
+        const footer=document.querySelector('footer').getBoundingClientRect()
+        return Object.keys(fighters).filter(id=>{
+            const u=spawn(id,20,true)
+            abilityDetails(u.id,u)
+            const strip=box('readStats'),reach=box('powerReach')
+            if(reach.height && !wide && (reach.right>box('abilityDemo').left ||
+                reach.height>1.5*parseFloat(getComputedStyle($('powerReach')).fontSize)))return true
+            return strip.top<0 || strip.bottom>box('abilityDemo').top+1 ||
+                strip.bottom>box('powerHeading').top || box('powerHeading').bottom>box('powerInfo').top+1 ||
+                box('powerInfo').bottom>footer.top
+        })
+    }""")
+    assert not overflow, overflow
+
     setup([])
     press('[data-card=nightingale]')
     tile(21)
@@ -76,7 +124,7 @@ def check(browser, phone):
     tile(21)
     assert not marked('Field Dressing range')
     tile(21)
-    assert 'Skill range · 2 tiles' in page.inner_text('#desc')
+    assert 'SKILL RANGE · 2 tiles' in page.inner_text('#powerReach')
     assert len(marked('Field Dressing range')) == 8 and not marked('Attack range')
     tile(21)
     assert marked('Attack range') == [14, 22, 28]

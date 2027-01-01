@@ -15,8 +15,10 @@ sweep = """async ([cases,side])=>{
  const check=(ok,id)=>{if(!ok)throw Error(id)}
  const ids=Object.keys(fighters)
  check(ids.length===90 && cases.length===90,'incomplete roster')
- await Promise.all(ids.map(id=>fighterMotion.cel(id,'idle',0).image.decode()))
+ // Switching arenas remounts the lobby actors and evicts unused sheets.
+ // Wait for the sheets on the selected map before comparing native pixels.
  arena(!!side)
+ await Promise.all(ids.map(id=>fighterMotion.cel(id,'idle',0).image.decode()))
  // Canvas silently ignores nonfinite coordinates. Check the first storm
  // before its lighting plates are cached, then the sparks on each home tile.
  const ctx=CanvasRenderingContext2D.prototype,fill=ctx.fillRect
@@ -51,6 +53,18 @@ sweep = """async ([cases,side])=>{
    check(!weather.getImageData(Math.round(left),1,1,1).data[3],'beam residue '+k)
   }
  })
+ // All six Mythics finish on the native, unscaled idle pixels. The
+ // public play build mirrors the canvas itself for the other seat.
+ for(const id of ['buddha','odin','ra','reaper','wukong','zeus']){
+  const k=side?27:21,[left,top]=foot(k),pose=$('arrivalPose')
+  battleArt.arrive(uid(id,side),k,.97,{style:{left,top}})
+  const pixels=c=>c.getContext('2d').getImageData(0,0,112,96).data
+  const source=pixels(battleArt.art.field.pose(id))
+  check(!pose.hidden&&source.some(v=>v)&&pixels(pose).every((v,i)=>v===source[i]),'altered arrival '+id)
+  check(Math.abs(parseFloat(pose.style.top)-top)<1&&Math.abs(parseFloat(pose.style.left)-left)<1,'foot anchor '+id)
+  battleArt.clear()
+  check(pose.hidden,'leftover pose '+id)
+ }
  // A solid source pixel must never blend with the next row during projection.
  for(const first of [false,true]){
   air.clearRect(0,0,W,H)
@@ -87,6 +101,50 @@ sweep = """async ([cases,side])=>{
   }
   if(id==='odysseus'){
    check(!('passenger' in scene.orders[key])&&scene.horses.every(h=>!h.id),'horse passenger')
+  }
+  if(['thor','pigs','tesla','snowqueen','frost','odin','odysseus'].includes(id)){
+   const marks=scene.marks.filter(m=>m.id===key)
+   check(id==='odysseus'?scene.horses.length===1:marks.length&&marks.every(m=>film.at(-1).props.includes(m)),'placement '+key)
+   // The two ice sections keep their silhouettes when the cast hands
+   // off to the ground layer, including in the mirrored guest view.
+   const icePixels=(ctx,m)=>{
+    const [x,y]=foot(m.k).map(round)
+    return ctx.getImageData(x-20,y-31,40,30).data
+   }
+   const castIce=id==='snowqueen'&&marks.map(m=>icePixels(weather,m))
+   sample(film.length-1,[.5])
+   if(castIce)marks.forEach((m,j)=>{
+    const data=icePixels(ground,m)
+    let solid=0,same=0
+    for(let p=0;p<data.length;p+=4)if(data[p+3]===255){
+     solid++
+     if(data[p]===castIce[j][p]&&data[p+1]===castIce[j][p+1]&&data[p+2]===castIce[j][p+2])same++
+    }
+    check(solid>300&&same>solid*.9,'ice shifted after cast '+key+' '+j+' '+same+'/'+solid)
+   })
+   for(const m of [...marks,...scene.horses]){
+    const [x,y]=mid(m.k??at(3,m.lane)).map(round)
+    const data=ground.getImageData(x-23,y-18,46,36).data
+    check(data.filter((v,i)=>i%4===3&&v===255).length>50,'missing artwork '+key)
+   }
+   if(id==='thor'||id==='odin'){
+    let next=resolveRound(s,plans).next
+    const wait=[{orders:{}},{orders:{}}]
+    if(id==='thor'){
+     show(next,wait)
+     check(film.every(b=>b.props.some(m=>m.id===key)),'missing response round hammer')
+     next=resolveRound(next,wait).next
+    }
+    show(next,wait)
+    const returning=film.findIndex(b=>b.effects.some(e=>e.key===key&&e.phase==='next'))
+    check(returning>=0&&film.slice(returning).every(b=>!b.props.some(m=>m.id===key)),'stale return '+key)
+    sample(returning,[.2,.8])
+   }
+  }
+  if(['achilles','sandman','jekyll'].includes(id)){
+   endRound()
+   const name={achilles:'Duel',sandman:'Drowsy',jekyll:'Attack +2'}[id]
+   check(document.querySelector('.conditions[aria-label="'+name+'"]'),'missing status '+key)
   }
   if(id==='odysseus'||id==='invisible'){
    beat=film.length;endRound()

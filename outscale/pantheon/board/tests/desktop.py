@@ -141,6 +141,10 @@ with sync_playwright() as pw:
         check_board(page)
         assert page.evaluate("card==='mulan' && slot===0")
         assert page.evaluate("$('powerInfo').getBoundingClientRect().bottom<=document.querySelector('footer').getBoundingClientRect().top")
+        assert page.evaluate('''()=>{
+            const labels=Array.from($('readStats').querySelectorAll('small'))
+            return labels.every(el=>el.offsetHeight===labels[0].offsetHeight && el.offsetWidth<=el.parentElement.offsetWidth)
+        }'''), (w,h)
     page.keyboard.press('Escape')
     page.evaluate("""()=>{
         const s=createMatch([starter,starter],42)

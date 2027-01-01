@@ -120,13 +120,16 @@ function sparks(k,f,p){
  }
  air.restore()
 }
-function eventLine(id,line,tall=false){
+function eventLine(id,line,editable=false){
  const side=id.startsWith('r-')?'rival':''
- return '<div class="event '+(tall?'long':'')+'"><img src="'+assets[id]+'" alt="" class="'+side+'"><strong class="'+side+'">'+short(id)+'</strong><span>'+line+'</span></div>'
+ const content='<img src="'+assets[id]+'" alt="" class="'+side+'"><strong class="'+side+'">'+short(id)+'</strong><span>'+line+'</span>'
+ return editable?'<button class="event" data-edit="'+id+'" aria-label="Edit '+heroName(id)+' · '+line+'">'+content+'</button>':'<div class="event">'+content+'</div>'
 }
 function story(title,events,subtitle){
  $('chapter').innerHTML=title+'<small>'+subtitle+'</small>'
+ $('events').classList.toggle('brief',mode==='end'||mode==='film'&&!paused)
  $('events').innerHTML=events.join('')
+ $('events').scrollTop=0
 }
 function flyText(k,text,t,soft=false){
  let el=document.createElement('span');el.textContent=text

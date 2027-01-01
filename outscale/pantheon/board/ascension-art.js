@@ -105,12 +105,6 @@ const captainArt=(()=>{
    const el=$('u-'+u.id)
    if(!el)continue
    const rank=u.rank||(state.teams[+u.foe].captain===baseId(u.id)?1:0)
-   if(u.frozen){
-    const ice=makeCanvas(20,20)
-    ice.className='frostPin'
-    battleArt.art['journeys/detail'].frostStar(ice.getContext('2d'),10,10,8)
-    el.append(ice)
-   }
    // All three bodies wear the same rank. Identify the real one only on
    // its owner's planning board, including local pass-and-play.
    if(u.monte&&!u.foe&&u.king&&['deal','plan','inspect','ready','waiting'].includes(mode)){

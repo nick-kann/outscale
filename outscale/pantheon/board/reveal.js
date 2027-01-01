@@ -248,16 +248,21 @@ function buildFilm(s){
  let outcome=s.after
  if(inAscension())outcome=captainOutcome(s,act)
  if(s.crossings.length)act('Breakthrough','score',outcome,s.crossings.map(u=>eventLine(u.id,'Crosses at '+label(u.k))),1400,s.crossings)
- if(!reel.length)act('Both sides wait','quiet',s.final,['<p>Neither side advanced.</p>'],900)
- scoreEffects(reel,s,state.marks)
  if(inAscension()){
   combatArt.prepare(reel,s)
-  captainLog(reel,s)
+  // A passive heal or shield can be the only visible action in a stage.
+  for(const b of reel)if(b.type==='idle'&&b.aid)b.type='formation'
  }
+ if(reel.every(b=>b.type==='idle')){stage=-1;reel.length=0}
+ if(!reel.length)act('Both sides wait','quiet',s.final,['<p>Neither side advanced.</p>'],900)
+ if(inAscension())captainLog(reel,s)
+ scoreEffects(reel,s,state.marks)
  scheduleImpacts(reel,s)
+ roundHighlights(reel,s)
  return reel
 }
-function replay(index=0){
+// Empty stages are still inspectable from the log. Skip them in normal play.
+function replay(index=film.findIndex(b=>b.type!=='idle')){
  $('message').hidden=true
  mode='film';paused=false;beat=index;elapsed=0;serial++
  if(playEdition)boardAudio.resetCue()
@@ -277,11 +282,7 @@ function paintBeat(){
   if(b.type!=='delayed')captainArt.terrain(state.marks.filter(m=>m.kind!=='sentence'||b.stage<=2),b.board)
  }
  paintStages(b)
- story(b.name,b.lines,scene.preMelee?stageNames[b.stage]||(b.stage===4?'Outcome':'Opening'):(beat+1)+' / '+film.length)
- for(const h of scene.horses){
-  skin(h.k,gold,'set')
-  glyph(ink,waitMark,...mid(h.k).map(round),0,gold)
- }
+ filmStory(b)
  if(playEdition&&b.type==='attack')for(const a of b.data)if(a.spirit)fighterMotion.cel(baseId(a.spirit),'attack',0)
  if(b.type==='move')path=passage(b.board,b.data.to,b.data.moves)
  if(b.type==='attack')for(const a of b.data)if(abridge.matches||!paintedStrike(b,a)){
@@ -305,6 +306,8 @@ function paintBeat(){
  }
  if(b.type==='delayed')markLanes(state.marks,b.board)
  if(b.warning)battleArt.warning(ground)
+ const arriving=beat===0&&!abridge.matches
+ battleArt.props(abridge.matches?b.props.concat(b.placed):b.props,arriving?[]:scene.horses)
  filmControls()
  stamp=performance.now();animateBeat(stamp)
 }
@@ -317,11 +320,14 @@ function filmControls(){
 function pauseFilm(){
  paused=!paused
  if(playEdition&&paused)boardAudio.stopEffects()
- filmControls();cancelAnimationFrame(frameId)
+ filmStory(film[beat]);filmControls();cancelAnimationFrame(frameId)
  if(!paused){stamp=performance.now();animateBeat(stamp)}
 }
 function changeBeat(n){
- beat=max(0,beat+n);elapsed=0
+ let i=beat+n
+ if(abs(n)===1)while(film[i]?.type==='idle')i+=n
+ if(i<0)return
+ beat=i;elapsed=0
  if(playEdition)boardAudio.resetCue()
  if(beat===film.length)endRound()
  else paintBeat()
@@ -331,8 +337,10 @@ function animateBeat(now){
  if(mode!=='film')return
  if(!paused&&now>stamp&&now<nextPaint){frameId=requestAnimationFrame(animateBeat);return}
  nextPaint=now===stamp?now+1000/24:max(now,nextPaint+1000/24)
+ const previous=elapsed
  elapsed+=min(80,now-stamp);stamp=now
  const b=film[beat],t=sat(elapsed/b.duration)
+ if(!paused&&previous<b.highlightAt&&elapsed>=b.highlightAt)filmStory(b)
  $('time').style.transform='scaleX('+t+')'
  battleArt.clear()
  air.clearRect(0,0,W,H);$('damage').replaceChildren()
@@ -436,7 +444,19 @@ function animateBeat(now){
 function showLog(){
  if(mode==='film'&&!paused)pauseFilm()
  // Each group of simultaneous events shares one point in the viewer's replay.
- const entries=film.map((b,i)=>'<section data-beat="'+i+'"><h3><button aria-label="Play from '+b.name+'">'+b.name+'</button></h3>'+b.lines.join('')+(b.details||[]).join('')+'</section>')
+ const entries=[],idle=[]
+ film.forEach((b,i)=>{
+  const group=b.type==='idle'?idle:entries
+  group.push('<section data-beat="'+i+'"><h3><button aria-label="Play from '+b.name+'">'+b.name+'</button></h3>'+b.lines.join('')+(b.details||[]).join('')+'</section>')
+ })
+ if(mode==='end'&&nextState.winner===null){
+  const warnings=roundWarnings(scene)
+  if(warnings.length)entries.push('<h3>Next round</h3>'+warnings.join(''))
+ }
+ if(idle.length){
+  const summary=entries.length?'Empty stages ('+idle.length+')':'No actions this round'
+  entries.push('<details><summary>'+summary+'</summary>'+idle.join('')+'</details>')
+ }
  showSheet('<div class="sheetTop">Round '+state.round+'<small>Battle log · '+pressVerb()+' to replay</small></div><div class="log">'+entries.join('')+
  scene.notes.filter(msg=>!msg.includes('canceled')&&!msg.includes('sealed')).map(msg=>'<p>'+msg+'</p>').join('')+'</div><div class="links tail"><button id="back">Back</button></div>')
  for(const b of $('sheet').querySelectorAll('[data-beat]'))b.onclick=()=>{
@@ -455,36 +475,12 @@ function endRound(){
   for(const u of scene.crossings)skin(u.k,gold,'set')
   showVerdict(w)
  }
- for(const h of scene.horses){
-  skin(h.k,gold,'set');glyph(ink,waitMark,...mid(h.k).map(round),0,gold)
- }
  if(!over)markLanes(scene.marks,scene.final)
+ battleArt.props([],scene.horses)
  if(beat===film.length)battleArt.uncover(units(scene.final).filter(u=>baseId(u.id)==='invisible'&&scene.orders[u.id]?.skill))
- const lines=[]
- if(scene.crossings.length)lines.push(...scene.crossings.map(u=>eventLine(u.id,'Reached the far edge')))
- const fallen=[...scene.fallen,...scene.delayed.filter(id=>!scene.after[id].hp)]
- if(fallen.length)lines.push(...fallen.map(id=>eventLine(id,'Defeated')))
- if(inAscension())for(const e of scene.events){
-  if(e.phase==='promotion')lines.push(eventLine(e.id,rankName[e.rank]+' · '+rankNumber[e.rank]))
-  if(e.phase==='xp')lines.push(eventLine(e.id,'+'+e.gain+' XP · '+e.xp+'/3'))
- }
- if(!over)for(const m of scene.marks)if(!['grave','highway','coffin'].includes(m.kind))lines.push(eventLine(m.id||uid('odin',m.foe),
-  m.kind==='sentence'?'Death Sentence · '+short(m.target)+' −'+m.amount+' after Move':m.due!=null?returnWarning(m,state.round+1):m.lane!=null?'Gungnir hits row '+(m.lane+1)+' next round':m.kind==='palm'?'Palm next round · Hold for 1 instead of 3':skillTitle(m.id)+(m.k!=null?' · '+label(m.k):'')))
- for(const h of scene.horses)lines.push(eventLine(uid('odysseus',h.foe),'Horse · '+label(h.k)))
- for(const [id,o] of Object.entries(scene.orders))if(o.kind==='vanish'&&scene.final[id])lines.push(eventLine(id,'Revealed at '+label(scene.final[id].k)))
- if(!lines.length){
-  const arrivals=scene.drops.map(u=>eventLine(u.id,'Summoned · '+label(u.k)))
-  const clash=scene.steps.filter(m=>m.clash).map(m=>eventLine(m.id,'Blocked at '+label(m.to)))
-  lines.push(...arrivals,...clash)
-  if(!lines.length){
-   for(const u of [0,1].map(seat=>mine(scene.final,seat).sort((a,b)=>progressOf(b)-progressOf(a))[0]).filter(Boolean)){
-    const n=6-progressOf(u);lines.push(eventLine(u.id,n+' step'+(n===1?'':'s')+' from the edge'))
-   }
-  }
- }
- if(!lines.length)lines.push('<p>Both sides saved their energy.</p>')
- story(over?['Victory','Defeat'][w]||'Draw':'Round '+state.round+' complete',lines,over?'Round '+state.round:nextState.round>12?'Final push':nextState.teams[0].energy+' energy next')
- footnote(over?'Duel finished':'Round '+state.round,over?(playEdition&&room?'Two-player duel':styles[profile].name):scene.crossings.length?'Tied crossing':'Review the turn',
+ const lines=roundSummary(scene,over)
+ story(over?['Victory','Defeat'][w]||'Draw':'Round complete',lines,over?'':nextState.round>12?'Final push':nextState.teams[0].energy+' energy next')
+ footnote('',over?(playEdition&&room?'Two-player duel':styles[profile].name):scene.crossings.length?'Tied crossing':'',
   [['Log',showLog,'quiet'],['Replay',replay,'quiet'],...(playEdition&&room?duelControls(over):over?[['Lobby',returnLobby,'quiet'],['Rematch',startDuel,'go']]:[['Next round',()=>enterRound(nextState),'go']])])
 }
 

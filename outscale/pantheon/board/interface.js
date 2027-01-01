@@ -13,7 +13,12 @@ function showRanks(id,count){
 }
 function body(board,exhibition=false){
  $('bodies').innerHTML=units(board).map(u=>pawn(u,false,board)).join('')
- for(const u of units(board))fitBar($('u-'+u.id),pose(u,board))
+ const marks=mode==='film'?film[beat].props:mode==='end'?scene.marks:state?.marks||[]
+ for(const u of units(board)){
+  const el=$('u-'+u.id)
+  fitBar(el,pose(u,board))
+  battleArt.status(el,u,marks)
+ }
  if(inAscension())captainArt.mount(board)
  if(playEdition)fighterMotion.mount(board,exhibition)
  else installIdle()
@@ -39,7 +44,7 @@ function tell(msg){
 function footnote(title,info,controls=[]){
  dismissSummonHint?.()
  $('desc').classList.remove('compact')
- $('desc').innerHTML='<b>'+title+'</b><span>'+info+'</span>'
+ $('desc').innerHTML=(title?'<b>'+title+'</b>':'')+(info?'<span>'+info+'</span>':'')
  $('tools').replaceChildren()
  for(const [text,fun,style] of controls){
   const el=document.createElement(fun?'button':'span')
@@ -189,6 +194,9 @@ function markLanes(marks,board=start){
  for(const m of marks)if(m.lane!=null)for(let x=0;x<7;x++){
   skin(at(x,m.lane),m.foe?amber:sky,'aim')
  }
+ // Keep row warnings behind range previews. In planning and inspection,
+ // draw the objects after the tile tints so their colors stay legible.
+ if(mode!=='film')battleArt.props(mode==='plan'||mode==='inspect'?marks.filter(m=>m.lane!=null):marks)
 }
 function render(){
  $('message').hidden=true
@@ -205,7 +213,11 @@ function render(){
   body(planning())
   markLanes(state.marks)
   if(mode==='deal'){showHand();dealUI()}
-  else{boardOrders();planUI()}
+  else{
+   boardOrders()
+   battleArt.props(state.marks.filter(m=>m.k!=null))
+   planUI()
+  }
   warnings(state.marks)
   placeTargets()
  }

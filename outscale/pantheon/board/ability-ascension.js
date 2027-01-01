@@ -68,8 +68,7 @@ const ascensionDemo=(()=>{
     if(id==='pigs'&&i===1)f.brickwork(c,x,y,sat(t-.48))
     if(id==='wolf'&&i===1&&t<1.52)f.brickwork(c,x,y,1,sat((t-.8)/.72))
     if((id==='david'||id==='robin')&&i===1)f.brickwork(c,x,y,1)
-    if(id==='snowqueen'&&lit)for(let n=-2;n<=2;n++)
-     f.shard(c,x+n*12,y,9,sat((t-.54-abs(n)*.12)*2)*(48-9*abs(n)),blue,n*3)
+    if(id==='snowqueen'&&lit)art['fables/signatures'].iceWall(c,x,y,sat((t-.54)*2),i===2)
     if(id==='monster'&&i===0&&t<1.93)stage.grave(c,x,y,'hades',1.93-t)
     if(id==='dracula'&&i===0){
      if(t>=1.94&&t<2.9){

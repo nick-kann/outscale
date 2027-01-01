@@ -59,6 +59,14 @@ async function init(){
  await Promise.all([shore.decode(),document.fonts.load('500 22px Book'),playEdition?null:prepareIdle()])
  grass()
  drawRankTrim()
+ for(const strip of document.querySelectorAll('.stats')){
+  for(const [name,art,palette] of [['Health',heartMark,scarlet],['Attack',bladeMark,gold],['Attack range',sightMark,sky]]){
+   const stat=document.createElement('span')
+   stat.innerHTML='<small>'+name+'</small><canvas aria-hidden="true"></canvas><b></b>'
+   elementGlyph(stat.querySelector('canvas'),art,palette)
+   strip.append(stat)
+  }
+ }
  for(const ranks of document.querySelectorAll('header .ranks')){
   const palette=ranks.closest('.foe')?amber:sky
   for(let i=0;i<5;i++){

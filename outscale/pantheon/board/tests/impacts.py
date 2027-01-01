@@ -35,6 +35,10 @@ sweep = """async side=>{
  let b=make([['robin',22],[target,25]],[['robin',target]])
  if(abridge.matches){
   check(hp(target)===5&&!draining(target)&&text()==='−2','reduced motion')
+  b=make([['r-thor',24],['aladdin',23]],[['r-thor',23,true]])
+  check(b.placed.some(m=>m.kind==='hammer'),'reduced throw')
+  const [x,y]=foot(23).map(round)
+  check(ground.getImageData(x+5,y-42,20,40).data.filter((v,i)=>i%4===3&&v===255).length>60,'missing resting hammer')
   endRound();returnLobby();return
  }
  const snapshot=JSON.stringify(scene),at=b.impacts[0].at
@@ -85,6 +89,11 @@ sweep = """async side=>{
  b=make([['aladdin',23],['r-thor',24]],[['aladdin',25,true],['r-thor',23,true]],[],travelRulesVersion)
  check(b.impacts.length===1&&!film.some(b=>b.type==='move'),'v11 hammer before jump')
  b=make([['robin',22],['r-tin',25]],[['robin','r-tin']])
+ pauseFilm()
+ check(!$('events').textContent.includes('Blocked'),'early guard highlight')
+ elapsed=b.impacts[0].at-52;animateBeat(stamp+52)
+ check($('events').textContent.includes('Blocked the hit'),'missing guard highlight')
+ pauseFilm()
  sample(b.impacts[0].at)
  check(text()==='Guard'&&!draining('r-tin')&&!pawn('r-tin').classList.contains('struck'),'blocked hit')
  b=make([['robin',22],['david',11],[target,25,2]],[['robin',target],['david',target]])
