@@ -24,7 +24,7 @@ function mountDuelLobby(r,link,seat={}){
   <div class="hallSky"><canvas aria-hidden="true"></canvas></div>
   <div class="hallNav">
    <form id="nameForm" hidden>
-    <input id="playerName" aria-label="Your name" placeholder="Your name" maxlength="16" autocomplete="off" spellcheck="false" dir="auto">
+    <input id="playerName" aria-label="Your name" placeholder="Your name" maxlength="${duelNameLimit}" autocomplete="off" spellcheck="false" dir="auto">
     <button>Save</button><button id="cancelName" type="button">Cancel</button>
    </form>
    <button id="leaveLobby">Leave lobby</button>
@@ -85,7 +85,7 @@ function mountDuelLobby(r,link,seat={}){
  size.observe($('viewport'))
  const side=r.side
  let data={map:currentMap(),ready:[false,false],chat:[],joined:false},connected=false,busy=false
- let choice=seat.pick||null,chatKey='',lastDeck=null
+ let choice=seat.pick||null,chatKey='',lastDeck=null,outgoing=null
  const readyButton=$('readyUp'),sendButton=$('chatForm').querySelector('button')
  const maps=el.querySelectorAll('[data-map]')
  for(const btn of maps){
@@ -197,26 +197,32 @@ function mountDuelLobby(r,link,seat={}){
   readyButton.disabled=busy||!!choice&&(!connected||!!data.waiting)
   readyButton.classList.toggle('ready',ready)
   updateSend()
-  const key=JSON.stringify([data.waiting,data.names,data.chat])
+  const messages=outgoing?[...data.chat,outgoing]:data.chat
+  const key=JSON.stringify([data.waiting,data.names,data.chat,outgoing])
   if(chatKey===key)return
   chatKey=key
   const log=$('messages'),atEnd=log.scrollTop+log.clientHeight>=log.scrollHeight-15
   log.replaceChildren()
-  if(!data.chat.length){
+  if(!messages.length){
    const tip=document.createElement('p')
    tip.className='chatHint'
    tip.textContent=data.waiting?'Choose a deck while you wait. Chat opens when the host accepts.':'Only you and your opponent can read this chat. It continues into battle.'
    log.append(tip)
   }
-  for(const msg of data.chat){
+  for(const msg of messages){
    const p=document.createElement('p'),author=document.createElement('b')
    author.dir='auto'
    author.textContent=data.names?.[msg.side]||(msg.side===side?'You':'Opponent')
    if(msg.side!==side)author.className='rival'
    p.append(author,document.createTextNode(msg.text))
+   if(msg===outgoing){
+    const status=document.createElement('small')
+    status.textContent=' Sending…'
+    p.append(status)
+   }
    log.append(p)
   }
-  if(atEnd||data.chat.at(-1)?.side===side)log.scrollTop=log.scrollHeight
+  if(atEnd||messages.at(-1)?.side===side)log.scrollTop=log.scrollHeight
  }
  function choose(list){
   choice=seat.pick=list.slice()
@@ -256,6 +262,7 @@ function mountDuelLobby(r,link,seat={}){
   if(sendButton.disabled)return
   const text=input.value.trim()
   input.value=''
+  outgoing={side,text}
   submit({type:'chat',id:ticket(),text})
   input.focus()
  }
@@ -266,7 +273,7 @@ function mountDuelLobby(r,link,seat={}){
     arena(data.map==='valley')
     paint()
    }
-   if(ack)busy=false
+   if(ack){busy=false;outgoing=null}
    if(snapshot.deck&&snapshot.deck.join()!==choice?.join())choice=seat.pick=snapshot.deck
    render()
   },
@@ -324,9 +331,9 @@ function openPeerLobby(r,link){
   if(!r.side)r.channel.send(event)
   if(state.ready.every(Boolean)){
    if(r.peerChat){
-    r.chat=mountBattleChat(r,state.chat,({text})=>{
+    r.chat=mountBattleChat(r,state.chat,({id,text})=>{
      if(!r.channel.send({type:'chat',text}))return 'Waiting for connection. Try again.'
-     r.chat.add({side:r.side,text})
+     r.chat.add({side:r.side,text,id})
     })
    }
    newOnlineMatch(r)

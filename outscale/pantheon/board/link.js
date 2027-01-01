@@ -40,7 +40,7 @@ async function connectDuel(r,code){
   // An RTC channel can stay open in just one direction after an app
   // switch. Ask the peer still hearing us to also send via the relay.
   const retry=!!r.game&&Date.now()-lastSeen>10000
-  const packet={version,battleChat:true,from:id,to:other,ack:received,seq:msg?.seq||0,data:msg?.data,leaving,retry,reaction,reactId:reaction?++reactionSent:undefined}
+  const packet={version,battleChat:true,unlock:true,from:id,to:other,ack:received,seq:msg?.seq||0,data:msg?.data,leaving,retry,reaction,reactId:reaction?++reactionSent:undefined}
   const iv=crypto.getRandomValues(new Uint8Array(12))
   const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:auth(side)},key,encoder.encode(JSON.stringify(packet)))
   if(!leaving&&!live())return
@@ -75,6 +75,7 @@ async function connectDuel(r,code){
    }
    // Older peers treat unknown turn messages as fatal.
    if(packet.battleChat===true)r.peerChat=true
+   if(packet.unlock===true)r.peerUnlock=true
    const first=!other
    other=from;lastSeen=Date.now();route=path
    if(packet.retry){

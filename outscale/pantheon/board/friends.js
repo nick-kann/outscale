@@ -184,6 +184,10 @@ function lockTurn(){
   if(r!==room)return
   r.sealed=true
   r.channel.send({...key,type:'lock',hash})
+  if(r.peerUnlock&&!r.theirs){
+   r.canUnlock=true
+   if(mode==='waiting')waitingControls()
+  }
   if(r.theirs)sendTurn(r)
  }).catch(()=>roomError(r,'Connection lost.'))
 }
@@ -196,11 +200,28 @@ function waitForOpponent(confirmed){
 function waitingControls(){
  // Leave occupies the same spot as Lock in. A second tap must not
  // accidentally end the duel for both players.
- footnote('Link duel',units(planning()).length?pressVerb()+' a fighter to inspect':'Orders are private',[['Leave',()=>{
+ const controls=[['Leave',()=>{
   footnote('Leave duel?','Ends the game for both players',[['Exit',returnLobby,'quiet'],['Stay',waitingControls,'quiet']])
- },'quiet']])
+ },'quiet']]
+ if(room.canUnlock)controls.unshift(['Cancel lock',unlockTurn])
+ else if(room.unlocking)controls.unshift(['Unlocking…'])
+ footnote('Link duel',units(planning()).length?pressVerb()+' a fighter to inspect':'Orders are private',controls)
+}
+function unlockTurn(){
+ const r=room
+ if(!r?.canUnlock||mode!=='waiting')return
+ r.canUnlock=false
+ r.unlocking=true
+ waitingControls()
+ const action={type:'unlock',game:r.game,round:r.match.round}
+ if(r.saved)r.command({...action,lockVersion:r.lockVersion})
+ else r.channel.send(action)
 }
 function sendTurn(r){
+ if(r.canUnlock||r.unlocking){
+  r.canUnlock=r.unlocking=false
+  if(mode==='waiting')waitingControls()
+ }
  r.sent=true
  r.channel.send({type:'turn',game:r.game,round:r.match.round,text:r.secret})
 }
@@ -212,6 +233,23 @@ async function receiveTurn(r,msg){
   return
  }
  if(r.match.round!==msg.round||r.match.winner!==null)throw Error('Stale turn')
+ // Peer messages arrive in order. Withdraw a seal only if no local
+ // commitment exists. If the locks crossed, both reveals take priority.
+ if(msg.type==='unlock'&&r.peerUnlock&&r.theirs){
+  if(!r.secret){
+   r.theirs=null
+   r.channel.send({type:'unlocked',game:r.game,round:r.match.round})
+  }
+  return
+ }
+ if(msg.type==='unlocked'&&r.unlocking&&!r.theirs){
+  r.secret=null
+  r.sealed=r.unlocking=false
+  closeSheet()
+  if(roster.length)ready()
+  else{mode='deal';render()}
+  return
+ }
  if(msg.type==='lock'&&!r.theirs&&typeof msg.hash==='string'&&/^[a-f0-9]{64}$/.test(msg.hash)){
   r.theirs=msg.hash
   if(r.sealed)sendTurn(r)

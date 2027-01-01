@@ -1,7 +1,7 @@
 // Live, cosmetic events only. Each seat can play one clip at a time.
 const reactions=(()=>{
  const {rows,ms,poses}=REACTION_ATLAS
- const labels=['Angry','Crying','Laughing','Shocked']
+ const labels=['Angry','Crying','Laughing','Surprised']
  const still=[3,5,5,8].map(pose=>poses.indexOf(pose))
  document.documentElement.style.setProperty('--reaction-frames',ms.length)
  // One stepped outline for both seats. Mirror only the speech bubble.
@@ -62,7 +62,9 @@ const reactions=(()=>{
   return {play,clear}
  }
  const own=seat(false),other=seat(true)
- for(const [row,name] of rows.entries()){
+ // Keep atlas rows and wire names stable when arranging the picker.
+ for(const name of ['laugh','cry','mad','shock']){
+  const row=rows.indexOf(name)
   const choice=document.createElement('button')
   choice.title=labels[row]
   choice.setAttribute('aria-label',labels[row])

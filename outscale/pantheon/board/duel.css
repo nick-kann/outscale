@@ -112,9 +112,12 @@ header .side{
  align-items:center;white-space:nowrap;color:#9eedff;font:500 14px/1 Book;
 }
 header .foe{direction:rtl;color:#ffb17e}
-header .side button{position:relative;justify-self:start;display:flex;align-items:center;gap:5px;font:550 18px/1 Book}
-#theirSide{font-size:17px}
-header .side button bdi{max-width:71px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header .side button{position:relative;justify-self:start;display:flex;align-items:center;gap:3px;font:550 15px/1 Book}
+header .side button bdi{max-width:73px;padding-block:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header .side button.longName bdi{
+ display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+ transform:translateY(-2px);white-space:normal;overflow-wrap:anywhere;text-wrap:balance;font-size:12px;line-height:11px
+}
 #play header .side button:enabled{pointer-events:auto}
 header .side button:before{content:"i";display:grid;place-content:center;box-sizing:border-box;border:1px solid;border-radius:50%;width:13px;height:13px;font:500 13px/1 Book;color:#ffdd9c}
 header .side button:disabled:before{visibility:hidden}
