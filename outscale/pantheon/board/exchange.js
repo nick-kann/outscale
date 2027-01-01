@@ -340,10 +340,13 @@ function exchange(state,plans,record=true){
      if(first||!claims.some(c=>c.to===dest))push(v,dest,id)
     }
     break
-   case 'leonardo':case 'peter':if(holding(v))push(v,o.landing,id);break
+   case 'leonardo':
+    if(holding(v)||evolved&&orders[v]?.assist===id)push(v,o.landing,id)
+    break
+   case 'peter':if(holding(v))push(v,o.landing,id);break
    case 'pegasus':push(v,o.landing,id);break
    case 'mermaid':
-    if(evolved&&holding(v)||basic(v)&&!cancel.has(v)&&(!first||!orders[v].assist||skill(orders[v].assist)))push(v,o.landing,id)
+    if(!evolved&&basic(v)&&!cancel.has(v)&&(!first||!orders[v].assist||skill(orders[v].assist)))push(v,o.landing,id)
     break
    case 'hercules':
     if(!o.other&&launched.has(id))push(v,offset(t.k,board[v].k-u.k),id)
@@ -398,7 +401,7 @@ function exchange(state,plans,record=true){
   if(!work[v].hp)cancel.add(v)
  }
  const volley=[],drain={},shots=[],swings=[]
- const linkedPulls=first?new Set(casts.filter(c=>c.type==='mermaid'&&basic(c.v)).map(c=>c.v)):null
+ const linkedPulls=first&&!evolved?new Set(casts.filter(c=>c.type==='mermaid'&&basic(c.v)).map(c=>c.v)):null
  function queue(id,v,n,special=true,pierce=false,area=false,shade){
   const origin=shade?.clone??shade?.grave??(first&&stage>0?work:abilityBoard)[id].k
   const target=(first&&stage>0?work:abilityBoard)[v].k

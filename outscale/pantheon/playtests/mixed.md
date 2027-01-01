@@ -1,5 +1,7 @@
 # Captain Lab · Commons in mixed decks
 
+**Pass three archive.** To reproduce these results, use [revision bf13c4b](https://github.com/nick-kann/outscale/tree/bf13c4b316992bbeaa04304eab00ae6c88320fce). See [pass four](song.md) for Mermaid, Leonardo and the new support comparisons.
+
 [Open the lab](../board/README.md#build-and-play) · [12 revised fighters](../captains.md#third-pass) · [Team support](../support.md) · [All results](mixed-results.json) · [Previous study](captains-2.md)
 
 **Keep the individual roles. Watch the starter decks.** The three all-Common teams scored 36–44% on fresh Hard deals. That matters for someone with only starter cards, but the mixed decks gave little reason to buff every Common. Two choices for a new player are to try Raiders for pressure or to add a few accessible partners to Commons. Test those starting collections with people before settling unlocks.

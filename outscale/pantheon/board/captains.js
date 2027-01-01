@@ -1,6 +1,6 @@
 // Experimental match types are opt-in. The ordinary game and its saved rooms
 // keep the original cards, version string, order vocabulary and economy.
-const baseTrialVersion='pantheon-bases-3',captainRulesVersion='pantheon-captains-3'
+const baseTrialVersion='pantheon-bases-4',captainRulesVersion='pantheon-captains-4'
 const evolutionRules=v=>v===baseTrialVersion||v===captainRulesVersion
 const fighterKits={...commonKits,...legendKits,...mythicKits}
 const rankDamage=u=>Number(u.rank>=3)

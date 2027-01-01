@@ -8,8 +8,8 @@ const earn={
  Conqueror:'Reach midfield or beyond by friendly movement. Each fighter counts once.'
 }
 let deck=presets.Harvest.slice(),pick='reaper',query='',tier='All',role='All',changed=false,opponent='Warband',arena='valley',level='tactics'
-const revised=new Set(study.revised)
-const supporters=new Set(['nightingale','santa','bigfoot','toothfairy','tin','leonidas','napoleon','alexander','leonardo','michael'])
+const revised=new Set(['mermaid','leonardo'])
+const supporters=new Set(['mermaid','nightingale','santa','bigfoot','toothfairy','tin','leonidas','napoleon','alexander','leonardo','michael'])
 let updated=false,supportOnly=false
 let duel,plan,focus,mode,log,seed,busy=false,choices=[]
 const button=(action,text,cls='',off=false)=>`<button data-do="${action}" class="${cls}" ${off?'disabled':''}>${text}</button>`
@@ -29,6 +29,12 @@ function popup(html){
 const kitOf=id=>fighterKits[baseId(id)]
 const titleOf=id=>kitOf(id).title||cards[id][5]
 function mixedCard(id){
+ if(revised.has(baseId(id))){
+  const r=songTrial.groups[baseId(id)]
+  return `<details><summary>Mixed deck results</summary>
+   <p>As captain · ${r.score}% team score. Recruited in ${r.fielded} of ${r.games} games. Reached IV in ${r.captainIV}.</p>
+   <small>32 opening deals played from both sides on Hard. See results for two more decks as a teammate.</small></details>`
+ }
  const row=study.fighters[baseId(id)]
  if(!row)return ''
  const {ally,captain}=row
@@ -61,10 +67,10 @@ function catalog(){
  $('count').textContent=ids.length+' fighters'
 }
 const strategies={
- Workshop:'Keep Leonardo behind the front line. His row gets a shield before attacks and Santa heals survivors in his row afterward.',
- Switchyard:'Use Pulley to move a waiting runner around a blocker. Save Baba’s swap for the next obstacle.',
- Crossfire:'Send Robin or David ahead. Aim their basic, then use Undertow to fire before melee and retreat.',
- Undercurrent:'Step sideways or back under Napoleon’s protection. After III, Mermaid adds another shield before shots. Try Jack Frost’s retreat.',
+ Workshop:'Slide Robin into Leonardo’s row while he shoots. He gets 2 shield now and row protection next round.',
+ Switchyard:'Use Pulley to move a runner around a blocker. Strike it on the way out. Save Baba’s swap for the next obstacle.',
+ Crossfire:'Keep Robin and David within 2 of Mermaid. Their hits heal them. For a burst heal, choose Skill and tap Mermaid’s own tile.',
+ Undercurrent:'Let Bigfoot tend the front line. At III, Mermaid can sing from 3 tiles away. At IV, land a basic to sing again.',
  Manhunt:'Mark a lane with Odin. Predict Skill if the rival can dash clear next round. Ordinary steps happen too late to dodge the mark.',
  Decoy:'Threaten a crossing with Mulan. Predict how the defender will stop her or use Hook to pull the defender aside.',
  Periscope:'Change rows at III to bank shield. At IV, fire the next round while protected. Athena can pass shield to Nemo too.',
@@ -100,7 +106,7 @@ function setup(){
  <label>Class${select('role',named(['All',...Object.keys(earn)]),role)}</label></div>
  <label class="toggle"><input type="checkbox" id="supportOnly" ${supportOnly?'checked':''}> Repeatable team heals or shields at base</label>
  <label class="toggle"><input type="checkbox" id="changed" ${changed?'checked':''}> Show reworked base abilities only</label>
- <label class="toggle"><input type="checkbox" id="revised" ${updated?'checked':''}> Updated in pass three · ${revised.size} fighters</label>
+ <label class="toggle"><input type="checkbox" id="revised" ${updated?'checked':''}> Updated in pass four · ${revised.size} fighters</label>
  <div class="picks" id="catalog"></div></section></div></div>`)
  $('search').value=query
  $('search').oninput=e=>{query=e.target.value;catalog()}
@@ -158,6 +164,7 @@ const owner=id=>id.startsWith('r-')?'Rival':'You'
 const who=id=>owner(id)+' · '+short(id)
 function describe(o,id){
  if(o.kind==='hold')return 'Hold'
+ if(o.kind==='leonardo')return `Pulley · ${short(o.victim)} to ${label(o.landing)} · ${o.other?'Attack '+short(o.other)+' '+label(o.order.k):'Hold'}`
  if(o.kind==='vanish')return 'Vanish'
  const act=o.skill?(o.kind==='sentence'?'Death Sentence':titleOf(id)):o.follow?'Follow':o.tileShot?'Aim':category(o)
  return [act,label(o.k),o.choice,o.landing!=null&&'to '+label(o.landing),o.other&&short(o.other),
@@ -203,7 +210,7 @@ function controls(index){
  const actions=optionsFor(u,index)
  return `<div class="row"><div><b>${short(focus)}</b><small>${status(u)}</small></div>${info}</div>
  <div class="buttons">${['Move','Attack','Skill','Hold'].map(v=>button('mode '+v,v,mode===v?'on':'',!actions.some(o=>category(o)===v))).join('')}</div>
- <small>${mode==='Skill'?titleOf(focus)+' · '+(kitOf(focus).base||cards[focus][6]):mode==='Attack'?'Tap a target or predict an empty tile.':mode==='Move'?'Tap a destination. Order the leader first to follow.':'Select an order.'}</small>`
+ <small>${mode==='Skill'?titleOf(focus)+' · '+(focus==='mermaid'?'Tap your own tile. ':'')+(kitOf(focus).base||cards[focus][6]):mode==='Attack'?'Tap a target or predict an empty tile.':mode==='Move'?'Tap a destination. Order the leader first to follow.':'Select an order.'}</small>`
 }
 function supportLine(e){
  const amount=e.heal?'+'+e.heal+' HP':e.carry?e.carry+' shield next round':e.shield+' shield'
@@ -414,19 +421,24 @@ function results(){
  const compare=(name,f)=>[name,f(hard,'lookahead'),f(expert,'mcts')]
  const {Common,Comparison}=study.current
  const medic=study.florence
- const {builds,allies,fresh}=followup
- popup(`<div class="eyebrow">Follow-up · ${followup.total.toLocaleString('en-US')} Hard games</div>
+ const g=songTrial.groups
+ const builds={...followup.builds,...g},allies=followup.allies
+ const song=g.Crossfire,duet=g.Undercurrent,shop=g.Workshop,yard=g.Switchyard
+ popup(`<div class="eyebrow">Fourth playtest · ${songTrial.games} Hard games</div>
   <h2>Who should lead?</h2>
+  <p>Across two decks each, Mermaid restored ${song.healed+duet.healed} HP as captain but only sang in ${song.used+duet.used} of ${song.games+duet.games} games. Leonardo paired ${shop.shots+yard.shots} of ${shop.casts+yard.casts} Pulley uses with an attack.</p>
+  ${table(['mermaid','leonardo'].map(id=>[heroName(id),pct(g[id].previous),pct(g[id].score)]),'Before','Now')}
+  <small>64 Hard games leading general decks per fighter. The bots also learned the new abilities.</small>
   <p>Two decks per captain. Each pair kept all ten cards, the same opening hand members and the same rivals. Both possible leaders started in hand.</p>
-  ${['leonardo','mermaid','holmes','nemo'].map(id=>`<h3>${heroName(id)}</h3>`+
+  ${['mermaid','leonardo','holmes','nemo'].map(id=>(id==='holmes'?'<p>Earlier tests · pass three</p>':'')+`<h3>${heroName(id)}</h3>`+
     Object.keys(strategies).filter(k=>presets[k][0]===id).map(k=>{
      const b=builds[k],swap=builds[k+'Swap']
-     return `<div class="group"><b>${k} · ${pct(b.score)}</b><p>${strategies[k]}</p><small>Reached IV in ${b.IV}/${b.games} games. With ${short(presets[k][1])} leading · ${pct(swap.score)}</small></div>`
+     return `<div class="group"><b>${k} · ${pct(b.score)}</b><p>${strategies[k]}</p><small>Reached IV in ${b.captainIV??b.IV}/${b.games} games. With ${short(presets[k][1])} leading · ${pct(swap.score)}</small></div>`
     }).join('')).join('')}
   <small>32 games per leader. Draws count half. Small samples and bot choices can make a big difference.</small>
-  <h3>Mulan and eight supports</h3>
-  <p>Over 32 new deals from both seats, Stack scored ${pct(fresh.Stack.score)} with Mulan and ${pct(fresh.Robin.score)} with Robin. Try Hunters or Pins against Stack.</p>
-  <h3>Commons in mixed decks</h3>
+  <h3>Mulan and eight supports · pass four</h3>
+  <p>Over 32 deals from both seats, Stack scored ${pct(g.Stack.score)}. Replacing Bigfoot with Mermaid gave ${pct(g.Replace_bigfoot.score)}. With five healers it scored ${pct(g.FiveReordered.score)} or ${pct(g.Replace_leonardo.score)} depending on draw order. Mermaid only played ${g.Replace_leonardo.fielded} times in the higher scoring version. Try Hunters or Pins against Stack.</p>
+  <h3>Commons in mixed decks · pass three</h3>
   <p>In 64 games each, teams with Blackbeard scored ${pct(allies.blackbeard.score)} and teams with Sandman scored ${pct(allies.sandman.score)}. Both did better here than in the smaller Normal test.</p>
   <details><summary>Previous results · pass three</summary><div class="eyebrow">Third playtest · ${study.total.toLocaleString('en-US')} bot duels</div>
   <h2>How do Commons fit?</h2>

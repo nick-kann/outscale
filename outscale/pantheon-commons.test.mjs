@@ -46,9 +46,9 @@ for (const seat of [0, 1]) {
     function play(actions = [], promote = false) {
       const plans = [{orders: {}}, {orders: {}}]
       if (promote) plans[seat].promote = true
-      for (const [name, kind, loc] of actions) {
+      for (const [name, kind, loc, target] of actions) {
         const order = orders(name).find(o => (kind === 'use' ? o.skill : !o.skill && o.kind === kind)
-          && (!loc || o.k === tile(loc)))
+          && (!loc || o.k === tile(loc)) && (!target || o.other === key(target)))
         assert.ok(order, name + ' ' + kind + ' ' + loc)
         plans[+unit(name).foe].orders[key(name)] = order
       }
@@ -226,17 +226,85 @@ for (const seat of [0, 1]) {
     }
   })
 
-  check('Nemo fires from banked armor. Mermaid can rescue a waiting ally or boost a linked shot', () => {
+  check('Nemo fires from banked armor. Live Mermaid retains Undertow', () => {
     const p = table('nemo', {nemo: ['C3', {aegis: 1}], 'r-monster': 'E3'})
     equal(p.play([['nemo', 'hit']]).damage[key('r-monster')], 5)
+    const q = table('mermaid', {mermaid: 'B2', robin: 'D3', 'r-monster': 'F3'}, 1, core.rulesVersion)
+    const shot = q.play([['mermaid', 'use', 'D3'], ['robin', 'hit', 'F3']])
+    equal(q.unit('robin').k, tile('C3'))
+    equal(shot.damage[key('r-monster')], 2)
+  })
+
+  check('Siren Song saves wounded allies before combat and heals basic hits again after combat', () => {
+    for (const version of [core.baseTrialVersion, core.captainRulesVersion]) {
+      const p = table('alice', {
+        mermaid: 'C3', robin: ['D3', {hp: 1}], monster: ['C1', {hp: 2}],
+        david: ['C6', {hp: 1}], 'r-monster': 'F3', 'r-robin': 'D5',
+      }, 1, version)
+      const turn = p.play([['mermaid', 'use', 'C3'], ['robin', 'hit', 'F3'], ['r-robin', 'hit', 'D3']])
+      equal(p.unit('robin').hp, 2)
+      equal(p.unit('monster').hp, 4)
+      equal(p.unit('david').hp, 1)
+      equal(p.unit('mermaid').ready, false)
+      deepEqual(turn.events.filter(e => e.id === key('mermaid') && e.target === key('robin')).map(e => e.heal), [2, 1])
+      p.play([['robin', 'hit', 'F3']])
+      equal(p.unit('robin').hp, 3)
+    }
+  })
+
+  check('Siren Song needs a living singer and patient. Blocked shots and abilities earn no healing', () => {
+    const p = table('mermaid', {
+      mermaid: ['C3', {ready: false}], robin: ['D3', {hp: 1}], 'r-monster': ['F3', {hp: 5, aegis: 3}],
+    })
+    p.play([['robin', 'hit', 'F3']])
+    equal(p.unit('robin').hp, 1)
+    p.play([['robin', 'use', 'F3']])
+    equal(p.unit('robin').hp, 1)
+    for (const target of ['C3','D3']) {
+      const q = table('mermaid', {mermaid: ['C3', {hp: 1}], robin: ['D3', {hp: 1}],
+        'r-monster': 'F3', 'r-robin': target === 'C3' ? 'C5' : 'D5'})
+      const turn = q.play([['robin', 'hit', 'F3'], ['r-robin', 'hit', target]])
+      equal(turn.heals[key('robin')], undefined)
+    }
+  })
+
+  check('Awakening extends Siren Song and Encore needs a damaging basic to reload after ascension', () => {
+    const p = table('mermaid', {mermaid: 'B3', monster: ['E3', {hp: 1}], 'r-monster': ['B5', {aegis: 3}]}, 2)
+    equal(p.orders('mermaid').some(o => o.skill), false)
+    p.play([], true)
+    p.play([['mermaid', 'use', 'B3']])
+    equal(p.unit('monster').hp, 3)
+    p.play([], true)
+    equal(p.unit('mermaid').ready, true)
+    p.play([['mermaid', 'use', 'B3']])
+    equal(p.unit('mermaid').ready, false)
+    p.unit('r-monster').aegis = 3
+    p.play([['mermaid', 'hit', 'B5']])
+    equal(p.unit('mermaid').ready, false)
+    p.play([['mermaid', 'hit', 'B5']])
+    equal(p.unit('mermaid').ready, true)
+  })
+
+  check('Pulley can link a legal basic without extending range or granting a second order', () => {
     for (const version of [core.rulesVersion, core.baseTrialVersion, core.captainRulesVersion]) {
-      const line = {mermaid: 'B2', robin: 'D3', 'r-monster': 'F3'}
-      const q = table('mermaid', line, 4, version)
-      q.play([['mermaid', 'use', 'D3']])
-      equal(q.unit('robin').k, tile(version === core.rulesVersion ? 'D3' : 'C3'))
-      const r = table('mermaid', line, 4, version)
-      const shot = r.play([['mermaid', 'use', 'D3'], ['robin', 'hit', 'F3']])
-      equal(shot.damage[key('r-monster')], version === core.captainRulesVersion ? 4 : 2)
+      const p = table('leonardo', {leonardo: 'B2', robin: 'C3', 'r-monster': 'F3', 'r-tin': 'G3'}, 4, version)
+      const opts = p.orders('leonardo').filter(o => o.skill)
+      equal(opts.some(o => o.other === key('r-tin')), false)
+      const fire = opts.find(o => o.other === key('r-monster'))
+      if (version === core.rulesVersion) {
+        equal(fire, undefined)
+        continue
+      }
+      assert.ok(fire)
+      const move = p.orders('robin').find(o => o.kind === 'walk')
+      assert.throws(() => core.validate(p.state, seat, {orders: {[key('leonardo')]: fire, [key('robin')]: move}}), /committed|occupied|reserved/i)
+      const scene = p.play([['leonardo', 'use', 'C3', 'r-monster']])
+      equal(p.unit('robin').k, tile('C2'))
+      equal(scene.shields[key('robin')], 2)
+      const shots = scene.attacks.filter(a => a.id === key('robin'))
+      equal(shots.length, 1)
+      equal(shots[0].stage, 0)
+      equal(shots[0].amount, 2)
     }
   })
 
@@ -450,16 +518,12 @@ for (const seat of [0, 1]) {
     equal(p.unit('zeus'), undefined)
   })
 
-  check('Lupin shares loot, Mermaid covers a retreat, the Monster repairs after taking a blow', () => {
+  check('Lupin shares loot and the Monster repairs after taking a blow', () => {
     const p = table('lupin', {lupin: 'C3', robin: 'C4', 'r-monster': ['D3', {aegis: 4}]})
     p.play([['lupin', 'hit']])
     equal(p.unit('r-monster').hp, 4)
     equal(p.unit('robin').aegis, 2)
     equal(p.unit('lupin').aegis, 2)
-    const q = table('mermaid', {mermaid: ['B2', {ready: false}], robin: 'D3', 'r-robin': 'F3'})
-    q.play([['robin', 'walk', 'C3'], ['r-robin', 'hit']])
-    equal(q.unit('robin').hp, 3)
-    equal(q.unit('mermaid').ready, true)
     const r = table('monster', {monster: 'C3', robin: 'C4', 'r-robin': 'E4'})
     r.play([['monster', 'use'], ['r-robin', 'hit']])
     equal(r.unit('monster').lost, true)

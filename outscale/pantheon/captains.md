@@ -1,6 +1,6 @@
 # Pantheon captain progression and fighter reworks
 
-**Playable solo experiment.** [Build and open Captain Lab](board/README.md#build-and-play) to try any of the 90 fighters or [read the bot results](playtests/focus.md). The [live game](board/RULES.md) and friend rooms still create v12 matches. Keep their card tables and saved rules intact.
+**Playable solo experiment.** [Build and open Captain Lab](board/README.md#build-and-play) to try any of the 90 fighters or [read the bot results](playtests/song.md). The [live game](board/RULES.md) and friend rooms still create v12 matches. Keep their card tables and saved rules intact.
 
 [Backlog](../roadmap.md#devlog-and-backlog) · [Shared board handoff](PANTHEON-HANDOFF.md) · [Current match settings](board-design.md#match-settings)
 
@@ -13,7 +13,7 @@
 
 ## First fighter drafts
 
-The first six drafts became working kits. The roster browser shows price, base stats, XP condition, all four ranks, partners and a counter. Filter by rarity or class, or check **Show reworked base abilities only** to see all 33 mechanical changes from v12. Use **Updated in pass three** for the latest 12 fighters, including captain-only changes. Expand **Compare with v12** on a changed card. The Genie also has a wording clarification.
+The first six drafts became working kits. The roster browser shows price, base stats, XP condition, all four ranks, partners and a counter. Filter by rarity or class, or check **Show reworked base abilities only** to see all 33 mechanical changes from v12. Use **Updated in pass four** for The Little Mermaid and Leonardo da Vinci. Expand **Compare with v12** on a changed card. The Genie also has a wording clarification.
 
 | Roster | First deck to try | Source |
 |---|---|---|
@@ -23,11 +23,18 @@ The first six drafts became working kits. The roster browser shows price, base s
 
 **Keep the fantasy easy to read.** Start from one thing the fighter does well. Make the next form reward that same play, and give the rival an answer they can find on the board. Reaper’s additional resource buys a decision between sustained attack and a delayed strike. Most fighters can get by with a familiar action, positioning or timing.
 
-**Make support repeatable.** [Ten ordinary recruits](support.md) can heal or shield teammates repeatedly. Let a healer help while the team advances. Holding position can still pay more when several allies are hurt. Use the forecast to decide whether to risk a formation and the [replay measurements](playtests/captains-2.md#support-in-56-infirmary-games) to distinguish a grant from HP actually saved.
+**Make support repeatable.** [Eleven ordinary recruits](support.md) can heal or shield teammates repeatedly. Let a healer help while the team advances. Holding position can still pay more when several allies are hurt. Use the forecast to decide whether to risk a formation and the [replay measurements](playtests/captains-2.md#support-in-56-infirmary-games) to distinguish a grant from HP actually saved.
+
+## Fourth pass
+
+Use `pantheon-captains-4` and `pantheon-bases-4` in the lab. Both changes work on ordinary recruits. The [640 Hard games](playtests/song.md) repeat the earlier deals with the revised abilities and bot decisions.
+
+- **The Little Mermaid** replaces Undertow with Siren Song. Choose Skill and tap her tile to heal every teammate within 2 for 2 before attacks. Each surviving teammate who dealt HP damage with a basic and ends within 2 heals 1 while she survives. At III, both heals reach 3. At IV, Encore readies the song on promotion and each time her own basic deals HP damage.
+- **Leonardo da Vinci** lets the passenger Hold or make one legal basic from the starting tile during Pulley. The slide and 2 shield still work. Both sides can slide directly into his row. Keep the existing row shield, III and IV.
 
 ## Third pass
 
-Use `pantheon-captains-3` and `pantheon-bases-3` for the solo experiment. Keep costs, XP, promotion bonuses, income and match limits fixed. Judge a starter collection by the different plans it can run and how often a Common earns a place in a mixed deck. Compare ordinary recruits with captains separately. The [mixed deck report](playtests/mixed.md) includes individual scores, deployment, the Hard follow-up and five new presets.
+The previous study used `pantheon-captains-3` and `pantheon-bases-3`. Keep costs, XP, promotion bonuses, income and match limits fixed. Judge a starter collection by the different plans it can run and how often a Common earns a place in a mixed deck. Compare ordinary recruits with captains separately. The [mixed deck report](playtests/mixed.md) includes individual scores, deployment, the Hard follow-up and five new presets.
 
 | Fighter | Change to try |
 |---|---|
@@ -91,6 +98,8 @@ Exploratory Hard bot trials used [v12 at d15d0eb](https://github.com/nick-kann/o
 - The 348 current-income games lasted a median 15 rounds. The 512 captains present for at least one planning round had a median seven turns in play. Applying each XP trigger separately to these histories while preserving recorded summons put III around round 9 for those who could afford it. About 52–57% could reach III. Lowering IV from 4 XP to 3 raised estimated access from 11–24% to 22–31%, leaving a median 3–4 active rounds including the purchase. Most had spent their signature by then. These are timing estimates with unchanged decisions and survival.
 
 ## Balance and playtesting
+
+- [Fourth pass](playtests/song.md) covers Siren Song and Pulley, two alternate captains per fighter and a five-healer team.
 
 - [Captain and Common follow-up](playtests/focus.md) covers Mulan’s shield and Flank, two decks built around each of Leonardo, Holmes, Nemo and Mermaid, and a fresh comparison for Blackbeard and Sandman. From a fighter’s card, choose a suggested deck to see the plan. Pick its second card and make them captain to try the same comparison. The simulation variants are confined to the test script.
 

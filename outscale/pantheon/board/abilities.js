@@ -165,13 +165,25 @@ function additionalOrders(out,u,board,index,round,hand){
    if(distance(v.k,w.k)<=(type==='loki'?1:2))cast(v,{other:w.id})
   break
  case 'leonardo':case 'pegasus':case 'merlin':case 'mermaid':
+  if(lab&&type==='mermaid'){
+   if(allies.some(v=>distance(k,v.k)<=songRangeSquared(u)&&hurt(v,cards)))cast()
+   break
+  }
   for(const v of allies){
    if(type==='merlin'){
     for(const t of neighbors[v.k])if(vacant(t))cast(v,{landing:t})
    }else if(type==='pegasus'){
     if(hurt(v,cards)&&distance(v.k,k)<=4)for(const t of sideSteps(k,1))cast(v,{landing:t})
    }else if(type==='leonardo'){
-    for(const t of sideSteps(v.k,2))if(Math.abs(Y(t)-Y(k))<Math.abs(Y(v.k)-Y(k))&&(t-k)*(v.k-k)>=0)cast(v,{landing:t,...hold(v)})
+    // Use the passenger's ordinary named attacks at their starting tile.
+    // Suppress signatures to avoid enumerating any nested linked orders.
+    const shots=lab?standardOrders(board,{...v,ready:false},round,index,hand,[]).filter(isBasic):[]
+    // Row distance alone is symmetric. Retain the old cell-index
+    // restriction for live matches and saved games.
+    for(const t of sideSteps(v.k,2))if(Math.abs(Y(t)-Y(k))<Math.abs(Y(v.k)-Y(k))&&(lab||(t-k)*(v.k-k)>=0)){
+     cast(v,{landing:t,...hold(v)})
+     for(const shot of shots)cast(v,{landing:t,other:shot.victim,...link(v,shot)})
+    }
    }else if(progressOf(v)>progressOf(u)){
     let t=v.k
     for(let i=0;i<2;i++){

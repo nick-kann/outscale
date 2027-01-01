@@ -4,15 +4,16 @@
 
 These are the experimental cards. A repeatable effect can trigger on different rounds without spending a second promotion. A one-time recharge when a fighter ascends is a bonus use. Adjacent fighters share an edge. Shields protect against damage, while healing restores lost HP up to the fighter’s maximum. A heal at round end requires the patient to survive.
 
-## Ten teammates with repeatable support at base
+## Eleven teammates with repeatable support at base
 
 | Fighter | What repeats | How to use it |
 |---|---|---|
 | Florence Nightingale | Step or use a basic to heal the lowest-HP wounded teammate within 2 for 1 before attacks. Hold to heal each adjacent teammate for 1 instead. | Keep a teammate ahead within 2 for 1 shield on Florence. Save her separate 3 HP Field Dressing for a crisis within 2 tiles. |
 | Santa Claus | Heal surviving teammates in his final row for 1 each round, even after Special Delivery. | Stay behind a durable runner. Someone at full HP can take a hit and still benefit that round. |
+| The Little Mermaid | Each teammate who dealt HP damage with a basic and finishes within 2 heals 1 at round end, even after her song is spent. | Tap Skill and her own tile to sing. Everyone else on her team within 2 heals 2 before attacks. The same fighter can benefit twice. |
 | Bigfoot | Heal each surviving teammate ending adjacent for 1. | Retreat together with Safe Passage for an immediate 2 HP rescue, then regroup beside him. |
 | Tooth Fairy | At reveal heal the lowest-HP wounded teammate who lost HP last round for 1 anywhere. | Keep runners in separate lanes. Spend Lost Tooth instead to give one qualifying patient on Hold 2 HP and 2 shield. |
-| Leonardo da Vinci | Give teammates in his row 1 shield at reveal. | Stay behind a shooter or slide a patient toward his row for next turn. |
+| Leonardo da Vinci | Give teammates in his row 1 shield at reveal. | Use Pulley for 2 shield and a slide. The passenger can Hold or make one legal basic from their original tile before melee. |
 | Archangel Michael | Give wounded teammates within 2 a shield of 1 at reveal. | Stand near two injured allies. Save the adjacent 4-shield Guardian Wings for the one under fire. |
 | Tin Woodman | Give the lowest-HP adjacent teammate 1 shield each round. | Walk beside a fragile shooter or runner. He keeps shielding after spending his own armor charge. |
 | Alexander the Great | An ordinary forward step gives 1 shield to teammates within 2 even when they stand still. | Advance while a nearby shooter fires. His charged march gives 2 instead. The orders count even if movement fails. |
@@ -31,6 +32,7 @@ Only the captain can unlock III and IV. These triggers restore teammates’ HP a
 
 | Rank | Fighter | Trigger and effect |
 |---|---|---|
+| III | The Little Mermaid | Both heals now reach 3 tiles. At IV, Encore readies Siren Song on promotion and whenever her own basic deals HP damage. |
 | III | Santa Claus | The automatic row heal expands to the rows above and below him. |
 | III | Baba Yaga | Teammates within 2 who Hold heal 2 at round end. Baba can act. |
 | III | Pegasus | Changing rows with an ordinary step heals adjacent teammates for 1 at round end. |
@@ -52,7 +54,6 @@ Shields apply this round unless the table specifies the next round. These are te
 | III | Florence Nightingale · Leonidas · Bigfoot | Florence gives 1 to each patient, including Field Dressing and all adjacent teammates on Hold. Leonidas gives 1 within 2. Bigfoot gives 1 to adjacent wounded teammates. |
 | III | Albert Einstein · Leonardo da Vinci | Einstein gives 1 to himself and ranged teammates within 2 when they fire basics. Leonardo increases row protection to 2. |
 | III | Archangel Michael · Merlin | Michael gives 2 to wounded teammates within 2. Merlin gives 1 per named basic targeting a teammate, up to 2. |
-| III | The Little Mermaid | Give 2 before ranged fire to teammates who sidestepped or retreated. |
 | III | Tooth Fairy | Give 1 to teammates who lost HP last round. At IV, the restored Lost Tooth can also heal and shield a qualifying teammate on Hold. |
 | III | Tinker Bell | Teammates ordered forward gain 1 now. At IV, a teammate stopped by a collision gains 2 next round and allied collisions restore Pixie Dust. |
 | III | Anubis · The Genie | Anubis grants surviving allies and himself 1 next round per fallen teammate. The Genie grants 2 next round to each teammate who spent a charge. |

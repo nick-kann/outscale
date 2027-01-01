@@ -138,6 +138,7 @@ const captainPage=read('captain-lab.html')
  .replace('/*DATA*/',()=>[
    'const sprites='+images('.png'), 'const portraits='+images('.webp'),
    'const tiers='+js(rarity), 'const presets='+js({...readJSON('captain-decks.json'),...readJSON('mixed-decks.json'),...readJSON('focus-decks.json')}),
+   'const songTrial='+js(readJSON('../playtests/song-results.json')),
    'const followup='+js(readJSON('../playtests/focus-results.json')),
    'const study='+js(readJSON('../playtests/mixed-results.json')),
    'const trials='+js(readJSON('../playtests/captain-results-2.json')),

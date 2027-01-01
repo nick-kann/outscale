@@ -1,5 +1,7 @@
 # Captain Lab · Mulan, Commons and captain choices
 
+**Pass three archive.** To reproduce these results, use [revision bf13c4b](https://github.com/nick-kann/outscale/tree/bf13c4b316992bbeaa04304eab00ae6c88320fce). See [pass four](song.md) for Mermaid, Leonardo and the new support comparisons.
+
 [Play the solo lab](../board/README.md#build-and-play) · [Deck lists](../board/focus-decks.json) · [Data](focus-results.json) · [Previous study](mixed.md)
 
 **Review before changing cards.** These 2,240 Hard bot games use the same third-pass rules as the [mixed deck study](mixed.md). The 56 previous Stack games are reproduced here. The experimental removals run in the test script only. Scores are team points per game with half for a draw. Each pair of seats shares a deal. The number of independent openings is at most half the number of games.

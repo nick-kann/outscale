@@ -3,6 +3,7 @@
 function commonNearby(c,u,enemy=false,radius2=1){
  return c.original.map(t=>c.work[t.id]).filter(v=>v.hp&&v.id!==u.id&&(v.foe!==u.foe)===enemy&&distance(v.k,u.k)<=radius2)
 }
+const songRangeSquared=u=>u.rank>=3?9:4
 const commonAwake=(c,u)=>u.rank>=3&&u.hp&&c.active(u.id)
 const commonMoved=(c,u)=>u.k!==c.board[u.id].k
 const commonForward=(c,u)=>c.orders[u.id]?.to===u.k+forward(u)
@@ -313,10 +314,10 @@ const commonKits={
  },
  leonardo:{
   class:'Commander',
-  base:'Each round, give teammates in your row 1 shield. Pulley shields a holding ally for 2 and slides them 1 or 2 clear squares toward your row.',
+  base:'Each round, give teammates in your row 1 shield. Pulley gives an ally 2 shield and slides them 1 or 2 clear tiles toward your row. They may fire a basic from their original position before melee.',
   awaken:'Your row grants 2 shield instead.',
   ascend:'Ready Pulley every round. Its passenger also gets 2 shield next round.',
-  plan:'Pull a guard into your row, then protect them as they run ahead.',
+  plan:'Slide a shooter out of danger while they fire. Keep them in your row to shield them next round.',
   counter:'Pin the guard or force Leonardo to change rows.',
   protect(c,u){
    if(!c.active(u.id))return
@@ -376,20 +377,20 @@ const commonKits={
   }
  },
  mermaid:{
-  class:'Commander',
-  base:'Pull a teammate ahead of you back up to 2 clear tiles. They can Hold or fire a basic from their original position during Abilities.',
-  awaken:'Teammates who shift sideways or retreat gain 2 shield before shots.',
-  ascend:'Ready Undertow every round. The basic fired during the pull deals +2.',
-  plan:'Pull a fragile Robin out of melee as his shot fires.',
-  counter:'Block the retreat path or displace the intended target.',
-  move(c,u){if(commonAwake(c,u))for(const v of repositionedAllies(c,u))c.shield(v.id,2)},
-  volley(c,u){
-   if(u.rank===4&&c.stage===0&&c.skill(u.id)){
-    const v=c.orders[u.id].victim
-    if(c.entered.some(m=>m.id===v&&m.source===u.id))for(const a of c.volley)if(a.id===v&&!a.special)a.n+=2
-   }
+  class:'Commander',title:'Siren Song',
+  base:'Sing to heal all teammates within 2 for 2 before combat. Each round, teammates who dealt HP damage with a basic heal 1 if they finish within 2 of you.',
+  awaken:'Both heals reach 3 tiles.',
+  ascend:'Encore · Ready Siren Song now and whenever your basic deals HP damage.',
+  plan:'Keep two attackers in earshot. Use the song before a dangerous trade and let their hits heal them again.',
+  counter:'Separate the singer from her team, block their basics or finish a patient before the round ends.',
+  protect(c,u){
+   if(c.skill(u.id))for(const v of commonNearby(c,u,false,songRangeSquared(u)))c.heal(v.id,2)
   },
-  end(c,u){if(u.rank===4)u.ready=true}
+  end(c,u){
+   if(!u.hp||!c.active(u.id))return
+   for(const v of commonNearby(c,u,false,songRangeSquared(u)))if(commonBasicHit(c,v))c.heal(v.id,1)
+   if(commonAscends(c,u)||u.rank===4&&commonBasicHit(c,u))u.ready=true
+  }
  },
  monster:{
   class:'Commander',

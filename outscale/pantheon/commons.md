@@ -2,6 +2,8 @@
 
 The [captain trial](captains.md) gives all 45 Commons an Awakening and an Ascension. Seventeen have a changed base ability that works even when someone else captains the deck. The [kit definitions](board/commons.js) contain each fighter’s card text, partners and counterplay. A missing base entry keeps the printed [board ability](board-abilities.md). The effects are experimental.
 
+In [pass four](playtests/song.md), try **Crossfire** for Siren Song or **Workshop** for a Pulley attack. Switch to the second fighter as captain to try the same support at base.
+
 The [follow-up study](playtests/focus.md) checks Blackbeard, Sandman and four other low-scoring allies with more deals. For a defense against Mulan, try **Hunters**, an all-Common team led by Van Helsing, or **Pins**, a mixed team led by Medusa.
 
 ## Three all-Common decks

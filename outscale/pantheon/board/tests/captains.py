@@ -25,6 +25,7 @@ with sync_playwright() as pw:
         settled()
         assert page.locator('#catalog button').count() == 90
         tap('results')
+        assert '640 Hard games' in page.locator('dialog').text_content()
         assert 'Who should lead?' in page.locator('dialog').inner_text()
         assert 'Periscope' in page.locator('dialog').inner_text()
         page.locator('dialog summary').first.tap()
@@ -33,10 +34,10 @@ with sync_playwright() as pw:
         assert page.locator('dialog').evaluate('d => d.scrollWidth <= d.clientWidth')
         page.locator('dialog form button').tap()
         page.locator('#revised').check()
-        assert page.locator('#catalog button').count() == 12
+        assert page.locator('#catalog button').count() == 2
         page.locator('#revised').uncheck()
         page.locator('#supportOnly').check()
-        assert page.locator('#catalog button').count() == 10
+        assert page.locator('#catalog button').count() == 11
         tap('view bigfoot')
         page.get_by_text('Mixed deck results', exact=True).tap()
         assert 'of 16 games' in page.locator('#card').inner_text()
@@ -114,6 +115,34 @@ with sync_playwright() as pw:
         settled()
         actual = page.locator('main details[open]').inner_text()
         assert '1 shield' in actual and '+1 HP' in actual
+        tap('exit')
+        tap('quit')
+        page.locator('#preset').select_option('Crossfire')
+        assert 'Siren Song' in page.locator('#card').inner_text()
+        tap('start')
+        page.evaluate("""() => {
+            duel.round = 6
+            for(const [id,k] of [['mermaid',8],['robin',16],['leonardo',22],['r-monster',19]]){
+                const foe=id.startsWith('r-')
+                const v=duel.board[id]=spawn(id,k,foe)
+                if(id==='robin')v.hp=1
+                duel.teams[+foe].played.push(baseId(id))
+            }
+            battle()
+        }""")
+        settled()
+        tap('tile 8')
+        tap('mode Skill')
+        tap('tile 8')
+        assert '+2 HP' in page.locator('#support').inner_text()
+        tap('tile 22')
+        tap('mode Skill')
+        tap('tile 16')
+        assert 'Hold' in page.locator('dialog').inner_text()
+        page.locator('dialog [data-do^="choice"]').filter(has_text='Attack').first.tap()
+        settled()
+        assert '2 shield' in page.locator('#support').inner_text()
+        assert 'Attack' in page.locator('[data-do="clear leonardo"]').inner_text()
         page.close()
         print(w, 'passed', flush=True)
     browser.close()

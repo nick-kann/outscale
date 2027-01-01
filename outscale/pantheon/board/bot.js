@@ -159,6 +159,11 @@ function orderWeight(u,o,board,style,round,marks,index,exposed){
    val+=4*n
    if(u.rank&&a<5&&us.some(v=>v!==u&&progressOf(v)>a&&distance(v.k,k)<=4))val+=5
   }
+  if(type==='mermaid'&&a<5){
+   const singing=us.filter(v=>v!==u&&distance(v.k,k)<=songRangeSquared(u))
+   if(singing.some(v=>progressOf(v)>a))val+=4
+   if(singing.some(v=>hurt(v)))val+=2
+  }
   if(type==='santa'&&o.to!=null)for(const v of us)if(v!==u&&hurt(v)&&Y(v.k)===Y(k))val+=3
  }
  if(o.skill)val+=signatureValue(u,o,board,index)-2
@@ -357,7 +362,10 @@ function signatureValue(u,o,board,index){
  case 'gingerbread':return tiles[k+f]&&!them.some(t=>Y(t.k)===Y(o.to))?9:0
  case 'horseman':return runner(v)&&v.hp<=3?110:shooting(v)?3:10
  case 'frost':return tiles[k+f]?.foe!==u.foe&&tiles[k+f]&&u.hp<=2?16:0
- case 'leonardo':case 'pegasus':case 'peter':return gain(o.landing)*5+(danger(v)?6:1)
+ case 'leonardo':case 'pegasus':case 'peter':{
+  const slide=gain(o.landing)*5+(danger(v)?6:1)
+  return type==='leonardo'&&evolutionRules(index.version)?slide+(o.other?9:0)+(Y(o.landing)===Y(k)?3:0):slide
+ }
  case 'merlin':return danger(v)?7+gain(o.landing)*3:0
  case 'loki':return nearGoal(v)||nearGoal(board[o.other])?7:2
  case 'mowgli':return them.some(t=>inFront(t)===o.k)||tiles[o.k]?.foe===u.foe&&danger(tiles[o.k])?9:0
@@ -368,7 +376,10 @@ function signatureValue(u,o,board,index){
  case 'santa':return o.targets.length*4
  case 'holmes':return o.choice===(shooting(v)?'Attack':v.ready&&danger(u)?'Skill':'Move')&&danger(u)?9:2
  case 'suntzu':return 12+(v.hp<=2||board[o.other].hp<=2?7:0)
- case 'mermaid':return danger(v)&&v.hp<3?9:0
+ case 'mermaid':
+  if(evolutionRules(index.version))return us.reduce((score,t)=>t===u||distance(t.k,k)>songRangeSquared(u)?score:
+   score+4*Math.min(2,maxHearts(t)-t.hp),0)
+  return danger(v)&&v.hp<3?9:0
  case 'sandman':return shooting(v)?10:3
  case 'pigs':return them.some(e=>us.some(a=>distance(a.k,e.k)<=16&&rays[e.k][a.k].includes(o.k)))?8:0
  case 'toothfairy':return v.hp<=2?10:5
