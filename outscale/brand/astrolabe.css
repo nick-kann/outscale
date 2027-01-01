@@ -198,12 +198,10 @@ body[data-draft-ui=astrolabe]:has(.draft-loading) .wordmark { width:190px }
     padding:7px 4% calc(7px + env(safe-area-inset-bottom)); margin:0; gap:4px;
     background:#091e21f7; border-top:1px solid #daba7eac;
   }
-  .astrolabe #draft-budget:not(.show-weights) #active-mission { display:none }
-  .astrolabe #draft-budget.show-weights #active-mission {
+  .astrolabe #draft-budget #active-mission {
     display:block; flex-basis:100%; font:800 13px/1.3 var(--body); text-align:center;
   }
-  .astrolabe:has(.show-weights) #notice { bottom:calc(95px + env(safe-area-inset-bottom)) }
-  .astrolabe #notice { bottom:calc(80px + env(safe-area-inset-bottom)) }
+  .astrolabe #notice { bottom:calc(95px + env(safe-area-inset-bottom)) }
   .astrolabe #budget { font-size:24px }
   .astrolabe #budget .budget-left { position:static; clip-path:none; font-size:11px }
   .astrolabe #tabs { display:flex; gap:4px }
@@ -216,7 +214,7 @@ body[data-draft-ui=astrolabe]:has(.draft-loading) .wordmark { width:190px }
   .astrolabe #tabs [aria-pressed=true]::after {
     content:""; position:absolute; bottom:-6px; left:0; right:0; height:3px; background:currentColor;
   }
-  .astrolabe .show-weights #sticky-phase-weights { display:block; border:0; padding:0 }
+  .astrolabe #sticky-phase-weights { display:block; border:0; padding:0 }
   .astrolabe #sticky-phase-weights ul { display:flex; padding:0; gap:8px; margin:0 }
   .astrolabe #sticky-phase-weights li { display:grid; justify-items:center; gap:3px }
   .astrolabe #sticky-phase-weights svg { width:21px; height:21px; color:var(--ivory) }
@@ -253,17 +251,16 @@ body[data-draft-ui=astrolabe]:has(.draft-loading) .wordmark { width:190px }
   .astrolabe #lock-team .lock-label-short { display:inline }
 }
 @media (max-width:450px) {
-  .astrolabe #draft-budget.show-weights { padding-inline:2.5% }
-  .astrolabe .show-weights #tabs { gap:0 }
-  .astrolabe .show-weights #tabs button { width:41px }
-  .astrolabe .show-weights #tabs .mini { width:21px; height:21px }
-  .astrolabe .show-weights .budget-left { display:none }
+  .astrolabe #draft-budget { padding-inline:2.5% }
+  .astrolabe #tabs { gap:0 }
+  .astrolabe #tabs button { width:41px }
+  .astrolabe #tabs .mini { width:21px; height:21px }
+  .astrolabe #budget .budget-left { display:none }
 }
 @media (max-width:369px) {
   .chart-openings label { font-size:12px }
   .chart-brief p { font-size:14px }
   .chart-brief .phase-stat-hints li { font-size:11px }
-  .astrolabe #tabs button { width:42px }
   .astrolabe #sticky-phase-weights ul { gap:4px }
   .astrolabe #sticky-phase-weights svg { width:16px; height:16px }
   .astrolabe #draft-budget #lock-team { padding-inline:7px }
@@ -403,8 +400,8 @@ body[data-draft-ui=astrolabe]:has(.draft-loading) .wordmark { width:190px }
     background:linear-gradient(transparent,#03161999 24%,#031619aa 82%,transparent);
   }
   .revised #shop-instruction { text-align:center }
-  .revised #draft-budget.show-weights #active-mission { display:none }
-  .revised:has(.show-weights) #notice { bottom:calc(80px + env(safe-area-inset-bottom)) }
+  .revised #draft-budget #active-mission { display:none }
+  .revised #notice { bottom:calc(80px + env(safe-area-inset-bottom)) }
 }
 @media(min-width:385px) and (max-width:740px) {
   .revised .shop-heading #relics::before { display:block; font-size:10px }

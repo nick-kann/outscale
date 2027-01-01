@@ -2,10 +2,10 @@
 
 [OUTSCALE Team Draft](https://playoutscale.com/team-draft) · [OUTSCALE Gauntlet](https://playoutscale.com/gauntlet)
 
-Both daily modes feature the same 72 figures from myth, history and literature. See the [OUTSCALE guide](outscale/README.md).
+Both daily modes feature the same 90 figures from myth, history and literature. See the [OUTSCALE guide](outscale/README.md).
 
-- **[Team Draft](outscale/balance/relics-v4.md)** gives you $14 to draft from 18 recruits and equip up to one of three daily relics. Split your team across three missions, then lock in to reveal ratings and challenge a friend.
-- **[Gauntlet](outscale/balance/gauntlet.md)** gives you six packs across five boss fights. Recruit one card per pack and field a pair each round. You can use each fighter twice.
+- **[Team Draft](outscale/balance/relics-v5.md)** gives you $14 to draft from 18 recruits and equip up to one of three daily relics. Split your team across three missions, then lock in to reveal ratings and challenge a friend.
+- **[Gauntlet](outscale/README.md#gauntlet)** gives you five packs across five boss fights. Recruit seven fighters and field a pair each round. You can use each fighter twice.
 
 ## Original Marvel and DC game
 

@@ -663,7 +663,7 @@ game.onclick=async event=>{
   }
 };
 restore();
-if (!isPreview && key === dailyKey) import('../analytics.js?v=3').then(({ setupAnalytics }) => {
+if (!isPreview && key === dailyKey) import('../analytics.js?v=4').then(({ setupAnalytics }) => {
   const done = state.fights.length === rounds;
   metrics = setupAnalytics({
     mode: 'gauntlet', version, day: date, boss: day.bosses.at(-1).id, shared: !!sharedRun,
