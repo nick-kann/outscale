@@ -1,6 +1,6 @@
 # Pantheon captain progression and fighter reworks
 
-**Playable solo experiment.** [Build and open Captain Lab](board/README.md#build-and-play) to try any of the 90 fighters or [read the bot results](playtests/song.md). The [live game](board/RULES.md) and friend rooms still create v12 matches. Keep their card tables and saved rules intact.
+**Playable solo experiment.** [Build and open Captain Lab](board/README.md#build-and-play) to try any of the 90 fighters or [read the trick deck results](playtests/tricks.md). The [live game](board/RULES.md) and friend rooms still create v12 matches. Keep their card tables and saved rules intact.
 
 [Backlog](../roadmap.md#devlog-and-backlog) · [Shared board handoff](PANTHEON-HANDOFF.md) · [Current match settings](board-design.md#match-settings)
 
@@ -27,10 +27,10 @@ The first six drafts became working kits. The roster browser shows price, base s
 
 ## Fourth pass
 
-Use `pantheon-captains-4` and `pantheon-bases-4` in the lab. Both changes work on ordinary recruits. The [640 Hard games](playtests/song.md) repeat the earlier deals with the revised abilities and bot decisions.
+The lab currently uses `pantheon-captains-4.1` and `pantheon-bases-4`. Siren Song and the option to attack during Pulley work for ordinary recruits. The [640 Hard games](playtests/song.md) predate the small captain buff to Leonardo. They repeat the earlier deals with the revised abilities and bot decisions.
 
 - **The Little Mermaid** replaces Undertow with Siren Song. Choose Skill and tap her tile to heal every teammate within 2 for 2 before attacks. Each surviving teammate who dealt HP damage with a basic and ends within 2 heals 1 while she survives. At III, both heals reach 3. At IV, Encore readies the song on promotion and each time her own basic deals HP damage.
-- **Leonardo da Vinci** lets the passenger Hold or make one legal basic from the starting tile during Pulley. The slide and 2 shield still work. Both sides can slide directly into his row. Keep the existing row shield, III and IV.
+- **Leonardo da Vinci** lets the passenger Hold or make one legal basic from the starting tile during Pulley. The slide and 2 shield still work. Both sides can slide directly into his row. At III he still protects his row for 2 and now readies Pulley once when he awakens. At IV the linked basic also deals 1 extra damage. He retains the round-by-round refresh and the passenger’s 2 shield next round. These promotion changes have rules tests only.
 
 ## Third pass
 
@@ -99,6 +99,7 @@ Exploratory Hard bot trials used [v12 at d15d0eb](https://github.com/nick-kann/o
 
 ## Balance and playtesting
 
+- The [trick deck study](playtests/tricks.md) compares nine playable presets with the same teams unable to use their captain’s signature. In the lab, open **Try a trick deck**.
 - [Fourth pass](playtests/song.md) covers Siren Song and Pulley, two alternate captains per fighter and a five-healer team.
 
 - [Captain and Common follow-up](playtests/focus.md) covers Mulan’s shield and Flank, two decks built around each of Leonardo, Holmes, Nemo and Mermaid, and a fresh comparison for Blackbeard and Sandman. From a fighter’s card, choose a suggested deck to see the plan. Pick its second card and make them captain to try the same comparison. The simulation variants are confined to the test script.

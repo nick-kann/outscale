@@ -315,20 +315,23 @@ const commonKits={
  leonardo:{
   class:'Commander',
   base:'Each round, give teammates in your row 1 shield. Pulley gives an ally 2 shield and slides them 1 or 2 clear tiles toward your row. They may fire a basic from their original position before melee.',
-  awaken:'Your row grants 2 shield instead.',
-  ascend:'Ready Pulley every round. Its passenger also gets 2 shield next round.',
+  awaken:'Your row grants 2 shield. Ready Pulley once on awakening.',
+  ascend:'Ready Pulley every round. Its passenger deals +1 damage with the linked basic and gets 2 shield next round.',
   plan:'Slide a shooter out of danger while they fire. Keep them in your row to shield them next round.',
-  counter:'Pin the guard or force Leonardo to change rows.',
+  counter:'Block the slide or move the target out of the shot. Force Leonardo to leave his row.',
   protect(c,u){
    if(!c.active(u.id))return
    if(c.skill(u.id)){
     const id=c.orders[u.id].victim
     c.shield(id,2)
-    if(u.rank===4)c.carry(id,2)
+    if(u.rank===4){
+     c.carry(id,2)
+     if(c.basic(id)&&c.orders[id].assist===u.id)commonPower(c,c.work[id],1)
+    }
    }
    for(const v of c.original)if(v.id!==u.id&&v.foe===u.foe&&Y(v.k)===Y(u.k))c.shield(v.id,u.rank>=3?2:1)
   },
-  end(c,u){if(u.rank===4)u.ready=true}
+  end(c,u){if(u.rank===4||u.rank===3&&c.promoted.has(u.id))u.ready=true}
  },
  leonidas:{
   class:'Commander',

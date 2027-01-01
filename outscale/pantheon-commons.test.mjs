@@ -219,6 +219,7 @@ for (const seat of [0, 1]) {
     const q = table('leonardo', {leonardo: ['A3', {ready: false}], mulan: 'E3', robin: 'B4'}, 2)
     deepEqual(q.play().shields, {[key('mulan')]: 1})
     deepEqual(q.play([], true).shields, {[key('mulan')]: 2})
+    equal(q.unit('leonardo').ready, true)
     for (const version of [core.rulesVersion, core.baseTrialVersion, core.captainRulesVersion]) {
       const t = table('einstein', {einstein: 'C2', robin: 'C4', 'r-monster': 'G4'}, 3, version)
       equal(t.orders('einstein').some(o => o.skill), version !== core.rulesVersion)
@@ -304,8 +305,26 @@ for (const seat of [0, 1]) {
       const shots = scene.attacks.filter(a => a.id === key('robin'))
       equal(shots.length, 1)
       equal(shots[0].stage, 0)
-      equal(shots[0].amount, 2)
+      equal(shots[0].amount, version === core.captainRulesVersion ? 3 : 2)
     }
+  })
+
+  check('Pulley refreshes once at III and only its linked attack gets the IV bonus', () => {
+    const line = {leonardo: 'B2', robin: 'C3', 'r-monster': 'F3'}
+    const p = table('leonardo', line, 2)
+    p.play([['leonardo', 'use', 'C3', 'r-monster']], true)
+    equal(p.unit('leonardo').ready, true)
+    p.play([['robin', 'walk', 'C3']])
+    const shot = p.play([['leonardo', 'use', 'C3', 'r-monster']])
+    equal(shot.damage[key('r-monster')], 2)
+    equal(p.unit('leonardo').ready, false)
+    p.play()
+    equal(p.unit('leonardo').ready, false)
+    const q = table('leonardo', line, 4)
+    equal(q.play([['robin', 'hit', 'F3']]).damage[key('r-monster')], 2)
+    equal(q.play([['leonardo', 'use', 'C3', 'r-monster']]).damage[key('r-monster')], 3)
+    equal(q.unit('robin').aegis, 2)
+    equal(q.unit('leonardo').ready, true)
   })
 
   check('The Common support and counter packages work before promotions', () => {

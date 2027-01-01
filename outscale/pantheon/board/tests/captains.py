@@ -24,7 +24,20 @@ with sync_playwright() as pw:
 
         settled()
         assert page.locator('#catalog button').count() == 90
+        page.locator('#trickList summary').tap()
+        tap('build Trojan')
+        assert 'Mulan' in page.locator('#strategy').inner_text()
+        assert 'Trojan Horse' in page.locator('#card').inner_text()
+        for name in ['Fishhook', 'Icebox', 'Vanish', 'Duel', 'Mirrors', 'Keelhaul', 'Tripwire', 'Shellgame']:
+            page.locator('#preset').select_option(name)
+            assert page.locator('#strategy').inner_text()
+            settled()
+        page.locator('#preset').select_option('Workshop')
+        assert 'once on awakening' in page.locator('#card').inner_text()
+        assert 'linked basic' in page.locator('#card').inner_text()
         tap('results')
+        assert 'Does the trick help?' in page.locator('dialog').inner_text()
+        assert 'Tripwire' in page.locator('dialog').inner_text()
         assert '640 Hard games' in page.locator('dialog').text_content()
         assert 'Who should lead?' in page.locator('dialog').inner_text()
         assert 'Periscope' in page.locator('dialog').inner_text()

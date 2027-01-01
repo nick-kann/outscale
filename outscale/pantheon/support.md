@@ -52,7 +52,7 @@ Shields apply this round unless the table specifies the next round. These are te
 |---|---|---|
 | III | Tin Woodman | The chosen teammate gets 2 instead of 1. At IV all adjacent teammates get 2. |
 | III | Florence Nightingale · Leonidas · Bigfoot | Florence gives 1 to each patient, including Field Dressing and all adjacent teammates on Hold. Leonidas gives 1 within 2. Bigfoot gives 1 to adjacent wounded teammates. |
-| III | Albert Einstein · Leonardo da Vinci | Einstein gives 1 to himself and ranged teammates within 2 when they fire basics. Leonardo increases row protection to 2. |
+| III | Albert Einstein · Leonardo da Vinci | Einstein gives 1 to himself and ranged teammates within 2 when they fire basics. Leonardo increases row protection to 2 and readies Pulley once on awakening. |
 | III | Archangel Michael · Merlin | Michael gives 2 to wounded teammates within 2. Merlin gives 1 per named basic targeting a teammate, up to 2. |
 | III | Tooth Fairy | Give 1 to teammates who lost HP last round. At IV, the restored Lost Tooth can also heal and shield a qualifying teammate on Hold. |
 | III | Tinker Bell | Teammates ordered forward gain 1 now. At IV, a teammate stopped by a collision gains 2 next round and allied collisions restore Pixie Dust. |
@@ -66,7 +66,7 @@ Shields apply this round unless the table specifies the next round. These are te
 | IV | Arsène Lupin | When his basic deals HP damage, he and adjacent teammates gain 2 next round. |
 | IV | King Midas | Adjacent teammates share his shield of 1 per 3 energy banked before orders. |
 | IV | Odysseus | A step ending beside a teammate grants 1 next round. A successful follow grants 3 instead. |
-| IV | Baba Yaga · Leonardo da Vinci | Walking Hut shields its passenger for 3 and recharges on a successful swap. Pulley readies every round and its passenger gains 2 next round. |
+| IV | Baba Yaga · Leonardo da Vinci | Walking Hut shields its passenger for 3 and recharges on a successful swap. Pulley readies every round. Its passenger deals +1 on the linked basic and gains 2 shield next round. |
 
 **Other forms of survival.** Reaper healing himself, Ares shielding himself, Ra rescuing a fallen ally and Anubis reviving one all help a team survive. None of those effects turn a regular recruit into a repeatable healer or shielder for teammates. Athena’s Phalanx is a burst shield with a possible follow-up and one refresh on ascension.
 

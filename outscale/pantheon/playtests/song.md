@@ -2,6 +2,8 @@
 
 [Play the solo lab](../board/README.md#build-and-play) · [Ability timing](../support.md) · [Deck lists](../board/focus-decks.json) · [Results](song-results.json) · [Earlier comparison](focus.md)
 
+**Pass four archive.** Reproduce with [revision 756f086](https://github.com/nick-kann/outscale/tree/756f0866120db36129c29e3a5d2916b868882a06). These scores predate the [Leonardo III and IV buffs](../captains.md#fourth-pass).
+
 **Try Undercurrent for Mermaid and Switchyard for Leonardo.** A wounded ally can now survive an incoming hit thanks to the song and then heal again by landing their own attack. Pulley lets a fighter attack before melee while escaping to a safer row. Both work under another captain. The tests leave two open questions. Can a human keep Mermaid close enough to sing regularly? Is Leonardo worth promoting over a runner like Mulan?
 
 ## Captain or teammate?

@@ -32,6 +32,7 @@ function mixedCard(id){
  if(revised.has(baseId(id))){
   const r=songTrial.groups[baseId(id)]
   return `<details><summary>Mixed deck results</summary>
+   ${baseId(id)==='leonardo'?'<small>Before the latest III and IV buffs</small>':''}
    <p>As captain · ${r.score}% team score. Recruited in ${r.fielded} of ${r.games} games. Reached IV in ${r.captainIV}.</p>
    <small>32 opening deals played from both sides on Hard. See results for two more decks as a teammate.</small></details>`
  }
@@ -67,6 +68,15 @@ function catalog(){
  $('count').textContent=ids.length+' fighters'
 }
 const strategies={
+ Trojan:'Save a slot and 2 energy. Hide Mulan in a horse one step from the goal, then Flank diagonally. Medusa can stop her once she emerges.',
+ Fishhook:'Pull a shooter with Hook or Piper while Ahab is on the board. Even if he Holds, Ahab deals 1 to an enemy your team drags. Block the landing to stop Hook.',
+ Keelhaul:'At III, drag a shooter beside Hook for 2 damage. With Ahab present, add 1 more. Leave no open tile ahead of Hook to stop his pull.',
+ Icebox:'At III, step away with Snow Queen, set Tesla’s trap on her ice, then lure a fighter onto it with Piper. Change lanes while Tesla arms the trap to escape.',
+ Tripwire:'Mark a Tesla trap beside Piper. Pull an enemy exactly onto it for extra damage at III. Stay more than 2 steps from the trap to avoid the combo.',
+ Vanish:'Send Invisible Man down one lane and Cheshire down another. Vanish to dodge a direct shot. A broadside can still catch him, and he must be visible to cross.',
+ Duel:'Challenge a defender with Achilles and dare them to trade attacks. Use Genghis to surround them. Hit Achilles with a second fighter to bypass his parry.',
+ Mirrors:'Walk Perseus into a firing lane. Reflect a distant basic with Mirror Shield while Aladdin jumps past. Wait out the mirror or strike up close.',
+ Shellgame:'Get Baba ahead of a runner, then swap with them while they Hold. They take the lead with 3 shield. A rival pull can disrupt the swap.',
  Workshop:'Slide Robin into Leonardo’s row while he shoots. He gets 2 shield now and row protection next round.',
  Switchyard:'Use Pulley to move a runner around a blocker. Strike it on the way out. Save Baba’s swap for the next obstacle.',
  Crossfire:'Keep Robin and David within 2 of Mermaid. Their hits heal them. For a burst heal, choose Skill and tap Mermaid’s own tile.',
@@ -92,6 +102,9 @@ function setup(){
   ${ideas.length?`<p>Try a deck led by ${heroName(pick)}</p><div class="buttons">${ideas.map(n=>button('build '+n,n)).join('')}</div>`:''}
  </article><div><section class="panel" id="myDeck">
  <div class="row"><h2>Your deck</h2>${select('preset',{custom:'Custom deck',...named(Object.keys(presets))},selected)}</div>
+ <details id="trickList"><summary>Try a trick deck</summary>
+ <small>Choose a preset to load ten cards and see how to pull off the trick.</small>
+ <div class="buttons">${Object.keys(tricks).map(n=>button('build '+n,n)).join('')}</div></details>
  <small>★ ${heroName(deck[0])} starts in hand. Tap a fighter to inspect.</small>
  ${strategies[selected]?`<div class="group" id="strategy">${strategies[selected]}</div>`:''}
  <div class="picks">${picker(deck,'view',pick,true)}</div>
@@ -424,8 +437,14 @@ function results(){
  const g=songTrial.groups
  const builds={...followup.builds,...g},allies=followup.allies
  const song=g.Crossfire,duet=g.Undercurrent,shop=g.Workshop,yard=g.Switchyard
- popup(`<div class="eyebrow">Fourth playtest · ${songTrial.games} Hard games</div>
+ popup(`<div class="eyebrow">Trick decks · ${trickTrial.games} Hard games</div>
+  <h2>Does the trick help?</h2>
+  <p>Same deals, both sides. The second score shows what happened when the captain couldn’t use their signature. Teammates kept all their abilities.</p>
+  ${table(Object.entries(trickTrial.decks).map(([name,r])=>[name+' · '+r.games,pct(r.score),pct(r.without)]),'With','Without')}
+  <small>Games per version beside each deck. Draws count half. Removing a skill changes the bot’s choices and can slow promotions. Use the deck menu to try each trick and its counter.</small>
+  <div class="eyebrow">Fourth playtest · ${songTrial.games} Hard games</div>
   <h2>Who should lead?</h2>
+  <small>These results predate Leonardo’s extra Pulley at III and passenger damage bonus at IV.</small>
   <p>Across two decks each, Mermaid restored ${song.healed+duet.healed} HP as captain but only sang in ${song.used+duet.used} of ${song.games+duet.games} games. Leonardo paired ${shop.shots+yard.shots} of ${shop.casts+yard.casts} Pulley uses with an attack.</p>
   ${table(['mermaid','leonardo'].map(id=>[heroName(id),pct(g[id].previous),pct(g[id].score)]),'Before','Now')}
   <small>64 Hard games leading general decks per fighter. The bots also learned the new abilities.</small>
