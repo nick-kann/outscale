@@ -21,7 +21,7 @@ const battleArt=(()=>{
  const atCell=k=>[X(k),Y(k)]
  let fields=[],height,day
  const scale=()=> (btm+16)/468
- const art=studyArt({base:baseId,cel,atCell,vertex:(_,x,y)=>{
+ const art=studyArt({base:baseId,cel,atCell,arrivalCel,horse,hammerFoot,vertex:(_,x,y)=>{
   const [a,b]=view(x,y)
   return [a,b/scale()]
  }})
@@ -48,19 +48,50 @@ const battleArt=(()=>{
  function loadStripe(){stripe??=art['mythics/signatures'].preload().catch(()=>null)}
  function clear(){
   if(dirty)weather.clearRect(0,0,W,H)
+  actor.hidden=true
   dirty=false
  }
  // Compose on the source grid. Scaling individual strokes to the live
  // camera blends adjacent rows even with image smoothing switched off.
  const sheets=[makeCanvas(W,468),makeCanvas(576,576)]
- function layer(ctx,foe,fn,first=false){
+ // Full-field Mythics are serialized. Keep their original masked pixels on
+ // one native cel, between the background and foreground effects. Scaling
+ // the fighter through the study grid first loses rows and changes its shape.
+ const actor=makeCanvas(112,96),native=actor.getContext('2d')
+ actor.id='arrivalPose'
+ actor.hidden=true
+ actor.setAttribute('aria-hidden','true')
+ weather.canvas.after(actor)
+ let arrival
+ function arrivalCel(c,image,x,y,zoom,ax=56,ay=96){
+  if(c!==arrival?.ctx)return false // Ignore offscreen masks and ordinary effects.
+  const {foe,id}=arrival,sheet=c.canvas
+  weather.drawImage(sheet,0,0,W,round(btm)+16)
+  c.save()
+  c.resetTransform()
+  c.clearRect(0,0,sheet.width,sheet.height)
+  c.restore()
+  native.clearRect(0,0,112,96)
+  native.drawImage(image,56-ax,96-ay)
+  const size=unitSize(id)*zoom
+  actor.style.width=size*112/64+'px'
+  actor.style.height=size*96/72+'px'
+  actor.style.transform='translate(-50%,-100%) scaleX('+(foe?-1:1)+')'
+  actor.style.opacity=c.globalAlpha
+  position(actor,round((foe?sheet.width-x:x)*W/sheet.width),round(y*(btm+16)/sheet.height))
+  actor.hidden=false
+  return true
+ }
+ function layer(ctx,foe,fn,first=false,actorId){
   if(ctx===weather)dirty=true
   const sheet=sheets[+first],c=sheet.getContext('2d')
   c.clearRect(0,0,sheet.width,sheet.height)
   c.save()
   c.imageSmoothingEnabled=false
   if(foe){c.translate(sheet.width,0);c.scale(-1,1)}
-  try{fn(c)}finally{c.restore()}
+  if(actorId)arrival={ctx:c,id:actorId,foe}
+  try{fn(c)}finally{arrival=null;c.restore()}
+  if(actorId&&!actor.hidden)ctx=air
   ctx.drawImage(sheet,0,0,W,round(btm)+16)
  }
  function unit(id,x,y){
@@ -77,6 +108,8 @@ const battleArt=(()=>{
   const s={id,phase:'summon',day:valley,home:Y(k),reel,time:t*duration,tier:duration===830?'Rare':'Common'}
   const x=foe?W-parseFloat(el.style.left):parseFloat(el.style.left),y=parseFloat(el.style.top)/scale()
   const myth=!!cuts[id],first=pack==='first'
+  // Keep the three overlapping lightning silhouettes together until they fade.
+  const separate=myth&&playEdition&&(id!=='zeus'||t>=.52)
   layer(myth?weather:air,foe,c=>{
    if(first){
     const u=unit(id,x,y),fx=art['first/effects']
@@ -86,8 +119,91 @@ const battleArt=(()=>{
    else if(pack==='second')art['second/entrances'].entrance(c,s,x,y,t,terrain(foe))?.()
    else if(pack==='ascend')art['ascend/arrivals'].entrance(c,s,x,y)
    else art[pack+'/arrivals'].summon(c,s,x,y,t)
-  },first)
+  },first,separate?id:null)
   if(id==='reaper')layer(air,foe,c=>art.heavens.veil(c,s))
+ }
+ // Use the same silhouette for the roll-in, the occupied square and the
+ // reveal. Only the public square and side are known until the next round.
+ function horse(c,x,y,t){
+  c.save()
+  c.translate(round(x),round(y))
+  c.scale(.65,.65)
+  art['fables/detail'].horse(c,0,0,t)
+  c.restore()
+ }
+ // traceHammer offsets the head by (-18,-6) from this point. Use the
+ // same anchor on landing and return, clear of the bar in the next row.
+ function hammerFoot(cell,foe=false){
+  const {x,y}=art.field.foot(valley,...cell)
+  const top=view(...cell)[1]/scale()
+  return {x:x+(foe?-3:3),y:round(max(top+22,y-15))}
+ }
+ function props(marks,horses=[]){
+  for(const h of horses)skin(h.k,gold,'set')
+  const objects=marks.filter(m=>['hammer','trap','cover','wall','ice','odin'].includes(m.kind))
+  if(!horses.length&&!objects.length)return
+  // Freeze the original effects on their settled frames. Render the lane
+  // first so it cannot obscure an object inside it.
+  const s={day:valley,reduced:true,time:1200}
+  layer(ground,false,c=>{
+   for(const m of objects)if(m.kind==='odin')art['mythics/signatures'].warning(c,s,m,.8)
+   for(const m of objects){
+    if(m.k==null)continue
+    const cell=atCell(m.k),{x,y}=art.field.foot(valley,...cell)
+    switch(m.kind){
+     case 'hammer':{
+      const p=hammerFoot(cell,m.foe),a=p.x+(m.foe?18:-18)
+      art['second/entrances'].hammer(c,a,p.y-6,PI)
+      art.field.glint(c,a+(m.foe?4:-4),p.y-10,3,'#befbff')
+      break
+     }
+     case 'trap':art['second/spells'].coils(c,s,{trap:cell});break
+     case 'cover':art['fables/detail'].brickwork(c,x,y-6,1);break
+     case 'wall':
+      c.save()
+      c.translate(x,y)
+      c.scale(.8,.7)
+      art['fables/signatures'].snowbank(c,0,0,1,0)
+      c.restore()
+      break
+     case 'ice':art['journeys/signatures'].iceField(c,s,{caster:m});break
+    }
+   }
+   for(const h of horses){
+    const {x,y}=art.field.foot(valley,...atCell(h.k))
+    c.save()
+    c.translate(x,y)
+    if(h.foe)c.scale(-1,1)
+    horse(c,0,0,0)
+    c.restore()
+   }
+  })
+ }
+ function status(el,u,marks){
+  if(!u.hp)return
+  const badges=[]
+  const fx=art['journeys/signatures']
+  if(u.bonus)badges.push(['Attack +'+u.bonus,c=>{
+   c.scale(1.6,1.6)
+   fx.bonus(c,{x:-17,y:3})
+  }])
+  if(u.sleep)badges.push(['Drowsy',c=>fx.sleep(c,{x:-8,y:49})])
+  if(u.frozen)badges.push(['Frozen',c=>art['journeys/detail'].frostStar(c,12,12,10)])
+  if(marks.some(m=>m.kind==='duel'&&m.target===u.id)){
+   const v={time:1200,view:{before:[]}}
+   badges.push(['Duel',c=>art['fables/signatures'].challenge(c,v,{x:0},{x:12,y:63})])
+  }
+  if(!badges.length)return
+  const tile=makeCanvas(24,24*badges.length),c=tile.getContext('2d')
+  tile.className='conditions'
+  tile.setAttribute('aria-label',badges.map(([name])=>name).join(', '))
+  for(const [,paint] of badges){
+   c.save()
+   paint(c)
+   c.restore()
+   c.translate(0,24)
+  }
+  el.append(tile)
  }
  const palm=art['first/palm']
  function warning(ctx,cast=1,down=0,after=0,breakup=0){
@@ -140,5 +256,5 @@ const battleArt=(()=>{
   }
   tick(origin)
  }
- return {still,uncover,stopReveal,loadStripe,art,mirrored,atCell,clear,arrive,terrain,impact,layer,warning,scale,unit}
+ return {props,status,still,uncover,stopReveal,loadStripe,art,mirrored,atCell,clear,arrive,terrain,impact,layer,warning,scale,unit}
 })()

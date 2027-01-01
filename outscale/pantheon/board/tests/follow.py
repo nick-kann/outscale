@@ -79,6 +79,24 @@ def check(browser, phone):
     tile(24)
     assert page.evaluate("active==='robin' && orders.mulan.kind==='hold' && !orders.robin")
     assert not page.evaluate("choices(active,'walk').some(o=>o.follow)")
+    # The move into D4 shares the screen with the bar of the enemy on D5.
+    page.evaluate("""()=>{
+        const s=createMatch([starter,starter],44)
+        s.round=13
+        s.board={mulan:spawn('mulan',23),'r-hercules':spawn('hercules',31,true,2)}
+        enterRound(s);cancelLab()
+    }""")
+    assert page.evaluate("""()=>{
+        const [x,y]=mid(24).map(round)
+        const opaque=c=>c.getImageData(x-6,y-17,12,25).data.some((v,i)=>i%4===3&&v===255)
+        return opaque(ground)&&!opaque(ink)
+    }""")
+    tile(24, False)
+    assert page.evaluate("""()=>{
+        const cue=$('cue'),bar=$('u-r-hercules').querySelector('i')
+        return !cue.hidden&&+getComputedStyle(cue).zIndex<+getComputedStyle($('bodies')).zIndex
+            &&cue.getBoundingClientRect().top<bar.getBoundingClientRect().top
+    }""")
     assert not errors, errors
     page.close()
     print('Formation orders passed', size, flush=True)

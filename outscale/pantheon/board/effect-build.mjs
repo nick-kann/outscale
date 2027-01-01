@@ -42,9 +42,13 @@ modules['second/entrances']=extra+patch(read('second/entrances'),
  ['cloudRide(c,x,y,t,s.day,field)','cloudRide(c,x,y,t,s.day,field,s)'],
  ['  for(let i=9;i>0;i--){','  extra.summit(c,s,x,y,s.reel,cumulus,drawCel,pose)\n  for(let i=9;i>0;i--){'])
 modules['first/effects']=extra+patch(read('effects'),
+ ['  c.translate(R(x),R(y))\n  c.scale(facing,1)',`  if(host.arrivalCel(c,image,x,y,1,ax,ay)){c.restore();return}
+  c.translate(R(x),R(y))
+  c.scale(facing,1)`],
  ['function dawn(c,unit,t){','function dawn(c,unit,t,state){\n extra.sanctuary(c,state,state.reel,flower)'])
 modules['first/palm']=read('palm')
-modules['second/spells']=read('second/scene').split('function bar(')[0].replace(',load}', '}').replace(/^import .*events.js'$/m,'')
+modules['second/spells']=patch(read('second/scene'),
+ ['const p=foot(s.day,...view.hammer)','const p=host.hammerFoot(view.hammer)']).split('function bar(')[0].replace(',load}', '}').replace(/^import .*events.js'$/m,'')
 modules['mythics/signatures']=patch(read('mythics/signatures'),
  ["portrait.src='assets/scene-zeus.webp'","portrait.src=portraits.zeus"],
  ['if(!stripe){','if(!portrait.naturalWidth)return\n  if(!stripe){'])
@@ -54,7 +58,8 @@ modules['journeys/signatures']=read('journeys/signatures')
  .replace('if(v.hits.length)return','if(v.hits.length||v.noReflection)return')
  .replaceAll("v.find('mulan')","v.ally").replace('v.find("r-hercules")','v.frozen')
  .replace("v.find('r-sandman')",'v.reflected').replace("v.find(sleepDust?'r-sandman':'r-mummy')",'v.reflected')
-modules['fables/signatures']=read('fables/signatures')
+modules['fables/signatures']=patch(read('fables/signatures'),
+ ['horse(c,X,y,t/1190)','host.horse(c,X,y,t/1190)'])
  .replace('shield(c,a.x-13,a.y-19,1,gold)','shield(c,a.x-13,a.y-19,v.caster.shield,gold)')
  .replace("v.by['r-medusa']",'v.interrupter').replace('v.end[v.target.id].sleep','v.end[v.target.id]?.sleep')
 const field=read('second/field')
@@ -81,6 +86,8 @@ modules.field=field.split('\n')[0]+'\n'+
  'const {vertex,base,atCell,cel}=host,W=420,H=468\n'+
  field.slice(field.indexOf('export function foot'),field.indexOf('export function terrain'))+
  patch(field.slice(field.indexOf('const cache=')),
+ ['const w=R(80*scale),h=R(69*scale)',`if(host.arrivalCel(c,art,x,y,scale)){c.restore();return}
+  const w=R(80*scale),h=R(69*scale)`],
  ['const {frame}=sample(atlas.fighters[id][action],max(0,time))','const {frame,image,paint}=cel(id,action,max(0,time))'],
  ['draw(c,table.get(id),atlas,frame,56,96)', 'if(!image?.naturalWidth)return c.canvas\n  paint(c)'],
  ['cache.set(key,c.canvas)', `if(tint.startsWith('#')){
@@ -115,7 +122,9 @@ export function effectProgram(ids){
  include('first/effects',['entrance','lotus','dawn','unweave'])
  include('first/palm',['warning','stoneHand','cracks','debris'])
  include('second/entrances',['entrance'])
- include('fables/signatures',['terrain'])
+ include('fables/signatures',['terrain','snowbank','challenge'])
+ include('journeys/signatures',['iceField','sleep','bonus'])
+ include('mythics/signatures',['warning'])
  include('second/spells',['traceHammer','gaze','coils','discharge','statue','monkeyArmy','monkeyGround'])
  for(const group of groups.slice(1)){
   if(group==='ascend'){

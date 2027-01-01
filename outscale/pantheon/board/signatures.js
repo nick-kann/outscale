@@ -31,7 +31,9 @@ function scoreEffects(reel,projected,before){
   const late=reel.find(b=>b.type==='delayed'&&b.data.some(e=>e.id===key))
   // Animate the dash during travel, then show contact from the landing.
   const dash=projected.movesFirst&&motion&&strike&&motion.data.moves.some(m=>m.source===key&&m.phase==='ability')
-  cue(id==='invisible'?cast:dash?motion:late||strike||motion||cast,key)
+  // Roll the horse in once, on the public arrival beat.
+  if(id==='odysseus'&&projected.horses.some(h=>h.foe===projected.opening[key].foe))cue(reel[0],key)
+  else cue(id==='invisible'?cast:dash?motion:late||strike||motion||cast,key)
  }
  for(const key of projected.fired)if(passive(key)){
   const id=baseId(key)
@@ -44,8 +46,32 @@ function scoreEffects(reel,projected,before){
   const b=reel.find(b=>b.type==='delayed'&&(b.due?.includes(key)||b.data.some(e=>e.id===key&&e.phase===m.kind)))
   if(b)cue(b,key,'next',m)
  }
+ // Keep a public snapshot per beat for pause, replay and seeking. The
+ // animated cue owns the placement/return beat unless motion is reduced.
+ const persistent=m=>!['grave','palm'].includes(m.kind)
+ let resting=before.filter(persistent)
  let warned=before.filter(m=>m.kind==='palm').map(m=>m.id)
  for(const b of reel){
+  resting=resting.filter(m=>{
+   const key=m.id||uid('odin',m.foe)
+   if(b.effects.some(e=>e.phase==='next'&&e.key===key))return false
+   if(m.kind==='hammer'||m.kind==='duel')return b.board[key]?.hp
+   if(m.kind==='cover'){
+    if(projected.drops.some(u=>u.k===m.k)||projected.horses.some(h=>h.k===m.k))return false
+    for(const e of b.effects)if(e.id==='wolf'){
+     const k=b.board[e.key].k
+     if(Y(m.k)===Y(k)&&[1,2,3].includes((m.k-k)*(e.foe?-1:1)))return false
+    }
+   }
+   return true
+  })
+  b.props=resting
+  const casts=b.effects.filter(e=>e.phase==='cast')
+  b.placed=projected.marks.filter(m=>persistent(m)&&casts.some(e=>e.key===m.id))
+  resting=resting.concat(b.placed)
+  if(b.type==='move')resting=resting.filter(m=>!b.data.moves.some(step=>
+   !step.clash&&!step.displaced&&step.to===m.k&&
+   (m.kind==='cover'||m.kind==='ice'&&b.board[step.id]?.foe!==m.foe)))
   if(b.relay)cue(b,b.relay,'relay')
   const palm=b.effects.find(e=>e.id==='buddha')
   b.warning=warned.length>0&&!palm

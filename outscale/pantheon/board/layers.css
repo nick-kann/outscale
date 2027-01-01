@@ -22,3 +22,5 @@
  #goals{animation:goalPulse 2.2s ease-in-out infinite}
 }
 #verdict{width:100%;text-align:center;transform:translateY(-50%);font:600 26px/1 Book;color:#ffedb8}
+.pawn .conditions{position:absolute;left:0;bottom:23%;max-height:74%;width:15px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 1px 1px #130d23)}
+.pawn.foe .conditions{left:auto;right:0}

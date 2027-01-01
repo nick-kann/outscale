@@ -225,10 +225,6 @@ function paintBeat(){
  body(b.beforeContact?b.prior:b.board)
  paintStages(b)
  story(b.name,b.lines,scene.preMelee?stageNames[b.stage]||(b.stage===4?'Outcome':'Opening'):(beat+1)+' / '+film.length)
- for(const h of scene.horses){
-  skin(h.k,gold,'set')
-  glyph(ink,waitMark,...mid(h.k).map(round),0,gold)
- }
  if(playEdition&&b.type==='attack')for(const a of b.data)if(a.spirit)fighterMotion.cel(baseId(a.spirit),'attack',0)
  if(b.type==='move')path=passage(b.board,b.data.to,b.data.moves)
  if(b.type==='attack')for(const a of b.data)if(!a.skill||abridge.matches||!b.effects.some(e=>e.key===a.id))route(ink,a.origin??b.board[a.source].k,a.miss?a.k:b.board[a.v].k,a.skill?gold:b.board[a.id].foe?amber:sky)
@@ -247,6 +243,8 @@ function paintBeat(){
  }
  if(b.type==='delayed')markLanes(state.marks)
  if(b.warning)battleArt.warning(ground)
+ const arriving=beat===0&&!abridge.matches
+ battleArt.props(abridge.matches?b.props.concat(b.placed):b.props,arriving?[]:scene.horses)
  filmControls()
  stamp=performance.now();animateBeat(stamp)
 }
@@ -374,10 +372,8 @@ function endRound(){
   for(const u of scene.crossings)skin(u.k,gold,'set')
   showVerdict(w)
  }
- for(const h of scene.horses){
-  skin(h.k,gold,'set');glyph(ink,waitMark,...mid(h.k).map(round),0,gold)
- }
  if(!over)markLanes(scene.marks,scene.final)
+ battleArt.props([],scene.horses)
  if(beat===film.length)battleArt.uncover(units(scene.final).filter(u=>baseId(u.id)==='invisible'&&scene.orders[u.id]?.skill))
  const lines=[]
  if(scene.crossings.length)lines.push(...scene.crossings.map(u=>eventLine(u.id,'Reached the far edge')))

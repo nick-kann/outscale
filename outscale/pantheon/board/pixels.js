@@ -254,6 +254,8 @@ function baseRing(c,x,y,rw,rh,pal){
 // Only the order awaiting a second tap floats. The floor and tap area stay fixed.
 function hoverCue(art,x,y,q=0,pal=gold,lift=2){
  const marker=$('cue'),c=marker.getContext('2d')
+ // Movement previews sit above the tiles but below fighters and their bars.
+ marker.style.zIndex=art===focus||art===hourglass?'':'0'
  c.clearRect(0,0,36,36)
  light(c,18,18,16,pal[3]+'75')
  glyph(c,art,18,18,q,pal)

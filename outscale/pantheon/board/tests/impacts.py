@@ -35,6 +35,10 @@ sweep = """async side=>{
  let b=make([['robin',22],[target,25]],[['robin',target]])
  if(abridge.matches){
   check(hp(target)===5&&!draining(target)&&text()==='−2','reduced motion')
+  b=make([['r-thor',24],['aladdin',23]],[['r-thor',23,true]])
+  check(b.placed.some(m=>m.kind==='hammer'),'reduced throw')
+  const [x,y]=foot(23).map(round)
+  check(ground.getImageData(x+5,y-42,20,40).data.filter((v,i)=>i%4===3&&v===255).length>60,'missing resting hammer')
   endRound();returnLobby();return
  }
  const snapshot=JSON.stringify(scene),at=b.impacts[0].at

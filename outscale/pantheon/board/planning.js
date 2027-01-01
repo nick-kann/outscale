@@ -417,7 +417,7 @@ function attackRange(id,k,targets=[]){
 }
 function boardOrders(){
  const id=active,u=start[id],k=u.k,[x,y]=foot(k),size=unitSize(id)
- const opts=choices(active,action)
+ const opts=choices(active,action),board=planning()
  if(action==='hit')attackRange(id,k,opts)
  if(action==='skill'&&u.ready&&!pending)skillRange(id,k,opts)
  if(pending?.preview!=null){
@@ -433,7 +433,7 @@ function boardOrders(){
    else{
     skin(to,sky,'open')
     const [x,y]=mid(to)
-    glyph(ink,step,round(x),round(y),moveFacing(v.k,to),sky)
+    glyph(ground,step,round(x),round(y),moveFacing(v.k,to),sky)
    }
   }
  }
@@ -482,7 +482,7 @@ function boardOrders(){
     const side=X(o.to)>3?-1:1
     const cx=round(a+side*18),cy=round(b-18)
     if(lit)hoverCue(followArrow,cx,cy,q,gold)
-    else glyph(ink,followArrow,cx,cy,q,jade)
+    else glyph(ground,followArrow,cx,cy,q,jade)
     continue
    }
    let art=step,lift=2
@@ -493,12 +493,18 @@ function boardOrders(){
     py=min(py,edge+free/2+1)
    }
    if(o.to===k+7)py=max(py,y+17)
+   // Leave room for the bar of a fighter in the next row, even on short screens.
+   const neighbor=lookup(board,o.to+7)
+   if(neighbor&&neighbor.id!==id){
+    const p=pose(neighbor,board)
+    if(!p.crowded)py=min(py,p.y-p.size-6-(lit?12:7))
+   }
    if(o.skill&&id==='mulan'){
     const below=Y(o.to)>Y(k)
     if(lit)hoverCue(diagonal,px,py,below?1:0,gold,lift)
-    else glyph(ink,bend,round(px),round(py),below?1:0,jade)
+    else glyph(ground,bend,round(px),round(py),below?1:0,jade)
    }else if(lit)hoverCue(art,px,py,q,gold,lift)
-   else glyph(ink,lead,round(px),round(py),q,jade)
+   else glyph(ground,lead,round(px),round(py),q,jade)
   }else if(o.kind==='hold'||o.kind==='wall'||o.kind==='clones'||o.k===k){
    if(lit)hoverCue(o.kind==='hold'?hourglass:focus,x,y-size-19)
    else glyph(ink,focus,round(x),round(y-size-19),0,gold)
@@ -535,9 +541,12 @@ function placeTargets(board=planning()){
   el.setAttribute('aria-current',String(current))
   const order=mode==='plan'&&u&&!current&&orders[u.id]
   const follow=order&&action==='walk'&&choices(active,'walk').find(o=>o.follow===u.id)
+  const status=u&&$('u-'+u.id)?.querySelector('.conditions')?.getAttribute('aria-label')
   const count=u?.foe&&$('attacks-'+u.id)?.dataset.count
   el.setAttribute('aria-label',(current&&mode==='plan'?'Commanding ':'')+(on?'Confirm ':'')+(u?(u.foe?'Rival ':'')+heroName(u.id)+' '+u.hp+' HP, ':grave?heroName(grave.id)+' grave, ':'')+label(k)+
    (rangeLabels.get(k)||'')+
+   state.marks.filter(m=>m.kind!=='grave'&&(m.k===k||m.lane===Y(k))).map(m=>', '+cards[m.id||uid('odin',m.foe)][5]).join('')+
+   (status?', '+status:'')+
    (current&&mode==='inspect'&&canInspectSkill(u)?', select again for '+(inspectSkill?'attack':cards[u.id][5])+' range':'')+
    (threats.includes(k)?', Runner two steps away, summon here to block':'')+
    (follow?', '+describe(active,follow):'')+(order?', Order set, '+describe(u.id,order):'')+(count?', '+count+(count==='1'?' attacker':' attackers')+' confirmed':''))
@@ -587,6 +596,7 @@ function showThreat(){
  skin(u.k,gold,'set')
  baseRing(ink,...foot(u.k),21,4,gold)
  if(baseId(id)==='gingerbread'&&u.ready&&start[id])for(const o of legal(start,u,state.round,planIndex()))if(o.skill)skin(o.k,gold,'aim')
+ battleArt.props(state.marks.filter(m=>m.k!=null))
  placeTargets(board)
  abilityDetails(id,u)
  const controls=[['‹ Back',closeThreat,'quiet']]
