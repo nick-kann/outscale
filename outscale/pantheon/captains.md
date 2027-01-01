@@ -23,7 +23,7 @@ The first six drafts became working kits. The roster browser shows price, base s
 
 **Keep the fantasy easy to read.** Start from one thing the fighter does well. Make the next form reward that same play, and give the rival an answer they can find on the board. Reaper’s additional resource buys a decision between sustained attack and a delayed strike. Most fighters can get by with a familiar action, positioning or timing.
 
-**Make support repeatable.** The Infirmary preset demonstrates three roles available without promotion. Florence heals adjacent teammates for 1 when she Holds. Tin shields the teammate directly behind him for 1 each round. Santa heals his row for 1 on Hold. Pull a protector out of formation, make them move, or concentrate fire before the next heal. Compare leading that deck with Florence versus Mulan.
+**Make support repeatable.** [Five ordinary recruits](support.md) can heal or shield teammates repeatedly. Florence and Santa tend wounded teammates on Hold. Tin guards the fighter behind him, Alexander protects a coordinated advance and Napoleon covers a retreat. Several captains unlock additional support at III or IV. [The Infirmary replays](playtests/captains.md#how-often-did-support-matter) show that the bots rarely maintain these formations. Test how often people use them before adjusting strength.
 
 ## Progression to test
 

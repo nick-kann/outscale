@@ -71,6 +71,33 @@ The follow-up kept all ten cards and swapped which card started guaranteed. Each
 
 **Keep these variants in the test script for now.** Mulan’s IV alternative requires a round between uses of Flank after the initial refresh. Florence’s III alternative heals the lowest-HP injured teammate within 2 for 1 when she acts instead of holding. The changes narrowed the gap in this panel. Each shift represents only a few wins, and Expert’s original Florence lineup scored 53.6% in the main field. Test the simpler versions with people first.
 
+### How often did support matter?
+
+**Most of the healing came from other effects.** We replayed the same 56 Infirmary games in the captain comparison. The recurring Hold effects of Florence and Santa together restored 17 of the team’s 183 HP healed, about 9%. The team total includes charged abilities and self-healing. These replays add no games to the original 1,508.
+
+| Recurring effect | Hard · 28 games | Expert · 28 games |
+|---|---|---|
+| Florence healing teammates on Hold | 7 HP across 3 games | 8 HP across 5 games |
+| Florence healing teammates on two or more rounds | 1 game | 2 games |
+| Florence’s III shield on Hold | 6 shield granted, 2 less HP lost | 8 shield granted, 4 less HP lost |
+| Santa healing his row on Hold | 1 HP across 16 games fielded | 1 HP across 16 games fielded |
+| Tin shielding the teammate behind him | 3 shield granted, 0 less HP lost | 10 shield granted, 0 less HP lost |
+| Alexander’s ordinary march | 0 shield in 5 games fielded | 0 shield in 2 games fielded |
+
+Florence held on 38 of 441 available turns. Tin granted his shield on 13 of 281 turns. These bots seldom lined up behind him or held beside an injured fighter. Napoleon is outside the preset. Alexander had little play time. The [two-round position with David](../support.md#five-teammates-with-repeatable-support-at-base) shows how much stronger a deliberate formation can be.
+
+**Design read.** Test access to support before raising its numbers. An extra point of healing cannot help on rounds when the healer needs to advance. Try a human session with a small preview of who will receive support. Compare the current Florence with a version that heals one nearby wounded teammate for 1 on a normal step. Keep her stronger group heal on Hold. Consider this a proposed experiment. The earlier III variant allowed healing on any non-Hold order.
+
+**Measurement.** The [audit](support-audit.cjs) counts actual HP restored to teammates by each recurring effect, excluding charged casts. To estimate shield value, resolve the same locked round again with only that source’s recurring team shield suppressed. Compare the team’s total HP damage in that round. This cannot measure attacks deterred, alternative orders or later consequences. The original match always continues with the shield enabled. Winners and round counts matched all 56 original games.
+
+```sh
+audit=outscale/pantheon/playtests/support-audit.cjs
+results=$(mktemp -d)
+node "$audit" lookahead > "$results/hard.jsonl"
+node "$audit" mcts > "$results/expert.jsonl"
+node "$audit" summary "$results"/*.jsonl
+```
+
 ## Roster coverage · 360 Normal games
 
 Every captain appeared in at least one duel. 76 of 90 reached IV at least once. The other fourteen need more sampling before judging access. Each captain played only four games, backed by nine cards from Vanguard against the fixed Commons preset.
