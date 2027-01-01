@@ -51,6 +51,48 @@ test('server validates a single lock, rejects conflicting retries and resumes th
  assert.throws(()=>service.update(r,1,lock(),201),/stale/)
  assert.equal(r.expires,200+matchLife)
 })
+test('only a pending lock can be cancelled, and late retries cannot replace or withdraw its successor',()=>{
+ for(const side of [0,1]){
+  let r=begin(true)
+  delete r.lockVersions // Rooms saved before cancel was available.
+  const original=lock(),unlock={type:'unlock',round:1,game:1,lockVersion:0}
+  const deadline=r.deadline
+  service.update(r,side,original,101)
+  assert.equal(service.view(r,side).lockVersion,0)
+  assert.throws(()=>service.update(r,1-side,unlock,102),/stale/)
+  assert.throws(()=>service.update(r,side,{...unlock,round:2},103),/stale/)
+  assert.ok(service.update(r,side,unlock,104))
+  r=persist(r)
+  assert.equal(service.update(r,side,unlock,105),false)
+  assert.equal(service.view(r,side).locked,false)
+  assert.equal(service.view(r,side).lockVersion,1)
+  assert.equal(service.view(r,1-side).lockVersion,0)
+  assert.equal(r.deadline,deadline)
+  assert.throws(()=>service.update(r,side,original,106),/stale/)
+  const replacement={...lock(),lockVersion:1}
+  assert.ok(service.update(r,side,replacement,107))
+  assert.throws(()=>service.update(r,side,unlock,108),/stale/)
+  assert.equal(service.view(r,side).locked,true)
+  service.update(r,1-side,lock(),109)
+  assert.throws(()=>service.update(r,side,{...unlock,lockVersion:1},110),/stale/)
+  assert.equal(service.update(r,side,replacement,111),false)
+  assert.ok(service.view(r,side).scene)
+  service.update(r,side,{type:'advance',round:1,game:1},112)
+  assert.equal(service.view(r,side).lockVersion,0)
+ }
+})
+test('a deadline or a second lock wins the race against cancellation',()=>{
+ for(const timeout of [false,true]){
+  const r=begin(true)
+  service.update(r,0,lock({orders:[],drops:[['mulan',21]]}),101)
+  if(timeout)service.tick(r,r.deadline)
+  else service.update(r,1,lock(),102)
+  const before=persist(r)
+  assert.throws(()=>service.update(r,0,{type:'unlock',game:1,round:1,lockVersion:0},turnLife+101),/stale/)
+  assert.deepEqual(persist(r),before)
+  assert.equal(r.match.board.mulan.k,21)
+ }
+})
 test('a timed room resolves one missing move once, while relaxed rooms have no turn timeout',()=>{
  const r=begin(true),relaxed=begin()
  service.update(r,0,lock({drops:[['mulan',21]],orders:[]}),101)
@@ -224,7 +266,8 @@ test('names stay with their seats through approval, a rename and the first deal'
  const pending=service.request(r,{type:'join',token:'visitor'})
  const rename={type:'name',game:0,name:'Écho',token:'visitor'}
  assert.throws(()=>service.request(r,{...rename,token:'other'}),/declined/)
- assert.throws(()=>service.request(r,{...rename,name:'A'.repeat(17)}),/stale/)
+ assert.equal(service.request(r,{...rename,name:'A'.repeat(24)}).name,'A'.repeat(24))
+ assert.throws(()=>service.request(r,{...rename,name:'A'.repeat(25)}),/stale/)
  const waiting=service.request(r,rename)
  assert.equal(waiting.names,undefined)
  assert.equal(waiting.name,'Écho')
@@ -256,6 +299,7 @@ test('battle chat survives locks, reloads and rematches without touching the tur
  assert.deepEqual(r.locks,before.locks)
  assert.equal(r.deadline,before.deadline)
  const snapshot=service.view(persist(r),0)
+ assert.equal(snapshot.chat[7].id,'7'.padStart(32,'0'))
  assert.deepEqual(snapshot.chat.at(-1),{side:1,text:'Move 9',seq:r.revision})
  assert.deepEqual(snapshot.position.teams[1].hand,[])
  service.update(r,0,lock(),600)

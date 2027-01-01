@@ -93,7 +93,7 @@
 #inviteState{font-size:.84em;color:#dfcab4}
 #messages{overflow:auto;flex:1;min-height:0;scrollbar-width:thin;scrollbar-color:#8e6546 transparent;padding:.55em 0;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 #duelLobby #messages p{padding-block:.24em;font-weight:400}
-#messages b{color:var(--ice);margin-right:.6em;font-weight:600}
+#messages b{color:var(--ice);font-size:.94em;margin-right:.5em;font-weight:600}
 #messages .rival{color:var(--fire)}
 .chatHint{color:#cab9ab;max-width:26em}
 #chatForm{display:flex;gap:.45em;min-height:2.5em}
@@ -188,10 +188,10 @@
 .seat,.seat>div{min-width:0}
 .seat>div{max-width:100%}
 #duelLobby #editName,#rivalName{
- display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
- font:inherit;color:inherit;letter-spacing:normal;text-transform:none;text-shadow:inherit;min-height:0
+ display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-width:100%;overflow:hidden;overflow-wrap:anywhere;text-wrap:balance;
+ font:550 .78em/1.1 Book;color:inherit;letter-spacing:normal;text-transform:none;text-shadow:inherit;min-height:0
 }
-#duelLobby #editName{margin-left:auto;text-decoration:underline dotted #93eaff9e;text-underline-offset:.14em}
+#duelLobby #editName{margin-left:auto;text-align:inherit;text-decoration:underline dotted #93eaff9e;text-underline-offset:.14em}
 .hallNav:has(#nameForm:not([hidden]))>:not(form){display:none}
 #nameForm{grid-column:1/-1;display:flex;justify-self:center;gap:.5em;width:min(100%,28em)}
 #duelLobby #playerName{flex:1;border-bottom:1px solid var(--ice)}

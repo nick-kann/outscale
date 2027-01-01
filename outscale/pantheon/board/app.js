@@ -17,6 +17,7 @@ function layout(force=false){
   // The viewport can widen without changing the scaled board dimensions.
   const edge=viewport.getBoundingClientRect().left-arena.getBoundingClientRect().left
   field.style.setProperty('--reaction-left',edge/scale+'px')
+  field.style.setProperty('--picker-inset',46/scale+'px')
   field.style.transform='scale('+scale+')'
   // Both arena painters reserve about 300px below the board for mobile.
   // Leave a short strip of scenery below the last row instead.

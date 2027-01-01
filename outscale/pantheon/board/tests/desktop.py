@@ -82,14 +82,20 @@ with sync_playwright() as pw:
     check_ranks(page, [0, 0], [3, 3])
     # Widen just the scenery, then switch layouts with a reaction showing.
     page.click('#reactions>button')
-    for w,h,desktop in [(1512,824,True),(1920,824,True),(390,844,False),(1366,768,True)]:
+    for w,h,desktop in [(900,540,True),(900,740,True),(1512,824,True),(1920,824,True),(390,844,False),(1366,768,True)]:
         resize(page,w,h,desktop)
         page.click('[data-reaction=mad]')
         bubble = page.locator('.reaction:not(.foe) .reactionBubble')
         bubble.evaluate('el=>Promise.all(el.getAnimations().map(a=>a.finished))')
         x = bubble.bounding_box()['x']
         if desktop:
-            assert abs(x-page.locator('#viewport').bounding_box()['x'])<1, (w,h,x)
+            assert page.evaluate("""x=>{
+                const picker=$('reactionPicker'),bounds=picker.getBoundingClientRect()
+                const buttons=[...picker.children].map(el=>el.getBoundingClientRect())
+                return bounds.left<5 && bounds.top>=$('reactions').firstChild.getBoundingClientRect().bottom &&
+                    bounds.right<=x && bounds.right<=$('hit').firstChild.getBoundingClientRect().left &&
+                    buttons.every((r,i)=>!i || r.top>=buttons[i-1].bottom)
+            }""", x), (w,h,x)
         else:
             assert x>page.locator('#field').bounding_box()['x']
     page.click('#reactions>button')
@@ -168,8 +174,9 @@ with sync_playwright() as pw:
     # Stress the sky space and navigation without changing an unconfirmed move.
     assert not page.locator('#battleChatButton').count()
     page.evaluate("""()=>{
-        room={side:0,game:1,names:['Lyra','W'.repeat(16)]}
-        room.chat=mountBattleChat(room,[],()=>{})
+        room={side:0,game:1,names:['Lyra','W'.repeat(24)]}
+        room.sends=[]
+        room.chat=mountBattleChat(room,[],message=>new Promise(done=>room.sends.push({message,done})))
     }""")
     for w,h in [(320,568),(390,844),(900,540),(1440,900)]:
         resize(page,w,h,w>=900)
@@ -181,7 +188,8 @@ with sync_playwright() as pw:
             const bar=foot(0)[1]-unitSize('robin')-6
             return box.width>0 && box.left>=field.left && box.right<=field.right &&
                 box.bottom<=field.top+bar*field.width/420+1 &&
-                $('battleChatButton').getBoundingClientRect().right<=$('reactions').firstChild.getBoundingClientRect().left+1
+                (wide ? $('reactions').firstChild.getBoundingClientRect().right<=$('battleChatButton').getBoundingClientRect().left :
+                    $('battleChatButton').getBoundingClientRect().right<=$('reactions').firstChild.getBoundingClientRect().left+1)
         }"""), (w,h)
         page.click('#battleNotice')
         page.fill('#battleText','Keep moving')
@@ -189,6 +197,49 @@ with sync_playwright() as pw:
         page.press('#battleText','Escape')
         assert page.locator('#battleChat').is_hidden()
         assert page.evaluate("mode==='plan' && active==='robin' && pending?.to===22")
+    # Preserve both a running preview and an incoming message while away.
+    page.evaluate("""()=>{
+        room.names[1]='The Lightning Challenger'
+        room.chat.add({side:1,text:'Hello'})
+        Object.defineProperty(document,'hidden',{configurable:true,value:true})
+        document.dispatchEvent(new Event('visibilitychange'))
+        room.chat.add({side:0,text:'Back soon'})
+    }""")
+    page.wait_for_timeout(4100)
+    page.evaluate("""()=>{
+        delete document.hidden
+        document.dispatchEvent(new Event('visibilitychange'))
+    }""")
+    assert page.locator('#battleNotice .notices bdi').all_text_contents()==['Hello','Back soon']
+    assert page.locator('#battleNotice strong').first.evaluate('el=>el.scrollWidth<=el.clientWidth')
+    page.wait_for_selector('#battleNotice',state='hidden')
+    # The waiting panel must never obscure the lock status or the controls.
+    page.evaluate("room.canUnlock=true;waitForOpponent(true)")
+    for w,h in [(390,844),(320,568),(900,540),(1440,900)]:
+        resize(page,w,h,w>=900)
+        assert page.evaluate("""()=>{
+            const panel=$('battleChat').getBoundingClientRect()
+            return panel.height>0 && panel.top+1>=$('events').getBoundingClientRect().bottom &&
+                panel.bottom<=document.querySelector('footer').getBoundingClientRect().top+1
+        }"""), (w,h)
+    # Simulate two sends on a slow connection. Only one request should
+    # be in flight, and neither response may change the next draft.
+    for text in ['First','Second']:
+        page.fill('#battleText',text)
+        page.press('#battleText','Enter')
+        assert page.input_value('#battleText')==''
+    page.fill('#battleText','Next draft')
+    assert page.evaluate("room.sends.length===1 && room.sends[0].message.text==='First'")
+    for i in range(2):
+        page.evaluate("""i=>{
+            const {message,done}=room.sends[i]
+            room.chat.update([{...message,side:0,seq:i+1}])
+            done()
+        }""",i)
+    assert page.input_value('#battleText')=='Next draft'
+    assert page.locator('#battleLog .outgoing').count()==0
+    assert page.locator('#battleLog p bdi:last-child').all_text_contents()[-2:]==['First','Second']
+    page.evaluate("mode='plan';render()")
     page.evaluate('leaveRoom()')
     assert not page.locator('#battleChatButton').count()
     page.keyboard.press('ArrowRight')

@@ -29,7 +29,8 @@ export function duelInvite(hash){
 }
 
 // Names are optional, scoped to this duel and always displayed as text.
+export const duelNameLimit=24
 export function duelName(value){
- if(typeof value!=='string'||value.length>16)return null
+ if(typeof value!=='string'||value.length>duelNameLimit)return null
  return value.normalize('NFC').replace(/[\p{Cc}\p{Cf}\p{Cs}]/gu,'').trim().replace(/\s+/gu,' ')
 }
