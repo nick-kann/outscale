@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict')
 const {at, X, Y, label, cells, rays, units, freeHomes, spawn, starter, createMatch, resolveRound, legal,
-       styles, chooseBot, publicView} = require('../core.cjs')
+       styles, chooseBot, publicView, travelRulesVersion} = require('../core.cjs')
 
 const eq=assert.deepEqual
 const board=(...us)=>Object.fromEntries(us.map(u=>[u.id,u]))
@@ -73,7 +73,9 @@ eq(play(s,walk(s,'mulan','G3',true)).next.winner,0)
 s.round=20;eq(play(s).next.winner,-1)
 s=match(fig('mulan','F4',2),fig('r-leonidas','G4'))
 q=play(s,walk(s,'mulan','G3',true),hit(s,'r-leonidas','F4',true))
-eq(q.next.winner,null);assert.ok(!q.next.board.mulan)
+eq(q.next.winner,0);eq(q.scene.attacks[0].miss,'Dodged')
+s.version=travelRulesVersion
+eq(play(s,walk(s,'mulan','G3',true),hit(s,'r-leonidas','F4',true)).next.winner,null)
 s=match(fig('robin','B2',1),fig('r-robin','C2',1))
 q=play(s,hit(s,'robin','C2'),hit(s,'r-robin','B2'));eq(q.next.board,{})
 eq(q.next.teams.map(t=>t.losses),[1,1])
@@ -84,7 +86,7 @@ let n=q.next
 q=play(n,walk(n,'mulan','G4'))
 eq(q.next.winner,null);eq(q.scene.fallen,['mulan'])
 eq(q.next.teams.map(t=>t.losses),[1,0])
-eq(play(n,walk(n,'mulan','G3',true)).next.winner,null)
+eq(play(n,walk(n,'mulan','G3',true)).next.winner,0)
 s=match(fig('athena','D2'),fig('mulan','C3'),fig('tin','D3',3),fig('r-reaper','F3'))
 q=play(s,action(s,'athena','shield','D3',true),hit(s,'r-reaper','D3',true))
 eq(q.next.board.tin.hp,2);eq(q.next.board.tin.aegis,0);eq(q.next.board.mulan.aegis,2);eq(q.next.board.tin.ready,false)

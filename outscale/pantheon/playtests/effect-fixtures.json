@@ -1,5 +1,5 @@
 {
-  "version": "pantheon-board-90-v11",
+  "version": "pantheon-board-90-v12",
   "examples": [
     {
       "name": "Warning and concealed reinforcement",
@@ -332,7 +332,7 @@
               "phase": "palm",
               "id": "r-buddha",
               "target": "invisible",
-              "k": 16,
+              "k": 17,
               "amount": 3,
               "loss": 3,
               "hp": 2,
@@ -632,7 +632,7 @@
               "from": 24,
               "to": 25,
               "source": "hercules",
-              "phase": "ability",
+              "phase": "reaction",
               "clash": false,
               "skill": true
             }
@@ -733,7 +733,7 @@
               "from": 24,
               "to": 25,
               "source": "hercules",
-              "phase": "ability",
+              "phase": "reaction",
               "clash": false,
               "skill": true
             }

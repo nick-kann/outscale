@@ -12,7 +12,7 @@ For the next paper tests, keep all five slots occupied by living or temporarily 
 
 | Recruit | Signature | Play to try |
 |---|---|---|
-| Achilles | Duel | Mark an adjacent rival. If both trade basic attacks next round, block theirs and deal 2 extra. Or hit a rival two squares straight ahead for 4 and step into the empty gap, marking them for the same duel. |
+| Achilles | Duel | Mark an adjacent rival. If both trade basic attacks next round, block theirs and deal 2 extra. Or dash into the gap and strike a rival two squares ahead for 4, marking them for the same duel. |
 | Aladdin | Magic Carpet | Jump over an adjacent ally or enemy to the empty square directly beyond. Land short of the goal. |
 | Albert Einstein | Bent Light | Choose an orthogonally adjacent ally with basic range 2 or more. Their basic attack this round gains 1 range and ignores intervening fighters and cover. Both fighters spend their orders. |
 | Alexander the Great | Companion Charge | Step forward. An ally stepping forward beside him gets a shield of 2 if they started side by side. |
@@ -28,7 +28,7 @@ For the next paper tests, keep all five slots occupied by living or temporarily 
 | Big Bad Wolf | Huff and Puff | Blow away temporary cover and shields in the next three squares straight ahead. |
 | Bigfoot | Safe Passage | Move back one square with an adjacent wounded ally. Both spend their orders and need clear landing squares. |
 | Billy the Kid | Quick Draw | Pick an enemy within 2 tiles with a clear shot. If they use a basic attack, hit for 2 before it fires. A knockout cancels that shot. |
-| Captain Ahab | Harpoon | Hit the first enemy in a straight line of four for 1. Before melee, pull them one square toward Ahab if clear. |
+| Captain Ahab | Harpoon | Pull the first enemy in a straight line of four one square closer if clear, then deal 1 even if blocked. |
 | Captain Hook | Crooked Hook | Cancel a visible enemy’s basic attack and pull them to the empty tile ahead of Hook before melee. Target beyond adjacency within 3 tiles of Hook and 2 of the landing. |
 | Captain Nemo | Dive | Dive to an empty square up to two rows away in the same column. Avoid direct and area hits until the round ends. |
 | Cerberus | Three Heads | Bite every enemy in the next two columns in his row and both neighboring rows for 2 during Abilities. |
@@ -71,9 +71,9 @@ For the next paper tests, keep all five slots occupied by living or temporarily 
 | Shere Khan | Ambush | Pounce for 3 on an enemy within two squares if it has no ally in a touching cell. |
 | Sherlock Holmes | Deduction | Predict Move, Attack or Skill for a visible rival. A correct call grants the nearest friendly fighter a shield of 3. |
 | Spartacus | Break the Line | Hit an adjacent enemy for 2. If it falls, enter its vacated square before melee, short of the goal. |
-| Sun Tzu | Divide | Hit two touching enemies for 2 each during Abilities. Diagonals count. |
+| Sun Tzu | Divide | Mark two touching enemies. If still touching after ability moves, both take 2. Diagonals count. |
 | The Genie | [Three Wishes](board-design.md#three-wishes) | Once per duel, grant one wish to an ally within two squares. Life heals 4, Power adds 2 basic damage this round, or Freedom teleports them one square without scoring. |
-| The Little Mermaid | Undertow | An ally ahead of her fires their basic attack during Abilities, then retreats up to two clear squares toward her. |
+| The Little Mermaid | Undertow | Pull an ally ahead of her back up to two clear squares. Their basic attack fires during Abilities using its original reach. |
 | The Mummy | Binding Wraps | Tie an adjacent enemy to his cell for one round. It may move only to a cell still adjacent to him. |
 | The Sandman | Sleep Dust | Drowse the first enemy in a straight line of three. It loses its next basic unless it takes damage first. |
 | The Snow Queen | Ice Wall | Mark two adjacent empty cells outside columns A and G. They block movement for the next round, then melt. |

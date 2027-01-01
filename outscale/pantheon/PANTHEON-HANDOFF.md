@@ -1,6 +1,6 @@
 # Pantheon shared board handoff
 
-**Shared board v11** — [All 90 fighters](board/README.md) are playable from [Pantheon Beta](https://playoutscale.com/pantheon/) on the OUTSCALE picker. See [the tournament](playtests/board-90.md), [the Raider follow-up](playtests/raider.md), [Palm and ranged counterplay](playtests/counterplay.md) and [implementation assumptions and replay contract](board/RULES.md). Next, review counterplay and the draft rulings with people. The game loads the finished fighter clips. Both board builds use the summon and ability drawings from the effects studies.
+**Shared board v12** — [All 90 fighters](board/README.md) are playable from [Pantheon Beta](https://playoutscale.com/pantheon/) on the OUTSCALE picker. See [the tournament](playtests/board-90.md), [the Raider follow-up](playtests/raider.md), [Palm and ranged counterplay](playtests/counterplay.md) and [implementation assumptions and replay contract](board/RULES.md). Next, review counterplay and the draft rulings with people. The game loads the finished fighter clips. Both board builds use the summon and ability drawings from the effects studies.
 
 | If you are working on… | Start here |
 |---|---|
@@ -13,7 +13,13 @@ Keep the shared board on its own rules version. Publish only `board/dist/play/` 
 
 ## Rules and roster sources
 
-**Future proposals.** See [captain progression](board-design.md#outscale-captain-progression) and the [ability rework backlog](../roadmap.md#devlog-and-backlog). In v11, captains keep their printed stats and Grim Reaper uses [Last Hour](board-abilities.md).
+**[Ability order in v12](board/RULES.md#ability-order-in-v12).** The four visible stages are Abilities → Melee → Move → Ranged. Within Abilities, apply protection, move fighters, then deal damage. Test Aladdin jumping over Thor, Hermes flying into a hammer path and Palm hitting a landing. Knockback and advances triggered by a defeat follow the hit. Saved v11 games keep hits before ability movement.
+
+**[Rush comparison](playtests/board-v12.md).** Rush scored 66.4% in v12 and 68.8% in v11 on 64 matched games per version. The earlier 70.3% was the prototype. Hard and Expert moved in opposite directions. Check Winged Rush against more deals and opponents before tuning. Older tournament results use earlier rules.
+
+**Future proposals.** [Captain progression](board-design.md#outscale-captain-progression) and Grim Reaper’s Soul Harvest are [backlog items](../roadmap.md#devlog-and-backlog). Captains start in hand with printed stats. Grim Reaper still uses [Last Hour](board-abilities.md).
+
+### Earlier versions and compatibility
 
 **[Ability movement in v11](board/RULES.md#ability-movement-in-v11).** Check Bull Rush against a normal step to E1. The bull lands first. Test Hermes against an ordinary step and a competing ability. Only the latter can cause a clash. Check adjacency before melee and the shot origin after a push. Existing rooms through v10 keep their old timing.
 
@@ -33,6 +39,8 @@ Keep the shared board on its own rules version. Publish only `board/dist/play/` 
 
 **Follow orders in v4.** Use [movement timing](board-design.md#one-round) and the [planning contract](board/RULES.md#plan-and-event-contract). Confirm the front step before choosing its tile with a teammate. Check that changing the middle step releases the entire tail while the front keeps its order. Run `python3 tests/follow.py` from the built board folder. Existing v3 saved rooms retain their rules. The restriction on summoning directly ahead of a runner stays in force. A red warning marks open home tiles one step earlier during summoning. Check both seat orientations with `python3 tests/runner_warning.py`.
 
+### Source files
+
 Use `main` in `nick-kann/outscale` as the shared starting point for Pantheon. If you already have work in progress, keep your changes and check for updates on `main` before integrating them. The [seven signature revisions](https://github.com/nick-kann/outscale/commit/5771b0060e7084f4e7c5e347c62ebcb1ead0eb35) are included in the rules below.
 
 | Question | Source to use |
@@ -40,14 +48,14 @@ Use `main` in `nick-kann/outscale` as the shared starting point for Pantheon. If
 | What happens and when? | [Board design](board-design.md), especially [one round](board-design.md#one-round) and [signature timing](board-design.md#signature-timing). Detailed timing takes priority over abbreviated cards and older trials. |
 | Which fighters and assets? | [Roster v8](../roster-v8.json) has 90 distinct IDs across `first` and `rotation1` through `rotation8`. Join by full name, keep the stable ID for code and art, and distinguish the two seats in a mirror. |
 | What does each fighter cost? | Use the [v6 overrides](board-v6.md) first. Other cards use the Stats column in [fighter results](playtests/fighter-results.md) for energy, max hearts, basic damage and basic range. The signature column is historical. Ignore shop prices. |
-| What does each charge do? | [First 17 cards and resolution order](board-abilities.md) plus [the other 73](collection-ideas.md). The 73 are playtest drafts. Record any timing assumptions alongside tests. Keep [the five adopted changes](playtests/melee-vs-range.md#five-signature-changes) for Hannibal, Anubis, Headless Horseman, Pied Piper and Einstein. |
+| What does each charge do? | [First 17 cards and resolution order](board-abilities.md) plus [the other 73](collection-ideas.md). All 90 are implemented. These two Markdown tables supply card text to [the roster builder](board/roster.cjs). Record any timing assumptions alongside tests. Keep [the five adopted changes](playtests/melee-vs-range.md#five-signature-changes) for Hannibal, Anubis, Headless Horseman, Pied Piper and Einstein. |
 | What is still provisional? | [Rarity assignments](roster.md#proposed-collection), most tuning values, the recruitment deadline and remaining human tests. Rarity gives no automatic stat bonus, captain bonus or deck limit. |
 
 ### Six accepted Legendary reworks
 
 Use [Legendary signatures](board-design.md#legendary-signatures) for the six adopted abilities and [Legendary playback](board/RULES.md#legendary-playback) for the animation contract. [Sample scenes](playtests/effect-fixtures.json) include both Hercules outcomes, the shield relay, linked flight, contested crossing, War and two graves. The [Ascend study](../studies/pantheon-effects/ascend/README.md#engine-and-pose-handoff) plays these v3 outcomes. For a collision, the first target recoils into the second fighter and returns to the starting cell. Only a confirmed push changes cells.
 
-The [balance study](playtests/legendary/README.md) supports keeping all six without pair nerfs. Hermes spends both orders and grants no free attack. Check his timing and Athena’s adjacency requirement with players. Board v6 keeps the four bot difficulties and the 672 Expert budget.
+The [earlier balance study](playtests/legendary/README.md) supported adopting all six without pair nerfs. Hermes spends both orders and grants no free attack. Check his timing and Athena’s adjacency requirement with players. The shared board uses four bot difficulties and the 672 Expert budget.
 
 ### Seven earlier cases to keep testing
 
@@ -56,7 +64,7 @@ The [collection regression suite](../pantheon-collection.test.mjs) exercises the
 | Fighter | Test the current rule |
 |---|---|
 | [Invisible Man](board-design.md#invisibility) | Vanish on reveal, before attacks. Direct orders miss without retargeting. Area hits and collisions still work. Take one ability step, with no attack or crossing. Hide the path and destination from the rival until round end, including replay cues. |
-| [Buddha](board-design.md#heavenly-palm) | Heavenly Palm A warns both sides through the next planning window. During Abilities two rounds after casting, deal 3 to enemies or 1 for Hold, then apply protection. A blocked move earns no discount. Impact-round arrivals are safe. A knockout before impact cancels it even if Ra revives Buddha. Check simultaneous Palms. |
+| [Buddha](board-design.md#heavenly-palm) | Heavenly Palm A warns both sides through the next planning window. During Abilities two rounds after casting, check protection and apply 3 to enemies or 1 for Hold after ability movement. A blocked move earns no discount. Impact-round arrivals are safe. A knockout before impact cancels it even if Ra revives Buddha. Check simultaneous Palms. |
 | [Medusa](board-design.md#petrification) | Check one or two squares straight ahead with clear sight. Stone cancels the entire order, prevents damage and still blocks. Test a guard and mutual Petrification. |
 | [The Genie](board-design.md#three-wishes) | One wish per duel. Test Life, Power and Freedom separately, including a contested teleport and a forbidden scoring landing. |
 | [Thor](board-design.md#returning-hammer) | Throw straight. Move Thor sideways next round and trace the return to his new square. Check corner touches and Thor falling. |
@@ -71,7 +79,7 @@ The original practice game made it easy to miss who hit whom and how much health
 - **Simultaneous private plans.** Gain 3 energy each recruitment round, capped at 9. Bank unused energy. Recruit zero or more through round 12. Normally place on empty home squares, excluding the one directly in front of a rival about to cross. Arrivals reserve space immediately and first act, take hits and obstruct shots next round.
 - **One order per existing fighter.** Step one cardinal square, attack a chosen target, use a ready active signature or Hold. Each fighter gets one charge per duel, including passives. Hold stays put and skips attacking. It grants no general shield. Sideways movement lets a defender contest a crossing. See [Robin, Mulan and Leonidas](board-design.md#one-position-to-put-on-the-table).
 - **Range and sight.** Use the starting board. Basics can aim in any direction within range and pass through teammates. For signatures with a radius use `dx² + dy² ≤ range²`. A Line shot is blocked by the interior of an intervening occupied square on either team. From B2 to D4, C3 blocks. C2 and B3 only touch the corners. Reach ignores intervening fighters. Test cover separately. Projectile artwork has no bearing on legality.
-- **Resolve once.** Use [the detailed sequence](board-abilities.md#resolution-details). Hits within one stage land together. After movement, check basic ranged shots against the original aim and current positions. Ordinary moves require an empty destination or a valid follow. Opposing claims within one phase cancel both moves. Resolve delayed effects before scoring. Forced movement cannot score.
+- **Resolve once.** Use [the detailed sequence](board-abilities.md#resolution-details). Hits within a volley land together. Due returns resolve during Abilities, after ability movement and direct hits. After movement, check basic ranged shots against the original aim and current positions. Ordinary moves require an empty destination or a valid follow. Opposing claims within one phase cancel both moves. Resolve delayed effects before scoring. Forced movement cannot score.
 - **Win by crossing.** More crossings in the same exchange wins. Remove tied crossers and continue. A wipe alone wins nothing. Draw when neither army nor any possible reinforcement remains, or after round 20 without a winner.
 
 ## Finding the prototype
@@ -80,7 +88,8 @@ The [playable board, optimized bots and visual studies](board/README.md) are in 
 
 ```sh
 node outscale/pantheon/board/build.mjs
-node --test outscale/pantheon-legendary.test.mjs outscale/pantheon-friends.test.mjs outscale/pantheon-collection.test.mjs outscale/pantheon-board.test.mjs outscale/pantheon-palm.test.mjs outscale/pantheon.test.mjs
+node outscale/pantheon/board/rooms/build.mjs
+node --test outscale/pantheon*.test.mjs
 ```
 
 | Entry | Use |
@@ -118,7 +127,7 @@ The original private studies used the earlier 17 cards. The first league ran 5,7
 
 Optimizing Expert reduced mean Node process CPU per decision from 66.6 to 30.0 ms. All 336 paired decisions at 672 matched. At 6× Chromium slowdown the optimized median was 144.8 ms and the 95th percentile was 241.8 ms. Ambient caching and fewer redundant redraws saved an estimated 16.0% CPU on Laurel Falls and 2.7% on Ashen Strand. All 54 synchronized screenshots and 360 waterfall frames matched. These are host measurements. Battery life, heat and real phone speed remain unmeasured.
 
-**Melee follow-up.** [Closing on shooters and avoiding unanswered fire](playtests/counterplay.md#melee-follow-up) gave inconsistent results across two melee teams. Keep the current bot and cards. Move to player testing with advancing Robin against Werewolf and mixed Tin. Use deal 901000 to review whether a player can protect the approach and still threaten a crossing.
+**Historical melee trial before v6.** [Closing on shooters and avoiding unanswered fire](playtests/counterplay.md#melee-follow-up) gave inconsistent results across two melee teams. The trial kept the bot and cards unchanged. For a new comparison, test advancing Robin against Werewolf and mixed Tin on v12. Use deal 901000 to review whether a player can protect the approach and still threaten a crossing.
 
 **Heavenly Palm and advancing shooters.** The [counterplay trial](playtests/counterplay.md) covers 4,928 Hard games and 14,208 fast games. That study predates v6. The bots now compare selective Hold, support for a crossing, final attacks and coordinated shots at the caster. Across 380 delayed warnings against random teams, direct Palm knockouts fell from 287 to 243. Full-game gains were uncertain. Across all 1,106 revised Hard warnings, the two cancellations came on opposite seats of one deal. Replay 801015 to see Robin and David spend their charges together. Use 501001 to review holding and trading in the same turn.
 
@@ -130,7 +139,7 @@ Once a range-three opponent advances, all four personalities consider combined f
 
 ## Implementation and tournament plan
 
-1. **Build a versioned roster.** Check 90 unique IDs, 90 stat lines and 17 + 73 signatures with exactly one entry per fighter. Implement the seven revised cases first. Extend legal orders, resolution, bot choices and playback events together. Track unresolved interpretations such as Quick Draw, overlapping pulls and swaps in [the earlier assumptions](playtests/full-roster.md#assumptions-and-limitations) and new fixtures.
+1. **Build a versioned roster.** Check 90 unique IDs, 90 stat lines and 17 + 73 signatures with exactly one entry per fighter. Keep the seven regression cases above covered. Extend legal orders, resolution, bot choices and playback events together. Track unresolved interpretations such as Quick Draw, overlapping pulls and swaps in [the earlier assumptions](playtests/full-roster.md#assumptions-and-limitations) and new fixtures.
 2. **Prove each ability works.** Exercise activation and counterplay from both seats. Check charge consumption, simultaneous deaths, hidden information, collisions, slot limits, revival, warning expiry and last-round scoring. Confirm that search, resolved results and replay agree. A bot that never chooses an ability needs a targeted test before drawing balance conclusions.
 3. **Run a seeded tournament.** Record rules revision, decks, captain, strategies, budgets, seed ranges and seat swaps. Compare rush, staged buildup and counterattack with varied captains. Include mirrors, cheap teams, Mythic-heavy decks, coordinated melee, ranged defense and early ranged advances. Use a fast validated planner for broad coverage and stronger search to challenge outliers.
 4. **Separate strong cards from broken combinations.** Screen all 90 fighters and 4,005 unordered pairs. Report deployments, signature use, wins, draws, round counts and sample sizes. Score a draw as half a point. Recheck outliers on fresh paired deals with each skill alone, both on and both off. Try deliberate counters and use constructed positions for rare triggers. Separate bot mistakes from card weaknesses.

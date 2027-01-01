@@ -18,7 +18,7 @@ function exchange(state,plans,record=true){
  const entries=Object.entries(orders),work=copyBoard(board)
  const spent=[[],[]],energy=teams.map(t=>t.energy),dead=teams.map(t=>(t.dead||[]).slice())
  const drops=[],horses=[],marks=[],fired=[],notes=[],events=[]
- const first=abilityFirst(state.version)
+ const first=abilityFirst(state.version),movesFirst=movementFirst(state.version)
  const staged=stagedRules(state.version),timed=earlyReturns(state.version)
  let stage=0
  const shields={},heals={},damage={},blocked={},attacks=[],saved=[],delayed=[],steps=[]
@@ -177,7 +177,7 @@ function exchange(state,plans,record=true){
   const v=work[id],from=v.k
   if(record)steps.push({id,from,to,source,phase,clash,skill:!!orders[source]?.skill})
   if(!clash){
-   v.k=to;visited.set(to,id);entered.push({id,to,stage})
+   v.k=to;visited.set(to,id);entered.push({id,to,stage,source})
   }
  }
  const early=[]
@@ -245,16 +245,110 @@ function exchange(state,plans,record=true){
   }
   return wound(id,v,n,phase,pierce,false,origin,spirit)
  }
+ const canMove=id=>work[id]?.hp&&!locked.has(id)&&!stone.has(id)&&!saved.includes(id)
+ const occupied=k=>units(work).some(t=>t.hp&&t.k===k)
+ const clashes=new Set()
+ function stepClaims(ability){
+  const claims=[]
+  for(const [id,o] of entries)if((!first||!!o.skill===ability)&&o.to!=null&&canMove(id)&&!(o.skill&&typeOf(id)==='houdini')&&!missed.has(id)){
+   if(first&&!ability&&work[id].k!==board[id].k){
+    if(record)steps.push({id,from:work[id].k,to:o.to,source:id,phase:'step',clash:true,skill:false,displaced:true})
+    continue
+   }
+   if(o.landing!=null&&(!canMove(o.victim)||first&&missed.has(o.victim)))continue
+   if(typeOf(id)==='hermes'&&missed.has(o.victim))continue
+   claims.push({id,to:o.to,source:id})
+   if(o.landing!=null)claims.push({id:o.victim,to:o.landing,source:id})
+  }
+  return claims
+ }
+ function displacements(claims,reaction){
+  const pushed=[]
+
+  const blockedCell=k=>state.marks.some(m=>m.kind==='wall'&&m.k===k)
+  function push(id,to,source,swap=false){
+   if(!canMove(id)||to==null||goalFor(work[id],to)||blockedCell(to)||!swap&&occupied(to))return false
+   pushed.push({id,to,source,swap})
+   return true
+  }
+  // Pulls and swaps read one board. A swap must succeed at both ends.
+  for(const {id,o,v,type,u} of casts){
+   // Knockback needs a landed punch. Spartacus needs a knockout.
+   if(movesFirst&&reaction!==(type==='hercules'||type==='spartacus'))continue
+   const t=work[v]
+   const swap=(a,b)=>{
+    if(!canMove(a)||!canMove(b)||goalFor(work[a],work[b].k)||goalFor(work[b],work[a].k))return
+    push(a,work[b].k,id,true);push(b,work[a].k,id,true)
+   }
+   switch(type){
+   case 'baba':if(holding(v))swap(id,v);break
+   case 'loki':if(direct(v)&&direct(o.other)&&distance(t.k,work[o.other].k)===1)swap(v,o.other);break
+   case 'genie':
+    if(o.choice==='Freedom'){
+     const dest=offset(t.k,o.landing-board[v].k)
+     if(first||!claims.some(c=>c.to===dest))push(v,dest,id)
+    }
+    break
+   case 'leonardo':case 'peter':if(holding(v))push(v,o.landing,id);break
+   case 'pegasus':push(v,o.landing,id);break
+   case 'mermaid':if(basic(v)&&!cancel.has(v)&&(!first||!orders[v].assist||skill(orders[v].assist)))push(v,o.landing,id);break
+   case 'hercules':
+    if(!o.other&&launched.has(id))push(v,offset(t.k,board[v].k-u.k),id)
+    break
+   case 'spartacus':if(!t.hp&&(!movesFirst||t.k===o.k&&work[id].k===u.k))push(id,o.k,id);break
+   case 'ahab':if(direct(v)&&!missed.has(v))push(v,offset(t.k,toward(t.k,u.k)),id);break
+   case 'hook':if(direct(v))push(v,o.landing,id);break
+   case 'piper':
+    if(direct(v)&&distance(t.k,o.k)<=(legacy?4:9)){
+     const dest=lureTarget(t,o.k,k=>occupied(k)||blockedCell(k),legacy)
+     if(dest!==t.k)push(v,dest,id)
+    }
+    break
+   case 'poseidon':
+    for(const a of original)if(a.foe!==u.foe&&work[a.id].hp&&!(gone.has(a.id)&&typeOf(a.id)==='nemo')){
+     const d=waveAxis(o)
+     if([o.k-d,o.k,o.k+d].includes(work[a.id].k))push(a.id,waveLanding(u,work[a.id].k,o),id)
+    }
+    break
+   }
+  }
+  return pushed
+ }
+ function resolveAbilities(reaction=false){
+  const claims=reaction?[]:stepClaims(true)
+  const forced=displacements(claims,reaction)
+  // All active travel shares priority, including both members of a flight.
+  // A single failed claim cancels every landing from that ability.
+  for(const a of claims)if(occupied(a.to))clashes.add(a.source)
+  const moves=claims.concat(forced)
+  for(const a of moves)if(moves.some(b=>a!==b&&(a.id===b.id||a.to===b.to))){
+   if(a.swap||claims.includes(a))clashes.add(a.source)
+   else a.blocked=true
+  }
+  for(const a of moves)move(a.id,a.to,a.source,reaction?'reaction':'ability',a.blocked||clashes.has(a.source))
+ }
+ function terrainAndGuards(){
+  for(const {id,type,u,v} of casts){
+   if(type==='frost'&&work[id].k!==u.k)mark(id,'ice',{k:u.k})
+   if(type==='tinker'&&clashes.has(v)&&work[v].hp){
+    work[v].aegis+=3;fresh[v]=(fresh[v]||0)+3
+   }
+  }
+ }
+ // In v12, use the landing squares for both direct dodges and area damage.
+ if(movesFirst)resolveAbilities()
+ const abilityBoard=movesFirst?work:board
+ const dodged=v=>movesFirst&&work[v].k!==board[v].k
  // Quick Draw can interrupt an order before the first shared volley.
- for(const {id,type,v} of casts)if(type==='billy'&&basic(v)&&!ignored(v,false)){
+ for(const {id,type,v} of casts)if(type==='billy'&&basic(v)&&!dodged(v)&&!ignored(v,false)){
   strike(id,v,2-(weak[id]||0),true,false,'quick')
   if(!work[v].hp)cancel.add(v)
  }
  const volley=[],drain={},shots=[],swings=[]
  const linkedPulls=first?new Set(casts.filter(c=>c.type==='mermaid'&&basic(c.v)).map(c=>c.v)):null
  function queue(id,v,n,special=true,pierce=false,area=false,shade){
-  const origin=shade?.grave??(first&&stage>0?work:board)[id].k
-  const target=(first&&stage>0?work:board)[v].k
+  const origin=shade?.grave??(first&&stage>0?work:abilityBoard)[id].k
+  const target=(first&&stage>0?work:abilityBoard)[v].k
   if(ignored(v,area)||typeOf(v)==='alice'&&skill(v)&&distance(origin,target)>1)return
   if(!legacy&&!special&&mirror(v)&&distance(origin,target)>1){
    if(n>0)volley.push({id:v,v:id,n,special:true,pierce:false,area:false,origin:target})
@@ -278,22 +372,56 @@ function exchange(state,plans,record=true){
    // is still empty during Abilities and cannot acquire a later target.
    if(linkedPulls?.has(id)&&!v){
     if(record)attacks.push({id,k:o.k,miss:'Miss',stage,amount:0,skill:false,phase:'hit'})
-   }else if(!staged||o.assist||linkedPulls?.has(id))queue(id,v,n,false)
+   }else if(!staged||o.assist||linkedPulls?.has(id)){
+    if(!dodged(v))queue(id,v,n,false)
+    else if(record)attacks.push({id,v,k:o.k,miss:'Dodged',stage,amount:0,skill:false,phase:'hit'})
+   }
    else if(cards[id][4]>1)shots.push({id,v,n,k:o.k})
    else swings.push({id,v,n})
    continue
   }
   if(!o.skill)continue
   if(first&&type==='cerberus')for(const a of original){
-   if(a.foe!==board[id].foe&&inBiteZone(board[id],a.k,legacy))queue(id,a.id,2,true,false,true)
+   if(a.foe!==board[id].foe&&inBiteZone(abilityBoard[id],abilityBoard[a.id].k,legacy))queue(id,a.id,2,true,false,true)
   }
-  if(first&&type==='suntzu'&&direct(v)&&direct(o.other)){
+  if(first&&type==='suntzu'&&direct(v)&&direct(o.other)&&distance(abilityBoard[v].k,abilityBoard[o.other].k)<=2){
    queue(id,v,2);queue(id,o.other,2)
   }
   if(type==='beowulf'&&orders[v]?.to!=null&&!mirror(v))queue(id,v,2)
   if(type==='musashi'&&basic(v)&&orders[v].victim===id)queue(id,v,3)
+  // Aiming a line or blast locks the tiles, not the list of fighters on them.
+  if(movesFirst&&(type==='thor'||type==='blackbeard'||type==='gilgamesh')){
+   const path=type==='thor'?[...rays[board[id].k][o.k],o.k]:type==='blackbeard'?o.line:[o.k]
+   for(const a of original)if(a.foe!==board[id].foe){
+    const k=work[a.id].k
+    if(path.includes(k))queue(id,a.id,type==='blackbeard'?2:3,true,false,true)
+    else if(type==='thor'&&path.some(p=>distance(p,k)<=1))queue(id,a.id,1,true,false,true)
+    else if(type==='gilgamesh'&&distance(o.k,k)<=2)queue(id,a.id,2,true,false,true)
+   }
+   continue
+  }
+  if(movesFirst&&type==='wukong'){
+   // Only the staff has a chosen target. Clones scan their rows at impact.
+   if(o.kind==='hit'&&!dodged(v))queue(id,v,3)
+   const k=work[id].k
+   for(const row of [Y(k)-1,Y(k)+1]){
+    let rear
+    for(const a of original)if(a.foe!==board[id].foe){
+     const t=work[a.id]
+     if(Y(t.k)===row&&Math.abs(X(t.k)-X(k))<=2&&(!rear||progressOf(t)<progressOf(rear)))rear=t
+    }
+    if(rear)queue(id,rear.id,2,true,false,true)
+   }
+   continue
+  }
   for(const [i,h] of (o.hits||[]).entries()){
    const target=h.victim
+   // Ahab's own pull carries the hit with it. A missed chain cannot jump onward.
+   if(dodged(target)&&!(type==='ahab'&&entered.some(e=>e.id===target&&e.source===id))){
+    if(record&&!gone.has(target))attacks.push({id,v:target,k:board[target].k,miss:'Dodged',stage,amount:0,skill:true,phase:'hit'})
+    if(type==='zeus'||type==='hercules')break
+    continue
+   }
    let n=h.amount
    if(type==='bunyan')n=Math.min(5,2+work[target].aegis+(shields[target]||0))
    if(type==='helsing'&&heals[target])n=4
@@ -304,7 +432,7 @@ function exchange(state,plans,record=true){
   }
  }
  function applyVolley(){
-  const positions=first&&stage>0?work:board
+  const positions=first&&stage>0?work:abilityBoard
   // Deterministic ties, independent of the order players clicked their units.
   volley.sort((a,b)=>Number(b.pierce)-Number(a.pierce)||b.n-a.n||board[a.id].k-board[b.id].k)
   // Riveted Plate applies to the whole volley, piercing first, even if
@@ -344,98 +472,10 @@ function exchange(state,plans,record=true){
   for(const m of state.marks)if(m.due===false)marks.push({...m,due:true})
   returns(state.marks.filter(m=>m.due!==false))
  }
- counter(board)
- const canMove=id=>work[id]?.hp&&!locked.has(id)&&!stone.has(id)&&!saved.includes(id)
- const occupied=k=>units(work).some(t=>t.hp&&t.k===k)
- const clashes=new Set()
- function stepClaims(ability){
-  const claims=[]
-  for(const [id,o] of entries)if((!first||!!o.skill===ability)&&o.to!=null&&canMove(id)&&!(o.skill&&typeOf(id)==='houdini')&&!missed.has(id)){
-   if(first&&!ability&&work[id].k!==board[id].k){
-    if(record)steps.push({id,from:work[id].k,to:o.to,source:id,phase:'step',clash:true,skill:false,displaced:true})
-    continue
-   }
-   if(o.landing!=null&&(!canMove(o.victim)||first&&missed.has(o.victim)))continue
-   if(typeOf(id)==='hermes'&&missed.has(o.victim))continue
-   claims.push({id,to:o.to,source:id})
-   if(o.landing!=null)claims.push({id:o.victim,to:o.landing,source:id})
-  }
-  return claims
- }
- function displacements(claims){
-  const pushed=[]
-
-  const blockedCell=k=>state.marks.some(m=>m.kind==='wall'&&m.k===k)
-  function push(id,to,source,swap=false){
-   if(!canMove(id)||to==null||goalFor(work[id],to)||blockedCell(to)||!swap&&occupied(to))return false
-   pushed.push({id,to,source,swap})
-   return true
-  }
-  // Pulls and swaps read one board. A swap must succeed at both ends.
-  for(const {id,o,v,type,u} of casts){
-   const t=work[v]
-   const swap=(a,b)=>{
-    if(!canMove(a)||!canMove(b)||goalFor(work[a],work[b].k)||goalFor(work[b],work[a].k))return
-    push(a,work[b].k,id,true);push(b,work[a].k,id,true)
-   }
-   switch(type){
-   case 'baba':if(holding(v))swap(id,v);break
-   case 'loki':if(direct(v)&&direct(o.other)&&distance(t.k,work[o.other].k)===1)swap(v,o.other);break
-   case 'genie':
-    if(o.choice==='Freedom'){
-     const dest=offset(t.k,o.landing-board[v].k)
-     if(first||!claims.some(c=>c.to===dest))push(v,dest,id)
-    }
-    break
-   case 'leonardo':case 'peter':if(holding(v))push(v,o.landing,id);break
-   case 'pegasus':push(v,o.landing,id);break
-   case 'mermaid':if(basic(v)&&!cancel.has(v)&&(!first||!orders[v].assist||skill(orders[v].assist)))push(v,o.landing,id);break
-   case 'hercules':
-    if(!o.other&&launched.has(id))push(v,offset(t.k,board[v].k-u.k),id)
-    break
-   case 'spartacus':if(!t.hp)push(id,o.k,id);break
-   case 'ahab':if(direct(v)&&!missed.has(v))push(v,offset(t.k,toward(t.k,u.k)),id);break
-   case 'hook':if(direct(v))push(v,o.landing,id);break
-   case 'piper':
-    if(direct(v)&&distance(t.k,o.k)<=(legacy?4:9)){
-     const dest=lureTarget(t,o.k,k=>occupied(k)||blockedCell(k),legacy)
-     if(dest!==t.k)push(v,dest,id)
-    }
-    break
-   case 'poseidon':
-    for(const a of original)if(a.foe!==u.foe&&work[a.id].hp&&!(gone.has(a.id)&&typeOf(a.id)==='nemo')){
-     const d=waveAxis(o)
-     if([o.k-d,o.k,o.k+d].includes(work[a.id].k))push(a.id,waveLanding(u,work[a.id].k,o),id)
-    }
-    break
-   }
-  }
-  return pushed
- }
- function resolveAbilities(){
-  const claims=stepClaims(true)
-  const forced=displacements(claims)
-  // All active travel shares priority, including both members of a flight.
-  // A single failed claim cancels every landing from that ability.
-  for(const a of claims)if(occupied(a.to))clashes.add(a.source)
-  const moves=claims.concat(forced)
-  for(const a of moves)if(moves.some(b=>a!==b&&(a.id===b.id||a.to===b.to))){
-   if(a.swap||claims.includes(a))clashes.add(a.source)
-   else a.blocked=true
-  }
-  for(const a of moves)move(a.id,a.to,a.source,'ability',a.blocked||clashes.has(a.source))
- }
- function terrainAndGuards(){
-  for(const {id,type,u,v} of casts){
-   if(type==='frost'&&work[id].k!==u.k)mark(id,'ice',{k:u.k})
-   if(type==='tinker'&&clashes.has(v)&&work[v].hp){
-    work[v].aegis+=3;fresh[v]=(fresh[v]||0)+3
-   }
-  }
- }
- const beforeTravel=record&&first?snapshot():null
+ counter(abilityBoard)
+ const beforeTravel=record&&first?(movesFirst?protectedBoard:snapshot()):null
  if(first){
-  resolveAbilities()
+  resolveAbilities(movesFirst)
   entryHazards()
  }
  const preMelee=record&&staged?snapshot():null
@@ -642,7 +682,7 @@ function exchange(state,plans,record=true){
   raiseRidge(final,marks)
  }
  if(!record)return result
- return {...result,beforeTravel,beforeReturns,preMelee,postShots,opening,protectedBoard,orders,drops,horses,fired,attacks,damage,blocked,shields,heals,hits,fallen,saved,alive,steps,moved,after,delayed,notes,crossings,score,events}
+ return {...result,movesFirst,beforeTravel,beforeReturns,preMelee,postShots,opening,protectedBoard,orders,drops,horses,fired,attacks,damage,blocked,shields,heals,hits,fallen,saved,alive,steps,moved,after,delayed,notes,crossings,score,events}
 }
 
 // Playback only receives a viewer projection. Reveal the final square at

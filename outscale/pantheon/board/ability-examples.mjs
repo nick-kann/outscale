@@ -1,6 +1,6 @@
 // One illustrative outcome per signature. Coordinates are local to the little
 // stage. No match, targets, hidden information or random numbers are needed.
-export function abilityExample(id,roster,legacy=false,pull=true,timed=!legacy){
+export function abilityExample(id,roster,legacy=false,pull=true,timed=!legacy,movesFirst=timed){
  const actors=[],events=[]
  function actor(type,x,foe,hp=roster[type][2]){
   const unit={type,x,foe,hp}
@@ -140,7 +140,7 @@ export function abilityExample(id,roster,legacy=false,pull=true,timed=!legacy){
  case 'hercules':
   if(!legacy){hit(enemy(1,7,'leonidas'),4);hit(enemy(2,5,'mulan'),3,'slash',1.8);break}
   a=enemy(1,6,'leonidas');hit(a,3);move(a,2,'slide',1.62);break
- case 'ahab':a=enemy(3);hit(a,1,'hook');move(a,2,'slide',1.75);break
+ case 'ahab':a=enemy(3);move(a,2,'slide',movesFirst ? .85:1.75);hit(a,1,'hook');break
  case 'hook':case 'piper':
   a=enemy(legacy?2:3);if(legacy&&id==='hook')a.row=-1
   if(!legacy)note(a,'Cancel',1.6)
@@ -178,7 +178,7 @@ export function abilityExample(id,roster,legacy=false,pull=true,timed=!legacy){
   field(2,2,[[0,0]])
   row(hero,1);a=row(ally(1,2),1)
   move(a,0,'jump');a.move.toRow=0;break
- case 'mermaid':a=ally(2);hit(enemy(3),2,'slash',1.15,a);move(a,1,'slide',1.55);break
+ case 'mermaid':a=ally(2,undefined,movesFirst?'robin':'mulan');move(a,1,'slide',movesFirst ? .85:1.55);hit(enemy(3),2,movesFirst?'arrow':'slash',movesFirst?1.8:1.15,a);break
  case 'gingerbread':case 'nemo':
   field(1,3);vertical(hero,2,id==='nemo'?'blink':'step');break
  case 'invisible':move(hero,1,'vanish');break

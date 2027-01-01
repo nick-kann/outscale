@@ -61,13 +61,21 @@ function buildFilm(s){
  if(s.drops.length)act('Summons','drop',s.opening,s.drops.map(u=>eventLine(u.id,'Arrives at '+label(u.k))),max(980,...entrants.map(u=>u.offset+u.duration+230)),entrants)
  if(staged)stage=0
  const escapes=s.steps.filter(m=>m.phase==='escape')
- if(escapes.length)act('Escape','move',s.opening,escapes.map(m=>eventLine(m.id,m.clash?'Blocked':label(m.from)+' → '+label(m.to))),1400,{moves:escapes,to:s.protectedBoard})
+ const escape=()=>act('Escape','move',s.opening,escapes.map(m=>eventLine(m.id,m.clash?'Blocked':label(m.from)+' → '+label(m.to))),1400,{moves:escapes,to:s.protectedBoard})
+ if(escapes.length&&!s.movesFirst)escape()
  if(cast.length)groups(cast,list=>{
   const spotlight=list.length===1&&cards[list[0]][1]>=5
   const lines=list.map(id=>spotlight?'<div class="cut"><img alt="" src="'+assets[id]+'"><div><strong>'+cards[id][5]+'</strong><span>'+(start[id].foe?'Rival · ':'Ally · ')+heroName(id)+'</span></div></div>':eventLine(id,describe(id,s.orders[id])))
-  act('Signatures','cast',s.protectedBoard,lines,1350+list.length*185,list)
+  act('Signatures','cast',s.movesFirst&&escapes.length?s.opening:s.protectedBoard,lines,1350+list.length*185,list)
  })
+ if(escapes.length&&s.movesFirst)escape()
  const strikesByOrder=resolvedStrikes(s)
+ // Even a completely empty blast plays after movement. Use only visible hits.
+ if(s.movesFirst)for(const id of cast){
+  if(!['thor','blackbeard','gilgamesh','cerberus','wukong','suntzu'].includes(baseId(id)))continue
+  if(!strikesByOrder.some(a=>a.stage===0&&a.id===id))
+   strikesByOrder.push({id,stage:0,phase:'hit',skill:true,k:s.orders[id].k,miss:'Miss',loss:0})
+ }
  const liveBoard=board=>Object.fromEntries(Object.entries(board).filter(([,u])=>u.hp))
  function attacks(board){
   let started=false
@@ -78,7 +86,7 @@ function buildFilm(s){
    if(actors.length)groups(actors,list=>{
     const strikes=volley.filter(a=>list.includes(a.id)).map(a=>{
      if(!board[a.id])return {...a,source:a.id,origin:a.origin??s.protectedBoard[a.id].k}
-     if(!a.skill||baseId(a.id)!=='zeus')return {...a,source:a.id}
+     if(a.miss||!a.skill||baseId(a.id)!=='zeus')return {...a,source:a.id}
      const path=s.orders[a.id].hits.filter(h=>s.protectedBoard[h.victim]),index=path.findIndex(h=>h.victim===a.v)
      if(index<0)return {...a,source:a.id}
      return {...a,source:index?path[index-1].victim:a.id,chain:index,count:path.length}
@@ -131,14 +139,21 @@ function buildFilm(s){
   }
   return from
  }
- attacks(s.protectedBoard)
+ let from=s.protectedBoard
+ if(s.movesFirst)travel('ability')
+ attacks(from)
  const stopped=s.notes.filter(note=>note.includes('canceled')||note.includes('sealed'))
- if(stopped.length)act('Interrupted','quiet',s.protectedBoard,stopped.map(note=>'<p>'+note+'</p>'),1100)
- if(s.beforeReturns)effects(s.beforeReturns,true)
- let from
+ if(stopped.length)act('Interrupted','quiet',from,stopped.map(note=>'<p>'+note+'</p>'),1100)
+ if(s.beforeReturns)from=effects(s.beforeReturns,true)
  const early=staged?s.fallen.filter(id=>s.preMelee[id]?.hp===0):[]
  if(staged){
-  if(s.beforeTravel){
+  if(s.movesFirst){
+   // Traps play after the landing. Only recap deaths already caused by hits.
+   recap(s.beforeReturns,early.filter(id=>!s.beforeReturns[id]?.hp))
+   from=liveBoard(from)
+   travel('reaction')
+   effects(from,false)
+  }else if(s.beforeTravel){
    recap(s.beforeTravel,early.filter(id=>!s.beforeTravel[id]?.hp))
    from=liveBoard(s.beforeTravel)
    travel('ability')
@@ -168,7 +183,7 @@ function buildFilm(s){
    if(leader)return eventLine(m.id,m.clash?short(leader)+' stopped · stays':'Follows '+short(leader)+' → '+label(m.to))
    return eventLine(m.id,m.clash?'Clash on '+label(m.to)+' · stays':label(m.from)+' → '+label(m.to))
   })
-  act(phase==='ability'?'Ability movement':phase==='step'?'Movement':'Displacement','move',from,lines,1540,{moves,to})
+  act(phase==='reaction'?'After the hit':phase==='ability'?'Ability movement':phase==='step'?'Movement':'Displacement','move',from,lines,1540,{moves,to})
   from=to
  }
 
@@ -289,7 +304,10 @@ function animateBeat(now){
    break
   case 'attack':
    for(const a of b.data){
-    if(!abridge.matches&&b.effects.some(e=>e.key===a.id&&a.skill))continue
+    if(!abridge.matches&&b.effects.some(e=>e.key===a.id&&a.skill)){
+     if(a.miss&&f>.52)flyText(a.k,a.miss,phaseAt(f,.52,1),true)
+     continue
+    }
     const u=b.board[a.source]||scene.protectedBoard[a.source],v=b.board[a.v],p=a.skill?gold:u.foe?amber:sky
     if(a.chain!==undefined){
      const jump=(f-.09)/.68*a.count-a.chain

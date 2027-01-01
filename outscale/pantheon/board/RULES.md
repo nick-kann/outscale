@@ -1,12 +1,25 @@
-# Shared board v11 implementation notes
+# Shared board v12 implementation notes
 
 [Timing](../board-design.md) · [Cards](../board-abilities.md) · [Drafts](../collection-ideas.md) · [Results](../playtests/board-90.md)
 
-New matches use `pantheon-board-90-v11`. Rooms through v10 keep their old move order. Saved rooms through v9 retain post-movement returns. V8 rooms keep four stages and require an enemy target. In v9, basic ranged attacks can also aim at an empty tile. Check range and sight at lock, then check sight again after movement. Only a surviving enemy on that tile can take damage. No friendly fire, retargeting or hits on new summons. Saved matches through v7 resolve attacks before movement. V6 and v7 use straight basic shots. Saved games through v6 keep friendly blocking. Pass `strand` or `valley` as the third argument to `createMatch` to enable [arena events](../board-design.md#arena-events). Omit the map for an event-free simulation. Existing v5 rooms keep their events. All pre-v6 rooms use [the original rows](roster-v5.json) for the 25 changed cards through rematches. Existing saved v3 and v4 rooms play without events. Only v3 rejects follow orders. The name join in [roster.cjs](roster.cjs) combines fighter-results with the [v6 stat overrides](../board-v6.md) and the current 17 + 73 ability descriptions. A missing or repeated row stops the build. Internal cells are zero-based, with A1 at 0 and G7 at 48. Rotate paper files into horizontal lanes. A forward step adds 1 for the left player and subtracts 1 for the right. Prefix a seat-one ID with `r-` and call `baseId` for assets.
+New matches use `pantheon-board-90-v12`. Saved v11 rooms still resolve hits before ability movement. Rooms through v10 keep their old move order. Saved rooms through v9 retain post-movement returns. V8 rooms keep four stages and require an enemy target. In v9, basic ranged attacks can also aim at an empty tile. Check range and sight at lock, then check sight again after movement. Only a surviving enemy on that tile can take damage. No friendly fire, retargeting or hits on new summons. Saved matches through v7 resolve attacks before movement. V6 and v7 use straight basic shots. Saved games through v6 keep friendly blocking. Pass `strand` or `valley` as the third argument to `createMatch` to enable [arena events](../board-design.md#arena-events). Omit the map for an event-free simulation. Existing v5 rooms keep their events. All pre-v6 rooms use [the original rows](roster-v5.json) for the 25 changed cards through rematches. Existing saved v3 and v4 rooms play without events. Only v3 rejects follow orders. The name join in [roster.cjs](roster.cjs) combines fighter-results with the [v6 stat overrides](../board-v6.md) and the current 17 + 73 ability descriptions. A missing or repeated row stops the build. Internal cells are zero-based, with A1 at 0 and G7 at 48. Rotate paper files into horizontal lanes. A forward step adds 1 for the left player and subtracts 1 for the right. Prefix a seat-one ID with `r-` and call `baseId` for assets.
 
 ## Basic attacks and signatures
 
 For ordinary attacks, use `basicBlocker` with the shooter’s side. They can travel in any direction within the circular range and pass through allies. Cover and intervening enemies still block the shot. For signatures requiring clear sight, `blocker` checks both teams. Subtract 1 damage for an adjacent attack by a fighter with printed range above 1, minimum 1. Apply that adjustment once when constructing the order. A signature, shade or linked shot uses its own targeting and damage. See the [v6 changes](../board-v6.md) and [matched trials](../playtests/board-v6.md).
+
+## Ability order in v12
+
+The four stages remain **Abilities → Melee → Move → Ranged**. The following steps all fit inside Abilities.
+
+1. **Protect.** Apply control effects, heals and shields using the starting positions. A shield travels with its fighter.
+2. **Move.** Resolve escapes, then charges, jumps, flights, pushes, pulls and swaps. Two abilities claiming one landing clash. A blocked fighter stays exposed. A normal step cannot contest an ability. Displacement cancels a planned step.
+3. **Hit.** Resolve Quick Draw, signature hits and linked shots, then the returning hammer, Gungnir and Heavenly Palm. Direct attacks miss a fighter who left the targeted square. Ahab's own pull carries the harpoon hit with it. Undertow moves the shooter before the linked attack and preserves the original shot's reach. A failed charge still attacks its original target if that target stayed put.
+4. **Resolve consequences.** Earthshaker pushes after a landed punch. Break the Line needs an enemy defeat to enter its square. Check entry hazards before melee. Traps also check ordinary steps in Move.
+
+Mjölnir, Broadside and Gilgamesh hit their selected areas using the landing positions. Cerberus checks its bite zone, Wukong's clones scan neighboring rows and Sun Tzu checks whether his selected pair still touches. Crossing fighters must survive until scoring. A normal step is too late to avoid an ability hit.
+
+For playback, `movesFirst` selects the order. Use `beforeTravel` for ability movement, `beforeReturns` for the result of direct hits, and `preMelee` after triggered movement and hazards. A `reaction` step follows the hit that enabled it. Use projected scenes on both seats. See [rush trials](../playtests/board-v12.md).
 
 ## Ability movement in v11
 
@@ -44,7 +57,7 @@ Use the [Legendary rules](../board-design.md#legendary-signatures) and [recorded
 
 | Signature | Read from the resolved viewer scene |
 |---|---|
-| Earthshaker | A collision has two planned hits and an `other` fighter. Show only landed attacks. A push uses an `ability` step whose `source` is Hercules. |
+| Earthshaker | A collision has two planned hits and an `other` fighter. Show only landed attacks. A push uses a `reaction` step in v12 or an `ability` step in v11. Hercules is its `source`. |
 | Divine Phalanx | Cast `target` receives 4 shield and `other` receives 3. Only a `relay` event confirms that `other` received 2 for next round. |
 | Wings of Olympus | Two `ability` records share Hermes as `source`. Use their individual destinations and honor `clash`. A canceled flight has no successful step. |
 | Bifröst | An `ability` move to home with `clash` leaves him in place. Do not show a completed teleport on a clash. |

@@ -19,7 +19,7 @@ sweep = """async side=>{
   for(const [id,k,health] of rows)s.board[id]=spawn(id,k,id.startsWith('r-'),health)
   for(const [id,victim,skill=false] of shots){
    const o=legal(s.board,s.board[id],1,boardIndex(s.board,marks,s.teams,null,version))
-    .find(o=>typeof victim==='number'?o.kind==='walk'&&o.k===victim:o.victim===victim&&!!o.skill===skill)
+    .find(o=>typeof victim==='number'?o.k===victim&&(skill?o.skill:o.kind==='walk'&&!o.skill):o.victim===victim&&!!o.skill===skill)
    check(o,'no order '+id)
    plans[+s.board[id].foe].orders[id]=o
   }
@@ -66,7 +66,7 @@ sweep = """async side=>{
 
  b=make([['minotaur',3],['r-buddha',5],['r-mulan',11]],[['minotaur','r-buddha',true],['r-mulan',4]])
  const charge=film.findIndex(b=>b.type==='move'&&b.stage===0)
- check(charge>beat&&film[charge].data.moves[0].phase==='ability','charge before melee')
+ check(charge>=0&&charge<beat&&film[charge].data.moves[0].phase==='ability','charge before ability damage')
  changeBeat(charge-beat)
  sample(film[beat].duration*.6)
  check($('stageRail').querySelector('[aria-current]').textContent==='Abilities','charge stage')
@@ -77,6 +77,13 @@ sweep = """async side=>{
  changeBeat(trap-beat)
  sample(film[beat].contact)
  check(hp('minotaur')===3,'charge trap damage')
+ b=make([['aladdin',23],['r-thor',24]],[['aladdin',25,true],['r-thor',23,true]])
+ check(film.slice(0,beat).some(b=>b.type==='move')&&b.stage===0&&b.effects.some(e=>e.id==='thor'),'jump before hammer')
+ check(b.board[key('aladdin')].k===(side?23:25)&&!b.impacts.length,'hammer misses landing')
+ sample(b.duration*.8)
+ check(hp('aladdin')===3&&text()==='Miss','carpet avoids hammer')
+ b=make([['aladdin',23],['r-thor',24]],[['aladdin',25,true],['r-thor',23,true]],[],travelRulesVersion)
+ check(b.impacts.length===1&&!film.some(b=>b.type==='move'),'v11 hammer before jump')
  b=make([['robin',22],['r-tin',25]],[['robin','r-tin']])
  sample(b.impacts[0].at)
  check(text()==='Guard'&&!draining('r-tin')&&!pawn('r-tin').classList.contains('struck'),'blocked hit')

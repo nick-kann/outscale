@@ -2,13 +2,14 @@
 // Coordinates rotate the paper rules sideways. A is home for seat 0, G for seat 1.
 const previousRulesVersion='pantheon-board-90-v3',lastRulesVersion='pantheon-board-90-v4',eventRulesVersion='pantheon-board-90-v5'
 const balanceRulesVersion='pantheon-board-90-v6',allyRulesVersion='pantheon-board-90-v7'
-const stageRulesVersion='pantheon-board-90-v8',aimRulesVersion='pantheon-board-90-v9',returnRulesVersion='pantheon-board-90-v10',rulesVersion='pantheon-board-90-v11'
+const stageRulesVersion='pantheon-board-90-v8',aimRulesVersion='pantheon-board-90-v9',returnRulesVersion='pantheon-board-90-v10',travelRulesVersion='pantheon-board-90-v11',rulesVersion='pantheon-board-90-v12'
 const baseId=id=>id.startsWith('r-')?id.slice(2):id
 const uid=(type,seat)=>seat?'r-'+type:type
 const bySeat=roster=>({...roster,...Object.fromEntries(Object.entries(roster).map(([key,val])=>['r-'+key,val]))})
 const cards=bySeat(fighters)
 const priorCards=bySeat({...fighters,...priorFighters})
-const abilityFirst=version=>!version||version===rulesVersion
+const movementFirst=version=>!version||version===rulesVersion
+const abilityFirst=version=>movementFirst(version)||version===travelRulesVersion
 const earlyReturns=version=>abilityFirst(version)||version===returnRulesVersion
 const tileAiming=version=>earlyReturns(version)||version===aimRulesVersion
 const stagedRules=version=>tileAiming(version)||version===stageRulesVersion

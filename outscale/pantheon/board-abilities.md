@@ -4,7 +4,7 @@
 
 **Give every fighter one moment per duel.** Ten distinct cards each. Five living fighters per side. One 7×7 board on phone and desktop. Energy buys fighters. An active signature uses that fighter’s order and its single charge. A passive spends its charge automatically. Both players can see which charges are left.
 
-These 17 cards and the other 73 compile into shared board v11. See [fighter stats](board-v6.md) and [Legendary orders and counters](board-design.md#legendary-signatures). The earlier eight-card game keeps its original rules.
+These 17 cards and the other 73 compile into shared board v12. See [fighter stats](board-v6.md) and [Legendary orders and counters](board-design.md#legendary-signatures). The earlier eight-card game keeps its original rules.
 
 ## How to read a card
 
@@ -18,7 +18,7 @@ These 17 cards and the other 73 compile into shared board v11. See [fighter stat
 
 | Fighter | Energy | Hearts | Basic | Range | Signature | An answer |
 |---|---:|---:|---:|---:|---|---|
-| Mulan | 2 | 5 | 2 | 1 | **Flank.** Step diagonally forward, even onto the goal. Or hit an enemy two squares straight ahead for 3 and step into the empty gap. | Occupy her landing squares in advance or contest one with an ability. |
+| Mulan | 2 | 5 | 2 | 1 | **Flank.** Step diagonally forward, even onto the goal. Or dash into the empty gap and strike the enemy two squares ahead for 3. | Occupy her landing squares in advance or contest one with an ability. |
 | David | 1 | 3 | 1 | 2 | **Giant Slayer.** Deal 3 to a fighter costing 5 or more. Within 3 tiles, even through cover. | Lead with a cheap fighter. Approach David with your expensive one after he spends the stone. |
 | Robin Hood | 3 | 3 | 2 | 3 | **Thread the Needle.** Deal 3 to a wounded enemy. Within 3 tiles, even through cover. | Keep a wounded runner four squares away or shield them. A guard alone cannot stop this arrow. |
 | Hercules | 5 | 7 | 4 | 1 | **Earthshaker.** Hit an adjacent enemy for 3 and push them one tile before melee. With a second enemy directly behind them, hit the pair for 4 and 3 instead. | Stagger your front line. A blocked push leaves the target in place. |
@@ -52,17 +52,17 @@ You defend column A and score on column G. Omit every unlisted fighter. Play the
 
 1. **Which side will Mulan take?** Mulan is on F4 and the rival’s Leonidas blocks G4. She can score on G3 or G5. His normal step arrives too late to block Flank. Heimdall can contest G3 with Bifröst instead. Preview both threatened cells on her banner.
 2. **A god behind a guard.** David on C3 can hit Zeus on F3 through Tin on E3. Zeus starts on five hearts and survives with two. Robin on F5 has a clear shot at Zeus too. If he uses his basic now they deal five together. He cannot queue Thread the Needle on a healthy Zeus just because David plans to wound him.
-3. **The row is glowing.** A runner on B4 with two hearts left falls before moving to A4. A sidestep on the cast round escapes the second hit.
+3. **The row is glowing.** A runner on B4 with two hearts left falls before moving to A4. Sidestep on the cast round or use an ability to leave the row on impact.
 
 ## Resolution details
 
 1. Queue orders from the starting position. New deployments, including the fighter inside a [Trojan Horse](board-design.md#trojan-horse), wait until next round to act or become targets. Two teammates cannot reserve the same destination. Mulan’s Flank competes with other abilities before ordinary steps.
 2. Reveal both plans. Resolve Petrification before the target acts. A petrified fighter loses its order entirely. Show new Palm warnings. Apply healing and shields.
-3. Resolve signature hits and linked shots, then any due hammer, Gungnir and Palm in that order. Gungnir persists if Odin falls. Petrified fighters are safe. Surviving fighters finish ability movement, including charges, flights, pushes and swaps. Only then do melee attacks in reach land. Within each volley, two fighters can knock each other out. Tin reduces piercing damage first. Carried shields absorb ordinary damage before this round’s shields. Last Hour bypasses both. Heals happen before damage, so a valid Last Hour can hit without killing.
+3. Resolve escapes and ability movement before signature damage. Check the landing squares for dodges and area damage. Resolve signature hits and linked shots, then any due hammer, Gungnir and Palm in that order. Gungnir persists if Odin falls. Petrified fighters are safe. Resolve knockback and advances that require a defeat. Only then do melee attacks in reach land. Within each volley, two fighters can knock each other out. Tin reduces piercing damage first. Carried shields absorb ordinary damage before this round’s shields. Last Hour bypasses both. Heals happen before damage, so a valid Last Hour can hit without killing.
 4. Resolve God of War from damage through melee, then Sunrise before Blood Hunt. If several allies fall, rescue the one closest to scoring, then the one in the topmost row. Revival uses the same cell and roster slot. No charge resets. Blood Hunt requires a surviving attacker and a target still down.
 5. Move survivors and resolve collisions. Check [Static Trap](board-design.md#static-trap) in the phase of entry. Resolve movement triggers before ranged fire. Surviving ranged fighters fire together. A target that leaves the original shot path or range dodges. Resolve any remaining Sunrise after the shots.
 6. Resolve Divine Phalanx for surviving fielded allies, then check crossings. Defeats leave nonblocking graves for Hades. Clones are hit effects and occupy no cells. Each lightning path visits a fighter at most once. Each clone checks one adjacent row, above or below Wukong, and picks the eligible enemy closest to their own home edge. No effect creates a sixth fighter or extends the match.
 
 ## Showing it on a phone
 
-Use a single bright icon for a ready charge and a spent outline after use. Show passives beside hearts. When a fighter is selected, highlight valid choices and print the result on each affected cell. Highlight Abilities, Melee, Move and Ranged in turn, then show delayed effects and the result. Let players replay one exchange. Test whether someone can explain why a runner fell on the goal without opening the log.
+Use a single bright icon for a ready charge and a spent outline after use. Show passives beside hearts. When a fighter is selected, highlight valid choices and print the result on each affected cell. Highlight Abilities, Melee, Move and Ranged in turn. Show protection, ability moves and all due returns under Abilities. Let players replay one exchange. Test whether someone can explain why a runner fell on the goal without opening the log.

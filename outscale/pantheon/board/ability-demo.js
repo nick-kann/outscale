@@ -394,7 +394,7 @@ const abilityDemo=(()=>{
   const legacy=legacyRules(state?.version)
   if(current?.id===id&&current.rival===rival&&current.legacy===legacy&&waveChoice===choice)return
   waveChoice=choice
-  current=abilityExample(id,fighters,legacy,choice,earlyReturns(state?.version))
+  current=abilityExample(id,fighters,legacy,choice,earlyReturns(state?.version),movementFirst(state?.version))
   current.rival=rival
   c.setTransform(rival?-2:2,0,0,2,rival?288:0,0)
   start=performance.now()

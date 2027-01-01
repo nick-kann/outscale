@@ -19,7 +19,7 @@ function strikeTime(b,a){
   if(index>=0)return 567+(timing.zeus-567)*(index+1)/v.chain.length
  }
  if(id==='thor'){
-  const from=b.board[a.id].k,to=v.order.k
+  const from=v.caster.k,to=v.order.k
   return 658+432*sqrt(distance(from,b.board[a.v].k)/distance(from,to))
  }
  const hit=v.hits.find(h=>uid(h.unit.name,foe!==!!h.unit.foe)===a.v)
@@ -38,7 +38,7 @@ function scheduleImpacts(reel,s){
    b.board=board
    board=copyBoard(board)
    // Finalize the beat before scaling basic projectile travel to its length.
-   for(const a of b.data)if(a.skill)b.duration=max(b.duration,strikeTime(b,a)+500)
+   for(const a of b.data)if(a.skill&&!a.miss)b.duration=max(b.duration,strikeTime(b,a)+500)
   }
   const contacts=late?b.data.map(e=>({id:e.target,loss:e.loss,at:b.contact??0})):
    b.data.filter(a=>!a.excess&&!a.miss).map(a=>({id:a.v,loss:a.loss,at:strikeTime(b,a)}))

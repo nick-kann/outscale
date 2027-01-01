@@ -548,7 +548,7 @@ test('Hermes takes both landings before melee or neither if another ability cont
  eq(blocked.next.board['r-mulan'].k,pos('E4'))
 })
 
-test('Undertow links a basic before retreat and a displaced shooter rechecks range',()=>{
+test('Undertow carries a linked basic through retreat and a displaced shooter rechecks range',()=>{
  const s=board(['mermaid','B4'],['robin','D4'],['r-hercules','G4'])
  const {scene}=play(s,use(s,'mermaid','D4',{landing:pos('C4')}),shoot(s,'robin','G4'))
  eq(scene.attacks.map(a=>a.stage),[0])
@@ -568,5 +568,87 @@ test('an entry trap hits once in the phase that enters the tile',()=>{
   eq(scene.events.filter(e=>e.phase==='trap').map(e=>e.stage),[skill?0:2])
   eq(next.board.minotaur,undefined)
   eq(scene.preMelee.minotaur.hp,skill?0:2)
+ }
+})
+
+test('Magic Carpet dodges Mjölnir before damage in v12, including in mirrored rooms',()=>{
+ for(const side of [0,1]){
+  const runner=side?'r-aladdin':'aladdin',thor=side?'thor':'r-thor'
+  const from=side?'E4':'C4',to=side?'C4':'E4'
+  const s=board([runner,from],[thor,'D4'])
+  const jump=use(s,runner,to),hammer=use(s,thor,from)
+  const {scene,next}=play(s,jump,hammer)
+  eq(next.board[runner].k,pos(to))
+  eq(next.board[runner].hp,3)
+  eq(scene.marks.find(m=>m.kind==='hammer').k,pos(from))
+  eq(seats.playback(scene,side).beforeReturns.aladdin.k,pos('E4'))
+  eq(play(s,walk(s,runner,side?'E3':'C3'),hammer).next.board[runner],undefined)
+  s.version=c.travelRulesVersion
+  eq(play(s,jump,hammer).next.board[runner],undefined)
+ }
+})
+
+test('area damage uses the landing tile and respects protection cast before a flight',()=>{
+ const s=board(['hermes','C2'],['aladdin','D2'],['athena','C1'],['r-thor','E4'])
+ const fly=use(s,'hermes','C4'),hammer=use(s,'r-thor','C4')
+ const shield=use(s,'athena','D2',{other:'hermes'})
+ const {scene,next}=play(s,fly,shield,hammer)
+ eq(scene.beforeReturns.aladdin.k,pos('D4'))
+ eq(scene.blocked.aladdin,3)
+ eq(next.board.aladdin.hp,3)
+ eq(next.board.hermes.hp,5)
+ const bare=play(s,fly,hammer)
+ eq(bare.next.board.aladdin,undefined)
+ eq(bare.next.board.hermes.hp,2)
+})
+
+test('ability moves dodge a returning hammer and Gungnir, while Palm reaches the landing',()=>{
+ const s=board(['aladdin','C4'],['r-thor','D4'],['r-buddha','G4'])
+ const jump=use(s,'aladdin','E4')
+ s.marks=[{kind:'hammer',id:'r-thor',k:pos('C4'),foe:true,due:true}]
+ eq(play(s,jump).next.board.aladdin.hp,3)
+ s.marks=[{kind:'palm',id:'r-buddha',foe:true,due:true}]
+ const palm=play(s,jump)
+ eq(palm.scene.preMelee.aladdin.k,pos('E4'))
+ eq(palm.next.board.aladdin,undefined)
+ const t=board(['gingerbread','C4'],['r-odin','D4'])
+ t.marks=[{kind:'odin',id:'r-odin',lane:3,foe:true,due:true}]
+ eq(play(t,use(t,'gingerbread','C3')).next.board.gingerbread.hp,3)
+ eq(play(t,walk(t,'gingerbread','C3')).next.board.gingerbread.hp,1)
+})
+
+test('a failed ability move leaves a target exposed and a successful pull still deals its own hit',()=>{
+ const s=board(['minotaur','D1'],['r-buddha','F1'],['r-mulan','F2'],['r-thor','D3'])
+ const charge=use(s,'minotaur','F1'),hammer=use(s,'r-thor','D1')
+ eq(play(s,charge,hammer).scene.damage.minotaur,1)
+ eq(play(s,charge,hammer,use(s,'r-mulan','E1')).scene.damage.minotaur,3)
+ const t=board(['ahab','B4'],['r-hercules','E4'])
+ const {scene}=play(t,use(t,'ahab','E4'))
+ eq(scene.events.find(e=>e.phase==='hit').k,pos('D4'))
+ eq(scene.preMelee['r-hercules'].hp,6)
+})
+
+test('Wukong and Sun Tzu check the formation after jumps, before ordinary steps',()=>{
+ const s=board(['wukong','B4'],['r-gingerbread','C3'],['r-mulan','D3'])
+ const clones=use(s,'wukong')
+ const move=use(s,'r-mulan','C2')
+ eq(play(s,clones,move).scene.damage,{'r-gingerbread':2})
+ eq(play(s,clones,walk(s,'r-mulan','D2')).scene.damage,{'r-mulan':2})
+ const t=board(['suntzu','A4'],['r-mulan','D3'],['r-gingerbread','E3'])
+ const divide=use(t,'suntzu')
+ eq(play(t,divide,use(t,'r-mulan','C2')).scene.damage,{})
+ eq(play(t,divide,walk(t,'r-mulan','D2')).scene.damage,{'r-mulan':2,'r-gingerbread':2})
+})
+
+test('knockback and knockout movement require the hit, then finish before melee',()=>{
+ for(const id of ['hercules','spartacus']){
+  const s=board([id,'C4'],['r-mulan','D4',id==='hercules'?5:2])
+  const attack=use(s,id)
+  const {scene}=play(s,attack)
+  eq(scene.steps.map(m=>m.phase),['reaction'])
+  eq(scene.preMelee[id==='hercules'?'r-mulan':id].k,pos(id==='hercules'?'E4':'D4'))
+  const miss=play(s,attack,use(s,'r-mulan','C3')).scene
+  eq(miss.steps.map(m=>m.phase),['ability'])
+  eq(miss.attacks[0].miss,'Dodged')
  }
 })

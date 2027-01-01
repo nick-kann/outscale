@@ -29,7 +29,9 @@ function scoreEffects(reel,projected,before){
   const strike=reel.find(b=>b.type==='attack'&&b.data.some(h=>h.id===key&&h.skill))
   const motion=reel.find(b=>b.type==='move'&&b.data.moves.some(m=>m.source===key))
   const late=reel.find(b=>b.type==='delayed'&&b.data.some(e=>e.id===key))
-  cue(id==='invisible'?cast:late||strike||motion||cast,key)
+  // Animate the dash during travel, then show contact from the landing.
+  const dash=projected.movesFirst&&motion&&strike&&motion.data.moves.some(m=>m.source===key&&m.phase==='ability')
+  cue(id==='invisible'?cast:dash?motion:late||strike||motion||cast,key)
  }
  for(const key of projected.fired)if(passive(key)){
   const id=baseId(key)

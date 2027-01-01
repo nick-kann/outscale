@@ -90,7 +90,7 @@ function moveKey(plan){
 // two slots just because a different fighter was enumerated first.
 function tacticalPlans(ctx,hand,style,rand,limit,mixed=false,light=false){
  const {board,round,energy,s,us,them,lanes,options,lanesByY,palm,advancing}=ctx
- const pool=lanes.length?hand.filter(id=>cards[id][1]<=energy):[]
+ const pool=lanes.length?hand.filter(id=>cards[id][1]<=energy&&!board[uid(id,s)]):[]
  // A new recruit on the cast round will be hit. A new recruit on the
  // impact round is safe. Include waiting for the warning as an option.
  const imminent=!light&&pool.length&&!palm&&them.some(t=>t.ready&&baseId(t.id)==='buddha')

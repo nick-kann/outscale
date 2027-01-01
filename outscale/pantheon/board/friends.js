@@ -40,6 +40,26 @@ function displayRoster(version){
   if(!abilityFirst(version))card[6]=info
   fighters[id]=cards[id]=cards['r-'+id]=card
  }
+ for(const [id,old] of Object.entries({
+  mulan:'Step diagonally forward, even onto the goal. Or hit an enemy two squares straight ahead for 3 and step into the empty gap.',
+  achilles:'Mark an adjacent rival. If both trade basic attacks next round, block theirs and deal 2 extra. Or hit a rival two squares straight ahead for 4 and step into the empty gap, marking them for the same duel.'
+ })){
+  if(legacyRules(version)&&priorFighters[id])continue
+  const card=liveRoster[id].slice()
+  if(!movementFirst(version))card[6]=old
+  fighters[id]=cards[id]=cards['r-'+id]=card
+ }
+ if(version===travelRulesVersion){
+  for(const [id,text] of Object.entries({
+   ahab:'Hit the first enemy in a straight line of four for 1. Before melee, pull them one square toward Ahab if clear.',
+   mermaid:'An ally ahead of her fires their basic attack during Abilities, then retreats up to two clear squares toward her.',
+   suntzu:'Hit two touching enemies for 2 each during Abilities. Diagonals count.'
+  })){
+   const card=liveRoster[id].slice()
+   card[6]=text
+   fighters[id]=cards[id]=cards['r-'+id]=card
+  }
+ }
  const ares=liveRoster.ares.slice()
  if(!stagedRules(version))ares[6]=ares[6].replace('After melee','After attacks')
  fighters.ares=cards.ares=cards['r-ares']=ares
