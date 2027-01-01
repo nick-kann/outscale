@@ -52,8 +52,9 @@ The default [`relics-6` calendar](balance/relics-v6.json) uses [proposal 8](rost
 - [x] **Team Draft at $15** — [Relics 6](balance/relics-v6.md) uses 504 newly screened shops and 10,000 simulated finishes per shop. It keeps the 90 recruits, ratings, prices and relic effects. Older challenge links and saves use their original rules.
 - [ ] **Next Team Draft playtest** — Check whether players lean on three $5 recruits or still mix prices and equip relics.
 
-- [ ] **Next Pantheon playtest** — In the [solo lab](pantheon/board/README.md#build-and-play), play Pins and then Hunters against Mulan’s Stack. Check whether stopping her second Flank leaves another lane open. Follow the [Captain Lab checklist](pantheon/captains.md#review-checklist) for support, promotion costs and trick decks.
-- [ ] **Pantheon follow-up** — Review player observations, retest any changes on matched deals and decide which rules to carry into friend rooms. The lab remains separate from live v12.
+- [ ] **Next Pantheon decisions** — Choose the Experimental settings, review kits and promotion costs, then run a broad balance test. Follow the [Captain Lab checklist](pantheon/captains.md#review-checklist).
+- [ ] **Pantheon human playtests** — Plan a separate experimental option alongside Beta in the main game. Support bots and friend rooms. Test Mulan’s Stack against Pins and Hunters, energy choices, support and trick decks once integrated.
+- [x] **Captain Lab · economy review** — [Compared income, deployment slots, deck size, recruitment timing and Mythic openings](pantheon/playtests/economy.md). No gameplay changes.
 - [x] **Captain Lab · eighth pass** — Removed Spear and both refreshes. [Compared passive Achilles, two Hook teams and Monster with Common replacements](pantheon/playtests/guard.md).
 - [x] **Captain Lab · seventh pass** — Tested Achilles’s expanding guard, Jack’s ice shields, Wukong’s decoy attack and the Monster’s new donors. [Matched results and review questions](pantheon/playtests/payoffs.md).
 - [x] **Captain Lab · sixth pass** — Added four playable tricks and opened both rear diagonals behind Achilles. [Compared heel targeting and collection gaps](pantheon/playtests/collections.md).

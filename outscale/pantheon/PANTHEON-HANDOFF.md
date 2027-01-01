@@ -2,7 +2,7 @@
 
 **Shared board v12** — [All 90 fighters](board/README.md) are playable from [Pantheon Beta](https://playoutscale.com/pantheon/) on the OUTSCALE picker. See [the tournament](playtests/board-90.md), [the Raider follow-up](playtests/raider.md), [Palm and ranged counterplay](playtests/counterplay.md) and [implementation assumptions and replay contract](board/RULES.md). Continue human checks of counterplay and the draft rulings. The game loads the finished fighter clips. Both board builds use the summon and ability drawings from the effects studies.
 
-**Next up in [Captain Lab](captains.md#review-checklist)** — Try Pins and Hunters against Mulan’s Stack in the [solo lab](board/README.md#build-and-play). The checklist tracks what still needs human review. Keep experimental changes separate from live v12 and existing saves. [Backlog](../roadmap.md#devlog-and-backlog).
+**Next up in [Captain Lab](captains.md#review-checklist)** — Read the [economy review](playtests/economy.md), choose match settings and review kits before a broad balance test. The [solo lab](board/README.md#build-and-play) remains a preview. Plan human testing in a separate experimental option in the main game alongside Beta. Preserve live v12 matches and existing saves. [Backlog](../roadmap.md#devlog-and-backlog).
 
 [Pass eight](playtests/guard.md) removed Spear. Keep Achilles’s passive guard, Hook, Monster, Dracula and the Odysseus–Mulan pairing as they are for now. See [trick deck counters](playtests/trick-ideas.md), [missing teammates](playtests/collections.md), [mixed decks](playtests/mixed.md) and [repeatable support](support.md). The [640 Hard games](playtests/song.md) predate Leonardo’s extra Pulley charge at III and linked damage bonus at IV.
 

@@ -8,7 +8,15 @@
 
 **Done in the solo lab.** All 90 fighters have playable captain upgrades. Eight rounds of development and bot testing cover the economy, ability changes, support and trick decks. [Pass eight](playtests/guard.md) removed Spear. Keep Hook and Monster unchanged for now. A score below 50% alone is no reason to buff a deck.
 
-### Play next
+### Before integration
+
+- [x] **Review the economy and match settings.** See [the matched tests](playtests/economy.md). The trial leaves gameplay unchanged.
+- [ ] **Choose the Experimental settings.** Check the fighter limit, energy, promotion prices and XP thresholds together. Review unclear or underwhelming kits. Give the chosen rules a broad balance test with both seats and maps.
+- [ ] **Review the draft for integration.** Keep the existing Beta available. Bring the experimental rules into the main game as a separate option for human playtesting. The exact menu label is open. Use versioned rooms and saves, preserve private plans, show promotions and effects in the replay, and verify both players’ perspectives. See the [implementation handoff](#implementation-handoff).
+
+### Main game playtests
+
+The standalone lab can preview these matchups now. Run the human tests in the main game once the experimental option supports friend duels.
 
 - [ ] **Defend against Mulan.** Choose Pins against Stack. Save Medusa’s stone for the turn Mulan can cross diagonally with Flank again. Repeat with Hunters, an all-Common team. Record who actually crosses and whether defending Mulan exposed another lane. [Earlier bots stopped Mulan more often but still lost to her team](playtests/focus.md#can-opponents-adapt).
 - [ ] **Check healing, shields and energy.** Play Infirmary with Florence, then make Mulan captain without changing the other cards. Can Florence and Tin keep a moving ally alive? Note the round of each promotion, a summon you delayed to afford it and whether the rival’s next upgrade was clear. Check whether waiting for Mythics still feels too easy.
@@ -18,7 +26,6 @@
 ### After playtesting
 
 - [ ] **Decide what needs tuning.** Record the deck, rival, round and decision that felt unclear or had no answer. For changes, repeat the relevant matchups from both seats with the original teams and affordable replacements. [Balance studies](#balance-and-playtesting) cover different rules versions.
-- [ ] **Review the draft before integration.** Decide which rules to take forward. Friend play with captains still needs client and room support, versioned saves, private views and replay effects. Verify both players’ perspectives and existing v12 matches before release. See the [implementation handoff](#implementation-handoff).
 
 ## Design direction
 
@@ -130,7 +137,7 @@ Reserve one optional promotion per round on a captain already in play. Recruits,
 
 Anubis brings a captain back at 3 HP with their earned rank, maximum HP and a spent charge. Per-life bonuses clear. Repeated defeats of a revived fighter give Reaper no souls. Tied crossers leave without dying. XP persists on the team and a captain absent after deployment earns none. A captain in hand can gain only the first point.
 
-Keep 7×7, ten distinct cards, five in hand, five active per side, 3 income each round and a bank of 9. Draws, income and summoning end after round 12. Allow spending banked energy on upgrades through round 20. Keep the existing match length.
+The current lab uses 7×7, ten distinct cards, five in hand, five active per side, 3 income each round and a bank of 9. Draws, income and summoning end after round 12. Banked energy can pay for upgrades through round 20. The [economy review](playtests/economy.md) recommends testing a sixth slot in Experimental.
 
 ## Why test these numbers
 
