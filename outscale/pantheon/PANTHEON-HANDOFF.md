@@ -21,7 +21,11 @@ Use the [menu shortcuts](board/README.md#menu-shortcuts) as examples. Keep the t
 
 Use a single tap when the target has one clear action. The star on a deck member makes them captain and the deck name in a friend lobby opens the picker. A full deck needs one more decision. Show all ten options, mark the captain and explain who inherits the role. Cancel returns to the same card and filter. Save stays explicit.
 
-In [orders and replay](board/README.md#orders-and-replay), the same field responds to the current phase. At **Orders ready**, tapping an ally with an order stops the reveal timer and opens that fighter for edits. Once locked, revisions still require **Cancel lock** where available. During playback, tapping the field pauses or resumes. Log entries play from their group of simultaneous events using the current player's view of the round.
+Keep decisions visible while scrolling. Show the selected deck name above the fighter strip. **Undo clear** restores the editor state only while the cleared draft is empty. Keep that history local to the current editor, especially across pass-and-play handoffs. On small screens, check that the larger captain and footer targets leave each card and neighboring button usable.
+
+Label a turn-ending action by its consequence. [Pass round](board/README.md#passing-a-round) submits an empty turn. Unused energy carries over either way. Keep the refill preview capped at 9 and stop showing it from round 12 onward.
+
+In [orders and replay](board/README.md#orders-and-replay), tapping an ordered ally or the corresponding review row stops the reveal timer and opens that fighter for edits. Once locked, revisions still require **Cancel lock** where available. Use legal choices for attack availability so empty-tile aiming and spotted shots remain available. Keep idle stages in the replay even when the log collapses them. Jump using the original playback index in the current player's view.
 
 Check [quick picks](board/tests/quick_picks.py), [two-player setup](board/tests/play.py), [order edits](board/tests/follow.py) and [replay controls](board/tests/finish.py) on desktop and phone layouts. During phone playtests, watch where a player has to stop, search for a control or move their grip.
 

@@ -27,7 +27,10 @@ def check(browser, phone):
         for _ in range(2 if twice else 1):
             press(f'#hit [data-k="{k}"]')
 
+    assert page.locator('#commands .hit.unavailable').is_visible()
     tile(25)
+    # Robin can still aim at empty tiles.
+    assert page.locator('#commands .hit.unavailable').count() == 0
     assert page.evaluate("active==='robin' && choices(active,'walk').some(o=>o.follow==='mulan')")
     tile(24, False)
     assert 'Follow Mulan' in page.inner_text('#desc')
@@ -73,6 +76,10 @@ def check(browser, phone):
     tile(24)
     # In review, choose the leader directly even when the last order was the follower.
     tile(24, False)
+    assert page.evaluate("mode==='plan' && active==='mulan' && orders.robin.follow==='mulan'")
+    tile(25)
+    assert page.evaluate("mode==='ready' && orders.robin.follow==='mulan'")
+    press('#events [data-edit=mulan]')
     assert page.evaluate("mode==='plan' && active==='mulan' && orders.robin.follow==='mulan'")
     tile(25)
     assert page.evaluate("mode==='ready' && orders.robin.follow==='mulan'")

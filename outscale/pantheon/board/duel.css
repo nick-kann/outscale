@@ -6,6 +6,11 @@ nav button:disabled{opacity:.55;cursor:default}
 .card.dim:not(.placed){filter:grayscale(.77) brightness(.53)}
 #hand .emptyHand{height:110px;display:grid;place-items:center;color:#f8d491;font-size:28px}
 #desc.compact{font-size:15px}
+#desc b:has(.attacker){text-transform:none;letter-spacing:0;font-size:.8em;line-height:1.04}
+#desc b em{font-style:normal;white-space:nowrap}
+#desc b em:last-child{display:block}
+#desc .attacker{color:#afebfa}
+#desc .target{color:#ffbc96}
 #commands button.unavailable{color:#b9aaa2;opacity:.66}
 #commands button.skill.unavailable:after{display:none}
 #commands button.skill{white-space:normal;font-size:18px}
@@ -21,6 +26,9 @@ nav button:disabled{opacity:.55;cursor:default}
 #events:has(.event:nth-child(5)) img{height:27px}
 #events p{text-align:center;color:#e5d8c6}
 #events .event span{font-size:17px}
+#events button.event{width:100%;text-align:left}
+#events button.event:is(:hover,:focus-visible,:active){background:#e2ab531c}
+#events button.event:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 #crest{position:absolute;top:0;left:0;right:0;height:190px;padding-top:21px;background:linear-gradient(#060912c9,transparent);text-align:center;text-shadow:0 2px 1px #211320,0 0 6px #211720,1px 1px 12px #0a0612;color:#fff3d2}
 #crest h1{font:500 55px/.99 Book;text-transform:uppercase;letter-spacing:1px;margin:2px 0 5px}
 #crest small,#lobby h2,.sheetTop small{display:block;font-size:13px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;font-weight:500}
@@ -89,8 +97,12 @@ nav button:disabled{opacity:.55;cursor:default}
 .links.tail button{color:#ded0bf}
 .links.tail button:last-child{margin-left:auto;font-size:22px;color:#ffe3a4}
 .links.tail button:last-child:before{content:'◆';display:inline-block;font-size:12px;margin-right:8px;vertical-align:2px}
-#rules{font-size:18px;line-height:1.12;display:flex;flex-direction:column;justify-content:space-evenly;flex:1;overflow-y:auto;touch-action:pan-y}
+#rules{font-size:18px;line-height:1.12;flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;padding-block:6px;scrollbar-width:thin;scrollbar-color:#886d46 transparent}
 #rules p{margin:6px 0}
+#sheet details{border-top:1px solid #ae875942}
+#sheet summary{cursor:pointer;color:var(--gold);padding:.55em 0;touch-action:manipulation}
+#sheet summary:is(:hover,:focus-visible){color:#fff1cc}
+#rules details p{margin:0 0 .8em}
 #sight{display:grid;grid-template-columns:176px 1fr;align-items:center;gap:17px;margin-bottom:12px;font-size:18px;line-height:1.1}
 #sight p{margin:8px 0 0}
 #rayGrid{display:grid;grid-template-columns:repeat(4,44px);position:relative;isolation:isolate}

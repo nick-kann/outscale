@@ -118,8 +118,7 @@ function inspectDeckFighter(button){
  $('captain').disabled=captain||!owned
  $('captain').textContent=captain?'★ Captain':'Make captain'
 }
-function drawDeck(){
- const scroll=$('grid')?.scrollTop||0
+function drawDeck(cleared=null,scroll=$('grid')?.scrollTop||0){
  const slots=Object.keys(fighters).map(id=>{
   const owned=draft.includes(id),captain=id===draft[0]
   const star=owned?'<button data-captain="'+id+'" aria-pressed="'+captain+'" aria-label="Make '+heroName(id)+' captain" title="'+(captain?'Captain':'Make captain')+'">'+(captain?'★':'☆')+'</button>':''
@@ -137,8 +136,22 @@ function drawDeck(){
   $('reachFilter').value=collectionRange
   $('searchFighter').oninput=e=>{collectionQuery=e.target.value;filterDeck()}
   $('reachFilter').onchange=e=>{collectionRange=e.target.value;filterDeck()}
-  $('resetDeck').textContent='Clear'
-  $('resetDeck').onclick=()=>{draft=[];collectionRange='all';collectionQuery='';drawDeck()}
+  // Keep Undo local to this empty draft. A new edit or leaving drops the snapshot.
+  $('resetDeck').textContent=cleared?'Undo clear':'Clear'
+  $('resetDeck').disabled=!cleared&&!draft.length
+  $('resetDeck').onclick=()=>{
+   $('message').hidden=true
+   if(cleared){
+    draft=cleared.deck;detailId=cleared.id
+    collectionRange=cleared.range;collectionQuery=cleared.query
+    drawDeck(null,cleared.scroll)
+   }else{
+    const previous={deck:draft,id:detailId,range:collectionRange,query:collectionQuery,scroll:$('grid').scrollTop}
+    draft=[];collectionRange='all';collectionQuery=''
+    drawDeck(previous,0)
+   }
+   $('resetDeck').focus({preventScroll:true})
+  }
   $('back').onclick=showDeckMenu
   $('save').onclick=()=>{
    personal=draft.slice()
@@ -213,15 +226,24 @@ function openGuide(){
  if(grab||mode==='ready')return
  if(lift)selectCard(null)
  showSheet('<div class="sheetTop">Field guide <small>7 × 7</small></div>'+
- '<div id="rules"><p><b>Reach the right edge.</b> Cross with more fighters than your rival in one round. Tied runners leave play. A tie after round 20 is a draw.</p>'+
- '<p><b>Summon on the left.</b> Drag a card or select it to read its ability, then choose a lit tile twice. Field up to five. New arrivals act next round. Red tiles mark runners two steps away. Summon there before they advance. Once a runner is one step away, you need a fighter already in play to block them.</p>'+
- '<p><b>Build your hand.</b> Open with four cards. Gain 3 energy per round and draw one after the first, up to 9 energy and five cards. Summons end after round 12.</p>'+
+ '<div id="rules">'+
+ '<p><b>Win.</b> Reach the right edge with more fighters than your rival in the same round.</p>'+
+ '<p><b>Summon.</b> Drag a card to the left edge or select it and tap a lit tile twice. New fighters act next round.</p>'+
+ '<p><b>Order.</b> Pick a move, attack or ability for each fighter. Tap a tile to preview and again to confirm.</p>'+
+ '<details><summary>Energy, cards and passing</summary>'+
+ '<p>Start with four cards and 3 energy. Unspent energy carries over. Each new round through round 12 adds 3 energy and draws a card, up to 9 energy and five cards.</p>'+
+ '<p>With no fighters to order, <b>Pass round</b> ends your turn without summoning. Pass with 3 energy in round one and you start round two with 6. With fighters in play, <b>Skip summon</b> takes you to their orders.</p></details>'+
+ '<details><summary>Crossings and defense</summary>'+
+ '<p>Field up to five fighters. Red tiles mark runners two steps away. Summon there before they advance. Once a runner is one step away, you need a fighter already in play to block them.</p>'+
+ '<p>Tied runners leave play. A tie after round 20 is a draw. Lost counts fallen fighters, even after revival.</p></details>'+
+ '<details><summary>Attacks and ability timing</summary>'+
  '<p><b>One order each.</b> Select a tile twice to confirm. '+(movementFirst(state?.version)?'Shields and healing first, then ability moves, then ability hits. Jump out of a hit or into its path. Melee, normal steps and ranged shots follow. A push or pull cancels your step.':abilityFirst(state?.version)?'Ability moves land before melee. Normal steps follow, then ranged shots. A push or pull cancels your step. Defeated fighters lose later actions.':stagedRules(state?.version)?'Abilities first, then melee, movement and ranged shots. Defeated fighters lose later actions.':'Attacks land before moves.')+' Two moves to one tile in the same phase cancel. Hold skips your action. Each gold diamond grants one signature use.</p>'+
+ (legacyRules(state?.version)?'':'<p><b>Basic attacks.</b> '+(stagedRules(state?.version)?'Aim in any direction. '+(tileAiming(state?.version)?'Tap an empty blue tile twice to shoot whoever moves there. Allies are safe. ':'')+'Step off the shot’s path to dodge. Moving along it can still get you hit.':'Aim along a clear row or column.')+' Range 2 and 3 fighters deal 1 less damage on adjacent tiles, minimum 1. Signatures and linked shots follow their own rules.</p>')+
+ '<p>Blue tiles show attack range. Gold marks show skill range. When inspecting, select the same fighter to switch where available.</p></details>'+
+ '<details><summary>Orders, arena and replay</summary>'+
  (!state||state.map?'<p><b>Arena events.</b> Every fourth round, Ash Storm stops basic attacks for both sides on Ashen Strand. You can still move and use signatures. On Laurel Falls, Rising Ridge pushes fighters out of the center and blocks basic shots across it. Tap the event icon beside the map name for details.</p>':'')+
  (state?.version===previousRulesVersion?'':'<p><b>Follow an ally.</b> Confirm the front fighter’s move first. Choose Move on a neighbor, then select the ally’s tile twice. If the leader stops, the line stops. Changing a move clears the orders behind it.</p>')+
- (legacyRules(state?.version)?'':'<p><b>Basic attacks.</b> '+(stagedRules(state?.version)?'Aim in any direction. '+(tileAiming(state?.version)?'Tap an empty blue tile twice to shoot whoever moves there. Allies are safe. ':'')+'Step off the shot’s path to dodge. Moving along it can still get you hit.':'Aim along a clear row or column.')+' Range 2 and 3 fighters deal 1 less damage on adjacent tiles, minimum 1. Signatures and linked shots follow their own rules.</p>')+
- '<p><b>Review the round.</b> At Orders ready, select one of your fighters to edit its order. During replay, tap the field to pause or resume. Select an event in the log to watch from there.</p>'+
- '<p><b>Scout.</b> Blue tiles show attack range. Gold marks show skill range. When inspecting, select the same fighter to switch where available. Lost counts fallen fighters, even after revival.</p></div>'+
+ '<p><b>Orders ready.</b> Select a fighter or its order to edit before reveal or lock-in. During replay, tap the field to pause or resume. Select an event in the log to watch from there.</p></details></div>'+
  '<div class="sheetTop small">Line of sight <button id="angle"></button></div>'+
  '<div id="sight"><div id="rayGrid"></div><div><b id="result"></b><p>Select a tile to add or remove '+(shotsPassAllies(state?.version)?'an enemy. Basic shots pass through allies. Enemies and cover block them.':'a fighter. Either side blocks a shot.')+' Reach ignores cover.</p></div></div>'+
  '<div class="links tail">'+(mode==='lobby'?'':'<button id="quit">Leave duel</button>')+'<button id="back">'+(mode==='lobby'?'Got it':'Resume')+'</button></div>')

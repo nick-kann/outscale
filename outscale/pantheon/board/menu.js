@@ -2,7 +2,7 @@
 const presets=[
  ['First Light','Learn the field with Mulan, Robin Hood and Athena.',starter],
  ['Wild Hunt','Rush the flanks while Robin covers your runners.',styles.rush.deck],
- ['Thunderhead','Bank energy for Zeus, then advance together.',styles.build.deck],
+ ['Thunderhead','Save energy for Zeus, then advance together.',styles.build.deck],
  ['Iron Guard','Block a crossing and counterattack with Leonidas.',styles.defense.deck],
  ['Heavenly Palm','Hold out for Buddha and punish crowded armies.',
   'buddha zeus suntzu blackbeard robin david tin ra werewolf odin'.split(' ')],
@@ -163,11 +163,12 @@ function showDeckMenu(){
  })
  entries.push('<button class="preset custom" data-pick="'+presets.length+'">'+(personal?'<img src="'+portraits[personal[0]]+'" alt="">':'<span class="addDeck">+</span>')+'<span>'+(personal?'My deck':'Build your own')+'<small>'+(personal?'Captain · '+heroName(personal[0]):'Pick ten. Your captain starts in hand.')+'</small></span></button>')
  const hint=format==='join'?'':'<span class="pickHint">'+doublePress()+(format==='bot'?' to start':' to select')+'</span>'
- showSheet('<div class="sheetTop">Choose a deck <small>'+label+hint+'</small></div><div id="premades">'+entries.join('')+'</div><button id="deckDismiss" aria-label="Close fighter card" tabindex="-1" hidden></button><div id="deckStrip"></div><div class="links tail"><button id="menuBack">Back</button><button id="alter"></button><button id="begin"></button></div>')
+ showSheet('<div class="sheetTop">Choose a deck <small>'+label+hint+'</small></div><div id="premades">'+entries.join('')+'</div><div id="deckName" aria-live="polite"></div><button id="deckDismiss" aria-label="Close fighter card" tabindex="-1" hidden></button><div id="deckStrip"></div><div class="links tail"><button id="menuBack">Back</button><button id="alter"></button><button id="begin"></button></div>')
  function select(i){
   if(i===presets.length&&!personal){editPreset([]);return}
   deckPick=i
   const list=presets[i]?.[2]||personal
+  $('deckName').textContent=presets[i]?.[0]||'My deck'
   for(const b of $('premades').children)b.setAttribute('aria-pressed',+b.dataset.pick===i)
   showDeckStrip(list)
   $('alter').textContent=i===presets.length?'Edit deck':'Customize'

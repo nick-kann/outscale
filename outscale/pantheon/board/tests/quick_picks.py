@@ -60,6 +60,9 @@ def check(browser, width, height):
     page.locator('#premades').dispatch_event('scroll')
     pick(shield)
     assert page.evaluate("mode==='lobby' && deckPick===7")
+    page.evaluate("$('premades').scrollTop=0")
+    assert page.inner_text('#deckName') == 'Shield March'
+    assert page.locator('#deckName').bounding_box()['y'] < page.locator('#deckStrip').bounding_box()['y']
     pick('#alter')
     page.fill('#searchFighter', 'wolf')
     twice(wolf)
@@ -77,6 +80,17 @@ def check(browser, width, height):
     pick('[data-captain=wolf]')
     assert page.locator('[data-captain=wolf]').get_attribute('aria-pressed') == 'true'
     assert page.evaluate('draft.length===10 && draft[0]==="wolf"')
+    if touch:
+        assert page.locator('[data-captain=wolf]').bounding_box()['width'] >= 36
+    lineup = page.evaluate('draft')
+    page.select_option('#reachFilter', 'chosen')
+    pick('#resetDeck')
+    assert page.evaluate('draft.length===0') and page.inner_text('#resetDeck') == 'Undo clear'
+    pick('#resetDeck')
+    assert page.evaluate('draft') == lineup
+    assert page.input_value('#searchFighter') == 'wolf' and page.input_value('#reachFilter') == 'chosen'
+    assert page.evaluate('detailId==="wolf"')
+    page.select_option('#reachFilter', 'all')
     page.fill('#searchFighter', 'tin')
     twice('[data-unit=tin]')
     pick('[data-replace=wolf]')

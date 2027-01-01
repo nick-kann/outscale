@@ -39,7 +39,7 @@ function tell(msg){
 function footnote(title,info,controls=[]){
  dismissSummonHint?.()
  $('desc').classList.remove('compact')
- $('desc').innerHTML='<b>'+title+'</b><span>'+info+'</span>'
+ $('desc').innerHTML=(title?'<b>'+title+'</b>':'')+(info?'<span>'+info+'</span>':'')
  $('tools').replaceChildren()
  for(const [text,fun,style] of controls){
   const el=document.createElement(fun?'button':'span')

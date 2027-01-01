@@ -34,12 +34,15 @@ function dealUI(){
  cardDetail(null)
  const buttons=[]
  if(summons.length)buttons.push(['Undo',undo,'quiet'])
- buttons.push([roster.length?(summons.length?'Orders':'Skip summon'):summons.length?(playEdition&&room?'Lock in':'Reveal'):state.round>12||!hand.length||count===9?'Pass':'Bank energy',toOrders,'go'])
+ buttons.push([roster.length?(summons.length?'Orders':'Skip summon'):summons.length?(playEdition&&room?'Lock in':'Reveal'):'Pass round',toOrders,'go'])
  if(summons.length){
   const last=summons[summons.length-1]
   footnote('Summoned · '+label(last.k),heroName(last.id),buttons)
  }
- else footnote('Round '+state.round+(state.round<=12&&hand.length===5?' · Full hand':''),state.round===1?'Reach the right edge':state.round>12?'Final push':state.round===12?'Last call':(13-state.round)+' summon rounds left',buttons)
+ else if(!roster.length&&state.round<12&&hand.length){
+  footnote(state.round===1?'Reach the right edge':hand.length===5?'Full hand':'No fighters in play',
+   count===9?'Energy full · 9 max':'Keep '+count+' energy · '+Math.min(9,count+3)+' next round',buttons)
+ }else footnote('Round '+state.round+(state.round<=12&&hand.length===5?' · Full hand':''),state.round>12?'Final push':state.round===12?'Last call':(13-state.round)+' summon rounds left',buttons)
  if(!hand.length||state.round>12)$('hand').innerHTML='<div class="emptyHand">'+(state.round>12?'Final push':'Deck exhausted')+'</div>'
 }
 function cardDetail(id){
@@ -256,12 +259,16 @@ function paintReview(){
 }
 function ready(){
  mode='ready';sections();paintReview()
- story('Orders ready',roster.map(id=>eventLine(id,describe(id,orders[id]))),roster.length+' / '+roster.length)
+ story('Orders ready',roster.map(id=>eventLine(id,describe(id,orders[id]),true)),roster.length+' / '+roster.length)
+ for(const row of $('events').children)row.onclick=()=>{
+  if(mode==='ready')edit(row.dataset.edit)
+ }
+ const hint=pressVerb()+' a fighter or order to edit'
  if(playEdition&&room){
-  footnote('Round '+state.round,pressVerb()+' a fighter to edit',[['Edit',edit,'quiet'],['Lock in',reveal,'go']])
+  footnote('Round '+state.round,hint,[['Edit',edit,'quiet'],['Lock in',reveal,'go']])
   return
  }
- footnote('Auto-reveal · Round '+state.round,pressVerb()+' a fighter to edit',[['Edit',edit,'quiet'],['Reveal',reveal,'go']])
+ footnote('Auto-reveal',hint,[['Edit',edit,'quiet'],['Reveal',reveal,'go']])
  $('time').getAnimations().forEach(a=>a.cancel())
  if(!abridge.matches)$('time').animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],3100)
  editTimer=setTimeout(reveal,3100)
@@ -285,7 +292,8 @@ function planUI(){
  if(action==='hit'&&pending&&!pending.tileShot){
   const enemy=start[pending.victim]
   abilityDetails(enemy.id,enemy)
-  footnote(plateName(id)+' · '+pressVerb()+' again to attack',fighterStats(enemy),[['‹ Orders',()=>setAction('hit'),'backOrders']])
+  const attack='<em class="attacker">'+plateName(id)+'</em> → <em class="target">'+plateName(baseId(enemy.id))+'</em>'
+  footnote(attack+' <em>'+pressVerb()+' again to attack</em>','Target '+fighterStats(enemy),[['‹ Orders',()=>setAction('hit'),'backOrders']])
   return
  }
  $('actor').src=assets[id]
@@ -295,13 +303,13 @@ function planUI(){
  for(const b of $('commands').children){
   const a=b.dataset.action;b.setAttribute('aria-pressed',a===action)
   if(a==='skill')b.lastChild.textContent=id==='hades'?'Underworld':power
-  // Spotting can still grant a shot through a signature.
+  // Count aimed shots at empty tiles and attacks granted by spotting.
+  const unavailable=choices(id,a).length===0
   if(a==='hit'){
    const storm=eventAt(state.map,state.round)==='storm'
-   b.disabled=storm&&!choices(id,a).length
+   b.disabled=storm&&unavailable
    b.lastChild.textContent=storm?(b.disabled?'Attack · Storm':'Spotted shot'):'Attack'
   }
-  const unavailable=a==='hit'?b.disabled:choices(id,a).length===0
   b.classList.toggle('unavailable',unavailable)
   b.setAttribute('aria-label',(a==='skill'?power+' details':b.textContent)+(unavailable?', unavailable':''))
  }

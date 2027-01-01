@@ -77,7 +77,8 @@ body:has(#play[data-mode=lobby]) nav button:enabled:is(:active,.is-pressed){
 :is(#deckDismiss,#lineupDismiss){position:absolute;inset:0;z-index:1;background:#07040b66}
 #deckDismiss:not([hidden])+#deckStrip{pointer-events:none}
 #deckStrip button{pointer-events:auto}
-#deckStrip{position:relative;z-index:2;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));padding:7px 0 15px;align-items:end}
+#deckName{text-align:center;color:var(--gold);font:500 18px/1.15 Book;padding-top:4px}
+#deckStrip{position:relative;z-index:2;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));padding:3px 0 8px;align-items:end}
 #deckStrip button img{display:block;width:100%;height:45px;object-fit:contain}
 #deckStrip button:first-child img{filter:drop-shadow(0 0 3px #ffbc45)}
 #deckStrip button[aria-expanded=true] img{filter:drop-shadow(0 0 4px #77e7f3)}
@@ -144,3 +145,16 @@ nav [data-audio],#duelLobby .hallMap [data-audio]{
  nav button,nav #watch{font-size:clamp(14px,4vw,16px);min-width:0;white-space:nowrap}
  #duelLobby .hallMap [data-map]{padding-inline:.4em}
 }
+
+/* Keep a clear gap between neighboring hit areas on the scaled phone board. */
+@media (pointer:coarse),(max-width:899px){
+ #grid [data-captain]{width:48px;height:48px;background-size:36px 36px;background-position:top right;background-repeat:no-repeat}
+ #play:is([data-mode=ready],[data-mode=film],[data-mode=end],[data-mode=deal]) #tools{gap:4px}
+ #play:is([data-mode=ready],[data-mode=film],[data-mode=end],[data-mode=deal]) #tools button{
+  min-width:54px;min-height:52px;justify-content:center
+ }
+ #play:is([data-mode=ready],[data-mode=film],[data-mode=end],[data-mode=deal]) #tools button+button:before{left:-3px}
+}
+#play[data-mode=end] #desc:empty{display:none}
+#play[data-mode=end] #desc:empty+#tools{width:100%}
+#play[data-mode=end] #desc:empty+#tools button{flex:auto;justify-content:center}

@@ -11,6 +11,13 @@ def check(browser, width, height, side, reduced):
     page.on('pageerror', lambda error: errors.append(error.stack))
     page.goto(base+'play/')
     page.wait_for_function("document.querySelectorAll('#hit button').length===49")
+    pick = page.tap if width < 500 else page.click
+    pick('#watch')
+    assert page.locator('#rules > p').count() == 3
+    assert page.locator('#rules details[open]').count() == 0
+    pick('#rules details:first-of-type summary')
+    assert 'Pass round' in page.inner_text('#rules')
+    pick('#back')
     page.evaluate("""side=>{
         clearMenu()
         arena(!!side)
@@ -69,9 +76,11 @@ def check(browser, width, height, side, reduced):
         selectSlot(24)
         selectCard(null)
         if($('summonHint'))throw Error('Hint after returning to hand')
-        // With no fighters on turn one, Bank energy skips summoning.
+        // Passing skips summoning and carries unused energy into the next round.
+        if($('tools').innerText!=='Pass round'||!$('desc').innerText.includes('6 next round'))
+            throw Error('Missing pass explanation')
         $('tools').querySelector('.go').click()
-        if(!goals.hidden)throw Error('Hint after banking')
+        if(!goals.hidden)throw Error('Hint after passing')
         fresh()
         returnLobby()
         if(!goals.hidden)throw Error('Hint in lobby')
@@ -127,8 +136,10 @@ def check(browser, width, height, side, reduced):
         endRound()
         expect('Draw')
     }""", side)
-    pick = page.tap if width < 500 else page.click
     before = page.evaluate('JSON.stringify([scene,nextState])')
+    assert 'Round 20' not in page.inner_text('#chapter') and 'Round 20' not in page.inner_text('#desc')
+    if width < 500:
+        assert page.locator('#tools button').first.bounding_box()['width'] >= 40
     pick('#tools button:text-is("Log")')
     pick('.log section:has-text("Breakthrough") .event:first-of-type')
     pick('#filmTap')
@@ -138,6 +149,8 @@ def check(browser, width, height, side, reduced):
     assert page.evaluate('!paused')
     pick('#watch')
     assert page.evaluate('paused') and page.locator('#filmTap').is_hidden()
+    assert page.locator('.log [data-beat="0"] button').is_hidden()
+    pick('.log summary')
     page.press('.log [data-beat="0"] button', 'Enter')
     assert page.evaluate("mode==='film' && !paused && beat===0 && $('verdict').hidden")
     pick('#tools button:text-is("Skip")')

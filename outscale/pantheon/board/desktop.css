@@ -52,6 +52,8 @@
  footer:before{top:0}
  #desc{font-size:1em;text-wrap:balance}
  #desc b{font-size:.75em;letter-spacing:.12em;margin-bottom:.32em}
+ #desc:has(.attacker){text-wrap:initial}
+ #desc:has(.attacker) span{font-size:.9em}
  #desc.compact,#desc.compact span{font-size:.92em;line-height:1.1}
  #tools{gap:1em}
  #tools:empty,#desc:empty{display:none}
@@ -193,7 +195,8 @@
  #play .links #begin{font-size:1.05em}
  #play .links #alter{font-size:.86em}
  .sheetTop .timed{font-size:.6em}
- #deckStrip{padding:1.2cqh 2cqw 1.6cqh}
+ #deckName{font-size:.86em;padding-top:.25em}
+ #deckStrip{padding:.25cqh 2cqw .5cqh}
  #deckStrip button{width:min(100%,8cqh);justify-self:center}
  #deckStrip button img{height:8cqh}
  #deckPreview{

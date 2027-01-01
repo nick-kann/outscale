@@ -362,7 +362,15 @@ function animateBeat(now){
 function showLog(){
  if(mode==='film'&&!paused)pauseFilm()
  // Each group of simultaneous events shares one point in the viewer's replay.
- const entries=film.map((b,i)=>'<section data-beat="'+i+'"><h3><button aria-label="Play from '+b.name+'">'+b.name+'</button></h3>'+b.lines.join('')+'</section>')
+ const entries=[],idle=[]
+ film.forEach((b,i)=>{
+  const group=b.type==='idle'?idle:entries
+  group.push('<section data-beat="'+i+'"><h3><button aria-label="Play from '+b.name+'">'+b.name+'</button></h3>'+b.lines.join('')+'</section>')
+ })
+ if(idle.length){
+  const summary=entries.length?'Empty stages ('+idle.length+')':'No actions this round'
+  entries.push('<details><summary>'+summary+'</summary>'+idle.join('')+'</details>')
+ }
  showSheet('<div class="sheetTop">Round '+state.round+'<small>Battle log · '+pressVerb()+' to replay</small></div><div class="log">'+entries.join('')+
  scene.notes.filter(msg=>!msg.includes('canceled')&&!msg.includes('sealed')).map(msg=>'<p>'+msg+'</p>').join('')+'</div><div class="links tail"><button id="back">Back</button></div>')
  for(const b of $('sheet').querySelectorAll('[data-beat]'))b.onclick=()=>{
@@ -405,8 +413,8 @@ function endRound(){
   }
  }
  if(!lines.length)lines.push('<p>Both sides saved their energy.</p>')
- story(over?['Victory','Defeat'][w]||'Draw':'Round '+state.round+' complete',lines,over?'Round '+state.round:nextState.round>12?'Final push':nextState.teams[0].energy+' energy next')
- footnote(over?'Duel finished':'Round '+state.round,over?(playEdition&&room?'Two-player duel':styles[profile].name):scene.crossings.length?'Tied crossing':'Review the turn',
+ story(over?['Victory','Defeat'][w]||'Draw':'Round complete',lines,over?'':nextState.round>12?'Final push':nextState.teams[0].energy+' energy next')
+ footnote('',over?(playEdition&&room?'Two-player duel':styles[profile].name):scene.crossings.length?'Tied crossing':'',
   [['Log',showLog,'quiet'],['Replay',replay,'quiet'],...(playEdition&&room?duelControls(over):over?[['Lobby',returnLobby,'quiet'],['Rematch',startDuel,'go']]:[['Next round',()=>enterRound(nextState),'go']])])
 }
 

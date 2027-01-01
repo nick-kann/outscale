@@ -49,6 +49,8 @@ The default [`relics-6` calendar](balance/relics-v6.json) uses [proposal 8](rost
 
 ## Devlog and backlog
 
+- [x] **Pantheon desktop and mobile playthrough** — Keep the selected deck visible, undo a cleared draft and widen small touch targets. [Explain passing and energy](pantheon/board/README.md#passing-a-round) in the footer and expandable guide. [Revise orders from the list](pantheon/board/README.md#orders-and-replay), distinguish attacker and target, dim unavailable attacks, collapse empty log stages and show the round number once on results.
+
 - [x] **Team Draft at $15** — [Relics 6](balance/relics-v6.md) uses 504 newly screened shops and 10,000 simulated finishes per shop. It keeps the 90 recruits, ratings, prices and relic effects. Older challenge links and saves use their original rules.
 - [ ] **Next Team Draft playtest** — Check whether players lean on three $5 recruits or still mix prices and equip relics.
 

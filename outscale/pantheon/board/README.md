@@ -58,13 +58,22 @@ Tap or click once to preview. Double-tap or double-click the same choice to act 
 
 For example, double-tap **Hard**, then **Shield March** to start a bot duel. To edit that deck first, tap **Shield March** once and choose **Customize**. Double-tap **Wolf** and pick **Tin** to swap them. Replacing the captain gives the incoming fighter that role. Tap the hollow star on any fighter in your deck to make them captain. The filled star marks who starts in hand. **Save deck** applies the edits.
 
+The selected deck name stays above the ten fighters while you scroll. In the editor, **Clear** empties the draft. **Undo clear** restores the lineup, captain, selected fighter, search, filter and scroll position until you add a fighter or leave the editor.
+
 In a friend lobby, tap the deck name to browse decks. You can change your pick until you ready up. Choose **Unready** to make changes while waiting for your opponent.
+
+## Passing a round
+
+When you have no fighters to order and have selected no summons, **Pass round** ends your turn. Your opponent still acts. Unspent energy always carries over. You gain 3 at the start of each new round through round 12, up to 9. Passing with 3 in round one leaves you with 6 in round two. Spending 2 on Mulan instead leaves you with 1, so you start round two with 4.
+
+If you already have fighters to command, **Skip summon** goes straight to their orders. Open **Guide** for a quick introduction, then expand **Energy, cards and passing** or another topic for details.
 
 ## Orders and replay
 
-- At **Orders ready**, tap one of your fighters on the field to revise its order. This stops the solo reveal countdown. In multiplayer, **Lock in** stays a separate step.
+- A dim **Attack** means there is no legal shot. Ranged fighters can still aim at empty blue tiles when the rules allow it. For a direct attack, the arrow points from your fighter to the opponent. The target line shows the opponent’s HP, attack and range.
+- At **Orders ready**, tap a fighter on the field or their row in the list to revise that order. This stops the solo reveal countdown. In multiplayer, **Lock in** stays a separate step.
 - During playback, tap the battlefield to pause and tap again to resume. **Pause**, **Play** and the step controls remain available.
-- Open **Replay log** during playback or **Log** after the round. Tap a heading or an event beneath it to play from that moment. Simultaneous events replay together.
+- Open **Replay log** during playback or **Log** after the round. Tap a heading or an event beneath it to play from that moment. Simultaneous events replay together. Expand **Empty stages** to inspect a stage with no actions. The battle header keeps the round number visible on the results screen.
 
 ## New premade decks
 
@@ -107,7 +116,7 @@ The [pixel drawings](../motion/kraken-reactions.mjs) use a 48 × 48 grid and [sh
 
 After locking orders in an online duel, select any visible fighter or either player’s name to inspect stats, abilities and ranges. Back returns to the waiting screen. Orders stay locked and combat starts automatically when both players are ready.
 
-At the start of a duel, seven checkered flags and “Reach the flags to win” pulse together until you summon a fighter or skip summoning by banking energy. Move a fighter there and survive the round. If both teams cross, the side with more crossings that round wins. A ribbon above the board shows the result, and a crown marks each winning crossing. Equal crossings keep the duel going unless the game ends in a draw. Reduced motion keeps the flags and result still.
+At the start of a duel, seven checkered flags and “Reach the flags to win” pulse together until you summon a fighter or [pass the round](#passing-a-round). Move a fighter there and survive the round. If both teams cross, the side with more crossings that round wins. A ribbon above the board shows the result, and a crown marks each winning crossing. Equal crossings keep the duel going unless the game ends in a draw. Reduced motion keeps the flags and result still.
 
 On wide screens the arena extends under your hand, orders and replay controls. The playable tiles stay on the left. The same gold arrow marks your current action on desktop and mobile. Hover over a card to see its stats. Drag it onto the left edge of the arena, or select the card and choose the same home square twice. Smaller and portrait windows keep the controls below the board. You can resize the window while previewing a summon or an order.
 
