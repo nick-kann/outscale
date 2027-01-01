@@ -48,7 +48,7 @@ Florence reached IV in 15 of 30 games and Zeus in 5 of 30. Each captain had one 
 
 These 900 bot games measure access and timing. The same 12 decks played each setting with matched draws, seats and maps. Normal played every pairing twice, once per seat. Hard used fresh deals and four opponents per deck, also swapping seats. Both arenas appear in each setting. Each pairing used one map per difficulty. The same deals recur across settings and both sides share a game. Treat small differences as exploratory. No alternative rules ship in the lab.
 
-Use Node 24 from the repository root. The [simulation](promotion-trial.cjs) changes one rule at a time in memory. The [report](promotion-report.cjs) checks matched groups. To split the simulation across processes, replace the first two arguments with a zero-based shard number and the total shard count and pass every output file to the report.
+Use Node 24 from the repository root at [pass nine](https://github.com/nick-kann/outscale/tree/6297d4154d500f3e951822196da37d1a34abd11e). The [simulation](promotion-trial.cjs) changes one rule at a time in memory. The [report](promotion-report.cjs) checks matched groups. To split the simulation across processes, replace the first two arguments with a zero-based shard number and the total shard count and pass every output file to the report.
 
 ```bash
 suite=outscale/pantheon/playtests

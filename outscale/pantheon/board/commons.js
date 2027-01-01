@@ -433,18 +433,24 @@ const commonKits={
  },
  mermaid:{
   class:'Commander',title:'Siren Song',
-  base:'Sing to heal all teammates within 2 for 2 before combat. Each round, teammates who dealt HP damage with a basic heal 1 if they finish within 2 of you.',
-  awaken:'Both heals reach 3 tiles.',
+  base:'Gain 1 shield each round with a teammate within 2. Sing to heal teammates in range for 2 before combat. Teammates who deal HP damage with a basic heal 1 if they finish in range.',
+  awaken:'Song range grows to 3 for both heals and your shield. Ready Siren Song once.',
   ascend:'Encore · Ready Siren Song now and whenever your basic deals HP damage.',
-  plan:'Keep two attackers in earshot. Use the song before a dangerous trade and let their hits heal them again.',
+  plan:'Stay in earshot of your attackers for protection. Sing before a dangerous trade. Awakening readies another song.',
   counter:'Separate the singer from her team, block their basics or finish a patient before the round ends.',
   protect(c,u){
-   if(c.skill(u.id))for(const v of commonNearby(c,u,false,songRangeSquared(u)))c.heal(v.id,2)
+   if(!c.active(u.id))return
+   const listeners=commonNearby(c,u,false,songRangeSquared(u))
+   if(listeners.length){
+    c.shield(u.id,1)
+    c.event('support',u.id,{target:u.id,shield:1})
+   }
+   if(c.skill(u.id))for(const v of listeners)c.heal(v.id,2)
   },
   end(c,u){
    if(!u.hp||!c.active(u.id))return
    for(const v of commonNearby(c,u,false,songRangeSquared(u)))if(commonBasicHit(c,v))c.heal(v.id,1)
-   if(commonAscends(c,u)||u.rank===4&&commonBasicHit(c,u))u.ready=true
+   if((u.rank>=3&&c.promoted.has(u.id))||(u.rank===4&&commonBasicHit(c,u)))u.ready=true
   }
  },
  monster:{

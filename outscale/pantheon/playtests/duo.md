@@ -4,6 +4,8 @@
 
 **Keep Monster’s kit. Revisit the Little Mermaid’s early turns.** Unlimited Commander XP is a good candidate for human testing if players feel punished for coordinating abilities. The alternative remains in the simulator. No game rules changed.
 
+[Pass ten](mermaid.md) tests the subsequent Mermaid buff. This study uses her earlier abilities.
+
 ## One XP per charge
 
 We replayed the earlier eight Commanders with two decks each, changing only the tested player’s XP trigger. Each row uses the same 128 starts, including 32 on Hard. The first two rows reuse the controls from the class study. Only abilities that spend charges qualify. Triggered passives count. Free healing, shields and collecting parts give no XP. In all tests a captain can earn one point in hand, needs three total and can buy one rank per round for 2, 2 and 3 energy.
@@ -72,7 +74,7 @@ Scores give half credit for a draw. The tested side’s score can fall above or 
 
 ## Reproduce
 
-Use Bash and Node 24 from the repository root. To reuse the earlier [class study](classes.md), substitute its raw outputs for the Commander and pair runs. Run the [opening](duo-trial.cjs) separately. The [report](duo-report.cjs) checks that comparison groups match. For parallel runs, pass a zero-based shard index and the total shard count instead of 0 and 1, then pass all shards to the report.
+Use Bash and Node 24 from the repository root at [pass nine](https://github.com/nick-kann/outscale/tree/6297d4154d500f3e951822196da37d1a34abd11e). To reuse the earlier [class study](classes.md), substitute its raw outputs for the Commander and pair runs. Run the [opening](duo-trial.cjs) separately. The [report](duo-report.cjs) checks that comparison groups match. For parallel runs, pass a zero-based shard index and the total shard count instead of 0 and 1, then pass all shards to the report.
 
 ```bash
 suite=outscale/pantheon/playtests

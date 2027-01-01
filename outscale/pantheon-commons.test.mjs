@@ -236,6 +236,42 @@ for (const seat of [0, 1]) {
     equal(shot.damage[key('r-monster')], 2)
   })
 
+  check('Mermaid gains one shield in earshot, even with a spent song, in the lab only', () => {
+    for (const version of [core.rulesVersion, core.baseTrialVersion, core.captainRulesVersion]) {
+      const p = table('david', {
+        mermaid: ['C3', {ready: false}], robin: 'E3', alice: 'C1', 'r-robin': 'C5',
+      }, 1, version)
+      const lab = version !== core.rulesVersion
+      const shot = p.play([['r-robin', 'hit', 'C3']])
+      equal(shot.blocked[key('mermaid')], lab ? 1 : 0)
+      equal(p.unit('mermaid').hp, lab ? 2 : 1)
+      equal(shot.events.filter(e => e.phase === 'support' && e.id === key('mermaid')
+        && e.target === e.id && e.shield === 1).length, Number(lab))
+      equal(p.unit('mermaid').ready, false)
+      equal(p.play().shields[key('mermaid')] || 0, lab ? 1 : 0)
+      delete p.state.board[key('alice')]
+      p.unit('robin').k = tile('F3')
+      equal(p.play().shields[key('mermaid')] || 0, 0)
+      equal(p.unit('mermaid').aegis, 0)
+    }
+  })
+
+  check('Mermaid can spend her song on awakening and gets just one fresh charge', () => {
+    const p = table('mermaid', {mermaid: 'B3', monster: ['C3', {hp: 1}]}, 2)
+    p.play([['mermaid', 'use', 'B3']], true)
+    equal(p.unit('monster').hp, 3)
+    equal(p.unit('mermaid').ready, true)
+    p.play([['mermaid', 'use', 'B3']])
+    equal(p.unit('monster').hp, 5)
+    equal(p.unit('mermaid').ready, false)
+    p.play()
+    equal(p.unit('mermaid').ready, false)
+    const q = table('mermaid', {mermaid: ['B3', {ready: false}], robin: 'E3'}, 2)
+    equal(q.play().shields[key('mermaid')] || 0, 0)
+    equal(q.play([], true).shields[key('mermaid')], 1)
+    equal(q.unit('mermaid').ready, true)
+  })
+
   check('Siren Song saves wounded allies before combat and heals basic hits again after combat', () => {
     for (const version of [core.baseTrialVersion, core.captainRulesVersion]) {
       const p = table('alice', {

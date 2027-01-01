@@ -10,7 +10,7 @@ These are the experimental cards. A repeatable effect can trigger on different r
 |---|---|---|
 | Florence Nightingale | Step or use a basic to heal the lowest-HP wounded teammate within 2 for 1 before attacks. Hold to heal each adjacent teammate for 1 instead. | Keep a teammate ahead within 2 for 1 shield on Florence. Save her separate 3 HP Field Dressing for a crisis within 2 tiles. |
 | Santa Claus | Heal surviving teammates in his final row for 1 each round, even after Special Delivery. | Stay behind a durable runner. Someone at full HP can take a hit and still benefit that round. |
-| The Little Mermaid | Each teammate who dealt HP damage with a basic and finishes within 2 heals 1 at round end, even after her song is spent. | Tap Skill and her own tile to sing. Everyone else on her team within 2 heals 2 before attacks. The same fighter can benefit twice. |
+| The Little Mermaid | Each teammate who dealt HP damage with a basic and finishes within 2 heals 1 at round end, even after her song is spent. | Start within 2 of a teammate for 1 shield on Mermaid. Tap Skill and her own tile to heal teammates within 2 for 2 before attacks. The same fighter can benefit twice. |
 | Bigfoot | Heal each surviving teammate ending adjacent for 1. | Retreat together with Safe Passage for an immediate 2 HP rescue, then regroup beside him. |
 | Tooth Fairy | At reveal heal the lowest-HP wounded teammate who lost HP last round for 1 anywhere. | Keep runners in separate lanes. Spend Lost Tooth instead to give one qualifying patient on Hold 2 HP and 2 shield. |
 | Leonardo da Vinci | Give teammates in his row 1 shield at reveal. | Use Pulley for 2 shield and a slide. The passenger can Hold or make one legal basic from their original tile before melee. |
@@ -33,7 +33,7 @@ Only the captain can unlock III and IV. These triggers restore teammates’ HP a
 
 | Rank | Fighter | Trigger and effect |
 |---|---|---|
-| III | The Little Mermaid | Both heals now reach 3 tiles. At IV, Encore readies Siren Song on promotion and whenever her own basic deals HP damage. |
+| III | The Little Mermaid | Both heals and the shield condition now reach 3 tiles. Awakening readies Siren Song once, including if she sang on that turn. At IV, Encore readies it on promotion and whenever her own basic deals HP damage. |
 | III | Santa Claus | The automatic row heal expands to the rows above and below him. |
 | III | Baba Yaga | Teammates within 2 who Hold heal 2 at round end. Baba can act. |
 | III | Pegasus | Changing rows with an ordinary step heals adjacent teammates for 1 at round end. |

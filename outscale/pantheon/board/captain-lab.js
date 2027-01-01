@@ -17,7 +17,7 @@ const presetParam=key=>{
 const initialDeck=presetParam('deck')
 if(initialDeck){deck=presets[initialDeck].slice();pick=deck[0]}
 opponent=presetParam('rival')||opponent
-const revised=new Set(['achilles','wukong','frost','monster'])
+const revised=new Set(['mermaid','achilles','wukong','frost','monster'])
 const supporters=new Set(['mermaid','nightingale','santa','bigfoot','toothfairy','tin','leonidas','napoleon','alexander','leonardo','michael','frost'])
 let updated=false,supportOnly=false
 let duel,plan,focus,mode,log,seed,busy=false,choices=[]
@@ -42,8 +42,9 @@ function mixedCard(id){
  if(latest.length)return latest.map(([name,r])=>`<details><summary>Collection test · ${name}</summary>
   <p>Team score · ${r.full.score}% with the original deck and ${r.four.score}% with four Common replacements.</p>
   <small>Five slots · 64 Hard games per group. See Results for the full comparison.</small></details>`).join('')
- if(revised.has(baseId(id))){
-  const [name,r]=Object.entries(payoffTrial.decks).find(([name])=>presets[name]?.[0]===baseId(id))
+ const prior=Object.entries(payoffTrial.decks).find(([name])=>presets[name]?.[0]===baseId(id))
+ if(prior){
+  const [name,r]=prior
   return `<details><summary>Collection test · ${name}</summary>
    <p>Team score · ${r.after.full}% with the original deck and ${r.after.four}% with four Common replacements.</p>
    <small>Pass seven · 64 Hard games per group. Includes games spent in hand. See Results for the full comparison.</small></details>`
@@ -57,7 +58,7 @@ function mixedCard(id){
  if(['mermaid','leonardo'].includes(baseId(id))){
   const r=songTrial.groups[baseId(id)]
   return `<details><summary>Mixed deck results</summary>
-   ${baseId(id)==='leonardo'?'<small>Before the latest III and IV buffs</small>':''}
+   ${baseId(id)==='leonardo'?'<small>Before the latest III and IV buffs</small>':'<small>Before her shield and extra song at III</small>'}
    <p>As captain · ${r.score}% team score. Recruited in ${r.fielded} of ${r.games} games. Reached IV in ${r.captainIV}.</p>
    <small>32 opening deals played from both sides on Hard. See results for two more decks as a teammate.</small></details>`
  }
@@ -113,8 +114,8 @@ const strategies={
  Shellgame:'Get Baba ahead of a runner, then swap with them while they Hold. They take the lead with 3 shield. A rival pull can disrupt the swap.',
  Workshop:'Slide Robin into Leonardo’s row while he shoots. He gets 2 shield now and row protection next round.',
  Switchyard:'Use Pulley to move a runner around a blocker. Strike it on the way out. Save Baba’s swap for the next obstacle.',
- Crossfire:'Keep Robin and David within 2 of Mermaid. Their hits heal them. For a burst heal, choose Skill and tap Mermaid’s own tile.',
- Undercurrent:'Let Bigfoot tend the front line. At III, Mermaid can sing from 3 tiles away. At IV, land a basic to sing again.',
+ Crossfire:'Keep Robin and David within 2 of Mermaid. She gains 1 shield and their basic hits heal them. For a burst heal, choose Skill and tap Mermaid’s own tile.',
+ Undercurrent:'Let Bigfoot tend the front line. At III, Mermaid readies her song and its range grows to 3. At IV, land a basic to sing again.',
  Manhunt:'Mark a lane with Odin. Predict Skill if the rival can dash clear next round. Ordinary steps happen too late to dodge the mark.',
  Decoy:'Threaten a crossing with Mulan. Predict how the defender will stop her or use Hook to pull the defender aside.',
  Periscope:'Change rows at III to bank shield. At IV, fire the next round while protected. Athena can pass shield to Nemo too.',
@@ -300,6 +301,7 @@ function controls(index){
 }
 function supportLine(e){
  const amount=e.heal?'+'+e.heal+' HP':e.carry?e.carry+' shield next round':e.shield+' shield'
+ if(e.id===e.target)return short(e.id)+' · '+amount
  return short(e.id)+' → '+short(e.target)+' · '+amount
 }
 function supportPreview(){
@@ -592,7 +594,7 @@ function results(){
   <small>Games per version beside each deck. Draws count half. Removing a skill changes the bot’s choices and can slow promotions. Use the deck menu to try each trick and its counter.</small>
   <div class="eyebrow">Fourth playtest · ${songTrial.games} Hard games</div>
   <h2>Who should lead?</h2>
-  <small>These results predate Leonardo’s extra Pulley at III and passenger damage bonus at IV.</small>
+  <small>These results predate Mermaid’s shield and extra song at III, and Leonardo’s Pulley upgrades.</small>
   <p>Across two decks each, Mermaid restored ${song.healed+duet.healed} HP as captain but only sang in ${song.used+duet.used} of ${song.games+duet.games} games. Leonardo paired ${shop.shots+yard.shots} of ${shop.casts+yard.casts} Pulley uses with an attack.</p>
   ${table(['mermaid','leonardo'].map(id=>[heroName(id),pct(g[id].previous),pct(g[id].score)]),'Before','Now')}
   <small>64 Hard games leading general decks per fighter. The bots also learned the new abilities.</small>

@@ -190,7 +190,8 @@ with sync_playwright() as pw:
         assert page.locator('dialog').evaluate('d => d.scrollWidth <= d.clientWidth')
         page.locator('dialog form button').tap()
         page.locator('#revised').check()
-        assert page.locator('#catalog button').count() == 4
+        assert page.locator('#catalog button').count() == 5
+        assert page.locator('#catalog [data-do="view mermaid"]').count() == 1
         page.locator('#revised').uncheck()
         page.locator('#supportOnly').check()
         assert page.locator('#catalog button').count() == 12
@@ -291,6 +292,7 @@ with sync_playwright() as pw:
         tap('mode Skill')
         tap('tile 8')
         assert '+2 HP' in page.locator('#support').inner_text()
+        assert 'Mermaid · 1 shield' in page.locator('#support').inner_text()
         tap('tile 22')
         tap('mode Skill')
         tap('tile 16')

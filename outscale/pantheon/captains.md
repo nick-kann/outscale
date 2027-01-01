@@ -6,7 +6,7 @@
 
 ## Review checklist
 
-**Done in the solo lab.** All 90 fighters have playable captain upgrades. Nine rounds of development and bot testing cover the economy, ability changes, support and trick decks. [Pass eight](playtests/guard.md) removed Spear. Keep Hook and Monster unchanged for now. A score below 50% alone is no reason to buff a deck.
+**Done in the solo lab.** All 90 fighters have playable captain upgrades. Ten rounds of development and bot testing cover the economy, ability changes, support and trick decks. [Pass eight](playtests/guard.md) removed Spear. Keep Hook and Monster unchanged for now. A score below 50% alone is no reason to buff a deck.
 
 ### Before integration
 
@@ -14,6 +14,7 @@
 - [x] **Review XP thresholds and promotion prices.** [The six-slot comparison](playtests/promotions.md) supports keeping 1/2/3 cumulative XP and 2/2/3 energy.
 - [x] **Investigate Commander XP.** [Matched XP tests](playtests/classes.md) separate access to final forms from winning. Keep the three triggers for human testing.
 - [x] **Test uncapped Commander XP, Monster and Mermaid.** [The follow-up](playtests/duo.md) compares four lineups each, captain swaps, delayed deployment and guaranteed XP. All variants stay in simulation.
+- [x] **Buff Mermaid and retest.** [Checked her shield and Awakening](playtests/mermaid.md) on four teams. Check her early positioning in human games.
 - [ ] **Review unclear or underwhelming kits.** Give the six-slot rules a broad balance test with both seats and maps. Include several lineups for each captain under review.
 - [ ] **Review the draft for integration.** Keep the existing Beta available. Bring the experimental rules into the main game as a separate option for human playtesting. The exact menu label is open. Use versioned rooms and saves, preserve private plans, show promotions and effects in the replay, and verify both players’ perspectives. See the [implementation handoff](#implementation-handoff).
 
@@ -40,7 +41,7 @@ The standalone lab can preview these matchups now. Run the human tests in the ma
 
 ## First fighter drafts
 
-The first six drafts became working kits. The roster browser shows price, base stats, XP condition, all four ranks, partners and a counter. Filter by rarity or class, or check **Show reworked base abilities only** to see all 37 mechanical changes from v12. Use **Recently updated** for Achilles, Jack Frost, the Monster and Sun Wukong. Expand **Compare with v12** on a changed card. The Genie also has a wording clarification.
+The first six drafts became working kits. The roster browser shows price, base stats, XP condition, all four ranks, partners and a counter. Filter by rarity or class, or check **Show reworked base abilities only** to see all 37 mechanical changes from v12. Use **Recently updated** for the Little Mermaid, Achilles, Jack Frost, the Monster and Sun Wukong. Expand **Compare with v12** on a changed card. The Genie also has a wording clarification.
 
 | Roster | First deck to try | Source |
 |---|---|---|
@@ -52,9 +53,13 @@ The first six drafts became working kits. The roster browser shows price, base s
 
 **Make support repeatable.** [Twelve ordinary recruits](support.md) can heal or shield teammates repeatedly. Let a healer help while the team advances. Holding position can still pay more when several allies are hurt. Use the forecast to decide whether to risk a formation and the [replay measurements](playtests/captains-2.md#support-in-56-infirmary-games) to distinguish a grant from HP actually saved.
 
+## Tenth pass
+
+The solo lab uses `pantheon-captains-10` and `pantheon-bases-10`. Mermaid gains one shield at reveal if at least one teammate is within song range. Awakening extends that range from 2 to 3 and readies Siren Song once at the end of the turn. Her healing amounts, Encore and the Commander XP rules stay the same. [Matched games and fresh hands](playtests/mermaid.md) cover her as captain and teammate.
+
 ## Ninth pass
 
-The solo lab uses `pantheon-captains-9` and `pantheon-bases-9`. Both allow six fighters per side. A summon, a Trojan Horse passenger and an Anubis revival each need a slot. A pending coffin return reserves one. Wukong’s decoys take no extra slots. Live Beta stays at five.
+That pass used `pantheon-captains-9` and `pantheon-bases-9`. Both allow six fighters per side. A summon, a Trojan Horse passenger and an Anubis revival each need a slot. A pending coffin return reserves one. Wukong’s decoys take no extra slots. Live Beta stays at five.
 
 [900 games across five promotion settings](playtests/promotions.md) put Awakening at round 9 and Ascension at round 10 for the median buyer under the current rules. Keep the promotion schedule. The [XP follow-up](playtests/classes.md) compares the three triggers with the same captains and tests a second point for two different charge spenders.
 

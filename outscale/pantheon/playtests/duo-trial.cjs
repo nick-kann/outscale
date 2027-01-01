@@ -1,7 +1,7 @@
 // Hold the entire deal fixed, including both potential leaders in hand.
-// Change one captain, XP rule or opening policy at a time. See duo.md.
+// Change one captain, XP rule or opening policy at a time. See duo.md and mermaid.md.
 const assert=require('node:assert/strict')
-const core=require('../board/core.cjs')
+const core=require(process.env.SONG_BASE||'../board/core.cjs')
 const opponents=require('../board/captain-decks.json')
 const {Parts}=require('../board/collection-decks.json')
 const {Crossfire,Undercurrent}=require('../board/focus-decks.json')
@@ -16,7 +16,12 @@ const builds={
 }
 const [shard='0',count='1',...modes]=process.argv.slice(2)
 assert(Number.isInteger(+shard)&&Number.isInteger(+count)&&+shard>=0&&+shard<+count)
-assert.equal(core.captainRulesVersion,'pantheon-captains-9')
+// Pass ten repeats only the Mermaid captain and teammate games on the real engine.
+const fresh=modes[0]==='fresh'
+const song=fresh||modes[0]==='song'
+if(process.env.SONG_BASE)assert(song)
+assert.equal(core.captainRulesVersion,song&&!process.env.SONG_BASE?'pantheon-captains-10':'pantheon-captains-9')
+if(song)modes.splice(0,modes.length,...(fresh?['lead']:['lead','swap']))
 const trial={}
 const branch='if(earns){xp++;'
 const update='return {rank,xp,crossed:'
@@ -35,7 +40,7 @@ if(modes.includes('wait')){
  assert(src.includes(pool))
  src=src.replace(pool,pool+'!(trial.planning===s&&s===trial.seat&&round<=2&&id===ctx.captain)&&')
 }
-const c=Function('trial',src+'\nreturn {createMatch,resolveRound,publicView,chooseLevel}')(trial)
+const c=song?core:Function('trial',src+'\nreturn {createMatch,resolveRound,publicView,chooseLevel}')(trial)
 const version=core.captainRulesVersion
 // Probe a coordinated opening against a holding opponent. A player can
 // bank the XP early but cannot buy several promotions in the same turn.
@@ -79,10 +84,12 @@ function play(name,rival,method,map,seed,seat,mode){
  const draft=[alt?[other,id,...rest]:builds[name],opponents[rival]]
  Object.assign(trial,{mode,seat})
  let st=c.createMatch(draft,seed,map,version)
- assert(st.teams[0].hand.includes(draft[0][1]))
- // Use the same hand order under every rule. Seed parity sets the first candidate.
- const h=st.teams[0].hand,k=h.indexOf(draft[0][1])
- if(alt!==!!(seed%2))[h[0],h[k]]=[h[k],h[0]]
+ if(!fresh){
+  assert(st.teams[0].hand.includes(draft[0][1]))
+  // Use the same hand order under every rule. Seed parity sets the first candidate.
+  const h=st.teams[0].hand,k=h.indexOf(draft[0][1])
+  if(alt!==!!(seed%2))[h[0],h[k]]=[h[k],h[0]]
+ }
  const deal=st.teams.map(t=>t.hand.concat(t.pile).join(',')).join('/')
  if(seat)st.teams.reverse()
  const key=(seat?'r-':'')+id
@@ -133,8 +140,11 @@ for(const method of ['tactics','lookahead'])for(const [j,rival] of Object.keys(o
  const map=(j+Number(method==='lookahead'))%2?'strand':'valley'
  // Same deck length and same shuffle across all eight lineups.
  let seed=Math.floor(core.randomStream(391201+j*7919+(method==='lookahead'?131031:0))()*1e8)
- while(!c.createMatch([Parts,opponents[rival]],seed,map,version).teams[0].hand.includes(Parts[1]))seed++
+ // Independent follow-up with a normal opening hand. Only Mermaid is guaranteed.
+ if(fresh)seed+=724987
+ else while(!c.createMatch([Parts,opponents[rival]],seed,map,version).teams[0].hand.includes(Parts[1]))seed++
  for(const name of Object.keys(builds))for(const seat of [0,1]){
+  if(song&&builds[name][0]!=='mermaid')continue
   if(n++%count!==+shard)continue
   for(const mode of modes.length?modes:settings){
    assert(mode==='wait'||settings.includes(mode))

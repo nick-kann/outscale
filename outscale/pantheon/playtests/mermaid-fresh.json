@@ -1,0 +1,228 @@
+{
+  "lead": {
+    "all": {
+      "games": 128,
+      "before": {
+        "points": 47.5,
+        "score": 37.1,
+        "entered": 128,
+        "fell": 108,
+        "fellWithoutHealing": 75,
+        "healed": 47,
+        "hp": 170,
+        "sang": 29,
+        "repeated": 3,
+        "III": 45,
+        "IV": 23
+      },
+      "after": {
+        "points": 56,
+        "score": 43.8,
+        "entered": 128,
+        "fell": 80,
+        "fellWithoutHealing": 50,
+        "healed": 61,
+        "hp": 243,
+        "sang": 36,
+        "repeated": 8,
+        "III": 63,
+        "IV": 40
+      },
+      "better": 27,
+      "same": 83,
+      "worse": 18
+    },
+    "normal": {
+      "games": 64,
+      "before": {
+        "points": 21.5,
+        "score": 33.6,
+        "entered": 64,
+        "fell": 53,
+        "fellWithoutHealing": 33,
+        "healed": 28,
+        "hp": 115,
+        "sang": 18,
+        "repeated": 3,
+        "III": 25,
+        "IV": 15
+      },
+      "after": {
+        "points": 31,
+        "score": 48.4,
+        "entered": 64,
+        "fell": 36,
+        "fellWithoutHealing": 23,
+        "healed": 33,
+        "hp": 159,
+        "sang": 21,
+        "repeated": 5,
+        "III": 33,
+        "IV": 25
+      },
+      "better": 15,
+      "same": 44,
+      "worse": 5
+    },
+    "hard": {
+      "games": 64,
+      "before": {
+        "points": 26,
+        "score": 40.6,
+        "entered": 64,
+        "fell": 55,
+        "fellWithoutHealing": 42,
+        "healed": 19,
+        "hp": 55,
+        "sang": 11,
+        "repeated": 0,
+        "III": 20,
+        "IV": 8
+      },
+      "after": {
+        "points": 25,
+        "score": 39.1,
+        "entered": 64,
+        "fell": 44,
+        "fellWithoutHealing": 27,
+        "healed": 28,
+        "hp": 84,
+        "sang": 15,
+        "repeated": 3,
+        "III": 30,
+        "IV": 15
+      },
+      "better": 12,
+      "same": 39,
+      "worse": 13
+    },
+    "Chorus": {
+      "games": 32,
+      "before": {
+        "points": 10,
+        "score": 31.3,
+        "entered": 32,
+        "fell": 25,
+        "fellWithoutHealing": 13,
+        "healed": 17,
+        "hp": 57,
+        "sang": 11,
+        "repeated": 1,
+        "III": 15,
+        "IV": 7
+      },
+      "after": {
+        "points": 13.5,
+        "score": 42.2,
+        "entered": 32,
+        "fell": 16,
+        "fellWithoutHealing": 9,
+        "healed": 18,
+        "hp": 63,
+        "sang": 11,
+        "repeated": 2,
+        "III": 13,
+        "IV": 10
+      },
+      "better": 8,
+      "same": 21,
+      "worse": 3
+    },
+    "Crossfire": {
+      "games": 32,
+      "before": {
+        "points": 9,
+        "score": 28.1,
+        "entered": 32,
+        "fell": 28,
+        "fellWithoutHealing": 17,
+        "healed": 15,
+        "hp": 67,
+        "sang": 11,
+        "repeated": 1,
+        "III": 17,
+        "IV": 10
+      },
+      "after": {
+        "points": 11.5,
+        "score": 35.9,
+        "entered": 32,
+        "fell": 22,
+        "fellWithoutHealing": 14,
+        "healed": 17,
+        "hp": 78,
+        "sang": 12,
+        "repeated": 4,
+        "III": 22,
+        "IV": 19
+      },
+      "better": 7,
+      "same": 20,
+      "worse": 5
+    },
+    "Escort": {
+      "games": 32,
+      "before": {
+        "points": 15.5,
+        "score": 48.4,
+        "entered": 32,
+        "fell": 29,
+        "fellWithoutHealing": 24,
+        "healed": 8,
+        "hp": 19,
+        "sang": 4,
+        "repeated": 0,
+        "III": 6,
+        "IV": 4
+      },
+      "after": {
+        "points": 16,
+        "score": 50,
+        "entered": 32,
+        "fell": 21,
+        "fellWithoutHealing": 14,
+        "healed": 15,
+        "hp": 65,
+        "sang": 9,
+        "repeated": 1,
+        "III": 15,
+        "IV": 8
+      },
+      "better": 6,
+      "same": 20,
+      "worse": 6
+    },
+    "Undercurrent": {
+      "games": 32,
+      "before": {
+        "points": 13,
+        "score": 40.6,
+        "entered": 32,
+        "fell": 26,
+        "fellWithoutHealing": 21,
+        "healed": 7,
+        "hp": 27,
+        "sang": 3,
+        "repeated": 1,
+        "III": 7,
+        "IV": 2
+      },
+      "after": {
+        "points": 15,
+        "score": 46.9,
+        "entered": 32,
+        "fell": 21,
+        "fellWithoutHealing": 13,
+        "healed": 11,
+        "hp": 37,
+        "sang": 4,
+        "repeated": 1,
+        "III": 13,
+        "IV": 3
+      },
+      "better": 6,
+      "same": 22,
+      "worse": 4
+    }
+  }
+}

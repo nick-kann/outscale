@@ -64,7 +64,7 @@ The 1,280 games include 24 captains, eight per class. Each has two ten-card line
 
 Bots use general tactics. A human may time a cast for XP or plan a different deck around it. Each captain has just 16 starts per trigger. Results from swapped seats and repeated deals are related. Small score changes need more evidence. In the [results](class-results.json), each captain’s arrays give score points, times earning three XP and times buying IV, in that order. The two lineup arrays use their original trigger.
 
-Use Node 24 from the repository root. All experimental changes happen inside the simulation process. For parallel runs, replace 0 and 1 with each shard index and the total shard count. Give the [report](class-report.cjs) all shards.
+Use Node 24 from the repository root at [pass nine](https://github.com/nick-kann/outscale/tree/6297d4154d500f3e951822196da37d1a34abd11e). All experimental changes happen inside the simulation process. For parallel runs, replace 0 and 1 with each shard index and the total shard count. Give the [report](class-report.cjs) all shards.
 
 ```bash
 suite=outscale/pantheon/playtests
