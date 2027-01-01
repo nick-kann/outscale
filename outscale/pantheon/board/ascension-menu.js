@@ -88,8 +88,7 @@ function showCaptainCard(id,rank=0,appoint){
     (i?'<small>'+i+' XP · '+(i===3?3:2)+' energy</small>':'')+'</h3>'+
     '<p>'+captainRankText(id,i+1)+'</p>'+
     (i===0?'<canvas width="288" height="164" class="rankExample" aria-hidden="true"></canvas>':'')+
-    '</div></section>').join('')+
-  '<p><b>Strategy</b> · '+kit.plan+'</p><p><b>Counter</b> · '+kit.counter+'</p></div>'+
+    '</div></section>').join('')+'</div>'+
   '<div class="rankActions"><button autofocus>Close</button>'+(appoint?'<button>'+crownIcon()+'Make captain</button>':'')+'</div>'
  document.body.append(dialog)
  dialog.onkeydown=e=>e.stopPropagation()

@@ -58,6 +58,7 @@ def check(browser, width, height):
         inspectDeckFighter(button)
         const dialog=showCaptainCard('r-'+id)
         const ok=dialog.querySelector('h2').textContent===heroName(id) &&
+          dialog.querySelector('.rankList').lastElementChild.dataset.rank==='4' &&
           dialog.querySelector('[data-rank="1"] p').textContent===ascensionText(id) &&
           ['awaken','ascend'].every((form,i)=>dialog.querySelectorAll('[data-rank] p')[i+2].textContent.includes(fighterKits[id][form])) &&
           fits(dialog) && fits(dialog.querySelector('.rankList')) && fits($('inspect')) &&
