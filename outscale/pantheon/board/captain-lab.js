@@ -38,11 +38,15 @@ function popup(html){
 const kitOf=id=>fighterKits[baseId(id)]
 const titleOf=id=>kitOf(id).title||cards[id][5]
 function mixedCard(id){
+ const latest=Object.entries(guardTrial.decks).filter(([name])=>presets[name]?.[0]===baseId(id))
+ if(latest.length)return latest.map(([name,r])=>`<details><summary>Collection test · ${name}</summary>
+  <p>Team score · ${r.full.score}% with the original deck and ${r.four.score}% with four Common replacements.</p>
+  <small>64 Hard games per group. See Results for the full comparison.</small></details>`).join('')
  if(revised.has(baseId(id))){
   const [name,r]=Object.entries(payoffTrial.decks).find(([name])=>presets[name]?.[0]===baseId(id))
   return `<details><summary>Collection test · ${name}</summary>
    <p>Team score · ${r.after.full}% with the original deck and ${r.after.four}% with four Common replacements.</p>
-   <small>64 Hard games per group. Includes games spent in hand. See Results for the full comparison.</small></details>`
+   <small>Pass seven · 64 Hard games per group. Includes games spent in hand. See Results for the full comparison.</small></details>`
  }
  if(baseId(id)==='dracula'){
   const r=collectionTrial.decks.Coffin
@@ -102,7 +106,7 @@ const strategies={
  Duel:'Hook a defender into Achilles’s lane. Guard all three rear tiles. At III all forward angles are safe. At IV only rear attacks hurt.',
  Phalanx:'March Achilles with Tin and Alexander. Cover his rear diagonals. Force the formation apart with pulls.',
  Breakaway:'Push straight with Achilles while Peter and Aladdin jump down the other lane. Watch for a rival landing behind Achilles.',
- Flankers:'Jump over Achilles with Aladdin or Peter. Next round, attack from any marked rear tile to kill through shields. He can dash out of reach.',
+ Flankers:'Jump over Achilles with Aladdin or Peter. Next round, attack from any marked rear tile to kill through shields. Watch for a defender who can intercept the hit.',
  Broadside:'Let Hook, Ahab and Piper bring enemies together. Sweep the group with Thor or Cerberus. Avoid lining up.',
  Stowaway:'Let Odysseus deliver Cerberus to bite a crowd, or sneak in a runner if they spread out. Keep one slot free.',
  Mirrors:'Walk Perseus into a firing lane. Reflect a distant basic with Mirror Shield while Aladdin jumps past. Wait out the mirror or strike up close.',
@@ -211,7 +215,6 @@ const who=id=>owner(id)+' · '+short(id)
 function describe(o,id){
  if(o.kind==='hold')return o.choice?'Hold · '+o.choice:'Hold'
  if(o.kind==='monte')return 'Monte · '+label(o.k)+' + '+label(o.second)+(o.real==null?'':' · ♛ '+label(o.real))
- if(o.skill&&baseId(id)==='achilles')return 'Spear · '+label(o.k)
  if(o.kind==='leonardo')return `Pulley · ${short(o.victim)} to ${label(o.landing)} · ${o.other?'Attack '+short(o.other)+' '+label(o.order.k):'Hold'}`
  if(o.kind==='vanish')return 'Vanish'
  const act=o.skill?(o.kind==='sentence'?'Death Sentence':titleOf(id)):o.follow?'Follow':o.tileShot?'Aim':category(o)
@@ -220,6 +223,7 @@ function describe(o,id){
   o.targets?.map(short).join(' + '),o.hits?.map(h=>short(h.victim)+' −'+h.amount).join(', ')].filter(Boolean).join(' · ')
 }
 function chargeText(u){
+ if(baseId(u.id)==='achilles')return 'Passive'
  if(baseId(u.id)==='reaper'&&u.ready)return u.rank===4?(u.souls?'Ready':'No souls'):'Passive'
  return u.ready?'Ready':'Spent'
 }
@@ -540,9 +544,16 @@ function results(){
  const count=(name,key)=>Object.values(groups[name]).reduce((n,r)=>n+r[key],0)
  const study7=payoffTrial.decks
  const {Duel,Highway,Monte,Parts,Flank}=study7
- popup(`<div class="eyebrow">Seventh pass · ${payoffTrial.games.toLocaleString('en-US')} Hard games</div>
+ const latest=guardTrial.decks
+ popup(`<div class="eyebrow">Eighth pass · ${guardTrial.games} Hard games</div>
+  <h2>Achilles without Spear</h2>
+  <p>Achilles now relies on his guard and basic attacks. Duel scored ${latest.Duel.all.score}% across both collections, down from ${Duel.after.score}%. Against Flankers alone the full deck scored ${latest.Flank.full.score}%.</p>
+  ${table(Object.entries(latest).filter(([,r])=>r.four).map(([name,r])=>[name,r.full.score+'%',r.four.score+'%']),'Full','4 swaps')}
+  <small>64 games per cell. Four teammates were replaced with Commons close in cost. Draws count half.</small>
+  <p>Hook cast in ${latest.Keelhaul.all.cast} of 128 Keelhaul games and ${latest.Broadside.all.cast} of 128 Broadside games. Monster collected both parts in ${latest.Parts.all.both} of 128 games.</p>
+  <div class="eyebrow">Earlier rules · Seventh pass · ${payoffTrial.games.toLocaleString('en-US')} Hard games</div>
   <h2>Did the tricks pay off?</h2>
-  ${table(Object.entries(study7).map(([name,r])=>[name==='Flank'?'Duel vs Flankers':name,pct(r.before.score),pct(r.after.score)]),'Before','Now')}
+  ${table(Object.entries(study7).map(([name,r])=>[name==='Flank'?'Duel vs Flankers':name,pct(r.before.score),pct(r.after.score)]),'Pass 6','Pass 7')}
   <small>Same deals and seats. Each deck played 64 games with its full list and 64 with four Common replacements per version. Duel also played 64 games against Flankers with its full list. Draws count half. Small differences can easily reverse.</small>
   <h3>What changed?</h3>
   <p><b>Achilles</b> blocked damage in ${Duel.after.guarded} games and reached IV in ${Duel.after.fourth}. Rivals landed ${Duel.after.heel} heel executions, previously ${Duel.before.heel}. Flankers landed another ${Flank.after.heel} in the separate matchup.</p>

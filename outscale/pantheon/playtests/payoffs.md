@@ -1,5 +1,7 @@
 # Do the trick decks pay off?
 
+**Historical comparison.** The [current lab](guard.md) removed Spear and its refreshes.
+
 [Captain Lab pass seven](../captains.md#seventh-pass) · [Deck lists and example positions](trick-ideas.md) · [All counts](payoff-results.json)
 
 We replayed 576 Hard bot games with the previous rules and 576 with the new ones. The last two columns split the new score by collection. Each row follows one team. Draws earn half a win.
@@ -39,17 +41,19 @@ No change to the 20-round limit, promotion or recruitment costs, Dracula’s cof
 
 ## Reproduce the matched comparison
 
-Run from the repository root with Node 24 and Bash. The Node trial also accepts a zero-based shard and shard count. The previous engine runs from an archive. No checkout change is needed.
+Run from the repository root with Node 24 and Bash. The Node trial also accepts a zero-based shard and shard count. Both earlier engines run from archives. No checkout change is needed.
 
 ```bash
 suite=outscale/pantheon/playtests
 board=outscale/pantheon/board
 tmp=$(mktemp -d)
 git archive d7d0944 outscale/roster-v8.json "$board/*.js" "$board/*.cjs" "$board/*.json" "$suite/fighter-results.md" outscale/pantheon/{board-abilities,board-v6,collection-ideas}.md | tar -x -C "$tmp"
+mkdir "$tmp/v7"
+git archive b7381e1 outscale/roster-v8.json "$board/*.js" "$board/*.cjs" "$board/*.json" "$suite/fighter-results.md" outscale/pantheon/{board-abilities,board-v6,collection-ideas}.md | tar -x -C "$tmp/v7"
 for batch in 0 1
 do
   FRESH=$batch SIXTH_CORE="$tmp/$board/core.cjs" node "$suite/payoff-trial.cjs" > "$tmp/old-$batch"
-  FRESH=$batch node "$suite/payoff-trial.cjs" > "$tmp/new-$batch"
+  FRESH=$batch SEVENTH_CORE="$tmp/v7/$board/core.cjs" node "$suite/payoff-trial.cjs" > "$tmp/new-$batch"
 done
 node "$suite/payoff-report.cjs" "$tmp"/{old,new}-{0,1} > "$tmp/report.json"
 diff -u "$suite/payoff-results.json" "$tmp/report.json"

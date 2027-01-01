@@ -1,6 +1,6 @@
 # Pantheon captain progression and fighter reworks
 
-**Playable solo experiment.** [Build and open Captain Lab](board/README.md#build-and-play) to try any of the 90 fighters or [compare the latest changes](playtests/payoffs.md). The [live game](board/RULES.md) and friend rooms still create v12 matches. Keep their card tables and saved rules intact.
+**Playable solo experiment.** [Build and open Captain Lab](board/README.md#build-and-play) to try any of the 90 fighters or [compare the latest changes](playtests/guard.md). The [live game](board/RULES.md) and friend rooms still create v12 matches. Keep their card tables and saved rules intact.
 
 [Backlog](../roadmap.md#devlog-and-backlog) · [Shared board handoff](PANTHEON-HANDOFF.md) · [Current match settings](board-design.md#match-settings)
 
@@ -25,11 +25,17 @@ The first six drafts became working kits. The roster browser shows price, base s
 
 **Make support repeatable.** [Twelve ordinary recruits](support.md) can heal or shield teammates repeatedly. Let a healer help while the team advances. Holding position can still pay more when several allies are hurt. Use the forecast to decide whether to risk a formation and the [replay measurements](playtests/captains-2.md#support-in-56-infirmary-games) to distinguish a grant from HP actually saved.
 
+## Eighth pass
+
+The solo lab uses `pantheon-captains-8` and `pantheon-bases-8`. Achilles has a passive guard and no active skill. His basic deals 4 damage, rising to 5 at III. Guard the three marked rear tiles before advancing. A melee hit from one of them lands before ordinary movement. Pulls, freezes and friendly protection still matter.
+
+**Balance by role.** A deck can score below half and still give its captain a distinctive, competitive plan. Look for repeated trouble using the trick, dependence on scarce teammates or poor performance across several plausible teams before buffing a fighter. Compare original lineups with affordable substitutions. [See the guard, pull and grave tests](playtests/guard.md).
+
 ## Seventh pass
 
-The solo lab uses `pantheon-captains-7` and `pantheon-bases-7`. Keep v12 rooms and saves separate. Read the [matched comparisons](playtests/payoffs.md) and [playable examples](playtests/trick-ideas.md).
+The earlier lab used `pantheon-captains-7` and `pantheon-bases-7`. Keep v12 rooms and saves separate. Read the [matched comparisons](playtests/payoffs.md) and [playable examples](playtests/trick-ideas.md).
 
-- **Achilles** blocks damage straight ahead from rank I, then all forward angles at III. At IV only hits from behind can hurt him. The three marked rear tiles remain lethal to a named basic. Spear and its two refreshes stay. Control and movement effects still work.
+- **Achilles** blocks damage straight ahead from rank I, then all forward angles at III. At IV only hits from behind can hurt him. The three marked rear tiles remain lethal to a named basic. This version still included Spear and two refreshes. Control and movement effects still work.
 - **Sun Wukong** can reveal with a basic worth +2 damage per surviving decoy. The enemy can still spoil the split or remove the copies before he fires.
 - **Frankenstein’s Monster** can take parts from either side. Even an ordinary melee fighter supplies 3 ATK. A rival on the grave denies collection.
 - **Jack Frost** gains 2 shield for laying ice and gives 2 shield to friendly riders. Both sides can still ride it.

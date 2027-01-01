@@ -264,7 +264,7 @@ function exchange(state,plans,record=true){
  function wound(id,v,n,phase,pierce=false,bypass=false,origin,spirit,basic=false,heel=false){
   const t=work[v]
   if(!t||stone.has(v)||n<=0)return 0
-  const guard=evolved&&!heel&&typeOf(v)==='achilles'&&achillesGuards(t,origin??work[id]?.k)?n:0
+  const guard=evolved&&!heel&&typeOf(v)==='achilles'&&fighterKits.achilles.guards(t,origin??work[id]?.k)?n:0
   let loss=n-guard
   if(!bypass){
    if(typeOf(v)==='tin'&&t.ready&&distance(origin??(work[id]||board[id]||t).k,t.k)>1){

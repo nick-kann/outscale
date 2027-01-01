@@ -51,13 +51,15 @@ test('39 Rare and Legendary cards resolve on either seat at all ranks, including
    s.board[id].rank=rank
    const options=skills(s,id)
    eq(new Set(options.map(c.optionKey)).size,options.length,type)
-   const action=type==='werewolf'?hit(c.label(s.board[side?'hercules':'r-hercules'].k)):cast()
+   const action=['werewolf','achilles'].includes(type)?hit(c.label(s.board[side?'hercules':'r-hercules'].k)):cast()
    const {scene}=play(s,{[id]:action})
-   assert.ok(scene.fired.includes(id),type)
+   eq(scene.fired.includes(id),type!=='achilles',type)
+   if(type==='achilles')eq(options.some(o=>o.skill),false)
    if(rank===2||rank===3){
     s.board[id].ready=false
     const {next}=play(s,{},+side)
     eq(next.board[id].rank,rank+1,type)
+    if(type==='achilles')eq(next.board[id].ready,false)
     eq(next.teams[+side].rank,rank+1,type)
     eq(next.teams[+side].energy,9,type)
    }
@@ -228,17 +230,20 @@ test('The guard widens on promotion. A rear shot still hurts and control still w
  const pin=setup(4,[['achilles','D4'],['r-medusa','E4']])
  eq(play(pin,{achilles:step('D3'),'r-medusa':cast('D4')}).next.board.achilles.k,tile('D4'))
 })
-test('Spear hits before melee and refreshes only when promoted to III or IV',()=>{
- const s=setup(2,[['achilles','C4'],['r-beowulf','E4']])
- const p=play(s,{achilles:cast('E4')},0)
- eq(p.next.board.achilles.k,tile('D4'))
- eq(p.next.board.achilles.ready,true)
- eq(p.next.board['r-beowulf'].hp,3)
- eq(p.next.marks.some(m=>m.kind==='duel'),false)
- const q=play(p.next,{achilles:cast('E4'),'r-beowulf':hit('D4')})
- eq(q.next.board['r-beowulf'],undefined)
- eq(q.next.board.achilles.ready,false)
- eq(play(q.next,{},0).next.board.achilles.ready,true)
+test('Achilles has no active order in either lab. The v12 Duel and dash stay legal only in v12',()=>{
+ for(const target of ['D4','E4']){
+  const s=setup(1,[['achilles','C4'],['r-beowulf',target]])
+  s.version=c.rulesVersion
+  const old=skills(s,'achilles').find(o=>o.skill)
+  assert.ok(old)
+  for(const version of [c.baseTrialVersion,c.captainRulesVersion]){
+   s.version=version
+   const options=skills(s,'achilles')
+   eq(options.some(o=>o.skill),false)
+   eq(options.some(o=>o.kind==='hit'),target==='D4')
+   assert.throws(()=>c.validate(s,0,{orders:{achilles:old}}))
+  }
+ }
 })
 test('Only Achilles exposes rear diagonals to melee in the lab. No edge wrap or extra v12 reach',()=>{
  for(const from of ['C3','C5']){
@@ -269,14 +274,14 @@ test('The heel kills through shields, even for a weak ranged basic. Skills and l
  const long=setup(4,[['achilles','D4'],['r-robin','B4']])
  eq(play(long,{'r-robin':hit('D4')}).next.board.achilles.hp,9)
 })
-test('A canceled or redirected hit never transfers a heel execution. A dash can leave melee range',()=>{
+test('A canceled or redirected hit never transfers a heel execution. Walking is too late to dodge melee',()=>{
  const s=setup(4,[['achilles','D4'],['r-mulan','C4'],['monster','D3'],['r-beowulf','F4'],['medusa','B4']])
  const attack={'r-mulan':hit('D4')}
  const guarded=play(s,{...attack,monster:cast('D4')})
  eq(guarded.next.board.monster.hp,c.cards.monster[2]-2)
  eq(guarded.next.board.achilles.hp,11)
  eq(play(s,{...attack,medusa:cast('C4')}).next.board.achilles.hp,11)
- eq(play(s,{...attack,achilles:cast('F4')}).next.board.achilles.hp,11)
+ eq(play(s,{...attack,achilles:step('E4')}).next.board.achilles,undefined)
 })
 test('A same-round displacement cannot set up a surprise execution',()=>{
  const s=setup(4,[['achilles','D4'],['r-robin','B4'],['r-leonardo','B3']])

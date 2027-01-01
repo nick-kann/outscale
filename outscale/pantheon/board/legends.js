@@ -363,12 +363,17 @@ const legendKits={
  // Rare captains
  achilles:{
   class:'Warrior',title:'Achilles’ Heel',
-  base:'Block all damage from straight ahead in your row. A basic from any of the three tiles behind you kills through shields. Even melee can hit those diagonals. Spear hits for 4 one tile ahead, or two with a dash into the empty gap.',
-  awaken:'Block damage from anywhere in front, including diagonals. Ready Spear.',
-  ascend:'Only damage from behind can hurt you. The three heel tiles stay lethal. Ready Spear.',
-  plan:'Hug the edge to expose fewer tiles. Cover your rear before you dash.',
+  base:'Passive. Block all damage from straight ahead in your row. A basic from any of the three tiles behind you kills through shields. Even melee can hit those diagonals.',
+  awaken:'Block damage from anywhere in front, including diagonals.',
+  ascend:'Only damage from behind can hurt you. The three heel tiles stay lethal.',
+  plan:'Hug the edge to expose fewer tiles. Keep an ally behind you as you advance.',
   counter:'Leap over him, then attack from his heel next round. Side hits work until IV. Pulls and freezes still work.',
-  end(c,u){if(u.rank>=3&&c.promoted.has(u.id))u.ready=true}
+  // Use the impact origin for remote strikes. Only IV blocks a sourceless hazard.
+  guards(u,k){
+   if(k==null)return u.rank===4
+   const depth=(X(k)-X(u.k))*forward(u)
+   return u.rank===4?depth>=0:depth>0&&(u.rank===3||Y(k)===Y(u.k))
+  }
  },
  arthur:{
   class:'Conqueror',

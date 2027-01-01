@@ -166,7 +166,7 @@ function orderWeight(u,o,board,style,round,marks,index,exposed){
   for(const t of them)if(baseId(t.id)==='achilles'){
    if(isBasic(o)&&o.victim===t.id){
     if(atHeel(t,u.k))val+=100
-    else if(achillesGuards(t,u.k))val-=25
+    else if(fighterKits.achilles.guards(t,u.k))val-=25
    }
    if(o.to!=null&&atHeel(t,k))val+=8
   }
@@ -372,7 +372,7 @@ function signatureValue(u,o,board,index){
  case 'tesla':case 'snowqueen':return them.some(t=>[o.k,o.second].includes(inFront(t)))?10:-2
  case 'einstein':return (basicBlocker(board,board[o.link].k,v.k,tiles,u.foe)||distance(board[o.link].k,v.k)>basicRange(board[o.link])**2)?9+(v.hp<=cards[o.link][3]?10:0):-6
  case 'earhart':return us.some(a=>a!==u&&distance(a.k,o.k)<=basicRange(a)**2&&basicBlocker(board,a.k,o.k,tiles,a.foe))?10:-4
- case 'achilles':return evolutionRules(index.version)?(o.to!=null?12:6):v.hp>3&&u.hp>3&&cards[v.id][3]>=2?13:0
+ case 'achilles':return v.hp>3&&u.hp>3&&cards[v.id][3]>=2?13:0
  case 'odin':return 4
  case 'spartacus':return v.hp<=2&&(X(v.k)-X(k))*f>=0?7:0
  case 'blackbeard':return o.hits.length>1?4:0

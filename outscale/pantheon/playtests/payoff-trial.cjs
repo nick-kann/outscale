@@ -1,12 +1,13 @@
-// Repeat the dispersed deals of the collection study. Observe triggers, not
-// just outcomes. Use the previous core from d7d0944 for the matched control.
+// Pass eight uses the same deals and replacements as pass seven. For the
+// historical six vs seven study, supply the archived core described in payoffs.md.
 const assert=require('node:assert/strict')
-const c=require(process.env.SIXTH_CORE||'../board/core.cjs')
+const c=require(process.env.SIXTH_CORE||process.env.SEVENTH_CORE||'../board/core.cjs')
 const old=!!process.env.SIXTH_CORE
-assert.equal(c.captainRulesVersion,old?'pantheon-captains-6':'pantheon-captains-7')
-const {Duel}=require('../board/trick-decks.json')
+const current=!old&&!process.env.SEVENTH_CORE
+assert.equal(c.captainRulesVersion,old?'pantheon-captains-6':current?'pantheon-captains-8':'pantheon-captains-7')
+const {Duel,Keelhaul}=require('../board/trick-decks.json')
 const {Highway,Monte,Parts}=require('../board/collection-decks.json')
-const {Flankers}=require('../board/formation-decks.json')
+const {Flankers,Broadside}=require('../board/formation-decks.json')
 const rivals=require('../board/captain-decks.json')
 const seeds=require('./payoff-seeds.cjs')
 const fill=require('./collection-fill.cjs')
@@ -16,13 +17,15 @@ function play(name,base,gaps,d,seat){
  const id=(seat?'r-':'')+base[0]
  let state=c.createMatch(teams,seed,d%16<8?'valley':'strand',c.captainRulesVersion)
  if(seat)state.teams.reverse()
- const g={old,name,seed,seat,rival,missing:gaps.length,fielded:0,active:0,third:0,fourth:0,cross:0,
+ const g={old,name,cast:0,seed,seat,rival,missing:gaps.length,fielded:0,active:0,third:0,fourth:0,cross:0,
   guarded:0,special:0,heel:0,open:0,tries:0,ride:0,rivalRide:0,iceShield:0,looted:0,
   split:0,popped:0,tricked:0,anyGrave:0,validGrave:0,near:0,enemyNear:0,graft:0,both:0,used:0}
  while(state.winner===null){
   const {board,marks,round}=state
   const plans=[0,1].map(s=>c.chooseLevel('lookahead',c.publicView(state,s),'balanced',seed*43+round*2+(s^seat),teams[s^seat],{},672))
   const {scene,next}=c.resolveRound(state,plans)
+  if(current&&base[0]==='achilles')assert(!scene.orders[id]?.skill)
+  if(scene.events.some(e=>e.id===id&&e.phase==='cast'))g.cast=1
   if(scene.spent[seat].includes(base[0]))g.fielded=1
   if(next.teams[seat].rank>=3)g.third=1
   if(next.teams[seat].rank===4)g.fourth=1
@@ -82,6 +85,7 @@ function play(name,base,gaps,d,seat){
 const [shard='0',count='1']=process.argv.slice(2)
 let i=0
 const start=process.env.FRESH==='1'?32:16
-for(let d=start;d<start+16;d++)for(const [name,deck] of Object.entries({Parts,Duel,Monte,Highway,Flank:Duel}))
+const decks=current?{Duel,Keelhaul,Broadside,Parts,Flank:Duel}:{Parts,Duel,Monte,Highway,Flank:Duel}
+for(let d=start;d<start+16;d++)for(const [name,deck] of Object.entries(decks))
  for(const gaps of name==='Flank'?[[]]:[[],[1,2,3+d%7,3+(d+3)%7]])
   for(const seat of [0,1])if(i++%count===+shard)console.log(JSON.stringify(play(name,deck,gaps,d,seat)))

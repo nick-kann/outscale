@@ -12,14 +12,6 @@ const toward=(k,t)=>Y(k)!==Y(t)?7*Math.sign(Y(t)-Y(k)):Math.sign(X(t)-X(k))
 const offset=(k,d)=>k+d>=0&&k+d<49&&distance(k,k+d)===1?k+d:null
 // The rear arc faces home. Compare coordinates so edges never wrap.
 const atHeel=(u,k)=>X(k)===X(u.k)-forward(u)&&Math.abs(Y(k)-Y(u.k))<=1
-const straightAhead=(u,k)=>Y(k)===Y(u.k)&&(k-u.k)*forward(u)>0
-// A standing attacker or a remote attack origin sets the angle at impact.
-// Hazards without a surviving source cannot bypass the final form.
-function achillesGuards(u,k){
- if(k==null)return u.rank===4
- const depth=(X(k)-X(u.k))*forward(u)
- return u.rank===4?depth>=0:u.rank===3?depth>0:straightAhead(u,k)
-}
 const waveAxis=o=>o.choice.endsWith('Across')?1:7
 function waveLanding(caster,k,o){
  return offset(k,o.choice.startsWith('Pull')?toward(k,caster.k):forward(caster))
@@ -279,8 +271,8 @@ function additionalOrders(out,u,board,index,round,hand){
    case 'genghis':if(d===1)strike(v,tiles[offset(t,t-k)]?.foe===foe?4:1);break
    case 'bunyan':case 'dracula':case 'spartacus':case 'zorro':if(d===1)strike(v,type==='zorro'?1:2);break
    case 'achilles':
-    if(lab&&d===1&&straightAhead(u,t))strike(v,4)
-    else if(!lab&&d===1&&round<20)cast(v)
+    if(lab)break // Achilles’ Heel is entirely passive.
+    if(d===1&&round<20)cast(v)
     else if(!legacy&&!u.frozen&&t===k+2*f&&d===4&&vacant(k+f))strike(v,4,{to:k+f})
     break
    case 'puss':if(d===1&&cards[v.id][1]>cards[id][1])cast(v);break
