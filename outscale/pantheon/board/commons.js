@@ -8,9 +8,6 @@ const commonMoved=(c,u)=>u.k!==c.board[u.id].k
 const commonForward=(c,u)=>c.orders[u.id]?.to===u.k+forward(u)
 const commonBasicHit=(c,u)=>c.damageLog.some(a=>a.id===u.id&&a.basic&&a.loss)
 const commonAscends=(c,u)=>u.rank===4&&c.promoted.has(u.id)
-function commonRetreats(c,u){
- return c.original.filter(v=>v.foe===u.foe&&v.id!==u.id&&progressOf(c.work[v.id])<progressOf(v))
-}
 function commonShot(c,u){
  return c.volley.find(a=>a.id===u.id&&!a.special)
 }
@@ -22,8 +19,8 @@ function commonShield(c,u){
 }
 // Automatic support selects by starting HP. Prefer the most advanced
 // fighter on ties, then the upper row. Never depend on order entry.
-function commonPatient(c,u,radius2,wounded){
- return c.original.filter(v=>v.foe===u.foe&&v.id!==u.id&&distance(v.k,u.k)<=radius2&&(!wounded||hurt(v)))
+function commonPatient(c,u,radius2,wounded,recent=false){
+ return c.original.filter(v=>v.foe===u.foe&&v.id!==u.id&&distance(v.k,u.k)<=radius2&&(!wounded||hurt(v))&&(!recent||v.lost))
   .sort((a,b)=>a.hp-b.hp||progressOf(b)-progressOf(a)||Y(a.k)-Y(b.k))[0]
 }
 function repositionedAllies(c,u){
@@ -63,14 +60,14 @@ const commonKits={
  },
  alexander:{
   class:'Conqueror',
-  base:'When you march forward, give teammates advancing within 2 tiles 1 shield. Companion Charge gives them 2 instead.',
+  base:'Order a step forward to give every teammate within 2 tiles 1 shield. Companion Charge gives them 2 instead.',
   awaken:'Gain 2 shield yourself when marching with a companion.',
-  ascend:'Marching partners also bank 2 shield for next round.',
-  plan:'March shoulder to shoulder with Tortoise and Mulan.',
-  counter:'Split the march with a hook or strike while they turn.',
+  ascend:'Those teammates also bank 2 shield for next round.',
+  plan:'Advance past a firing line while Robin shoots from behind.',
+  counter:'Block the forward tile or pressure the other flank.',
   protect(c,u){
    if(!c.active(u.id)||!commonForward(c,u))return
-   const line=commonNearby(c,u,false,4).filter(t=>commonForward(c,t))
+   const line=commonNearby(c,u,false,4)
    for(const t of line)c.shield(t.id,c.skill(u.id)?2:1)
    if(line.length&&u.rank>=3)c.shield(u.id,2)
    if(u.rank===4)for(const v of line)c.carry(v.id,2)
@@ -109,16 +106,19 @@ const commonKits={
  },
  bigfoot:{
   class:'Commander',
-  base:'Step back with an adjacent wounded ally. Both spend their orders and need clear landings. Heal them for 2 before retreating.',
+  base:'Step back with an adjacent wounded ally. Both spend orders and need clear landings. Heal them for 2 before retreating. Each round, heal adjacent teammates for 1 at the end.',
   awaken:'Shield adjacent wounded allies for 1 at reveal.',
-  ascend:'Heal each wounded ally who ends beside you for 2.',
+  ascend:'Ready Safe Passage. Your end-of-round healing increases to 2 per neighbor.',
   plan:'Cycle wounded frontliners through the shelter of the woods.',
   counter:'Pull patients away or finish them before healing.',
   protect(c,u){
    if(c.skill(u.id))c.heal(c.orders[u.id].victim,2)
    if(commonAwake(c,u))for(const v of commonNearby(c,u))if(hurt(c.board[v.id]))c.shield(v.id,1)
   },
-  end(c,u){if(u.rank===4&&commonAwake(c,u))for(const v of commonNearby(c,u))c.heal(v.id,2)}
+  end(c,u){
+   if(commonAscends(c,u))u.ready=true
+   if(u.hp&&c.active(u.id))for(const v of commonNearby(c,u))c.heal(v.id,u.rank===4?2:1)
+  }
  },
  billy:{
   class:'Warrior',
@@ -194,15 +194,16 @@ const commonKits={
  },
  einstein:{
   class:'Commander',
-  awaken:'Adjacent ranged allies gain 1 shield when they use a basic.',
-  ascend:'After another ally lands a basic shot, ready Bent Light.',
-  plan:'Keep Robin beside Einstein for long shots through cover.',
+  base:'A ranged teammate within 2 fires a basic with +1 range through fighters and cover. Both spend their orders.',
+  awaken:'You and ranged teammates within 2 gain 1 shield when firing a basic.',
+  ascend:'Ready Bent Light now and when a teammate draws blood with a ranged basic.',
+  plan:'Set up Robin behind cover to shoot across the board.',
   counter:'Split the pair or use an ability move before shots land.',
   protect(c,u){
-   if(commonAwake(c,u))for(const v of commonNearby(c,u))if(cards[v.id][4]>1&&c.basic(v.id))c.shield(v.id,1)
+   if(commonAwake(c,u))for(const v of [u,...commonNearby(c,u,false,4)])if(cards[v.id][4]>1&&c.basic(v.id))c.shield(v.id,1)
   },
   end(c,u){
-   if(u.rank===4&&commonAwake(c,u)&&c.damageLog.some(a=>a.basic&&a.id!==u.id&&c.board[a.id]?.foe===u.foe&&cards[a.id][4]>1))u.ready=true
+   if(commonAscends(c,u)||u.rank===4&&commonAwake(c,u)&&c.damageLog.some(a=>a.basic&&a.id!==u.id&&c.board[a.id]?.foe===u.foe&&cards[a.id][4]>1))u.ready=true
   }
  },
  frost:{
@@ -312,18 +313,21 @@ const commonKits={
  },
  leonardo:{
   class:'Commander',
-  base:'Slide a holding ally 1 or 2 clear squares toward your row. They gain 2 shield before the slide.',
-  awaken:'Allies in your row gain 1 shield when they choose Hold.',
-  ascend:'Whenever another ally Holds, ready Pulley again.',
-  plan:'Slide a waiting guard between lanes. Bring Tortoise for a durable blocker.',
+  base:'Each round, give teammates in your row 1 shield. Pulley shields a holding ally for 2 and slides them 1 or 2 clear squares toward your row.',
+  awaken:'Your row grants 2 shield instead.',
+  ascend:'Ready Pulley every round. Its passenger also gets 2 shield next round.',
+  plan:'Pull a guard into your row, then protect them as they run ahead.',
   counter:'Pin the guard or force Leonardo to change rows.',
   protect(c,u){
-   if(c.skill(u.id))c.shield(c.orders[u.id].victim,2)
-   if(commonAwake(c,u))for(const v of c.original)if(v.id!==u.id&&v.foe===u.foe&&Y(v.k)===Y(u.k)&&c.holding(v.id))c.shield(v.id,1)
+   if(!c.active(u.id))return
+   if(c.skill(u.id)){
+    const id=c.orders[u.id].victim
+    c.shield(id,2)
+    if(u.rank===4)c.carry(id,2)
+   }
+   for(const v of c.original)if(v.id!==u.id&&v.foe===u.foe&&Y(v.k)===Y(u.k))c.shield(v.id,u.rank>=3?2:1)
   },
-  end(c,u){
-   if(u.rank===4&&commonAwake(c,u)&&c.original.some(v=>v.id!==u.id&&v.foe===u.foe&&c.holding(v.id)))u.ready=true
-  }
+  end(c,u){if(u.rank===4)u.ready=true}
  },
  leonidas:{
   class:'Commander',
@@ -373,14 +377,19 @@ const commonKits={
  },
  mermaid:{
   class:'Commander',
-  awaken:'Retreating allies gain 2 shield before shots.',
-  ascend:'Ready Undertow on ascension and whenever another ally retreats.',
+  base:'Pull a teammate ahead of you back up to 2 clear tiles. They can Hold or fire a basic from their original position during Abilities.',
+  awaken:'Teammates who shift sideways or retreat gain 2 shield before shots.',
+  ascend:'Ready Undertow every round. The basic fired during the pull deals +2.',
   plan:'Pull a fragile Robin out of melee as his shot fires.',
   counter:'Block the retreat path or displace the intended target.',
-  move(c,u){if(commonAwake(c,u))for(const v of commonRetreats(c,u))c.shield(v.id,2)},
-  end(c,u){
-   if(commonAscends(c,u)||u.rank===4&&commonAwake(c,u)&&commonRetreats(c,u).length)u.ready=true
-  }
+  move(c,u){if(commonAwake(c,u))for(const v of repositionedAllies(c,u))c.shield(v.id,2)},
+  volley(c,u){
+   if(u.rank===4&&c.stage===0&&c.skill(u.id)){
+    const v=c.orders[u.id].victim
+    if(c.entered.some(m=>m.id===v&&m.source===u.id))for(const a of c.volley)if(a.id===v&&!a.special)a.n+=2
+   }
+  },
+  end(c,u){if(u.rank===4)u.ready=true}
  },
  monster:{
   class:'Commander',
@@ -474,9 +483,10 @@ const commonKits={
  nemo:{
   class:'Conqueror',
   awaken:'After changing rows, bank 2 shield for the next round.',
-  ascend:'Ready Dive on ascension and whenever you deal damage.',
+  ascend:'Ready Dive now and after a basic draws blood. Start with banked shield for +2 basic damage.',
   plan:'Change lanes underwater and fire before the next dive.',
   counter:'Trap the surfacing column or block his shot with cover.',
+  protect(c,u){if(u.rank===4&&u.aegis)commonPower(c,u,2)},
   end(c,u){
    if(u.rank>=3&&Y(u.k)!==Y(c.board[u.id].k))c.carry(u.id,2)
    if(commonAscends(c,u)||u.rank===4&&commonBasicHit(c,u))u.ready=true
@@ -484,13 +494,14 @@ const commonKits={
  },
  nightingale:{
   class:'Commander',
-  base:'Field Dressing heals 3 within 2. On a step or basic, heal the lowest-HP wounded teammate within 2 for 1. On Hold, heal all adjacent teammates for 1.',
+  base:'Field Dressing heals 3 within 2. On a step or basic, heal the lowest-HP wounded teammate within 2 for 1. Hold heals all adjacent teammates for 1. Gain 1 shield with a teammate ahead within 2.',
   awaken:'Give each patient 1 shield too, including full-health neighbors on Hold.',
-  ascend:'Ready Field Dressing. Each Hold restores the charge and heals Florence for 2.',
+  ascend:'Ready Field Dressing every round. Hold also heals Florence for 2.',
   plan:'March with Tin, then Hold between two wounded teammates.',
   counter:'Separate the patients or focus one before the next dressing.',
   protect(c,u){
    if(!c.active(u.id))return
+   if(commonNearby(c,u,false,4).some(v=>progressOf(v)>progressOf(u)))c.shield(u.id,1)
    if(c.skill(u.id)){
     if(u.rank>=3)c.shield(c.orders[u.id].victim,1)
     return
@@ -503,7 +514,7 @@ const commonKits={
    }
    if(held&&u.rank===4)c.heal(u.id,2)
   },
-  end(c,u){if(commonAscends(c,u)||u.rank===4&&c.active(u.id)&&c.holding(u.id))u.ready=true}
+  end(c,u){if(u.rank===4)u.ready=true}
  },
  pigs:{
   class:'Conqueror',
@@ -640,13 +651,19 @@ const commonKits={
  },
  toothfairy:{
   class:'Commander',
-  base:'Heal an ally who lost hearts last round for 2 while they Hold. Give them 2 shield too.',
+  base:'Heal the lowest-HP teammate hurt last round for 1 anywhere. Instead, use Lost Tooth on one such teammate who Holds for 2 HP and 2 shield.',
   awaken:'Allies who lost hearts last round gain 1 shield at reveal.',
   ascend:'Heal each surviving ally who lost hearts this round for 1 and ready Lost Tooth if any did.',
   plan:'Keep a line of cheap fighters alive through repeated chip shots.',
   counter:'Focus a single target or use displacement to open a lane.',
   protect(c,u){
-   if(c.skill(u.id)&&c.holding(c.orders[u.id].victim))c.shield(c.orders[u.id].victim,2)
+   if(!c.active(u.id))return
+   if(c.skill(u.id)){
+    if(c.holding(c.orders[u.id].victim))c.shield(c.orders[u.id].victim,2)
+   }else{
+    const v=commonPatient(c,u,Infinity,true,true)
+    if(v)c.heal(v.id,1)
+   }
    if(commonAwake(c,u))for(const v of c.original)if(v.foe===u.foe&&v.id!==u.id&&v.lost)c.shield(v.id,1)
   },
   end(c,u){

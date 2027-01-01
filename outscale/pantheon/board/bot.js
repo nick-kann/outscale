@@ -157,6 +157,7 @@ function orderWeight(u,o,board,style,round,marks,index,exposed){
    const patients=us.filter(v=>v!==u&&hurt(v)&&distance(v.k,u.k)<=4)
    const n=o.kind==='hold'?patients.filter(v=>distance(v.k,u.k)===1).length:Number(patients.length>0)
    val+=4*n
+   if(u.rank&&a<5&&us.some(v=>v!==u&&progressOf(v)>a&&distance(v.k,k)<=4))val+=5
   }
   if(type==='santa'&&o.to!=null)for(const v of us)if(v!==u&&hurt(v)&&Y(v.k)===Y(k))val+=3
  }
@@ -224,6 +225,12 @@ function positionScore(result,view,s,style,plan){
    const contact=them.some(v=>distance(u.k,v.k)<=r*r&&eventAllows(tiles.event,u.k,v.k)&&!basicBlocker(result.final,u.k,v.k,tiles,u.foe))
    const value=u.hp*1.7+(atk+(u.bonus||0))*2+r*1.25+(u.ready?1.65:0)+u.aegis+2
    if(u.rank)score+=5+3*(u.rank-1)+1.5*result.progress[+u.foe].xp
+   // Keep Florence behind a patient while building XP. A clear goal
+   // threat or a winning move still outweighs formation.
+   if(u.rank&&baseId(u.id)==='nightingale'&&p<5&&us.length>1){
+    if(us.some(v=>progressOf(v)>p&&distance(u.k,v.k)<=4))score+=7
+    else if(p>=2)score-=4
+   }
    score+=value*(self?style.material:1)
    score+=p*(staging&&p>=2?-1.2:2.45)*weight+(p>=3?(p-2)*4:0)
    let exposed=false

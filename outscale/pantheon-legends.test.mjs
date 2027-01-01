@@ -262,13 +262,16 @@ test('Genghis rewards closing the flank and Gilgamesh prefers a lane to himself'
  g.board.mulan=c.spawn('mulan',tile('B4'))
  eq(play(g,{gilgamesh:hit('D4')}).scene.damage,{'r-monster':5})
 })
-test('A wrong Deduction spends the charge and a correct one strikes before movement',()=>{
+test('Holmes hits on a correct prediction. IV recovers even from a miss',()=>{
  const s=setup(4,[['holmes','B2'],['r-hercules','D2']])
  const order={holmes:cast('D2',{choice:'Move'})}
  const correct=play(s,{...order,'r-hercules':step('C2')})
  eq(correct.scene.damage['r-hercules'],3)
  eq(correct.next.board.holmes.ready,true)
+ eq(play(s,order).next.board.holmes.ready,true)
+ s.board.holmes.rank=3
  eq(play(s,order).next.board.holmes.ready,false)
+ eq(play(s,{...order,'r-hercules':step('C2')}).scene.damage['r-hercules'],2)
 })
 test('Free Transformation on ascension immediately pierces shields and never stacks with an earlier change',()=>{
  const s=setup(3,[['jekyll','B2'],['r-hercules','D2']])
@@ -393,4 +396,23 @@ test('Anubis empowers a neighbor of a friendly grave. Poseidon punishes a predic
  const p=setup(3,[['poseidon','B2'],['r-monster','D3']])
  const shot={poseidon:{...hit('D2'),tileShot:true},'r-monster':step('D2')}
  eq(play(p,shot).scene.damage['r-monster'],c.cards.poseidon[3]+3)
+})
+
+test('Michael shields wounded teammates within two as an ordinary recruit',()=>{
+ const s=setup(1,[['mulan','F4'],['michael','C3'],['robin','E3',2],['monster','C6',4]])
+ eq(play(s).scene.shields,{robin:1})
+ s.version=c.rulesVersion
+ eq(play(s).scene.shields,{})
+})
+test('The hut and Happy Thought reach across two tiles only in the trial',()=>{
+ const b=setup(3,[['baba','B3'],['mulan','D3',2]])
+ const swap=play(b,{baba:cast('D3')})
+ eq([swap.next.board.mulan.k,swap.next.board.mulan.hp],[tile('B3'),4])
+ const p=setup(3,[['peter','B2'],['mulan','D2'],['r-monster','E2']])
+ const jump=play(p,{peter:cast('D2',{landing:tile('F2')})})
+ eq([jump.next.board.mulan.k,jump.next.board.mulan.aegis,jump.next.board.peter.aegis],[tile('F2'),1,1])
+ for(const [s,id] of [[b,'baba'],[p,'peter']]){
+  s.version=c.rulesVersion
+  eq(skills(s,id).some(o=>o.skill),false)
+ }
 })

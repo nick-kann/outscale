@@ -1,5 +1,7 @@
 # Captain Lab · second balance review
 
+**Historical results.** Use [the second revision](https://github.com/nick-kann/outscale/tree/c98863e5c44d061139ac5800b2671554596c4da8) to reproduce this page. See [the mixed deck study](mixed.md) for current cards and bots.
+
 **Keep healing on the move and the existing economy for human playtests.** Recurring team healing rose from 17 to 81 HP across the same 56 matchups. Infirmary still struggled to win with Florence leading. The clearest next test is whether a player can protect her long enough to promote her. For a balance check, pit Commons against Harvest and Olympus.
 
 [Play the lab](../board/README.md#build-and-play) · [22 revised fighters](../captains.md#second-pass) · [Support guide](../support.md) · [First pass](captains.md) · [Results](captain-results-2.json)

@@ -1,6 +1,6 @@
 # Pantheon captain progression and fighter reworks
 
-**Playable solo experiment.** [Build and open Captain Lab](board/README.md#build-and-play) to try any of the 90 fighters or [read the bot results](playtests/captains-2.md). The [live game](board/RULES.md) and friend rooms still create v12 matches. Keep their card tables and saved rules intact.
+**Playable solo experiment.** [Build and open Captain Lab](board/README.md#build-and-play) to try any of the 90 fighters or [read the bot results](playtests/mixed.md). The [live game](board/RULES.md) and friend rooms still create v12 matches. Keep their card tables and saved rules intact.
 
 [Backlog](../roadmap.md#devlog-and-backlog) · [Shared board handoff](PANTHEON-HANDOFF.md) · [Current match settings](board-design.md#match-settings)
 
@@ -13,7 +13,7 @@
 
 ## First fighter drafts
 
-The first six drafts became working kits. The roster browser shows price, base stats, XP condition, all four ranks, partners and a counter. Filter by rarity or class, or check **Show reworked base abilities only** to see all 29 mechanical changes from v12. Use **Updated in pass two** for the latest 22 fighters, including captain-only changes. Expand **Compare with v12** on a changed card. The Genie also has a wording clarification.
+The first six drafts became working kits. The roster browser shows price, base stats, XP condition, all four ranks, partners and a counter. Filter by rarity or class, or check **Show reworked base abilities only** to see all 33 mechanical changes from v12. Use **Updated in pass three** for the latest 12 fighters, including captain-only changes. Expand **Compare with v12** on a changed card. The Genie also has a wording clarification.
 
 | Roster | First deck to try | Source |
 |---|---|---|
@@ -23,7 +23,22 @@ The first six drafts became working kits. The roster browser shows price, base s
 
 **Keep the fantasy easy to read.** Start from one thing the fighter does well. Make the next form reward that same play, and give the rival an answer they can find on the board. Reaper’s additional resource buys a decision between sustained attack and a delayed strike. Most fighters can get by with a familiar action, positioning or timing.
 
-**Make support repeatable.** [Six ordinary recruits](support.md) can heal or shield teammates repeatedly. Let a healer help while the team advances. Holding position can still pay more when several allies are hurt. Use the forecast to decide whether to risk a formation and the [replay measurements](playtests/captains-2.md#support-in-56-infirmary-games) to distinguish a grant from HP actually saved.
+**Make support repeatable.** [Ten ordinary recruits](support.md) can heal or shield teammates repeatedly. Let a healer help while the team advances. Holding position can still pay more when several allies are hurt. Use the forecast to decide whether to risk a formation and the [replay measurements](playtests/captains-2.md#support-in-56-infirmary-games) to distinguish a grant from HP actually saved.
+
+## Third pass
+
+Use `pantheon-captains-3` and `pantheon-bases-3` for the solo experiment. Keep costs, XP, promotion bonuses, income and match limits fixed. Judge a starter collection by the different plans it can run and how often a Common earns a place in a mixed deck. Compare ordinary recruits with captains separately. The [mixed deck report](playtests/mixed.md) includes individual scores, deployment, the Hard follow-up and five new presets.
+
+| Fighter | Change to try |
+|---|---|
+| Bigfoot and Tooth Fairy | One treats adjacent survivors every round. The other heals a recently hurt teammate anywhere. Bigfoot also readies Safe Passage at IV. |
+| Leonardo and Michael | Protect a row or wounded teammates within 2 even after a signature is spent. III increases protection. At IV Pulley recharges every round and gives the passenger another shield next turn. |
+| Alexander | Order a forward step to protect teammates within 2, including stationary shooters. |
+| Florence | Keep a teammate ahead within 2 for personal protection. IV makes Field Dressing available every round. Bots now prefer this formation when she leads. |
+| Einstein and Mermaid | Bent Light reaches a shooter within 2. III protects ranged basics and IV restores Bent Light. Undertow can also pull a teammate on Hold. III rewards sidesteps as well as retreats. IV restores Undertow each round and boosts the rescued fighter’s shot. |
+| Nemo | Change rows to bank shield at III. Open a round protected at IV to hit for 2 extra with a basic. |
+| Baba Yaga and Peter Pan | Find partners within 2. Baba also heals resting allies within 2 at III. Peter can jump over enemies, and his III shield applies on jumps as well as follows. |
+| Sherlock Holmes | A correct prediction deals 2 at III, 3 at IV. At IV a miss no longer locks him out. |
 
 ## Second pass
 
@@ -40,7 +55,7 @@ A condition should reward something the team already wants to do. If a fighter n
 | Achilles, Anubis, Poseidon, Wicked Witch | Achilles wins a trade even in a crowd. Anubis also empowers neighbors of friendly graves. Poseidon punishes movement. Winged Monkeys can hit a lone enemy and still reward a crowded row. |
 | Mulan | IV readies Flank. After a use at IV, leave one intervening round for the rival to react. |
 
-The six Mythics keep their first-pass kits. Economy, classes, timing and limits stay fixed for the comparison. The lab uses `pantheon-captains-2` and `pantheon-bases-2`. The [first experiment](playtests/captains.md) remains available for comparison.
+The six Mythics keep their first-pass kits. Economy, classes, timing and limits stay fixed for the comparison. That pass used `pantheon-captains-2` and `pantheon-bases-2`. The [first experiment](playtests/captains.md) remains available for comparison.
 
 ## Progression to test
 
@@ -77,7 +92,8 @@ Exploratory Hard bot trials used [v12 at d15d0eb](https://github.com/nick-kann/o
 
 ## Balance and playtesting
 
-- [Measured results, trial commands and limits](playtests/captains-2.md) cover both maps, seat swaps, base-only comparisons, paid progression, early spending and a captain swap. Current bots can reserve a promotion and compare it with recruiting. They still use general tactics.
+- [Third pass](playtests/mixed.md) compares all 45 Commons in mixed lineups and tests different sources of team support.
+- [Second pass results, trial commands and limits](playtests/captains-2.md) cover both maps, seat swaps, base-only comparisons, paid progression, early spending and a captain swap. Current bots can reserve a promotion and compare it with recruiting. They still use general tactics.
 - Ask human players to explain the rival’s next evolution, point out a counter and name a summon they delayed. Try spending a signature early. Check that the upgrade still matters. Compare Florence and Mulan with identical teammates.
 - The local page offers both opponents’ card details, manual planning, an editable suggested plan and per-round public snapshots. It has no account storage, online play, matchmaking or animated effects. The experiment leaves the deployed room protocol unchanged.
 

@@ -174,6 +174,72 @@ for (const seat of [0, 1]) {
     }
   })
 
+  check('Fresh wounds and adjacency offer two ways to heal without Florence', () => {
+    for (const version of [core.rulesVersion, core.baseTrialVersion, core.captainRulesVersion]) {
+      const newRules = version !== core.rulesVersion
+      const line = {
+        toothfairy: ['A1', {ready: false}], bigfoot: ['B4', {ready: false}],
+        monster: ['B5', {hp: 4}], mulan: ['F6', {lost: true, hp: 2}], robin: ['D3', {hp: 1}],
+      }
+      const p = table('alice', line, 1, version)
+      p.play()
+      equal(p.unit('monster').hp, newRules ? 5 : 4)
+      equal(p.unit('mulan').hp, newRules ? 3 : 2)
+      equal(p.unit('robin').hp, 1)
+      p.play()
+      equal(p.unit('monster').hp, newRules ? 6 : 4)
+      equal(p.unit('mulan').hp, newRules ? 3 : 2)
+    }
+    const p = table('mulan', {toothfairy: 'B3', monster: ['C3', {hp: 2, lost: true}], robin: ['B4', {hp: 1, lost: true}]})
+    deepEqual(p.play([['toothfairy', 'use', 'C3']]).heals, {[key('monster')]: 2})
+    const q = table('mulan', {bigfoot: 'C3', david: ['C4', {hp: 1}], 'r-robin': 'E4'})
+    q.play([['r-robin', 'hit', 'C4']])
+    equal(q.unit('david'), undefined)
+  })
+
+  check('Florence can keep pace behind a screen and refresh Field Dressing while treating a patient', () => {
+    const p = table('nightingale', {nightingale: 'B3', monster: ['D3', {hp: 1}]})
+    const scene = p.play([['nightingale', 'use', 'D3']])
+    equal(scene.shields[key('nightingale')], 1)
+    equal(p.unit('nightingale').ready, true)
+    equal(p.unit('monster').hp, 4)
+    p.play([['nightingale', 'use', 'D3']])
+    equal(p.unit('monster').hp, 7)
+    for (const loc of ['A3', 'B2', 'E3']) {
+      const q = table('nightingale', {nightingale: 'B3', monster: loc}, 1)
+      equal(q.play().shields[key('nightingale')], undefined)
+    }
+  })
+
+  check('Alexander guards shooters, Leonardo guards his row and Einstein links from two tiles', () => {
+    const p = table('alexander', {alexander: 'C3', robin: 'C4', 'r-monster': 'E4'}, 1)
+    const shot = p.play([['alexander', 'walk', 'D3'], ['robin', 'hit', 'E4']])
+    equal(shot.shields[key('robin')], 1)
+    equal(shot.damage[key('r-monster')], 2)
+    const q = table('leonardo', {leonardo: ['A3', {ready: false}], mulan: 'E3', robin: 'B4'}, 2)
+    deepEqual(q.play().shields, {[key('mulan')]: 1})
+    deepEqual(q.play([], true).shields, {[key('mulan')]: 2})
+    for (const version of [core.rulesVersion, core.baseTrialVersion, core.captainRulesVersion]) {
+      const t = table('einstein', {einstein: 'C2', robin: 'C4', 'r-monster': 'G4'}, 3, version)
+      equal(t.orders('einstein').some(o => o.skill), version !== core.rulesVersion)
+      if (version !== core.rulesVersion) equal(t.play([['einstein', 'use']]).damage[key('r-monster')], 2)
+    }
+  })
+
+  check('Nemo fires from banked armor. Mermaid can rescue a waiting ally or boost a linked shot', () => {
+    const p = table('nemo', {nemo: ['C3', {aegis: 1}], 'r-monster': 'E3'})
+    equal(p.play([['nemo', 'hit']]).damage[key('r-monster')], 5)
+    for (const version of [core.rulesVersion, core.baseTrialVersion, core.captainRulesVersion]) {
+      const line = {mermaid: 'B2', robin: 'D3', 'r-monster': 'F3'}
+      const q = table('mermaid', line, 4, version)
+      q.play([['mermaid', 'use', 'D3']])
+      equal(q.unit('robin').k, tile(version === core.rulesVersion ? 'D3' : 'C3'))
+      const r = table('mermaid', line, 4, version)
+      const shot = r.play([['mermaid', 'use', 'D3'], ['robin', 'hit', 'F3']])
+      equal(shot.damage[key('r-monster')], version === core.captainRulesVersion ? 4 : 2)
+    }
+  })
+
   check('The Common support and counter packages work before promotions', () => {
     for (const version of [core.rulesVersion, core.baseTrialVersion]) {
       const trial = version === core.baseTrialVersion
@@ -195,7 +261,7 @@ for (const seat of [0, 1]) {
       equal(heal.hp('monster'), 4)
       equal(heal.shield('monster'), trial ? 2 : 0)
       const back = play({bigfoot: 'D3', monster: ['D4', {hp: 3}], napoleon: 'B2'}, [['bigfoot', 'use']])
-      equal(back.hp('monster'), trial ? 5 : 3)
+      equal(back.hp('monster'), trial ? 6 : 3)
       equal(back.shield('bigfoot'), trial ? 1 : 0)
       const slide = play({leonardo: 'C2', robin: 'D4'}, [['leonardo', 'use']])
       equal(slide.shield('robin'), trial ? 2 : 0)

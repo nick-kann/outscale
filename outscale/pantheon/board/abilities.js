@@ -30,6 +30,8 @@ function additionalOrders(out,u,board,index,round,hand){
  const {id,k,foe}=u,type=baseId(id),s=+foe,f=forward(u)
  const {tiles,sides,walls,teams}=index,us=sides[s],them=sides[1-s],team=teams[s]
  const allies=us.filter(v=>v!==u),adj=v=>distance(k,v.k)===1
+ const lab=evolutionRules(index.version)
+ const near=v=>distance(k,v.k)<=(lab?4:1)
  const clear=t=>t!=null&&!tiles[t]&&!walls.has(t)
  const empty=neighbors[k].filter(clear)
  const line=v=>!blocker(board,k,v.k,tiles)
@@ -104,7 +106,7 @@ function additionalOrders(out,u,board,index,round,hand){
    cast(v,{k:t,preview:legacy?v.k+toward(v.k,t):lureTarget(v,t,p=>!clear(p),false)})
   break
  case 'einstein':
-  for(const v of allies)if(adj(v)&&cards[v.id][4]>=2)for(const enemy of them)
+  for(const v of allies)if(near(v)&&cards[v.id][4]>=2)for(const enemy of them)
    if(distance(v.k,enemy.k)<=(cards[v.id][4]+1)**2)cast(enemy,link(v,basicOrder(v,enemy,cards)))
   break
  case 'earhart':
@@ -117,13 +119,13 @@ function additionalOrders(out,u,board,index,round,hand){
  case 'alice':case 'tortoise':case 'perseus':case 'cerberus':case 'wolf':cast();break
  case 'jekyll':if(u.hp>2)cast();break
  case 'michael':case 'monster':case 'baba':case 'bigfoot':case 'peter':
-  for(const v of allies)if(adj(v)){
+  for(const v of allies)if(type==='baba'||type==='peter'?near(v):adj(v)){
    if(type==='baba')cast(v,hold(v))
    else if(type==='bigfoot'){
     const t=offset(k,-f),dest=offset(v.k,-f)
     if(hurt(v,cards)&&vacant(t)&&vacant(dest))walk(t,{victim:v.id,landing:dest,...hold(v)})
    }else if(type==='peter'){
-    for(const m of neighbors[v.k])if(tiles[m]?.foe===foe){
+    for(const m of neighbors[v.k])if(tiles[m]&&(lab||tiles[m].foe===foe)){
      const t=offset(m,m-v.k)
      if(vacant(t)&&!v.frozen)cast(v,{landing:t,...hold(v)})
     }

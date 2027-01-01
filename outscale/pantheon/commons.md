@@ -1,8 +1,12 @@
 # OUTSCALE · Common captains
 
-The [captain trial](captains.md) gives all 45 Commons an Awakening and an Ascension. Fifteen have a changed base ability that works even when someone else captains the deck. The [kit definitions](board/commons.js) contain each fighter’s card text, partners and counterplay. A missing base entry keeps the printed [board ability](board-abilities.md). The effects are experimental.
+The [captain trial](captains.md) gives all 45 Commons an Awakening and an Ascension. Seventeen have a changed base ability that works even when someone else captains the deck. The [kit definitions](board/commons.js) contain each fighter’s card text, partners and counterplay. A missing base entry keeps the printed [board ability](board-abilities.md). The effects are experimental.
 
-## Three Common-only teams to try
+## Three all-Common decks
+
+The [mixed deck study](playtests/mixed.md) tests every Common in two roles. Try **Raiders** to race with Mulan and ranged attackers, **March** to shield a formation behind Alexander, and **Commons** to guard a runner with Leonidas. See the [additional deck lists](board/mixed-decks.json).
+
+## Three captains for the same ten cards
 
 Start with the [Commons preset](board/captain-decks.json). It uses Leonidas, Robin Hood, Mulan, Tinker Bell, Tortoise, David, Aladdin, Florence Nightingale, Tin Woodman and Blackbeard. Change just the captain to compare the three classes with the same ten cards. These are suggested human playtests. Check the trial report for the exact decks used in simulations.
 
@@ -30,11 +34,11 @@ Start with the [Commons preset](board/captain-decks.json). It uses Leonidas, Rob
 |---|---|---|
 | Florence and Tin | Tin at C3 shields his lowest-HP neighbor at B3. Florence at B2 can step or attack while healing that wounded ally within 2. Hold treats the whole adjacent group. Both work after their charges are spent. | Pull Tin away, separate the patients or focus attacks on a single patient. |
 | Ahab and Hook | Pull an enemy into a melee threat. Ahab adds 1 damage on displacement even after Harpoon is spent. | Block the landing or leave the line before the pull. |
-| Mowgli and Alexander | Keep an ally beside Mowgli for stronger basics. March in step with Alexander for protection even without Companion Charge. | Separate the pack or line up a Broadside. |
+| Mowgli and Alexander | Keep an ally beside Mowgli for stronger basics. Let Alexander march while Mowgli attacks within 2. | Separate the pack or line up a Broadside. |
 | David and Earhart | Mark an expensive target. David gets +1 for shooting a giant and +1 from the spotter. | Block with a cheap runner or dodge the linked shot with an ability. |
 | Bigfoot and Napoleon | Order a retreat. Bigfoot heals his patient before leaving and Napoleon shields allies ordered to step back or sideways. | Contest the retreat or race down another lane. |
 
-Leonardo, Lupin, Tinker Bell, Tooth Fairy and Big Bad Wolf also gain protection or damage on their existing signatures. Their upgraded cards are in the same trial.
+Leonardo protects a row even when Pulley is spent. Tooth Fairy can heal from across the board. Bigfoot treats adjacent survivors at the end of the round. See [support timing](support.md) and the [third pass](captains.md#third-pass) for the other changes.
 
 ## Timing checks
 

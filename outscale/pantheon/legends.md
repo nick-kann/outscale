@@ -2,7 +2,7 @@
 
 Use these examples to review the [captain trial](captains.md) with a friend. Read one row, cover the last column and ask how the other player could answer. The examples describe the experimental rules. The [shared board](board/RULES.md) keeps v12.
 
-The [card definitions](board/legends.js) supply the trial’s class, deck plan, counter, Awakening and Ascension. Current base cards come from [board abilities](board-abilities.md) and [collection ideas](collection-ideas.md). Eight base mechanics change in this group, marked **★** below. The Genie’s shorter wording allows for a second wish at IV. All stats and prices stay the same.
+The [card definitions](board/legends.js) supply the trial’s class, deck plan, counter, Awakening and Ascension. Current base cards come from [board abilities](board-abilities.md) and [collection ideas](collection-ideas.md). Ten base mechanics change in this group, marked **★** below. The Genie’s shorter wording allows for a second wish at IV. All stats and prices stay the same.
 
 The captain starts on the left and advances from A toward G. Assume IV, a ready charge, open terrain and surviving fighters unless specified. Examples at III use the same position without the IV effect. Ordinary steps happen after melee. A jump or teleport happens before melee. Adjacency requires a shared edge. Touching includes diagonals.
 
@@ -21,7 +21,7 @@ The captain starts on the left and advances from A toward G. Assume IV, a ready 
 | Hermes | Fly B1 and C1 to B7 and C7. Both travelers gain 2 shield. | Claim C7 with an ability and both flyers stay behind. |
 | Loki ★ | Switch attackers on D3 and D4. Each takes 2 and loses 1 basic damage this round. | Leave a diagonal gap or contest a landing. |
 | Merlin | Each named basic grants the target 1 shield up to 2. Predict focus fire on C3. Blink the ally to B3 and keep the spell. | Aim at B3 instead. With no named attack against C3 the blink is spent and fails. |
-| Archangel Michael | Beside Michael on B3, a wounded teammate on C3 targeted by one basic starts with 4 shield. | Aim at Michael or use a signature to avoid the extra protection. |
+| Archangel Michael ★ | Beside Michael on B3, a wounded teammate on C3 targeted by one basic starts with 4 shield. | Aim at Michael or use a signature to avoid the extra protection. |
 | Poseidon ★ | Push D1–D3 toward G. A fighter on D2 blocked by E2 takes 4. One on D3 pushed onto E3 takes 2. | Leave E2 open before planning to reduce the damage. |
 | Santa Claus ★ | At III, finish on A3 to heal surviving teammates across rows 2–4 for 1. Gifts at IV heal 2 and grant 3 shield. A surviving recipient can also get the row heal. | Finish one target before the row heal. |
 | Thor | Throw C4 to E4. The enemy on D4 takes 5. Move Thor to steer the return two rounds later and ready the hammer. | Leave the return path during the warning round. Defeating Thor ends the return. |
@@ -39,7 +39,7 @@ The captain starts on the left and advances from A toward G. Assume IV, a ready 
 | Dracula | A basic from B4 that draws blood heals Dracula for 1 and an ally on B5 for 2. | Block all HP loss with a shield. |
 | Genghis Khan ★ | Surround C4 from B4 and D4. Encircle deals 5. A flanker on C3 instead makes it 3. | Pull the flanker away before the next round. |
 | Gilgamesh | From C4 alone in row 4, hit D4 and splash 2 onto E3. | Pull a teammate into his row or separate your defenders. |
-| Sherlock Holmes | Call Move against the runner on D2. A correct guess hits for 3 before the step and restores Deduction. | Hold. One wrong guess spends the charge. |
+| Sherlock Holmes | Call Move against the runner on D2. A correct guess hits for 3 before the step and restores Deduction. | Hold to deny the hit. At III a miss spends the charge. At IV he can guess again next round. |
 | Dr. Jekyll | Ascend on B2 and shoot D2. The free transformation makes the basic hit for 4 through shields. | Dodge the shot by stepping to D3. |
 | Joan of Arc | Move from B2 to C2. A teammate on D2 heals 2 and banks 1 shield. The shield works even if Joan stays behind. | Contest C2 to deny healing or pull the teammate level with Joan. |
 | Medusa | Petrify a fighter on B5 from B2. | Start a blocker on B4 or approach diagonally. |
@@ -48,7 +48,7 @@ The captain starts on the left and advances from A toward G. Assume IV, a ready 
 | Odysseus | Step from C4 to D4 and follow from B4 to C4. The follower banks 3 shield even after recruitment ends. A regular step ending beside a teammate banks 1. | Contest D4 with a step from E4 to stall the entire line. |
 | Pegasus | Fly a teammate from B4 to E3 beside Pegasus on E4. Restore 3 HP on landing. | Contest E3 to prevent the rescue. |
 | Perseus | From B4 reflect a shot from D4 and ready the mirror again. | Advance while he spends his order reflecting. Attack at point-blank range. |
-| Peter Pan | From B4 send Mulan on C4 over a teammate at D4 to E4. She gains 3 shield and Peter can repeat the jump. | Occupy E4 or contest it with ability movement. |
+| Peter Pan ★ | From B4 send Mulan on C4 over an enemy at D4 to E4. She gains 3 shield and Peter can repeat the jump. | Occupy E4 or contest it with ability movement. |
 | The Snow Queen | Place the wall on C3 and D3. An enemy finishing on D4 freezes next round. | Step to D5 before the freeze. |
 | Sun Tzu | Divide D4 and D3 to hit both and a third enemy touching them at E3 for 2 each. | Break the original pair with an ability. An ordinary step arrives too late. |
 | Nikola Tesla | From C4 beside Mulan on B4, charge C3, C5 and D4 together. Her Flank readies the next trap. | Wait a round or jump past the charged tiles. |

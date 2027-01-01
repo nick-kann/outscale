@@ -8,11 +8,9 @@ const earn={
  Conqueror:'Reach midfield or beyond by friendly movement. Each fighter counts once.'
 }
 let deck=presets.Harvest.slice(),pick='reaper',query='',tier='All',role='All',changed=false,opponent='Warband',arena='valley',level='tactics'
-const revised=new Set([
- 'ahab','alexander','blackbeard','david','earhart','leonidas','mulan','napoleon','nightingale','robin','tin','tinker',
- 'anubis','merlin','michael','poseidon','santa','achilles','arthur','joan','odysseus','witch'
-])
-let secondPass=false
+const revised=new Set(study.revised)
+const supporters=new Set(['nightingale','santa','bigfoot','toothfairy','tin','leonidas','napoleon','alexander','leonardo','michael'])
+let updated=false,supportOnly=false
 let duel,plan,focus,mode,log,seed,busy=false,choices=[]
 const button=(action,text,cls='',off=false)=>`<button data-do="${action}" class="${cls}" ${off?'disabled':''}>${text}</button>`
 const select=(id,list,current)=>`<select id="${id}">${Object.entries(list).map(([v,t])=>`<option value="${v}" ${current===v?'selected':''}>${t}</option>`).join('')}</select>`
@@ -30,6 +28,15 @@ function popup(html){
 }
 const kitOf=id=>fighterKits[baseId(id)]
 const titleOf=id=>kitOf(id).title||cards[id][5]
+function mixedCard(id){
+ const row=study.fighters[baseId(id)]
+ if(!row)return ''
+ const {ally,captain}=row
+ return `<details><summary>Mixed deck results</summary>
+  <p>As a teammate · ${ally.score}% team score. Recruited in ${ally.fielded} of ${ally.games} games.</p>
+  <p>As captain · ${captain.score}% team score. Recruited in ${captain.fielded} of ${captain.games} games. Reached IV in ${captain.IV}.</p>
+  <small>Eight opening deals played from both sides on Normal. Includes games spent in hand. Draws count half. Treat small differences cautiously.</small></details>`
+}
 function powers(id,rank=0){
  const [name,cost,hp,atk,rng,old,text]=cards[id],kit=kitOf(id)
  const forms=[[titleOf(id),kit.base||text],['Veteran · 2 energy','Gain 2 current and maximum HP.'],
@@ -40,7 +47,7 @@ function powers(id,rank=0){
   <small>XP · ${earn[kit.class]}</small></div></div>`+
   forms.map(([a,b],i)=>`<div class="form ${rank===i+1?'live':''}"><strong>${ranks[i+1]}</strong><div><b>${a}</b><small>${b}</small></div></div>`).join('')+
   `<div class="group"><p><b>Build around</b> · ${kit.plan}</p><p><b>Counter</b> · ${kit.counter}</p></div>`+
-  (kit.base?`<details><summary>Compare with v12</summary><b>${old}</b> · ${text}</details>`:'')
+  (kit.base?`<details><summary>Compare with v12</summary><b>${old}</b> · ${text}</details>`:'')+mixedCard(id)
 }
 function picker(ids,action,active,hand=false){
  return ids.map(id=>button(action+' '+id,sprite(id)+short(id)+
@@ -48,7 +55,7 @@ function picker(ids,action,active,hand=false){
   id===active?'on':'')).join('')
 }
 function catalog(){
- const ids=Object.keys(fighters).filter(id=>(!secondPass||revised.has(id))&&(!changed||kitOf(id).base&&id!=='genie')&&(tier==='All'||tiers[id]===tier)&&(role==='All'||kitOf(id).class===role)
+ const ids=Object.keys(fighters).filter(id=>(!supportOnly||supporters.has(id))&&(!updated||revised.has(id))&&(!changed||kitOf(id).base&&id!=='genie')&&(tier==='All'||tiers[id]===tier)&&(role==='All'||kitOf(id).class===role)
   &&(heroName(id)+' '+id+' '+titleOf(id)).toLowerCase().includes(query.toLowerCase()))
  draw($('catalog'),picker(ids,'view',pick)||'No matches')
  $('count').textContent=ids.length+' fighters'
@@ -75,13 +82,15 @@ function setup(){
  <div class="row"><input class="grow" type="search" id="search" aria-label="Search fighters" placeholder="Search">
  <label>Rarity${select('tier',named(['All','Common','Rare','Legendary','Mythic']),tier)}</label>
  <label>Class${select('role',named(['All',...Object.keys(earn)]),role)}</label></div>
+ <label class="toggle"><input type="checkbox" id="supportOnly" ${supportOnly?'checked':''}> Repeatable team heals or shields at base</label>
  <label class="toggle"><input type="checkbox" id="changed" ${changed?'checked':''}> Show reworked base abilities only</label>
- <label class="toggle"><input type="checkbox" id="revised" ${secondPass?'checked':''}> Updated in pass two · ${revised.size} fighters</label>
+ <label class="toggle"><input type="checkbox" id="revised" ${updated?'checked':''}> Updated in pass three · ${revised.size} fighters</label>
  <div class="picks" id="catalog"></div></section></div></div>`)
  $('search').value=query
  $('search').oninput=e=>{query=e.target.value;catalog()}
+ $('supportOnly').onchange=e=>{supportOnly=e.target.checked;catalog()}
  $('changed').onchange=e=>{changed=e.target.checked;catalog()}
- $('revised').onchange=e=>{secondPass=e.target.checked;catalog()}
+ $('revised').onchange=e=>{updated=e.target.checked;catalog()}
  $('tier').onchange=e=>{tier=e.target.value;catalog()}
  $('role').onchange=e=>{role=e.target.value;catalog()}
  $('level').onchange=e=>level=e.target.value
@@ -383,10 +392,25 @@ function results(){
  const {Infirmary:florence,InfirmaryMulan:mulan}=trials['lookahead-recheck'].decks
  const pct=n=>Math.round(n)+'%'
  const games=Object.values(trials).reduce((n,t)=>n+t.games,0)
- const table=rows=>'<table class="scorecard"><tr><th></th><th>Hard</th><th>Expert</th></tr>'+
+ const table=(rows,a='Hard',b='Expert')=>`<table class="scorecard"><tr><th></th><th>${a}</th><th>${b}</th></tr>`+
   rows.map(([key,a,b])=>'<tr><td>'+key+'</td><td>'+a+'</td><td>'+b+'</td></tr>').join('')+'</table>'
  const compare=(name,f)=>[name,f(hard,'lookahead'),f(expert,'mcts')]
- popup(`<div class="eyebrow">Second playtest · ${games.toLocaleString('en-US')} bot duels</div>
+ const {Common,Comparison}=study.current
+ const medic=study.florence
+ popup(`<div class="eyebrow">Third playtest · ${study.total.toLocaleString('en-US')} bot duels</div>
+  <h2>How do Commons fit?</h2>
+  ${table([['45 Commons',pct(Common.ally.score),pct(Common.captain.score)],['12 others',pct(Comparison.ally.score),pct(Comparison.captain.score)]],'Ally','Captain')}
+  <p>One slot changed at a time. Each fighter started in hand for 16 Normal games per role. The comparison includes ten Rares and two Legendaries. Open a fighter’s mixed deck results to see how often they played.</p>
+  <h3>Fresh deals on Hard</h3>
+  ${table(['Commons','March','Raiders','Guard','Relief','Stack'].map(k=>{
+   const r=study.teams.fresh[k]
+   return [k,pct(r.score),r.limit]
+  }),'Score','Round 20')}
+  <small>56 games per deck. Draws count half. The last column counts games that reached round 20.</small>
+  <p>Try three all-Common teams first. Then compare Guard’s four original supports with Relief’s four new ones. Stack brings all eight and gives up four attackers.</p>
+  <p>Mulan crossed in ${study.teams.fresh.Stack.winsWithCaptainCrossing} of Stack’s ${study.teams.fresh.Stack.wins} wins. With Robin leading the same ten cards, Stack scored ${pct(study.stack.controls.Robin.score)}. Replacing the four new supports with equally priced David, Billy, Aladdin and Loki under Mulan scored ${pct(study.stack.controls.Split.score)}. Try racing the other lane.</p>
+  <div class="group"><b>Protect Florence</b><p>Keep a teammate ahead within two tiles for 1 shield. Across the same 56 Infirmary games, Florence reached IV ${medic.after.IV} times, up from ${medic.before.IV}. Both her abilities and the bot’s positioning changed.</p></div>
+  <details><summary>Previous results · pass two</summary><div class="eyebrow">Second playtest · ${games.toLocaleString('en-US')} bot duels</div>
   <h2>Captain results</h2>
   <p>Promotions gave energy a second use. Both bots wasted less income.</p>
   <div class="group"><b>Can healers keep up?</b>
@@ -406,6 +430,6 @@ function results(){
   <small>112 games per difficulty per ruleset. Energy lost is average overflow per player. Rounds at IV count the promotion round.</small>
   <div class="group"><b>Wait for Zeus?</b><p>Both plans recruited Zeus on round three. Playing a cheap ally first scored ${pct(trials['lookahead-tempo-cheap'].players.score)} against the test decks. Passing twice scored ${pct(trials['lookahead-tempo-pass'].players.score)}. Each plan played 64 Hard games.</p></div>
   <h3>Deck scores with captains</h3>
-  ${table(Object.keys(presets).map(name=>compare(name,t=>pct(t.decks[name].score))))}
-  <p class="hint">28 games per deck per difficulty. Draws count half. These small samples help choose what to try with people.</p>`)
+  ${table(Object.keys(hard.decks).map(name=>compare(name,t=>pct(t.decks[name].score))))}
+  <p class="hint">28 games per deck per difficulty. Draws count half. These small samples help choose what to try with people.</p></details>`)
 }

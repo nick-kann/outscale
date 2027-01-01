@@ -25,15 +25,27 @@ with sync_playwright() as pw:
         settled()
         assert page.locator('#catalog button').count() == 90
         tap('results')
-        assert '1,620' in page.locator('dialog').inner_text()
-        assert 'Can healers keep up?' in page.locator('dialog').inner_text()
+        assert '3,656' in page.locator('dialog').inner_text()
+        assert 'How do Commons fit?' in page.locator('dialog').inner_text()
         assert page.locator('dialog').evaluate('d => d.scrollWidth <= d.clientWidth')
         page.locator('dialog form button').tap()
         page.locator('#revised').check()
-        assert page.locator('#catalog button').count() == 22
+        assert page.locator('#catalog button').count() == 12
         page.locator('#revised').uncheck()
+        page.locator('#supportOnly').check()
+        assert page.locator('#catalog button').count() == 10
+        tap('view bigfoot')
+        page.get_by_text('Mixed deck results', exact=True).tap()
+        assert 'of 16 games' in page.locator('#card').inner_text()
+        page.locator('#supportOnly').uncheck()
+        page.locator('#preset').select_option('Relief')
+        tap('start')
+        settled()
+        tap('exit')
+        tap('quit')
+        page.locator('#preset').select_option('Harvest')
         page.locator('#changed').check()
-        assert page.locator('#catalog button').count() == 29
+        assert page.locator('#catalog button').count() == 33
         page.locator('#search').fill('Florence')
         tap('view nightingale')
         assert 'On a step or basic' in page.locator('#card').inner_text()

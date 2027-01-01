@@ -342,7 +342,9 @@ function exchange(state,plans,record=true){
     break
    case 'leonardo':case 'peter':if(holding(v))push(v,o.landing,id);break
    case 'pegasus':push(v,o.landing,id);break
-   case 'mermaid':if(basic(v)&&!cancel.has(v)&&(!first||!orders[v].assist||skill(orders[v].assist)))push(v,o.landing,id);break
+   case 'mermaid':
+    if(evolved&&holding(v)||basic(v)&&!cancel.has(v)&&(!first||!orders[v].assist||skill(orders[v].assist)))push(v,o.landing,id)
+    break
    case 'hercules':
     if(!o.other&&launched.has(id))push(v,offset(t.k,board[v].k-u.k),id)
     break

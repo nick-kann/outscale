@@ -1,0 +1,2285 @@
+{
+  "total": 3656,
+  "revised": [
+    "alexander",
+    "baba",
+    "bigfoot",
+    "einstein",
+    "holmes",
+    "leonardo",
+    "mermaid",
+    "michael",
+    "nemo",
+    "nightingale",
+    "peter",
+    "toothfairy"
+  ],
+  "previous": {
+    "Common": {
+      "ally": {
+        "games": 720,
+        "score": 35.21,
+        "fielded": 623
+      },
+      "captain": {
+        "games": 720,
+        "score": 39.51,
+        "fielded": 720,
+        "IV": 279,
+        "fell": 385,
+        "cast": 366
+      },
+      "byCost": {
+        "1": {
+          "ally": {
+            "games": 144,
+            "score": 39.58,
+            "fielded": 144
+          },
+          "captain": {
+            "games": 144,
+            "score": 39.58,
+            "fielded": 144,
+            "IV": 51,
+            "fell": 82,
+            "cast": 86
+          }
+        },
+        "2": {
+          "ally": {
+            "games": 304,
+            "score": 30.92,
+            "fielded": 238
+          },
+          "captain": {
+            "games": 304,
+            "score": 39.47,
+            "fielded": 304,
+            "IV": 105,
+            "fell": 171,
+            "cast": 150
+          }
+        },
+        "3": {
+          "ally": {
+            "games": 208,
+            "score": 39.9,
+            "fielded": 208
+          },
+          "captain": {
+            "games": 208,
+            "score": 41.35,
+            "fielded": 208,
+            "IV": 91,
+            "fell": 97,
+            "cast": 94
+          }
+        },
+        "4": {
+          "ally": {
+            "games": 64,
+            "score": 30.47,
+            "fielded": 33
+          },
+          "captain": {
+            "games": 64,
+            "score": 33.59,
+            "fielded": 64,
+            "IV": 32,
+            "fell": 35,
+            "cast": 36
+          }
+        }
+      }
+    },
+    "Comparison": {
+      "ally": {
+        "games": 192,
+        "score": 31.25,
+        "fielded": 172
+      },
+      "captain": {
+        "games": 192,
+        "score": 35.94,
+        "fielded": 192,
+        "IV": 77,
+        "fell": 113,
+        "cast": 99
+      },
+      "byCost": {
+        "1": {
+          "ally": {
+            "games": 16,
+            "score": 40.63,
+            "fielded": 16
+          },
+          "captain": {
+            "games": 16,
+            "score": 34.38,
+            "fielded": 16,
+            "IV": 10,
+            "fell": 5,
+            "cast": 14
+          }
+        },
+        "2": {
+          "ally": {
+            "games": 48,
+            "score": 29.17,
+            "fielded": 38
+          },
+          "captain": {
+            "games": 48,
+            "score": 22.92,
+            "fielded": 48,
+            "IV": 10,
+            "fell": 35,
+            "cast": 26
+          }
+        },
+        "3": {
+          "ally": {
+            "games": 64,
+            "score": 37.5,
+            "fielded": 61
+          },
+          "captain": {
+            "games": 64,
+            "score": 48.44,
+            "fielded": 64,
+            "IV": 21,
+            "fell": 42,
+            "cast": 28
+          }
+        },
+        "4": {
+          "ally": {
+            "games": 64,
+            "score": 24.22,
+            "fielded": 57
+          },
+          "captain": {
+            "games": 64,
+            "score": 33.59,
+            "fielded": 64,
+            "IV": 36,
+            "fell": 31,
+            "cast": 31
+          }
+        }
+      }
+    }
+  },
+  "current": {
+    "Common": {
+      "ally": {
+        "games": 720,
+        "score": 35.42,
+        "fielded": 623
+      },
+      "captain": {
+        "games": 720,
+        "score": 39.72,
+        "fielded": 720,
+        "IV": 284,
+        "fell": 382,
+        "cast": 369
+      },
+      "byCost": {
+        "1": {
+          "ally": {
+            "games": 144,
+            "score": 39.93,
+            "fielded": 144
+          },
+          "captain": {
+            "games": 144,
+            "score": 39.58,
+            "fielded": 144,
+            "IV": 53,
+            "fell": 80,
+            "cast": 86
+          }
+        },
+        "2": {
+          "ally": {
+            "games": 304,
+            "score": 31.25,
+            "fielded": 238
+          },
+          "captain": {
+            "games": 304,
+            "score": 39.64,
+            "fielded": 304,
+            "IV": 107,
+            "fell": 170,
+            "cast": 153
+          }
+        },
+        "3": {
+          "ally": {
+            "games": 208,
+            "score": 39.9,
+            "fielded": 208
+          },
+          "captain": {
+            "games": 208,
+            "score": 41.35,
+            "fielded": 208,
+            "IV": 91,
+            "fell": 97,
+            "cast": 94
+          }
+        },
+        "4": {
+          "ally": {
+            "games": 64,
+            "score": 30.47,
+            "fielded": 33
+          },
+          "captain": {
+            "games": 64,
+            "score": 35.16,
+            "fielded": 64,
+            "IV": 33,
+            "fell": 35,
+            "cast": 36
+          }
+        }
+      }
+    },
+    "Comparison": {
+      "ally": {
+        "games": 192,
+        "score": 32.81,
+        "fielded": 172
+      },
+      "captain": {
+        "games": 192,
+        "score": 35.68,
+        "fielded": 192,
+        "IV": 78,
+        "fell": 109,
+        "cast": 107
+      },
+      "byCost": {
+        "1": {
+          "ally": {
+            "games": 16,
+            "score": 40.63,
+            "fielded": 16
+          },
+          "captain": {
+            "games": 16,
+            "score": 34.38,
+            "fielded": 16,
+            "IV": 10,
+            "fell": 5,
+            "cast": 14
+          }
+        },
+        "2": {
+          "ally": {
+            "games": 48,
+            "score": 30.21,
+            "fielded": 38
+          },
+          "captain": {
+            "games": 48,
+            "score": 25,
+            "fielded": 48,
+            "IV": 11,
+            "fell": 31,
+            "cast": 29
+          }
+        },
+        "3": {
+          "ally": {
+            "games": 64,
+            "score": 37.5,
+            "fielded": 61
+          },
+          "captain": {
+            "games": 64,
+            "score": 48.44,
+            "fielded": 64,
+            "IV": 21,
+            "fell": 42,
+            "cast": 28
+          }
+        },
+        "4": {
+          "ally": {
+            "games": 64,
+            "score": 28.13,
+            "fielded": 57
+          },
+          "captain": {
+            "games": 64,
+            "score": 31.25,
+            "fielded": 64,
+            "IV": 36,
+            "fell": 31,
+            "cast": 36
+          }
+        }
+      }
+    }
+  },
+  "fighters": {
+    "ahab": {
+      "cost": 3,
+      "ally": {
+        "games": 16,
+        "score": 28.13,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 43.75,
+        "fielded": 16,
+        "IV": 8,
+        "fell": 12,
+        "cast": 6
+      }
+    },
+    "aladdin": {
+      "cost": 2,
+      "ally": {
+        "games": 16,
+        "score": 18.75,
+        "fielded": 8
+      },
+      "captain": {
+        "games": 16,
+        "score": 62.5,
+        "fielded": 16,
+        "IV": 1,
+        "fell": 5,
+        "cast": 9
+      }
+    },
+    "alexander": {
+      "cost": 4,
+      "ally": {
+        "games": 16,
+        "score": 40.63,
+        "fielded": 2
+      },
+      "captain": {
+        "games": 16,
+        "score": 40.63,
+        "fielded": 16,
+        "IV": 4,
+        "fell": 8,
+        "cast": 6
+      }
+    },
+    "alice": {
+      "cost": 1,
+      "ally": {
+        "games": 16,
+        "score": 31.25,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 34.38,
+        "fielded": 16,
+        "IV": 5,
+        "fell": 11,
+        "cast": 13
+      }
+    },
+    "athena": {
+      "cost": 3,
+      "ally": {
+        "games": 16,
+        "score": 40.63,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 50,
+        "fielded": 16,
+        "IV": 3,
+        "fell": 10,
+        "cast": 2
+      }
+    },
+    "baba": {
+      "cost": 4,
+      "ally": {
+        "games": 16,
+        "score": 15.63,
+        "fielded": 14
+      },
+      "captain": {
+        "games": 16,
+        "score": 25,
+        "fielded": 16,
+        "IV": 8,
+        "fell": 7,
+        "cast": 6
+      }
+    },
+    "beowulf": {
+      "cost": 3,
+      "ally": {
+        "games": 16,
+        "score": 53.13,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 43.75,
+        "fielded": 16,
+        "IV": 10,
+        "fell": 5,
+        "cast": 1
+      }
+    },
+    "bigfoot": {
+      "cost": 2,
+      "ally": {
+        "games": 16,
+        "score": 56.25,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 65.63,
+        "fielded": 16,
+        "IV": 3,
+        "fell": 8,
+        "cast": 1
+      }
+    },
+    "billy": {
+      "cost": 2,
+      "ally": {
+        "games": 16,
+        "score": 25,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 25,
+        "fielded": 16,
+        "IV": 5,
+        "fell": 11,
+        "cast": 14
+      }
+    },
+    "blackbeard": {
+      "cost": 4,
+      "ally": {
+        "games": 16,
+        "score": 6.25,
+        "fielded": 14
+      },
+      "captain": {
+        "games": 16,
+        "score": 37.5,
+        "fielded": 16,
+        "IV": 11,
+        "fell": 8,
+        "cast": 15
+      }
+    },
+    "bunyan": {
+      "cost": 3,
+      "ally": {
+        "games": 16,
+        "score": 43.75,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 40.63,
+        "fielded": 16,
+        "IV": 10,
+        "fell": 9,
+        "cast": 10
+      }
+    },
+    "cheshire": {
+      "cost": 1,
+      "ally": {
+        "games": 16,
+        "score": 40.63,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 34.38,
+        "fielded": 16,
+        "IV": 10,
+        "fell": 5,
+        "cast": 14
+      }
+    },
+    "cyclops": {
+      "cost": 4,
+      "ally": {
+        "games": 16,
+        "score": 25,
+        "fielded": 14
+      },
+      "captain": {
+        "games": 16,
+        "score": 18.75,
+        "fielded": 16,
+        "IV": 12,
+        "fell": 10,
+        "cast": 10
+      }
+    },
+    "david": {
+      "cost": 1,
+      "ally": {
+        "games": 16,
+        "score": 59.38,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 40.63,
+        "fielded": 16,
+        "IV": 6,
+        "fell": 8,
+        "cast": 4
+      }
+    },
+    "earhart": {
+      "cost": 2,
+      "ally": {
+        "games": 16,
+        "score": 31.25,
+        "fielded": 8
+      },
+      "captain": {
+        "games": 16,
+        "score": 28.13,
+        "fielded": 16,
+        "IV": 1,
+        "fell": 11,
+        "cast": 2
+      }
+    },
+    "einstein": {
+      "cost": 2,
+      "ally": {
+        "games": 16,
+        "score": 21.88,
+        "fielded": 8
+      },
+      "captain": {
+        "games": 16,
+        "score": 28.13,
+        "fielded": 16,
+        "IV": 3,
+        "fell": 10,
+        "cast": 5
+      }
+    },
+    "frost": {
+      "cost": 2,
+      "ally": {
+        "games": 16,
+        "score": 50,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 28.13,
+        "fielded": 16,
+        "IV": 4,
+        "fell": 9,
+        "cast": 7
+      }
+    },
+    "gingerbread": {
+      "cost": 1,
+      "ally": {
+        "games": 16,
+        "score": 40.63,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 56.25,
+        "fielded": 16,
+        "IV": 7,
+        "fell": 6,
+        "cast": 14
+      }
+    },
+    "hannibal": {
+      "cost": 3,
+      "ally": {
+        "games": 16,
+        "score": 62.5,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 50,
+        "fielded": 16,
+        "IV": 8,
+        "fell": 3,
+        "cast": 5
+      }
+    },
+    "helsing": {
+      "cost": 2,
+      "ally": {
+        "games": 16,
+        "score": 18.75,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 59.38,
+        "fielded": 16,
+        "IV": 10,
+        "fell": 9,
+        "cast": 15
+      }
+    },
+    "holmes": {
+      "cost": 2,
+      "ally": {
+        "games": 16,
+        "score": 25,
+        "fielded": 14
+      },
+      "captain": {
+        "games": 16,
+        "score": 6.25,
+        "fielded": 16,
+        "IV": 6,
+        "fell": 7,
+        "cast": 16
+      }
+    },
+    "hook": {
+      "cost": 2,
+      "ally": {
+        "games": 16,
+        "score": 62.5,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 53.13,
+        "fielded": 16,
+        "IV": 3,
+        "fell": 11,
+        "cast": 14
+      }
+    },
+    "horseman": {
+      "cost": 4,
+      "ally": {
+        "games": 16,
+        "score": 34.38,
+        "fielded": 2
+      },
+      "captain": {
+        "games": 16,
+        "score": 31.25,
+        "fielded": 16,
+        "IV": 10,
+        "fell": 11,
+        "cast": 9
+      }
+    },
+    "houdini": {
+      "cost": 1,
+      "ally": {
+        "games": 16,
+        "score": 37.5,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 50,
+        "fielded": 16,
+        "IV": 8,
+        "fell": 9,
+        "cast": 3
+      }
+    },
+    "invisible": {
+      "cost": 3,
+      "ally": {
+        "games": 16,
+        "score": 43.75,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 46.88,
+        "fielded": 16,
+        "IV": 6,
+        "fell": 5,
+        "cast": 13
+      }
+    },
+    "joan": {
+      "cost": 3,
+      "ally": {
+        "games": 16,
+        "score": 40.63,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 46.88,
+        "fielded": 16,
+        "IV": 5,
+        "fell": 8,
+        "cast": 7
+      }
+    },
+    "leonardo": {
+      "cost": 2,
+      "ally": {
+        "games": 16,
+        "score": 15.63,
+        "fielded": 8
+      },
+      "captain": {
+        "games": 16,
+        "score": 25,
+        "fielded": 16,
+        "IV": 4,
+        "fell": 11,
+        "cast": 4
+      }
+    },
+    "leonidas": {
+      "cost": 3,
+      "ally": {
+        "games": 16,
+        "score": 43.75,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 25,
+        "fielded": 16,
+        "IV": 7,
+        "fell": 6,
+        "cast": 12
+      }
+    },
+    "lupin": {
+      "cost": 2,
+      "ally": {
+        "games": 16,
+        "score": 25,
+        "fielded": 8
+      },
+      "captain": {
+        "games": 16,
+        "score": 37.5,
+        "fielded": 16,
+        "IV": 3,
+        "fell": 14,
+        "cast": 4
+      }
+    },
+    "mermaid": {
+      "cost": 2,
+      "ally": {
+        "games": 16,
+        "score": 40.63,
+        "fielded": 8
+      },
+      "captain": {
+        "games": 16,
+        "score": 18.75,
+        "fielded": 16,
+        "IV": 2,
+        "fell": 12,
+        "cast": 0
+      }
+    },
+    "michael": {
+      "cost": 4,
+      "ally": {
+        "games": 16,
+        "score": 25,
+        "fielded": 14
+      },
+      "captain": {
+        "games": 16,
+        "score": 21.88,
+        "fielded": 16,
+        "IV": 11,
+        "fell": 9,
+        "cast": 4
+      }
+    },
+    "midas": {
+      "cost": 3,
+      "ally": {
+        "games": 16,
+        "score": 34.38,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 50,
+        "fielded": 16,
+        "IV": 6,
+        "fell": 10,
+        "cast": 13
+      }
+    },
+    "minotaur": {
+      "cost": 4,
+      "ally": {
+        "games": 16,
+        "score": 46.88,
+        "fielded": 15
+      },
+      "captain": {
+        "games": 16,
+        "score": 59.38,
+        "fielded": 16,
+        "IV": 5,
+        "fell": 5,
+        "cast": 16
+      }
+    },
+    "monster": {
+      "cost": 3,
+      "ally": {
+        "games": 16,
+        "score": 28.13,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 56.25,
+        "fielded": 16,
+        "IV": 10,
+        "fell": 4,
+        "cast": 8
+      }
+    },
+    "mowgli": {
+      "cost": 2,
+      "ally": {
+        "games": 16,
+        "score": 37.5,
+        "fielded": 14
+      },
+      "captain": {
+        "games": 16,
+        "score": 37.5,
+        "fielded": 16,
+        "IV": 3,
+        "fell": 9,
+        "cast": 9
+      }
+    },
+    "mulan": {
+      "cost": 2,
+      "ally": {
+        "games": 16,
+        "score": 50,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 71.88,
+        "fielded": 16,
+        "IV": 7,
+        "fell": 7,
+        "cast": 15
+      }
+    },
+    "mummy": {
+      "cost": 3,
+      "ally": {
+        "games": 16,
+        "score": 34.38,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 37.5,
+        "fielded": 16,
+        "IV": 3,
+        "fell": 9,
+        "cast": 3
+      }
+    },
+    "musashi": {
+      "cost": 3,
+      "ally": {
+        "games": 16,
+        "score": 40.63,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 37.5,
+        "fielded": 16,
+        "IV": 9,
+        "fell": 7,
+        "cast": 9
+      }
+    },
+    "napoleon": {
+      "cost": 3,
+      "ally": {
+        "games": 16,
+        "score": 21.88,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 46.88,
+        "fielded": 16,
+        "IV": 2,
+        "fell": 9,
+        "cast": 2
+      }
+    },
+    "nemo": {
+      "cost": 3,
+      "ally": {
+        "games": 16,
+        "score": 37.5,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 12.5,
+        "fielded": 16,
+        "IV": 4,
+        "fell": 9,
+        "cast": 4
+      }
+    },
+    "nightingale": {
+      "cost": 1,
+      "ally": {
+        "games": 16,
+        "score": 31.25,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 25,
+        "fielded": 16,
+        "IV": 8,
+        "fell": 5,
+        "cast": 4
+      }
+    },
+    "pegasus": {
+      "cost": 3,
+      "ally": {
+        "games": 16,
+        "score": 34.38,
+        "fielded": 13
+      },
+      "captain": {
+        "games": 16,
+        "score": 46.88,
+        "fielded": 16,
+        "IV": 7,
+        "fell": 14,
+        "cast": 6
+      }
+    },
+    "peter": {
+      "cost": 2,
+      "ally": {
+        "games": 16,
+        "score": 40.63,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 31.25,
+        "fielded": 16,
+        "IV": 4,
+        "fell": 9,
+        "cast": 3
+      }
+    },
+    "pigs": {
+      "cost": 1,
+      "ally": {
+        "games": 16,
+        "score": 46.88,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 25,
+        "fielded": 16,
+        "IV": 5,
+        "fell": 9,
+        "cast": 16
+      }
+    },
+    "piper": {
+      "cost": 2,
+      "ally": {
+        "games": 16,
+        "score": 15.63,
+        "fielded": 8
+      },
+      "captain": {
+        "games": 16,
+        "score": 31.25,
+        "fielded": 16,
+        "IV": 11,
+        "fell": 7,
+        "cast": 16
+      }
+    },
+    "puss": {
+      "cost": 2,
+      "ally": {
+        "games": 16,
+        "score": 31.25,
+        "fielded": 8
+      },
+      "captain": {
+        "games": 16,
+        "score": 31.25,
+        "fielded": 16,
+        "IV": 10,
+        "fell": 9,
+        "cast": 4
+      }
+    },
+    "robin": {
+      "cost": 3,
+      "ally": {
+        "games": 16,
+        "score": 43.75,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 53.13,
+        "fielded": 16,
+        "IV": 7,
+        "fell": 12,
+        "cast": 10
+      }
+    },
+    "sandman": {
+      "cost": 2,
+      "ally": {
+        "games": 16,
+        "score": 12.5,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 31.25,
+        "fielded": 16,
+        "IV": 7,
+        "fell": 8,
+        "cast": 16
+      }
+    },
+    "shere": {
+      "cost": 3,
+      "ally": {
+        "games": 16,
+        "score": 37.5,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 43.75,
+        "fielded": 16,
+        "IV": 7,
+        "fell": 7,
+        "cast": 11
+      }
+    },
+    "spartacus": {
+      "cost": 2,
+      "ally": {
+        "games": 16,
+        "score": 18.75,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 43.75,
+        "fielded": 16,
+        "IV": 12,
+        "fell": 3,
+        "cast": 10
+      }
+    },
+    "tesla": {
+      "cost": 2,
+      "ally": {
+        "games": 16,
+        "score": 25,
+        "fielded": 8
+      },
+      "captain": {
+        "games": 16,
+        "score": 37.5,
+        "fielded": 16,
+        "IV": 1,
+        "fell": 15,
+        "cast": 10
+      }
+    },
+    "tin": {
+      "cost": 4,
+      "ally": {
+        "games": 16,
+        "score": 40.63,
+        "fielded": 15
+      },
+      "captain": {
+        "games": 16,
+        "score": 31.25,
+        "fielded": 16,
+        "IV": 8,
+        "fell": 8,
+        "cast": 6
+      }
+    },
+    "tinker": {
+      "cost": 1,
+      "ally": {
+        "games": 16,
+        "score": 31.25,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 31.25,
+        "fielded": 16,
+        "IV": 4,
+        "fell": 10,
+        "cast": 14
+      }
+    },
+    "toothfairy": {
+      "cost": 1,
+      "ally": {
+        "games": 16,
+        "score": 46.88,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 56.25,
+        "fielded": 16,
+        "IV": 2,
+        "fell": 11,
+        "cast": 3
+      }
+    },
+    "tortoise": {
+      "cost": 1,
+      "ally": {
+        "games": 16,
+        "score": 34.38,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 37.5,
+        "fielded": 16,
+        "IV": 8,
+        "fell": 11,
+        "cast": 15
+      }
+    },
+    "wolf": {
+      "cost": 2,
+      "ally": {
+        "games": 16,
+        "score": 34.38,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 31.25,
+        "fielded": 16,
+        "IV": 9,
+        "fell": 9,
+        "cast": 1
+      }
+    },
+    "zorro": {
+      "cost": 2,
+      "ally": {
+        "games": 16,
+        "score": 28.13,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 43.75,
+        "fielded": 16,
+        "IV": 9,
+        "fell": 7,
+        "cast": 7
+      }
+    }
+  },
+  "revisedBefore": {
+    "alexander": {
+      "ally": {
+        "games": 16,
+        "score": 40.63,
+        "fielded": 2
+      },
+      "captain": {
+        "games": 16,
+        "score": 34.38,
+        "fielded": 16,
+        "IV": 3,
+        "fell": 8,
+        "cast": 6
+      }
+    },
+    "baba": {
+      "ally": {
+        "games": 16,
+        "score": 6.25,
+        "fielded": 14
+      },
+      "captain": {
+        "games": 16,
+        "score": 31.25,
+        "fielded": 16,
+        "IV": 8,
+        "fell": 6,
+        "cast": 0
+      }
+    },
+    "bigfoot": {
+      "ally": {
+        "games": 16,
+        "score": 56.25,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 68.75,
+        "fielded": 16,
+        "IV": 3,
+        "fell": 7,
+        "cast": 1
+      }
+    },
+    "einstein": {
+      "ally": {
+        "games": 16,
+        "score": 15.63,
+        "fielded": 8
+      },
+      "captain": {
+        "games": 16,
+        "score": 21.88,
+        "fielded": 16,
+        "IV": 1,
+        "fell": 12,
+        "cast": 2
+      }
+    },
+    "holmes": {
+      "ally": {
+        "games": 16,
+        "score": 25,
+        "fielded": 14
+      },
+      "captain": {
+        "games": 16,
+        "score": 6.25,
+        "fielded": 16,
+        "IV": 6,
+        "fell": 7,
+        "cast": 16
+      }
+    },
+    "leonardo": {
+      "ally": {
+        "games": 16,
+        "score": 15.63,
+        "fielded": 8
+      },
+      "captain": {
+        "games": 16,
+        "score": 25,
+        "fielded": 16,
+        "IV": 4,
+        "fell": 11,
+        "cast": 4
+      }
+    },
+    "mermaid": {
+      "ally": {
+        "games": 16,
+        "score": 40.63,
+        "fielded": 8
+      },
+      "captain": {
+        "games": 16,
+        "score": 18.75,
+        "fielded": 16,
+        "IV": 2,
+        "fell": 12,
+        "cast": 0
+      }
+    },
+    "michael": {
+      "ally": {
+        "games": 16,
+        "score": 18.75,
+        "fielded": 14
+      },
+      "captain": {
+        "games": 16,
+        "score": 25,
+        "fielded": 16,
+        "IV": 11,
+        "fell": 10,
+        "cast": 5
+      }
+    },
+    "nemo": {
+      "ally": {
+        "games": 16,
+        "score": 37.5,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 12.5,
+        "fielded": 16,
+        "IV": 4,
+        "fell": 9,
+        "cast": 4
+      }
+    },
+    "nightingale": {
+      "ally": {
+        "games": 16,
+        "score": 31.25,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 31.25,
+        "fielded": 16,
+        "IV": 3,
+        "fell": 8,
+        "cast": 0
+      }
+    },
+    "peter": {
+      "ally": {
+        "games": 16,
+        "score": 37.5,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 25,
+        "fielded": 16,
+        "IV": 3,
+        "fell": 13,
+        "cast": 0
+      }
+    },
+    "toothfairy": {
+      "ally": {
+        "games": 16,
+        "score": 43.75,
+        "fielded": 16
+      },
+      "captain": {
+        "games": 16,
+        "score": 50,
+        "fielded": 16,
+        "IV": 5,
+        "fell": 10,
+        "cast": 7
+      }
+    }
+  },
+  "hard": {
+    "before": {
+      "games": 192,
+      "score": 30.47,
+      "fielded": 192,
+      "IV": 43,
+      "fell": 129,
+      "cast": 62
+    },
+    "after": {
+      "games": 192,
+      "score": 31.25,
+      "fielded": 192,
+      "IV": 47,
+      "fell": 117,
+      "cast": 65
+    },
+    "byCaptain": {
+      "alexander": {
+        "before": {
+          "games": 16,
+          "score": 40.63,
+          "fielded": 16,
+          "IV": 7,
+          "fell": 6,
+          "cast": 8
+        },
+        "after": {
+          "games": 16,
+          "score": 31.25,
+          "fielded": 16,
+          "IV": 8,
+          "fell": 7,
+          "cast": 9
+        }
+      },
+      "baba": {
+        "before": {
+          "games": 16,
+          "score": 25,
+          "fielded": 16,
+          "IV": 6,
+          "fell": 7,
+          "cast": 4
+        },
+        "after": {
+          "games": 16,
+          "score": 46.88,
+          "fielded": 16,
+          "IV": 4,
+          "fell": 8,
+          "cast": 4
+        }
+      },
+      "bigfoot": {
+        "before": {
+          "games": 16,
+          "score": 37.5,
+          "fielded": 16,
+          "IV": 2,
+          "fell": 15,
+          "cast": 0
+        },
+        "after": {
+          "games": 16,
+          "score": 31.25,
+          "fielded": 16,
+          "IV": 2,
+          "fell": 15,
+          "cast": 0
+        }
+      },
+      "einstein": {
+        "before": {
+          "games": 16,
+          "score": 28.13,
+          "fielded": 16,
+          "IV": 3,
+          "fell": 13,
+          "cast": 1
+        },
+        "after": {
+          "games": 16,
+          "score": 37.5,
+          "fielded": 16,
+          "IV": 3,
+          "fell": 11,
+          "cast": 4
+        }
+      },
+      "holmes": {
+        "before": {
+          "games": 16,
+          "score": 21.88,
+          "fielded": 16,
+          "IV": 5,
+          "fell": 12,
+          "cast": 16
+        },
+        "after": {
+          "games": 16,
+          "score": 21.88,
+          "fielded": 16,
+          "IV": 6,
+          "fell": 10,
+          "cast": 16
+        }
+      },
+      "leonardo": {
+        "before": {
+          "games": 16,
+          "score": 9.38,
+          "fielded": 16,
+          "IV": 3,
+          "fell": 13,
+          "cast": 4
+        },
+        "after": {
+          "games": 16,
+          "score": 15.63,
+          "fielded": 16,
+          "IV": 3,
+          "fell": 13,
+          "cast": 4
+        }
+      },
+      "mermaid": {
+        "before": {
+          "games": 16,
+          "score": 25,
+          "fielded": 16,
+          "IV": 2,
+          "fell": 14,
+          "cast": 1
+        },
+        "after": {
+          "games": 16,
+          "score": 25,
+          "fielded": 16,
+          "IV": 2,
+          "fell": 14,
+          "cast": 1
+        }
+      },
+      "michael": {
+        "before": {
+          "games": 16,
+          "score": 31.25,
+          "fielded": 16,
+          "IV": 4,
+          "fell": 7,
+          "cast": 6
+        },
+        "after": {
+          "games": 16,
+          "score": 31.25,
+          "fielded": 16,
+          "IV": 3,
+          "fell": 7,
+          "cast": 6
+        }
+      },
+      "nemo": {
+        "before": {
+          "games": 16,
+          "score": 25,
+          "fielded": 16,
+          "IV": 5,
+          "fell": 7,
+          "cast": 8
+        },
+        "after": {
+          "games": 16,
+          "score": 25,
+          "fielded": 16,
+          "IV": 5,
+          "fell": 7,
+          "cast": 8
+        }
+      },
+      "nightingale": {
+        "before": {
+          "games": 16,
+          "score": 50,
+          "fielded": 16,
+          "IV": 1,
+          "fell": 11,
+          "cast": 3
+        },
+        "after": {
+          "games": 16,
+          "score": 37.5,
+          "fielded": 16,
+          "IV": 3,
+          "fell": 5,
+          "cast": 4
+        }
+      },
+      "peter": {
+        "before": {
+          "games": 16,
+          "score": 25,
+          "fielded": 16,
+          "IV": 2,
+          "fell": 10,
+          "cast": 2
+        },
+        "after": {
+          "games": 16,
+          "score": 37.5,
+          "fielded": 16,
+          "IV": 4,
+          "fell": 10,
+          "cast": 4
+        }
+      },
+      "toothfairy": {
+        "before": {
+          "games": 16,
+          "score": 46.88,
+          "fielded": 16,
+          "IV": 3,
+          "fell": 14,
+          "cast": 9
+        },
+        "after": {
+          "games": 16,
+          "score": 34.38,
+          "fielded": 16,
+          "IV": 4,
+          "fell": 10,
+          "cast": 5
+        }
+      }
+    }
+  },
+  "florence": {
+    "before": {
+      "games": 56,
+      "score": 41.07,
+      "fielded": 56,
+      "IV": 7,
+      "fell": 48,
+      "cast": 10,
+      "wins": 21,
+      "winsWithCaptainCrossing": 1,
+      "healing": 234,
+      "blocked": 189,
+      "draws": 4,
+      "limit": 5,
+      "median": 14
+    },
+    "after": {
+      "games": 56,
+      "score": 46.43,
+      "fielded": 56,
+      "IV": 20,
+      "fell": 22,
+      "cast": 20,
+      "wins": 24,
+      "winsWithCaptainCrossing": 3,
+      "healing": 306,
+      "blocked": 219,
+      "draws": 4,
+      "limit": 5,
+      "median": 11.5
+    }
+  },
+  "teams": {
+    "before": {
+      "Commons": {
+        "games": 32,
+        "score": 37.5,
+        "fielded": 32,
+        "IV": 14,
+        "fell": 15,
+        "cast": 29,
+        "wins": 12,
+        "winsWithCaptainCrossing": 3,
+        "healing": 9,
+        "blocked": 161,
+        "draws": 0,
+        "limit": 1,
+        "median": 12.5
+      },
+      "Guard": {
+        "games": 32,
+        "score": 59.38,
+        "fielded": 32,
+        "IV": 15,
+        "fell": 11,
+        "cast": 32,
+        "wins": 18,
+        "winsWithCaptainCrossing": 12,
+        "healing": 116,
+        "blocked": 105,
+        "draws": 2,
+        "limit": 2,
+        "median": 10
+      },
+      "Infirmary": {
+        "games": 32,
+        "score": 34.38,
+        "fielded": 32,
+        "IV": 7,
+        "fell": 20,
+        "cast": 9,
+        "wins": 11,
+        "winsWithCaptainCrossing": 1,
+        "healing": 153,
+        "blocked": 126,
+        "draws": 0,
+        "limit": 1,
+        "median": 14
+      },
+      "March": {
+        "games": 32,
+        "score": 35.94,
+        "fielded": 32,
+        "IV": 14,
+        "fell": 15,
+        "cast": 10,
+        "wins": 11,
+        "winsWithCaptainCrossing": 3,
+        "healing": 17,
+        "blocked": 23,
+        "draws": 1,
+        "limit": 1,
+        "median": 14.5
+      },
+      "Raiders": {
+        "games": 32,
+        "score": 46.88,
+        "fielded": 32,
+        "IV": 12,
+        "fell": 15,
+        "cast": 31,
+        "wins": 14,
+        "winsWithCaptainCrossing": 7,
+        "healing": 0,
+        "blocked": 55,
+        "draws": 2,
+        "limit": 2,
+        "median": 10
+      },
+      "Relief": {
+        "games": 32,
+        "score": 54.69,
+        "fielded": 32,
+        "IV": 15,
+        "fell": 16,
+        "cast": 27,
+        "wins": 16,
+        "winsWithCaptainCrossing": 8,
+        "healing": 20,
+        "blocked": 53,
+        "draws": 3,
+        "limit": 3,
+        "median": 10.5
+      },
+      "Stack": {
+        "games": 32,
+        "score": 56.25,
+        "fielded": 32,
+        "IV": 13,
+        "fell": 8,
+        "cast": 31,
+        "wins": 18,
+        "winsWithCaptainCrossing": 9,
+        "healing": 77,
+        "blocked": 107,
+        "draws": 0,
+        "limit": 1,
+        "median": 10
+      }
+    },
+    "after": {
+      "Commons": {
+        "games": 32,
+        "score": 37.5,
+        "fielded": 32,
+        "IV": 14,
+        "fell": 14,
+        "cast": 28,
+        "wins": 12,
+        "winsWithCaptainCrossing": 3,
+        "healing": 8,
+        "blocked": 160,
+        "draws": 0,
+        "limit": 1,
+        "median": 11.5
+      },
+      "Guard": {
+        "games": 32,
+        "score": 59.38,
+        "fielded": 32,
+        "IV": 15,
+        "fell": 10,
+        "cast": 32,
+        "wins": 18,
+        "winsWithCaptainCrossing": 13,
+        "healing": 109,
+        "blocked": 109,
+        "draws": 2,
+        "limit": 2,
+        "median": 10
+      },
+      "Infirmary": {
+        "games": 32,
+        "score": 39.06,
+        "fielded": 32,
+        "IV": 9,
+        "fell": 13,
+        "cast": 9,
+        "wins": 12,
+        "winsWithCaptainCrossing": 1,
+        "healing": 157,
+        "blocked": 113,
+        "draws": 1,
+        "limit": 2,
+        "median": 11
+      },
+      "March": {
+        "games": 32,
+        "score": 54.69,
+        "fielded": 32,
+        "IV": 16,
+        "fell": 11,
+        "cast": 10,
+        "wins": 16,
+        "winsWithCaptainCrossing": 4,
+        "healing": 57,
+        "blocked": 45,
+        "draws": 3,
+        "limit": 5,
+        "median": 16
+      },
+      "Raiders": {
+        "games": 32,
+        "score": 46.88,
+        "fielded": 32,
+        "IV": 12,
+        "fell": 15,
+        "cast": 31,
+        "wins": 14,
+        "winsWithCaptainCrossing": 7,
+        "healing": 0,
+        "blocked": 55,
+        "draws": 2,
+        "limit": 2,
+        "median": 10
+      },
+      "Relief": {
+        "games": 32,
+        "score": 57.81,
+        "fielded": 32,
+        "IV": 16,
+        "fell": 14,
+        "cast": 28,
+        "wins": 18,
+        "winsWithCaptainCrossing": 8,
+        "healing": 54,
+        "blocked": 92,
+        "draws": 1,
+        "limit": 2,
+        "median": 10
+      },
+      "Stack": {
+        "games": 32,
+        "score": 73.44,
+        "fielded": 32,
+        "IV": 13,
+        "fell": 8,
+        "cast": 31,
+        "wins": 23,
+        "winsWithCaptainCrossing": 13,
+        "healing": 90,
+        "blocked": 114,
+        "draws": 1,
+        "limit": 1,
+        "median": 10
+      }
+    },
+    "fresh": {
+      "Commons": {
+        "games": 56,
+        "score": 43.75,
+        "fielded": 56,
+        "IV": 26,
+        "fell": 25,
+        "cast": 44,
+        "wins": 23,
+        "winsWithCaptainCrossing": 6,
+        "healing": 64,
+        "blocked": 270,
+        "draws": 3,
+        "limit": 3,
+        "median": 12.5
+      },
+      "Guard": {
+        "games": 56,
+        "score": 61.61,
+        "fielded": 56,
+        "IV": 29,
+        "fell": 17,
+        "cast": 53,
+        "wins": 34,
+        "winsWithCaptainCrossing": 21,
+        "healing": 148,
+        "blocked": 163,
+        "draws": 1,
+        "limit": 3,
+        "median": 10
+      },
+      "March": {
+        "games": 56,
+        "score": 35.71,
+        "fielded": 55,
+        "IV": 31,
+        "fell": 20,
+        "cast": 19,
+        "wins": 19,
+        "winsWithCaptainCrossing": 5,
+        "healing": 119,
+        "blocked": 131,
+        "draws": 2,
+        "limit": 3,
+        "median": 13
+      },
+      "Raiders": {
+        "games": 56,
+        "score": 43.75,
+        "fielded": 56,
+        "IV": 27,
+        "fell": 21,
+        "cast": 53,
+        "wins": 24,
+        "winsWithCaptainCrossing": 16,
+        "healing": 0,
+        "blocked": 122,
+        "draws": 1,
+        "limit": 1,
+        "median": 11
+      },
+      "Relief": {
+        "games": 56,
+        "score": 61.61,
+        "fielded": 56,
+        "IV": 25,
+        "fell": 12,
+        "cast": 53,
+        "wins": 33,
+        "winsWithCaptainCrossing": 23,
+        "healing": 126,
+        "blocked": 114,
+        "draws": 3,
+        "limit": 3,
+        "median": 9
+      },
+      "Stack": {
+        "games": 56,
+        "score": 76.79,
+        "fielded": 56,
+        "IV": 27,
+        "fell": 14,
+        "cast": 56,
+        "wins": 43,
+        "winsWithCaptainCrossing": 30,
+        "healing": 243,
+        "blocked": 235,
+        "draws": 0,
+        "limit": 0,
+        "median": 10.5
+      }
+    }
+  },
+  "stack": {
+    "previous": {
+      "games": 56,
+      "score": 66.07,
+      "fielded": 56,
+      "IV": 30,
+      "fell": 18,
+      "cast": 56,
+      "wins": 37,
+      "winsWithCaptainCrossing": 29,
+      "healing": 149,
+      "blocked": 215,
+      "draws": 0,
+      "limit": 1,
+      "median": 11
+    },
+    "controls": {
+      "Robin": {
+        "games": 56,
+        "score": 56.25,
+        "fielded": 56,
+        "IV": 17,
+        "fell": 34,
+        "cast": 29,
+        "wins": 31,
+        "winsWithCaptainCrossing": 3,
+        "healing": 234,
+        "blocked": 162,
+        "draws": 1,
+        "limit": 3,
+        "median": 11
+      },
+      "Split": {
+        "games": 56,
+        "score": 62.5,
+        "fielded": 56,
+        "IV": 26,
+        "fell": 18,
+        "cast": 56,
+        "wins": 34,
+        "winsWithCaptainCrossing": 24,
+        "healing": 148,
+        "blocked": 209,
+        "draws": 2,
+        "limit": 2,
+        "median": 11
+      }
+    },
+    "byRival": {
+      "Archers": {
+        "games": 8,
+        "score": 87.5,
+        "fielded": 8,
+        "IV": 4,
+        "fell": 1,
+        "cast": 8,
+        "wins": 7,
+        "winsWithCaptainCrossing": 5,
+        "healing": 26,
+        "blocked": 22,
+        "draws": 0,
+        "limit": 0,
+        "median": 10
+      },
+      "Harvest": {
+        "games": 8,
+        "score": 75,
+        "fielded": 8,
+        "IV": 4,
+        "fell": 1,
+        "cast": 8,
+        "wins": 6,
+        "winsWithCaptainCrossing": 4,
+        "healing": 25,
+        "blocked": 20,
+        "draws": 0,
+        "limit": 0,
+        "median": 9.5
+      },
+      "Infirmary": {
+        "games": 8,
+        "score": 100,
+        "fielded": 8,
+        "IV": 4,
+        "fell": 0,
+        "cast": 8,
+        "wins": 8,
+        "winsWithCaptainCrossing": 4,
+        "healing": 18,
+        "blocked": 37,
+        "draws": 0,
+        "limit": 0,
+        "median": 9
+      },
+      "Olympus": {
+        "games": 8,
+        "score": 75,
+        "fielded": 8,
+        "IV": 7,
+        "fell": 4,
+        "cast": 8,
+        "wins": 6,
+        "winsWithCaptainCrossing": 4,
+        "healing": 32,
+        "blocked": 34,
+        "draws": 0,
+        "limit": 0,
+        "median": 10.5
+      },
+      "Roundtable": {
+        "games": 8,
+        "score": 62.5,
+        "fielded": 8,
+        "IV": 2,
+        "fell": 3,
+        "cast": 8,
+        "wins": 5,
+        "winsWithCaptainCrossing": 5,
+        "healing": 51,
+        "blocked": 29,
+        "draws": 0,
+        "limit": 0,
+        "median": 13
+      },
+      "Vanguard": {
+        "games": 8,
+        "score": 75,
+        "fielded": 8,
+        "IV": 5,
+        "fell": 2,
+        "cast": 8,
+        "wins": 6,
+        "winsWithCaptainCrossing": 5,
+        "healing": 61,
+        "blocked": 59,
+        "draws": 0,
+        "limit": 0,
+        "median": 13
+      },
+      "Warband": {
+        "games": 8,
+        "score": 62.5,
+        "fielded": 8,
+        "IV": 1,
+        "fell": 3,
+        "cast": 8,
+        "wins": 5,
+        "winsWithCaptainCrossing": 3,
+        "healing": 30,
+        "blocked": 34,
+        "draws": 0,
+        "limit": 0,
+        "median": 11.5
+      }
+    }
+  },
+  "recurring": {
+    "Commons": {
+      "leonidas": {
+        "games": 40,
+        "healing": 0,
+        "shields": 202
+      },
+      "nightingale": {
+        "games": 19,
+        "healing": 40,
+        "shields": 0
+      },
+      "tin": {
+        "games": 19,
+        "healing": 0,
+        "shields": 37
+      }
+    },
+    "Guard": {
+      "leonidas": {
+        "games": 27,
+        "healing": 0,
+        "shields": 47
+      },
+      "nightingale": {
+        "games": 22,
+        "healing": 51,
+        "shields": 0
+      },
+      "santa": {
+        "games": 4,
+        "healing": 6,
+        "shields": 0
+      },
+      "tin": {
+        "games": 5,
+        "healing": 0,
+        "shields": 7
+      }
+    },
+    "March": {
+      "alexander": {
+        "games": 42,
+        "healing": 0,
+        "shields": 146
+      },
+      "bigfoot": {
+        "games": 19,
+        "healing": 29,
+        "shields": 0
+      },
+      "leonardo": {
+        "games": 9,
+        "healing": 0,
+        "shields": 26
+      },
+      "toothfairy": {
+        "games": 32,
+        "healing": 66,
+        "shields": 0
+      }
+    },
+    "Raiders": {},
+    "Relief": {
+      "bigfoot": {
+        "games": 11,
+        "healing": 18,
+        "shields": 0
+      },
+      "leonardo": {
+        "games": 2,
+        "healing": 0,
+        "shields": 7
+      },
+      "michael": {
+        "games": 11,
+        "healing": 0,
+        "shields": 35
+      },
+      "toothfairy": {
+        "games": 35,
+        "healing": 79,
+        "shields": 0
+      }
+    },
+    "Stack": {
+      "bigfoot": {
+        "games": 16,
+        "healing": 35,
+        "shields": 0
+      },
+      "leonardo": {
+        "games": 2,
+        "healing": 0,
+        "shields": 4
+      },
+      "leonidas": {
+        "games": 26,
+        "healing": 0,
+        "shields": 54
+      },
+      "michael": {
+        "games": 14,
+        "healing": 0,
+        "shields": 22
+      },
+      "nightingale": {
+        "games": 13,
+        "healing": 28,
+        "shields": 0
+      },
+      "santa": {
+        "games": 7,
+        "healing": 19,
+        "shields": 0
+      },
+      "tin": {
+        "games": 26,
+        "healing": 0,
+        "shields": 82
+      },
+      "toothfairy": {
+        "games": 29,
+        "healing": 72,
+        "shields": 0
+      }
+    }
+  }
+}

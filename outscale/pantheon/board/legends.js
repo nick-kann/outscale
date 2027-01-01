@@ -237,15 +237,17 @@ const legendKits={
  },
  michael:{
   class:'Commander',
-  awaken:'Give wounded adjacent teammates 2 shield each round.',
+  base:'Give wounded teammates within 2 tiles 1 shield each round. Guardian Wings shields an adjacent ally for 4. If it absorbs a hit, deal 1 to enemies beside Michael.',
+  awaken:'Your protection for wounded teammates increases to 2 shield.',
   ascend:'Ready Guardian Wings. Each basic aimed at an adjacent teammate also gives its target 2 shield.',
   plan:'Escort fragile attackers like Jekyll. Keep Michael close enough to retaliate.',
   counter:'Pull Michael away, use signatures or aim at his own tile.',
   protect(c,u){
-   if(!crownUp(c,u))return
-   for(const v of crownTeam(c,u))if(distance(u.k,v.k)===1){
-    if(hurt(c.board[v.id]))c.shield(v.id,2)
-    if(u.rank===4)for(const a of c.original)if(c.basic(a.id)&&c.orders[a.id].victim===v.id)c.shield(v.id,2)
+   if(!crownLive(c,u))return
+   for(const v of crownTeam(c,u)){
+    const d=distance(u.k,v.k)
+    if(d<=4&&hurt(c.board[v.id]))c.shield(v.id,u.rank>=3?2:1)
+    if(u.rank===4&&d===1)for(const a of c.original)if(c.basic(a.id)&&c.orders[a.id].victim===v.id)c.shield(v.id,2)
    }
   },
   end:crownRestore
@@ -349,8 +351,8 @@ const legendKits={
  },
  baba:{
   class:'Commander',
-  base:'Swap with an adjacent teammate on Hold. Give them 3 shield.',
-  awaken:'Adjacent teammates on Hold heal 2 at round end.',
+  base:'Swap with a teammate on Hold within 2. Give them 3 shield.',
+  awaken:'Teammates on Hold within 2 heal 2 at round end.',
   ascend:'Ready Walking Hut. A successful swap readies it again and gives Baba 3 shield on landing.',
   plan:'Move a wounded runner to safety. Let them rest beside the hut.',
   counter:'Contest the swap with a pull or target Baba before she can heal anyone.',
@@ -362,7 +364,7 @@ const legendKits={
    crownRestore(c,u)
    if(!crownUp(c,u))return
    if(u.rank===4&&crownFlight(c,u))u.ready=true
-   for(const v of crownTeam(c,u))if(c.holding(v.id)&&distance(v.k,u.k)===1)c.heal(v.id,2)
+   for(const v of crownTeam(c,u))if(c.holding(v.id)&&distance(v.k,u.k)<=4)c.heal(v.id,2)
   }
  },
  cerberus:{
@@ -467,17 +469,18 @@ const legendKits={
  },
  holmes:{
   class:'Commander',
-  awaken:'Ready Deduction. Correct predictions restore it.',
-  ascend:'Ready Deduction. A correct prediction also hits the suspect for 3 during Abilities.',
+  awaken:'Ready Deduction. Correct predictions deal 2 to the suspect and restore the charge.',
+  ascend:'Ready Deduction every round. Correct predictions now hit for 3.',
   plan:'Force a predictable response with a runner one step away from scoring.',
-  counter:'Change orders or Hold. One wrong call spends the charge.',
+  counter:'Change orders or Hold to deny both the hit and the shield.',
   volley(c,u){
-   if(u.rank!==4||c.stage!==0||!c.skill(u.id))return
+   if(!crownUp(c,u)||c.stage!==0||!c.skill(u.id))return
    const o=c.orders[u.id]
-   if(crownSolved(c,o))c.queue(u.id,o.victim,3)
+   if(crownSolved(c,o))c.queue(u.id,o.victim,u.rank===4?3:2)
   },
   end(c,u){
-   if(u.rank>=3)crownRestore(c,u,u.rank)
+   if(u.rank===4)u.ready=true
+   else crownRestore(c,u,3)
    if(crownUp(c,u)&&c.skill(u.id)&&crownSolved(c,c.orders[u.id]))u.ready=true
   }
  },
@@ -616,7 +619,8 @@ const legendKits={
  },
  peter:{
   class:'Conqueror',
-  awaken:'When a teammate successfully follows Peter, both gain 1 shield next round.',
+  base:'A teammate within 2 spends their order jumping over an adjacent fighter, friend or foe, into an empty tile short of goal.',
+  awaken:'After a successful jump or follow behind Peter, both gain 1 shield next round.',
   ascend:'Ready Happy Thought. A successful jump gives the jumper 3 shield on landing and restores the charge.',
   plan:'Make a line of cheap allies. Leap over the leader, then follow to regroup.',
   counter:'Occupy the landing or use an ability to contest it.',
@@ -627,7 +631,8 @@ const legendKits={
    crownRestore(c,u)
    if(!crownUp(c,u))return
    if(u.rank===4&&crownFlight(c,u))u.ready=true
-   for(const v of crownTeam(c,u))if(c.orders[v.id]?.follow===u.id&&crownStep(c,v)){
+   for(const v of crownTeam(c,u))if(c.orders[v.id]?.follow===u.id&&crownStep(c,v)||
+      c.entered.some(e=>e.source===u.id&&e.id===v.id&&e.stage===0)){
     c.carry(v.id,1)
     c.carry(u.id,1)
    }
