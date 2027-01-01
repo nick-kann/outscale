@@ -36,6 +36,7 @@
 #lobby.front #profiles.levels img{width:32%;height:88%;flex:none}
 #profiles.levels .glyph{position:absolute;width:12px;left:6px;top:6px}
 #lobby.front #profiles.levels small{font-style:italic;font-size:.78em;margin-top:5px}
+#play[data-mode=lobby] #dock:has(#profiles.levels) #desc span{text-wrap:balance}
 #play[data-mode=lobby] #tools :is(button,.homeLink){
  display:flex;align-items:center;padding:.46em .64em;min-height:44px;border:1px solid #916643;background:#291b20;
  box-shadow:inset 0 2px #f5c39135,0 3px #58372a,0 4px #090610;
@@ -99,6 +100,7 @@ body:has(#play[data-mode=lobby]) nav button:enabled:is(:active,.is-pressed){
 :is(#deckPreview,#lineupPreview) p.dense{font-size:4.9cqw}
 #play #sheet{background:linear-gradient(165deg,#19121dfa,#110d17fb 52%,#100e18)}
 #play #sheet .sheetTop small{letter-spacing:1.2px;font-size:14px;text-align:right}
+.pickHint{display:block;color:#e3d4c2;letter-spacing:0;text-transform:none;font-variant:normal}
 .interlude{margin:auto 7px;text-align:center;font-size:21px}
 .interlude img{height:114px}
 .interlude h2{font:500 37px Book;color:#ffe2af;margin:12px 0}
@@ -113,6 +115,8 @@ body:has(#play[data-mode=lobby]) nav button:enabled:is(:active,.is-pressed){
 #play .collection~#grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:87px}
 #play #grid.noMatches:before{content:'No fighters match these filters.';grid-column:1/-1;text-align:center;color:#dbc9af;padding-top:22px}
 #play .collection~#grid span{font-size:15px}
+#play #grid button{touch-action:manipulation}
+#play #grid button:is(:active,.is-pressed){filter:brightness(.88)}
 #play .links #begin{font-size:21px}
 #play .links #alter{font-size:17px}
 #play.small #premades button{height:77px}

@@ -259,7 +259,8 @@ def play(browser):
     print("Order confirmation, portrait and revision passed", flush=True)
     host.locator('[data-mode-choice=friends]').click()
     host.locator('[data-mode-choice=local]').click()
-    button(host, 'Next player')
+    host.locator('[data-pick="0"]').dblclick()
+    assert host.locator('#proceed').is_visible() and host.locator('#premades').count()==0
     button(host, 'Choose deck')
     host.locator('[data-pick="2"]').click()
     button(host, 'Start duel')
@@ -329,8 +330,9 @@ def lobby(host, guest):
     host.wait_for_function("""$('messages').textContent.includes('<b>Good luck!</b>')""")
     assert host.locator('#messages b').text_content()=='Atlas'
     assert host.locator('#premades').is_visible()
-    host.click('[data-pick="0"]')
-    host.click('#begin')
+    host.locator('[data-pick="0"]').dblclick()
+    assert host.locator('#readyUp').text_content()=='Ready up'
+    assert host.locator('#ownStatus').text_content()=='Deck selected'
     host.click('#readyUp')
     guest.wait_for_function("$('otherStatus').textContent==='Ready'")
     assert guest.evaluate('!room.game')

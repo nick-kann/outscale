@@ -49,6 +49,7 @@ The default [`relics-5` calendar](balance/relics-v5.json) uses [proposal 8](rost
 
 ## Devlog and backlog
 
+- [x] **Pantheon menu shortcuts** — [Preview and act in the same place](pantheon/PANTHEON-HANDOFF.md#mobile-navigation). Double-tap a difficulty, a deck or a fighter to continue, choose the deck or edit the lineup. [Mouse and touch checks](pantheon/board/tests/quick_picks.py) cover browsing, full decks and canceled taps.
 - [x] **Retire the original games.** Remove old entry points, imported portraits, rosters, source art and puzzle generation. Keep commercial save keys and challenge links. The [build check](../scripts/check-site.mjs) verifies the staged public files and their dependencies.
 
 - [x] **Homepage Play buttons** — Press anywhere on a [game card](../index.html) to depress its Play button. Reduced motion keeps the change in brightness without moving the button. Checked mouse, emulated touch, canceled taps and keyboard navigation in Chromium.

@@ -11,6 +11,14 @@
 
 Keep the shared board on its own rules version. Publish only `board/dist/play/` at `/pantheon/`. The homepage Beta button and old practice bookmarks with `?pantheon=1` lead to the shared board. Keep the eight-card game and its replays local. See the [Pages file list](../../.github/workflows/pages.yml). Team Draft and Gauntlet remain independent.
 
+## Mobile navigation
+
+Keep the next action where the player is already looking and touching. When a player has just tapped a choice, let them finish a low-risk action there without reaching across the screen. One tap gives immediate feedback and time to read. A second quick tap on the same item takes the obvious next step. Support double-clicks on desktop and keep visible, keyboard-accessible controls for every shortcut.
+
+Use the [menu shortcuts](board/README.md#menu-shortcuts) as examples. Keep the target in place during preview, preserve scroll and filters, and clear the first tap when the player scrolls, cancels or switches choices. Default highlights count as zero taps. Keep saving, clearing, joining, readying up, locking orders and leaving explicit. Preserve pass-and-play privacy screens.
+
+Check [quick picks](board/tests/quick_picks.py) and [two-player setup](board/tests/play.py) after changing these menus. During phone playtests, watch where a player has to stop, search for a control or move their grip.
+
 ## Rules and roster sources
 
 **[Ability order in v12](board/RULES.md#ability-order-in-v12).** The four visible stages are Abilities → Melee → Move → Ranged. Within Abilities, apply protection, move fighters, then deal damage. Test Aladdin jumping over Thor, Hermes flying into a hammer path and Palm hitting a landing. Knockback and advances triggered by a defeat follow the hit. Saved v11 games keep hits before ability movement.

@@ -29,6 +29,28 @@ function showLobby(){
  footnote('Your captain',heroName(deck[0]),[['Edit deck',openDeck,'quiet'],['Start duel',startDuel,'go']])
 }
 let draft,detailId,collectionQuery='',collectionRange='all'
+// Native dblclick is unreliable on touch. Preview immediately and pair only
+// consecutive pointer clicks on the same button in this particular menu.
+function bindQuickPicks(group,select,confirm){
+ let last=null
+ const clear=()=>{last=null}
+ group.onscroll=group.onpointercancel=clear
+ for(const button of group.children){
+  button.onblur=clear
+  button.onclick=pick
+ }
+ function pick(e){
+  const button=e.currentTarget
+  const pointer=e.detail>0||e.pointerType==='touch'
+  if(pointer&&last?.button===button&&last.type===e.pointerType&&e.timeStamp-last.time<450){
+   clear()
+   confirm()
+   return
+  }
+  last=pointer?{button,type:e.pointerType,time:e.timeStamp}:null
+  select(button)
+ }
+}
 function filterDeck(){
  for(const b of $('grid').children){
   const id=b.dataset.unit
@@ -82,15 +104,29 @@ function openDeck(rival=false){
  editingRival=rival
  draft=(rival?rivalDeck():deck).slice();detailId=draft[0];drawDeck()
 }
+function inspectDeckFighter(button){
+ const id=button.dataset.unit
+ detailId=id
+ const [name,c,hp,atk,rng,skill,info]=cards[id],owned=draft.includes(id),captain=draft[0]===id
+ $('grid').querySelector('.selected')?.classList.remove('selected')
+ button.classList.add('selected')
+ $('inspect').style.visibility=''
+ $('inspect').innerHTML='<div><img src="'+assets[id]+'" alt=""><span>'+name+'<small>'+c+' energy &nbsp; · &nbsp; '+hp+' HP &nbsp; · &nbsp; '+atk+' ATK &nbsp; · &nbsp; Range '+rng+'</small></span></div><b><small data-rarity="'+rarity[id]+'">'+rarity[id]+'</small>'+skill+'</b>'+info
+ $('inspect').scrollTop=0
+ $('toggle').disabled=false
+ $('toggle').textContent=owned?'Remove':'Add to deck'
+ $('captain').disabled=captain||!owned
+ $('captain').textContent=captain?'★ Captain':'Make captain'
+}
 function drawDeck(){
  const scroll=$('grid')?.scrollTop||0
- const id=detailId,[name,c,hp,atk,rng,skill,info]=cards[id],owned=draft.includes(id),captain=draft[0]===id
- const slots=Object.keys(fighters).map(k=>'<button data-unit="'+k+'" data-rarity="'+rarity[k]+'" class="'+(id===k?'selected ':'')+(draft.includes(k)?'inDeck':'')+'" aria-label="'+heroName(k)+'" aria-description="'+rarity[k]+'" aria-pressed="'+draft.includes(k)+'"><img src="'+assets[k]+'" alt=""><span>'+plateName(k)+'</span><b>'+cards[k][1]+'</b><em>'+(draft[0]===k?'★':draft.includes(k)?'◆':'')+'</em></button>').join('')
+ const slots=Object.keys(fighters).map(k=>'<button data-unit="'+k+'" data-rarity="'+rarity[k]+'" class="'+(draft.includes(k)?'inDeck':'')+'" aria-label="'+heroName(k)+'" aria-description="'+rarity[k]+'" aria-pressed="'+draft.includes(k)+'"><img src="'+assets[k]+'" alt=""><span>'+plateName(k)+'</span><b>'+cards[k][1]+'</b><em>'+(draft[0]===k?'★':draft.includes(k)?'◆':'')+'</em></button>').join('')
  showSheet('<div class="sheetTop">'+(editingRival?'Rival deck':'Your deck')+' <small>'+draft.length+' / 10</small></div><div class="sub">Captain starts in hand · <button id="switchDeck">'+(editingRival?'Edit your deck':'Edit rival deck')+'</button></div><div id="grid">'+slots+
- '</div><div id="inspect"><div><img src="'+assets[id]+'" alt=""><span>'+name+'<small>'+c+' energy &nbsp; · &nbsp; '+hp+' HP &nbsp; · &nbsp; '+atk+' ATK &nbsp; · &nbsp; Range '+rng+'</small></span></div><b><small data-rarity="'+rarity[id]+'">'+rarity[id]+'</small>'+skill+'</b>'+info+
- '</div><div class="links"><button id="toggle">'+(owned?'Remove':'Add to deck')+'</button><button id="captain" '+(captain||!owned?'disabled':'')+'>'+(captain?'★ Captain':'Make captain')+'</button><button id="resetDeck">Reset</button></div>'+
+ '</div><div id="inspect"></div><div class="links"><button id="toggle"></button><button id="captain"></button><button id="resetDeck">Reset</button></div>'+
  '<div class="links tail"><button id="back">Cancel</button><button id="save" '+(draft.length===10?'':'disabled')+'>'+(draft.length===10?'Save deck':'Choose '+(10-draft.length)+' more')+'</button></div>')
+ inspectDeckFighter($('grid').querySelector('[data-unit="'+detailId+'"]'))
  if(playEdition){
+  $('sheet').querySelector('.sheetTop small').insertAdjacentHTML('beforeend','<span class="pickHint">'+doublePress()+' to add or remove</span>')
   const sub=$('sheet').querySelector('.sub')
   sub.outerHTML='<div class="collection"><input id="searchFighter" type="search" placeholder="Find a fighter" aria-label="Find a fighter"><select id="reachFilter" aria-label="Filter fighters"><option value="all">All fighters</option><option value="chosen">In deck</option><optgroup label="Rarity"><option>Common</option><option>Rare</option><option>Legendary</option><option>Mythic</option></optgroup><optgroup label="Attack range"><option value="1">Melee · 1</option><option value="2">Range 2</option><option value="3">Range 3</option></optgroup></select></div>'
   $('searchFighter').value=collectionQuery
@@ -128,14 +164,14 @@ function drawDeck(){
  }
  }
  $('toggle').onclick=()=>{
-  if(owned)draft=draft.filter(k=>k!==id)
+  if(draft.includes(detailId))draft=draft.filter(k=>k!==detailId)
   else if(draft.length===10){tell('Remove one fighter to make room');return}
-  else draft.push(id)
+  else draft.push(detailId)
   drawDeck()
  }
- $('captain').onclick=()=>{draft=[id,...draft.filter(k=>k!==id)];drawDeck()}
+ $('captain').onclick=()=>{draft=[detailId,...draft.filter(k=>k!==detailId)];drawDeck()}
  $('grid').scrollTop=scroll
- for(const el of $('grid').children)el.onclick=()=>{detailId=el.dataset.unit;drawDeck()}
+ bindQuickPicks($('grid'),inspectDeckFighter,()=>$('toggle').click())
 }
 let obstacles=new Set([16,9]),sightEnd=10
 function openGuide(){
@@ -198,6 +234,7 @@ function dismissSheet(){
  if(playEdition){
   if($('deckPreview')&&!$('deckPreview').hidden){$('deckDismiss').click();return}
   if($('searchFighter')){showDeckMenu();return}
+  if($('premades')){$('menuBack').click();return}
   if(room?.hall){room.hall.back();return}
   if($('menuBack')){exitMenu();return}
  }

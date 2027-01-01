@@ -46,6 +46,18 @@ Open **Pantheon Beta** on the OUTSCALE picker. Both solo and friend play offer t
 
 Both players commit a salted digest before revealing orders. The [seat adapter](duel-views.mjs) rebuilds legal orders in host coordinates, validates both plans and projects the replay for each player. Decks, hands and draw order stay local. Modified clients could misrepresent a draw or inspect revealed secrets, including a horse passenger before playback ends. This is for playtesting.
 
+## Menu shortcuts
+
+Tap or click once to preview. Double-tap or double-click the same choice to act on it. The buttons stay available if you prefer to take your time.
+
+| Choice | Second quick tap or click |
+|---|---|
+| Difficulty | Open the deck picker at that level. Back returns to difficulty with your selection intact. |
+| Preset or saved deck | Start a bot duel, continue pass and play through the privacy screen, or select your deck in a friend lobby. **Ready up** stays separate. |
+| Fighter in the deck editor | Add the fighter or remove them if they're already in the deck. At ten fighters, remove one before adding another. **Save deck** applies the edits. |
+
+For example, double-tap **Hard**, then **Shield March** to start a bot duel. To edit that deck first, tap **Shield March** once and choose **Customize**. Double-tap **Tin** to free a slot, then double-tap **Wolf** to fill it. Check the captain star before saving.
+
 ## New premade decks
 
 The first six choices stay in place. Scroll past Riveted Line to find these decks in bot, link and pass-and-play duels.
@@ -148,6 +160,7 @@ For additional checks, run the following from `outscale/pantheon/board/` after b
 node tests/puzzles.cjs
 node tests/tier-games.cjs 672 lookahead 2 288
 python3 tests/home.py
+python3 tests/quick_picks.py
 python3 tests/play.py
 python3 tests/follow.py
 python3 tests/runner_warning.py
