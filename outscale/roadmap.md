@@ -49,7 +49,7 @@ The default [`relics-6` calendar](balance/relics-v6.json) uses [proposal 8](rost
 
 ## Devlog and backlog
 
-- [x] **[Pixel inspection review](https://playoutscale.com/outscale/draft-preview/?pixel)** — Compare the Inspect toggle, a magnifying glass on each of three cards per row, and a View card button below each of four cards per row. All three support holding to inspect and share picks during the session.
+- [x] **[Pixel inspection review](https://playoutscale.com/outscale/draft-preview/?pixel)** — Compare the Inspect toggle, a magnifying glass on each card in Lens 3 and [Lens 4](https://playoutscale.com/outscale/draft-preview/?pixel#lens4), and a View card button below each card. All four layouts support holding to inspect and share picks during the session.
 - [x] **[Team Draft review](https://playoutscale.com/outscale/draft-preview/)** — Compare Stage, Full 3, Full 4, Pop, Summon and Pixel on the same Fenrir shop. Pop brings larger sprites over the lower edge of the Full 4 portraits. Hold a card or use Inspect for a portrait and a short identity clue. This unlisted page has no daily saves or analytics.
 
 - [x] **Pantheon fighter stats** — [Inspect a fighter](pantheon/board/README.md#reading-the-board) to see health, attack and range above the ability. Blue tiles show basic attacks and gold marks show skill reach.

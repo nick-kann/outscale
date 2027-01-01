@@ -11,6 +11,7 @@ const pixelReview = new URLSearchParams(location.search).has('pixel')
 const layouts = pixelReview ? {
  pixel: 'pixel living4',
  lens: 'pixel living3 lens',
+ lens4: 'pixel living4 lens',
  view: 'pixel living4 view'
 } : {
  stage: 'stage',
@@ -23,7 +24,7 @@ const layouts = pixelReview ? {
 if(pixelReview){
  document.title='Pixel card preview · OUTSCALE'
  document.documentElement.classList.add('pixel-review')
- $('nav').innerHTML='<a href="#pixel">Inspect</a><a href="#lens">Lens 3</a><a href="#view">View card</a>'
+ $('nav').innerHTML='<a href="#pixel">Inspect</a><a href="#lens">Lens 3</a><a href="#lens4">Lens 4</a><a href="#view">View card</a>'
 }
 async function json(url) {
   const response = await fetch(url)
@@ -49,10 +50,11 @@ const left=()=>game.budget-game.cost(team.picks)-game.price(team)
 const src=id=>'/pantheon/sprites/'+id+'.png'
 const short={alexander:'Alexander',earhart:'Earhart',puss:'Puss in Boots',cyclops:'Cyclops',nightingale:'Nightingale',witch:'Wicked Witch',genghis:'Genghis Khan',mummy:'Mummy'}
 const compact={genghis:'Genghis',puss:'Puss',witch:'Witch',arthur:'Arthur'}
+const hasLens=()=>style==='lens'||style==='lens4'
 const lensIcon=$('#inspect svg').outerHTML
 const viewIcon='<svg viewBox="0 0 16 18" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 4h2v11h9v2H0zM4 1h12v12H4z"/><path fill="#302230" d="M6 3h8v8H6z"/><path fill="currentColor" d="M9 4h2v2h2v2h-2v2H9V8H7V6h2z"/></svg>'
 function inspectionHelp(){
- if(style==='lens')return 'Tap the magnifying glass on a recruit to view their card.'
+ if(hasLens())return 'Tap the magnifying glass on a recruit to view their card.'
  if(style==='view')return 'Tap View card below a recruit to see their portrait.'
  return 'Turn on Inspect to browse by tapping. Tap Done to return to drafting.'
 }
@@ -90,8 +92,8 @@ const metal=price=>price<3?'neutral':price<5?'bronze':price<7?'silver':'gold'
 function cardMarkup(c,i){
  const tier=metal(c.price)
  const spriteOnly=document.body.classList.contains('pixel')
- const action=style==='lens'||style==='view'
-   ? `<button class="open-card" data-act="inspect" data-id="${c.index}" aria-label="View card for ${c.name}" aria-haspopup="dialog">${style==='lens'?lensIcon:viewIcon+'View card'}</button>`
+ const action=hasLens()||style==='view'
+   ? `<button class="open-card" data-act="inspect" data-id="${c.index}" aria-label="View card for ${c.name}" aria-haspopup="dialog">${hasLens()?lensIcon:viewIcon+'View card'}</button>`
    : ''
  const motes=spriteOnly?`<div class="sparks" style="--delay:-${i*0.33}s"></div>`:''
  const border=style!=='summon'?`<div class="fillet"><i></i><i></i><i></i><i></i></div>`:''
@@ -225,7 +227,7 @@ function render(){
  $('aside').classList.remove('show')
  const mode=location.hash.slice(1)
  style=Object.hasOwn(layouts,mode)?mode:(pixelReview?'pixel':'pop')
- $('#inspect').hidden=style==='lens'||style==='view'
+ $('#inspect').hidden=hasLens()||style==='view'
  if(inspecting && $('#inspect').hidden)setInspect(false)
  document.body.className='frost living '+layouts[style]
  document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.body).getPropertyValue('--base').trim()
