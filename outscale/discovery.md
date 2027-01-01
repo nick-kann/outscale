@@ -56,4 +56,4 @@ Use [this fallback link](https://playoutscale.com/team-draft?utm_source=daily-di
 4. In **URL Inspection**, check the homepage and each game URL from the table. Use **Test live URL** to check the deployed page. Select **Request indexing** once per URL. [Recrawling can take days to weeks](https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl).
 5. After Google revisits, check the last crawl and Google's selected canonical URL for each game. In **Performance → Search results**, look at impressions, clicks and queries for each page. Watch for searches like “outscale game” and “outscale gauntlet”.
 
-The original games remain available through their old links. Allow crawlers to read their [noindex tags](https://developers.google.com/search/docs/crawling-indexing/block-indexing). A third-party listing with stale text needs an update from its publisher.
+Use only current game links. The retired game pages return 404. Request corrections from publishers of stale directory entries.

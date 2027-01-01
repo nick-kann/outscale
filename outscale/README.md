@@ -47,7 +47,7 @@ The original [fixed Kraken shop](../index.html?v=harbor-3) uses [proposal 5](ros
 | Frankenstein’s Monster | $4 | Strength and endurance | Shelley's long black hair and watery eyes, glacial peaks in cold turquoise and slate |
 | Headless Horseman | $5 | A high-speed supernatural pursuit | Empty collar, raised pumpkin and covered bridge in ember orange and midnight purple |
 
-With Dracula at a provisional $5, the eight existing portraits contribute one cheap, three mid and four top-tier cards. These ten additions bring the [shop](../docs/team-draft.md) to 8/6/4. The comparison sheets retain Dracula at $6. The public game is unchanged.
+With Dracula at a provisional $5, the eight existing portraits contribute one cheap, three mid and four top-tier cards. These ten additions bring the shop to 8/6/4. The comparison sheets retain Dracula at $6. The public game is unchanged.
 
 ## Roster growth
 
@@ -177,10 +177,8 @@ Open [the sheet layout](index.html) to compare the same nine characters across f
 
 ## Keep the projects separate
 
-**Current setup** — [OUTSCALE](https://playoutscale.com/) opens the game picker. The [original Marvel/DC game](https://playoutscale.com/?og) and [Gauntlet](https://playoutscale.com/og-gauntlet) keep their saves on the same origin. The root handles existing numeric-version challenges, old prototype flags and the three fixed Kraken drafts.
+**Current setup** — [OUTSCALE](https://playoutscale.com/) opens the game picker for [Team Draft](team-draft.html), [Gauntlet](gauntlet.html) and [Pantheon Beta](https://playoutscale.com/?pantheon=1). Commercial saves and challenges retain their versioned rules. Retired numeric challenge links and original game flags return to the picker.
 
-The [homepage](../index.html) links to [Team Draft](team-draft.html), [Gauntlet](gauntlet.html) and [Pantheon Beta](https://playoutscale.com/?pantheon=1). Use the original game as a reference. Bring over only reusable code and assets with documented rights. Give playable builds separate save keys, version IDs and challenge links. Leave published puzzles, routes and the original domain alone.
-
-The [Pages workflow](../.github/workflows/pages.yml) packages Relics 5, Relics 4, Tides, Reserve Five, both Legends Gauntlet versions and all three original Kraken drafts with their art and game data. The gallery, studies and balance tools stay out of the Pages build. Files in a public repository remain visible there.
+The [Pages workflow](../.github/workflows/pages.yml) publishes the current games and shared UI files. The original games, their calendars and their artwork are archived separately. Keep the gallery, studies, balance tools and archives out of public builds.
 
 **Name review** — The US search found [OUTSCALE registration 4348462](https://tsdr.uspto.gov/#caseNumber=79105169&caseSearchType=US_APPLICATION&caseType=DEFAULT&searchType=statusSearch). Commercial clearance is unresolved. Review [similar marks and unregistered uses](https://www.uspto.gov/trademarks/search/comprehensive-clearance-search-similar-trademarks) before committing to a name.

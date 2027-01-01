@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { lineupRankLabel, scoreTeam } from '../src/team-draft/team.js';
+import { lineupRankLabel, scoreTeam } from './balance/reference.mjs';
 import { budget, challenge, challenges, createGame, rankLabel } from './harbor.js';
 import { outcome } from './harbor-playback.js';
 

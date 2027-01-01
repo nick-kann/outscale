@@ -51,7 +51,7 @@ Use the same scale at every price. Rate the [chosen version of the character](ro
 | 6 | Among the roster’s best |
 | 7 | A benchmark for the whole roster |
 
-Use six weight dots per phase, split **3/3**, **3/2/1** or **2/2/2**. Omit all zero weights. Follow the [Team Draft scoring rules](../docs/team-draft.md) for the first balance pass, including the current fit curve, shared $12–$14 budget, underspending, two openings, three phases and 15/45 ceilings. Keep at least one all-green optimum. Version OUTSCALE independently of the original game.
+Use six weight dots per phase, split **3/3**, **3/2/1** or **2/2/2**. Omit all zero weights. Follow the Team Draft scoring rules for the first balance pass, including the current fit curve, shared $12–$14 budget, underspending, two openings, three phases and 15/45 ceilings. Keep at least one all-green optimum. Version OUTSCALE independently of the original game.
 
 ### Kraken example
 
@@ -100,5 +100,5 @@ Each [proposal 5 recruit](roster.json) appears once below. These are matchups to
 ## First balance checks
 
 1. Rate the first 18, then the full pool. Give each recruit a signature job and a limitation. Compare Napoleon’s artillery with Sun Tzu’s feints, Genghis Khan’s mobility and Hannibal’s use of difficult terrain. For similar recruits, test two missions where the preferred pick should switch.
-2. Check whether Intelligence and Tactics actually change picks. The [original roster’s Smarts trial](../docs/balance/history.md#candidate-stat-results-first-pass) found a 0.78 correlation with Tactics. Repeat the comparison on this cast. Try technical and adversarial objectives on the same shops.
-3. Check specialists both with and without counters. Track affordable alternatives, near-best appearances, forced picks and both openings using the [balance workflow](../docs/balance/workflow.md). Verify the solver against exhaustive scoring. Record measured results separately from player recognition and preference.
+2. Check whether Intelligence and Tactics actually change picks. The original roster’s Smarts trial found a 0.78 correlation with Tactics. Repeat the comparison on this cast. Try technical and adversarial objectives on the same shops.
+3. Check specialists both with and without counters. Track affordable alternatives, near-best appearances, forced picks and both openings using the balance workflow. Verify the solver against exhaustive scoring. Record measured results separately from player recognition and preference.

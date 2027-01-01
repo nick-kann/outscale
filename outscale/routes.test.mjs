@@ -62,7 +62,7 @@ test('The Pantheon Beta link and old practice bookmarks open the shared board af
     assert.equal(route('index.html', root + off), root + off);
     assert.equal(route('outscale/pantheon/index.html', practice + off), root);
   }
-  for (const [query, target] of [['&og', 'og.html'], ['&day=2026-12-23&v=relics-5', 'team-draft']]) {
+  for (const [query, target] of [['&day=2026-12-23&v=relics-5', 'team-draft']]) {
     assert.equal(route('index.html', root + flag + query), root + target + flag + query);
   }
   const html = readFileSync(new URL('pantheon/index.html', import.meta.url), 'utf8');
@@ -70,14 +70,10 @@ test('The Pantheon Beta link and old practice bookmarks open the shared board af
   assert.doesNotMatch(html, /practice\.js/);
 });
 
-test('Original game links resolve to the OG page and keep the root flag after refresh', () => {
+test('Retired links return to the picker without passing old saves or challenges to a new game', () => {
   const root = 'https://playoutscale.com/';
-  for (const query of ['?og', '?map=doomsday', '?day=2027-02-01&v=10&team=a-b-c#draft-game']) {
-    const og = route('index.html', root + query);
-    assert.equal(og, root + 'og.html' + query);
-    const canonical = route('og.html', og);
-    assert.equal(canonical, root + (query === '?og' ? query : '?og&' + query.slice(1)));
-    assert.equal(route('og.html', route('index.html', canonical)), canonical);
+  for (const query of ['?og', '?pantheon=1&og', '?map=doomsday', '?map=mega', '?v=17', '?day=2027-02-01&v=10&team=a-b-c#draft-game']) {
+    assert.equal(route('index.html', root + query), root);
   }
 });
 
@@ -120,9 +116,6 @@ test('Only the picker and the two commercial games are advertised for search and
       const png = readFileSync(new URL('..' + path.pathname, import.meta.url));
       assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [width, height]);
     }
-  }
-  for (const path of ['og.html', 'og-gauntlet.html', 'draft.html', 'draft/index.html']) {
-    assert.match(read('../' + path), /<meta name="robots" content="noindex">/);
   }
 });
 

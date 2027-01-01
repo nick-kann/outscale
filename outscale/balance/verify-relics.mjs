@@ -2,7 +2,7 @@
 // Team Draft calls. Include both openings even when one is strictly dominated.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { scoreTeam } from '../../src/team-draft/team.js';
+import { scoreTeam } from './reference.mjs';
 import { tidesDraft } from '../harbor-tides.js';
 import { createTrial } from '../relics/rules.js';
 import { enumerate } from '../relics/solve.js';
