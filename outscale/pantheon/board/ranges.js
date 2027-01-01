@@ -14,10 +14,11 @@ function showSkillReach(pattern){
  reach.hidden=!pattern
  if(!pattern){reach.replaceChildren();return}
  const {radius,shape}=pattern
+ reach.classList.toggle('directional',!!shape)
  const unit=shape==='diagonal'?' diagonal steps':shape==='ahead'?' tiles ahead':shape==='straight'?' tiles straight':' tiles'
  const count=document.createElement('b')
  count.textContent=radius
- reach.replaceChildren('Skill range · '+(shape==='lob'?'exactly ':''),count,unit)
+ reach.replaceChildren('SKILL RANGE · '+(shape==='lob'?'exactly ':''),count,unit)
 }
 function withinPattern(pattern,dx,dy){
  if(!dx&&!dy)return false

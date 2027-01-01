@@ -70,7 +70,7 @@ def check(browser, phone):
     stats = page.locator('#readStats b')
     labels = page.locator('#readStats small')
     assert labels.all_text_contents() == ['Health', 'Attack', 'Attack range']
-    assert page.inner_text('#powerReach') == 'Skill range · 3 tiles'
+    assert page.inner_text('#powerReach') == 'SKILL RANGE · 3 tiles'
     assert page.evaluate('''()=>{
         const size=el=>parseFloat(getComputedStyle(el).fontSize)
         return size($('powerReach'))>size($('powerInfo')) &&
@@ -83,7 +83,7 @@ def check(browser, phone):
     tile(20)
     assert stats.all_text_contents() == ['3/3', '1', '2']
     assert labels.all_text_contents() == ['Health', 'Attack', 'Attack range']
-    assert page.inner_text('#powerReach') == 'Skill range · 3 tiles'
+    assert page.inner_text('#powerReach') == 'SKILL RANGE · 3 tiles'
     assert 'Showing skill range' in page.inner_text('#desc')
     assert marked('Giant Slayer range') and not marked('Attack range')
     tile(13)
@@ -124,7 +124,7 @@ def check(browser, phone):
     tile(21)
     assert not marked('Field Dressing range')
     tile(21)
-    assert 'Skill range · 2 tiles' in page.inner_text('#powerReach')
+    assert 'SKILL RANGE · 2 tiles' in page.inner_text('#powerReach')
     assert len(marked('Field Dressing range')) == 8 and not marked('Attack range')
     tile(21)
     assert marked('Attack range') == [14, 22, 28]
