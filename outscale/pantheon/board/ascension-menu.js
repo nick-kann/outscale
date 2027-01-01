@@ -71,7 +71,8 @@ function captainRankText(id,rank){
 }
 function showCaptainCard(id,rank=0,appoint){
  id=baseId(id)
- $('captainCard')?.remove()
+ const previous=$('captainCard')
+ if(previous){previous.close();previous.remove()}
  const [name,cost,hp,atk,rng]=cards[id],kit=fighterKits[id]
  const dialog=document.createElement('dialog')
  dialog.id='captainCard'
@@ -85,12 +86,15 @@ function showCaptainCard(id,rank=0,appoint){
   forms.map((title,i)=>'<section data-rank="'+(i+1)+'"'+(rank===i+1?' aria-current="true"':'')+'>'+
     '<strong>'+['I','II','III','IV'][i]+'</strong><div><h3>'+title+
     (i?'<small>'+i+' XP · '+(i===3?3:2)+' energy</small>':'')+'</h3>'+
-    '<p>'+captainRankText(id,i+1)+'</p></div></section>').join('')+
+    '<p>'+captainRankText(id,i+1)+'</p>'+
+    (i===0?'<canvas width="288" height="164" class="rankExample" aria-hidden="true"></canvas>':'')+
+    '</div></section>').join('')+
   '<p><b>Strategy</b> · '+kit.plan+'</p><p><b>Counter</b> · '+kit.counter+'</p></div>'+
   '<div class="rankActions"><button autofocus>Close</button>'+(appoint?'<button>'+crownIcon()+'Make captain</button>':'')+'</div>'
  document.body.append(dialog)
  dialog.onkeydown=e=>e.stopPropagation()
- dialog.onclose=()=>dialog.remove()
+ const stop=abilityDemo.preview(dialog.querySelector('.rankExample'),id)
+ dialog.onclose=()=>{stop();dialog.remove()}
  dialog.querySelector('[autofocus]').onclick=()=>dialog.close()
  if(appoint)dialog.querySelector('.rankActions button:last-child').onclick=()=>{dialog.close();appoint(id)}
  dialog.showModal()

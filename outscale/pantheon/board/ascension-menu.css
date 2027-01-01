@@ -84,6 +84,7 @@
 .rankList h3{display:flex;align-items:baseline;justify-content:space-between;font-size:1.08em;margin:0 0 .16em}
 .rankList h3 small{font-size:.8em;color:#ffecc4}
 .rankList p{margin:0}
+.rankExample{display:block;width:min(100%,216px);height:auto;margin:.25em auto 0;image-rendering:pixelated}
 .rankList>p{margin:.56em 0}
 .rankList .menuCrown,.rankActions .menuCrown{vertical-align:-.06em;margin-right:.32em}
 .rankActions{display:flex;gap:12px;justify-content:center;padding:.5em 0}

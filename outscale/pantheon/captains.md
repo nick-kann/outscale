@@ -19,6 +19,7 @@
 - [x] **Review unclear or underwhelming kits.** [All 90 kits and 256 targeted games](playtests/ability-review.md) flagged Wukong III, Bunyan IV and Van Helsing IV. The follow-up tested all three proposed changes.
 - [x] **Run the broad balance test.** [Pass twelve](playtests/field.md) checks all 90 captains, four Common replacements, XP, 42 preset lineups, specific counters and the three promotion buffs. Keep the six-slot settings for human testing.
 - [x] **Integrate Pantheon Ascension as an option alongside Beta.** Keep all 90 fighters available for this trial. Reveal the captains to both players when the match starts. Show public progression, private promotion choices and both replay perspectives. See the [implementation handoff](#implementation-handoff).
+- [x] **Update combat art and animated examples.** [Review all 90 fighters](board/README.md#visual-review), including the 37 reworked base kits. Compare the examples with live outcomes, especially when several allies heal together.
 - [ ] **Review before release.** Check captain selection, first-round reveal, upgrade timing and rank IV effects on a phone. Get approval before merging or deploying. After release, verify invitations from two separate devices and resume a saved Beta match.
 
 ### Main game playtests

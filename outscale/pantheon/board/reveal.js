@@ -249,8 +249,11 @@ function buildFilm(s){
  if(inAscension())outcome=captainOutcome(s,act)
  if(s.crossings.length)act('Breakthrough','score',outcome,s.crossings.map(u=>eventLine(u.id,'Crosses at '+label(u.k))),1400,s.crossings)
  if(!reel.length)act('Both sides wait','quiet',s.final,['<p>Neither side advanced.</p>'],900)
- if(inAscension())captainLog(reel,s)
  scoreEffects(reel,s,state.marks)
+ if(inAscension()){
+  combatArt.prepare(reel,s)
+  captainLog(reel,s)
+ }
  scheduleImpacts(reel,s)
  return reel
 }
@@ -259,6 +262,9 @@ function replay(index=0){
  mode='film';paused=false;beat=index;elapsed=0;serial++
  if(playEdition)boardAudio.resetCue()
  sections();paintBeat()
+}
+function paintedStrike(b,a){
+ return a.bent||a.landingHit||a.skill&&b.effects.some(e=>e.key===a.id)
 }
 function paintBeat(){
  cancelAnimationFrame(frameId)
@@ -278,7 +284,7 @@ function paintBeat(){
  }
  if(playEdition&&b.type==='attack')for(const a of b.data)if(a.spirit)fighterMotion.cel(baseId(a.spirit),'attack',0)
  if(b.type==='move')path=passage(b.board,b.data.to,b.data.moves)
- if(b.type==='attack')for(const a of b.data)if(!a.skill||abridge.matches||!b.effects.some(e=>e.key===a.id)){
+ if(b.type==='attack')for(const a of b.data)if(abridge.matches||!paintedStrike(b,a)){
   const source=a.origin??b.board[a.source].k
   if(a.via)route(ink,source,b.board[a.via].k,gold)
   route(ink,a.via?b.board[a.via].k:source,a.miss?a.k:b.board[a.v].k,a.skill?gold:b.board[a.id].foe?amber:sky)
@@ -353,7 +359,7 @@ function animateBeat(now){
     const u=b.board[id],o=scene.orders[id]
     if(!u)continue
     baseRing(air,...foot(u.k),24,6,gold)
-    if(o.kind==='heal'||o.kind==='shield'||o.kind==='stone'||o.kind==='wall'){
+    if(o.kind==='stone'||(!inAscension()||!b.aid)&&['heal','shield','wall'].includes(o.kind)){
      sparks(o.k,f,jade)
      flyText(o.k,o.kind==='heal'?'+'+scene.heals[o.victim]:o.kind==='stone'?'Petrified':'Guard',f,true)
     }
@@ -361,7 +367,7 @@ function animateBeat(now){
    break
   case 'attack':
    for(const a of b.data){
-    if(!abridge.matches&&b.effects.some(e=>e.key===a.id&&a.skill)){
+    if(!abridge.matches&&paintedStrike(b,a)){
      if(a.miss&&f>.52)flyText(a.k,a.miss,phaseAt(f,.52,1),true)
      continue
     }
@@ -422,6 +428,7 @@ function animateBeat(now){
   paintEffects(b)
   if(inAscension())captainArt.play(b,f)
  }
+ if(inAscension())combatArt.play(b,f,abridge.matches)
  if(paused)return
  if(t>=1&&elapsed>=b.duration+(b.hold||0)){changeBeat(1);return}
  frameId=requestAnimationFrame(animateBeat)
@@ -584,8 +591,15 @@ function captainOutcome(s,act){
    data.push({phase:'harvest',id:u.id,k:u.k,amount:gained})
   }
  }
+ // Automatic heals can follow the last volley, even on a quiet round.
+ for(const u of units(board)){
+  const prior=s.postShots[u.id]
+  if(!prior?.hp||u.hp<=prior.hp||prior.monte&&!u.monte)continue
+  lines.push(eventLine(u.id,'+'+(u.hp-prior.hp)+' HP · '+u.hp+' HP left'))
+  data.push({phase:'recovery',id:u.id,k:u.k,hp:u.hp-prior.hp})
+ }
  if(lines.length){
-  const name={coffin:'Coffin',monte:'Three-Card Monte',graft:'Spare Parts',harvest:'Soul Harvest'}
+  const name={recovery:'Recovery',coffin:'Coffin',monte:'Three-Card Monte',graft:'Spare Parts',harvest:'Soul Harvest'}
   act(data.length===1?name[data[0].phase]:'After the clash','outcome',board,lines,1250,data)
  }
  return board
@@ -598,9 +612,9 @@ function captainLog(reel,s){
  for(const e of s.events){
   let text,b
   if(e.phase==='support'){
+   b=reel.find(beat=>beat.aid?.includes(e))
    text=short(e.target)+(e.heal?' +'+e.heal+' HP':e.carry?' +'+e.carry+' shield next round':' +'+e.shield+' shield')
    if(e.heal)healed[e.target]-=e.heal
-   if(!e.carry)b=reel.find(b=>b.type==='cast'&&b.data.includes(e.id))
   }
   if(e.phase==='skate'){
    text=short(e.target)+' · +2 ice shield'

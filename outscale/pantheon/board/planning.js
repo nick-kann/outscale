@@ -375,11 +375,8 @@ function abilityDetails(id,u){
  const info=power==='Death Sentence'?fighterKits.reaper.ascend.split(' · ')[1]:skillCopy(id)
  panel.classList.toggle('rival',!!u?.foe)
  const wave=mode==='plan'&&active===id&&pending?.kind==='poseidon'
- const updated=inAscension()&&fighterKits[baseId(id)].base&&!fighterKits[baseId(id)].wordingOnly
- $('abilityDemo').hidden=!!updated
- if(updated)abilityDemo.hide()
- else abilityDemo.show(baseId(id),!!u?.foe,wave?pending.choice.startsWith('Pull'):undefined)
- skillReference(id,u,updated)
+ abilityDemo.show(baseId(id),!!u?.foe,wave?pending.choice.startsWith('Pull'):undefined,u?.rank||0)
+ skillReference(id,u)
  $('powerName').classList.toggle('long',power.length>20)
  const status=!u?'HP '+hp+' · ATK '+atk+' · Range '+range:
   label(u.k)+(u.foe||mode==='inspect'?' · '+(!start[id]?'New':chargeLabel(u)):'')

@@ -27,6 +27,7 @@ Open [the playtest](http://127.0.0.1:8000/play/) or one of the standalone pages 
 
 | Try | What to check |
 |---|---|
+| [Ascension gallery](http://127.0.0.1:8000/ascensions/) | Review all 90 promotions and ability examples on a phone. Choose **All fighters → Reworked** to limit the arrows and Auto-next to the 37 changed base kits. |
 | [Captain Lab](http://127.0.0.1:8000/captains/) | Play with six fighters per side. Choose **Try a trick deck** for [the latest tricks and their counters](../playtests/trick-ideas.md). Inspect all 90 cards or filter for 8 revised fighters or 12 repeatable supports. Open **Results** for [Mulan’s new Ascension](../playtests/mulan-flank.md) and [the six-slot balance study](../playtests/field.md). Inspect Leonardo, Holmes, Mermaid or Nemo for two decks built around each. Try Hunters or Pins against Stack. Expand **Mixed deck results** on earlier Common kits. Use Suggest to preview an editable plan, then Lock to resolve. Check **If the rival Holds** for forecasted team support. Compare it with the battle log and public snapshots in **Review round**. The [trial rules](../captains.md) and [promotion study](../playtests/promotions.md) are separate from live v12. |
 | [Play on Ashen Strand](http://127.0.0.1:8000/practice.html) or [Laurel Falls on Expert](http://127.0.0.1:8000/practice.html?valley&level=expert) | Edit ten cards, choose a captain, pick difficulty and personality independently, then play a full duel. Inspect any fighter, reserve a summon, confirm an order by tapping again, replay the exchange or open the log. |
 | [Sight tutorial](http://127.0.0.1:8000/practice.html?guide) | A shot from B2 to D4 passes through C3. Touching the corners of C2 and B3 leaves it clear. |
@@ -43,6 +44,14 @@ In the [main playtest](http://127.0.0.1:8000/play/), select **Ascension** beside
 4. Field up to six fighters per side. The hand still holds five. Recruitment ends after round 12 and the duel ends by round 20. Try promoting instead of summoning, saving for a Mythic, or bringing lower-cost support.
 
 The [human playtest list](../captains.md#main-game-playtests) covers Mulan, repeatable support, counterplay and substitutions. For local saved-room tests see [Multiplayer](MULTIPLAYER.md#local-verification). A default build supports bots, pass-and-play and peer invites. A private preview link requires its owner’s login, so use pass-and-play when sharing a phone.
+
+### Visual review
+
+Open the [local gallery](http://127.0.0.1:8000/ascensions/). Swipe the scene or use the arrows. **II**, **III** and **IV** play the actual promotion beat for a single captain on Ashen Strand. Each IV adds a fighter-specific detail to the promotion. Pause and drag the slider to check the crown, pose, effect and persistent aura. Reduced motion starts on a still frame.
+
+**Ability** shows the base move. For a promoted example, select the rank and use the **Watch** button below the description. Try [Death Sentence at IV](http://127.0.0.1:8000/ascensions/?fighter=reaper&rank=4&clip=ability), [Three-Card Monte](http://127.0.0.1:8000/ascensions/?fighter=wukong&rank=1) and [Siren Song](http://127.0.0.1:8000/ascensions/?fighter=mermaid&rank=1). The examples illustrate one situation at a time. Some upgrades trigger on other orders or in a later round. In the game, rank cards show the base example and the action panel uses the current fighter’s rank. Tap the example there to see the rank card.
+
+Keep `dist/ascensions/` beside `dist/play/` for local review. Only `dist/play/` goes into the game site. The gallery uses [the replay renderer](ascension-art.js) and [fighter flourishes](ascension-flourishes.js). [Ability examples](ability-examples.mjs) supply scripted actions to [the small stage](ability-ascension.js). [Combat art](combat-art.js) reads the replay from the viewer’s seat. Check grouped heals, shields and reactions in a crowded match as well as in isolation. Several simultaneous casts can share one HP update.
 
 ## Play with friends
 
@@ -196,6 +205,10 @@ python3 tests/captains.py
 python3 tests/ascension_menu.py
 python3 tests/ascension.py
 python3 tests/ascension_art.py
+python3 tests/ascension_flourishes.py
+python3 tests/ascension_examples.py
+python3 tests/ascension_combat.py
+python3 tests/ascension_gallery.py
 python3 tests/ascension_duels.py
 python3 tests/test_ui.py
 node tests/performance.cjs

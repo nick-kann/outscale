@@ -43,7 +43,7 @@ for (const [tier, count] of Object.entries({Common:45, Rare:24, Legendary:15, My
 }
 const styles = ['round', 'duel', 'tiers', 'layers', 'collection', 'arena-events'].map(name => read(name + '.css')).join('')
 const ui = ['valley', 'falls', 'stage', 'pixels', 'finish', 'spacing', 'effects', 'summoning',
-  'arrivals', 'frames', 'interface', 'ascension-art', 'ascension', 'arena-art', 'arena-events', 'lobby', 'ranges', 'planning', 'impacts', 'reveal', 'art', 'signatures', 'ability-demo', 'event-demo', 'app']
+  'arrivals', 'frames', 'interface', 'ascension-flourishes', 'ascension-art', 'combat-art', 'ascension', 'arena-art', 'arena-events', 'lobby', 'ranges', 'planning', 'impacts', 'reveal', 'art', 'signatures', 'ability-ascension', 'ability-demo', 'event-demo', 'app']
 const worker = core.source + '\n' + read('worker.js')
 const difficulty = read('difficulty.js')
   .replace('EXPERT_BUDGET', budget)
@@ -117,17 +117,33 @@ const playProgram=[program,read('home-battle.js'),motion,read('../../../src/shar
  read('duel-identity.mjs').replaceAll('export ',''),read('saved-duel.js'),
  read('desktop.js'),
  read('ascension-menu.js'),read('menu.js'),read('duel-lobby.js'),read('battle-chat.js'),read('link.js'),read('friends.js'),read('audio.js'),
- read('reactions.js').replace('REACTION_ATLAS',()=>js(reactions)),'init()'].join('\n')
-const play=read('practice.html')
+ read('reactions.js').replace('REACTION_ATLAS',()=>js(reactions))].join('\n')
+const client=read('practice.html')
  .replace('<html lang="en">','<html lang="en" data-play>')
  .replace('<title>Pantheon · Bot Trial</title>','<meta name="robots" content="noindex"><title>Pantheon Beta · OUTSCALE</title>')
- .replace('/*BOARD_STYLES*/',()=>styles+read('play.css')+read('desktop.css')+read('ascension-menu.css')+read('ascension.css')+read('duel-lobby.css')+read('reactions.css')+read('battle-chat.css'))
  .replace('ASSETS',()=>js(Object.fromEntries(ids.map(id=>[id,'sprites/'+id+'.png']))))
  .replace('PORTRAITS',()=>js(urls))
- .replace('BOARD_PROGRAM',()=>playProgram)
  .replace(/assets\/(serif\.ttf|shore\.png)/g,'$1')
+const fieldCSS=styles+read('play.css')
+const captainCSS=read('ascension-menu.css')+read('ascension.css')
+const play=client
+ .replace('/*BOARD_STYLES*/',()=>fieldCSS+read('desktop.css')+captainCSS+read('duel-lobby.css')+read('reactions.css')+read('battle-chat.css'))
+ .replace('BOARD_PROGRAM',()=>playProgram+'\ninit()')
 writeFileSync(join(dest,'index.html'),play)
 console.log('Built dist/play/index.html')
+
+// The private gallery shares the exact duel renderer and sheets. Only the
+// review controls and fixture replace startup. Never copy this into dist/play.
+const gallery=client.replace('<head>','<head><base href="../play/">')
+ .replace('Pantheon Beta · OUTSCALE','Pantheon Ascension · Visuals')
+ // With reduced motion the gallery starts on a still. Its manual scrubber
+ // still needs the individual frames the live replay normally skips.
+ .replace('const abridge=',"const abridge=matchMedia('not all'),galleryMotion=")
+ .replace('/*BOARD_STYLES*/',()=>fieldCSS+captainCSS+read('ascension-gallery.css'))
+ .replace('<body>',()=>'<body>'+read('ascension-gallery.html'))
+ .replace('BOARD_PROGRAM',()=>[program,motion,read('ascension-menu.js'),read('ascension-gallery.js')].join('\n'))
+mkdirSync(join(root,'dist/ascensions'),{recursive:true})
+writeFileSync(join(root,'dist/ascensions/index.html'),gallery)
 
 // Local captain playtest. Keep simulation results and experimental presets outside dist/play.
 const {buffs,freshBolt,roster}=readJSON('../playtests/field-results.json')

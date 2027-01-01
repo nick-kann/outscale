@@ -56,7 +56,14 @@ modules['journeys/signatures']=read('journeys/signatures')
  .replace('if(v.hits.length)return','if(v.hits.length||v.noReflection)return')
  .replaceAll("v.find('mulan')","v.ally").replace('v.find("r-hercules")','v.frozen')
  .replace("v.find('r-sandman')",'v.reflected').replace("v.find(sleepDust?'r-sandman':'r-mummy')",'v.reflected')
-modules['fables/signatures']=read('fables/signatures')
+modules['twelve/signatures']=patch(read('twelve/signatures'),
+ ['if(rise>0){','if(rise>0&&!v.secondary){'])
+modules['crossroads/signatures']=patch(read('crossroads/signatures'),
+ ['const flank=p.amount===4','const flank=v.ascension?p.amount>=3:p.amount===4'])
+modules['fables/signatures']=patch(read('fables/signatures'),
+ ["if(id==='wolf')for(let n=1;n<=3;n++)","if(id==='wolf')for(let n=1;n<=3&&(!v.ascension||caster.x+n<7);n++)"],
+ ['shield(c,b.x-14,b.y-19,1,mint)','shield(c,b.x-14,b.y-19,v.ascension?3:1,mint)'],
+ ['const saved=v.end[v.target.id]?.aegis','const saved=!v.ascension&&v.end[v.target.id]?.aegis'])
  .replace('shield(c,a.x-13,a.y-19,1,gold)','shield(c,a.x-13,a.y-19,v.caster.shield,gold)')
  .replace("v.by['r-medusa']",'v.interrupter').replace('v.end[v.target.id].sleep','v.end[v.target.id]?.sleep')
 const field=read('second/field')

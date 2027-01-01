@@ -126,17 +126,16 @@ function chargeLabel(u){
  }
  return !u.ready?'Spent':passive(u.id)?'Passive':'Ready'
 }
-// Keep Beta's examples for unchanged signatures. A revised move must never
-// teach the old targeting rule, especially Last Hour or Achilles' spear.
-function skillReference(id,u,updated){
+// The small action example doubles as a shortcut to the full rank card.
+function skillReference(id,u){
  $('rankReference')?.remove()
- if(!inAscension()||!updated&&!u?.rank)return
+ if(!inAscension())return
  const button=document.createElement('button')
  button.id='rankReference'
  const rank=u?.rank||state.teams[+!!u?.foe].captain===baseId(id)&&1||0
- button.innerHTML='<img src="'+assets[id]+'" alt=""><span>'+(rank?'Rank '+rankNumber[rank]:'Details')+' ›</span>'
+ button.textContent=(rank?'Rank '+rankNumber[rank]:'Ranks')+' ›'
+ button.setAttribute('aria-haspopup','dialog')
  button.onclick=()=>showCaptainCard(id,rank)
- $('signature').prepend(button)
- $('abilityDemo').hidden=true
- abilityDemo.hide()
+ $('abilityDemo').after(button)
+ $('signature').scrollTop=0
 }

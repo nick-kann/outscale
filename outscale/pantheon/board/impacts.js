@@ -11,6 +11,8 @@ function resolvedStrikes(s){
 }
 const basicContact=.62
 function strikeTime(b,a){
+ if(a.bent)return battleArt.art['journeys/events'].times.impact.einstein
+ if(a.gust)return a.gust
  if(a.staticArc)return basicContact*b.duration+137
  const fx=a.skill&&b.effects.find(e=>e.key===a.id)
  if(!fx)return basicContact*b.duration

@@ -136,7 +136,7 @@ const captainArt=(()=>{
    case 'reaper':case 'loki':case 'hades':case 'poseidon':case 'anubis':return mint
    case 'zeus':case 'thor':case 'odin':case 'santa':case 'merlin':case 'frost':return frost
    case 'ares':case 'mulan':case 'dracula':return ruby
-   default:return gold
+   default:return ascensionHue(id)
   }
  }
  function aura(canvas,u,frame){
@@ -241,6 +241,8 @@ const captainArt=(()=>{
        const q=(t+rand(100)*.01)%1,off=rand(23)
        petal(c,x+d*(8+off+sin(PI*q)*(17+off)),y+3-q*88,sin(i+t*13)>0)
       }
+      break
+     default:ascensionFlourish(c,id,x,y,t,d,open)
     }
    }
   })
@@ -265,7 +267,7 @@ const captainArt=(()=>{
       c.save();c.translate(round(x),round(y)-3);c.scale(d,1)
       p.spill(c,0,0,reach*open,pal[3]+'8e',ivory+'8f')
       c.restore()
-      if(awake&&(!high||!['ra','anubis','michael','hermes'].includes(id)))p.wing(c,x+d*11,y-33,d,reach*open,open*(32+8*sin(t*6)),[gold[0],pal[2],pal[3],pal[5]])
+      if(awake&&(!high||!['ra','anubis','michael','hermes'].includes(id)))alpha(c,high?.4:1,()=>p.wing(c,x+d*11,y-33,d,reach*open,open*(32+8*sin(t*6)),[gold[0],pal[2],pal[3],pal[5]]))
      }
      // Bands of reflected light fragment into rising gold flecks.
      for(let i=-6;i<=6;i++){
@@ -340,7 +342,7 @@ const captainArt=(()=>{
    if(!caster)continue
    const [x,y]=mid(caster.k)
    if(baseId(id)==='mermaid'){
-    const listeners=scene.events.filter(e=>e.phase==='support'&&e.id===id&&e.heal&&b.board[e.target])
+    const listeners=(b.aid||[]).filter(e=>e.id===id&&e.heal)
     for(const e of listeners){
      const k=b.board[e.target].k,[z,h]=mid(k)
      for(let i=0;i<3;i++){
@@ -349,7 +351,6 @@ const captainArt=(()=>{
      }
      if(t>.6){
       const q=phaseAt(t,.6,1)
-      flyText(k,'+'+e.heal,q,true)
       j.splash(air,z,h+12,q,16,mint[4])
      }
     }
@@ -427,5 +428,5 @@ const captainArt=(()=>{
    })
   }
  }
- return {mount,terrain,promotion,crown,aura,column,play}
+ return {mount,terrain,promotion,crown,aura,column,play,soul,coffin,cloud,wisp}
 })()
