@@ -29,29 +29,31 @@ function showLobby(){
  footnote('Your captain',heroName(deck[0]),[['Edit deck',openDeck,'quiet'],['Start duel',startDuel,'go']])
 }
 let draft,detailId,collectionQuery='',collectionRange='all'
-// Native dblclick is unreliable on touch. Preview immediately and pair only
-// consecutive pointer clicks on the same button in this particular menu.
-function bindQuickPicks(group,select,confirm){
- let last=null
- const clear=()=>{last=null}
- group.onscroll=group.onpointercancel=clear
+// Only an intentional pick counts. Reading, scrolling or inspecting a portrait
+// can take as long as needed. Keyboard previews keep the explicit action buttons.
+const pickVerb=()=>matchMedia('(pointer:coarse)').matches?'Tap':'Click'
+function bindPicks(group,select,confirm,hint){
+ let picked=null
+ function reset(){
+  picked=null
+  hint(false)
+ }
  for(const button of group.querySelectorAll('button:not([data-captain])')){
-  button.onblur=clear
-  button.onclick=pick
- }
- function pick(e){
-  const button=e.currentTarget
-  const pointer=e.detail>0||e.pointerType==='touch'
-  if(pointer&&last?.button===button&&last.type===e.pointerType&&e.timeStamp-last.time<450){
-   clear()
-   confirm()
-   return
+  button.onclick=e=>{
+   const pointer=e.detail>0||e.pointerType==='touch'
+   if(pointer&&picked===button){
+    confirm()
+    return
+   }
+   picked=pointer?button:null
+   select(button)
+   if(button.isConnected)hint(!!picked)
   }
-  last=pointer?{button,type:e.pointerType,time:e.timeStamp}:null
-  select(button)
  }
+ reset()
+ return reset
 }
-function filterDeck(){
+function filterDeck(resetPick){
  for(const b of $('grid').querySelectorAll('[data-unit]')){
   const id=b.dataset.unit
   b.parentElement.hidden=!heroName(id).toLowerCase().includes(collectionQuery.trim().toLowerCase())||
@@ -63,6 +65,7 @@ function filterDeck(){
  const filtered=$('grid').querySelector('.selected').parentElement.hidden
  $('inspect').style.visibility=filtered?'hidden':''
  if(filtered){
+  resetPick()
   $('toggle').disabled=$('captain').disabled=true
  }else{
   $('toggle').disabled=false
@@ -128,14 +131,20 @@ function drawDeck(cleared=null,scroll=$('grid')?.scrollTop||0){
  '</div><div id="inspect"></div><div class="links"><button id="toggle"></button><button id="captain"></button><button id="resetDeck">Reset</button></div>'+
  '<div class="links tail"><button id="back">Cancel</button><button id="save" '+(draft.length===10?'':'disabled')+'>'+(draft.length===10?'Save deck':'Choose '+(10-draft.length)+' more')+'</button></div>')
  inspectDeckFighter($('grid').querySelector('[data-unit="'+detailId+'"]'))
+ if(playEdition)$('sheet').querySelector('.sheetTop small').insertAdjacentHTML('beforeend','<span class="pickHint"></span>')
+ const resetPick=bindPicks($('grid'),inspectDeckFighter,()=>$('toggle').click(),picked=>{
+  const hint=$('sheet').querySelector('.pickHint')
+  if(!hint)return
+  const action=draft.includes(detailId)?'remove':draft.length===10?'swap':'add'
+  hint.textContent=pickVerb()+(picked?' again to '+action:' a fighter to preview')
+ })
  if(playEdition){
-  $('sheet').querySelector('.sheetTop small').insertAdjacentHTML('beforeend','<span class="pickHint">'+doublePress()+' to add or remove</span>')
   const sub=$('sheet').querySelector('.sub')
   sub.outerHTML='<div class="collection"><input id="searchFighter" type="search" placeholder="Find a fighter" aria-label="Find a fighter"><select id="reachFilter" aria-label="Filter fighters"><option value="all">All fighters</option><option value="chosen">In deck</option><optgroup label="Rarity"><option>Common</option><option>Rare</option><option>Legendary</option><option>Mythic</option></optgroup><optgroup label="Attack range"><option value="1">Melee · 1</option><option value="2">Range 2</option><option value="3">Range 3</option></optgroup></select></div>'
   $('searchFighter').value=collectionQuery
   $('reachFilter').value=collectionRange
-  $('searchFighter').oninput=e=>{collectionQuery=e.target.value;filterDeck()}
-  $('reachFilter').onchange=e=>{collectionRange=e.target.value;filterDeck()}
+  $('searchFighter').oninput=e=>{collectionQuery=e.target.value;filterDeck(resetPick)}
+  $('reachFilter').onchange=e=>{collectionRange=e.target.value;filterDeck(resetPick)}
   // Keep Undo local to this empty draft. A new edit or leaving drops the snapshot.
   $('resetDeck').textContent=cleared?'Undo clear':'Clear'
   $('resetDeck').disabled=!cleared&&!draft.length
@@ -161,7 +170,7 @@ function drawDeck(cleared=null,scroll=$('grid')?.scrollTop||0){
    }
    deckPick=presets.length;showDeckMenu()
   }
-  filterDeck()
+  filterDeck(resetPick)
  }else{
  $('back').onclick=closeSheet
  const edited=()=>draft.join()!==(editingRival?rivalDeck():deck).join()
@@ -181,6 +190,7 @@ function drawDeck(cleared=null,scroll=$('grid')?.scrollTop||0){
  }
  }
  $('toggle').onclick=()=>{
+  resetPick()
   if(draft.includes(detailId))draft=draft.filter(k=>k!==detailId)
   else if(draft.length===10){chooseReplacement(detailId);return}
   else draft.push(detailId)
@@ -196,7 +206,6 @@ function drawDeck(cleared=null,scroll=$('grid')?.scrollTop||0){
  $('captain').onclick=()=>promote(detailId)
  for(const star of $('grid').querySelectorAll('[data-captain]'))star.onclick=()=>promote(star.dataset.captain)
  $('grid').scrollTop=scroll
- bindQuickPicks($('grid'),inspectDeckFighter,()=>$('toggle').click())
 }
 // Keep the editor mounted so Cancel preserves the filter, scroll and inspected card.
 function chooseReplacement(incoming){

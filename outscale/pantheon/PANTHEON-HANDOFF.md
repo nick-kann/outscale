@@ -15,9 +15,9 @@ Keep the shared board on its own rules version. Publish only `board/dist/play/` 
 
 ## Mobile navigation
 
-Keep the next action where the player is already looking and touching. When a player has just tapped a choice, let them finish a low-risk action there without reaching across the screen. One tap gives immediate feedback and time to read. A second quick tap on the same item takes the obvious next step. Support double-clicks on desktop and keep visible, keyboard-accessible controls for every shortcut.
+Keep the next action where the player is already looking and touching. One deliberate tap or click selects the item and previews it immediately. Show what tapping it again will do. Confirm on the next tap or click of that same selection, whether it comes immediately or minutes later. Never require a timed gesture. Keep visible, keyboard-accessible controls for every shortcut.
 
-Use the [menu shortcuts](board/README.md#menu-shortcuts) as examples. Keep the target in place during preview, preserve scroll and filters, and clear the first tap when the player scrolls, cancels or switches choices. Default highlights count as zero taps. Keep saving, clearing, joining, readying up, locking orders and leaving explicit. Preserve pass-and-play privacy screens.
+Use the [menu shortcuts](board/README.md#menu-shortcuts) as examples. Keep the target in place during preview. Scrolling, reading, changing focus and inspecting deck portraits preserve the selection. A canceled gesture never confirms. A different pick replaces the selection. Start fresh when leaving the picker, hiding the selected fighter with a filter or completing an edit. Default highlights and hover count as zero taps. Keep saving, clearing, joining, readying up, locking orders and leaving explicit. Preserve pass-and-play privacy screens.
 
 Use a single tap when the target has one clear action. The star on a deck member makes them captain and the deck name in a friend lobby opens the picker. A full deck needs one more decision. Show all ten options, mark the captain and explain who inherits the role. Cancel returns to the same card and filter. Save stays explicit.
 

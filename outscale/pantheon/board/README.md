@@ -48,15 +48,17 @@ Both players commit a salted digest before revealing orders. The [seat adapter](
 
 ## Menu shortcuts
 
-Tap or click once to preview. Double-tap or double-click the same choice to act on it. The buttons stay available if you prefer to take your time.
+Tap or click once to select and preview a choice. Select it again to confirm whenever you're ready. There's no time limit. A default highlight, hovering or moving keyboard focus doesn't count as the first selection. Keyboard users can preview a choice and use the labeled action button to confirm.
 
-| Choice | Second quick tap or click |
+| Choice | Tap or click the selected item again |
 |---|---|
 | Difficulty | Open the deck picker at that level. Back returns to difficulty with your selection intact. |
 | Preset or saved deck | Start a bot duel, continue pass and play through the privacy screen, or select your deck in a friend lobby. **Ready up** stays separate. |
 | Fighter in the deck editor | Add the fighter or remove them if they're already in the deck. With ten fighters, choose who to replace or cancel to keep the lineup. |
 
-For example, double-tap **Hard**, then **Shield March** to start a bot duel. To edit that deck first, tap **Shield March** once and choose **Customize**. Double-tap **Wolf** and pick **Tin** to swap them. Replacing the captain gives the incoming fighter that role. Tap the hollow star on any fighter in your deck to make them captain. The filled star marks who starts in hand. **Save deck** applies the edits.
+For example, tap **Hard**, then tap it again to choose a deck. Tap **Shield March**, inspect its fighters and scroll through the list. Tap **Shield March** again to start. Picking another deck changes the selection.
+
+To edit **Shield March** instead, select it once and choose **Customize**. Tap **Wolf**, read its ability and tap **Wolf** again. Pick **Tin** to swap them. Replacing the captain gives the incoming fighter that role. Tap the hollow star on any fighter in your deck to make them captain. The filled star marks who starts in hand. **Save deck** applies the edits.
 
 The selected deck name stays above the ten fighters while you scroll. In the editor, **Clear** empties the draft. **Undo clear** restores the lineup, captain, selected fighter, search, filter and scroll position until you add a fighter or leave the editor.
 
