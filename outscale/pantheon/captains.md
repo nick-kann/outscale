@@ -4,6 +4,22 @@
 
 [Backlog](../roadmap.md#devlog-and-backlog) · [Shared board handoff](PANTHEON-HANDOFF.md) · [Current match settings](board-design.md#match-settings)
 
+## Review checklist
+
+**Done in the solo lab.** All 90 fighters have playable captain upgrades. Eight rounds of development and bot testing cover the economy, ability changes, support and trick decks. [Pass eight](playtests/guard.md) removed Spear. Keep Hook and Monster unchanged for now. A score below 50% alone is no reason to buff a deck.
+
+### Play next
+
+- [ ] **Defend against Mulan.** Choose Pins against Stack. Save Medusa’s stone for the turn Mulan can cross diagonally with Flank again. Repeat with Hunters, an all-Common team. Record who actually crosses and whether defending Mulan exposed another lane. [Earlier bots stopped Mulan more often but still lost to her team](playtests/focus.md#can-opponents-adapt).
+- [ ] **Check healing, shields and energy.** Play Infirmary with Florence, then make Mulan captain without changing the other cards. Can Florence and Tin keep a moving ally alive? Note the round of each promotion, a summon you delayed to afford it and whether the rival’s next upgrade was clear. Check whether waiting for Mythics still feels too easy.
+- [ ] **Test the trick decks from both sides.** Try Duel against Flankers and swap sides. Can you threaten Achilles’s heel without conceding a crossing? Try Breakaway for speed. Check whether people see how to stop Hook, Piper and the Trojan Horse. Try [ice, graves, decoys and the coffin](playtests/trick-ideas.md) with missing partners. Keep Mulan in the Odysseus core when swapping other cards.
+- [ ] **Review individual kits.** Try both suggested decks for Leonardo, Mermaid, Holmes and Nemo. Can the rival defend Pulley? Does Mermaid sing often enough? [Leonardo’s last two promotion buffs](playtests/song.md) came after his dedicated comparison. His targeted balance retest remains optional.
+
+### After playtesting
+
+- [ ] **Decide what needs tuning.** Record the deck, rival, round and decision that felt unclear or had no answer. For changes, repeat the relevant matchups from both seats with the original teams and affordable replacements. [Balance studies](#balance-and-playtesting) cover different rules versions.
+- [ ] **Review the draft before integration.** Decide which rules to take forward. Friend play with captains still needs client and room support, versioned saves, private views and replay effects. Verify both players’ perspectives and existing v12 matches before release. See the [implementation handoff](#implementation-handoff).
+
 ## Design direction
 
 - **A player should be able to build a competitive deck around a Common.** Give starter collections several coherent strategies. Rarity can add complexity and spectacle. It grants no automatic combat advantage. Every fighter can captain a deck and reach their full form within a duel. No permanent collection levels are required.
@@ -125,6 +141,8 @@ Exploratory Hard bot trials used [v12 at d15d0eb](https://github.com/nick-kann/o
 - The 348 current-income games lasted a median 15 rounds. The 512 captains present for at least one planning round had a median seven turns in play. Applying each XP trigger separately to these histories while preserving recorded summons put III around round 9 for those who could afford it. About 52–57% could reach III. Lowering IV from 4 XP to 3 raised estimated access from 11–24% to 22–31%, leaving a median 3–4 active rounds including the purchase. Most had spent their signature by then. These are timing estimates with unchanged decisions and survival.
 
 ## Balance and playtesting
+
+- [Pass eight](playtests/guard.md) covers passive Achilles, two Hook decks and Monster. [Pass seven](playtests/payoffs.md) tests ice shields, decoy damage and grave access. [Pass six](playtests/collections.md) covers the wider heel and missing teammates.
 
 - The [trick deck study](playtests/tricks.md) compares nine playable presets with the same teams unable to use their captain’s signature. In the lab, open **Try a trick deck**.
 - [Fourth pass](playtests/song.md) covers Siren Song and Pulley, two alternate captains per fighter and a five-healer team.

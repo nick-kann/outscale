@@ -4,7 +4,7 @@
 
 ## Board redesign
 
-**Start with the [shared board handoff](PANTHEON-HANDOFF.md)** for current rules, roster sources and open checks. See the [v12 rush comparison](playtests/board-v12.md) for the latest timing test. The [90-fighter board and optimized bots](board/README.md) build directly from this checkout. The sections from [Agent handoff](#agent-handoff) onward cover the retired `pantheon-1` practice game.
+**Start with the [shared board handoff](PANTHEON-HANDOFF.md)** for current rules, roster sources and open checks. For the captain experiment, use the [Captain Lab review checklist](captains.md#review-checklist). See the [v12 rush comparison](playtests/board-v12.md) for the latest timing test. The [90-fighter board and optimized bots](board/README.md) build directly from this checkout. The sections from [Agent handoff](#agent-handoff) onward cover the retired `pantheon-1` practice game.
 
 In the [board rules](board-design.md), get more fighters than your opponent to the opposing home edge in the same exchange. Both players bring exactly ten different fighters and can field up to five at once. Phone and desktop share one 7×7 board. See the [board and deck results](playtests/board-and-decks.md) and [melee counterplay revisions](playtests/melee-vs-range.md).
 
@@ -34,7 +34,7 @@ The [Colosseum](arena.js) draws a low-resolution stone arena with moving fire. [
 
 ## Resume here
 
-Follow [AGENTS.md](../../AGENTS.md) and the [roadmap backlog](../roadmap.md#devlog-and-backlog). The next [V1 checklist](v1-checklist.md) test needs a newcomer. Watch them start unaided, predict an attack, explain a knockout and decide whether to rematch. Check whether the volleys give the impression that one team acts first and whether the staggered fighters on a real phone look like they face each other. Record where players hesitate before offering help. No human session has been recorded yet.
+Follow [AGENTS.md](../../AGENTS.md) and the [roadmap backlog](../roadmap.md#devlog-and-backlog). The [archived V1 checklist](v1-checklist.md) called for a newcomer test. Watch them start unaided, predict an attack, explain a knockout and decide whether to rematch. Check whether the volleys give the impression that one team acts first and whether the staggered fighters on a real phone look like they face each other. Record where players hesitate before offering help. No human session has been recorded yet.
 
 In the [first automated study](playtests/general-v1.md), Giant killers won 64 of 80 games with the General playing both seats. Check David, energy use and opening choices on matched deals before changing stats.
 
