@@ -74,7 +74,9 @@ If you already have fighters to command, **Skip summon** goes straight to their 
 
 - A dim **Attack** means there is no legal shot. Ranged fighters can still aim at empty blue tiles when the rules allow it. For a direct attack, the arrow points from your fighter to the opponent. The target line shows the opponent’s HP, attack and range.
 - At **Orders ready**, tap a fighter on the field or their row in the list to revise that order. This stops the solo reveal countdown. In multiplayer, **Lock in** stays a separate step.
-- During playback, tap the battlefield to pause and tap again to resume. **Pause**, **Play** and the step controls remain available.
+- Watch the field during resolution. The stage marker skips empty phases. **Highlights** keeps up to two recent moments in view, including signatures, blocks, defeats, revivals and fighters nearing the far edge.
+- Tap the field to pause and read every action in the current group. Scroll the rows if needed. **Back** and **Next** step between actions. Tap the field again or choose **Play** to resume.
+- The recap stays until you continue. It shows up to three rows, grouping losses by team when needed. Check **Log** for individual results and next-round effects.
 - Open **Replay log** during playback or **Log** after the round. Tap a heading or an event beneath it to play from that moment. Simultaneous events replay together. Expand **Empty stages** to inspect a stage with no actions. The battle header keeps the round number visible on the results screen.
 
 ## New premade decks
@@ -147,6 +149,8 @@ The hand shows bronze for Common, blue for Rare, gold for Legendary and a multic
 ## Summons and signatures
 
 The [effects builder](effect-build.mjs) packages drawing functions and timings from the [effects studies](../../studies/pantheon-effects/README.md). Keep the original studies available at build time. Preview pages, recorded battles and alternate landscapes stay out of the game. Ascend supplies six extended Mythic arrivals, twelve revised Legendary arrivals and six revised signatures. The seven deferred Rare entrances keep their animation timing independently of the card border.
+
+[Replay highlights](highlights.js) use only the viewer’s projected film. Keep the full rows for pause and the log. Show blocks at contact and edge warnings after movement. Preserve normal animation speed and add a short hold for defeats, rescues and crossings. Rebuild the same highlights on replay, seek and resize. Use [the finish check](tests/finish.py) for ten simultaneous moves, crowded recaps and log navigation.
 
 [Hit feedback](impacts.js) follows the film clock. Each impact uses the HP loss visible to the viewer. The target recoils, the number appears and lost segments flash pale for 60 ms before draining by 250 ms. Hits on the same target within one frame share a number. A full block shows Guard. Chain Lightning updates each target as the bolt arrives. Reduced motion shows a still result. The short recap covers defeats, rescues and triggered passives.
 

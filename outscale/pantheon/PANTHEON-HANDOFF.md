@@ -25,7 +25,9 @@ Keep decisions visible while scrolling. Show the selected deck name above the fi
 
 Label a turn-ending action by its consequence. [Pass round](board/README.md#passing-a-round) submits an empty turn. Unused energy carries over either way. Keep the refill preview capped at 9 and stop showing it from round 12 onward.
 
-In [orders and replay](board/README.md#orders-and-replay), tapping an ordered ally or the corresponding review row stops the reveal timer and opens that fighter for edits. Once locked, revisions still require **Cancel lock** where available. Use legal choices for attack availability so empty-tile aiming and spotted shots remain available. Keep idle stages in the replay even when the log collapses them. Jump using the original playback index in the current player's view.
+In [orders and replay](board/README.md#orders-and-replay), tapping an ordered ally or the corresponding review row stops the reveal timer and opens that fighter for edits. Once locked, revisions still require **Cancel lock** where available. Use legal choices for attack availability so empty-tile aiming and spotted shots remain available.
+
+Keep attention on the field during [round resolution](board/highlights.js). Use the existing sprites and team colors for up to two highlights. Put the full action list on pause, and leave a three-row recap visible until the player continues. Skip empty stages in normal playback and stepping. Keep them in the log and jump using the original playback index in the current player's view. Check both seats, reduced motion and small phones.
 
 Check [quick picks](board/tests/quick_picks.py), [two-player setup](board/tests/play.py), [order edits](board/tests/follow.py) and [replay controls](board/tests/finish.py) on desktop and phone layouts. During phone playtests, watch where a player has to stop, search for a control or move their grip.
 

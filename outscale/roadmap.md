@@ -6,7 +6,7 @@
 
 **Routes** — The [homepage](https://playoutscale.com/) links to [Team Draft](https://playoutscale.com/team-draft), [Gauntlet](https://playoutscale.com/gauntlet) and [Pantheon Beta](https://playoutscale.com/?pantheon=1). See the [shared board handoff](pantheon/PANTHEON-HANDOFF.md). Pages copies the Team Draft and Gauntlet HTML entries from this directory to the site root.
 
-**Pantheon Beta** — [Current rules](pantheon/board/RULES.md) and [agent handoff](pantheon/PANTHEON-HANDOFF.md#rules-and-roster-sources). New v12 games resolve Abilities → Melee → Move → Ranged. Within Abilities, protection precedes movement, then damage. Cloudflare room protocol v3 is separate from the board rules version.
+**Pantheon Beta** — [Current rules](pantheon/board/RULES.md) and [agent handoff](pantheon/PANTHEON-HANDOFF.md#rules-and-roster-sources). New v12 games resolve Abilities → Melee → Move → Ranged. Within Abilities, protection precedes movement, then damage. Cloudflare room protocol v3 is separate from the board rules version. [Replay highlights](pantheon/board/README.md#orders-and-replay) skip empty stages, show full details on pause and keep the recap visible until the player continues.
 
 **Local milestone — 90 recruits in both modes.** Run `npm run dev` and open the [local shop](http://127.0.0.1:4173/team-draft). Team Draft and Gauntlet share the striped loading bar and show the date as a label. Keep dated challenge links playable. [Original 72 portraits](previews/tides-roster.jpg) · [18 additions](previews/expansion-cast.png) · [Boss banners](previews/tides-banners.png) · [Playback](previews/tides-playback.png) · [Integration checks](balance/relics-v6.md).
 

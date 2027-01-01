@@ -166,6 +166,9 @@
  }
  #events:has(.event:only-child) .event img{height:20cqh;width:auto}
  #events:has(.event:only-child) .event span{margin:0;text-align:center;font-size:.83em}
+ .lineUp{padding-top:9cqh;font-size:1.3em}
+ .lineUp div{height:22cqh;margin-bottom:3cqh}
+ .lineUp img{height:100%;width:34%}
  #events .cut{flex-direction:column;height:auto;text-align:center;gap:1em;background:none}
  #events .cut img{height:21cqh;width:auto}
  #events .cut strong{font-size:1.35em}

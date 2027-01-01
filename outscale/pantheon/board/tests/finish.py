@@ -88,6 +88,43 @@ def check(browser, width, height, side, reduced):
             if(!goals.hidden||$('verdict').hidden!==!text||$('finish').hidden!==!text||
                text&&$('verdict').textContent!==text)throw Error('Expected '+text+' in '+mode)
         }
+        // Live playback stays compact. A paused player can read every order
+        // without losing their place, even when ten fighters move together.
+        const crowded=(attack)=>{
+            const s=createMatch([starter,starter],43),plans=[{orders:{}},{orders:{}}]
+            s.round=13
+            for(const [i,id] of ['mulan','leonidas','athena','tin','david'].entries()){
+                for(const foe of [false,true]){
+                    const k=(i+1)*7+(attack?(foe?4:3):(foe?2:4))
+                    const u=spawn(id,k,foe,1)
+                    s.board[u.id]=u
+                }
+            }
+            for(const u of units(s.board)){
+                const to=u.k+(u.foe?-1:1)
+                plans[+u.foe].orders[u.id]=legal(s.board,u,s.round)
+                    .find(o=>!o.skill&&(attack?o.kind==='hit'&&o.k===to:o.to===to))
+            }
+            enterRound(seats.position(s,side));cancelLab()
+            showResult(resolveRound(s,plans),side)
+        }
+        const panel=$('events')
+        const fits=()=>panel.scrollHeight<=panel.clientHeight+1&&panel.scrollWidth<=panel.clientWidth+1
+        crowded(false)
+        if(panel.children.length>2||panel.textContent.includes('→')||!fits())throw Error('Crowded movement')
+        pauseFilm()
+        if(panel.children.length!==10||!panel.textContent.includes('→'))throw Error('Missing pause details')
+        panel.scrollTop=200
+        pauseFilm()
+        if(panel.scrollTop||panel.children.length>2)throw Error('Highlights after reading')
+        endRound()
+        if(panel.children.length>3||!panel.textContent.includes('One step')||!fits())throw Error('Edge recap')
+        crowded(true)
+        if(panel.textContent.includes('Fell to'))throw Error('Spoiled a knockout')
+        endRound()
+        if(!panel.textContent.includes('5 allies')||!panel.textContent.includes('5 rivals')||!fits())
+            throw Error('Grouped defeats')
+        returnLobby()
         const cross=(count,round)=>{
             const s=createMatch([starter,starter],48),plans=[{orders:{}},{orders:{}}]
             s.round=round
@@ -105,7 +142,9 @@ def check(browser, width, height, side, reduced):
             // The number of stages before the crossing varies by rules version.
             const score=film.findIndex(b=>b.type==='score')
             if(score<1)throw Error('Missing crossing')
-            changeBeat(score)
+            if(film[beat].type!=='move')throw Error('Empty stage played before movement')
+            changeBeat(1)
+            if(beat!==score)throw Error('Next should skip the empty ranged stage')
         }
         const result=side?'Defeat':'Victory'
         cross(1,6)
@@ -116,7 +155,7 @@ def check(browser, width, height, side, reduced):
         expect(result)
         replay()
         expect('')
-        pauseFilm();changeBeat(film.length-1);changeBeat(1)
+        pauseFilm();changeBeat(1);changeBeat(1)
         expect(result)
         cross(3,6)
         expect(result)

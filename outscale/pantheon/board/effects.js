@@ -127,7 +127,9 @@ function eventLine(id,line,editable=false){
 }
 function story(title,events,subtitle){
  $('chapter').innerHTML=title+'<small>'+subtitle+'</small>'
+ $('events').classList.toggle('brief',mode==='end'||mode==='film'&&!paused)
  $('events').innerHTML=events.join('')
+ $('events').scrollTop=0
 }
 function flyText(k,text,t,soft=false){
  let el=document.createElement('span');el.textContent=text

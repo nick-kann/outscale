@@ -272,3 +272,17 @@ header .losses{direction:ltr;color:#fff0cd}
  #stageRail .current{animation:stageLight .27s steps(4) both}
  @keyframes stageLight{from{filter:brightness(1.6);transform:translateY(-2px)}to{filter:none;transform:none}}
 }
+
+/* Keep the replay panel quiet while the field is moving. */
+#events:where(.brief) .event{height:49px;font-size:20px}
+#events:where(.brief) .event img{height:43px;width:42px}
+#events .company{display:flex;gap:3px}
+#events .event .company img{width:1.75em;height:2em}
+#events .company:has(:nth-child(4)) img{margin-right:-.42em}
+#events:where(.brief:not(:has(>.event:nth-child(3))))>.event{min-height:70px}
+#events:where(.brief:not(:has(>.event:nth-child(3))))>.event>img{height:58px;width:58px}
+#events .company img.rival{transform:scaleX(-1)}
+.lineUp{text-align:center;font-size:21px;color:#efd9b4;padding-top:17px}
+.lineUp div{display:flex;align-items:end;justify-content:center;height:66px;margin-bottom:10px;background:radial-gradient(ellipse at 50% 85%,#e8a45624,transparent 66%)}
+.lineUp img{width:58px;min-width:0;height:64px;object-fit:contain}
+.lineUp img.rival{transform:scaleX(-1)}
