@@ -128,7 +128,7 @@ function relicActions(game, state, item, cost) {
     ${selected ? `<button class="relic-refund" data-equip="">Remove relic · +$${cost}</button>` : ''}`;
 }
 
-export function mountRelics(game, state, day, challenge, dialog, onChange) {
+export function mountRelics(game, state, day, challenge, dialog, onChange, drawRelic = illustration) {
   const shelf = document.createElement('div');
   shelf.id = 'relics';
   document.getElementById('cards').before(shelf);
@@ -159,7 +159,7 @@ export function mountRelics(game, state, day, challenge, dialog, onChange) {
     const item = Number(button.dataset.relic);
     const relic = game.catalog[item], cost = game.offers.find(o => o.item === item).price;
     if (shelf.hasAttribute('popover') && shelf.matches(':popover-open')) shelf.hidePopover();
-    dialog(`<span class="relic-art ${relic.id}">${illustration(relic.id)}</span>
+    dialog(`<span class="relic-art ${relic.id}">${drawRelic(relic.id)}</span>
       <span class="relic-name">${relic.name}</span> <span class="relic-price">$${cost}</span>`,
       `<p class="relic-lore">${relic.lore}</p>
        <div class="relic-bonuses">${relicBonuses(relic)}</div>
@@ -188,12 +188,12 @@ export function mountRelics(game, state, day, challenge, dialog, onChange) {
         const label = `${r.name} · $${price} · ${r.effect}${owner ? ' · ' + owner : ''}`;
         return `<button id="relic-${item}" class="token ${r.id}" data-relic="${item}" aria-haspopup="dialog"
           title="${label}" aria-label="${label}" aria-pressed="${selected}">
-          ${illustration(r.id)}
+          ${drawRelic(r.id)}
           <span class="r-text">${r.name}<small>${owner || r.effect}</small></span>
           <b>${selected ? '✓' : '$' + price}</b></button>`;
       }
       return `<button id="relic-${item}" data-relic="${item}" aria-haspopup="dialog" aria-pressed="${selected}" class="secondary-button ${r.id}">
-        ${illustration(r.id)}
+        ${drawRelic(r.id)}
         <span>${r.name} · $${price}<small>${selected ? '✓ ' + game.cards[state.purchase.wearer].name : r.effect}</small></span></button>`;
     }).join('');
     if (challenge === 'relics-3') {
