@@ -207,10 +207,10 @@ const mythicKits={
  },
  zeus:{
   class:'Commander',title:'Chain Lightning',
-  base:'Hit a clear target within 3, then touching enemies for 4/3/2. One ally may bridge a gap. A broken link stops the bolt.',
+  base:'Hit up to three enemies for 4/3/2. Start with a clear target within 3, then chain to touching enemies. One ally may bridge a gap. A broken link stops the bolt.',
   awaken:'Static · A basic that removes HP arcs for 1 to the weakest enemy touching the victim.',
   ascend:'King of Olympus · Ready Chain Lightning. It can hit a fourth enemy for 1.',
-  plan:'Move Mulan between two separated enemies to connect the bolt.',
+  plan:'Place Mulan between two enemies before casting. Keep her there to connect the bolt.',
   counter:'Spread out or escape with an ability before a locked link lands.',
   orders:lightningOrders,end:readyAscension
  },
@@ -220,13 +220,13 @@ const mythicKits={
   awaken:'Two Ravens · Pick a backup tile for an empty-tile shot. Only the first legal hit fires.',
   ascend:'Ragnarök · Ready Gungnir. Mark both lines, hitting the intersection once.',
   plan:'Use Hook to drag enemies onto the return line.',
-  counter:'Step off the line or use Mulan to escape a cross diagonally.',
+  counter:'Step clear on the cast turn. Once the mark appears, escape with a movement skill like Mulan’s Flank before the return hit.',
   orders:gungnirOrders,end:readyAscension
  },
  wukong:{
   class:'Conqueror',title:'Three-Card Monte',
   base:'Once, add two Monkeys on empty neighboring interior tiles, diagonals allowed. Secretly choose the real one. For two rounds all can step. Only the real one can attack or score. Damage pops a fake. Attack to reveal and hit for +2 per surviving fake. Taking damage also reveals you.',
-  awaken:'Golden Fur · All three start with 1 shield.',
+  awaken:'Golden Fur · Split at this rank to give each new body 1 shield.',
   ascend:'Great Sage · Ready Monte again. Each body starts with 2 shield instead.',
   plan:'Protect the decoys for a +4 strike or send the real one across.',
   counter:'Occupy either tile to stop the split, or hit several bodies with Broadside.',

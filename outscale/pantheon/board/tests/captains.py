@@ -31,6 +31,7 @@ with sync_playwright() as pw:
         tap('build Trojan')
         assert 'Mulan' in page.locator('#strategy').inner_text()
         assert 'Trojan Horse' in page.locator('#card').inner_text()
+        assert 'one of your six slots' in page.locator('#card .form').first.inner_text()
         for name in ['Highway', 'Parts', 'Monte', 'Coffin', 'Fishhook', 'Icebox', 'Vanish', 'Duel', 'Mirrors', 'Keelhaul', 'Tripwire', 'Shellgame', 'Broadside', 'Stowaway', 'Flankers', 'Breakaway', 'Phalanx']:
             page.locator('#preset').select_option(name)
             assert page.locator('#strategy').inner_text()
@@ -166,6 +167,8 @@ with sync_playwright() as pw:
         tap('remove david')
         tap('tile 23')
         assert page.locator('[data-do="mode Skill"]').is_enabled()
+        tap('mode Skill')
+        assert 'one of your six slots' in page.locator('#orders').inner_text()
         settled()
         tap('exit')
         tap('quit')

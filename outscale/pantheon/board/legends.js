@@ -137,7 +137,7 @@ const legendKits={
   end:crownRestore
  },
  genie:{
-  class:'Commander',
+  class:'Commander',wordingOnly:true,
   base:'Grant a teammate within 2 tiles one wish. Life heals 4. Power adds 2 basic damage now. Freedom moves them one tile without scoring.',
   awaken:'When a teammate spends a charge, give them 2 shield next round.',
   ascend:'Ready Three Wishes. A wish grants all teammates within 2 tiles a shield of 2.',
@@ -363,7 +363,7 @@ const legendKits={
  // Rare captains
  achilles:{
   class:'Warrior',title:'Achilles’ Heel',
-  base:'Passive. Block all damage from straight ahead in your row. A basic from any of the three tiles behind you kills through shields. Even melee can hit those diagonals.',
+  base:'Passive. Block all damage from straight ahead in your row. A basic targeting you from any of the three tiles behind you kills through shields. Even melee can hit those diagonals.',
   awaken:'Block damage from anywhere in front, including diagonals.',
   ascend:'Only damage from behind can hurt you. The three heel tiles stay lethal.',
   plan:'Hug the edge to expose fewer tiles. Keep an ally behind you as you advance.',
@@ -597,7 +597,7 @@ const legendKits={
  minotaur:{
   class:'Conqueror',
   awaken:'After stepping forward, gain 2 shield next round.',
-  ascend:'Ready Bull Rush. Each successful rush also hits enemies beside his landing for 2.',
+  ascend:'Ready Bull Rush. When Bull Rush moves you, hit enemies directly above and below the landing for 2.',
   plan:'Open a path with Piper, then rush past a crowded flank.',
   counter:'Contest the landing or pin him against the front line.',
   volley(c,u){
@@ -610,7 +610,8 @@ const legendKits={
   }
  },
  odysseus:{
-  class:'Conqueror',
+  class:'Conqueror',wordingOnly:true,
+  base:'Through round 12, pay a recruit’s cost to hide them in a horse on an empty adjacent tile outside columns A and G. They use one of your six slots and can act next round.',
   awaken:'On Hold, give adjacent teammates +1 basic damage.',
   ascend:'Step beside a teammate for 1 shield next round, or follow into their old tile for 3. Applies to your whole team.',
   plan:'Deliver a fighter by horse, then follow the leader in a tight column.',

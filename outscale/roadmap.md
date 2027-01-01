@@ -52,7 +52,8 @@ The default [`relics-6` calendar](balance/relics-v6.json) uses [proposal 8](rost
 - [x] **Team Draft at $15** — [Relics 6](balance/relics-v6.md) uses 504 newly screened shops and 10,000 simulated finishes per shop. It keeps the 90 recruits, ratings, prices and relic effects. Older challenge links and saves use their original rules.
 - [ ] **Next Team Draft playtest** — Check whether players lean on three $5 recruits or still mix prices and equip relics.
 
-- [ ] **Next Pantheon decisions** — Review remaining unclear kits, then test six slots, the revised Mermaid and per-charge Commander XP across both maps, both seats and multiple lineups. Follow the [Captain Lab checklist](pantheon/captains.md#review-checklist).
+- [x] **Captain Lab · final ability review** — [Checked 90 kits and measured four conditional upgrades in 256 games](pantheon/playtests/ability-review.md). Clarified card text. Combat unchanged.
+- [ ] **Next Pantheon decisions** — Consider Wukong III, Bunyan IV and Van Helsing IV, then test six slots, the revised Mermaid and per-charge Commander XP across both maps, both seats and multiple lineups. Follow the [Captain Lab checklist](pantheon/captains.md#review-checklist).
 - [ ] **Pantheon human playtests** — Plan a separate experimental option alongside Beta in the main game. Support bots and friend rooms. Test Mulan’s Stack against Pins and Hunters, energy choices, support and trick decks once integrated.
 - [x] **Captain Lab · eleventh pass** — Deployed Commanders earn 1 XP per team charge. [Monster reached IV on round 6](pantheon/captains.md#eleventh-pass) with simultaneous or staggered skills from either seat.
 - [x] **Captain Lab · tenth pass** — Added a shield near allies and a song recharge at III for Mermaid. [She survived and healed more often on two sets of deals](pantheon/playtests/mermaid.md). Wins were mixed.

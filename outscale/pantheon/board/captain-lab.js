@@ -88,7 +88,7 @@ function picker(ids,action,active,hand=false){
   id===active?'on':'')).join('')
 }
 function catalog(){
- const ids=Object.keys(fighters).filter(id=>(!supportOnly||supporters.has(id))&&(!updated||revised.has(id))&&(!changed||kitOf(id).base&&id!=='genie')&&(tier==='All'||tiers[id]===tier)&&(role==='All'||kitOf(id).class===role)
+ const ids=Object.keys(fighters).filter(id=>(!supportOnly||supporters.has(id))&&(!updated||revised.has(id))&&(!changed||kitOf(id).base&&!kitOf(id).wordingOnly)&&(tier==='All'||tiers[id]===tier)&&(role==='All'||kitOf(id).class===role)
   &&(heroName(id)+' '+id+' '+titleOf(id)).toLowerCase().includes(query.toLowerCase()))
  draw($('catalog'),picker(ids,'view',pick)||'No matches')
  $('count').textContent=ids.length+' fighters'

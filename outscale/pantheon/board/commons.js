@@ -226,11 +226,11 @@ const commonKits={
  },
  earhart:{
   class:'Commander',
-  base:'Spot a foe within 4 tiles. Allied basics against them can shoot through fighters this round and deal +1 damage.',
+  base:'Spot a foe within 4 tiles. Teammates can shoot the target through fighters and cover. Their basics against it deal +1 this round.',
   awaken:'Your basics deal +1 to enemies across midfield in your half.',
   ascend:'Ready Reconnaissance now and whenever your team downs an enemy.',
   plan:'Focus several archers on a single sighting.',
-  counter:'Use cover or jump away from the firing line.',
+  counter:'Jump out of the shot with a skill or turn the shooter to stone. Cover alone won’t stop a spotted shot.',
   volley(c,u){
    const a=commonShot(c,u)
    if(u.rank>=3&&a&&progressOf(c.work[a.v])>3)a.n++
@@ -256,7 +256,7 @@ const commonKits={
   class:'Commander',title:'Ice Highway',
   base:'Steps leave permanent ice. Both teams slide to dry ground, stopping before blockers or goal. Lay ice or slide on friendly ice for 2 shield through next round. Once, retreat and leave a trap that freezes the first enemy for a round.',
   awaken:'Ordinary retreats also leave a freezing trap.',
-  ascend:'Your basic hits also freeze their target for the next round.',
+  ascend:'When your basic deals HP damage, freeze the target next round.',
   plan:'Walk down a lane, then step aside to launch a teammate.',
   counter:'Block the exit or ride his shortcut back toward his home.',
   move(c,u){
@@ -433,7 +433,7 @@ const commonKits={
  },
  mermaid:{
   class:'Commander',title:'Siren Song',
-  base:'Gain 1 shield each round with a teammate within 2. Sing to heal teammates in range for 2 before combat. Teammates who deal HP damage with a basic heal 1 if they finish in range.',
+  base:'Gain 1 shield each round with a teammate within 2. If a teammate in range is wounded, sing to heal teammates in range for 2 before combat. Teammates who deal HP damage with a basic heal 1 if they finish in range.',
   awaken:'Song range grows to 3 for both heals and your shield. Ready Siren Song once.',
   ascend:'Encore · Ready Siren Song now and whenever your basic deals HP damage.',
   plan:'Stay in earshot of your attackers for protection. Sing before a dangerous trade. Awakening readies another song.',
@@ -455,7 +455,7 @@ const commonKits={
  },
  monster:{
   class:'Commander',title:'Spare Parts',
-  base:'End within 2 of either team’s grave to take one part. Melee gives at least 3 ATK, ranged gives its range. Each stat fills once. Once, take the largest direct hit for a nearby ally.',
+  base:'End within 2 of either team’s grave to take one part. Melee gives at least 3 ATK, ranged gives its range. Each stat fills once. Once, take the first direct hit for an adjacent ally.',
   awaken:'At reveal, gain 1 shield per adjacent ally.',
   ascend:'When you survive losing hearts, heal 2 and ready the redirect.',
   plan:'Take a shooter’s eyes and a bruiser’s arms. A 3+ ATK shooter can give either part.',
@@ -652,9 +652,9 @@ const commonKits={
  sandman:{
   class:'Commander',
   awaken:'Your basic deals +1 against a foe who chose Hold.',
-  ascend:'Your basic hits put the target to sleep at round end.',
+  ascend:'When your basic deals HP damage, put the target to sleep at round end.',
   plan:'Protect a runner by making an opposing shooter sleep through the crossing.',
-  counter:'Use a signature while asleep or shield the sand.',
+  counter:'Move or use a signature while asleep. Shield against his basic at IV to prevent sleep.',
   volley(c,u){
    const a=commonShot(c,u)
    if(u.rank>=3&&a&&c.holding(a.v))a.n++

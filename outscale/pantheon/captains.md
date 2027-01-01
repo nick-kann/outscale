@@ -16,7 +16,8 @@
 - [x] **Test uncapped Commander XP, Monster and Mermaid.** [The follow-up](playtests/duo.md) compares four lineups each, captain swaps, delayed deployment and guaranteed XP.
 - [x] **Buff Mermaid and retest.** [Checked her shield and Awakening](playtests/mermaid.md) on four teams. Check her early positioning in human games.
 - [x] **Count every charge for deployed Commanders.** [Pass eleven](#eleventh-pass) removes the incentive to stagger skills for XP.
-- [ ] **Review unclear or underwhelming kits.** Run a broad six-slot balance test with the revised Mermaid and Commander XP on both maps and from both seats. Include several lineups for each captain under review.
+- [x] **Review unclear or underwhelming kits.** [All 90 kits and 256 targeted games](playtests/ability-review.md) flagged Wukong III, Bunyan IV and Van Helsing IV. Card text updated. Mechanical proposals await review.
+- [ ] **Run the broad balance test.** Decide which proposed changes to try, then test six slots, the revised Mermaid and Commander XP on both maps and from both seats. Include several lineups for each captain under review.
 - [ ] **Review the draft for integration.** Keep the existing Beta available. Bring the experimental rules into the main game as a separate option for human playtesting. The exact menu label is open. Use versioned rooms and saves, preserve private plans, show promotions and effects in the replay, and verify both players’ perspectives. See the [implementation handoff](#implementation-handoff).
 
 ### Main game playtests
@@ -42,7 +43,7 @@ The standalone lab can preview these matchups now. Run the human tests in the ma
 
 ## First fighter drafts
 
-The first six drafts became working kits. The roster browser shows price, base stats, XP condition, all four ranks, partners and a counter. Filter by rarity or class, or check **Show reworked base abilities only** to see all 37 mechanical changes from v12. Use **Recently updated** for the Little Mermaid, Achilles, Jack Frost, the Monster and Sun Wukong. Expand **Compare with v12** on a changed card. The Genie also has a wording clarification.
+The first six drafts became working kits. The roster browser shows price, base stats, XP condition, all four ranks, partners and a counter. Filter by rarity or class, or check **Show reworked base abilities only** to see all 37 mechanical changes from v12. Use **Recently updated** for the Little Mermaid, Achilles, Jack Frost, the Monster and Sun Wukong. Expand **Compare with v12** on a changed card. Genie and Odysseus have wording clarifications only.
 
 | Roster | First deck to try | Source |
 |---|---|---|
