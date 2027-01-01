@@ -5,7 +5,7 @@ document.addEventListener('pointerdown', event => {
   if (!event.isPrimary) return;
   document.documentElement.classList.toggle('touch-input', event.pointerType === 'touch');
   if (event.pointerType !== 'touch') return;
-  const control = event.target.closest('button:enabled, summary, .mode-link');
+  const control = event.target.closest('button:enabled, summary, .mode-link, a.game');
   if (!control) return;
   const target = control.matches('.primary-button, .results-copy, .action-feedback')
     ? control : control.closest('.shop-card') ?? control;

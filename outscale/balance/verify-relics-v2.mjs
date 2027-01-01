@@ -2,7 +2,7 @@
 // Use the original Team Draft scorer as an independent reference for both openings.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { scoreTeam } from '../../src/team-draft/team.js';
+import { scoreTeam } from './reference.mjs';
 import { tidesDraft } from '../harbor-tides.js';
 import { createTrial, relicsV2 } from '../relics/rules.js';
 import { enumerate } from '../relics/solve.js';

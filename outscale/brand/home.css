@@ -70,7 +70,12 @@ h1 { margin:16px auto 32px; display:flex; align-items:center; justify-content:ce
 h1::before,h1::after { content:""; height:1px; width:80px; background:var(--accent-border) }
 nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:26px }
 .game { display:flex; flex-direction:column; text-align:left; border:2px solid var(--trim); border-radius:10px; overflow:hidden; box-shadow:5px 7px 0 #090a10; background:linear-gradient(150deg,var(--tone),#1b1b23); color:inherit; text-decoration:none; transition:transform .16s }
-.game:hover,.game:focus-visible { transform:translateY(-3px); border-color:#ffe8b8 }
+.game:focus-visible { border-color:#ffe8b8 }
+.game:focus-visible .play { filter:brightness(1.12) }
+@media(hover:hover) {
+  .game:hover { border-color:#ffe8b8 }
+  .game:hover .play { filter:brightness(1.12) }
+}
 .draft { --tone:#21484a; --trim:#89beb0 }
 .gauntlet { --tone:#582732; --trim:#dd8b78 }
 .art { display:flex; overflow:hidden; height:clamp(166px,16.5vw,246px); border-bottom:3px solid #0c0c13; background:#0c0c13; gap:4px }
@@ -85,6 +90,18 @@ h2 { font:400 clamp(42px,5vw,58px)/1 var(--display); text-shadow:3px 4px #090a10
 p { font:700 17px/1.45 var(--body); margin:12px 0 22px; color:#e2dbcd }
 .play { display:flex; align-items:center; justify-content:space-between; padding:12px 18px; margin-top:auto; background:var(--brass); color:#1a1520; font:400 24px/1 var(--display); border-radius:5px; box-shadow:var(--bevel),var(--control-shadow) }
 .play b { font:900 22px/1 var(--body) }
+.game:is(:active,.is-pressed) .play {
+  --control-shadow:0 1px 0 #090a10;
+  filter:brightness(.88);
+}
+@media(prefers-reduced-motion:no-preference) {
+  .game:focus-visible { transform:translateY(-3px) }
+  @media(hover:hover) {
+    .game:hover { transform:translateY(-3px) }
+  }
+  .play { transition:filter .15s, translate .15s }
+  .game:is(:active,.is-pressed) .play { translate:2px 2px; transition-duration:60ms }
+}
 .pantheon {
   grid-column:1/-1; flex-direction:row; align-items:center; gap:20px; padding:8px 24px;
   overflow:visible;
@@ -204,7 +221,7 @@ footer { margin-top:24px; color:#dfdbd3; font:700 15px var(--body) }
     radial-gradient(ellipse at 86% 68%,#182f36,transparent 65%),var(--night);
 }
 .astrolabe h1 { color:#edc27f }
-.astrolabe .game {
+:where(.astrolabe) .game {
   --trim:#d6b78094; border:1px solid var(--trim); border-radius:6px;
   background:linear-gradient(114deg,#173737,var(--night) 80%);
   box-shadow:0 4px 12px #020f1455;
@@ -225,8 +242,6 @@ footer { margin-top:24px; color:#dfdbd3; font:700 15px var(--body) }
   font:900 17px/1.2 var(--body); box-shadow:none;
 }
 .astrolabe .pantheon .play { background:#301e22; border-color:#d49c59 }
-.astrolabe .game:is(:hover,:focus-visible) { border-color:#ffe8b8 }
-.astrolabe .game:is(:hover,:focus-visible) .play { filter:brightness(1.14) }
 @media(max-width:770px) {
   .astrolabe .play { font-size:15px; padding-block:7px }
   .astrolabe .pantheon h2 { font-size:clamp(21px,6.8vw,32px) }

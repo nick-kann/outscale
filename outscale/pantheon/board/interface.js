@@ -44,7 +44,7 @@ function tell(msg){
 function footnote(title,info,controls=[]){
  dismissSummonHint?.()
  $('desc').classList.remove('compact')
- $('desc').innerHTML='<b>'+title+'</b><span>'+info+'</span>'
+ $('desc').innerHTML=(title?'<b>'+title+'</b>':'')+(info?'<span>'+info+'</span>':'')
  $('tools').replaceChildren()
  for(const [text,fun,style] of controls){
   const el=document.createElement(fun?'button':'span')
@@ -117,7 +117,7 @@ function sections(){
  // Previews clear the drawing layers repeatedly. Only retire the opening
  // hint on a committed drop, a phase change or a restored later round.
  if(mode!=='deal'||summons.length||state.round!==1)$('goals').hidden=true
- if(playEdition){boardAudio.sync();reactions.sync()}
+ if(playEdition){boardAudio.sync();reactions.sync();room?.chat?.dock(mode==='waiting')}
  if(mode!=='plan')delete $('focusMark').dataset.fighter
  $('lobby').hidden=$('crest').hidden=mode!=='lobby'
  preview.querySelector('header').hidden=mode==='lobby'
@@ -130,7 +130,7 @@ function sections(){
  $('deal').style.visibility=reading?'hidden':''
  $('plan').hidden=mode!=='plan'||!!reading
  $('story').hidden=!['ready','film','end','waiting'].includes(mode)
- $('hit').style.display=['plan','deal','inspect','waiting'].includes(mode)?'':'none'
+ $('hit').style.display=['plan','deal','inspect','waiting','ready'].includes(mode)?'':'none'
  $('watch').textContent=!$('sheet').hidden?'Close':mode==='lobby'?'How to play':mode==='film'?'Replay log':'Guide'
  $('strand').setAttribute('aria-pressed',!valley)
  $('valley').setAttribute('aria-pressed',valley)
@@ -140,10 +140,12 @@ function sections(){
  const names=playEdition&&room?.names
  const own=names&&names[room.side]||'You'
  const rival=playEdition&&room?names?.[1-room.side]||'Opponent':styles[profile].name.slice(4)
- $('ownSide').firstElementChild.textContent=own
- $('theirSide').firstElementChild.textContent=rival
- $('ownSide').setAttribute('aria-label',own+' · Inspect allies')
- $('theirSide').setAttribute('aria-label',rival+' · Inspect rivals')
+ for(const [button,name,team] of [[$('ownSide'),own,'allies'],[$('theirSide'),rival,'rivals']]){
+  button.firstElementChild.textContent=name
+  button.classList.toggle('longName',name.length>9)
+  button.title=name
+  button.setAttribute('aria-label',name+' · Inspect '+team)
+ }
  if(!state||mode==='lobby')return
  $('roundNo').textContent=state.round
  $('roundNo').classList.toggle('double',state.round>=10)

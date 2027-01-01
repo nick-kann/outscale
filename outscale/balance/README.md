@@ -24,7 +24,7 @@ The original shop uses [v5](../ratings-v5.json). All 72 recruits reached a winni
 
 ## What we tested
 
-The [original balance workflow](../../docs/balance/workflow.md) compares rating changes on identical shops before regenerating shops. The [v17 audit](../../docs/balance/history.md#version-17-rotating-encounters) also checks whether every pick has a substitute.
+The original balance workflow compares rating changes on identical shops before regenerating shops. The v17 audit also checks whether every pick has a substitute.
 
 The historical prototype benchmark predates the daily calendar. [Twelve benchmark encounters](encounters.json) supply 48 weighted jobs. The first four jobs reproduce the Kraken example. The other scenarios exercise the seven stats across different combinations. Each has two opening choices, a middle and a finale. Proposal 5 reserves Cthulhu exclusively for boss encounters. In [proposal 4](roster-v4.json), Cthulhu sat out its own shop but could be drafted on other days. The tests omit special boss bonuses and penalties to isolate base ratings.
 

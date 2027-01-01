@@ -10,7 +10,7 @@ from pathlib import Path
 from time import perf_counter
 
 
-# src/team-draft/team.js uses these fit units for the current public draft.
+# reference.mjs uses these fit units for the current public draft.
 FIT_UNITS = (0, 20, 40, 60, 80, 90, 95, 100)
 PHASE_CAP = 150
 CLEAR_SCORE = 120

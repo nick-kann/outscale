@@ -1,18 +1,19 @@
-import { budget, versionV5 } from '../harbor.js?v=relics-5';
+import { expandedCalendars } from '../harbor.js?v=relics-6';
 import { dayOffset } from '../harbor-tides.js';
-import { createTrial, relics, versionV2, relicsV2, versionV4, relicsV4, dailyOffers, displayPairs } from './rules.js?v=5';
-import { enumerate, selectOffers, solve } from './solve.js?v=2';
+import { createTrial, relics, versionV2, relicsV2, versionV4, relicsV4, dailyOffers, displayPairs } from './rules.js?v=6';
+import { enumerate, selectOffers, solve } from './solve.js?v=3';
 import { portraitSources } from '../images.js';
 import { statIcon } from '../../src/shared/stat-icons.js';
 
-const dailyRelics = challenge => challenge === versionV4 || challenge === versionV5;
+const dailyRelics = challenge => challenge === versionV4 || expandedCalendars.has(challenge);
 const points = n => (n / 10).toFixed(1);
 // Adapt the relic rules to the same draft, playback and results as Tides.
 export function relicGame(draft, ratings, challenge, calendar, day) {
   const triple = challenge === 'relics-3' || dailyRelics(challenge);
   const catalog = dailyRelics(challenge) ? relicsV4 : triple || challenge === versionV2 ? relicsV2 : relics;
-  if ((challenge === versionV5) !== (draft.roster.version === 'proposal-8')) throw Error('Incompatible relic roster');
-  const game = createTrial(draft, ratings, catalog);
+  const expanded = expandedCalendars.has(challenge);
+  if (expanded !== (draft.roster.version === 'proposal-8')) throw Error('Incompatible relic roster');
+  const game = createTrial(draft, ratings, catalog, expanded ? challenge : 'tides-2');
   const offset = ((dayOffset(day) % calendar.length) + calendar.length) % calendar.length;
   const offers = triple ? dailyOffers(calendar[offset], catalog) :
     challenge === versionV2 ? dailyOffers({ relics: displayPairs(calendar)[offset] }) : selectOffers(enumerate(game));
@@ -99,7 +100,7 @@ function relicBonuses(relic) {
 
 function relicActions(game, state, item, cost) {
   const relic = game.catalog[item];
-  const shortfall = game.cost(state.picks) + cost - budget;
+  const shortfall = game.cost(state.picks) + cost - game.budget;
   if (shortfall > 0) return `<p>Free up $${shortfall} in your lineup to equip this relic.</p>`;
   const targets = state.picks.flat().filter(i => game.eligible(item, state.picks, i));
   if (!targets.length) {

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#1e1e26">
   <title>OUTSCALE – Daily Team Draft Card Game</title>
-  <meta name="description" content="Play OUTSCALE, a free daily card game. Draft heroes and monsters with $14, equip a relic and tackle three missions. Can you beat your friends?">
+  <meta name="description" content="Play OUTSCALE, a free daily card game. Draft heroes and monsters with $15, equip a relic and tackle three missions. Can you beat your friends?">
   <link rel="canonical" href="https://playoutscale.com/team-draft">
   <link rel="icon" type="image/png" sizes="192x192" href="./outscale/brand/kraken.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./outscale/brand/touch.png">
@@ -13,7 +13,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://playoutscale.com/team-draft">
   <meta property="og:title" content="OUTSCALE – Daily Team Draft Card Game">
-  <meta property="og:description" content="Play OUTSCALE, a free daily card game. Draft heroes and monsters with $14, equip a relic and tackle three missions. Can you beat your friends?">
+  <meta property="og:description" content="Play OUTSCALE, a free daily card game. Draft heroes and monsters with $15, equip a relic and tackle three missions. Can you beat your friends?">
   <meta property="og:image" content="https://playoutscale.com/outscale/brand/team-draft.png">
   <meta property="og:image:alt" content="OUTSCALE Daily Team Draft with the Kraken card, Sun Wukong and Athena">
   <meta property="og:image:width" content="1200">
@@ -21,7 +21,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="./src/shared/styles.css?v=31">
+  <link rel="stylesheet" href="./src/shared/styles.css?v=32">
   <link rel="stylesheet" href="./outscale/gallery.css?v=3">
   <link rel="stylesheet" href="./outscale/shop.css?v=2">
   <link rel="stylesheet" href="./outscale/analytics.css?v=2">
@@ -31,9 +31,9 @@
   <link rel="stylesheet" href="./outscale/brand/draft-results.css?v=5">
   <link rel="stylesheet" href="./outscale/brand/theme.css?v=2">
   <link rel="stylesheet" href="./outscale/brand/astrolabe.css?v=5">
-  <link rel="modulepreload" href="./outscale/harbor.js?v=relics-5">
+  <link rel="modulepreload" href="./outscale/harbor.js?v=relics-6">
   <link rel="modulepreload" href="./outscale/brand/theme.js?v=2">
-  <link rel="modulepreload" href="./outscale/relics/trial.js?v=7">
+  <link rel="modulepreload" href="./outscale/relics/trial.js?v=8">
   <script type="module" src="./src/shared/card-feedback.js?v=4"></script>
 </head>
 <body class="draft-site" data-draft-ui="astrolabe">
@@ -117,12 +117,12 @@
     <section id="results" class="draft-results results-surface" hidden aria-label="Results"></section>
     <div id="notice" role="status"></div>
   </main>
-  <p class="game-summary"><strong>OUTSCALE Team Draft</strong> is a free daily card game. Spend up to $14 on heroes, monsters and a relic. Assign your recruits to three missions, then lock in to reveal their ratings. Compare scores with friends on the same daily challenge.</p>
+  <p class="game-summary"><strong>OUTSCALE Team Draft</strong> is a free daily card game. Spend up to <span id="draft-limit">$15</span> on heroes, monsters and a relic. Assign your recruits to three missions, then lock in to reveal their ratings. Compare scores with friends on the same daily challenge.</p>
   <dialog id="pick-detail">
     <form method="dialog"><button class="dialog-close" aria-label="Close recruit card" autofocus>×</button></form>
     <div id="pick-content"></div>
   </dialog>
   <dialog id="modal" aria-labelledby="dialog-title"><div id="content"></div></dialog>
-  <script type="module" src="./outscale/shop.js?v=relics-5.20"></script>
+  <script type="module" src="./outscale/shop.js?v=relics-6.1"></script>
 </body>
 </html>

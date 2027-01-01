@@ -121,6 +121,30 @@ with sync_playwright() as pw:
     print('Two authenticated seats, named requests and reload while inviting')
     check_reactions(host,guest)
     check_battle_chat(host,guest)
+    # Simulate a dropped response, then retry the same ticket. A later
+    # draft (even identical text) must survive either acknowledgment.
+    guest.click('#battleChatButton')
+    guest.evaluate("""()=>{
+        const original=window.fetch
+        window.fetch=async (url,options)=>{
+            if(!options?.body||JSON.parse(options.body).type!=='chat')return original(url,options)
+            window.fetch=original
+            await original(url,options)
+            await new Promise(done=>window.loseResponse=done)
+            throw Error('lost response')
+        }
+    }""")
+    send_chat(guest,'Slow reply')
+    guest.fill('#battleText','Slow reply')
+    guest.wait_for_function("window.loseResponse && document.querySelector('#battleLog .outgoing')")
+    guest.evaluate("loseResponse()")
+    guest.get_by_role('button',name='Retry',exact=True).click()
+    guest.wait_for_selector('#battleLog .outgoing',state='detached')
+    assert guest.input_value('#battleText')=='Slow reply'
+    for page in (guest,host):
+        page.wait_for_function("$('battleLog').textContent.includes('Slow reply')")
+        assert page.locator('#battleLog p').filter(has_text='Slow reply').count()==1
+    guest.click('#closeChat')
     guest.locator('[data-card=mulan]').click()
     for _ in range(2):
         guest.locator('#hit [data-k="21"]').click()
@@ -136,7 +160,7 @@ with sync_playwright() as pw:
         lock(guest,i)
         guest.wait_for_function("mode==='waiting' && $('chapter').innerText.includes('Orders locked')")
         if i==0:
-            guest.click('#battleChatButton')
+            assert guest.locator('#battleChat.docked').is_visible()
             send_chat(guest,'Your move')
             host.wait_for_function("$('battleLog').textContent.includes('Your move')")
             guest.click('#muteNotices')
@@ -148,7 +172,12 @@ with sync_playwright() as pw:
             assert guest.locator('#battleNotice').is_hidden()
             assert guest.locator('#muteNotices').get_attribute('aria-pressed')=='true'
             assert host.locator('#muteNotices').get_attribute('aria-pressed')=='false'
-            print('Reload after locking retained the move')
+            guest.get_by_role('button',name='Cancel lock',exact=True).click()
+            mode(guest,'deal')
+            assert guest.evaluate("summons[0]?.k===21 && $('battleChat').hidden")
+            guest.click('#tools .go')
+            guest.wait_for_function("mode==='waiting' && room.canUnlock")
+            print('Reload, cancel and relock retained the move')
         if i==4:
             inspect_locked(guest)
         if i==1:

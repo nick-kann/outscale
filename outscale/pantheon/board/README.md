@@ -46,6 +46,37 @@ Open **Pantheon Beta** on the OUTSCALE picker. Both solo and friend play offer t
 
 Both players commit a salted digest before revealing orders. The [seat adapter](duel-views.mjs) rebuilds legal orders in host coordinates, validates both plans and projects the replay for each player. Decks, hands and draw order stay local. Modified clients could misrepresent a draw or inspect revealed secrets, including a horse passenger before playback ends. This is for playtesting.
 
+## Menu shortcuts
+
+Tap or click once to select and preview a choice. Select it again to confirm whenever you're ready. There's no time limit. A default highlight, hovering or moving keyboard focus doesn't count as the first selection. Keyboard users can preview a choice and use the labeled action button to confirm.
+
+| Choice | Tap or click the selected item again |
+|---|---|
+| Difficulty | Open the deck picker at that level. Back returns to difficulty with your selection intact. |
+| Preset or saved deck | Start a bot duel, continue pass and play through the privacy screen, or select your deck in a friend lobby. **Ready up** stays separate. |
+| Fighter in the deck editor | Add the fighter or remove them if they're already in the deck. With ten fighters, choose who to replace or cancel to keep the lineup. |
+
+For example, tap **Hard**, then tap it again to choose a deck. Tap **Shield March**, inspect its fighters and scroll through the list. Tap **Shield March** again to start. Picking another deck changes the selection.
+
+To edit **Shield March** instead, select it once and choose **Customize**. Tap **Wolf**, read its ability and tap **Wolf** again. Pick **Tin** to swap them. Replacing the captain gives the incoming fighter that role. Tap the hollow star on any fighter in your deck to make them captain. The filled star marks who starts in hand. **Save deck** applies the edits.
+
+The selected deck name stays above the ten fighters while you scroll. In the editor, **Clear** empties the draft. **Undo clear** restores the lineup, captain, selected fighter, search, filter and scroll position until you add a fighter or leave the editor.
+
+In a friend lobby, tap the deck name to browse decks. You can change your pick until you ready up. Choose **Unready** to make changes while waiting for your opponent.
+
+## Passing a round
+
+When you have no fighters to order and have selected no summons, **Pass round** ends your turn. Your opponent still acts. Unspent energy always carries over. You gain 3 at the start of each new round through round 12, up to 9. Passing with 3 in round one leaves you with 6 in round two. Spending 2 on Mulan instead leaves you with 1, so you start round two with 4.
+
+If you already have fighters to command, **Skip summon** goes straight to their orders. Open **Guide** for a quick introduction, then expand **Energy, cards and passing** or another topic for details.
+
+## Orders and replay
+
+- A dim **Attack** means there is no legal shot. Ranged fighters can still aim at empty blue tiles when the rules allow it. For a direct attack, the arrow points from your fighter to the opponent. The target line shows the opponent’s HP, attack and range.
+- At **Orders ready**, tap a fighter on the field or their row in the list to revise that order. This stops the solo reveal countdown. In multiplayer, **Lock in** stays a separate step.
+- During playback, tap the battlefield to pause and tap again to resume. **Pause**, **Play** and the step controls remain available.
+- Open **Replay log** during playback or **Log** after the round. Tap a heading or an event beneath it to play from that moment. Simultaneous events replay together. Expand **Empty stages** to inspect a stage with no actions. The battle header keeps the round number visible on the results screen.
+
 ## New premade decks
 
 The first six choices stay in place. Scroll past Riveted Line to find these decks in bot, link and pass-and-play duels.
@@ -79,7 +110,7 @@ After building, run `python3 outscale/pantheon/board/tests/audio.py` with Playwr
 
 ## Kraken reactions
 
-During a battle, tap the gold Kraken beside the music note. Pick angry, crying, laughing or shocked. Tap again to restart the two-second animation and sound immediately. The picker stays open until you tap the Kraken again. On phones and tablets the reactions take the place of the arena name, keeping the board and your hand in place. The speaker controls all four OpenAI Sound effects. Your Kraken slides in from the left in a white pixel-art speech bubble. On desktop its tail touches the edge of the window. Your opponent’s bubble appears on the right of the arena. Both can play at once. On short screens the bubbles shrink to keep the top row’s health bars visible. Reduced motion shows a single expressive pose.
+During a battle, select the gold Kraken. On desktop the menu opens vertically from the upper left. Pick laughing, crying, angry or surprised. Tap again to restart the two-second animation and sound immediately. The picker stays open until you tap the Kraken again. On narrow screens the reactions replace the arena name and, below 390 pixels, the Chat button. The board and hand stay in place. The speaker controls all four OpenAI Sound effects. Your Kraken slides in from the left in a white pixel-art speech bubble. On desktop it moves clear of the open menu. Your opponent’s bubble appears on the right of the arena. Both can play at once. On short screens the bubbles shrink to keep the top row’s health bars visible. Reduced motion shows a single expressive pose.
 
 The [pixel drawings](../motion/kraken-reactions.mjs) use a 48 × 48 grid and [shared frame timing](assets/reactions.json). With the motion dependencies installed, run `node ../motion/kraken-reactions.mjs` from this directory to regenerate both the [layered Aseprite file](../motion/kraken-reactions.aseprite) and [game sheet](assets/reactions.png). Build the board again to publish the sheet locally.
 
@@ -87,7 +118,7 @@ The [pixel drawings](../motion/kraken-reactions.mjs) use a 48 × 48 grid and [sh
 
 After locking orders in an online duel, select any visible fighter or either player’s name to inspect stats, abilities and ranges. Back returns to the waiting screen. Orders stay locked and combat starts automatically when both players are ready.
 
-At the start of a duel, seven checkered flags and “Reach the flags to win” pulse together until you summon a fighter or skip summoning by banking energy. Move a fighter there and survive the round. If both teams cross, the side with more crossings that round wins. A ribbon above the board shows the result, and a crown marks each winning crossing. Equal crossings keep the duel going unless the game ends in a draw. Reduced motion keeps the flags and result still.
+At the start of a duel, seven checkered flags and “Reach the flags to win” pulse together until you summon a fighter or [pass the round](#passing-a-round). Move a fighter there and survive the round. If both teams cross, the side with more crossings that round wins. A ribbon above the board shows the result, and a crown marks each winning crossing. Equal crossings keep the duel going unless the game ends in a draw. Reduced motion keeps the flags and result still.
 
 On wide screens the arena extends under your hand, orders and replay controls. The playable tiles stay on the left. The same gold arrow marks your current action on desktop and mobile. Hover over a card to see its stats. Drag it onto the left edge of the arena, or select the card and choose the same home square twice. Smaller and portrait windows keep the controls below the board. You can resize the window while previewing a summon or an order.
 
@@ -148,6 +179,7 @@ For additional checks, run the following from `outscale/pantheon/board/` after b
 node tests/puzzles.cjs
 node tests/tier-games.cjs 672 lookahead 2 288
 python3 tests/home.py
+python3 tests/quick_picks.py
 python3 tests/play.py
 python3 tests/follow.py
 python3 tests/runner_warning.py

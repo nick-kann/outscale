@@ -96,6 +96,15 @@ def check_touch_preview(browser):
     phone.tap('#begin')
     mode(phone, 'deal')
     check_pinned_picker(phone)
+    phone.set_viewport_size(dict(width=320, height=568))
+    phone.route("**/peerjs-1.5.5.min.js", lambda route: route.fulfill(
+        content_type='application/javascript', body=transport))
+    phone.reload()
+    phone.tap('[data-mode-choice=friends]')
+    phone.tap('[data-mode-choice=invite]')
+    phone.tap('#selectedName')
+    phone.wait_for_selector('#premades')
+    assert phone.evaluate('!room.game')
     phone.close()
 
 
@@ -117,7 +126,9 @@ def check_pinned_picker(phone):
         before = positions()
         phone.tap('#reactions>button')
         assert positions() == before, (w, h, 'open')
-        for reaction in ['mad', 'cry', 'laugh', 'shock']:
+        choices = phone.locator('#reactionPicker button').evaluate_all('els=>els.map(el=>el.dataset.reaction)')
+        assert choices == ['laugh', 'cry', 'mad', 'shock']
+        for reaction in choices:
             phone.tap('[data-reaction='+reaction+']')
             assert positions() == before, (w, h, reaction)
         assert phone.evaluate("""()=>{
@@ -186,15 +197,15 @@ def play(browser):
             assert preview.is_hidden() and fighters.first.is_visible()
             host.locator('[data-pick="0"]').click()
             host.locator('.custom').click()
-            assert host.locator('#grid button').count() == 90
+            assert host.locator('#grid [data-unit]').count() == 90
             for tier, count in [('Common', 45), ('Rare', 24), ('Legendary', 15), ('Mythic', 6)]:
                 host.locator('#reachFilter').select_option(tier)
-                assert host.locator('#grid button:visible').count() == count
+                assert host.locator('#grid [data-unit]:visible').count() == count
             host.locator('[data-unit=zeus]').click()
             assert host.locator('#inspect [data-rarity=Mythic]').is_visible()
             host.locator('#reachFilter').select_option('1')
             host.locator('#searchFighter').fill('mulan')
-            assert host.locator('#grid button:visible').count() == 1
+            assert host.locator('#grid [data-unit]:visible').count() == 1
             button(host, 'Cancel')
             button(host, 'Customize')
             host.locator('[data-unit=robin]').click()
@@ -233,6 +244,8 @@ def play(browser):
     target.click()
     assert host.inner_text('#powerInfo') == host.evaluate('cards.tin[6]')
     assert host.evaluate("pending.victim==='r-tin' && !orders.leonidas")
+    assert host.text_content('#desc b').startswith('Leonidas → Tin')
+    assert host.text_content('#desc span').startswith('Target HP ')
     host.locator('.backOrders').click()
     assert host.evaluate("action==='hit' && !pending && !orders.leonidas")
     target.click()
@@ -259,7 +272,8 @@ def play(browser):
     print("Order confirmation, portrait and revision passed", flush=True)
     host.locator('[data-mode-choice=friends]').click()
     host.locator('[data-mode-choice=local]').click()
-    button(host, 'Next player')
+    host.locator('[data-pick="0"]').dblclick()
+    assert host.locator('#proceed').is_visible() and host.locator('#premades').count()==0
     button(host, 'Choose deck')
     host.locator('[data-pick="2"]').click()
     button(host, 'Start duel')
@@ -311,9 +325,11 @@ def lobby(host, guest):
         assert p.evaluate("!room.game && $('duelLobby').open")
         assert p.locator('#readyUp').text_content() == 'Select First Light'
     guest.click('#editName')
-    guest.fill('#playerName','Atlas')
+    guest_name='The Lightning Challenger'
+    assert guest.locator('#playerName').evaluate('el=>el.maxLength')==len(guest_name)==24
+    guest.fill('#playerName',guest_name)
     guest.press('#playerName','Enter')
-    host.wait_for_function("$('rivalName').textContent==='Atlas'")
+    host.wait_for_function("name=>$('rivalName').textContent===name",arg=guest_name)
     portrait = host.locator('#lineup button').first
     portrait.hover()
     assert 'Mulan' in host.inner_text('#lineupPreview')
@@ -323,15 +339,18 @@ def lobby(host, guest):
     host.keyboard.press('Escape')
     host.wait_for_selector('#lineupPreview',state='hidden')
     assert host.locator('#readyUp').text_content()=='Select First Light'
-    host.click('#browseDeck')
+    host.click('#selectedName')
     guest.fill('#chatText','<b>Good luck!</b>')
     guest.press('#chatText','Enter')
     host.wait_for_function("""$('messages').textContent.includes('<b>Good luck!</b>')""")
-    assert host.locator('#messages b').text_content()=='Atlas'
+    assert host.locator('#messages b').text_content()==guest_name
+    guest.wait_for_function("$('messages').textContent.includes('Good luck!') && !$('messages').querySelector('small')")
     assert host.locator('#premades').is_visible()
-    host.click('[data-pick="0"]')
-    host.click('#begin')
+    host.locator('[data-pick="0"]').dblclick()
+    assert host.locator('#readyUp').text_content()=='Ready up'
+    assert host.locator('#ownStatus').text_content()=='Deck selected'
     host.click('#readyUp')
+    host.wait_for_selector('#selectedName:disabled')
     guest.wait_for_function("$('otherStatus').textContent==='Ready'")
     assert guest.evaluate('!room.game')
     host.click('#readyUp')
@@ -355,6 +374,10 @@ def lobby(host, guest):
         mode(p,'deal')
         assert p.evaluate("valley && $('strand').hidden && $('valley').disabled")
         assert p.locator('#duelLobby').count()==0
+    for p,side in [(host,'theirSide'),(guest,'ownSide')]:
+        label=p.locator(f'#{side} bdi')
+        assert label.text_content()==guest_name
+        assert label.evaluate('el=>el.scrollWidth<=el.clientWidth && el.scrollHeight<=el.clientHeight')
     print('Lobby chat, deck selection and mutual readiness passed',flush=True)
 
 
@@ -376,7 +399,7 @@ def check_battle_chat(host,guest):
     guest.wait_for_function("$('battleNotice').querySelectorAll('.notices bdi').length===2")
     assert guest.locator('#battleNotice .notices bdi').all_text_contents()==['<b>First</b>','Second']
     assert not guest.locator('#battleLog b').count()
-    guest.wait_for_function("$('battleNotice').querySelector('.notices').textContent==='Second'")
+    guest.wait_for_function("$('battleNotice').querySelector('.notices bdi')?.textContent==='Second'")
     guest.wait_for_selector('#battleNotice',state='hidden')
     assert guest.locator('#battleChatButton.unread').count()==1
     for i in range(5):
@@ -402,7 +425,9 @@ def check_battle_chat(host,guest):
     guest.click('#muteNotices')
     send_chat(guest,'Got it')
     host.wait_for_function("$('battleLog').textContent.includes('Got it')")
-    assert host.locator('#battleNotice').is_hidden()
+    host.wait_for_function("$('battleNotice').textContent.includes('Got it')")
+    guest.wait_for_selector('#battleNotice .mine')
+    assert guest.locator('#battleNotice .mine bdi').inner_text()=='Got it'
     for page in (host,guest):
         page.click('#closeChat')
     print('Battle chat history, independent fades, bursts, mute and reply passed',flush=True)
@@ -413,7 +438,7 @@ def check_reactions(host, guest):
     for page in (host, guest):
         page.evaluate("reactions.receive(room,'react:42:mad');reactions.receive(room,'react:1:unknown')")
         assert not page.locator('.reaction i').count()
-    for sender, receiver, name, label in [(host, guest, 'mad', 'Angry'), (guest, host, 'shock', 'Shocked')]:
+    for sender, receiver, name, label in [(host, guest, 'mad', 'Angry'), (guest, host, 'shock', 'Surprised')]:
         sender.click('#reactions>button')
         sender.click('[data-reaction='+name+']')
         sender.get_by_role('img', name='You · '+label).wait_for()
@@ -447,16 +472,21 @@ def check_reactions(host, guest):
 
 def inspect_locked(page, rival=False):
     mode(page, 'waiting')
+    assert page.locator('#battleChat.docked').is_visible()
+    page.fill('#battleText','Draft while waiting')
     snapshot = page.evaluate('JSON.stringify([orders,summons,room.secret])')
     tile = page.locator('#hit button[aria-label*="Mulan"]')
     tile.click()
     mode(page, 'inspect')
     assert page.inner_text('#powerInfo') == page.evaluate('cards.mulan[6]')
+    assert page.locator('#battleChat').is_hidden()
     assert ('Rival' in page.text_content('#identity')) == rival
     assert page.locator('#commands').is_hidden()
     page.locator('#tools .quiet').click()
     mode(page, 'waiting')
     assert 'Orders locked' in page.inner_text('#chapter')
+    assert page.locator('#battleChat.docked').is_visible()
+    assert page.input_value('#battleText')=='Draft while waiting'
     page.locator('#hit [data-k="0"]').click()
     mode(page, 'waiting')
     page.click('#theirSide' if rival else '#ownSide')
@@ -483,6 +513,18 @@ def complete_duel(host, guest):
             assert guest.inner_text('#events') == 'Waiting for opponent…'
             host.wait_for_function('room.theirs')
             assert host.evaluate('room.match.teams[1].hand') == []
+            if i in (0, 1):
+                before = guest.evaluate('JSON.stringify([summons,orders])')
+                seal = host.evaluate('room.theirs')
+                guest.get_by_role('button', name='Cancel lock', exact=True).click()
+                mode(guest, 'deal' if i == 0 else 'ready')
+                assert guest.evaluate('JSON.stringify([summons,orders])') == before
+                assert guest.evaluate('!room.secret && !room.sealed')
+                assert host.evaluate('!room.theirs && !room.sent')
+                button(guest, 'Lock in')
+                mode(guest, 'waiting')
+                host.wait_for_function('room.theirs')
+                assert host.evaluate('room.theirs') != seal
             if i == 1:
                 inspect_locked(guest)
             lock(host)

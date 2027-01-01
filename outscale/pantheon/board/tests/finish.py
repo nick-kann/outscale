@@ -11,6 +11,13 @@ def check(browser, width, height, side, reduced):
     page.on('pageerror', lambda error: errors.append(error.stack))
     page.goto(base+'play/')
     page.wait_for_function("document.querySelectorAll('#hit button').length===49")
+    pick = page.tap if width < 500 else page.click
+    pick('#watch')
+    assert page.locator('#rules > p').count() == 3
+    assert page.locator('#rules details[open]').count() == 0
+    pick('#rules details:first-of-type summary')
+    assert 'Pass round' in page.inner_text('#rules')
+    pick('#back')
     page.evaluate("""side=>{
         clearMenu()
         arena(!!side)
@@ -69,9 +76,11 @@ def check(browser, width, height, side, reduced):
         selectSlot(24)
         selectCard(null)
         if($('summonHint'))throw Error('Hint after returning to hand')
-        // With no fighters on turn one, Bank energy skips summoning.
+        // Passing skips summoning and carries unused energy into the next round.
+        if($('tools').innerText!=='Pass round'||!$('desc').innerText.includes('6 next round'))
+            throw Error('Missing pass explanation')
         $('tools').querySelector('.go').click()
-        if(!goals.hidden)throw Error('Hint after banking')
+        if(!goals.hidden)throw Error('Hint after passing')
         fresh()
         returnLobby()
         if(!goals.hidden)throw Error('Hint in lobby')
@@ -93,8 +102,10 @@ def check(browser, width, height, side, reduced):
             showResult(resolveRound(s,plans),side)
             pauseFilm()
             expect('')
-            changeBeat(1)
-            if(film[beat].type!=='score')throw Error('Missing crossing')
+            // The number of stages before the crossing varies by rules version.
+            const score=film.findIndex(b=>b.type==='score')
+            if(score<1)throw Error('Missing crossing')
+            changeBeat(score)
         }
         const result=side?'Defeat':'Victory'
         cross(1,6)
@@ -105,7 +116,7 @@ def check(browser, width, height, side, reduced):
         expect(result)
         replay()
         expect('')
-        pauseFilm();changeBeat(1);changeBeat(1)
+        pauseFilm();changeBeat(film.length-1);changeBeat(1)
         expect(result)
         cross(3,6)
         expect(result)
@@ -124,9 +135,29 @@ def check(browser, width, height, side, reduced):
         expect('Draw')
         endRound()
         expect('Draw')
-        returnLobby()
-        expect('')
     }""", side)
+    before = page.evaluate('JSON.stringify([scene,nextState])')
+    assert 'Round 20' not in page.inner_text('#chapter') and 'Round 20' not in page.inner_text('#desc')
+    if width < 500:
+        assert page.locator('#tools button').first.bounding_box()['width'] >= 40
+    pick('#tools button:text-is("Log")')
+    pick('.log section:has-text("Breakthrough") .event:first-of-type')
+    pick('#filmTap')
+    assert page.evaluate("mode==='film' && paused && film[beat].type==='score'")
+    assert page.locator('#filmTap').get_attribute('aria-label') == 'Resume replay'
+    pick('#filmTap')
+    assert page.evaluate('!paused')
+    pick('#watch')
+    assert page.evaluate('paused') and page.locator('#filmTap').is_hidden()
+    assert page.locator('.log [data-beat="0"] button').is_hidden()
+    pick('.log summary')
+    page.press('.log [data-beat="0"] button', 'Enter')
+    assert page.evaluate("mode==='film' && !paused && beat===0 && $('verdict').hidden")
+    pick('#tools button:text-is("Skip")')
+    assert page.evaluate("mode==='end' && $('verdict').textContent==='Draw'")
+    assert page.evaluate('JSON.stringify([scene,nextState])') == before
+    page.evaluate('returnLobby()')
+    assert page.evaluate("$('verdict').hidden && $('goals').hidden && $('finish').hidden")
     assert not errors, errors
     page.close()
     print(width, 'goal flags and crossing outcomes passed for seat', side)

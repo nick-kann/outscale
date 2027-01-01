@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script>
     const query = new URLSearchParams(location.search);
-    // Published Marvel/DC challenges use numeric versions. Keep their original team codes.
-    const legacy = query.has('day') && /^\d+$/.test(query.get('v'));
-    if (query.has('og') || legacy || ['doomsday', 'mega'].includes(query.get('map'))) {
-      location.replace('./og.html' + location.search + location.hash);
+    // Retired links must never load an unrelated daily puzzle or replay old codes.
+    const retired = query.has('og') || /^\d+$/.test(query.get('v')) || ['doomsday', 'mega'].includes(query.get('map'));
+    if (retired) {
+      history.replaceState(null, '', './');
     } else if (['prototype', 'team', 'day', 'v'].some(key => query.has(key))) {
       const prototype = query.has('prototype');
       query.delete('prototype');
@@ -20,7 +20,7 @@
   </script>
   <meta name="theme-color" content="#0c1120">
   <title>OUTSCALE – Daily Card Games</title>
-  <meta name="description" content="Play two free daily card games. Build a team with $14 in Team Draft or face five bosses in Gauntlet. New challenges every day.">
+  <meta name="description" content="Play two free daily card games. Build a team with $15 in Team Draft or face five bosses in Gauntlet. New challenges every day.">
   <link rel="canonical" href="https://playoutscale.com/">
   <link rel="icon" type="image/png" sizes="192x192" href="./outscale/brand/kraken.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./outscale/brand/touch.png">
@@ -28,7 +28,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://playoutscale.com/">
   <meta property="og:title" content="OUTSCALE – Daily Card Games">
-  <meta property="og:description" content="Play two free daily card games. Build a team with $14 in Team Draft or face five bosses in Gauntlet. New challenges every day.">
+  <meta property="og:description" content="Play two free daily card games. Build a team with $15 in Team Draft or face five bosses in Gauntlet. New challenges every day.">
   <meta property="og:image" content="https://playoutscale.com/outscale/brand/home.png">
   <meta property="og:image:alt" content="OUTSCALE Daily Card Games with Sun Wukong, Poseidon and the Kraken">
   <meta property="og:image:width" content="1200">
@@ -39,9 +39,10 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="./src/shared/styles.css?v=31">
+  <link rel="stylesheet" href="./src/shared/styles.css?v=32">
   <link rel="stylesheet" href="./outscale/brand/crest.css?v=2">
-  <link rel="stylesheet" href="./outscale/brand/home.css?v=7">
+  <link rel="stylesheet" href="./outscale/brand/home.css?v=8">
+  <script type="module" src="./src/shared/card-feedback.js?v=5"></script>
   <link rel="preload" href="./outscale/brand/sprites.webp" as="image" fetchpriority="low">
   <script type="module" src="./outscale/brand/float.js?v=2"></script>
 </head>
@@ -71,7 +72,7 @@
           <img class="zeus" src="./outscale/art/sizes/384/portrait-zeus.webp" alt="">
         </picture>
       </div>
-      <section><h2>Team Draft</h2><p>Draft legends and equip a relic with $14. Face one boss across three missions.</p><span class="play">Play Team Draft <b aria-hidden="true">→</b></span></section>
+      <section><h2>Team Draft</h2><p>Draft legends and equip a relic with $15. Face one boss across three missions.</p><span class="play">Play Team Draft <b aria-hidden="true">→</b></span></section>
     </a>
     <a class="game gauntlet" href="./gauntlet">
       <div class="art">

@@ -1,9 +1,9 @@
-// Cross-check prototype experiments against the actual public scorer without editing it.
+// Cross-check prototype experiments against the independent reference scorer.
 // The v17 path accepts variable-length weights. These fixtures have no boss twists.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { scoreTeam } from '../../src/team-draft/team.js';
+import { scoreTeam } from './reference.mjs';
 import { tideCalendars } from '../harbor.js';
 
 const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url)));

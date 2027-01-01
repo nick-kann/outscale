@@ -1,6 +1,6 @@
 # How OUTSCALE could spread
 
-**Start with a dare people can argue about before they know the rules.** You have $14. The Kraken is coming. Are you really spending half your money on Thor?
+**Start with a dare people can argue about before they know the rules.** You have $15. The Kraken is coming. Would you spend $7 on Thor?
 
 The best first audience is a group chat where someone already starts arguments like that. A mythology fan can defend a character, a puzzle player can hunt for a cheaper solution, and both can play the same shop. Team Draft gives them a verdict. Gauntlet gives people who enjoyed the first argument a harder one.
 
@@ -23,7 +23,7 @@ I played both sides of a challenge in two isolated Chrome sessions at 390 × 844
 
 On supported mobile browsers, the [share icon](results-share.js) beside **Copy results** opens the device’s [native share sheet](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share). Both buttons use the exact same text, including the link. Canceling does nothing. Desktop and browsers without native sharing keep the original copy control.
 
-Keep the promotional prompts below separate from in-game results. A future [link preview](https://ogp.me/) could show commercial boss artwork and the $14 premise while keeping picks hidden.
+Keep the promotional prompts below separate from in-game results. A future [link preview](https://ogp.me/) could show commercial boss artwork and the $15 premise while keeping picks hidden.
 
 ### Two result features worth prototyping
 
@@ -32,7 +32,7 @@ Keep the promotional prompts below separate from in-game results. A future [link
 
 ## What the shops can promise
 
-The strongest repeatable series is **Keep the change**. Post a spending limit for a shop where a clear is possible. This is an optional dare. The game still gives everyone $14 and scores normally.
+The strongest repeatable series is **Keep the change**. Post a spending limit for a shop where a clear is possible. This is an optional dare. The daily game gives everyone $15 and scores normally. The older linked Tides examples keep their $14 budget.
 
 | Question | Verified Tides dates | Editorial use |
 | --- | ---: | --- |
@@ -76,7 +76,7 @@ Give small creators the actual link, two portraits and one clean result screensh
 
 Start with a human keeping score. One person posts today’s draft. A friend plays, replies with their own link, and hosts tomorrow. A higher total takes the day, with ties shared. Finish after three dates and name the funniest successful pick. If groups run a second series unprompted, test an invite-only weekly board. Hide every lineup until the viewer locks. Skip public rankings and account creation for this experiment.
 
-For a cooperative twist, try **Pass the budget** in a voice chat. One host drives the normal draft. Three friends each own one phase and must negotiate their share of $14 before drafting. A great sign would be the second player protesting what the first one spent. Try it manually before building saved relay links or a separate cooperative mode.
+For a cooperative twist, try **Pass the budget** in a voice chat. One host drives the normal draft. Three friends each own one phase and must negotiate their share of $15 before drafting. A great sign would be the second player protesting what the first one spent. Try it manually before building saved relay links or a separate cooperative mode.
 
 ### 4. Give Gauntlet a series of its own
 

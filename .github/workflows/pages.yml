@@ -3,8 +3,6 @@ name: Deploy to Cloudflare Pages
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: '23 8 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -55,10 +53,13 @@ jobs:
           mkdir _site
           node outscale/pantheon/board/build.mjs
           cp -R outscale/pantheon/board/dist/play _site/pantheon
-          cp index.html og.html draft.html og-gauntlet.html outscale/404.html _site/
+          cp index.html outscale/404.html _site/
           cp outscale/team-draft.html outscale/gauntlet.html outscale/_redirects _site/
           cp outscale/robots.txt outscale/sitemap.xml outscale/brand/favicon.ico _site/
-          cp -R assets draft src _site/
+          # Only these reusable modules belong to the public games.
+          mkdir -p _site/src/{shared,gauntlet}
+          cp src/shared/{styles.css,how-to-play.css,how-to-play.js,card-feedback.js,results-copy.js,stat-icons.js,result-character-card.js} _site/src/shared/
+          cp src/gauntlet/{gauntlet.css,gauntlet-share.js} _site/src/gauntlet/
           mkdir -p _site/prototypes/outscale
           cp prototypes/outscale/shop.html _site/prototypes/outscale/
           # Keep the gallery, studies and balance tools out of the public site.
@@ -66,7 +67,7 @@ jobs:
           dest=../_site/outscale
           mkdir -p "$dest/balance" "$dest/art/generated" "$dest/relics"
           cp relics/{art.svg,layouts.css,trial.css,trial.js,rules.js,solve.js} "$dest/relics/"
-          cp balance/relics-v{4,5}.json "$dest/balance/"
+          cp balance/relics-v{4,5,6}.json "$dest/balance/"
           cp -R brand gauntlet estimates sounds sounds.js "$dest/"
           # Redirect old beta bookmarks without publishing the retired practice game.
           mkdir -p "$dest/pantheon"
@@ -83,8 +84,8 @@ jobs:
           for (const card of Object.values(groups).flat()) {
             require('node:fs').copyFileSync(card.portrait, process.argv[1] + '/' + card.portrait);
           }" "$dest"
-      - name: Precompute daily puzzles
-        run: node scripts/precompute-drafts.mjs _site
+      - name: Verify public routes and dependencies
+        run: node scripts/check-site.mjs _site
       - name: Install Wrangler
         run: npm install --prefix "$RUNNER_TEMP/cloudflare" --no-save wrangler@4.177.0
       - name: Deploy to Cloudflare Pages

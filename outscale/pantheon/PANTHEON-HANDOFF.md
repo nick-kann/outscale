@@ -1,6 +1,8 @@
 # Pantheon shared board handoff
 
-**Shared board v12** — [All 90 fighters](board/README.md) are playable from [Pantheon Beta](https://playoutscale.com/pantheon/) on the OUTSCALE picker. See [the tournament](playtests/board-90.md), [the Raider follow-up](playtests/raider.md), [Palm and ranged counterplay](playtests/counterplay.md) and [implementation assumptions and replay contract](board/RULES.md). Next, review counterplay and the draft rulings with people. The game loads the finished fighter clips. Both board builds use the summon and ability drawings from the effects studies.
+**Shared board v12** — [All 90 fighters](board/README.md) are playable from [Pantheon Beta](https://playoutscale.com/pantheon/) on the OUTSCALE picker. See [the tournament](playtests/board-90.md), [the Raider follow-up](playtests/raider.md), [Palm and ranged counterplay](playtests/counterplay.md) and [implementation assumptions and replay contract](board/RULES.md). Continue human checks of counterplay and the draft rulings. The game loads the finished fighter clips. Both board builds use the summon and ability drawings from the effects studies.
+
+**Next design work** — [Rework abilities and design captain evolutions together](captains.md). Start with the [first fighter drafts](captains.md#first-fighter-drafts). Keep proposals outside the card tables that build v12. Track progress in the [backlog](../roadmap.md#devlog-and-backlog).
 
 | If you are working on… | Start here |
 |---|---|
@@ -11,13 +13,29 @@
 
 Keep the shared board on its own rules version. Publish only `board/dist/play/` at `/pantheon/`. The homepage Beta button and old practice bookmarks with `?pantheon=1` lead to the shared board. Keep the eight-card game and its replays local. See the [Pages file list](../../.github/workflows/pages.yml). Team Draft and Gauntlet remain independent.
 
+## Mobile navigation
+
+Keep the next action where the player is already looking and touching. One deliberate tap or click selects the item and previews it immediately. Show what tapping it again will do. Confirm on the next tap or click of that same selection, whether it comes immediately or minutes later. Never require a timed gesture. Keep visible, keyboard-accessible controls for every shortcut.
+
+Use the [menu shortcuts](board/README.md#menu-shortcuts) as examples. Keep the target in place during preview. Scrolling, reading, changing focus and inspecting deck portraits preserve the selection. A canceled gesture never confirms. A different pick replaces the selection. Start fresh when leaving the picker, hiding the selected fighter with a filter or completing an edit. Default highlights and hover count as zero taps. Keep saving, clearing, joining, readying up, locking orders and leaving explicit. Preserve pass-and-play privacy screens.
+
+Use a single tap when the target has one clear action. The star on a deck member makes them captain and the deck name in a friend lobby opens the picker. A full deck needs one more decision. Show all ten options, mark the captain and explain who inherits the role. Cancel returns to the same card and filter. Save stays explicit.
+
+Keep decisions visible while scrolling. Show the selected deck name above the fighter strip. **Undo clear** restores the editor state only while the cleared draft is empty. Keep that history local to the current editor, especially across pass-and-play handoffs. On small screens, check that the larger captain and footer targets leave each card and neighboring button usable.
+
+Label a turn-ending action by its consequence. [Pass round](board/README.md#passing-a-round) submits an empty turn. Unused energy carries over either way. Keep the refill preview capped at 9 and stop showing it from round 12 onward.
+
+In [orders and replay](board/README.md#orders-and-replay), tapping an ordered ally or the corresponding review row stops the reveal timer and opens that fighter for edits. Once locked, revisions still require **Cancel lock** where available. Use legal choices for attack availability so empty-tile aiming and spotted shots remain available. Keep idle stages in the replay even when the log collapses them. Jump using the original playback index in the current player's view.
+
+Check [quick picks](board/tests/quick_picks.py), [two-player setup](board/tests/play.py), [order edits](board/tests/follow.py) and [replay controls](board/tests/finish.py) on desktop and phone layouts. During phone playtests, watch where a player has to stop, search for a control or move their grip.
+
 ## Rules and roster sources
 
 **[Ability order in v12](board/RULES.md#ability-order-in-v12).** The four visible stages are Abilities → Melee → Move → Ranged. Within Abilities, apply protection, move fighters, then deal damage. Test Aladdin jumping over Thor, Hermes flying into a hammer path and Palm hitting a landing. Knockback and advances triggered by a defeat follow the hit. Saved v11 games keep hits before ability movement.
 
 **[Rush comparison](playtests/board-v12.md).** Rush scored 66.4% in v12 and 68.8% in v11 on 64 matched games per version. The earlier 70.3% was the prototype. Hard and Expert moved in opposite directions. Check Winged Rush against more deals and opponents before tuning. Older tournament results use earlier rules.
 
-**Future proposals.** [Captain progression](board-design.md#outscale-captain-progression) and Grim Reaper’s Soul Harvest are [backlog items](../roadmap.md#devlog-and-backlog). Captains start in hand with printed stats. Grim Reaper still uses [Last Hour](board-abilities.md).
+**Captains and Grim Reaper.** In v12 the captain starts in hand with printed stats and Grim Reaper uses [Last Hour](board-abilities.md). The [next design](captains.md#progression-to-test) gives classes only an XP trigger. Each fighter gets a unique Level III Awakening and Level IV Ascension. Soul Harvest is a proposed base passive. The current short-range Last Hour was rejected as the Ascension.
 
 ### Earlier versions and compatibility
 
@@ -97,7 +115,7 @@ node --test outscale/pantheon*.test.mjs
 | Entry | Use |
 |---|---|
 | [Playtest](board/README.md#play-with-friends) | Run `npm run dev` and open `/pantheon/`. [Twelve presets](board/README.md#new-premade-decks), custom decks, four bot levels and two ways to play friends share the battle controls. [Cloudflare rooms](board/MULTIPLAYER.md) are live. Reopen Pantheon in the same browser and select **Resume duel**. [Two profiles](board/tests/rooms.py) passed production recovery checks. A physical Wi-Fi to cellular test is still open. Legacy v2 peer links cannot recover a discarded page. |
-| [Two-player lobby](board/MULTIPLAYER.md) | Create the room before choosing a deck. Test both the short link and manual code entry. Match the guest ID, decline and retry, then accept. Check display names and [battle chat](board/MULTIPLAYER.md#battle-chat) after a reload. Test two independent fades, a five-message burst and a reply while orders are locked. Check that only the host can switch arenas, that changing maps clears readiness and that the map stays fixed through a rematch. Check chat, reload while waiting, change decks after joining, and ready both seats. Test both the [saved room](board/tests/rooms.py) and [peer fallback](board/tests/play.py). Earlier v2 and v3 invitations retain their original handshake. |
+| [Two-player lobby](board/MULTIPLAYER.md) | Create the room before choosing a deck. Test both the short link and manual code entry. Match the guest ID, decline and retry, then accept. Check display names and [battle chat](board/MULTIPLAYER.md#battle-chat) after a reload. Test both senders, two independent fades, a tab switch and a five-message burst. Check that a lost confirmation leaves Retry available and preserves the next draft. After locking, inspect a fighter and return to chat. Cancel the lock, check the restored plan and lock again. A second lock or timeout takes priority over a late cancellation. Check that only the host can switch arenas, that changing maps clears readiness and that the map stays fixed through a rematch. Check chat, reload while waiting, change decks after joining, and ready both seats. Test both the [saved room](board/tests/rooms.py) and [peer fallback](board/tests/play.py). Earlier v2 and v3 invitations retain their original handshake. |
 | [Desktop and mobile layouts](board/README.md#reading-the-board) | On desktop, both landscapes extend behind the hand, orders and replay. Keep the mobile buttons and gold selection arrow. Run [the desktop check](board/tests/desktop.py) after building to verify both arenas, dragging a card onto the field and resizing during a turn. |
 | [Kraken reactions](board/README.md#kraken-reactions) | Test simultaneous reactions in [saved rooms](board/tests/rooms.py) and [peer duels](board/tests/play.py). [Audio checks](board/tests/audio.py) cover all four sounds, mute and reduced motion. The [touch check](board/tests/play.py) verifies that the bubbles clear the top row’s health bars and pinning reactions leaves every tile and the hand in place. Keep reactions out of turn storage and replay. |
 | [Music and effects](board/README.md#music-and-sound-effects) | Build the board and run [audio checks](board/tests/audio.py). Test lobby playback from the picker and a direct visit with autoplay blocked. Check the 20-second opening against the full Midnight Crossing loop, a muted reload and a failed download. Keep victory music tied to the viewer’s result after playback. Check a fast start, looping and returning from another app on physical phones. |

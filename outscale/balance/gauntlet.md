@@ -24,7 +24,7 @@ This experiment predates the finale restriction. The following sample used Cthul
 
 **Start with one fixed Fenrir run.** The most interesting choice comes halfway through. You can win against the Snow Queen with either of two pairs. The pair that earns one more point spends Perseus’s last use and closes every route to a sweep from that position. Show the player Fenrir’s requirements before the first pick and give them enough information to spot that trade.
 
-This is an offline study using [the 72 recruits](../roster-v6.md) and [v8 ratings](../ratings-v8.json). The proposed abilities, boss roles and targets are provisional. Tides and [OG Gauntlet](../../docs/gauntlet-v3.md#handoff) keep their own rules and saves.
+This is an offline study using [the 72 recruits](../roster-v6.md) and [v8 ratings](../ratings-v8.json). The proposed abilities, boss roles and targets are provisional. The study predates the current daily rules.
 
 ## The first playtest
 
@@ -70,14 +70,7 @@ Ask what a player was saving for Fenrir, whether they noticed a last use, and wh
 
 ## What the solver found
 
-Run from the repository root.
-
-```sh
-node outscale/balance/gauntlet-study.mjs --examples
-node outscale/balance/gauntlet-study.mjs --reserve --examples
-```
-
-The [study](gauntlet-study.mjs) draws 96 candidates per finale. The first three opponents come from nine existing recruits, excluded from that run’s packs. Two different Tides bosses close the run. The six price bands are $2–4, $3–5, $3–5, $4–6, $4–7 and $6–7. Prices govern offers only. Each recruit gets two uses and one of ten shared abilities. No early packs or extra uses in this trial.
+The feasibility script is archived with the retired game. The study draws 96 candidates per finale. The first three opponents come from nine existing recruits, excluded from that run’s packs. Two different Tides bosses close the run. The six price bands are $2–4, $3–5, $3–5, $4–6, $4–7 and $6–7. Prices govern offers only. Each recruit gets two uses and one of ten shared abilities. No early packs or extra uses in this trial.
 
 Eight of 384 initial draws could not fill the last pack, seven against Hydra and one against Cthulhu. With `--reserve`, earlier packs stop taking eligible final recruits when only three remain. All 384 draws filled. The following counts use that change.
 
@@ -88,4 +81,4 @@ Eight of 384 initial draws could not fill the last pack, seven against Hydra and
 | Fenrir | 57 | 19 | 1 | 6 | 8 |
 | Cthulhu | 78 | 34 | 4 | 4 | 5 |
 
-Of 119 candidates that passed opening fairness, nine met OG’s 0.05% cap on the probability of sweeping by choosing uniformly at each decision. This measures random play, not human difficulty. Two of the nine required giving up immediate points to sweep. The [V7 selection rule](../../src/gauntlet/gauntlet-v7.js) favors that trade and then wider openings. With `--examples`, the study replays all 29,889 legal runs per selected board to check the solver’s best sweep score, sweep count, opening pairs and random sweep probability. This sample tests feasibility. It does not establish calendar coverage or player enjoyment.
+Of 119 candidates that passed opening fairness, nine met OG’s 0.05% cap on the probability of sweeping by choosing uniformly at each decision. This measures random play, not human difficulty. Two of the nine required giving up immediate points to sweep. The V7 selection rule favors that trade and then wider openings. With `--examples`, the study replays all 29,889 legal runs per selected board to check the solver’s best sweep score, sweep count, opening pairs and random sweep probability. This sample tests feasibility. It does not establish calendar coverage or player enjoyment.

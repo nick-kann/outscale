@@ -77,7 +77,8 @@
 #duelLobby .deckPreview>button{height:100%}
 .deckPreview canvas{image-rendering:pixelated;width:100%;max-width:29px}
 #prevDeck canvas{transform:scaleX(-1)}
-#selectedName{font:500 1.45em/1.1 Book}
+#duelLobby #selectedName{font:500 1.45em/1.1 Book;letter-spacing:normal;text-transform:none;color:var(--cream);min-height:max(40px,1.35em);padding-inline:.5em}
+#selectedName:enabled::after{content:'▾';margin-left:.4em;color:var(--gold);font-size:.65em}
 #deckBlurb{font:400 .94em/1.15 Book;text-wrap:balance;color:#e9d8bf}
 #lineup{display:flex;justify-content:center;gap:1%;margin:1.6vh 0}
 #lineup button{width:9%;min-width:0}
@@ -93,7 +94,7 @@
 #inviteState{font-size:.84em;color:#dfcab4}
 #messages{overflow:auto;flex:1;min-height:0;scrollbar-width:thin;scrollbar-color:#8e6546 transparent;padding:.55em 0;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 #duelLobby #messages p{padding-block:.24em;font-weight:400}
-#messages b{color:var(--ice);margin-right:.6em;font-weight:600}
+#messages b{color:var(--ice);font-size:.94em;margin-right:.5em;font-weight:600}
 #messages .rival{color:var(--fire)}
 .chatHint{color:#cab9ab;max-width:26em}
 #chatForm{display:flex;gap:.45em;min-height:2.5em}
@@ -140,7 +141,7 @@
  }
  .hallHeading{min-height:2.1em}
  #duelLobby #browseDeck{min-height:2.1em}
- #selectedName{font-size:1.22em}
+ #duelLobby #selectedName{font-size:1.22em}
  #lineup{margin:.65vh 0}
  #lineup img{max-height:7vh}
  #duelLobby #readyUp{min-height:2.3em}
@@ -188,10 +189,10 @@
 .seat,.seat>div{min-width:0}
 .seat>div{max-width:100%}
 #duelLobby #editName,#rivalName{
- display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
- font:inherit;color:inherit;letter-spacing:normal;text-transform:none;text-shadow:inherit;min-height:0
+ display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-width:100%;overflow:hidden;overflow-wrap:anywhere;text-wrap:balance;
+ font:550 .78em/1.1 Book;color:inherit;letter-spacing:normal;text-transform:none;text-shadow:inherit;min-height:0
 }
-#duelLobby #editName{margin-left:auto;text-decoration:underline dotted #93eaff9e;text-underline-offset:.14em}
+#duelLobby #editName{margin-left:auto;text-align:inherit;text-decoration:underline dotted #93eaff9e;text-underline-offset:.14em}
 .hallNav:has(#nameForm:not([hidden]))>:not(form){display:none}
 #nameForm{grid-column:1/-1;display:flex;justify-self:center;gap:.5em;width:min(100%,28em)}
 #duelLobby #playerName{flex:1;border-bottom:1px solid var(--ice)}

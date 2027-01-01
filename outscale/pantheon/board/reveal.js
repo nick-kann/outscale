@@ -211,9 +211,9 @@ function buildFilm(s){
  scheduleImpacts(reel,s)
  return reel
 }
-function replay(){
+function replay(index=0){
  $('message').hidden=true
- mode='film';paused=false;beat=elapsed=0;serial++
+ mode='film';paused=false;beat=index;elapsed=0;serial++
  if(playEdition)boardAudio.resetCue()
  sections();paintBeat()
 }
@@ -249,7 +249,8 @@ function paintBeat(){
  stamp=performance.now();animateBeat(stamp)
 }
 function filmControls(){
- footnote('Round '+state.round,paused?'Paused':'Both sides',paused?[
+ $('filmTap').setAttribute('aria-label',paused?'Resume replay':'Pause replay')
+ footnote('Round '+state.round,paused?'Paused':pressVerb()+' field to pause',paused?[
   ['Back',()=>changeBeat(-1),'quiet'],['Play',pauseFilm,'go'],['Next',()=>changeBeat(1)],['Skip',endRound,'quiet']
  ]:[['Pause',pauseFilm],['Skip',endRound,'quiet']])
 }
@@ -358,8 +359,22 @@ function animateBeat(now){
 }
 function showLog(){
  if(mode==='film'&&!paused)pauseFilm()
- showSheet('<div class="sheetTop">Round '+state.round+'<small>Battle log</small></div><div class="log">'+film.map(b=>'<h3>'+b.name+'</h3>'+b.lines.join('')).join('')+
+ // Each group of simultaneous events shares one point in the viewer's replay.
+ const entries=[],idle=[]
+ film.forEach((b,i)=>{
+  const group=b.type==='idle'?idle:entries
+  group.push('<section data-beat="'+i+'"><h3><button aria-label="Play from '+b.name+'">'+b.name+'</button></h3>'+b.lines.join('')+'</section>')
+ })
+ if(idle.length){
+  const summary=entries.length?'Empty stages ('+idle.length+')':'No actions this round'
+  entries.push('<details><summary>'+summary+'</summary>'+idle.join('')+'</details>')
+ }
+ showSheet('<div class="sheetTop">Round '+state.round+'<small>Battle log · '+pressVerb()+' to replay</small></div><div class="log">'+entries.join('')+
  scene.notes.filter(msg=>!msg.includes('canceled')&&!msg.includes('sealed')).map(msg=>'<p>'+msg+'</p>').join('')+'</div><div class="links tail"><button id="back">Back</button></div>')
+ for(const b of $('sheet').querySelectorAll('[data-beat]'))b.onclick=()=>{
+  closeSheet()
+  replay(+b.dataset.beat)
+ }
  $('back').onclick=closeSheet
 }
 function endRound(){
@@ -394,8 +409,8 @@ function endRound(){
   }
  }
  if(!lines.length)lines.push('<p>Both sides saved their energy.</p>')
- story(over?['Victory','Defeat'][w]||'Draw':'Round '+state.round+' complete',lines,over?'Round '+state.round:nextState.round>12?'Final push':nextState.teams[0].energy+' energy next')
- footnote(over?'Duel finished':'Round '+state.round,over?(playEdition&&room?'Two-player duel':styles[profile].name):scene.crossings.length?'Tied crossing':'Review the turn',
+ story(over?['Victory','Defeat'][w]||'Draw':'Round complete',lines,over?'':nextState.round>12?'Final push':nextState.teams[0].energy+' energy next')
+ footnote('',over?(playEdition&&room?'Two-player duel':styles[profile].name):scene.crossings.length?'Tied crossing':'',
   [['Log',showLog,'quiet'],['Replay',replay,'quiet'],...(playEdition&&room?duelControls(over):over?[['Lobby',returnLobby,'quiet'],['Rematch',startDuel,'go']]:[['Next round',()=>enterRound(nextState),'go']])])
 }
 

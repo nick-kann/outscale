@@ -8,7 +8,7 @@ Use [the homepage](https://playoutscale.com/) when a directory accepts one entry
 
 | Game | Short description | Artwork |
 | --- | --- | --- |
-| [OUTSCALE Team Draft](https://playoutscale.com/team-draft) | You have $14 and three missions. Draft heroes and monsters, choose a relic and lock in your team to reveal their ratings. | [Team Draft preview](brand/team-draft.png) |
+| [OUTSCALE Team Draft](https://playoutscale.com/team-draft) | You have $15 and three missions. Draft heroes and monsters, choose a relic and lock in your team to reveal their ratings. | [Team Draft preview](brand/team-draft.png) |
 | [OUTSCALE Gauntlet](https://playoutscale.com/gauntlet) | Seven recruits, five bosses. Each fighter can battle twice. Who will you save for the finale? | [Gauntlet preview](brand/gauntlet.png) |
 
 [Homepage preview](brand/home.png) · [Kraken card icon](brand/kraken.png) · [OUTSCALE logo](brand/wordmark.svg)
@@ -17,7 +17,7 @@ Use [the homepage](https://playoutscale.com/) when a directory accepts one entry
 
 For a single playable puzzle, lead with **OUTSCALE Team Draft**. It’s free, runs in a browser without sign-up and resets at midnight in New York (America/New_York). Use the official game name and check for an existing listing before suggesting it. Check each directory for approval after submitting.
 
-**One-line pitch** — Spend $14 on heroes, monsters and a relic, then split your team across three missions. Can you beat your friends on the same daily draft?
+**One-line pitch** — Spend $15 on heroes, monsters and a relic, then split your team across three missions. Can you beat your friends on the same daily draft?
 
 **How to play** — Choose an opening approach, assign recruits to each mission and equip an optional relic. Lock in to reveal your team’s ratings and compare scores.
 
@@ -56,4 +56,4 @@ Use [this fallback link](https://playoutscale.com/team-draft?utm_source=daily-di
 4. In **URL Inspection**, check the homepage and each game URL from the table. Use **Test live URL** to check the deployed page. Select **Request indexing** once per URL. [Recrawling can take days to weeks](https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl).
 5. After Google revisits, check the last crawl and Google's selected canonical URL for each game. In **Performance → Search results**, look at impressions, clicks and queries for each page. Watch for searches like “outscale game” and “outscale gauntlet”.
 
-The original games remain available through their old links. Allow crawlers to read their [noindex tags](https://developers.google.com/search/docs/crawling-indexing/block-indexing). A third-party listing with stale text needs an update from its publisher.
+Use only current game links. The retired game pages return 404. Request corrections from publishers of stale directory entries.

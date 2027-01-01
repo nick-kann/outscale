@@ -124,7 +124,10 @@ function startSavedDuel(s){
    return
   }
   const step=data.again?'again':data.scene?'review':data.locked?'locked':'plan'
-  const key=[data.game,data.position.round,step].join('/')
+  r.unlocking=false
+  r.lockVersion=data.lockVersion
+  r.canUnlock=data.locked&&Number.isSafeInteger(data.lockVersion)
+  const key=[data.game,data.position.round,step,data.lockVersion].join('/')
   if(key===phase)return // A reconnect must never reset drafts or replay progress.
   phase=key
   cancelGrab();closeSheet()
@@ -145,14 +148,16 @@ function startSavedDuel(s){
    if(data.timeout)tell('Time up · Unlocked orders held')
    return
   }
-  if(!previous||state?.round!==here.round||previous!==r.game||!state){
+  const waiting=mode==='waiting'||mode==='inspect'&&inspectReturn==='waiting'
+  if(!previous||state?.round!==here.round||previous!==r.game||!state||waiting&&!data.locked){
    enterRound(here)
    const d=s.draft
    if(!data.locked&&d?.round===here.round&&d.game===r.game)restoreDraft(d)
   }
   if(data.locked)waitForOpponent(true)
  }
- // Unsubmitted choices are private browser drafts, never a trusted lock.
+ // Keep choices through a lock so cancel works even after reloading. The
+ // draft never overrides a server lock and is revalidated before editing.
  function saveDraft(){
   if(!live()||!r.game||s.pending||!['deal','plan','ready'].includes(mode))return
   s.draft={round:state.round,game:r.game,mode,active,orders,summons}
@@ -206,7 +211,7 @@ function startSavedDuel(s){
    revision=data.revision
    s.expires=Date.now()+data.expires-data.now
    if(data.game){delete s.invite;delete s.lobby;delete s.pick}
-   if(data.scene||data.locked||data.game!==s.draft?.game||data.position?.round!==s.draft?.round)delete s.draft
+   if(data.scene||data.game!==s.draft?.game||data.position?.round!==s.draft?.round)delete s.draft
    if(!rememberSeat(s))tell('Keep this tab open · Browser storage unavailable')
    watch()
    if(!s.pending){
@@ -232,7 +237,10 @@ function startSavedDuel(s){
  }
  r.command=action=>{
   if(!live()||s.pending)return
-  delete s.draft
+  if(action.type==='lock'){
+   saveDraft()
+   action.lockVersion=r.lockVersion
+  }else if(action.type!=='unlock')delete s.draft
   s.pending=action
   rememberSeat(s)
   if(action.type==='lock')waitForOpponent(false)

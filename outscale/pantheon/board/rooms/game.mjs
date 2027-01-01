@@ -21,6 +21,7 @@ export function gameService(core){
   r.match.version=r.version
   r.review=null
   r.locks=[null,null]
+  r.lockVersions=[0,0]
   r.again=[false,false]
   r.deadline=r.timed?now+turnLife:null
  }
@@ -41,6 +42,7 @@ export function gameService(core){
   r.match=result.next
   r.deadline=null
   r.locks=[null,null]
+  r.lockVersions=[0,0]
  }
  function tick(r,now){
   if(r.deadline&&now>=r.deadline){
@@ -150,12 +152,23 @@ export function gameService(core){
     if(review.ready[side])return false
     review.ready[side]=true
     if(r.timed&&review.ready.every(Boolean))r.deadline=now+turnLife
+   }else if(cmd.type==='unlock'){
+    // The second lock and the deadline resolve immediately. Never reopen a
+    // revealed round or let a delayed request withdraw a replacement plan.
+    requireRule(m.round===cmd.round&&m.winner===null&&(!review||review.ready[side]),'stale')
+    const versions=r.lockVersions??=[0,0]
+    if(!r.locks[side]&&cmd.lockVersion===versions[side]-1&&versions[side]>0)return false
+    requireRule(r.locks[side]&&cmd.lockVersion===versions[side],'stale')
+    r.locks[side]=null
+    versions[side]++
    }else if(cmd.type==='lock'){
     // An ACK may be lost after either lock, including the resolving one.
     const prior=review?.before.round===cmd.round
     const existing=(prior?review.locks:r.locks)[side]
     requireRule(prior||m.round===cmd.round&&m.winner===null&&(!review||review.ready[side]),'stale')
     if(prior&&!existing)throw new Rejected('stale')
+    // Pre-unlock clients and rooms have generation zero.
+    if(!prior)requireRule((cmd.lockVersion??0)===(r.lockVersions?.[side]??0),'stale')
     const plan=move(prior?review.before:m,side,cmd.packet)
     if(existing){
      requireRule(JSON.stringify(plan)===JSON.stringify(existing),'conflict')
@@ -179,7 +192,8 @@ export function gameService(core){
    joined:r.tokens.length===2,ready:r.lobby.ready.slice(),
    chat:r.lobby.chat.map(({side,text})=>({side,text})),deck:r.decks[side]}
   if(!r.game)return out
-  out.chat=(r.chat||[]).map(({side,text,seq})=>({side,text,seq}))
+  // Only the sender can reconcile optimistic messages by their private ticket.
+  out.chat=(r.chat||[]).map(m=>m.side===side?{side,text:m.text,seq:m.seq,id:m.id}:{side:m.side,text:m.text,seq:m.seq})
   const review=r.review
   if(review&&!review.ready[side]){
    // A passenger and the next draw stay off the wire until Next round.
@@ -191,6 +205,7 @@ export function gameService(core){
   }else{
    out.position=position(r.match,side)
    out.locked=!!r.locks[side]
+   out.lockVersion=r.lockVersions?.[side]??0
   }
   return out
  }

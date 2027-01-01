@@ -8,7 +8,7 @@ nav #battleChatButton{
  background:#ffe3a0;box-shadow:0 0 6px 1px #ff992f90;transform:rotate(45deg)
 }
 nav:has(#reactions[hidden]) #battleChatButton{display:none}
-@media(max-width:1040px){
+@media not all and (min-width:900px) and (min-height:540px) and (min-aspect-ratio:6/5){
  nav:has(#battleChatButton):has(#reactions:not([hidden])){
   grid-template-columns:min(15%,85px) minmax(0,190px) 60px 40px 80px
  }
@@ -16,6 +16,9 @@ nav:has(#reactions[hidden]) #battleChatButton{display:none}
  nav #battleChatButton.unread:after{width:5px;height:5px;right:3px}
  nav:has(#battleChatButton) #reactions>button{grid-area:1/4}
  nav:has(#battleChatButton) .audioControls{grid-area:1/5}
+}
+/* Only borrow the Chat slot when four touch targets cannot fit beside it. */
+@media(max-width:389px){
  nav:has(#battleChatButton) #reactionPicker{grid-column:2/4;z-index:1}
  nav:has(#battleChatButton):has(#reactions>button[aria-expanded=true]) #battleChatButton{visibility:hidden}
 }
@@ -31,7 +34,7 @@ nav:has(#reactions[hidden]) #battleChatButton{display:none}
  position:absolute;z-index:8;left:50%;top:calc(56px + var(--sky-room)/2);transform:translate(-50%,-50%);
  isolation:isolate;display:flex;align-items:center;gap:.68em;padding:0 1.1em;max-width:94%;width:max-content;
  min-height:min(2.22em,var(--sky-room));max-height:var(--sky-room);
- font:500 min(17.5px,calc((var(--sky-room) - 6px)/2.14))/1.07 Book;text-align:left;color:#fff2d4;
+ font:500 min(15.5px,calc((var(--sky-room) - 6px)/2.14))/1.07 Book;text-align:left;color:#fff2d4;
  white-space:nowrap;text-shadow:0 1px 2px #000;filter:drop-shadow(0 2px 2px #11061195);touch-action:pan-y
 }
 #battleNotice:before,#battleNotice:after{
@@ -45,22 +48,23 @@ nav:has(#reactions[hidden]) #battleChatButton{display:none}
   var(--stud) left 5px bottom 4px/2px 2px,var(--stud) right 5px bottom 4px/2px 2px,
   linear-gradient(105deg,#311c24,#18121e 63%,#271820)
 }
-#battleNotice>bdi{color:#ffb27f;font-weight:650;max-width:27%;flex:none}
-#battleNotice bdi{display:block;overflow:hidden;text-overflow:ellipsis}
-#battleNotice i{width:1px;flex:none;height:1.2em;background:linear-gradient(transparent,#eac178,transparent);position:relative}
-#battleNotice i:after{content:'';position:absolute;background:#eac178;width:3px;height:3px;left:-1px;top:calc(50% - 1.5px);transform:rotate(45deg)}
-#battleNotice .notices{min-width:0;overflow:hidden;padding-block:3px}
-#battleNotice .notices bdi:first-child:not(:last-child){color:#c3ac9e}
+#battleNotice .notices{min-width:0;overflow:hidden;padding-block:3px;flex:1}
+.notices>span{display:flex;align-items:baseline;gap:.6em}
+.notices strong,.notices bdi{overflow:hidden;text-overflow:ellipsis}
+.notices strong{max-width:11em;flex:none;color:#ffb27f;font-size:.94em;font-weight:650}
+.notices .mine strong{color:#9eeaff}
+.notices bdi{min-width:0;padding-left:.58em;border-left:1px solid #eac17888}
+.notices>span:first-child:not(:last-child) bdi{color:#d2bcac}
 #battleNotice small{color:var(--gold);font-size:.82em}
 #battleNotice:focus-visible{outline-offset:1px}
 #field:has(#battleNotice:not([hidden])) #goals{clip-path:inset(var(--flag-top) 0 0)}
 #play:has(#forecast:not([hidden]),#sheet:not([hidden]),#message:not([hidden]),.reactionBubble,#omens:not(:empty)) #battleNotice{visibility:hidden}
 #play:has(.duelClock:not([hidden])) #battleNotice{max-width:74%;left:40%}
 
-#dock:has(#battleChat:not([hidden]))>:is(section,footer){visibility:hidden}
+#dock:has(#battleChat:not([hidden],.docked))>:is(section,footer){visibility:hidden}
 #battleChat{
- position:absolute;z-index:15;inset:auto 0 0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;
- padding:0 4% 4%;color:#fff1d6;font:500 18px/1.23 Book;
+ position:absolute;z-index:15;inset:auto 0 var(--keyboard,0px);height:100%;display:flex;flex-direction:column;justify-content:flex-end;
+ padding:0 4% 4%;color:#fff1d6;font:500 17px/1.2 Book;
  background:linear-gradient(#0c081400,#110d18f7 19%,#0f0b14 80%)
 }
 #battleChat .chatBar{
@@ -79,17 +83,38 @@ nav:has(#reactions[hidden]) #battleChatButton{display:none}
  margin-left:0;padding:0 1.3em;background:linear-gradient(#693826,#44251e);letter-spacing:.05em;
  box-shadow:inset 0 0 0 2px #321e1c;border:1px solid #e2ac65
 }
-#chatError{color:#ffb27f;padding-bottom:.4em}
+#battleLog .outgoing small{display:block;color:#ffce9e;font-size:.88em}
+#battleLog .outgoing button{margin-left:.75em;font-size:1em;text-decoration:underline}
 #battleLog{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8e6546 transparent;
  margin-block:.6em .9em;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 #battleLog:empty:after{content:'Only you and your opponent can read this chat.';color:#cab9ab}
 #battleLog p{margin:0}
 #battleLog p+p{margin-top:.6em}
-#battleLog bdi:first-child{margin-right:.65em;font-weight:650;color:#ffb27f}
+#battleLog bdi:first-child{font-size:.94em;margin-right:.5em;font-weight:650;color:#ffb27f}
 #battleLog .mine bdi:first-child{color:#9eeaff}
+/* Waiting is part of the dock. Keep the board, status and footer interactive. */
+#battleChat.docked{
+ height:163px;bottom:max(70px,var(--keyboard,0px));padding:0 5% 8px;
+ background:linear-gradient(#100b16a6,#100b16f5);justify-content:flex-start
+}
+.docked #closeChat{display:none}
+.docked #battleLog{flex:1;margin:.35em 0}
+.docked .chatBar{padding:0}
+#battleChat.docked .chatBar button{min-height:34px}
+#dock:has(.docked) #chapter{margin:0;font-size:22px}
+#dock:has(.docked) #chapter small{display:none}
+#dock:has(.docked) #story{display:flex;height:47px;padding:0 5%;align-items:center;justify-content:space-between}
+#dock:has(.docked) #events{margin:0;font-size:16px}
+#dock:has(.docked) #events p{margin:0}
 @media(min-width:900px) and (min-height:540px) and (min-aspect-ratio:6/5){
- #play #battleNotice{font-size:min(14px,calc((var(--sky-room) - 6px)/2.14));max-width:90%;left:50%}
- #battleChat{padding:0 5% 5%;font-size:clamp(17px,2.5vh,26px);background:linear-gradient(#100b1600,#100b16c9 30%,#100b16f0)}
+ #play #battleNotice{font-size:min(12px,calc((var(--sky-room) - 6px)/2.14));max-width:90%;left:50%}
+ #battleChat{padding:0 5% 5%;font-size:clamp(16px,2.2vh,23px);background:linear-gradient(#100b1600,#100b16c9 30%,#100b16f0)}
+ #battleChat.docked{height:58%;bottom:18%;padding:0 6.5% 3cqh}
+ #dock:has(.docked) #story{height:24%;justify-content:flex-start}
+ #play #dock:has(.docked) #chapter{font-size:1.32em;border:0}
+ #dock:has(.docked) #chapter small{display:block}
+ #play #dock:has(.docked) #events{padding:0;font-size:.94em}
+ #battleChat.docked .chatBar button{min-height:2.4em}
  #play[data-mode=plan] #dock:has(#battleChat:not([hidden])):has(#signature[hidden]) #plan{visibility:visible}
  #play[data-mode=plan] #dock:has(#battleChat:not([hidden])) #commands{visibility:hidden}
  #play[data-mode=plan] #dock:has(#signature[hidden]) #battleChat{height:54%}
