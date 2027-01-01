@@ -110,5 +110,9 @@
   if (gameTheme().layout === 'astrolabe') document.body.classList.add('astrolabe');
   document.querySelector('h1').append(' · ' + dayLabel(newYorkDay()));
 </script>
+<script type="module">
+  import { attributeDirectoryLinks } from './outscale/analytics.js?v=4';
+  attributeDirectoryLinks();
+</script>
 </body>
 </html>

@@ -17,7 +17,23 @@ const fields = {
 
 // Only fixed labels leave the page. Never forward a referring hostname,
 // path, search term, or the value supplied in a campaign link.
+// The first tag is the canonical value passed from the picker to either game.
+const directories = [
+  ['DLES.gg', ['dles.gg'], ['dlesgg']],
+  ['DLEs.io', ['dles.io'], ['dlesio']],
+  ['Alldle', ['alldle.net'], ['alldle']],
+  ['Wordleverse', ['wordleverse.net'], ['wordleverse']],
+  ['The DLES', ['dles.aukspot.com'], ['aukspot']],
+  ['Dailydles', ['dailydles.com'], ['dailydles']],
+  ['Daily Games Hub', ['dailygameshub.com'], ['dailygameshub', 'directory-dailygameshub']],
+  ['Daily Games List', ['dailygameslist.com'], ['dailygameslist']],
+  ['Daily Web Games', ['dailywebgames.com'], ['dailywebgames']],
+  ['Daily Games Atlas', ['dailygamesatlas.com'], ['dailygamesatlas', 'daily-games-atlas']],
+  ['Daily Game Hub', ['dailygamehub.com'], ['dailygamehub', 'daily-game-hub']],
+  ['Other daily game directory', [], ['daily-directory']],
+];
 const channels = [
+  ...directories,
   ['Email', ['mail.google.com', 'outlook.live.com', 'mail.yahoo.com'], ['email', 'newsletter']],
   ['Reddit', ['reddit.com', 'redd.it', 'redditmedia.com'], ['reddit']],
   ['Google', ['google.com', 'google.co.uk', 'google.ca', 'google.com.au', 'google.de', 'google.fr', 'google.co.in', 'google.co.jp', 'google.com.br', 'google.es', 'google.it', 'google.nl', 'google.co.nz', 'google.com.sg'], ['google']],
@@ -53,24 +69,42 @@ function trafficSource(params, referrer, shared) {
   return shared ? 'Shared challenge' : 'Direct / unknown';
 }
 
+// Keep prior refusals. Retire the old ID and play history without touching saves.
+function analyticsStatus(env) {
+  try {
+    const value = env.localStorage.getItem(preference);
+    if (value !== null && value !== 'false') {
+      if (!JSON.parse(value)?.id) return 'unavailable';
+      env.localStorage.removeItem(preference);
+    }
+    if (env.navigator.globalPrivacyControl || env.navigator.doNotTrack === '1') return 'blocked';
+    return value === 'false' ? 'off' : 'on';
+  } catch { return 'unavailable'; }
+}
+
+// The picker sends no events. Carry only a recognized directory's fixed tag
+// on the two daily links so the next page can distinguish it from an internal visit.
+export function attributeDirectoryLinks(env = window) {
+  if (env.location.origin !== 'https://playoutscale.com' || analyticsStatus(env) !== 'on') return;
+  const source = trafficSource(new URLSearchParams(env.location.search), env.document.referrer);
+  const directory = directories.find(([label]) => label === source);
+  if (!directory) return;
+  const [, , [tag]] = directory;
+  for (const link of env.document.querySelectorAll('a.game.draft, a.game.gauntlet')) {
+    const url = new URL(link.href);
+    if (url.origin !== env.location.origin) continue;
+    url.searchParams.set('utm_source', tag);
+    link.href = url.href;
+  }
+}
+
 export function createMetrics({ mode, version, day, boss, shared, progress }, env = window) {
   const params = new URLSearchParams(env.location.search);
   const live = env.location.origin === 'https://playoutscale.com';
   const preview = ['localhost', '127.0.0.1'].includes(env.location.hostname) && params.has('analytics-preview');
   if ((!live && !preview) || params.has('og') || ['mega','doomsday'].includes(params.get('map'))) return;
 
-  // Keep prior refusals. Retire the old ID and play history without touching saves.
-  function status() {
-    try {
-      const value = env.localStorage.getItem(preference);
-      if (value !== null && value !== 'false') {
-        if (!JSON.parse(value)?.id) return 'unavailable';
-        env.localStorage.removeItem(preference);
-      }
-      if (env.navigator.globalPrivacyControl || env.navigator.doNotTrack === '1') return 'blocked';
-      return value === 'false' ? 'off' : 'on';
-    } catch { return 'unavailable'; }
-  }
+  const status = () => analyticsStatus(env);
 
   function setEnabled(enabled) {
     try {

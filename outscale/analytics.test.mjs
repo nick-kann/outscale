@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createMetrics } from './analytics.js';
+import { attributeDirectoryLinks, createMetrics } from './analytics.js';
 import { shareResults } from './results-share.js';
 
 const draft = { mode: 'draft', version: 'relics-5', day: '2026-12-26', boss: 'hydra', progress: 'new' };
@@ -73,6 +73,64 @@ test('Arrival sources are fixed categories on opens and first picks across both 
       for (const call of calls) assert.doesNotMatch(call.body, /private-topic|utm_source|https:|notreddit/);
       assert.equal(data.size, 0);
     }
+  }
+});
+
+test('Each directory is credited on direct visits and through the picker without storing a source', () => {
+  for (const [domain, tag, label] of [
+    ['dles.gg', 'dlesgg', 'DLES.gg'],
+    ['dles.io', 'dlesio', 'DLEs.io'],
+    ['alldle.net', 'alldle', 'Alldle'],
+    ['wordleverse.net', 'wordleverse', 'Wordleverse'],
+    ['dles.aukspot.com', 'aukspot', 'The DLES'],
+    ['dailydles.com', 'dailydles', 'Dailydles'],
+    ['dailygameshub.com', 'dailygameshub', 'Daily Games Hub'],
+    ['dailygameslist.com', 'dailygameslist', 'Daily Games List'],
+    ['dailywebgames.com', 'dailywebgames', 'Daily Web Games'],
+    ['dailygamesatlas.com', 'dailygamesatlas', 'Daily Games Atlas'],
+    ['dailygamehub.com', 'dailygamehub', 'Daily Game Hub'],
+    ['', 'daily-directory', 'Other daily game directory'],
+  ]) {
+    const referrer = `https://www.${domain}/private-topic?invite=private-code`;
+    for (const [query, from] of [['', referrer], [`?utm_source=${tag}&extra=private-code`, '']]) {
+      if (!domain && !query) continue;
+      const home = browser('https://playoutscale.com/' + query);
+      const links = ['/team-draft', '/gauntlet'].map(path => ({ href: 'https://playoutscale.com' + path }));
+      home.env.document = { referrer: from, querySelectorAll: () => links };
+      attributeDirectoryLinks(home.env);
+      assert.equal(home.calls.length, 0);
+      assert.equal(home.data.size, 0);
+      for (const [i, game] of [draft, gauntlet].entries()) {
+        const path = i ? '/gauntlet' : '/team-draft';
+        assert.equal(links[i].href, `https://playoutscale.com${path}?utm_source=${tag}`);
+        for (const [url, origin] of [[links[i].href, home.env.location.href], ['https://playoutscale.com' + path + query, from]]) {
+          const { env, calls, data } = browser(url);
+          env.document = { referrer: origin };
+          const metrics = createMetrics(game, env);
+          metrics.open();
+          metrics.track('first_pick');
+          assert.deepEqual(calls.map(c => c.properties.traffic_source), [label, label]);
+          for (const call of calls) assert.doesNotMatch(call.body, /private-|utm_source|https:|dailygame/i);
+          assert.equal(data.size, 0);
+        }
+      }
+    }
+  }
+});
+
+test('The picker leaves unrelated sources alone and honors privacy controls before reading referrers', () => {
+  for (const referrer of ['https://notdailygamehub.com/', 'https://dailygamesatlas.com.example.org/', 'https://reddit.com/']) {
+    const { env } = browser('https://playoutscale.com/?utm_source=private-code');
+    env.document = { referrer, querySelectorAll: () => assert.fail('unrelated visit') };
+    attributeDirectoryLinks(env);
+  }
+  for (const block of ['off', 'globalPrivacyControl', 'doNotTrack', 'unavailable']) {
+    const { env, data } = browser('https://playoutscale.com/?utm_source=dailygamehub');
+    if (block === 'off') data.set(preference, 'false');
+    else if (block === 'unavailable') delete env.localStorage;
+    else env.navigator[block] = '1';
+    env.document = { get referrer() { assert.fail('blocked visit'); } };
+    attributeDirectoryLinks(env);
   }
 });
 
