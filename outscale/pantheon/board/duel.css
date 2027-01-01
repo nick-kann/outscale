@@ -82,7 +82,7 @@ nav button:disabled{opacity:.55;cursor:default}
 .stats .up{color:#87f2b1}
 #bio .stats{grid-template-columns:1.1fr .9fr 1.2fr}
 #bio .stats small{font-size:.55em;letter-spacing:.01em;text-transform:none}
-#signature{position:absolute;inset:0;padding:0 17px;isolation:isolate;display:grid;grid-template-columns:1fr 110px;grid-template-rows:27px 55px 61px auto;align-items:center}
+#signature{position:absolute;inset:0;padding:0 17px;isolation:isolate;display:grid;grid-template-columns:1fr 110px;grid-template-rows:27px 55px 65px auto;align-items:center}
 #identity,#readStats,#powerInfo{grid-column:1/-1}
 #identity{display:flex;align-items:baseline;justify-content:center;gap:.6em;font:500 21px/1 Book;color:#98f1f5}
 #signature.rival #identity{color:#ffb88b}
@@ -95,7 +95,8 @@ nav button:disabled{opacity:.55;cursor:default}
 #readStats span+span:after{width:.15em;height:.15em;transform:translate(-50%,-50%) rotate(45deg);background:var(--gold)}
 #abilityDemo{grid-column:2;grid-row:3;width:100%;pointer-events:none;image-rendering:pixelated}
 #powerHeading{grid-column:1;grid-row:3}
-#powerReach{margin-top:.16em;font:500 16px/1.1 Book;color:var(--gold);width:fit-content}
+#powerReach{font:500 22px/1 Book;color:var(--gold);width:fit-content}
+#powerReach b{font-weight:700;font-size:1.17em;color:#ffedb3;font-variant-numeric:lining-nums}
 #readStats span:last-child small{color:#a8edff}
 #play[data-mode=inspect] #signature:not(.skillView) #readStats span:last-child small,
 #play[data-mode=inspect] #signature.skillView #powerReach{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:2px}

@@ -71,6 +71,11 @@ def check(browser, phone):
     labels = page.locator('#readStats small')
     assert labels.all_text_contents() == ['Health', 'Attack', 'Attack range']
     assert page.inner_text('#powerReach') == 'Skill range · 3 tiles'
+    assert page.evaluate('''()=>{
+        const size=el=>parseFloat(getComputedStyle(el).fontSize)
+        return size($('powerReach'))>size($('powerInfo')) &&
+            size($('powerReach').querySelector('b'))>size($('powerReach'))
+    }''')
     assert 'Showing attack range' in page.inner_text('#desc')
     assert stats.all_text_contents() == ['3/3', '1', '2']
     assert 'HP' not in page.inner_text('#desc')
@@ -96,7 +101,9 @@ def check(browser, phone):
         return Object.keys(fighters).filter(id=>{
             const u=spawn(id,20,true)
             abilityDetails(u.id,u)
-            const strip=box('readStats')
+            const strip=box('readStats'),reach=box('powerReach')
+            if(reach.height && !wide && (reach.right>box('abilityDemo').left ||
+                reach.height>1.5*parseFloat(getComputedStyle($('powerReach')).fontSize)))return true
             return strip.top<0 || strip.bottom>box('abilityDemo').top+1 ||
                 strip.bottom>box('powerHeading').top || box('powerHeading').bottom>box('powerInfo').top+1 ||
                 box('powerInfo').bottom>footer.top

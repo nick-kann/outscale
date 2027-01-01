@@ -134,7 +134,7 @@
  #identity span{font-size:.54em}
  #readStats{font-size:min(1.6em,9.3cqw);padding-block:.28em;flex:none}
  #readStats small{font-size:min(.45em,3.5cqw);letter-spacing:.05em}
- #powerReach{font-size:.88em;margin:.35em auto 0}
+ #powerReach{font-size:1.12em;margin:.25em auto 0}
  #signature #powerInfo{align-self:center}
  #signature h2,#signature .long{font-size:1.46em;line-height:1.04;margin:0;text-wrap:balance}
  #signature p,#signature.dense p{font-size:1em;line-height:1.26;text-wrap:balance}

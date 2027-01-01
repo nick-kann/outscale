@@ -9,9 +9,15 @@ const skillPatterns={
  apollo:{radius:4,sight:true,shape:'diagonal'},blackbeard:{radius:3,shape:'straight'},
  thor:{radius:3,shape:'straight'},cyclops:{radius:2,shape:'lob'}
 }
-function skillReach({radius,shape}){
+function showSkillReach(pattern){
+ const reach=$('powerReach')
+ reach.hidden=!pattern
+ if(!pattern){reach.replaceChildren();return}
+ const {radius,shape}=pattern
  const unit=shape==='diagonal'?' diagonal steps':shape==='ahead'?' tiles ahead':shape==='straight'?' tiles straight':' tiles'
- return 'Skill range · '+(shape==='lob'?'exactly ':'')+radius+unit
+ const count=document.createElement('b')
+ count.textContent=radius
+ reach.replaceChildren('Skill range · '+(shape==='lob'?'exactly ':''),count,unit)
 }
 function withinPattern(pattern,dx,dy){
  if(!dx&&!dy)return false

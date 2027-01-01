@@ -343,9 +343,7 @@ function abilityDetails(id,u){
  $('identity').firstElementChild.textContent=plateName(baseId(id))
  $('identity').lastElementChild.textContent=status.join(' · ')
  $('powerName').textContent=power
- const pattern=skillPatterns[baseId(id)]
- $('powerReach').hidden=!pattern
- $('powerReach').textContent=pattern?skillReach(pattern):''
+ showSkillReach(skillPatterns[baseId(id)])
  panel.classList.toggle('skillView',mode==='inspect'&&inspectSkill)
  $('powerInfo').textContent=info
  panel.classList.toggle('dense',info.length>145)
