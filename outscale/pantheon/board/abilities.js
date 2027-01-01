@@ -2,7 +2,7 @@
 // reserves a separate destination, and link commits a teammate's order.
 const forward=u=>u.foe?-1:1
 const goalFor=(u,k)=>X(k)===(u.foe?0:6)
-const hurt=(u,roster=cards)=>u.hp<roster[u.id][2]
+const hurt=(u,roster=cards)=>u.hp<maxHearts(u,roster)
 function inBiteZone(u,k,legacy){
  const ahead=(X(k)-X(u.k))*forward(u)
  return ahead>=1&&ahead<=(legacy?1:2)&&Math.abs(Y(k)-Y(u.k))<=1
@@ -10,11 +10,13 @@ function inBiteZone(u,k,legacy){
 const straight=(a,b)=>X(a)===X(b)||Y(a)===Y(b)
 const toward=(k,t)=>Y(k)!==Y(t)?7*Math.sign(Y(t)-Y(k)):Math.sign(X(t)-X(k))
 const offset=(k,d)=>k+d>=0&&k+d<49&&distance(k,k+d)===1?k+d:null
+// The rear arc faces home. Compare coordinates so edges never wrap.
+const atHeel=(u,k)=>X(k)===X(u.k)-forward(u)&&Math.abs(Y(k)-Y(u.k))<=1
 const waveAxis=o=>o.choice.endsWith('Across')?1:7
 function waveLanding(caster,k,o){
  return offset(k,o.choice.startsWith('Pull')?toward(k,caster.k):forward(caster))
 }
-const basicOrder=(u,v,roster=cards)=>({kind:'hit',skill:false,victim:v.id,k:v.k,hits:[{victim:v.id,amount:roster[u.id][3]+(u.bonus||0)}]})
+const basicOrder=(u,v,roster=cards)=>({kind:'hit',skill:false,victim:v.id,k:v.k,hits:[{victim:v.id,amount:roster[u.id][3]+(u.bonus||0)+rankDamage(u)}]})
 // The preview and resolution both check each step of the lure.
 function lureTarget(u,mark,blocked,legacy){
  let k=u.k
@@ -30,6 +32,8 @@ function additionalOrders(out,u,board,index,round,hand){
  const {id,k,foe}=u,type=baseId(id),s=+foe,f=forward(u)
  const {tiles,sides,walls,teams}=index,us=sides[s],them=sides[1-s],team=teams[s]
  const allies=us.filter(v=>v!==u),adj=v=>distance(k,v.k)===1
+ const lab=evolutionRules(index.version)
+ const near=v=>distance(k,v.k)<=(lab?4:1)
  const clear=t=>t!=null&&!tiles[t]&&!walls.has(t)
  const empty=neighbors[k].filter(clear)
  const line=v=>!blocker(board,k,v.k,tiles)
@@ -92,20 +96,22 @@ function additionalOrders(out,u,board,index,round,hand){
   if(round<20)for(const t of empty)cast(u,{k:t})
   break
  case 'odysseus':
-  if(round<=12&&us.length<5&&team)for(const passenger of hand)if(cards[passenger][1]<=team.energy)
+  if(round<=12&&deploymentCount(us)+coffinSlot(index.marks,s)<deploymentLimit(index.version)&&team)for(const passenger of hand)if(cards[passenger][1]<=team.energy)
    for(const t of empty)if(X(t)!==0&&X(t)!==6)cast(u,{k:t,landing:t,passenger})
   break
  case 'anubis':
-  if(round<=12&&us.length<5&&team)for(const revive of team.dead||[])
+  if(round<=12&&deploymentCount(us)+coffinSlot(index.marks,s)<deploymentLimit(index.version)&&team)for(const revive of team.dead||[]){
+   if(revive==='dracula'&&coffinSlot(index.marks,s))continue
    for(const t of freeHomes(board,s,index))cast(u,{k:t,landing:t,revive})
+  }
   break
  case 'piper':
   for(const t of empty)for(const v of them)if(distance(t,v.k)<=(legacy?4:9))
    cast(v,{k:t,preview:legacy?v.k+toward(v.k,t):lureTarget(v,t,p=>!clear(p),false)})
   break
  case 'einstein':
-  for(const v of allies)if(adj(v)&&cards[v.id][4]>=2)for(const enemy of them)
-   if(distance(v.k,enemy.k)<=(cards[v.id][4]+1)**2)cast(enemy,link(v,basicOrder(v,enemy,cards)))
+  for(const v of allies)if(near(v)&&(!v.monte||v.king)&&basicRange(v,cards)>=2)for(const enemy of them)
+   if(distance(v.k,enemy.k)<=(basicRange(v,cards)+1)**2)cast(enemy,link(v,basicOrder(v,enemy,cards)))
   break
  case 'earhart':
   for(const v of them)if(distance(k,v.k)<=16)cast(v)
@@ -117,13 +123,13 @@ function additionalOrders(out,u,board,index,round,hand){
  case 'alice':case 'tortoise':case 'perseus':case 'cerberus':case 'wolf':cast();break
  case 'jekyll':if(u.hp>2)cast();break
  case 'michael':case 'monster':case 'baba':case 'bigfoot':case 'peter':
-  for(const v of allies)if(adj(v)){
+  for(const v of allies)if(type==='baba'||type==='peter'?near(v):adj(v)){
    if(type==='baba')cast(v,hold(v))
    else if(type==='bigfoot'){
     const t=offset(k,-f),dest=offset(v.k,-f)
     if(hurt(v,cards)&&vacant(t)&&vacant(dest))walk(t,{victim:v.id,landing:dest,...hold(v)})
    }else if(type==='peter'){
-    for(const m of neighbors[v.k])if(tiles[m]?.foe===foe){
+    for(const m of neighbors[v.k])if(tiles[m]&&(lab||tiles[m].foe===foe)){
      const t=offset(m,m-v.k)
      if(vacant(t)&&!v.frozen)cast(v,{landing:t,...hold(v)})
     }
@@ -163,13 +169,25 @@ function additionalOrders(out,u,board,index,round,hand){
    if(distance(v.k,w.k)<=(type==='loki'?1:2))cast(v,{other:w.id})
   break
  case 'leonardo':case 'pegasus':case 'merlin':case 'mermaid':
+  if(lab&&type==='mermaid'){
+   if(allies.some(v=>distance(k,v.k)<=songRangeSquared(u)&&hurt(v,cards)))cast()
+   break
+  }
   for(const v of allies){
    if(type==='merlin'){
     for(const t of neighbors[v.k])if(vacant(t))cast(v,{landing:t})
    }else if(type==='pegasus'){
     if(hurt(v,cards)&&distance(v.k,k)<=4)for(const t of sideSteps(k,1))cast(v,{landing:t})
    }else if(type==='leonardo'){
-    for(const t of sideSteps(v.k,2))if(Math.abs(Y(t)-Y(k))<Math.abs(Y(v.k)-Y(k))&&(t-k)*(v.k-k)>=0)cast(v,{landing:t,...hold(v)})
+    // Use the passenger's ordinary named attacks at their starting tile.
+    // Suppress signatures to avoid enumerating any nested linked orders.
+    const shots=lab?standardOrders(board,{...v,ready:false},round,index,hand,[]).filter(isBasic):[]
+    // Row distance alone is symmetric. Retain the old cell-index
+    // restriction for live matches and saved games.
+    for(const t of sideSteps(v.k,2))if(Math.abs(Y(t)-Y(k))<Math.abs(Y(v.k)-Y(k))&&(lab||(t-k)*(v.k-k)>=0)){
+     cast(v,{landing:t,...hold(v)})
+     for(const shot of shots)cast(v,{landing:t,other:shot.victim,...link(v,shot)})
+    }
    }else if(progressOf(v)>progressOf(u)){
     let t=v.k
     for(let i=0;i<2;i++){
@@ -253,6 +271,7 @@ function additionalOrders(out,u,board,index,round,hand){
    case 'genghis':if(d===1)strike(v,tiles[offset(t,t-k)]?.foe===foe?4:1);break
    case 'bunyan':case 'dracula':case 'spartacus':case 'zorro':if(d===1)strike(v,type==='zorro'?1:2);break
    case 'achilles':
+    if(lab)break // Achilles’ Heel is entirely passive.
     if(d===1&&round<20)cast(v)
     else if(!legacy&&!u.frozen&&t===k+2*f&&d===4&&vacant(k+f))strike(v,4,{to:k+f})
     break

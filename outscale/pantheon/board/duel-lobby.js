@@ -85,7 +85,7 @@ function mountDuelLobby(r,link,seat={}){
  size.observe($('viewport'))
  const side=r.side
  let data={map:currentMap(),ready:[false,false],chat:[],joined:false},connected=false,busy=false
- let choice=seat.pick||null,chatKey='',lastDeck=null,outgoing=null
+ let choice=seat.pick||null,chatKey='',lastDeck=null,outgoing=null,lastVersion=null
  const readyButton=$('readyUp'),sendButton=$('chatForm').querySelector('button')
  const maps=el.querySelectorAll('[data-map]')
  for(const btn of maps){
@@ -135,7 +135,8 @@ function mountDuelLobby(r,link,seat={}){
  }
  function render(){
   const ready=data.ready[side],other=data.ready[1-side]
-  const locked=ready||busy
+  const locked=ready||busy||!r.version
+  $('duelTitle').textContent=r.version===captainRulesVersion?'Ascension':'Duel lobby'
   for(const btn of maps){
    const active=btn.dataset.map===data.map
    btn.setAttribute('aria-pressed',active)
@@ -153,7 +154,7 @@ function mountDuelLobby(r,link,seat={}){
   $('otherStatus').textContent=data.waiting?'Host':data.request?'Wants to join':!data.joined?'Waiting to join':other?'Ready':'In lobby'
   $('ownStatus').classList.toggle('confirmed',ready)
   $('otherStatus').classList.toggle('confirmed',other)
-  $('opponentChampion').classList.toggle('absent',!data.joined)
+  $('opponentChampion').classList.toggle('absent',!data.joined||r.version===captainRulesVersion)
   const request=data.request||data.waiting
   $('inviteActions').hidden=!!side||data.joined||!connected||!!request
   $('admission').hidden=!request
@@ -173,8 +174,9 @@ function mountDuelLobby(r,link,seat={}){
   $('guestMap').hidden=!side||!!data.waiting
   $('timeRule').textContent=data.waiting?'':data.timed?'3-minute turns':'Relaxed'
   $('inviteState').textContent=!connected?'Connecting…':data.waiting?'Awaiting approval':data.joined?'2 / 2 players':r.saved?'Invite valid for 10 minutes':'Keep this tab open'
-  const list=choice||starter
-  if(lastDeck!==list){
+  const list=choice||presets[0][2]
+  if(lastDeck!==list||r.version!==lastVersion){
+   lastVersion=r.version
    lastDeck=list
    const preset=presets.find(p=>p[2].join()===list.join())
    $('ownChampion').src=assets[list[0]]
@@ -184,6 +186,7 @@ function mountDuelLobby(r,link,seat={}){
     const img=document.createElement('img')
     img.src=portraits[id];img.alt=heroName(id)
     const button=document.createElement('button')
+    button.disabled=!r.version
     button.setAttribute('aria-expanded','false')
     button.setAttribute('aria-controls','lineupPreview')
     button.append(img)
@@ -194,11 +197,11 @@ function mountDuelLobby(r,link,seat={}){
   for(const id of ['prevDeck','nextDeck','browseDeck','selectedName'])$(id).disabled=locked
   readyButton.textContent=ready?'Unready':choice?'Ready up':'Select '+presets[0][0]
   if(data.waiting&&choice)readyButton.textContent='Waiting for host'
-  readyButton.disabled=busy||!!choice&&(!connected||!!data.waiting)
+  readyButton.disabled=busy||!r.version||!!choice&&(!connected||!!data.waiting)
   readyButton.classList.toggle('ready',ready)
   updateSend()
   const messages=outgoing?[...data.chat,outgoing]:data.chat
-  const key=JSON.stringify([data.waiting,data.names,data.chat,outgoing])
+  const key=JSON.stringify([r.version,data.waiting,data.names,data.chat,outgoing])
   if(chatKey===key)return
   chatKey=key
   const log=$('messages'),atEnd=log.scrollTop+log.clientHeight>=log.scrollHeight-15
@@ -206,7 +209,8 @@ function mountDuelLobby(r,link,seat={}){
   if(!messages.length){
    const tip=document.createElement('p')
    tip.className='chatHint'
-   tip.textContent=data.waiting?'Choose a deck while you wait. Chat opens when the host accepts.':'Only you and your opponent can read this chat. It continues into battle.'
+   tip.textContent=r.version===captainRulesVersion?'Both captains are revealed when the duel starts. The rest of your deck stays private.':
+    data.waiting?'Choose a deck while you wait. Chat opens when the host accepts.':'Only you and your opponent can read this chat. It continues into battle.'
    log.append(tip)
   }
   for(const msg of messages){
@@ -251,7 +255,7 @@ function mountDuelLobby(r,link,seat={}){
   r.command({...action,game:0})
  }
  readyButton.onclick=()=>{
-  if(!choice){choose(starter);return}
+  if(!choice){choose(presets[0][2]);return}
   const ready=!data.ready[side]
   submit({type:'ready',ready,map:data.map,timed:data.timed,deck:ready?choice:undefined})
  }
@@ -279,6 +283,11 @@ function mountDuelLobby(r,link,seat={}){
   },
   retry(){
    $('inviteState').textContent='Reconnecting…'
+  },
+  starting(){
+   busy=true
+   render()
+   readyButton.textContent='Revealing captains…'
   },
   back(list){
    closeSheet()
@@ -336,7 +345,18 @@ function openPeerLobby(r,link){
      r.chat.add({side:r.side,text,id})
     })
    }
-   newOnlineMatch(r)
+   if(r.version===captainRulesVersion){
+    // Reveal only once both choices are final. Ready and unready events
+    // contain neither the deck nor its captain.
+    r.hall.starting()
+    r.receiveCaptain=id=>{
+     if(typeof id!=='string'||!Object.hasOwn(fighters,id))throw Error('Invalid captain')
+     r.rivalCaptain=id
+     delete r.receiveCaptain
+     newOnlineMatch(r)
+    }
+    r.channel.send({type:'captain',id:deck[0]})
+   }else newOnlineMatch(r)
   }
   else r.hall.update(state,side===r.side)
  }
@@ -351,7 +371,7 @@ function openPeerLobby(r,link){
   else apply(event)
  }
  r.lobbyEvent=event=>{
-  if(!r.hall)return
+  if(!r.hall||r.receiveCaptain)return
   if(!r.side&&event.side!==1)throw Error('Invalid lobby seat')
   apply(event)
  }

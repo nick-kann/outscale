@@ -1,8 +1,8 @@
 function pawn(u,ghost=false,board){
  const {id,k,hp,foe}=u,{x:a,y:b,size}=pose(u,board)
  const state=ghost?' ghost':mode==='plan'&&id===active?' focus inspected':pending?.victim===id?' target':''
- const cells=Array.from({length:cards[id][2]},(_,i)=>'<b class="'+(i<hp?'':'lost')+'"></b>').join('')
- return '<div id="u-'+id+'" class="pawn'+(foe?' foe':'')+state+(!hp?' doomed':'')+'" style="--cast:'+round(valley?25+(a-210)*.047:Math.atan((a-261)/(b-topY+95))*180/PI)+'deg;width:'+size+'px;height:'+size+'px;top:'+round(b)+'px;left:'+round(a)+'px;z-index:'+b+'"><img class="cast" src="'+assets[id]+'" alt=""><div class="foot"></div><img class="sprite" alt="'+heroName(id)+'" src="'+assets[id]+'"><span class="charge '+(u.ready?'lit':'')+'"></span>'+(u.aegis?'<span class="ward">'+u.aegis+'</span>':'')+'<i aria-label="'+hp+' of '+cards[id][2]+' health">'+cells+'</i></div>'
+ const cells=Array.from({length:maxHearts(u)},(_,i)=>'<b class="'+(i<hp?'':'lost')+'"></b>').join('')
+ return '<div id="u-'+id+'" class="pawn'+(foe?' foe':'')+state+(!hp?' doomed':'')+'" style="--cast:'+round(valley?25+(a-210)*.047:Math.atan((a-261)/(b-topY+95))*180/PI)+'deg;width:'+size+'px;height:'+size+'px;top:'+round(b)+'px;left:'+round(a)+'px;z-index:'+b+'"><img class="cast" src="'+assets[id]+'" alt=""><div class="foot"></div><img class="sprite" alt="'+heroName(id)+'" src="'+assets[id]+'"><span class="charge '+(u.ready?'lit':'')+'"></span>'+(u.aegis?'<span class="ward">'+u.aegis+'</span>':'')+'<i aria-label="'+hp+' of '+maxHearts(u)+' health">'+cells+'</i></div>'
 }
 function showRanks(id,count){
  const label=$(id)
@@ -19,12 +19,12 @@ function body(board,exhibition=false){
   fitBar(el,pose(u,board))
   battleArt.status(el,u,marks)
  }
+ if(inAscension())captainArt.mount(board)
  if(playEdition)fighterMotion.mount(board,exhibition)
  else installIdle()
  const living=units(board).filter(u=>u.hp>0)
- const rivals=living.filter(u=>u.foe).length
- showRanks('leftCount',living.length-rivals)
- showRanks('rightCount',rivals)
+ showRanks('leftCount',deploymentCount(living.filter(u=>!u.foe))+(inAscension()?coffinSlot(state.marks,0):0))
+ showRanks('rightCount',deploymentCount(living.filter(u=>u.foe))+(inAscension()?coffinSlot(state.marks,1):0))
 }
 function clean(){
  $('finish').hidden=$('verdict').hidden=true
@@ -68,9 +68,9 @@ const planIndex=()=>boardIndex(start,state.marks,state.teams,eventAt(state.map,s
 const reservedBy=(k,except)=>Object.entries(orders).some(([id,o])=>id!==except&&destinations(o).includes(k))
 const home=()=>freeHomes(start,0,planIndex()).filter(k=>!lookup(planning(),k)&&!reservedBy(k))
 const used=id=>summons.some(u=>u.id===id)||orders.odysseus?.passenger===id
-const available=(except=null)=>state.teams[0].energy-summons.reduce((n,u)=>n+cards[u.id][1],0)-
+const available=(except=null)=>state.teams[0].energy-(promoteQueued?promotionCost(state,0):0)-summons.reduce((n,u)=>n+cards[u.id][1],0)-
  (except!=='odysseus'&&orders.odysseus?.passenger?cards[orders.odysseus.passenger][1]:0)
-const slotsLeft=except=>5-roster.length-summons.length-Object.entries(orders).filter(([id,o])=>id!==except&&(o.passenger||o.revive)).length
+const slotsLeft=except=>deploymentLimit(state.version)-deploymentCount(mine(start,0))-coffinSlot(state.marks,0)-summons.length-Object.entries(orders).filter(([id,o])=>id!==except&&(o.passenger||o.revive)).length
 const canAdd=()=>state.round<=12&&slotsLeft()>0&&home().length>0
 const possible=id=>canAdd()&&hand.includes(id)&&!used(id)&&available()>=cards[id][1]
 // Both seats plan with home on the left. Only flag a real opportunity to
@@ -100,9 +100,11 @@ function choices(id,a){
 }
 function showBank(id,count){
  const bank=$(id)
- if(bank.textContent===count+' energy')return
+ const compact=inAscension()
+ if(bank.textContent===count+' energy'&&bank.classList.contains('compactBank')===compact)return
+ bank.classList.toggle('compactBank',compact)
  if(count==null)bank.textContent='Concealed'
- else bank.innerHTML='<b>'+count+'</b> energy<span class="meter" aria-hidden="true">'+energyDiamonds(count)+'</span>'
+ else bank.innerHTML='<b>'+count+'</b><span class="bankUnit"> energy</span><span class="meter" aria-hidden="true">'+energyDiamonds(count)+'</span>'
 }
 function arenaNav(picking){
  for(const id of ['strand','valley'])$(id).hidden=$(id).disabled=!picking
@@ -146,6 +148,7 @@ function sections(){
   button.title=name
   button.setAttribute('aria-label',name+' · Inspect '+team)
  }
+ captainHud()
  if(!state||mode==='lobby')return
  $('roundNo').textContent=state.round
  $('roundNo').classList.toggle('double',state.round>=10)
@@ -178,10 +181,15 @@ function openGrave(m,board){
 function markLanes(marks,board=start){
  if(mode!=='film'&&marks.some(m=>m.kind==='palm'))battleArt.warning(ground)
  for(const m of marks)if(m.k!=null){
+  if(m.kind==='coffin'||m.kind==='highway'||m.kind==='ice'&&inAscension())continue
   if(m.kind==='grave'){
    if(openGrave(m,board)&&!summons.some(u=>u.k===m.k))
     glyph(ink,graveGlyph,...mid(m.k).map(round),0,m.foe?amber:sky)
   }else skin(m.k,m.foe?amber:sky,'aim')
+ }
+ if(inAscension()){
+  captainArt.terrain(marks,board)
+  for(const m of marks)if(m.column!=null)for(let y=0;y<7;y++)skin(at(m.column,y),m.foe?amber:sky,'aim')
  }
  for(const m of marks)if(m.lane!=null)for(let x=0;x<7;x++){
   skin(at(x,m.lane),m.foe?amber:sky,'aim')
@@ -217,7 +225,8 @@ function render(){
 
 function returnWarning(m,round){
  const when='R'+(round+Number(!m.due))+' Abilities'
- if(m.kind==='odin')return 'Row '+(m.lane+1)+' · −2 · '+when
+ if(m.kind==='odin'&&m.lane!=null&&m.column!=null)return 'Cross '+label(at(m.column,m.lane))+' · −2 · '+when
+ if(m.kind==='odin')return (m.column==null?'Row '+(m.lane+1):'Column '+label(m.column)[0])+' · −2 · '+when
  if(m.kind==='hammer')return 'Hammer '+label(m.k)+' · '+when
  return (m.foe?'Rival':'Your')+' Palm · '+when+(m.due?' · 3 / Hold 1':'')
 }
@@ -232,6 +241,10 @@ function warnings(marks){
    $('u-'+u.id)?.insertAdjacentHTML('beforeend','<span class="palm">−'+n+'</span>')
   }
  }
- for(const m of marks)if(m.due==null&&m.k!=null&&m.kind!=='grave')signals.push(m.kind+' '+label(m.k))
+ for(const m of marks)if(m.due==null&&m.k!=null&&!['grave','highway','coffin'].includes(m.kind)&&(!inAscension()||m.kind!=='ice'))signals.push(m.kind+' '+label(m.k))
+ for(const m of marks){
+  if(m.kind==='sentence')signals.push(short(m.target)+' −'+m.amount+' after Move · Group to share')
+  if(m.kind==='coffin'&&m.pending)signals.push('Coffin '+label(m.k)+' · Return pending')
+ }
  $('omens').textContent=signals.join(' · ')
 }

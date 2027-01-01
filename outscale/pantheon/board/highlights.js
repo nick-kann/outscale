@@ -16,7 +16,7 @@ function roundHighlights(reel,s){
   if(b.type==='idle')continue
   const {type,data}=b
   let lines=[],at=0,runners=[]
-  if(type==='cast')lines=data.map(id=>eventLine(id,cards[id][5]))
+  if(type==='cast')lines=data.map(id=>eventLine(id,actionTitle(id,b.board[id])))
   if(type==='score'){
    lines=data.map(u=>eventLine(u.id,'Reached the far edge'))
    b.hold=400
@@ -24,7 +24,7 @@ function roundHighlights(reel,s){
   if(type==='damage'||type==='delayed'){
    const ids=type==='damage'?data:[...new Set(data.map(h=>h.target))]
    for(const id of ids){
-    if(!b.board[id].hp){
+    if(!b.board[id]?.hp){
      // A rescue is shown on its own beat after the hit.
      if(type==='delayed'&&s.saved.includes(id))continue
      lines.push(defeatLine(s,id))
@@ -43,7 +43,7 @@ function roundHighlights(reel,s){
    lines=runners.map(m=>eventLine(m.id,'One step from the edge'))
    at=.81*b.duration
   }
-  if(type==='quiet')lines=b.lines
+  if(['quiet','promotion','outcome','formation'].includes(type))lines=b.lines
   const actors=type==='move'?data.moves.map(m=>m.id):type==='attack'||type==='drop'?data.map(u=>u.id):b.due||[]
   b.preview=recent.length?recent.map(h=>h.row):[lineUp(actors,b.name)]
   // A score replaces the approach to the edge. Retire warnings for fallen runners.
@@ -58,7 +58,7 @@ function roundHighlights(reel,s){
 }
 function filmStory(b){
  const stage=scene.preMelee?stageNames[b.stage]||(b.stage===4?'Outcome':'Opening'):(beat+1)+' / '+film.length
- if(paused||b.type==='idle')story(b.name,b.lines,stage)
+ if(paused||['idle','promotion','outcome','formation'].includes(b.type))story(b.name,paused?b.lines.concat(b.details||[]):b.lines,stage)
  else story('Highlights',elapsed<b.highlightAt&&!abridge.matches?b.preview:b.highlights,stage)
 }
 
@@ -81,6 +81,10 @@ function roundSummary(s,over){
  }
  bySide(s.crossings.map(u=>u.id),'Reached the far edge')
  const reminders=[]
+ if(inAscension())for(const e of s.events){
+  if(e.phase==='promotion')reminders.push(eventLine(e.id,rankName[e.rank]+' · '+rankNumber[e.rank]))
+  if(e.phase==='xp')reminders.push(eventLine(e.id,'+'+e.gain+' XP · '+e.xp+'/3'))
+ }
  if(!over){
   for(const u of units(s.final))if(progressOf(u)===5)reminders.push(eventLine(u.id,'One step from the edge'))
   reminders.push(...roundWarnings(s))
@@ -102,8 +106,8 @@ function roundSummary(s,over){
 }
 function roundWarnings(s){
  const lines=[]
- for(const m of s.marks)if(m.kind!=='grave')lines.push(eventLine(m.id||uid('odin',m.foe),
-  m.due!=null?returnWarning(m,state.round+1):m.lane!=null?'Gungnir hits row '+(m.lane+1)+' next round':m.kind==='palm'?'Palm next round · Hold for 1 instead of 3':cards[m.id][5]+(m.k!=null?' · '+label(m.k):'')))
+ for(const m of s.marks)if(!['grave','highway','coffin'].includes(m.kind))lines.push(eventLine(m.id||uid('odin',m.foe),
+  m.kind==='sentence'?'Death Sentence · '+short(m.target)+' −'+m.amount+' after Move':m.due!=null?returnWarning(m,state.round+1):m.lane!=null?'Gungnir hits row '+(m.lane+1)+' next round':m.kind==='palm'?'Palm next round · Hold for 1 instead of 3':skillTitle(m.id)+(m.k!=null?' · '+label(m.k):'')))
  for(const h of s.horses)lines.push(eventLine(uid('odysseus',h.foe),'Horse · '+label(h.k)))
  for(const [id,o] of Object.entries(s.orders))if(o.kind==='vanish'&&s.final[id])lines.push(eventLine(id,'Revealed at '+label(s.final[id].k)))
  return lines

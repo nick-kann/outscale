@@ -1,0 +1,29 @@
+<article id="gallery">
+ <div class="galleryTop"><span id="galleryTitle">Pantheon Ascension</span><button id="browse" aria-haspopup="dialog">All fighters</button></div>
+ <div class="galleryName">
+  <button id="previousHero" aria-label="Previous fighter">‹</button>
+  <div aria-live="polite"><small id="galleryTier"></small><h1 id="galleryHero"></h1></div>
+  <button id="nextHero" aria-label="Next fighter">›</button>
+ </div>
+ <div id="theatre" aria-hidden="true"><canvas id="example" width="288" height="164" hidden></canvas></div>
+ <div class="transport">
+  <button id="running"></button>
+  <input type="range" id="seek" value="0" min="0" max="1000" aria-label="Animation position">
+  <button id="cycle" aria-pressed="false">Auto-next</button>
+ </div>
+ <div class="galleryRanks" role="group" aria-label="Preview">
+  <button data-form="1">Ability</button>
+  <button data-form="2">II</button>
+  <button data-form="3">III</button>
+  <button data-form="4">IV</button>
+ </div>
+ <div class="galleryCopy" aria-live="polite"><small id="galleryRank"></small><h2 id="galleryPower"></h2><p id="galleryEffect"></p></div>
+ <button id="switchClip" hidden></button>
+</article>
+<dialog id="galleryIndex" aria-label="Choose a fighter">
+ <div><input type="search" id="findHero" placeholder="Find a fighter" aria-label="Find a fighter" autocomplete="off"><button id="closeIndex" autofocus>Close</button></div>
+ <div id="galleryFilter" role="group" aria-label="Filter fighters">
+  <button aria-pressed="true">All</button><button>Reworked</button><button>Mythic</button><button>Legendary</button><button>Rare</button><button>Common</button>
+ </div>
+ <div id="galleryResults"></div>
+</dialog>

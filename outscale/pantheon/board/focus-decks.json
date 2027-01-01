@@ -1,0 +1,12 @@
+{
+ "Workshop": ["leonardo","santa","robin","david","ra","tin","blackbeard","medusa","werewolf","leonidas"],
+ "Switchyard": ["leonardo","mulan","baba","buddha","tortoise","aladdin","beowulf","nightingale","invisible","hook"],
+ "Crossfire": ["mermaid","robin","david","earhart","billy","odin","helsing","leonidas","athena","medusa"],
+ "Undercurrent": ["mermaid","napoleon","frost","cheshire","bigfoot","hermes","hook","werewolf","mulan","nightingale"],
+ "Manhunt": ["holmes","odin","thor","horseman","billy","david","ahab","medusa","robin","leonidas"],
+ "Decoy": ["holmes","hook","mulan","aladdin","invisible","musashi","tinker","athena","werewolf","toothfairy"],
+ "Periscope": ["nemo","athena","napoleon","hermes","merlin","earhart","robin","david","tin","nightingale"],
+ "Regatta": ["nemo","aladdin","mulan","alexander","tinker","invisible","cheshire","bigfoot","david","medusa"],
+ "Hunters": ["helsing","robin","david","hook","beowulf","wolf","lupin","horseman","leonidas","mulan"],
+ "Pins": ["medusa","robin","david","hook","beowulf","odin","poseidon","horseman","athena","mulan"]
+}

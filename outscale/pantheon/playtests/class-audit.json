@@ -1,0 +1,69 @@
+{
+  "all": {
+    "stalled": 35,
+    "matchEnded": 8,
+    "captainLeft": 2,
+    "hadSkill": 13,
+    "readyOnly": 8,
+    "noReady": 4,
+    "severalTurns": 13,
+    "leftBeforeEnd": 9,
+    "earlySpends": 7,
+    "multipleSpends": 14,
+    "won": 17
+  },
+  "byCaptain": {
+    "frost": {
+      "stalled": 10,
+      "matchEnded": 3,
+      "captainLeft": 1,
+      "hadSkill": 5,
+      "readyOnly": 1,
+      "noReady": 0,
+      "severalTurns": 1,
+      "leftBeforeEnd": 3,
+      "earlySpends": 0,
+      "multipleSpends": 5,
+      "won": 6
+    },
+    "monster": {
+      "stalled": 5,
+      "matchEnded": 2,
+      "captainLeft": 0,
+      "hadSkill": 3,
+      "readyOnly": 0,
+      "noReady": 0,
+      "severalTurns": 2,
+      "leftBeforeEnd": 3,
+      "earlySpends": 0,
+      "multipleSpends": 2,
+      "won": 4
+    },
+    "nightingale": {
+      "stalled": 8,
+      "matchEnded": 2,
+      "captainLeft": 1,
+      "hadSkill": 4,
+      "readyOnly": 1,
+      "noReady": 0,
+      "severalTurns": 3,
+      "leftBeforeEnd": 2,
+      "earlySpends": 0,
+      "multipleSpends": 3,
+      "won": 3
+    },
+    "zeus": {
+      "stalled": 12,
+      "matchEnded": 1,
+      "captainLeft": 0,
+      "hadSkill": 1,
+      "readyOnly": 6,
+      "noReady": 4,
+      "severalTurns": 7,
+      "leftBeforeEnd": 1,
+      "earlySpends": 7,
+      "multipleSpends": 4,
+      "won": 4
+    }
+  }
+}

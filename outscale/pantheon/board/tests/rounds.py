@@ -41,9 +41,22 @@ with sync_playwright() as pw:
         button('#tools .go')
       }
       for(let j=0;j<roster.length;j++){
+        // Follow targets only light once their leader has committed a step.
+        while(left.orders[active].follow&&!orders[left.orders[active].follow]){
+          const leader=left.orders[active].follow
+          tile(start[leader].k)
+          if(active!==leader)throw Error('Could not select leader '+leader)
+        }
         const o=left.orders[active],a=o.skill?'skill':o.kind
         if(action!==a)button('[data-action="'+a+'"]')
         if(!pending)tile(o.k)
+        // A target can have several legal partners, e.g. Athena's second shield.
+        // Confirm the worker's actual choice before tapping the target again.
+        if($('variants')){
+          const choice=[...$('variants').children].find(el=>el.textContent===orderDetail(active,o))
+          if(!choice)throw Error('Missing variant '+optionKey(o))
+          choice.click()
+        }
         tile(o.k)
       }
       if(mode==='ready')button('#tools .go')

@@ -1,4 +1,5 @@
 // The ability and arena readers share the same stage, portraits and health bars.
+let headstone
 function exampleStage(c){
  function tile(x,y,w,tint){
   pix(c,x-w+2,y-5,'#161525',2*w-3,14)
@@ -28,14 +29,67 @@ function exampleStage(c){
   }
   return barY
  }
- return {tile,bitmap,health}
+ // Ra, Anubis and Hades share one carved stone. Rasterize it only on first use.
+ function grave(ctx,x,y,id,remaining){
+  if(!headstone){
+   const stone={
+    '#':'#171323',o:'#353044',s:'#605c75',m:'#918da1',v:'#c7c3c6',w:'#fff1d1',
+    a:'#9d5731',g:'#e7a34a',y:'#ffe088',h:'#244340',t:'#548e69',l:'#afcc78'
+   }
+   const rows=[
+    '..........#########..........',
+    '........##wwwwvvvmm##........',
+    '.......#wwvmmmmmmsmmso#......',
+    '......#wvmmssssssossmso#.....',
+    '.....#wvmsovvvvvvmosmmso#....',
+    '.....#vmosvmmmmmmvmsosso#....',
+    '....#wmsvmmmmo#ommmmmsso#....',
+    '....#vmsmmms#aya#msmmsso#....',
+    '....#vmsmmsso#yg#ossmsso#....',
+    '....#vmsmmss#yga#sssmsso#....',
+    '....#vmsmo##oygaoo#omsso#....',
+    '....#vms#ayyywwygyga#sso#....',
+    '....#vmsmoaagyggaaaomsso#....',
+    '....#vmsmssooygaooosmsso#....',
+    '....#vmsmsss#yga#sssmsso#....',
+    '....#vssmsss#yga#sssmsso#....',
+    '....#momsoss#gga#ssomsoo#....',
+    '....#vmsmsos#gga#sosmsso#....',
+    '....#vmsmsss#aga#sssmsso#....',
+    '....#vmsmssso#a#osssmsso#....',
+    '.l..#vmsosssssossssossso#....',
+    '..t.#wvvvmmmsmmmmmmmsmsso#...',
+    '..hhttmsssssosssssssssooo#...',
+    '.ltthooooooooooooooooooooo#..',
+    '..#hhvvlmmmmmmmmssmmmssmso#.t',
+    '.#vmhttsossmssssssssoosssoht.',
+    '.#mhshhossssssoooooossssohhl.',
+    '..#########################..'
+   ]
+   headstone=makeCanvas(rows[0].length,rows.length)
+   const g=headstone.getContext('2d')
+   rows.forEach((row,j)=>{
+    for(let i=0;i<row.length;i++)if(stone[row[i]])pix(g,i,j,stone[row[i]])
+   })
+  }
+  pix(ctx,x-16,y-1,'#160f1fbf',33,3)
+  ctx.drawImage(headstone,x-14,y-27)
+  if(remaining<.42){
+   const tint=id==='hades'?'#ccadff':'#ffdf89'
+   const rise=1-remaining/.42
+   light(ctx,x,y-16,round(5+rise*18),tint+'80')
+   dust(ctx,x,y-16,tint)
+   for(const d of [-1,1])dust(ctx,x+d*9,y-13-round(15*rise),tint)
+  }
+ }
+ return {tile,bitmap,health,grave}
 }
 
 // Pocket-sized examples in the ability reader. Only the caster needs an
 // animation sheet. Training partners use the same small bitmaps as the board.
 const abilityDemo=(()=>{
  const c=$('abilityDemo').getContext('2d')
- const {tile,bitmap,health}=exampleStage(c)
+ const {tile,bitmap,health,grave}=exampleStage(c)
  // Compose full pixels before fitting the wall onto the smaller stage.
  const wall=makeCanvas(48,44).getContext('2d')
  c.imageSmoothingEnabled=false
@@ -120,60 +174,6 @@ const abilityDemo=(()=>{
   }
   if(u.bump)x+=u.bump*18*sin(PI*ramp((t-.85)/.88))
   return {x:round(x),y:round(y),p}
- }
- // Ra, Anubis and Hades share one carved stone. Rasterize it only on first use.
- let headstone
- function grave(ctx,x,y,id,remaining){
-  if(!headstone){
-   const stone={
-    '#':'#171323',o:'#353044',s:'#605c75',m:'#918da1',v:'#c7c3c6',w:'#fff1d1',
-    a:'#9d5731',g:'#e7a34a',y:'#ffe088',h:'#244340',t:'#548e69',l:'#afcc78'
-   }
-   const rows=[
-    '..........#########..........',
-    '........##wwwwvvvmm##........',
-    '.......#wwvmmmmmmsmmso#......',
-    '......#wvmmssssssossmso#.....',
-    '.....#wvmsovvvvvvmosmmso#....',
-    '.....#vmosvmmmmmmvmsosso#....',
-    '....#wmsvmmmmo#ommmmmsso#....',
-    '....#vmsmmms#aya#msmmsso#....',
-    '....#vmsmmsso#yg#ossmsso#....',
-    '....#vmsmmss#yga#sssmsso#....',
-    '....#vmsmo##oygaoo#omsso#....',
-    '....#vms#ayyywwygyga#sso#....',
-    '....#vmsmoaagyggaaaomsso#....',
-    '....#vmsmssooygaooosmsso#....',
-    '....#vmsmsss#yga#sssmsso#....',
-    '....#vssmsss#yga#sssmsso#....',
-    '....#momsoss#gga#ssomsoo#....',
-    '....#vmsmsos#gga#sosmsso#....',
-    '....#vmsmsss#aga#sssmsso#....',
-    '....#vmsmssso#a#osssmsso#....',
-    '.l..#vmsosssssossssossso#....',
-    '..t.#wvvvmmmsmmmmmmmsmsso#...',
-    '..hhttmsssssosssssssssooo#...',
-    '.ltthooooooooooooooooooooo#..',
-    '..#hhvvlmmmmmmmmssmmmssmso#.t',
-    '.#vmhttsossmssssssssoosssoht.',
-    '.#mhshhossssssoooooossssohhl.',
-    '..#########################..'
-   ]
-   headstone=makeCanvas(rows[0].length,rows.length)
-   const g=headstone.getContext('2d')
-   rows.forEach((row,j)=>{
-    for(let i=0;i<row.length;i++)if(stone[row[i]])pix(g,i,j,stone[row[i]])
-   })
-  }
-  pix(ctx,x-16,y-1,'#160f1fbf',33,3)
-  ctx.drawImage(headstone,x-14,y-27)
-  if(remaining<.42){
-   const tint=id==='hades'?purple:cream
-   const rise=1-remaining/.42
-   light(ctx,x,y-16,round(5+rise*18),tint+'80')
-   dust(ctx,x,y-16,tint)
-   for(const d of [-1,1])dust(ctx,x+d*9,y-13-round(15*rise),tint)
-  }
  }
  function fighter(ex,u,t,still){
   const {id,hero,events}=ex
@@ -374,8 +374,9 @@ const abilityDemo=(()=>{
   pix(c,73-size/2,42-size/2,'#213755',size-2,size-2)
   bitmap(battleArt.still(current.id),72,41+round(step/2),false,size)
  }
- let current,start,timer,waveChoice
+ let current,start,timer,waveChoice,reader
  function refresh(){
+  if(reader)return reader.stop.refresh()
   clearTimeout(timer)
   if(!current||document.hidden||!$('sheet').hidden||$('signature').hidden)return
   const still=abridge.matches,pattern=skillPatterns[current.id]
@@ -397,7 +398,14 @@ const abilityDemo=(()=>{
   // Give the result a short, motionless hold before the next example.
   if(!still)timer=setTimeout(refresh,t<3?1000/12:(3.6-t)*1000)
  }
- function show(id,rival,choice){
+ function show(id,rival,choice,rank=0){
+  if(inAscension()){
+   if(reader?.id===id&&reader.rank===rank&&reader.rival===rival&&reader.choice===choice)return
+   hide()
+   reader={id,rank,rival,choice,stop:ascensionDemo.preview(c.canvas,id,rank,rival,choice,true)}
+   return
+  }
+  if(reader)hide()
   const legacy=legacyRules(state?.version)
   if(current?.id===id&&current.rival===rival&&current.legacy===legacy&&waveChoice===choice)return
   waveChoice=choice
@@ -412,10 +420,11 @@ const abilityDemo=(()=>{
   refresh()
  }
  function hide(){
+  if(reader){reader.stop();reader=null}
   clearTimeout(timer)
   current=null
  }
  document.addEventListener('visibilitychange',refresh)
  abridge.addEventListener('change',refresh)
- return {show,hide,refresh}
+ return {show,hide,refresh,...ascensionDemo}
 })()

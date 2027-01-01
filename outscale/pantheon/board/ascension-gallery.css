@@ -1,0 +1,44 @@
+html,body{height:auto;overflow:auto;overscroll-behavior:auto;min-height:100dvh}
+body{background:radial-gradient(ellipse 540px 480px at 50% 200px,#472628,#19131c 73%,#0c0a12);display:block}
+body>:not(#gallery,#galleryIndex),#play>:not(#arena),#field :is(header,#stageRail,#forecast,#omens,#filmTap,#hit){display:none!important}
+#gallery,#galleryIndex{font:500 clamp(16px,4.6vw,20px)/1.24 Book;color:var(--cream);text-align:center;text-shadow:0 2px #130b13}
+#gallery{max-width:534px;margin:auto;padding:0 0 1em}
+#gallery button,#galleryIndex button{min-height:44px;color:var(--gold)}
+.galleryTop,.galleryName,.transport,.galleryRanks,#galleryIndex>div:first-child{display:flex;align-items:center;justify-content:space-between}
+.galleryTop{padding:.2em .9em;font-size:.92em;color:var(--gold);position:relative}
+#galleryTitle{display:flex;align-items:center;gap:.48em}
+#galleryTitle img{width:1.38em}
+.galleryTop:after,.galleryRanks:after{content:'';position:absolute;inset:auto 0 0;height:1px;background:var(--line)}
+#gallery #browse,#gallery #cycle{border:1px solid #9a744d;box-shadow:inset 0 0 0 2px #130f19,inset 0 4px #ffeea51c;background:#2c1e24;padding:0 .7em;min-height:38px}
+.galleryName{padding:.74em .4em .8em;min-height:5em;gap:.3em}
+.galleryName button{font:2.3em/.92 Book;min-width:1.2em}
+#gallery small{display:block;text-transform:uppercase;color:var(--gold);letter-spacing:.12em;font-size:.71em}
+#gallery h1,#gallery h2{font-weight:500;margin:.12em 0 0;line-height:1.04;text-wrap:balance}
+#gallery h1{font-size:clamp(26px,8.2vw,40px)}
+#theatre{position:relative;width:100%;height:min(72vw,375px,44svh);min-height:200px;overflow:hidden;border-block:1px solid #c8985d;background:#171322;touch-action:pan-y}
+#theatre #viewport{position:absolute;width:420px;height:840px;top:0;left:0;pointer-events:none;transform-origin:top left}
+#theatre #play{top:0;left:0;height:840px;transform:none}
+#example{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;background:radial-gradient(ellipse,#63372e 0%,#231822 60%,#0d0c13)}
+.transport{padding:.33em .9em;gap:.65em;font-size:.9em;background:#0f0b14ab}
+#gallery #running{min-width:3.4em}
+#seek{flex:1;min-width:0;height:38px;margin:0;accent-color:#ffd98a;cursor:pointer}
+#gallery #cycle[aria-pressed=true],#galleryIndex button[aria-pressed=true],#gallery .galleryRanks button[aria-pressed=true]{background:#563326;color:#ffecb0;border-color:#ffd585;box-shadow:inset 0 -3px #e7b269,inset 0 3px #fff1aa24}
+.galleryRanks{position:relative;margin:.65em .8em 0}
+#gallery .galleryRanks button{flex:1;min-height:46px;font-size:1.07em;color:#ead2b2}
+.galleryCopy{margin:1.2em 1em 0}
+#gallery h2{font-size:1.5em;line-height:1.08;color:#ffe2ac;margin:.2em 0}
+#galleryEffect{margin:.4em auto;text-wrap:pretty;max-width:26em}
+#galleryIndex{width:min(96vw,540px);height:min(90dvh,800px);background:#18121b;border:1px solid #bb8e56;padding:.65em;overflow:hidden}
+#galleryIndex[open]{display:flex;flex-direction:column}
+#galleryIndex::backdrop{background:#08070dd9}
+#findHero{background:#0f0b12;color:inherit;border:1px solid #816047;font:inherit;min-width:0;width:80%;padding:.48em}
+#closeIndex{padding:0 .5em}
+#galleryFilter{display:grid;grid-template-columns:repeat(3,1fr);margin:.6em 0;font-size:.94em}
+#galleryResults{overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;grid-auto-rows:max-content;align-content:start;padding-bottom:1em}
+#galleryResults p{grid-column:1/-1}
+#galleryResults button{min-width:0;background:#281e25;font-size:.88em;line-height:1.06;padding:.5em .1em}
+#galleryResults button[aria-current=true]{outline:1px solid var(--gold);outline-offset:-1px;background:#523129}
+#galleryResults img{display:block;width:min(19vw,86px);aspect-ratio:1;object-fit:contain;margin:auto auto .2em}
+@media(max-height:650px){.galleryName{padding:.35em 0;min-height:4em}.galleryCopy,.galleryRanks{margin-top:.5em}}
+#galleryEffect span{display:block;margin-top:.48em;color:var(--gold)}
+#gallery:has(#running[data-still]) #sparks i{animation-play-state:paused}

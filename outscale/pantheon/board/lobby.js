@@ -1,9 +1,13 @@
-let savedDeck=null
 const storeKey='outscale.board-duel.deck.v1'
-try{
- const saved=JSON.parse(localStorage.getItem(storeKey))
- if(Array.isArray(saved)){createMatch([saved,starter],0);savedDeck=saved;deck=saved.slice()}
-}catch{}
+function readSavedDeck(key){
+ try{
+  const saved=JSON.parse(localStorage.getItem(key))
+  if(Array.isArray(saved)){createMatch([saved,starter],0);return saved}
+ }catch{}
+ return null
+}
+let savedDeck=readSavedDeck(storeKey)
+if(savedDeck)deck=savedDeck.slice()
 // An optional practice opponent lets every profile use any ten. Never derive
 // its draw order from the player's hand or send the player deck to search.
 let customRival=null,editingRival=false
@@ -58,7 +62,7 @@ function filterDeck(resetPick){
   const id=b.dataset.unit
   b.parentElement.hidden=!heroName(id).toLowerCase().includes(collectionQuery.trim().toLowerCase())||
    (collectionRange==='chosen'?!draft.includes(id):
-    collectionRange!=='all'&&collectionRange!==rarity[id]&&collectionRange!==String(cards[id][4]))
+    collectionRange!=='all'&&collectionRange!==rarity[id]&&collectionRange!==String(cards[id][4])&&collectionRange!==fighterKits[id].class)
  }
  const match=$('grid').querySelector('.deckSlot:not([hidden])')
  $('grid').classList.toggle('noMatches',!match)
@@ -80,6 +84,7 @@ function paintDeckSky(){
  sky.getContext('2d').drawImage(canvas,0,0)
 }
 function showSheet(html){
+ $('captainCard')?.close()
  const el=$('sheet')
  el.hidden=false;el.innerHTML=html
  if(playEdition)reactions.sync()
@@ -97,6 +102,7 @@ function showSheet(html){
  }
 }
 function closeSheet(){
+ $('captainCard')?.close()
  if(playEdition)setTimeout(fighterMotion.paint,0)
  $('sheet').hidden=true;$('sheet').replaceChildren()
  for(const node of [$('dock'),$('hit')])node.inert=false
@@ -114,17 +120,25 @@ function inspectDeckFighter(button){
  $('grid').querySelector('.selected')?.classList.remove('selected')
  button.classList.add('selected')
  $('inspect').style.visibility=''
- $('inspect').innerHTML='<div><img src="'+assets[id]+'" alt=""><span>'+name+'<small>'+c+' energy &nbsp; · &nbsp; '+hp+' HP &nbsp; · &nbsp; '+atk+' ATK &nbsp; · &nbsp; Range '+rng+'</small></span></div><b><small data-rarity="'+rarity[id]+'">'+rarity[id]+'</small>'+skill+'</b>'+info
+ const ascending=playEdition&&ascensionSelected()
+ const stats=[c+' energy',hp+' HP',atk+' ATK','Range '+rng].join(ascending?' · ':' &nbsp; · &nbsp; ')
+ const ranks=ascending?'<button id="viewRanks" aria-haspopup="dialog">View ranks</button>':''
+ const tag=rarity[id]+(ascending?' · '+fighterKits[id].class:'')
+ $('inspect').innerHTML='<div><img src="'+assets[id]+'" alt=""><span>'+name+'<small>'+stats+'</small></span>'+ranks+
+  '</div><b><small data-rarity="'+rarity[id]+'">'+tag+'</small>'+(ascending?ascensionSkill(id):skill)+'</b>'+(ascending?ascensionText(id):info)
+ if(ascending)$('viewRanks').onclick=()=>showCaptainCard(id,captain?1:0,owned&&!captain?()=>$('captain').click():null)
  $('inspect').scrollTop=0
  $('toggle').disabled=false
  $('toggle').textContent=owned?'Remove':draft.length===10?'Replace…':'Add to deck'
  $('captain').disabled=captain||!owned
- $('captain').textContent=captain?'★ Captain':'Make captain'
+ if(ascending)$('captain').innerHTML=crownIcon()+(captain?'Captain':'Make captain')
+ else $('captain').textContent=captain?'★ Captain':'Make captain'
 }
 function drawDeck(cleared=null,scroll=$('grid')?.scrollTop||0){
+ const ascending=playEdition&&ascensionSelected()
  const slots=Object.keys(fighters).map(id=>{
   const owned=draft.includes(id),captain=id===draft[0]
-  const star=owned?'<button data-captain="'+id+'" aria-pressed="'+captain+'" aria-label="Make '+heroName(id)+' captain" title="'+(captain?'Captain':'Make captain')+'">'+(captain?'★':'☆')+'</button>':''
+  const star=owned?'<button data-captain="'+id+'" aria-pressed="'+captain+'" aria-label="Make '+heroName(id)+' captain" title="'+(captain?'Captain':'Make captain')+'">'+(ascending?crownIcon():captain?'★':'☆')+'</button>':''
   return '<div class="deckSlot"><button data-unit="'+id+'" data-rarity="'+rarity[id]+'" class="'+(owned?'inDeck':'')+'" aria-label="'+heroName(id)+'" aria-description="'+rarity[id]+'" aria-pressed="'+owned+'"><img src="'+assets[id]+'" alt=""><span>'+plateName(id)+'</span><b>'+cards[id][1]+'</b></button>'+star+'</div>'
  }).join('')
  showSheet('<div class="sheetTop">'+(editingRival?'Rival deck':'Your deck')+' <small>'+draft.length+' / 10</small></div><div class="sub">Captain starts in hand · <button id="switchDeck">'+(editingRival?'Edit your deck':'Edit rival deck')+'</button></div><div id="grid">'+slots+
@@ -141,6 +155,11 @@ function drawDeck(cleared=null,scroll=$('grid')?.scrollTop||0){
  if(playEdition){
   const sub=$('sheet').querySelector('.sub')
   sub.outerHTML='<div class="collection"><input id="searchFighter" type="search" placeholder="Find a fighter" aria-label="Find a fighter"><select id="reachFilter" aria-label="Filter fighters"><option value="all">All fighters</option><option value="chosen">In deck</option><optgroup label="Rarity"><option>Common</option><option>Rare</option><option>Legendary</option><option>Mythic</option></optgroup><optgroup label="Attack range"><option value="1">Melee · 1</option><option value="2">Range 2</option><option value="3">Range 3</option></optgroup></select></div>'
+  if(ascending){
+   captainLineup(promote)
+   $('reachFilter').options[0].textContent='All 90 fighters'
+   $('reachFilter').insertAdjacentHTML('beforeend','<optgroup label="Captain class"><option>Warrior</option><option>Commander</option><option>Conqueror</option></optgroup>')
+  }
   $('searchFighter').value=collectionQuery
   $('reachFilter').value=collectionRange
   $('searchFighter').oninput=e=>{collectionQuery=e.target.value;filterDeck(resetPick)}
@@ -161,13 +180,10 @@ function drawDeck(cleared=null,scroll=$('grid')?.scrollTop||0){
    }
    $('resetDeck').focus({preventScroll:true})
   }
-  $('back').onclick=showDeckMenu
+  $('back').onclick=cancelDraft
   $('save').onclick=()=>{
    personal=draft.slice()
-   if(format!=='local'){
-    savedDeck=personal.slice()
-    try{localStorage.setItem(storeKey,JSON.stringify(personal))}catch{}
-   }
+   if(format!=='local')savePersonalDeck()
    deckPick=presets.length;showDeckMenu()
   }
   filterDeck(resetPick)
@@ -210,19 +226,26 @@ function drawDeck(cleared=null,scroll=$('grid')?.scrollTop||0){
 // Keep the editor mounted so Cancel preserves the filter, scroll and inspected card.
 function chooseReplacement(incoming){
  const picker=document.createElement('dialog')
+ const mark=playEdition&&ascensionSelected()?crownIcon():'★ '
  picker.id='replacement'
  picker.setAttribute('aria-labelledby','replaceTitle')
  picker.innerHTML='<h2 id="replaceTitle">Make room for '+plateName(incoming)+'</h2>'+
-  '<p>Choose who leaves. Replacing the ★ captain makes '+plateName(incoming)+' captain.</p><div>'+
-  draft.map((id,i)=>'<button data-replace="'+id+'" aria-label="Replace '+heroName(id)+(i===0?', captain':'')+'"><img src="'+assets[id]+'" alt=""><span>'+(i===0?'★ ':'')+plateName(id)+'</span></button>').join('')+
+  '<p>Choose who leaves. Replacing the captain makes '+plateName(incoming)+' captain.</p><div>'+
+  draft.map((id,i)=>'<button data-replace="'+id+'" aria-label="Replace '+heroName(id)+(i===0?', captain':'')+'"><img src="'+assets[id]+'" alt=""><span>'+(i===0?mark:'')+plateName(id)+'</span></button>').join('')+
   '</div><button id="cancelReplace" autofocus>Cancel</button>'
  $('sheet').append(picker)
- picker.onclose=()=>picker.remove()
- $('cancelReplace').onclick=()=>picker.close()
+ // The native close event is queued. Remove the old picker before a rapid
+ // second request can look up its buttons or confuse the Escape handler.
+ function dismiss(){
+  picker.close()
+  picker.remove()
+ }
+ picker.oncancel=e=>{e.preventDefault();dismiss()}
+ $('cancelReplace').onclick=dismiss
  for(const button of picker.querySelectorAll('[data-replace]'))button.onclick=()=>{
   const outgoing=button.dataset.replace
   draft[draft.indexOf(outgoing)]=incoming
-  picker.close()
+  dismiss()
   drawDeck()
   tell(plateName(incoming)+' replaced '+plateName(outgoing))
  }
@@ -234,16 +257,19 @@ function openGuide(){
  if(mode==='film'){showLog();return}
  if(grab||mode==='ready')return
  if(lift)selectCard(null)
+ const ascending=state?state.version===captainRulesVersion:playEdition&&ascensionSelected()
  showSheet('<div class="sheetTop">Field guide <small>7 × 7</small></div>'+
  '<div id="rules">'+
  '<p><b>Win.</b> Reach the right edge with more fighters than your rival in the same round.</p>'+
- '<p><b>Summon.</b> Drag a card to the left edge or select it and tap a lit tile twice. New fighters act next round.</p>'+
+ '<p><b>Summon.</b> Field up to '+(ascending?'six':'five')+' fighters. Drag a card to the left edge or select it and tap a lit tile twice. New fighters act next round.</p>'+
  '<p><b>Order.</b> Pick a move, attack or ability for each fighter. Tap a tile to preview and again to confirm.</p>'+
+ (ascending?'<details><summary>Captains and promotions</summary><p><b>Ascension.</b> Both captains start in hand and are revealed at the start. Only captains can earn XP. Warriors earn 1 XP per round when their team damages enemy HP. Commanders earn 1 per charge spent by their team. Conquerors earn 1 per round if a teammate or the captain reaches midfield for the first time through friendly movement.</p>'+
+ '<p><b>Promote your captain.</b> Only the first XP can be earned in hand. Start the round on the field to promote once per round, even after round 12. At 1, 2 and 3 total XP, pay 2, 2 and 3 energy for ranks II, III and IV. New stats apply at reveal. New orders are available next round.</p></details>':'')+
  '<details><summary>Energy, cards and passing</summary>'+
  '<p>Start with four cards and 3 energy. Unspent energy carries over. Each new round through round 12 adds 3 energy and draws a card, up to 9 energy and five cards.</p>'+
  '<p>With no fighters to order, <b>Pass round</b> ends your turn without summoning. Pass with 3 energy in round one and you start round two with 6. With fighters in play, <b>Skip summon</b> takes you to their orders.</p></details>'+
  '<details><summary>Crossings and defense</summary>'+
- '<p>Field up to five fighters. Red tiles mark runners two steps away. Summon there before they advance. Once a runner is one step away, you need a fighter already in play to block them.</p>'+
+ '<p>Red tiles mark runners two steps away. Summon there before they advance. Once a runner is one step away, you need a fighter already in play to block them.</p>'+
  '<p>Tied runners leave play. A tie after round 20 is a draw. Lost counts fallen fighters, even after revival.</p></details>'+
  '<details><summary>Attacks and ability timing</summary>'+
  '<p><b>One order each.</b> Select a tile twice to confirm. '+(movementFirst(state?.version)?'Shields and healing first, then ability moves, then ability hits. Jump out of a hit or into its path. Melee, normal steps and ranged shots follow. A push or pull cancels your step.':abilityFirst(state?.version)?'Ability moves land before melee. Normal steps follow, then ranged shots. A push or pull cancels your step. Defeated fighters lose later actions.':stagedRules(state?.version)?'Abilities first, then melee, movement and ranged shots. Defeated fighters lose later actions.':'Attacks land before moves.')+' Two moves to one tile in the same phase cancel. Hold skips your action. Each gold diamond grants one signature use.</p>'+
@@ -298,7 +324,7 @@ function drawSight(){
 function dismissSheet(){
  if(playEdition){
   if($('deckPreview')&&!$('deckPreview').hidden){$('deckDismiss').click();return}
-  if($('searchFighter')){showDeckMenu();return}
+  if($('searchFighter')){cancelDraft();return}
   if($('premades')){$('menuBack').click();return}
   if(room?.hall){room.hall.back();return}
   if($('menuBack')){exitMenu();return}

@@ -1,0 +1,1805 @@
+{
+  "games": 1280,
+  "all": {
+    "byTrigger": {
+      "Commander": {
+        "games": 384,
+        "points": 177.5,
+        "score": 46.2,
+        "entered": 381,
+        "xp": [
+          359,
+          292,
+          208
+        ],
+        "promotions": [
+          316,
+          213,
+          143
+        ],
+        "medianXP": [
+          5,
+          7,
+          8
+        ],
+        "medianPurchase": [
+          7,
+          8,
+          10
+        ],
+        "III": 55.5,
+        "IV": 37.2,
+        "byRound7": 7,
+        "laterTurn": 133
+      },
+      "Warrior": {
+        "games": 384,
+        "points": 184.5,
+        "score": 48,
+        "entered": 381,
+        "xp": [
+          373,
+          341,
+          313
+        ],
+        "promotions": [
+          334,
+          274,
+          205
+        ],
+        "medianXP": [
+          5,
+          6,
+          7
+        ],
+        "medianPurchase": [
+          6,
+          8,
+          9
+        ],
+        "III": 71.4,
+        "IV": 53.4,
+        "byRound7": 3,
+        "laterTurn": 186
+      },
+      "Conqueror": {
+        "games": 384,
+        "points": 188.5,
+        "score": 49.1,
+        "entered": 381,
+        "xp": [
+          382,
+          350,
+          266
+        ],
+        "promotions": [
+          361,
+          267,
+          173
+        ],
+        "medianXP": [
+          4,
+          6,
+          8
+        ],
+        "medianPurchase": [
+          6,
+          8,
+          9
+        ],
+        "III": 69.5,
+        "IV": 45.1,
+        "byRound7": 8,
+        "laterTurn": 159
+      }
+    },
+    "native": {
+      "Commander": {
+        "games": 128,
+        "points": 53,
+        "score": 41.4,
+        "entered": 126,
+        "xp": [
+          117,
+          94,
+          59
+        ],
+        "promotions": [
+          101,
+          66,
+          36
+        ],
+        "medianXP": [
+          5,
+          7,
+          8
+        ],
+        "medianPurchase": [
+          7,
+          8,
+          10
+        ],
+        "III": 51.6,
+        "IV": 28.1,
+        "byRound7": 2,
+        "laterTurn": 35
+      },
+      "Warrior": {
+        "games": 128,
+        "points": 61.5,
+        "score": 48,
+        "entered": 127,
+        "xp": [
+          125,
+          109,
+          99
+        ],
+        "promotions": [
+          104,
+          82,
+          65
+        ],
+        "medianXP": [
+          5,
+          6,
+          7
+        ],
+        "medianPurchase": [
+          7,
+          8,
+          10
+        ],
+        "III": 64.1,
+        "IV": 50.8,
+        "byRound7": 1,
+        "laterTurn": 61
+      },
+      "Conqueror": {
+        "games": 128,
+        "points": 68,
+        "score": 53.1,
+        "entered": 128,
+        "xp": [
+          128,
+          117,
+          97
+        ],
+        "promotions": [
+          125,
+          97,
+          64
+        ],
+        "medianXP": [
+          4,
+          6,
+          7
+        ],
+        "medianPurchase": [
+          6,
+          8,
+          9
+        ],
+        "III": 75.8,
+        "IV": 50,
+        "byRound7": 2,
+        "laterTurn": 60
+      }
+    },
+    "vsCommander": {
+      "Warrior": {
+        "games": {
+          "improved": 71,
+          "unchanged": 252,
+          "declined": 61
+        },
+        "points": 7,
+        "captains": {
+          "improved": 10,
+          "unchanged": 4,
+          "declined": 10
+        }
+      },
+      "Conqueror": {
+        "games": {
+          "improved": 84,
+          "unchanged": 228,
+          "declined": 72
+        },
+        "points": 11,
+        "captains": {
+          "improved": 12,
+          "unchanged": 2,
+          "declined": 10
+        }
+      }
+    },
+    "stalls": {
+      "stalled": 35,
+      "matchEnded": 5,
+      "captainLeft": 9,
+      "hadSkill": 17,
+      "readyOnly": 4,
+      "noReady": 0,
+      "severalTurns": 7,
+      "leftBeforeEnd": 20,
+      "earlySpends": 4,
+      "multipleSpends": 13,
+      "won": 13
+    },
+    "pair": {
+      "games": 128,
+      "points": 50,
+      "score": 39.1,
+      "entered": 126,
+      "xp": [
+        117,
+        102,
+        74
+      ],
+      "promotions": [
+        101,
+        70,
+        44
+      ],
+      "medianXP": [
+        5,
+        7,
+        8
+      ],
+      "medianPurchase": [
+        6,
+        8,
+        10
+      ],
+      "III": 54.7,
+      "IV": 34.4,
+      "byRound7": 3,
+      "laterTurn": 43
+    },
+    "pairChange": {
+      "games": {
+        "improved": 2,
+        "unchanged": 121,
+        "declined": 5
+      },
+      "points": -3,
+      "captains": {
+        "improved": 1,
+        "unchanged": 3,
+        "declined": 4
+      }
+    }
+  },
+  "normal": {
+    "byTrigger": {
+      "Commander": {
+        "games": 288,
+        "points": 130.5,
+        "score": 45.3,
+        "entered": 287,
+        "xp": [
+          269,
+          220,
+          151
+        ],
+        "promotions": [
+          241,
+          157,
+          102
+        ],
+        "medianXP": [
+          5,
+          7,
+          8
+        ],
+        "medianPurchase": [
+          7,
+          8,
+          10
+        ],
+        "III": 54.5,
+        "IV": 35.4,
+        "byRound7": 6,
+        "laterTurn": 96
+      },
+      "Warrior": {
+        "games": 288,
+        "points": 137,
+        "score": 47.6,
+        "entered": 287,
+        "xp": [
+          281,
+          256,
+          234
+        ],
+        "promotions": [
+          251,
+          204,
+          158
+        ],
+        "medianXP": [
+          5,
+          6,
+          7
+        ],
+        "medianPurchase": [
+          6,
+          8,
+          9
+        ],
+        "III": 70.8,
+        "IV": 54.9,
+        "byRound7": 2,
+        "laterTurn": 141
+      },
+      "Conqueror": {
+        "games": 288,
+        "points": 141,
+        "score": 49,
+        "entered": 287,
+        "xp": [
+          286,
+          264,
+          199
+        ],
+        "promotions": [
+          273,
+          201,
+          127
+        ],
+        "medianXP": [
+          4,
+          6,
+          8
+        ],
+        "medianPurchase": [
+          6,
+          7,
+          9
+        ],
+        "III": 69.8,
+        "IV": 44.1,
+        "byRound7": 8,
+        "laterTurn": 116
+      }
+    },
+    "native": {
+      "Commander": {
+        "games": 96,
+        "points": 39.5,
+        "score": 41.1,
+        "entered": 95,
+        "xp": [
+          89,
+          71,
+          41
+        ],
+        "promotions": [
+          78,
+          49,
+          26
+        ],
+        "medianXP": [
+          6,
+          7,
+          8
+        ],
+        "medianPurchase": [
+          7,
+          8,
+          10
+        ],
+        "III": 51,
+        "IV": 27.1,
+        "byRound7": 1,
+        "laterTurn": 26
+      },
+      "Warrior": {
+        "games": 96,
+        "points": 49.5,
+        "score": 51.6,
+        "entered": 96,
+        "xp": [
+          95,
+          82,
+          77
+        ],
+        "promotions": [
+          79,
+          63,
+          51
+        ],
+        "medianXP": [
+          5,
+          6,
+          7
+        ],
+        "medianPurchase": [
+          6,
+          8,
+          10
+        ],
+        "III": 65.6,
+        "IV": 53.1,
+        "byRound7": 1,
+        "laterTurn": 47
+      },
+      "Conqueror": {
+        "games": 96,
+        "points": 50.5,
+        "score": 52.6,
+        "entered": 96,
+        "xp": [
+          96,
+          88,
+          73
+        ],
+        "promotions": [
+          93,
+          72,
+          48
+        ],
+        "medianXP": [
+          4,
+          5.5,
+          7
+        ],
+        "medianPurchase": [
+          6,
+          7,
+          9
+        ],
+        "III": 75,
+        "IV": 50,
+        "byRound7": 2,
+        "laterTurn": 46
+      }
+    },
+    "vsCommander": {
+      "Warrior": {
+        "games": {
+          "improved": 50,
+          "unchanged": 196,
+          "declined": 42
+        },
+        "points": 6.5,
+        "captains": {
+          "improved": 11,
+          "unchanged": 2,
+          "declined": 11
+        }
+      },
+      "Conqueror": {
+        "games": {
+          "improved": 64,
+          "unchanged": 172,
+          "declined": 52
+        },
+        "points": 10.5,
+        "captains": {
+          "improved": 11,
+          "unchanged": 5,
+          "declined": 8
+        }
+      }
+    },
+    "stalls": {
+      "stalled": 30,
+      "matchEnded": 5,
+      "captainLeft": 7,
+      "hadSkill": 15,
+      "readyOnly": 3,
+      "noReady": 0,
+      "severalTurns": 6,
+      "leftBeforeEnd": 16,
+      "earlySpends": 3,
+      "multipleSpends": 13,
+      "won": 12
+    },
+    "pair": {
+      "games": 96,
+      "points": 36.5,
+      "score": 38,
+      "entered": 95,
+      "xp": [
+        89,
+        78,
+        55
+      ],
+      "promotions": [
+        78,
+        54,
+        34
+      ],
+      "medianXP": [
+        6,
+        7,
+        8
+      ],
+      "medianPurchase": [
+        7,
+        8,
+        10
+      ],
+      "III": 56.3,
+      "IV": 35.4,
+      "byRound7": 1,
+      "laterTurn": 33
+    },
+    "pairChange": {
+      "games": {
+        "improved": 1,
+        "unchanged": 91,
+        "declined": 4
+      },
+      "points": -3,
+      "captains": {
+        "improved": 1,
+        "unchanged": 3,
+        "declined": 4
+      }
+    }
+  },
+  "hard": {
+    "byTrigger": {
+      "Commander": {
+        "games": 96,
+        "points": 47,
+        "score": 49,
+        "entered": 94,
+        "xp": [
+          90,
+          72,
+          57
+        ],
+        "promotions": [
+          75,
+          56,
+          41
+        ],
+        "medianXP": [
+          5,
+          6,
+          8
+        ],
+        "medianPurchase": [
+          6,
+          8,
+          10
+        ],
+        "III": 58.3,
+        "IV": 42.7,
+        "byRound7": 1,
+        "laterTurn": 37
+      },
+      "Warrior": {
+        "games": 96,
+        "points": 47.5,
+        "score": 49.5,
+        "entered": 94,
+        "xp": [
+          92,
+          85,
+          79
+        ],
+        "promotions": [
+          83,
+          70,
+          47
+        ],
+        "medianXP": [
+          5,
+          7,
+          8
+        ],
+        "medianPurchase": [
+          7,
+          8,
+          10
+        ],
+        "III": 72.9,
+        "IV": 49,
+        "byRound7": 1,
+        "laterTurn": 45
+      },
+      "Conqueror": {
+        "games": 96,
+        "points": 47.5,
+        "score": 49.5,
+        "entered": 94,
+        "xp": [
+          96,
+          86,
+          67
+        ],
+        "promotions": [
+          88,
+          66,
+          46
+        ],
+        "medianXP": [
+          4,
+          6,
+          8
+        ],
+        "medianPurchase": [
+          6,
+          8,
+          10
+        ],
+        "III": 68.8,
+        "IV": 47.9,
+        "byRound7": 0,
+        "laterTurn": 43
+      }
+    },
+    "native": {
+      "Commander": {
+        "games": 32,
+        "points": 13.5,
+        "score": 42.2,
+        "entered": 31,
+        "xp": [
+          28,
+          23,
+          18
+        ],
+        "promotions": [
+          23,
+          17,
+          10
+        ],
+        "medianXP": [
+          5,
+          6,
+          8
+        ],
+        "medianPurchase": [
+          6,
+          7,
+          9.5
+        ],
+        "III": 53.1,
+        "IV": 31.3,
+        "byRound7": 1,
+        "laterTurn": 9
+      },
+      "Warrior": {
+        "games": 32,
+        "points": 12,
+        "score": 37.5,
+        "entered": 31,
+        "xp": [
+          30,
+          27,
+          22
+        ],
+        "promotions": [
+          25,
+          19,
+          14
+        ],
+        "medianXP": [
+          5,
+          7,
+          8
+        ],
+        "medianPurchase": [
+          7,
+          9,
+          10
+        ],
+        "III": 59.4,
+        "IV": 43.8,
+        "byRound7": 0,
+        "laterTurn": 14
+      },
+      "Conqueror": {
+        "games": 32,
+        "points": 17.5,
+        "score": 54.7,
+        "entered": 32,
+        "xp": [
+          32,
+          29,
+          24
+        ],
+        "promotions": [
+          32,
+          25,
+          16
+        ],
+        "medianXP": [
+          4,
+          6,
+          7
+        ],
+        "medianPurchase": [
+          6,
+          8,
+          10
+        ],
+        "III": 78.1,
+        "IV": 50,
+        "byRound7": 0,
+        "laterTurn": 14
+      }
+    },
+    "vsCommander": {
+      "Warrior": {
+        "games": {
+          "improved": 21,
+          "unchanged": 56,
+          "declined": 19
+        },
+        "points": 0.5,
+        "captains": {
+          "improved": 9,
+          "unchanged": 8,
+          "declined": 7
+        }
+      },
+      "Conqueror": {
+        "games": {
+          "improved": 20,
+          "unchanged": 56,
+          "declined": 20
+        },
+        "points": 0.5,
+        "captains": {
+          "improved": 8,
+          "unchanged": 10,
+          "declined": 6
+        }
+      }
+    },
+    "stalls": {
+      "stalled": 5,
+      "matchEnded": 0,
+      "captainLeft": 2,
+      "hadSkill": 2,
+      "readyOnly": 1,
+      "noReady": 0,
+      "severalTurns": 1,
+      "leftBeforeEnd": 4,
+      "earlySpends": 1,
+      "multipleSpends": 0,
+      "won": 1
+    },
+    "pair": {
+      "games": 32,
+      "points": 13.5,
+      "score": 42.2,
+      "entered": 31,
+      "xp": [
+        28,
+        24,
+        19
+      ],
+      "promotions": [
+        23,
+        16,
+        10
+      ],
+      "medianXP": [
+        5,
+        6,
+        7
+      ],
+      "medianPurchase": [
+        6,
+        7,
+        10
+      ],
+      "III": 50,
+      "IV": 31.3,
+      "byRound7": 2,
+      "laterTurn": 10
+    },
+    "pairChange": {
+      "games": {
+        "improved": 1,
+        "unchanged": 30,
+        "declined": 1
+      },
+      "points": 0,
+      "captains": {
+        "improved": 1,
+        "unchanged": 6,
+        "declined": 1
+      }
+    }
+  },
+  "byNative": {
+    "Commander": {
+      "Commander": {
+        "games": 128,
+        "points": 53,
+        "score": 41.4,
+        "entered": 126,
+        "xp": [
+          117,
+          94,
+          59
+        ],
+        "promotions": [
+          101,
+          66,
+          36
+        ],
+        "medianXP": [
+          5,
+          7,
+          8
+        ],
+        "medianPurchase": [
+          7,
+          8,
+          10
+        ],
+        "III": 51.6,
+        "IV": 28.1,
+        "byRound7": 2,
+        "laterTurn": 35
+      },
+      "Warrior": {
+        "games": 128,
+        "points": 64.5,
+        "score": 50.4,
+        "entered": 126,
+        "xp": [
+          122,
+          111,
+          103
+        ],
+        "promotions": [
+          110,
+          88,
+          65
+        ],
+        "medianXP": [
+          5,
+          6,
+          7
+        ],
+        "medianPurchase": [
+          6,
+          8,
+          9
+        ],
+        "III": 68.8,
+        "IV": 50.8,
+        "byRound7": 1,
+        "laterTurn": 60
+      },
+      "Conqueror": {
+        "games": 128,
+        "points": 60,
+        "score": 46.9,
+        "entered": 126,
+        "xp": [
+          126,
+          117,
+          84
+        ],
+        "promotions": [
+          118,
+          87,
+          52
+        ],
+        "medianXP": [
+          4,
+          6,
+          8
+        ],
+        "medianPurchase": [
+          6,
+          7,
+          9
+        ],
+        "III": 68,
+        "IV": 40.6,
+        "byRound7": 4,
+        "laterTurn": 47
+      }
+    },
+    "Warrior": {
+      "Commander": {
+        "games": 128,
+        "points": 63.5,
+        "score": 49.6,
+        "entered": 127,
+        "xp": [
+          119,
+          89,
+          62
+        ],
+        "promotions": [
+          101,
+          63,
+          42
+        ],
+        "medianXP": [
+          5,
+          7,
+          8
+        ],
+        "medianPurchase": [
+          7,
+          9,
+          10
+        ],
+        "III": 49.2,
+        "IV": 32.8,
+        "byRound7": 0,
+        "laterTurn": 40
+      },
+      "Warrior": {
+        "games": 128,
+        "points": 61.5,
+        "score": 48,
+        "entered": 127,
+        "xp": [
+          125,
+          109,
+          99
+        ],
+        "promotions": [
+          104,
+          82,
+          65
+        ],
+        "medianXP": [
+          5,
+          6,
+          7
+        ],
+        "medianPurchase": [
+          7,
+          8,
+          10
+        ],
+        "III": 64.1,
+        "IV": 50.8,
+        "byRound7": 1,
+        "laterTurn": 61
+      },
+      "Conqueror": {
+        "games": 128,
+        "points": 60.5,
+        "score": 47.3,
+        "entered": 127,
+        "xp": [
+          128,
+          116,
+          85
+        ],
+        "promotions": [
+          118,
+          83,
+          57
+        ],
+        "medianXP": [
+          4,
+          6,
+          8
+        ],
+        "medianPurchase": [
+          6,
+          8,
+          10
+        ],
+        "III": 64.8,
+        "IV": 44.5,
+        "byRound7": 2,
+        "laterTurn": 52
+      }
+    },
+    "Conqueror": {
+      "Commander": {
+        "games": 128,
+        "points": 61,
+        "score": 47.7,
+        "entered": 128,
+        "xp": [
+          123,
+          109,
+          87
+        ],
+        "promotions": [
+          114,
+          84,
+          65
+        ],
+        "medianXP": [
+          5,
+          6,
+          8
+        ],
+        "medianPurchase": [
+          7,
+          8,
+          10
+        ],
+        "III": 65.6,
+        "IV": 50.8,
+        "byRound7": 5,
+        "laterTurn": 58
+      },
+      "Warrior": {
+        "games": 128,
+        "points": 58.5,
+        "score": 45.7,
+        "entered": 128,
+        "xp": [
+          126,
+          121,
+          111
+        ],
+        "promotions": [
+          120,
+          104,
+          75
+        ],
+        "medianXP": [
+          5,
+          6,
+          8
+        ],
+        "medianPurchase": [
+          7,
+          8,
+          10
+        ],
+        "III": 81.3,
+        "IV": 58.6,
+        "byRound7": 1,
+        "laterTurn": 65
+      },
+      "Conqueror": {
+        "games": 128,
+        "points": 68,
+        "score": 53.1,
+        "entered": 128,
+        "xp": [
+          128,
+          117,
+          97
+        ],
+        "promotions": [
+          125,
+          97,
+          64
+        ],
+        "medianXP": [
+          4,
+          6,
+          7
+        ],
+        "medianPurchase": [
+          6,
+          8,
+          9
+        ],
+        "III": 75.8,
+        "IV": 50,
+        "byRound7": 2,
+        "laterTurn": 60
+      }
+    }
+  },
+  "captains": {
+    "achilles": {
+      "role": "Warrior",
+      "first": [
+        3,
+        7,
+        7
+      ],
+      "second": [
+        2,
+        5,
+        3
+      ],
+      "Commander": [
+        6,
+        7,
+        7
+      ],
+      "Warrior": [
+        5,
+        12,
+        10
+      ],
+      "Conqueror": [
+        5,
+        11,
+        9
+      ]
+    },
+    "ahab": {
+      "role": "Warrior",
+      "first": [
+        4,
+        8,
+        5
+      ],
+      "second": [
+        5,
+        5,
+        4
+      ],
+      "Commander": [
+        7.5,
+        6,
+        4
+      ],
+      "Warrior": [
+        9,
+        13,
+        9
+      ],
+      "Conqueror": [
+        8,
+        10,
+        4
+      ]
+    },
+    "aladdin": {
+      "role": "Conqueror",
+      "first": [
+        4,
+        6,
+        4
+      ],
+      "second": [
+        5,
+        8,
+        4
+      ],
+      "Commander": [
+        8.5,
+        3,
+        3
+      ],
+      "Warrior": [
+        6,
+        11,
+        7
+      ],
+      "Conqueror": [
+        9,
+        14,
+        8
+      ]
+    },
+    "ares": {
+      "role": "Warrior",
+      "first": [
+        1.5,
+        7,
+        5
+      ],
+      "second": [
+        4.5,
+        8,
+        4
+      ],
+      "Commander": [
+        8,
+        11,
+        5
+      ],
+      "Warrior": [
+        6,
+        15,
+        9
+      ],
+      "Conqueror": [
+        7.5,
+        11,
+        5
+      ]
+    },
+    "arthur": {
+      "role": "Conqueror",
+      "first": [
+        5,
+        5,
+        4
+      ],
+      "second": [
+        7,
+        6,
+        5
+      ],
+      "Commander": [
+        9.5,
+        12,
+        9
+      ],
+      "Warrior": [
+        9,
+        16,
+        8
+      ],
+      "Conqueror": [
+        12,
+        11,
+        9
+      ]
+    },
+    "david": {
+      "role": "Warrior",
+      "first": [
+        3,
+        4,
+        2
+      ],
+      "second": [
+        2.5,
+        6,
+        2
+      ],
+      "Commander": [
+        6.5,
+        1,
+        1
+      ],
+      "Warrior": [
+        5.5,
+        10,
+        4
+      ],
+      "Conqueror": [
+        5.5,
+        8,
+        5
+      ]
+    },
+    "dracula": {
+      "role": "Warrior",
+      "first": [
+        5,
+        7,
+        7
+      ],
+      "second": [
+        4.5,
+        8,
+        4
+      ],
+      "Commander": [
+        7.5,
+        14,
+        12
+      ],
+      "Warrior": [
+        9.5,
+        15,
+        11
+      ],
+      "Conqueror": [
+        6.5,
+        14,
+        12
+      ]
+    },
+    "frost": {
+      "role": "Commander",
+      "first": [
+        3,
+        6,
+        6
+      ],
+      "second": [
+        2,
+        1,
+        1
+      ],
+      "Commander": [
+        5,
+        7,
+        7
+      ],
+      "Warrior": [
+        6.5,
+        15,
+        10
+      ],
+      "Conqueror": [
+        9,
+        12,
+        10
+      ],
+      "pair": [
+        4,
+        11,
+        9
+      ]
+    },
+    "holmes": {
+      "role": "Commander",
+      "first": [
+        1.5,
+        6,
+        3
+      ],
+      "second": [
+        4,
+        6,
+        5
+      ],
+      "Commander": [
+        5.5,
+        12,
+        8
+      ],
+      "Warrior": [
+        5,
+        12,
+        6
+      ],
+      "Conqueror": [
+        3,
+        12,
+        10
+      ],
+      "pair": [
+        5,
+        13,
+        8
+      ]
+    },
+    "hook": {
+      "role": "Commander",
+      "first": [
+        1.5,
+        5,
+        4
+      ],
+      "second": [
+        3,
+        5,
+        3
+      ],
+      "Commander": [
+        4.5,
+        10,
+        7
+      ],
+      "Warrior": [
+        6.5,
+        15,
+        9
+      ],
+      "Conqueror": [
+        7,
+        12,
+        9
+      ],
+      "pair": [
+        4.5,
+        10,
+        7
+      ]
+    },
+    "leonardo": {
+      "role": "Commander",
+      "first": [
+        2,
+        2,
+        2
+      ],
+      "second": [
+        6,
+        3,
+        0
+      ],
+      "Commander": [
+        8,
+        5,
+        2
+      ],
+      "Warrior": [
+        8,
+        7,
+        4
+      ],
+      "Conqueror": [
+        4.5,
+        7,
+        2
+      ],
+      "pair": [
+        7,
+        6,
+        3
+      ]
+    },
+    "mermaid": {
+      "role": "Commander",
+      "first": [
+        4,
+        2,
+        0
+      ],
+      "second": [
+        2,
+        1,
+        1
+      ],
+      "Commander": [
+        6,
+        3,
+        1
+      ],
+      "Warrior": [
+        8,
+        10,
+        7
+      ],
+      "Conqueror": [
+        7,
+        9,
+        4
+      ],
+      "pair": [
+        6,
+        5,
+        1
+      ]
+    },
+    "monster": {
+      "role": "Commander",
+      "first": [
+        4,
+        2,
+        2
+      ],
+      "second": [
+        1,
+        2,
+        1
+      ],
+      "Commander": [
+        5,
+        4,
+        3
+      ],
+      "Warrior": [
+        9.5,
+        15,
+        10
+      ],
+      "Conqueror": [
+        10,
+        13,
+        7
+      ],
+      "pair": [
+        6,
+        6,
+        5
+      ]
+    },
+    "mulan": {
+      "role": "Conqueror",
+      "first": [
+        4.5,
+        5,
+        4
+      ],
+      "second": [
+        5,
+        4,
+        4
+      ],
+      "Commander": [
+        8,
+        11,
+        9
+      ],
+      "Warrior": [
+        10,
+        13,
+        11
+      ],
+      "Conqueror": [
+        9.5,
+        9,
+        8
+      ]
+    },
+    "nemo": {
+      "role": "Conqueror",
+      "first": [
+        2,
+        4,
+        2
+      ],
+      "second": [
+        2,
+        6,
+        3
+      ],
+      "Commander": [
+        4,
+        6,
+        3
+      ],
+      "Warrior": [
+        3,
+        11,
+        5
+      ],
+      "Conqueror": [
+        4,
+        10,
+        5
+      ]
+    },
+    "nightingale": {
+      "role": "Commander",
+      "first": [
+        4,
+        5,
+        4
+      ],
+      "second": [
+        4,
+        4,
+        2
+      ],
+      "Commander": [
+        8,
+        9,
+        6
+      ],
+      "Warrior": [
+        10,
+        16,
+        13
+      ],
+      "Conqueror": [
+        7,
+        10,
+        8
+      ],
+      "pair": [
+        6.5,
+        13,
+        9
+      ]
+    },
+    "odysseus": {
+      "role": "Conqueror",
+      "first": [
+        6,
+        8,
+        7
+      ],
+      "second": [
+        4,
+        6,
+        3
+      ],
+      "Commander": [
+        8,
+        16,
+        13
+      ],
+      "Warrior": [
+        9,
+        16,
+        13
+      ],
+      "Conqueror": [
+        10,
+        14,
+        10
+      ]
+    },
+    "peter": {
+      "role": "Conqueror",
+      "first": [
+        3,
+        8,
+        4
+      ],
+      "second": [
+        3.5,
+        7,
+        2
+      ],
+      "Commander": [
+        3.5,
+        12,
+        8
+      ],
+      "Warrior": [
+        3.5,
+        12,
+        8
+      ],
+      "Conqueror": [
+        6.5,
+        15,
+        6
+      ]
+    },
+    "reaper": {
+      "role": "Warrior",
+      "first": [
+        3,
+        6,
+        4
+      ],
+      "second": [
+        5,
+        4,
+        4
+      ],
+      "Commander": [
+        10,
+        9,
+        6
+      ],
+      "Warrior": [
+        8,
+        10,
+        8
+      ],
+      "Conqueror": [
+        9.5,
+        9,
+        7
+      ]
+    },
+    "robin": {
+      "role": "Warrior",
+      "first": [
+        3.5,
+        5,
+        2
+      ],
+      "second": [
+        4,
+        3,
+        3
+      ],
+      "Commander": [
+        7,
+        5,
+        3
+      ],
+      "Warrior": [
+        7.5,
+        8,
+        5
+      ],
+      "Conqueror": [
+        7,
+        9,
+        4
+      ]
+    },
+    "tin": {
+      "role": "Conqueror",
+      "first": [
+        4,
+        7,
+        6
+      ],
+      "second": [
+        4.5,
+        6,
+        4
+      ],
+      "Commander": [
+        9.5,
+        11,
+        9
+      ],
+      "Warrior": [
+        9,
+        16,
+        11
+      ],
+      "Conqueror": [
+        8.5,
+        13,
+        10
+      ]
+    },
+    "werewolf": {
+      "role": "Warrior",
+      "first": [
+        3.5,
+        8,
+        5
+      ],
+      "second": [
+        7.5,
+        8,
+        4
+      ],
+      "Commander": [
+        11,
+        9,
+        4
+      ],
+      "Warrior": [
+        11,
+        16,
+        9
+      ],
+      "Conqueror": [
+        11.5,
+        13,
+        11
+      ]
+    },
+    "wukong": {
+      "role": "Conqueror",
+      "first": [
+        6,
+        5,
+        4
+      ],
+      "second": [
+        2.5,
+        6,
+        4
+      ],
+      "Commander": [
+        10,
+        16,
+        11
+      ],
+      "Warrior": [
+        9,
+        16,
+        12
+      ],
+      "Conqueror": [
+        8.5,
+        11,
+        8
+      ]
+    },
+    "zeus": {
+      "role": "Commander",
+      "first": [
+        5,
+        5,
+        1
+      ],
+      "second": [
+        6,
+        4,
+        1
+      ],
+      "Commander": [
+        11,
+        9,
+        2
+      ],
+      "Warrior": [
+        11,
+        13,
+        6
+      ],
+      "Conqueror": [
+        12.5,
+        9,
+        2
+      ],
+      "pair": [
+        11,
+        10,
+        2
+      ]
+    }
+  }
+}

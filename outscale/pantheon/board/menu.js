@@ -31,7 +31,7 @@ function openInvite(){
  const saved=savedSeat(join?.id||/^#resume=(.+)$/.exec(location.hash)?.[1])
  if(saved)startSavedDuel(saved)
  else if(join&&(join.peer||roomOrigin)){
-  if(!join.lobby)chooseDeck('join')
+  if(!join.lobby){setAscensionSelected(false);chooseDeck('join')}
   else if(join.peer)openRoom(join.invite,true)
   else createSavedDuel(join)
  }else if(duelHash()){
@@ -44,15 +44,16 @@ function openInvite(){
 window.addEventListener('hashchange',openInvite)
 function frontDoor(){
  $('lobby').classList.add('front')
+ showRuleChoices()
  $('profiles').classList.toggle('levels',menuStep==='bot')
  if(menuStep==='bot')return showBotMenu()
- $('lobbyTitle').textContent=menuStep==='friends'?'Two players':'Choose your game'
+ $('lobbyTitle').textContent=menuStep==='friends'?(ascensionSelected()?'Ascension · Two players':'Two players'):'Choose your game'
  const choices=menuStep==='friends'?[
   ['Create lobby','Invite an opponent by link.','robin','invite'],
   ['Pass & play','Take turns privately on this device.','mulan','local']
  ]:[
-  ['Play a bot','Choose a difficulty and deck.','odin','bot'],
-  ['Two players','Invite an opponent or share a device.','leonidas','friends']
+  ['Play a bot',ascensionSelected()?'Earn XP for your captain.':'Choose a difficulty and deck.','odin','bot'],
+  ['Two players','Invite a friend or share a device.','leonidas','friends']
  ]
  $('profiles').innerHTML=choices.map(([title,desc,id,value])=>
   '<button data-mode-choice="'+value+'"><img src="'+assets[id]+'" alt=""><span>'+title+'<small>'+desc+'</small></span></button>').join('')
@@ -108,7 +109,7 @@ function showBotMenu(){
  for(const b of $('profiles').children)elementGlyph(b.lastChild,pointer)
  const next=()=>{resetPick();chooseDeck('bot')}
  levelSelect(rivalLevel)
- footnote('Bot duel',pickVerb()+' a level',[['Back',()=>{menuStep='home';render()},'quiet'],['Choose deck',next,'go']])
+ footnote(ascensionSelected()?'Ascension':'Bot duel',pickVerb()+' a level',[['Back',()=>{menuStep='home';render()},'quiet'],['Choose deck',next,'go']])
  const resetPick=bindPicks($('profiles'),b=>levelSelect(b.dataset.level),next,picked=>{
   $('desc').querySelector('span').textContent=pickVerb()+(picked?' again to continue':' a level')
  })
@@ -117,14 +118,19 @@ function chooseDeck(type){
  format=type;deckPick=0
  showDeckMenu()
 }
-function showDeckStrip(list){
+function showDeckStrip(list,appoint){
  const strip=$('deckStrip'),dismiss=$('deckDismiss')
  strip.innerHTML=list.map(k=>'<button aria-expanded="false" aria-controls="deckPreview"><img src="'+assets[k]+'" alt="'+heroName(k)+'"></button>').join('')+
   '<div id="deckPreview" class="card" aria-live="polite" hidden></div>'
- bindFighterPreviews(list,strip.querySelectorAll('button'),$('deckPreview'),dismiss)
+ if(ascensionSelected()){
+  strip.classList.add('ascensionStrip')
+  $('captainLabel').innerHTML='<span>Captain · '+plateName(list[0])+'</span><span>'+pressVerb()+' a fighter for ranks</span>'
+  bindCaptainCards(list,strip.querySelectorAll('button'),appoint)
+ }else bindFighterPreviews(list,strip.querySelectorAll('button'),$('deckPreview'),dismiss)
 }
 function bindFighterPreviews(list,buttons,preview,dismiss){
  preview.hidden=true
+ if(ascensionSelected())return bindCaptainCards(list,buttons)
  let active=null
  function show(i,pinned=false){
   buttons[active]?.setAttribute('aria-expanded',false)
@@ -156,24 +162,38 @@ function bindFighterPreviews(list,buttons,preview,dismiss){
   }
  })
 }
-function showDeckMenu(){
+// Captain swaps here last through a cancelled edit, never through a handoff.
+let cancelDraft
+function showDeckMenu(swaps={}){
+ cancelDraft=()=>showDeckMenu(swaps)
  const label={
   hall:'Duel lobby',local:localFirst?'Player two':'Player one',
   bot:levelName(rivalLevel)+' · Random rival',join:duelInvite(location.hash)?.timed?'3-minute turns':'Two-player duel'
  }[format]
  const entries=presets.map(([name,desc,list],i)=>{
-  return '<button class="preset" data-pick="'+i+'"><img src="'+portraits[list[0]]+'" alt=""><span>'+name+'<small>'+desc+'</small></span></button>'
+  return '<button class="preset" data-pick="'+i+'"><img src="'+portraits[(swaps[i]||list)[0]]+'" alt=""><span>'+name+'<small>'+desc+'</small></span></button>'
  })
- entries.push('<button class="preset custom" data-pick="'+presets.length+'">'+(personal?'<img src="'+portraits[personal[0]]+'" alt="">':'<span class="addDeck">+</span>')+'<span>'+(personal?'My deck':'Build your own')+'<small>'+(personal?'Captain · '+heroName(personal[0]):'Pick ten. Your captain starts in hand.')+'</small></span></button>')
+ const prompt=ascensionSelected()?'All 90 unlocked for the trial. Pick ten.':'Pick ten. Your captain starts in hand.'
+ const custom=swaps[presets.length]||personal
+ entries.push('<button class="preset custom" data-pick="'+presets.length+'">'+(custom?'<img src="'+portraits[custom[0]]+'" alt="">':'<span class="addDeck">+</span>')+'<span>'+(custom?'My deck':'Build your own')+'<small>'+(custom?'Captain · '+heroName(custom[0]):prompt)+'</small></span></button>')
  const hint=format==='join'?'':'<span class="pickHint"></span>'
- showSheet('<div class="sheetTop">Choose a deck <small>'+label+hint+'</small></div><div id="premades">'+entries.join('')+'</div><div id="deckName" aria-live="polite"></div><button id="deckDismiss" aria-label="Close fighter card" tabindex="-1" hidden></button><div id="deckStrip"></div><div class="links tail"><button id="menuBack">Back</button><button id="alter"></button><button id="begin"></button></div>')
+ const title=ascensionSelected()?'Ascension':'Choose a deck'
+ showSheet('<div class="sheetTop">'+title+' <small>'+label+hint+'</small></div><div id="premades">'+entries.join('')+'</div><div id="deckName" aria-live="polite"></div>'+(ascensionSelected()?'<div id="captainLabel" aria-live="polite"></div>':'')+'<button id="deckDismiss" aria-label="Close fighter card" tabindex="-1" hidden></button><div id="deckStrip"></div><div class="links tail"><button id="menuBack">Back</button><button id="alter"></button><button id="begin"></button></div>')
  function select(i){
   if(i===presets.length&&!personal){editPreset([]);return}
   deckPick=i
-  const list=presets[i]?.[2]||personal
+  let list=swaps[i]||presets[i]?.[2]||personal
   $('deckName').textContent=presets[i]?.[0]||'My deck'
   for(const b of $('premades').children)b.setAttribute('aria-pressed',+b.dataset.pick===i)
-  showDeckStrip(list)
+  function appoint(id){
+   list=swaps[i]=[id,...list.filter(k=>k!==id)]
+   const preset=$('premades').children[i]
+   preset.querySelector('img').src=portraits[id]
+   if(i===presets.length)preset.querySelector('small').textContent='Captain · '+heroName(id)
+   showDeckStrip(list,appoint)
+   $('deckStrip').firstChild.focus({preventScroll:true})
+  }
+  showDeckStrip(list,appoint)
   $('alter').textContent=i===presets.length?'Edit deck':'Customize'
   $('alter').onclick=()=>editPreset(list)
   $('begin').textContent=({hall:'Select deck',join:'Join duel',local:localFirst?'Start duel':'Next player',bot:'Start duel'})[format]

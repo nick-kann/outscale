@@ -138,3 +138,25 @@ footer{left:17px;right:17px;gap:6px}
 .pawn.stacked i b{background:linear-gradient(to right,#b7faff,#43b7e5)}
 .pawn.stacked.foe i b{background:linear-gradient(to right,#ffd095,#fd6048)}
 .pawn.stacked i b.lost{background:#423043}
+
+/* Native-grid captain pennants stay attached through a walk or a flank. */
+.pawn :is(.captainRank,.captainAura){position:absolute;image-rendering:pixelated;pointer-events:none}
+.pawn .captainRank{bottom:calc(100% + 6px);left:calc(50% - 15px);z-index:5}
+.pawn.stacked .captainRank{bottom:calc(100% - 11px)}
+.pawn .captainAura{bottom:-8px;left:calc(50% - 34px)}
+
+.promotionLine{display:flex;align-items:center;gap:8px;padding-block:4px;color:#f1dfc7;font-size:15px;line-height:1.08}
+.promotionLine+.promotionLine{border-top:1px solid;border-image:var(--line) 1}
+.promotionLine img{width:38px;image-rendering:pixelated}
+.promotionLine>div{flex:1}
+.promotionLine>div>div{font-size:17px;color:#ffe39c;margin-bottom:2px}
+.promotionLine strong{color:#afebfa;font-weight:500}
+.promotionLine b{float:right;font-weight:500;color:#fff8db}
+.promotionLine.rival strong{color:#ffbc96}
+.promotionLine.rival img{transform:scaleX(-1)}
+@media (min-width:900px) and (min-height:540px) and (min-aspect-ratio:6/5){
+ #events .promotionLine{font-size:1em;padding-block:1em;gap:.7em;line-height:1.2}
+ #events .promotionLine img{width:18%}
+ #events .promotionLine>div>div{font-size:1.05em;margin-bottom:.3em}
+ #events .promotionLine b{display:block;float:none;font-size:.84em}
+}

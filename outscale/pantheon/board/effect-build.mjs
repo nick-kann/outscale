@@ -51,6 +51,8 @@ modules['second/spells']=patch(read('second/scene'),
  ['const p=foot(s.day,...view.hammer)','const p=host.hammerFoot(view.hammer)']).split('function bar(')[0].replace(',load}', '}').replace(/^import .*events.js'$/m,'')
 modules['mythics/signatures']=patch(read('mythics/signatures'),
  ["portrait.src='assets/scene-zeus.webp'","portrait.src=portraits.zeus"],
+ ['function warning(c,s,v,amount){','function warning(c,s,v,amount){\n  if(v.lane==null)return'],
+ ['const p=foot(s.day,3,v.lane),q=', 'if(v.lane==null)return\n    const p=foot(s.day,3,v.lane),q='],
  ['if(!stripe){','if(!portrait.naturalWidth)return\n  if(!stripe){'])
 
 // Replace example-only lookups with participants in this instance's cue.
@@ -58,12 +60,19 @@ modules['journeys/signatures']=read('journeys/signatures')
  .replace('if(v.hits.length)return','if(v.hits.length||v.noReflection)return')
  .replaceAll("v.find('mulan')","v.ally").replace('v.find("r-hercules")','v.frozen')
  .replace("v.find('r-sandman')",'v.reflected').replace("v.find(sleepDust?'r-sandman':'r-mummy')",'v.reflected')
+modules['twelve/signatures']=patch(read('twelve/signatures'),
+ ['if(rise>0){','if(rise>0&&!v.secondary){'])
+modules['crossroads/signatures']=patch(read('crossroads/signatures'),
+ ['const flank=p.amount===4','const flank=v.ascension?p.amount>=3:p.amount===4'])
 // Replace the study's rounded snowbank only in the playable builds.
 const iceWall=readFileSync(new URL('ice-wall.js',import.meta.url),'utf8')
 const fables=read('fables/signatures').replace(/function snowbank[\s\S]*?\n}/,()=>iceWall)
 modules['fables/signatures']=patch(fables,
  ['snowbank(c,x,y,q,reduced?0:t)','iceWall(c,x,y,q,i===1)'],
- ['horse(c,X,y,t/1190)','host.horse(c,X,y,t/1190)'])
+ ['horse(c,X,y,t/1190)','host.horse(c,X,y,t/1190)'],
+ ["if(id==='wolf')for(let n=1;n<=3;n++)","if(id==='wolf')for(let n=1;n<=3&&(!v.ascension||caster.x+n<7);n++)"],
+ ['shield(c,b.x-14,b.y-19,1,mint)','shield(c,b.x-14,b.y-19,v.ascension?3:1,mint)'],
+ ['const saved=v.end[v.target.id]?.aegis','const saved=!v.ascension&&v.end[v.target.id]?.aegis'])
  .replace('shield(c,a.x-13,a.y-19,1,gold)','shield(c,a.x-13,a.y-19,v.caster.shield,gold)')
  .replace("v.by['r-medusa']",'v.interrupter').replace('v.end[v.target.id].sleep','v.end[v.target.id]?.sleep')
 const field=read('second/field')
@@ -136,7 +145,7 @@ export function effectProgram(ids){
    include('ascend/spells',['above','below'])
   }else{
    if(group!=='legends')include(group+'/arrivals',['summon'])
-   include(group+'/signatures',['backdrop','foreground',...(group==='mythics'?['preload']:[])])
+   include(group+'/signatures',['backdrop','foreground',...(group==='mythics'?['preload','rune','spear','returnLife']:[])])
   }
  }
  const code=[...body].map(([key,src])=>'api["'+key+'"]=(()=>{\n'+src+'\nreturn {'+[...used.get(key)]+'}\n})()').join('\n')

@@ -15,8 +15,10 @@ sweep = """async ([cases,side])=>{
  const check=(ok,id)=>{if(!ok)throw Error(id)}
  const ids=Object.keys(fighters)
  check(ids.length===90 && cases.length===90,'incomplete roster')
- await Promise.all(ids.map(id=>fighterMotion.cel(id,'idle',0).image.decode()))
+ // Switching arenas remounts the lobby actors and evicts unused sheets.
+ // Wait for the sheets on the selected map before comparing native pixels.
  arena(!!side)
+ await Promise.all(ids.map(id=>fighterMotion.cel(id,'idle',0).image.decode()))
  // Canvas silently ignores nonfinite coordinates. Check the first storm
  // before its lighting plates are cached, then the sparks on each home tile.
  const ctx=CanvasRenderingContext2D.prototype,fill=ctx.fillRect

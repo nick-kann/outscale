@@ -1,0 +1,11 @@
+{
+ "Trojan": ["odysseus","mulan","peter","aladdin","leonidas","robin","david","medusa","werewolf","athena"],
+ "Fishhook": ["ahab","hook","piper","poseidon","loki","beowulf","robin","mulan","nightingale","medusa"],
+ "Vanish": ["invisible","cheshire","perseus","hermes","aladdin","leonidas","david","nightingale","nemo","tinker"],
+ "Icebox": ["snowqueen","frost","tesla","medusa","hook","piper","robin","mulan","leonidas","werewolf"],
+ "Duel": ["achilles","hook","piper","genghis","medusa","mulan","leonidas","robin","nightingale","david"],
+ "Mirrors": ["perseus","musashi","midas","billy","cheshire","lupin","david","athena","nightingale","aladdin"],
+ "Keelhaul": ["hook","ahab","piper","poseidon","loki","beowulf","robin","mulan","nightingale","medusa"],
+ "Tripwire": ["piper","frost","tesla","medusa","hook","snowqueen","robin","mulan","leonidas","werewolf"],
+ "Shellgame": ["baba","mulan","aladdin","tin","medusa","hermes","robin","nightingale","peter","david"]
+}

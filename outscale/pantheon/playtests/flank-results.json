@@ -1,0 +1,140 @@
+{
+  "poolSingle": {
+    "games": 192,
+    "active": 158,
+    "exposed": 6,
+    "decks": {
+      "Duel": {
+        "games": 64,
+        "active": 56,
+        "exposed": 3,
+        "kills": 1,
+        "score": 55.5
+      },
+      "Phalanx": {
+        "games": 64,
+        "active": 56,
+        "exposed": 2,
+        "kills": 2,
+        "score": 50
+      },
+      "Breakaway": {
+        "games": 64,
+        "active": 46,
+        "exposed": 1,
+        "kills": 0,
+        "score": 73.4
+      }
+    },
+    "turns": 1072,
+    "open": 6,
+    "tries": 4,
+    "kills": 3,
+    "couldScore": 1,
+    "choseGoal": 1,
+    "diagonal": 0,
+    "near": 53,
+    "setup": 27,
+    "score": 59.6
+  },
+  "flankersSingle": {
+    "games": 128,
+    "active": 86,
+    "exposed": 4,
+    "decks": {
+      "Duel": {
+        "games": 64,
+        "active": 42,
+        "exposed": 1,
+        "kills": 1,
+        "score": 50.8
+      },
+      "Phalanx": {
+        "games": 64,
+        "active": 44,
+        "exposed": 3,
+        "kills": 3,
+        "score": 42.2
+      }
+    },
+    "turns": 582,
+    "open": 4,
+    "tries": 4,
+    "kills": 4,
+    "couldScore": 0,
+    "choseGoal": 0,
+    "diagonal": 0,
+    "near": 21,
+    "setup": 13,
+    "score": 46.5
+  },
+  "poolWide": {
+    "games": 192,
+    "active": 158,
+    "exposed": 42,
+    "decks": {
+      "Duel": {
+        "games": 64,
+        "active": 56,
+        "exposed": 22,
+        "kills": 16,
+        "score": 48.4
+      },
+      "Phalanx": {
+        "games": 64,
+        "active": 56,
+        "exposed": 12,
+        "kills": 9,
+        "score": 46.1
+      },
+      "Breakaway": {
+        "games": 64,
+        "active": 46,
+        "exposed": 8,
+        "kills": 6,
+        "score": 66.4
+      }
+    },
+    "turns": 1027,
+    "open": 46,
+    "tries": 43,
+    "kills": 31,
+    "couldScore": 2,
+    "choseGoal": 2,
+    "diagonal": 29,
+    "near": 132,
+    "setup": 69,
+    "score": 53.6
+  },
+  "flankersWide": {
+    "games": 128,
+    "active": 86,
+    "exposed": 21,
+    "decks": {
+      "Duel": {
+        "games": 64,
+        "active": 42,
+        "exposed": 8,
+        "kills": 5,
+        "score": 48.4
+      },
+      "Phalanx": {
+        "games": 64,
+        "active": 44,
+        "exposed": 13,
+        "kills": 11,
+        "score": 35.9
+      }
+    },
+    "turns": 562,
+    "open": 23,
+    "tries": 21,
+    "kills": 16,
+    "couldScore": 2,
+    "choseGoal": 2,
+    "diagonal": 15,
+    "near": 71,
+    "setup": 42,
+    "score": 42.2
+  }
+}

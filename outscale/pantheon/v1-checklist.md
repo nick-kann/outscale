@@ -1,10 +1,12 @@
 # OUTSCALE · Pantheon · V1 checklist
 
+**Archive of the retired eight-card prototype.** For the current 90-fighter board, use the [Captain Lab review checklist](captains.md#review-checklist) and [shared board handoff](PANTHEON-HANDOFF.md).
+
 [Agent handoff](README.md) · [Roadmap](../roadmap.md#devlog-and-backlog) · [Frozen rules](pantheon-1.md) · [All 17 cards](pantheon-1.md#cards) · [Product direction](concept.md#direction-for-the-prototype)
 
 **Proposed V1 milestone.** A player can start a practice match immediately or send a friend a private link. Both can play a full duel on a phone or desktop, understand the result and rematch. Start with the 17 designed fighters available to both players, three preset decks and a simple deck editor. Use the neutral Colosseum. Keep the full 90 for the wider release.
 
-**Current status.** The homepage links to [Pantheon Beta](https://playoutscale.com/?pantheon=1) for practice against the General. See the [handoff](README.md) for deployment and checks. The section 3 exit test still needs a new player. Sections 4–7 take it to a shareable V1. The [roadmap](../roadmap.md#devlog-and-backlog) sets priorities.
+**Status when archived.** The original prototype still needed a newcomer for the section 3 exit test. The remaining items below describe that prototype.
 
 ## Already done
 

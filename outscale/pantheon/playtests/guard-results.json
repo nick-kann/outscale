@@ -1,0 +1,101 @@
+{
+  "games": 576,
+  "decks": {
+    "Duel": {
+      "all": {
+        "games": 128,
+        "score": 52,
+        "heel": 13,
+        "guarded": 35,
+        "cross": 14
+      },
+      "full": {
+        "games": 64,
+        "score": 45.3,
+        "heel": 8,
+        "guarded": 19,
+        "cross": 9
+      },
+      "four": {
+        "games": 64,
+        "score": 58.6,
+        "heel": 5,
+        "guarded": 16,
+        "cross": 5
+      }
+    },
+    "Flank": {
+      "all": {
+        "games": 64,
+        "score": 50,
+        "heel": 2,
+        "guarded": 6,
+        "cross": 10
+      },
+      "full": {
+        "games": 64,
+        "score": 50,
+        "heel": 2,
+        "guarded": 6,
+        "cross": 10
+      }
+    },
+    "Keelhaul": {
+      "all": {
+        "games": 128,
+        "score": 45.7,
+        "cast": 99
+      },
+      "full": {
+        "games": 64,
+        "score": 44.5,
+        "cast": 49
+      },
+      "four": {
+        "games": 64,
+        "score": 46.9,
+        "cast": 50
+      }
+    },
+    "Broadside": {
+      "all": {
+        "games": 128,
+        "score": 48,
+        "cast": 80
+      },
+      "full": {
+        "games": 64,
+        "score": 46.9,
+        "cast": 38
+      },
+      "four": {
+        "games": 64,
+        "score": 49.2,
+        "cast": 42
+      }
+    },
+    "Parts": {
+      "all": {
+        "games": 128,
+        "score": 46.9,
+        "graft": 82,
+        "both": 39,
+        "used": 58
+      },
+      "full": {
+        "games": 64,
+        "score": 52.3,
+        "graft": 40,
+        "both": 20,
+        "used": 29
+      },
+      "four": {
+        "games": 64,
+        "score": 41.4,
+        "graft": 42,
+        "both": 19,
+        "used": 29
+      }
+    }
+  }
+}

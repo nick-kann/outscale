@@ -4,6 +4,7 @@ import {isRoomCode} from '../duel-identity.mjs'
 import {gameService,Rejected} from './game.mjs'
 
 const service=gameService(core)
+const versions=[core.previousRulesVersion,core.lastRulesVersion,core.eventRulesVersion,core.balanceRulesVersion,core.allyRulesVersion,core.stageRulesVersion,core.aimRulesVersion,core.returnRulesVersion,core.travelRulesVersion,core.rulesVersion,core.captainRulesVersion]
 const ticket=s=>typeof s==='string'&&/^[0-9a-f]{32}$/.test(s)
 async function digest(token){
  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))
@@ -46,8 +47,8 @@ export default {
    if(req.method!=='POST'||!req.headers.get('Content-Type')?.startsWith('application/json'))return fail('request')
    if(!(Number(req.headers.get('Content-Length'))>0&&Number(req.headers.get('Content-Length'))<=16384))return fail('size',413)
    const cmd=await req.json().catch(()=>null)
-   if(!ticket(cmd?.token)||cmd.version!==core.rulesVersion&&
-      (![core.previousRulesVersion,core.lastRulesVersion,core.eventRulesVersion,core.balanceRulesVersion,core.allyRulesVersion,core.stageRulesVersion,core.aimRulesVersion,core.returnRulesVersion,core.travelRulesVersion].includes(cmd.version)||cmd.type==='create'))return fail('version')
+   if(!ticket(cmd?.token)||!versions.includes(cmd.version)||
+      cmd.type==='create'&&![core.rulesVersion,core.captainRulesVersion].includes(cmd.version))return fail('version')
    if(cmd.type==='create'||cmd.type==='join'){
     cmd.approval=isRoomCode(room)
     if(cmd.approval){
@@ -99,8 +100,10 @@ export class DuelRoom extends DurableObject {
    changed=true
   }
   // Updated clients may finish old rooms. An old client cannot enter a new room.
-  const versions=[core.previousRulesVersion,core.lastRulesVersion,core.eventRulesVersion,core.balanceRulesVersion,core.allyRulesVersion,core.stageRulesVersion,core.aimRulesVersion,core.returnRulesVersion,core.travelRulesVersion,core.rulesVersion]
-  if(!versions.includes(r.version)||cmd.type!=='watch'&&versions.indexOf(cmd.version)<versions.indexOf(r.version))return fail('version',409)
+  // Guests know only the code. A current Beta client can advertise support
+  // for Ascension, then use the host's version for every subsequent command.
+  const supports=cmd.version===core.rulesVersion&&cmd.supports===core.captainRulesVersion?cmd.supports:cmd.version
+  if(!versions.includes(r.version)||cmd.type!=='watch'&&versions.indexOf(supports)<versions.indexOf(r.version))return fail('version',409)
   let side=r.tokens.indexOf(cmd.token)
   if(side===-1){
    if(cmd.type==='create')return fail('taken',409)

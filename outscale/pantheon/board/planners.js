@@ -4,12 +4,13 @@ const policies=['current','tactics','lookahead','mcts']
 const botNames={current:'Current',tactics:'Tactics',lookahead:'Lookahead',mcts:'Tree search'}
 const bestIndex=arr=>arr.reduce((i,x,j)=>x>arr[i]?j:i,0)
 const leftOf=g=>g.foe?6:0
-function tacticalBoard(v,s,index=boardIndex(v.board,v.marks,v.teams,eventAt(v.map,v.round))){
+function tacticalBoard(v,s,index=boardIndex(v.board,v.marks,v.teams,eventAt(v.map,v.round),v.version)){
  const {board,marks,round}=v,us=index.sides[s],them=index.sides[1-s]
  const goals=new Set()
  for(const u of them)if(progressOf(u)===5)
   for(const a of legal(board,u,round,index))if(a.to!==undefined&&X(a.to)===6-leftOf(u))goals.add(a.to)
- const lanes=round<=12&&us.length<5?freeHomes(board,s,index):[]
+ const deployed=deploymentCount(us)+coffinSlot(marks,s),capacity=deploymentLimit(v.version)
+ const lanes=round<=12&&deployed<capacity?freeHomes(board,s,index):[]
  const hasHorse=us.some(u=>u.ready&&baseId(u.id)==='odysseus'&&round<=12)
  // Forecast forward steps using only the public board.
  const lanesAhead=them.filter(t=>!t.frozen).map(t=>t.k+forward(t)).filter(k=>!index.walls.has(k))
@@ -19,18 +20,20 @@ function tacticalBoard(v,s,index=boardIndex(v.board,v.marks,v.teams,eventAt(v.ma
   if(options.some(o=>isBasic(o)&&o.victim))return options.filter(o=>!o.tileShot||goals.has(o.k))
   return options
  })
- const advancing=them.some(t=>cards[t.id][4]===3&&progressOf(t)>0)
+ const advancing=them.some(t=>basicRange(t)===3&&progressOf(t)>0)
  const warning=marks.find(m=>m.kind==='palm'&&m.due!==false&&Number(m.foe)!==s)
  const palm=warning&&board[warning.id]&&palmResponse(board[warning.id],us,all)
- const marked=k=>marks.some(m=>!m.due&&Number(m.foe)!==s&&m.lane===Y(k))
+ const marked=k=>marks.some(m=>Number(m.foe)!==s&&(
+  evolutionRules(v.version)?m.kind==='odin'&&(m.lane===Y(k)||m.column===X(k)):!m.due&&m.lane===Y(k)))
  const memo=new Map(),exposed=[]
  function options(style,hand){
   const key=hasHorse?style.name+hand.join(','):style
   if(memo.has(key))return memo.get(key)
   const list=us.map((u,i)=>(hasHorse&&baseId(u.id)==='odysseus'?legal(board,u,round,index,hand):all[i]).map((o,ordinal)=>{
    const k=o.to??u.k,goal=X(k)===6-leftOf(u),stop=goals.has(k)
-   const dodge=u.hp<=3&&marked(u.k)&&!marked(k)
-   const bad=u.hp<=3&&marked(k)
+   const impact=evolutionRules(v.version)&&!o.skill?u.k:k
+   const dodge=u.hp<=3&&marked(u.k)&&!marked(impact)
+   const bad=u.hp<=3&&marked(impact)
    if(advancing||style===styles.rush)exposed[i]??=volleyRisk(u,them,board,index.tiles)>=u.hp
    let w=orderWeight(u,o,board,style,round,marks,index,exposed[i])
    // Resolve the previous Gungnir before claiming a crossing. Preserve
@@ -51,7 +54,7 @@ function tacticalBoard(v,s,index=boardIndex(v.board,v.marks,v.teams,eventAt(v.ma
     // Take the shot before a fatal volley. Keep a way to protect an
     // exposed ally and consider removing a shooter ahead of a runner.
     if(exposed[i]&&!goal&&!stop&&o.kind==='walk'&&!o.skill&&style!==styles.rush)w-=9
-    if(o.hits?.some(h=>cards[h.victim][4]===3))w+=4
+    if(o.hits?.some(h=>basicRange(board[h.victim])===3))w+=4
     if(o.kind==='shield'||o.kind==='heal'){
      const ally=board[o.victim]
      if(volleyRisk(ally,them,board,index.tiles)>=ally.hp)w+=12
@@ -71,17 +74,19 @@ function tacticalBoard(v,s,index=boardIndex(v.board,v.marks,v.teams,eventAt(v.ma
   let danger=-1,reach=0
   for(const u of them)if(Y(u.k)===y){
    danger=Math.max(danger,progressOf(u))
-   reach=Math.max(reach,cards[u.id][4])
+   reach=Math.max(reach,basicRange(u))
   }
-  lanesByY[y]={danger,reach,friend:us.some(u=>Y(u.k)===y),near:us.some(u=>distance(u.k,home)<=2)}
+  const entry=home+(s?-1:1)
+  const road=evolutionRules(v.version)&&marks.some(m=>m.kind==='highway'&&m.k===entry)
+  lanesByY[y]={danger,reach,road,friend:us.some(u=>Y(u.k)===y),near:us.some(u=>distance(u.k,home)<=2)}
  }
- return {board,round,energy:v.teams[s].energy,s,us,them,lanes,options,lanesByY,palm,advancing}
+ return {board,round,deployed,capacity,upgrade:promotionCost(v,s),captain:v.teams[s].rank&&v.teams[s].captain,energy:v.teams[s].energy,s,us,them,lanes,options,lanesByY,palm,advancing}
 }
 function dropKey(drops){
  return drops.map(u=>u.id+':'+u.k).sort().join(',')
 }
 function moveKey(plan){
- return Object.keys(plan.orders).sort().map(id=>{
+ return (plan.promote?'^':'')+Object.keys(plan.orders).sort().map(id=>{
   const a=plan.orders[id];return id+':'+optionKey(a)
  }).join(',')+'|'+dropKey(plan.drops)
 }
@@ -96,6 +101,10 @@ function tacticalPlans(ctx,hand,style,rand,limit,mixed=false,light=false){
  const imminent=!light&&pool.length&&!palm&&them.some(t=>t.ready&&baseId(t.id)==='buddha')
  const canSave=!light&&round<12&&pool.length&&(imminent||hand.some(t=>cards[t][1]>energy))
  const seeds=[{}],special=[],seen=new Set(),out=[]
+ // Keep a spending alternative even when the board is full. Charge
+ // passenger costs first so neither the tree nor a bot can overdraw.
+ const upgrade=ctx.upgrade<=energy?ctx.upgrade:0
+ if(upgrade)seeds.push({})
  const start=options(style,hand)
  const indices=us.map((u,i)=>i)
  const followers=indices.filter(j=>start[j].some(a=>a.o.follow))
@@ -141,7 +150,8 @@ function tacticalPlans(ctx,hand,style,rand,limit,mixed=false,light=false){
     const o=a.o
     if(o.follow)continue
     if(o.to!=null&&reserved[o.to]===i||o.landing!=null&&reserved[o.landing]===i)continue
-    if(o.link&&orders[o.link]||((o.passenger||o.revive)&&us.length+extra>=5))continue
+    if(o.kind==='monte'&&(reserved[o.k]===i||reserved[o.second]===i))continue
+    if(o.link&&orders[o.link]||((o.passenger||o.revive)&&ctx.deployed+extra>=ctx.capacity))continue
     let val=rule.ordinary||rule.rescue&&a.priority===5?a.ordinary:a.w
     if(rule.brace&&o.kind==='hold')val+=1500
     if(j===rule.i&&rule.forced.o===o)val+=2000
@@ -155,6 +165,7 @@ function tacticalPlans(ctx,hand,style,rand,limit,mixed=false,light=false){
     if(rank>best){best=rank;chosen=o;raw=a.w;choicesByFighter[j]=a.ordinal}
    }
    orders[us[j].id]=chosen
+   if(chosen.kind==='monte')reserved[chosen.k]=reserved[chosen.second]=i
    if(chosen.to!=null)reserved[chosen.to]=i
    if(chosen.landing!=null)reserved[chosen.landing]=i
    if(chosen.passenger){passenger=chosen.passenger;left-=cards[passenger][1]}
@@ -194,19 +205,22 @@ function tacticalPlans(ctx,hand,style,rand,limit,mixed=false,light=false){
     if(!changed)break
    }
   }
+  const promote=!!upgrade&&left>=upgrade&&i%2===0
+  if(promote)left-=upgrade
   const save=rule.save||(!light&&i>=seeds.length&&i%8===7)
   const used=pool.length?new Set():null
-  while(!save&&pool.length&&us.length+extra+drops.length<5){
+  while(!save&&pool.length&&ctx.deployed+extra+drops.length<ctx.capacity){
    let best=-Infinity,id,k
    for(const type of pool){
     const [,cost,hp,atk,r]=cards[type]
     if(type===passenger||cost>left||used.has(type))continue
     for(const home of lanes){
      if(reserved[home]===i)continue
-     const {danger,reach,friend,near}=lanesByY[Y(home)]
-     let rank=hp+atk+r+rand()*(i?8:2)-(friend?2:0)
+     const {danger,reach,road,friend,near}=lanesByY[Y(home)]
+     let rank=hp+atk+r+rand()*(i?8:2)-(friend?2:0)+(road?5:0)
      // Line up covering fire immediately. Flank a longer weapon instead
      // of sending a runner straight down its file. Urgent blocks still win.
+     if(type===ctx.captain)rank+=5
      if(which===styles.rush)rank+=4*r-.6*cost+(reach===0?0:r>=reach?3:-4)
      if(which===styles.defense)rank+=2*r+1.8*danger
      if(which===styles.build)rank+=.6*cost+(near?1:0)+(danger>=3?11:0)+(round<=3&&cost<=3?4:0)
@@ -225,12 +239,12 @@ function tacticalPlans(ctx,hand,style,rand,limit,mixed=false,light=false){
    used.add(id);reserved[k]=i;drops.push(spawn(id,k,!!s));left-=cards[id][1];value+=best
    if(i>=seeds.length&&i%4===2)break
   }
-  const key=light&&!linked&&!passenger?choicesByFighter.join(',')+'|'+dropKey(drops):moveKey({orders,drops})
+  const key=light&&!linked&&!passenger?(promote?'^':'')+choicesByFighter.join(',')+'|'+dropKey(drops):moveKey({orders,drops,promote})
   if(seen.has(key))continue
   seen.add(key)
   // Light rollouts stop at the limit. They never enter the diversity shortlist.
   if(light){
-   out.push({orders,drops,key})
+   out.push({orders,drops,...(promote?{promote}:{}),key})
    if(out.length>=limit)break
    continue
   }
@@ -238,7 +252,7 @@ function tacticalPlans(ctx,hand,style,rand,limit,mixed=false,light=false){
    const o=orders[us[j].id]
    return o.hits?o.victim||'multi':o.kind==='walk'?(X(o.to)-X(us[j].k))+'/'+(Y(o.to)-Y(us[j].k)):o.kind
   }).join(';')+'|'+drops.map(u=>u.id).join(',')
-  out.push({orders,drops,key,tag,value,keep:i<seeds.length||i===0})
+  out.push({orders,drops,...(promote?{promote}:{}),key,tag,value,keep:i<seeds.length||i===0})
  }
  if(out.length<=limit)return out
  const pinned=out.filter(a=>a.keep).slice(0,limit)
@@ -271,14 +285,14 @@ function futureHand(team,hand,result,side,deck,round,rand){
   const pool=deck.filter(id=>!played.includes(id)&&!left.includes(id))
   if(pool.length)left.push(pool[Math.floor(rand()*pool.length)])
  }
- return {hand:left,team:{energy:Math.min(9,result.energy[side]+(round<12?3:0)),dead:result.dead[side],count:left.length,captain:team.captain,played}}
+ return {hand:left,team:{...result.progress?.[side],energy:Math.min(9,result.energy[side]+(round<12?3:0)),dead:result.dead[side],count:left.length,captain:team.captain,played}}
 }
 const unknownPool=Object.keys(fighters)
 function nextPosition(v,boardResult,ownHand,otherHand,a,b,deck,rand){
  const s=v.seat
  const us=futureHand(v.teams[s],ownHand,boardResult,s,deck,v.round,rand)
  const enemy=futureHand(v.teams[1-s],otherHand,boardResult,1-s,unknownPool,v.round,rand)
- return {map:v.map,round:v.round+1,board:boardResult.final,marks:boardResult.marks,seat:s,
+ return {version:v.version,map:v.map,round:v.round+1,board:boardResult.final,marks:boardResult.marks,seat:s,
   hand:us.hand,rival:enemy.hand,teams:s?[enemy.team,us.team]:[us.team,enemy.team]}
 }
 function sampleIndex(probs,r){
@@ -375,7 +389,7 @@ function treePlan(v,root,style,deck,rand,stats,iterations=672){
   if(!arms.has(key)){
    // A history fixes the board, marks and energy. Cache their legal choices
    // locally, keeping sampled hands and bandit rewards separate.
-   h.index??=boardIndex(p.board,p.marks,p.teams,eventAt(p.map,p.round))
+   h.index??=boardIndex(p.board,p.marks,p.teams,eventAt(p.map,p.round),p.version)
    h.tactics[side]??=tacticalBoard(p,side,h.index)
    const plans=tacticalPlans(h.tactics[side],hand,side===s?style:styles.rush,rand,3,false,true)
    arms.set(key,band(plans))
@@ -426,6 +440,7 @@ function treePlan(v,root,style,deck,rand,stats,iterations=672){
  return root.ours[bestIndex(Array.from(self.counts,(n,i)=>n+.2*self.reward[i]/Math.max(n,1)))]
 }
 function runBot(method,view,profile,seed,ownDeck,stats,limit){
+ view=guessMonte(view,seed)
  if(method==='current')return chooseBot(view,profile,seed)
  if(!policies.includes(method))throw Error('Unknown policy')
  const style=styles[profile],rand=randomStream(seed)
@@ -440,5 +455,5 @@ function runBot(method,view,profile,seed,ownDeck,stats,limit){
    plan=root.ours[sampleIndex(mix,rand)]
   }
  }
- return {orders:plan.orders,drops:plan.drops}
+ return playablePlan(plan)
 }

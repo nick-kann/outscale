@@ -17,7 +17,7 @@ function pose(u,board){
  const dy=crowded?above?(below?0:min(2,pad)):-pad:0
  const barX=round(-dir*(width/2-4)-dx)
  const barY=round(mid(k)[1]-y-dy)
- const length=min(round(depth)-6,max(27,4*cards[u.id][2]+1))
+ const length=min(round(depth)-6,max(27,4*maxHearts(u)+1))
  return {x:round(x)+dx,y:round(y)+dy,dx,dy,size,crowded,barX,barY,length}
 }
 function fitBar(el,p){

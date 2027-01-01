@@ -1,3 +1,8 @@
+// Use the projected instance key, including all Monte aliases. Base names
+// are for art selection only and cannot distinguish two visible bodies.
+function effectBody(u,foe){
+ return !foe?u.id:u.id.startsWith('r-')?u.id.slice(2):'r-'+u.id
+}
 // Schedule each signature once, where its result becomes visible. Only the
 // projected replay and public markers from the preceding round enter here.
 function scoreEffects(reel,projected,before){
@@ -26,9 +31,31 @@ function scoreEffects(reel,projected,before){
   const cast=castFor(key)
   if(!cast)continue
   const id=baseId(key)
+  if(inAscension()){
+   if(['mermaid','reaper','wukong','alexander'].includes(id))continue
+   // A linked shot is an attack by the passenger. Play Bent Light on
+   // that volley, suppressing the duplicate generic arrow.
+   if(id==='einstein'){
+    const link=projected.orders[key].link
+    const shot=reel.find(b=>b.type==='attack'&&b.data.some(h=>h.id===link&&!h.skill&&!h.miss))
+    if(shot){
+     cue(shot,key)
+     const fx=shot.effects.find(e=>e.key===key)
+     const arrow=shot.data.find(h=>h.id===link&&!h.skill)
+     if(fx&&fx.v.hits.length){
+      fx.v.target=fx.v.hits[0].unit
+      arrow.bent=true
+     }
+    }
+    continue
+   }
+  }
   const strike=reel.find(b=>b.type==='attack'&&b.data.some(h=>h.id===key&&h.skill))
   const motion=reel.find(b=>b.type==='move'&&b.data.moves.some(m=>m.source===key))
   const late=reel.find(b=>b.type==='delayed'&&b.data.some(e=>e.id===key))
+  // A miss uses the locked tile and the ordinary missed-shot path.
+  if(inAscension()&&strike&&['david','apollo','witch','ahab','hades','genghis','dracula'].includes(id)&&
+   !strike.data.some(h=>h.id===key&&!h.miss))continue
   // Animate the dash during travel, then show contact from the landing.
   const dash=projected.movesFirst&&motion&&strike&&motion.data.moves.some(m=>m.source===key&&m.phase==='ability')
   // Roll the horse in once, on the public arrival beat.
@@ -38,11 +65,33 @@ function scoreEffects(reel,projected,before){
  for(const key of projected.fired)if(passive(key)){
   const id=baseId(key)
   const hit=reel.find(b=>b.type==='damage'&&b.data.includes(key))
+  if(id==='ra'&&inAscension()){
+   for(const b of reel)if(b.type==='damage'&&b.data.some(v=>projected.saved.includes(v)&&b.board[v].foe===projected.opening[key].foe)){
+    cue(b,key)
+    const fx=b.effects.find(e=>e.key===key)
+    if(fx)fx.v.saved=fx.v.saved.filter(u=>b.data.includes(effectBody(u,fx.foe)))
+   }
+   continue
+  }
+  if(id==='tin'&&inAscension()){
+   const volley=reel.find(b=>b.type==='attack'&&b.data.some(a=>a.v===key&&!a.miss&&
+    distance(a.origin??b.board[a.id]?.k,b.board[key].k)>1))
+   cue(volley,key)
+   continue
+  }
   cue(id==='werewolf'?reel.find(b=>b.type==='attack'&&b.data.some(h=>h.id===key))||hit:hit,key)
  }
  for(const m of before){
   if(!['trap','hammer','odin','palm'].includes(m.kind))continue
   const key=m.id||uid('odin',m.foe)
+  if(inAscension()&&m.kind==='trap'){
+   // Several coils may fire on different stages. A slide can carry a
+   // target past the trap, so match its entry, not its final position.
+   for(const b of reel)if(b.type==='delayed'&&b.data.some(e=>e.phase==='trap'&&e.id===key&&
+    projected.steps.some(step=>step.id===e.target&&!step.clash&&step.to===m.k&&
+     (step.phase==='step'||step.phase==='slide'?2:0)===e.stage)))cue(b,key,'next',m)
+   continue
+  }
   const b=reel.find(b=>b.type==='delayed'&&(b.due?.includes(key)||b.data.some(e=>e.id===key&&e.phase===m.kind)))
   if(b)cue(b,key,'next',m)
  }
@@ -95,7 +144,7 @@ function effectView(id,r,before,phase,mark){
  const positions=mark?.kind==='trap'?(r.events.some(e=>e.id===id&&e.phase==='trap'&&e.stage===0)?r.preMelee:r.moved):r.beforeReturns||r.moved
  for(const u of units(r.opening)){
   const k=next?(positions[u.id]?.k??u.k):u.k
-  by[u.id]={...u,k,x:X(k),y:Y(k),name:baseId(u.id),max:cards[u.id][2],start:u.hp,
+  by[u.id]={...u,k,x:X(k),y:Y(k),name:baseId(u.id),max:maxHearts(u),start:u.hp,
    armor:(u.aegis||0)+(r.shields[u.id]||0),shield:r.shields[u.id]||0,final:r.hits[u.id]?.hp}
  }
  const find=key=>by[key],caster=find(id),list=Object.values(by)
@@ -112,7 +161,8 @@ function effectView(id,r,before,phase,mark){
   if(!find(e.id))return false
   if(!['hit','quick'].includes(e.phase)&&e.id!==id)return false
   if(id==='genie'&&order.choice==='Power')return e.id===target.id&&e.phase==='hit'
-  if(id==='einstein')return e.id===link.id
+  if(id==='einstein')return e.id===link?.id
+  if(inAscension()&&['leonidas','tin'].includes(id))return false
   if(id==='athena')return e.target===target.id
   if(id==='perseus')return e.target===id||e.id===id
   if(id==='tin'||id==='tortoise'||id==='cheshire')return e.target===id
@@ -120,7 +170,8 @@ function effectView(id,r,before,phase,mark){
   return e.id===id
  }
  const hits=ev.filter(relevant).map(e=>{
-  const war=id==='ares',at=war?1280:e.spirit?1030:id==='hercules'?e.target===order.other?905:695:id==='wukong'?883:858
+  const delayed=inAscension()&&({napoleon:1197,einstein:1020,mowgli:1150})[id]
+  const war=id==='ares',at=delayed|| (war?1280:e.spirit?1030:id==='hercules'?e.target===order.other?905:695:id==='wukong'?883:858)
   return {...e,unit:find(e.target),from:find(e.id),at,time:at,war,
    kind:e.amount===3?'staff':'clone'}
  })
@@ -133,7 +184,8 @@ function effectView(id,r,before,phase,mark){
   (id==='santa'?group.includes(find(key)):key===(id==='dracula'?id:target?.id)))
   .map(([key,n],i)=>({unit:find(key),n,at:id==='santa'?984+i*148:751}))
  const marks=r.marks.filter(m=>m.id===id)
- const prior=before.filter(m=>id==='wolf'?m.kind==='cover':m.id===id&&(!m.target||find(m.target)))
+ const prior=before.filter(m=>id==='wolf'?m.kind==='cover'&&(!inAscension()||
+  Y(m.k)===caster.y&&m.k>caster.k&&m.k<=caster.k+3):m.id===id&&(!m.target||find(m.target)))
  const visibleOrders=Object.fromEntries(Object.entries(r.orders).filter(([who])=>find(who)))
  const incoming=Object.fromEntries(Object.entries(visibleOrders).filter(([,o])=>o.victim===id))
  if(id==='beowulf'&&target&&visibleOrders[target.id])incoming[target.id]=visibleOrders[target.id]
@@ -156,8 +208,18 @@ function effectView(id,r,before,phase,mark){
   score:r.crossings.some(u=>u.id===id),hints:[],reply:reply?.skill?'signature':reply?.kind,
   energy:[energy==null?0:max(0,energy-(midas?2:0)),energy||0],
   chain:(order.hits||[]).map(h=>hits.find(e=>e.target===h.victim)?.unit).filter(Boolean),
-  lane:mark?.lane??order.mark,trap:atCell(mark?.k??order.k),hammer:atCell(mark?.k??order.k),
+  lane:mark?.lane??order.mark,column:mark?.column??order.column,trap:atCell(mark?.k??order.k),hammer:atCell(mark?.k??order.k),
   statues:[target],fooled:list.find(u=>u.foe&&r.orders[u.id]?.victim===id&&!hits.some(h=>h.from===u))}
+ if(inAscension()){
+  v.ascension=true
+  // Use the amount actually collected, including temporary protection.
+  if(id==='lupin'&&target)target.aegis=min(3,caster.shield)
+  if(['david','dracula','genghis'].includes(id)&&hits.length)v.target=hits[0].unit
+  if(['ahab','poseidon','loki'].includes(id))
+   v.steps=steps.map(m=>m.phase==='ability'&&!m.clash?{...m,phase:'displace'}:m)
+  if(id==='wolf')for(const u of list)if(u.y!==caster.y||u.x<=caster.x||u.x>caster.x+3)u.aegis=0
+ }
+ if(id==='zeus'&&order.via!=null&&other&&v.chain.length>order.via)v.chain.splice(order.via,0,other)
  if(cast?.targets)v.cast={...cast,targets:cast.targets.filter(find)}
  // A canceled order does not have a destination, victim or a damage beat.
  if(id==='anubis'&&!returned||id==='ra'&&!saved.length)return
@@ -175,7 +237,7 @@ function paintEffects(b){
  for(const {id,key,foe,group,phase,duration,v} of b.effects){
   const time=phase==='relay'?1320+elapsed*.48:min(elapsed,duration)
   const s={id,day:valley,time,phase,trial:v.choice?.toLowerCase()}
-  const actual=u=>uid(u.name,foe!==!!u.foe)
+  const actual=u=>effectBody(u,foe)
   const point=u=>{
    const el=$('u-'+actual(u))
    if(!el)return art.field.foot(valley,u.x,u.y)
@@ -230,7 +292,11 @@ function paintEffects(b){
   if(group==='second'){
    const fx=art['second/spells']
    if(id==='thor')layer(air,foe,c=>fx.traceHammer(c,s,v,point))
-   if(id==='tesla')layer(air,foe,c=>{fx.coils(c,s,v);fx.discharge(c,s,v)})
+   if(id==='tesla')layer(air,foe,c=>{
+    const traps=v.ascension&&phase==='cast'?v.marks.filter(m=>m.kind==='trap'):[]
+    if(traps.length)for(const m of traps)fx.coils(c,s,{trap:battleArt.atCell(m.k),caster:v.caster})
+    else{fx.coils(c,s,v);fx.discharge(c,s,v)}
+   })
    if(id==='medusa')layer(air,foe,c=>{
     fx.gaze(c,s,v,point)
     const p=point(v.target)
@@ -254,8 +320,20 @@ function paintEffects(b){
    layer(air,foe,c=>fx.above(c,s,v,at))
   }else{
    const fx=art[group+'/signatures']
+   if(v.ascension&&(id==='apollo'||id==='witch')){
+    // Keep the hand-painted arrow and monkey poses. One flight for
+    // each resolved hit, including a redirect away from the chosen row.
+    const flights=v.hits.map((h,i)=>({...v,target:h.unit,hits:[h],secondary:i>0}))
+    layer(weather,foe,c=>{for(const flight of flights)fx.backdrop(c,s,flight,point)})
+    layer(air,foe,c=>{for(const flight of flights)fx.foreground(c,s,flight,point)})
+    continue
+   }
    layer(weather,foe,c=>fx.backdrop(c,s,v,point,group==='mythics'?terrain(foe):null))
-   layer(air,foe,c=>fx.foreground(c,s,v,point))
+   layer(air,foe,c=>{
+    fx.foreground(c,s,v,point)
+    if(id==='odin'&&v.column!=null)captainArt.column(c,s,v)
+    if(id==='ra')for(const u of v.saved.slice(1))fx.returnLife(c,s,{...v,saved:[u]},point)
+   })
   }
  }
 }

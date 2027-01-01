@@ -311,3 +311,85 @@ test('battle chat survives locks, reloads and rematches without touching the tur
  assert.equal(service.view(r,0).chat.at(-1).text,'Move 44')
  assert.throws(()=>say(45),/stale/)
 })
+
+test('Ascension starts only on mutual readiness and carries rules through approval, reload and rematch',()=>{
+ const version=core.captainRulesVersion
+ const create=version=>service.create('host',undefined,{lobby:true,version,approval:true,map:'valley'},0)
+ assert.throws(()=>create(core.baseTrialVersion),/version/)
+ assert.throws(()=>create('unknown'),/version/)
+ assert.equal(create().version,core.rulesVersion)
+ let r=create(version)
+ const ready=side=>service.update(r,side,{type:'ready',game:0,timed:false,ready:true,deck:decks[side],map:'valley'},10)
+ ready(0)
+ const pending=service.request(r,{type:'join',token:'guest'})
+ assert.equal(pending.version,version)
+ assert.equal(pending.deck,undefined)
+ assert.equal(pending.position,undefined)
+ service.update(r,0,{type:'admit',game:0,request:pending.waiting,accept:true},11)
+ assert.equal(service.view(r,1).deck,null)
+ assert.doesNotMatch(JSON.stringify(service.view(r,1)),/mulan|captain":/)
+ ready(1)
+ const opening=()=>{
+  for(const side of [0,1]){
+   const {position}=service.view(r,side)
+   assert.equal(position.version,version)
+   assert.equal(position.map,'valley')
+   assert.deepEqual(position.teams.map(t=>[t.captain,t.rank,t.xp]),[['mulan',1,0],['zeus',1,0]])
+   assert.equal(position.teams[side].hand[0],decks[side][0])
+   assert.deepEqual(position.teams[1-side].hand,[])
+   assert.deepEqual(position.teams.map(t=>t.pile),[[],[]])
+  }
+ }
+ opening()
+ const promote=lock({...empty,promote:true})
+ assert.throws(()=>service.update(r,0,promote,15),/plan/)
+ r.match.board.mulan={...core.spawn('mulan',23),rank:1}
+ Object.assign(r.match.teams[0],{xp:1,played:['mulan']})
+ assert.throws(()=>service.update(r,0,lock({...empty,promote:'true'}),16),/plan/)
+ service.update(r,0,promote,17)
+ r=persist(r)
+ assert.equal(service.view(r,0).locked,true)
+ assert.doesNotMatch(JSON.stringify(service.view(r,1)),/promote|promotion|locks/)
+ assert.equal(service.update(r,0,promote,18),false)
+ assert.throws(()=>service.update(r,0,lock(),19),/conflict/)
+ service.update(r,1,lock(),20)
+ const review=service.view(persist(r),1)
+ assert.equal(review.scene.energy[0],1)
+ assert.equal(review.scene.final.mulan.rank,2)
+ assert.equal(review.position.teams[0].rank,1)
+ assert.deepEqual(review.next.teams[0],{energy:null,captain:'mulan',xp:1,rank:2})
+ assert.equal(r.match.teams[0].rank,2)
+ r.match.winner=1
+ for(const side of [0,1])service.update(r,side,{type:'again',game:1},22)
+ opening()
+ assert.equal(r.game,2)
+ assert.throws(()=>service.update(begin(),0,promote,23),/plan/)
+})
+
+test('A saved Wukong split has one real body for its owner and none identifiable by the rival',()=>{
+ for(const side of [0,1]){
+  const r=begin()
+  const version=r.version=core.captainRulesVersion
+  const deck=['wukong',...core.starter.slice(1)]
+  r.match=core.createMatch([deck,deck],123,'strand',version)
+  const u=core.spawn('wukong',24,!!side)
+  r.match.board[u.id]={...u,rank:1}
+  const local=seats.position(r.match,side)
+  const idx=core.boardIndex(local.board,[],local.teams,null,version)
+  const move=core.legal(local.board,local.board.wukong,1,idx).find(o=>o.kind==='monte'&&o.k===16&&o.second===18&&o.real===18)
+  const packet=seats.pack(r.match,side,{orders:{wukong:move}})
+  service.update(r,side,lock(packet),1)
+  service.update(r,1-side,lock(),2)
+  for(const viewer of [side,1-side]){
+   const {scene}=service.view(persist(r),viewer)
+   if(viewer!==side)assert.doesNotMatch(JSON.stringify(scene),/"(?:real|king)"|Real [A-G]/)
+   service.update(r,viewer,{type:'advance',game:1,round:1},3)
+   const {position}=service.view(persist(r),viewer)
+   const local=seats.position(position,viewer)
+   const bodies=Object.values(local.board)
+   assert.equal(bodies.length,3)
+   if(viewer===side)assert.equal(bodies.find(v=>v.king).k,18)
+   else assert.ok(bodies.every(v=>!('king' in v)))
+  }
+ }
+})

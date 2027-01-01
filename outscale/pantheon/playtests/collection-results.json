@@ -1,0 +1,275 @@
+{
+  "level": "lookahead",
+  "games": 1344,
+  "decks": {
+    "Highway": {
+      "full": {
+        "games": 64,
+        "score": 39.1,
+        "first": 46.9,
+        "spread": 31.3,
+        "better": 0,
+        "worse": 0,
+        "fielded": 64,
+        "laid": 64,
+        "ride": 47,
+        "enemyRide": 8,
+        "collections": 1
+      },
+      "one": {
+        "games": 64,
+        "score": 37.5,
+        "first": 34.4,
+        "spread": 40.6,
+        "better": 7,
+        "worse": 8,
+        "fielded": 64,
+        "laid": 64,
+        "ride": 49,
+        "enemyRide": 9,
+        "collections": 9
+      },
+      "four": {
+        "games": 64,
+        "score": 30.5,
+        "first": 17.2,
+        "spread": 43.8,
+        "better": 14,
+        "worse": 19,
+        "fielded": 64,
+        "laid": 64,
+        "ride": 45,
+        "enemyRide": 17,
+        "collections": 32
+      }
+    },
+    "Parts": {
+      "full": {
+        "games": 64,
+        "score": 48.4,
+        "first": 43.8,
+        "spread": 53.1,
+        "better": 0,
+        "worse": 0,
+        "fielded": 64,
+        "grafted": 15,
+        "both": 0,
+        "collections": 1
+      },
+      "one": {
+        "games": 64,
+        "score": 49.2,
+        "first": 51.6,
+        "spread": 46.9,
+        "better": 11,
+        "worse": 10,
+        "fielded": 64,
+        "grafted": 14,
+        "both": 1,
+        "collections": 10
+      },
+      "four": {
+        "games": 64,
+        "score": 39.8,
+        "first": 39.1,
+        "spread": 40.6,
+        "better": 13,
+        "worse": 18,
+        "fielded": 64,
+        "grafted": 11,
+        "both": 1,
+        "collections": 32
+      }
+    },
+    "Monte": {
+      "full": {
+        "games": 64,
+        "score": 40.6,
+        "first": 37.5,
+        "spread": 43.8,
+        "better": 0,
+        "worse": 0,
+        "fielded": 52,
+        "split": 41,
+        "popped": 16,
+        "collections": 1
+      },
+      "one": {
+        "games": 64,
+        "score": 41.4,
+        "first": 46.9,
+        "spread": 35.9,
+        "better": 8,
+        "worse": 8,
+        "fielded": 53,
+        "split": 37,
+        "popped": 10,
+        "collections": 10
+      },
+      "four": {
+        "games": 64,
+        "score": 36.7,
+        "first": 35.9,
+        "spread": 37.5,
+        "better": 15,
+        "worse": 17,
+        "fielded": 50,
+        "split": 42,
+        "popped": 11,
+        "collections": 32
+      }
+    },
+    "Coffin": {
+      "full": {
+        "games": 64,
+        "score": 60.9,
+        "first": 53.1,
+        "spread": 68.8,
+        "better": 0,
+        "worse": 0,
+        "fielded": 60,
+        "placed": 59,
+        "pending": 12,
+        "returned": 10,
+        "broken": 9,
+        "collections": 1
+      },
+      "one": {
+        "games": 64,
+        "score": 50,
+        "first": 39.1,
+        "spread": 60.9,
+        "better": 8,
+        "worse": 15,
+        "fielded": 61,
+        "placed": 60,
+        "pending": 22,
+        "returned": 20,
+        "broken": 6,
+        "collections": 10
+      },
+      "four": {
+        "games": 64,
+        "score": 46.1,
+        "first": 43.8,
+        "spread": 48.4,
+        "better": 8,
+        "worse": 19,
+        "fielded": 61,
+        "placed": 59,
+        "pending": 19,
+        "returned": 16,
+        "broken": 3,
+        "collections": 32
+      }
+    },
+    "Duel": {
+      "full": {
+        "games": 64,
+        "score": 53.9,
+        "first": 65.6,
+        "spread": 42.2,
+        "better": 0,
+        "worse": 0,
+        "fielded": 57,
+        "guard": 20,
+        "heel": 7,
+        "collections": 1
+      },
+      "one": {
+        "games": 64,
+        "score": 57,
+        "first": 62.5,
+        "spread": 51.6,
+        "better": 15,
+        "worse": 13,
+        "fielded": 54,
+        "guard": 22,
+        "heel": 7,
+        "collections": 12
+      },
+      "four": {
+        "games": 64,
+        "score": 62.5,
+        "first": 60.9,
+        "spread": 64.1,
+        "better": 19,
+        "worse": 13,
+        "fielded": 59,
+        "guard": 22,
+        "heel": 8,
+        "collections": 32
+      }
+    },
+    "Trojan": {
+      "full": {
+        "games": 64,
+        "score": 50.8,
+        "first": 37.5,
+        "spread": 64.1,
+        "better": 0,
+        "worse": 0,
+        "fielded": 64,
+        "cast": 63,
+        "collections": 1
+      },
+      "one": {
+        "games": 64,
+        "score": 36.7,
+        "first": 28.1,
+        "spread": 45.3,
+        "better": 6,
+        "worse": 17,
+        "fielded": 64,
+        "cast": 62,
+        "collections": 13
+      },
+      "four": {
+        "games": 64,
+        "score": 26.6,
+        "first": 23.4,
+        "spread": 29.7,
+        "better": 10,
+        "worse": 25,
+        "fielded": 64,
+        "cast": 64,
+        "collections": 32
+      }
+    },
+    "Keelhaul": {
+      "full": {
+        "games": 64,
+        "score": 44.5,
+        "first": 35.9,
+        "spread": 53.1,
+        "better": 0,
+        "worse": 0,
+        "fielded": 64,
+        "cast": 43,
+        "collections": 1
+      },
+      "one": {
+        "games": 64,
+        "score": 52.3,
+        "first": 46.9,
+        "spread": 57.8,
+        "better": 13,
+        "worse": 8,
+        "fielded": 64,
+        "cast": 43,
+        "collections": 9
+      },
+      "four": {
+        "games": 64,
+        "score": 35.2,
+        "first": 23.4,
+        "spread": 46.9,
+        "better": 11,
+        "worse": 17,
+        "fielded": 64,
+        "cast": 45,
+        "collections": 32
+      }
+    }
+  }
+}

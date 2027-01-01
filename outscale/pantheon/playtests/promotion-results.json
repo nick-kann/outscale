@@ -1,0 +1,919 @@
+{
+  "games": 900,
+  "tactics": {
+    "current": {
+      "players": 264,
+      "entered": 247,
+      "earned": 167,
+      "eligible": 136,
+      "affordable": 132,
+      "purchased": 117,
+      "laterTurn": 106,
+      "IV": 44.3,
+      "II": 81.8,
+      "III": 65.2,
+      "earnedXP": [
+        251,
+        210,
+        167,
+        0
+      ],
+      "ready": [
+        222,
+        191,
+        136
+      ],
+      "canPay": [
+        219,
+        189,
+        132
+      ],
+      "bought": [
+        216,
+        172,
+        117
+      ],
+      "medianPurchase": [
+        7,
+        9,
+        10
+      ],
+      "byRound7": 1.9,
+      "turnsAfterIV": 3,
+      "spent": 4.27,
+      "recruits": 8.32,
+      "overflow": 1.29,
+      "shortOnEnergy": [
+        3,
+        3,
+        11
+      ],
+      "avgRounds": 13.46,
+      "draws": 1
+    },
+    "early": {
+      "players": 264,
+      "entered": 249,
+      "earned": 161,
+      "eligible": 136,
+      "affordable": 129,
+      "purchased": 122,
+      "laterTurn": 111,
+      "IV": 46.2,
+      "II": 82.2,
+      "III": 65.9,
+      "earnedXP": [
+        251,
+        208,
+        161,
+        0
+      ],
+      "ready": [
+        222,
+        192,
+        136
+      ],
+      "canPay": [
+        219,
+        192,
+        129
+      ],
+      "bought": [
+        217,
+        174,
+        122
+      ],
+      "medianPurchase": [
+        7,
+        9,
+        10
+      ],
+      "byRound7": 2.7,
+      "turnsAfterIV": 3.5,
+      "spent": 3.53,
+      "recruits": 8.38,
+      "overflow": 1.63,
+      "shortOnEnergy": [
+        3,
+        0,
+        8
+      ],
+      "avgRounds": 13.8,
+      "draws": 3
+    },
+    "cheap": {
+      "players": 264,
+      "entered": 247,
+      "earned": 166,
+      "eligible": 135,
+      "affordable": 133,
+      "purchased": 122,
+      "laterTurn": 112,
+      "IV": 46.2,
+      "II": 81.8,
+      "III": 65.5,
+      "earnedXP": [
+        251,
+        210,
+        166,
+        0
+      ],
+      "ready": [
+        222,
+        191,
+        135
+      ],
+      "canPay": [
+        219,
+        189,
+        133
+      ],
+      "bought": [
+        216,
+        173,
+        122
+      ],
+      "medianPurchase": [
+        7,
+        9,
+        10
+      ],
+      "byRound7": 1.9,
+      "turnsAfterIV": 3,
+      "spent": 3.87,
+      "recruits": 8.33,
+      "overflow": 1.4,
+      "shortOnEnergy": [
+        3,
+        3,
+        5
+      ],
+      "avgRounds": 13.47,
+      "draws": 0
+    },
+    "slow": {
+      "players": 264,
+      "entered": 247,
+      "earned": 112,
+      "eligible": 96,
+      "affordable": 88,
+      "purchased": 78,
+      "laterTurn": 63,
+      "IV": 29.5,
+      "II": 81.1,
+      "III": 65.2,
+      "earnedXP": [
+        251,
+        210,
+        169,
+        112
+      ],
+      "ready": [
+        222,
+        189,
+        96
+      ],
+      "canPay": [
+        219,
+        187,
+        88
+      ],
+      "bought": [
+        214,
+        172,
+        78
+      ],
+      "medianPurchase": [
+        7,
+        9,
+        11
+      ],
+      "byRound7": 0,
+      "turnsAfterIV": 2,
+      "spent": 3.81,
+      "recruits": 8.35,
+      "overflow": 1.63,
+      "shortOnEnergy": [
+        3,
+        3,
+        11
+      ],
+      "avgRounds": 13.54,
+      "draws": 0
+    },
+    "fast": {
+      "players": 264,
+      "entered": 247,
+      "earned": 209,
+      "eligible": 163,
+      "affordable": 152,
+      "purchased": 134,
+      "laterTurn": 122,
+      "IV": 50.8,
+      "II": 81.4,
+      "III": 65.9,
+      "earnedXP": [
+        251,
+        209,
+        0,
+        0
+      ],
+      "ready": [
+        221,
+        190,
+        163
+      ],
+      "canPay": [
+        218,
+        188,
+        152
+      ],
+      "bought": [
+        215,
+        174,
+        134
+      ],
+      "medianPurchase": [
+        7,
+        9,
+        10
+      ],
+      "byRound7": 3,
+      "turnsAfterIV": 3,
+      "spent": 4.47,
+      "recruits": 8.35,
+      "overflow": 1.24,
+      "shortOnEnergy": [
+        3,
+        3,
+        16
+      ],
+      "avgRounds": 13.62,
+      "draws": 4
+    }
+  },
+  "lookahead": {
+    "current": {
+      "players": 96,
+      "entered": 95,
+      "earned": 65,
+      "eligible": 53,
+      "affordable": 49,
+      "purchased": 40,
+      "laterTurn": 37,
+      "IV": 41.7,
+      "II": 86.5,
+      "III": 68.8,
+      "earnedXP": [
+        96,
+        85,
+        65,
+        0
+      ],
+      "ready": [
+        90,
+        74,
+        53
+      ],
+      "canPay": [
+        90,
+        71,
+        49
+      ],
+      "bought": [
+        83,
+        66,
+        40
+      ],
+      "medianPurchase": [
+        7,
+        9,
+        10.5
+      ],
+      "byRound7": 1,
+      "turnsAfterIV": 3,
+      "spent": 4.35,
+      "recruits": 8.46,
+      "overflow": 1.58,
+      "shortOnEnergy": [
+        1,
+        3,
+        8
+      ],
+      "avgRounds": 14.1,
+      "draws": 0
+    },
+    "early": {
+      "players": 96,
+      "entered": 94,
+      "earned": 65,
+      "eligible": 54,
+      "affordable": 51,
+      "purchased": 41,
+      "laterTurn": 37,
+      "IV": 42.7,
+      "II": 83.3,
+      "III": 69.8,
+      "earnedXP": [
+        96,
+        83,
+        65,
+        0
+      ],
+      "ready": [
+        88,
+        74,
+        54
+      ],
+      "canPay": [
+        88,
+        74,
+        51
+      ],
+      "bought": [
+        80,
+        67,
+        41
+      ],
+      "medianPurchase": [
+        7,
+        9,
+        11
+      ],
+      "byRound7": 2.1,
+      "turnsAfterIV": 3,
+      "spent": 3.51,
+      "recruits": 8.41,
+      "overflow": 1.9,
+      "shortOnEnergy": [
+        1,
+        1,
+        3
+      ],
+      "avgRounds": 13.75,
+      "draws": 2
+    },
+    "cheap": {
+      "players": 96,
+      "entered": 95,
+      "earned": 66,
+      "eligible": 50,
+      "affordable": 47,
+      "purchased": 40,
+      "laterTurn": 38,
+      "IV": 41.7,
+      "II": 84.4,
+      "III": 65.6,
+      "earnedXP": [
+        96,
+        86,
+        66,
+        0
+      ],
+      "ready": [
+        90,
+        73,
+        50
+      ],
+      "canPay": [
+        90,
+        70,
+        47
+      ],
+      "bought": [
+        81,
+        63,
+        40
+      ],
+      "medianPurchase": [
+        7,
+        9,
+        11
+      ],
+      "byRound7": 1,
+      "turnsAfterIV": 3,
+      "spent": 3.83,
+      "recruits": 8.49,
+      "overflow": 1.68,
+      "shortOnEnergy": [
+        3,
+        3,
+        3
+      ],
+      "avgRounds": 13.98,
+      "draws": 1
+    },
+    "slow": {
+      "players": 96,
+      "entered": 94,
+      "earned": 39,
+      "eligible": 33,
+      "affordable": 25,
+      "purchased": 21,
+      "laterTurn": 17,
+      "IV": 21.9,
+      "II": 85.4,
+      "III": 69.8,
+      "earnedXP": [
+        96,
+        85,
+        63,
+        39
+      ],
+      "ready": [
+        89,
+        74,
+        33
+      ],
+      "canPay": [
+        89,
+        71,
+        25
+      ],
+      "bought": [
+        82,
+        67,
+        21
+      ],
+      "medianPurchase": [
+        7,
+        9,
+        11
+      ],
+      "byRound7": 0,
+      "turnsAfterIV": 2,
+      "spent": 3.76,
+      "recruits": 8.43,
+      "overflow": 1.69,
+      "shortOnEnergy": [
+        0,
+        3,
+        10
+      ],
+      "avgRounds": 14.08,
+      "draws": 0
+    },
+    "fast": {
+      "players": 96,
+      "entered": 95,
+      "earned": 85,
+      "eligible": 57,
+      "affordable": 52,
+      "purchased": 42,
+      "laterTurn": 41,
+      "IV": 43.8,
+      "II": 85.4,
+      "III": 65.6,
+      "earnedXP": [
+        96,
+        85,
+        0,
+        0
+      ],
+      "ready": [
+        90,
+        73,
+        57
+      ],
+      "canPay": [
+        90,
+        70,
+        52
+      ],
+      "bought": [
+        82,
+        63,
+        42
+      ],
+      "medianPurchase": [
+        7,
+        9,
+        10
+      ],
+      "byRound7": 2.1,
+      "turnsAfterIV": 4,
+      "spent": 4.33,
+      "recruits": 8.45,
+      "overflow": 1.48,
+      "shortOnEnergy": [
+        1,
+        3,
+        8
+      ],
+      "avgRounds": 14.13,
+      "draws": 1
+    }
+  },
+  "combined": {
+    "current": {
+      "players": 360,
+      "entered": 342,
+      "earned": 232,
+      "eligible": 189,
+      "affordable": 181,
+      "purchased": 157,
+      "laterTurn": 143,
+      "IV": 43.6,
+      "II": 83.1,
+      "III": 66.1,
+      "earnedXP": [
+        347,
+        295,
+        232,
+        0
+      ],
+      "ready": [
+        312,
+        265,
+        189
+      ],
+      "canPay": [
+        309,
+        260,
+        181
+      ],
+      "bought": [
+        299,
+        238,
+        157
+      ],
+      "medianPurchase": [
+        7,
+        9,
+        10
+      ],
+      "byRound7": 1.7,
+      "turnsAfterIV": 3,
+      "spent": 4.29,
+      "recruits": 8.36,
+      "overflow": 1.37,
+      "shortOnEnergy": [
+        4,
+        6,
+        19
+      ],
+      "avgRounds": 13.63,
+      "draws": 1
+    },
+    "early": {
+      "players": 360,
+      "entered": 343,
+      "earned": 226,
+      "eligible": 190,
+      "affordable": 180,
+      "purchased": 163,
+      "laterTurn": 148,
+      "IV": 45.3,
+      "II": 82.5,
+      "III": 66.9,
+      "earnedXP": [
+        347,
+        291,
+        226,
+        0
+      ],
+      "ready": [
+        310,
+        266,
+        190
+      ],
+      "canPay": [
+        307,
+        266,
+        180
+      ],
+      "bought": [
+        297,
+        241,
+        163
+      ],
+      "medianPurchase": [
+        7,
+        9,
+        10
+      ],
+      "byRound7": 2.5,
+      "turnsAfterIV": 3,
+      "spent": 3.52,
+      "recruits": 8.39,
+      "overflow": 1.7,
+      "shortOnEnergy": [
+        4,
+        1,
+        11
+      ],
+      "avgRounds": 13.78,
+      "draws": 5
+    },
+    "cheap": {
+      "players": 360,
+      "entered": 342,
+      "earned": 232,
+      "eligible": 185,
+      "affordable": 180,
+      "purchased": 162,
+      "laterTurn": 150,
+      "IV": 45,
+      "II": 82.5,
+      "III": 65.6,
+      "earnedXP": [
+        347,
+        296,
+        232,
+        0
+      ],
+      "ready": [
+        312,
+        264,
+        185
+      ],
+      "canPay": [
+        309,
+        259,
+        180
+      ],
+      "bought": [
+        297,
+        236,
+        162
+      ],
+      "medianPurchase": [
+        7,
+        9,
+        10
+      ],
+      "byRound7": 1.7,
+      "turnsAfterIV": 3,
+      "spent": 3.86,
+      "recruits": 8.38,
+      "overflow": 1.47,
+      "shortOnEnergy": [
+        6,
+        6,
+        8
+      ],
+      "avgRounds": 13.61,
+      "draws": 1
+    },
+    "slow": {
+      "players": 360,
+      "entered": 341,
+      "earned": 151,
+      "eligible": 129,
+      "affordable": 113,
+      "purchased": 99,
+      "laterTurn": 80,
+      "IV": 27.5,
+      "II": 82.2,
+      "III": 66.4,
+      "earnedXP": [
+        347,
+        295,
+        232,
+        151
+      ],
+      "ready": [
+        311,
+        263,
+        129
+      ],
+      "canPay": [
+        308,
+        258,
+        113
+      ],
+      "bought": [
+        296,
+        239,
+        99
+      ],
+      "medianPurchase": [
+        7,
+        9,
+        11
+      ],
+      "byRound7": 0,
+      "turnsAfterIV": 2,
+      "spent": 3.8,
+      "recruits": 8.37,
+      "overflow": 1.64,
+      "shortOnEnergy": [
+        3,
+        6,
+        21
+      ],
+      "avgRounds": 13.68,
+      "draws": 0
+    },
+    "fast": {
+      "players": 360,
+      "entered": 342,
+      "earned": 294,
+      "eligible": 220,
+      "affordable": 204,
+      "purchased": 176,
+      "laterTurn": 163,
+      "IV": 48.9,
+      "II": 82.5,
+      "III": 65.8,
+      "earnedXP": [
+        347,
+        294,
+        0,
+        0
+      ],
+      "ready": [
+        311,
+        263,
+        220
+      ],
+      "canPay": [
+        308,
+        258,
+        204
+      ],
+      "bought": [
+        297,
+        237,
+        176
+      ],
+      "medianPurchase": [
+        7,
+        9,
+        10
+      ],
+      "byRound7": 2.8,
+      "turnsAfterIV": 3,
+      "spent": 4.43,
+      "recruits": 8.38,
+      "overflow": 1.3,
+      "shortOnEnergy": [
+        4,
+        6,
+        24
+      ],
+      "avgRounds": 13.76,
+      "draws": 5
+    }
+  },
+  "classes": {
+    "Commander": {
+      "players": 120,
+      "entered": 116,
+      "earned": 63,
+      "eligible": 51,
+      "affordable": 49,
+      "purchased": 38,
+      "laterTurn": 32,
+      "IV": 31.7,
+      "earnedTwo": 98,
+      "awakened": 73
+    },
+    "Conqueror": {
+      "players": 120,
+      "entered": 113,
+      "earned": 75,
+      "eligible": 62,
+      "affordable": 61,
+      "purchased": 58,
+      "laterTurn": 53,
+      "IV": 48.3,
+      "earnedTwo": 97,
+      "awakened": 80
+    },
+    "Warrior": {
+      "players": 120,
+      "entered": 113,
+      "earned": 94,
+      "eligible": 76,
+      "affordable": 71,
+      "purchased": 61,
+      "laterTurn": 58,
+      "IV": 50.8,
+      "earnedTwo": 100,
+      "awakened": 85
+    }
+  },
+  "decks": {
+    "Archers": {
+      "players": 30,
+      "entered": 30,
+      "earned": 17,
+      "eligible": 11,
+      "affordable": 11,
+      "purchased": 10,
+      "laterTurn": 9,
+      "IV": 33.3
+    },
+    "Duel": {
+      "players": 30,
+      "entered": 28,
+      "earned": 24,
+      "eligible": 21,
+      "affordable": 20,
+      "purchased": 18,
+      "laterTurn": 16,
+      "IV": 60
+    },
+    "Harvest": {
+      "players": 30,
+      "entered": 28,
+      "earned": 27,
+      "eligible": 24,
+      "affordable": 23,
+      "purchased": 21,
+      "laterTurn": 21,
+      "IV": 70
+    },
+    "Highway": {
+      "players": 30,
+      "entered": 30,
+      "earned": 16,
+      "eligible": 9,
+      "affordable": 9,
+      "purchased": 9,
+      "laterTurn": 7,
+      "IV": 30
+    },
+    "Infirmary": {
+      "players": 30,
+      "entered": 30,
+      "earned": 17,
+      "eligible": 16,
+      "affordable": 16,
+      "purchased": 15,
+      "laterTurn": 13,
+      "IV": 50
+    },
+    "Monte": {
+      "players": 30,
+      "entered": 27,
+      "earned": 9,
+      "eligible": 6,
+      "affordable": 6,
+      "purchased": 6,
+      "laterTurn": 5,
+      "IV": 20
+    },
+    "Olympus": {
+      "players": 30,
+      "entered": 26,
+      "earned": 13,
+      "eligible": 12,
+      "affordable": 10,
+      "purchased": 5,
+      "laterTurn": 5,
+      "IV": 16.7
+    },
+    "Parts": {
+      "players": 30,
+      "entered": 30,
+      "earned": 17,
+      "eligible": 14,
+      "affordable": 14,
+      "purchased": 9,
+      "laterTurn": 7,
+      "IV": 30
+    },
+    "Roundtable": {
+      "players": 30,
+      "entered": 26,
+      "earned": 17,
+      "eligible": 13,
+      "affordable": 12,
+      "purchased": 11,
+      "laterTurn": 10,
+      "IV": 36.7
+    },
+    "Stack": {
+      "players": 30,
+      "entered": 30,
+      "earned": 24,
+      "eligible": 22,
+      "affordable": 22,
+      "purchased": 22,
+      "laterTurn": 21,
+      "IV": 73.3
+    },
+    "Trojan": {
+      "players": 30,
+      "entered": 30,
+      "earned": 25,
+      "eligible": 21,
+      "affordable": 21,
+      "purchased": 19,
+      "laterTurn": 17,
+      "IV": 63.3
+    },
+    "Warband": {
+      "players": 30,
+      "entered": 27,
+      "earned": 26,
+      "eligible": 20,
+      "affordable": 17,
+      "purchased": 12,
+      "laterTurn": 12,
+      "IV": 40
+    }
+  }
+}

@@ -1,6 +1,6 @@
 // One illustrative outcome per signature. Coordinates are local to the little
 // stage. No match, targets, hidden information or random numbers are needed.
-export function abilityExample(id,roster,legacy=false,pull=true,timed=!legacy,movesFirst=timed){
+export function abilityExample(id,roster,legacy=false,pull=true,timed=!legacy,movesFirst=timed,rank=null){
  const actors=[],events=[]
  function actor(type,x,foe,hp=roster[type][2]){
   const unit={type,x,foe,hp}
@@ -30,7 +30,344 @@ export function abilityExample(id,roster,legacy=false,pull=true,timed=!legacy,mo
   unit.move.toRow=y
  }
  let a,b
- switch(id){
+ // Rank zero is an ordinary recruit under the captain rules. Omitting rank
+ // keeps all Beta and historical examples, including old timings, intact.
+ const awake=rank>=3,high=rank===4
+ const refresh=()=>note(hero,'Ready',2.75)
+ const burst=(units,n,kind,at)=>units.forEach(u=>hit(u,n,kind,at))
+ function ascension(){
+  hero.hp+=high?4:rank>=2?2:0
+  switch(id){
+  case 'reaper':
+   if(high){
+    // Three stored souls. A teammate steps in on the following round.
+    a=enemy(1);b=enemy(3,7,'leonidas')
+    note(hero,'3 souls',0,.85);ray(hero,a,'sentence',1.12)
+    note(a,'8',1.12,2.48);note(hero,'Next',1.45,2.48)
+    move(b,2,'step',1.55);burst([a,b],4,'reap',2.48)
+   }else{
+    hero.hp--;a=enemy(2,2);b=ally(1)
+    hit(a,2,'slash',.82,b);ray(a,hero,'soul',1.8)
+    if(awake)heal(hero,1,1.8)
+    note(hero,'+1 ATK',awake?2.65:1.8)
+   }
+   break
+  case 'wukong':{
+   // The real body was chosen on the right. Only it attacks.
+   hero.x=1
+   const left=ally(0,hero.hp,id),real=ally(2,hero.hp,id)
+   for(const u of [left,real])u.split=.8
+   for(const u of [hero,left,real])if(awake)guard(u,high?2:1,.9)
+   a=enemy(3)
+   note(real,'Real',1.45);note(hero,'Next',1.35,2.1)
+   // An adjacent ranged basic loses 1, then adds +2 per surviving fake.
+   hit(a,awake?7:6,'staff',2.25,real)
+   hero.pop=left.pop=2.26
+   break
+  }
+  case 'zeus':{
+   field(4,2);row(hero,1)
+   const chain=[row(enemy(1),1),row(ally(2),1),row(enemy(3,7,'leonidas'),1),enemy(3,5,'athena')]
+   if(high)chain.push(enemy(2,4,'apollo'))
+   let from=hero,n=4
+   chain.forEach((u,i)=>{
+    const at=1+i*.4
+    ray(from,u,'bolt',at)
+    if(u.foe)change(u,-n--,at)
+    else note(u,'Via',at-.48,at+.54)
+    from=u
+   })
+   break
+  }
+  case 'odin':
+   field(3,2,[[0,1],[1,1],[2,1],...(high?[[1,0]]:[])])
+   row(hero,1);a=row(enemy(1),1);b=row(enemy(2,6,'leonidas'),1)
+   hit(a,3,'spear',1.18);guard(b,2,.72);note(hero,'Next',1.65)
+   burst(high?[a,b,enemy(1,5,'mulan')]:[a,b],2,'rune',2.45)
+   break
+  case 'ra':
+   for(const u of [ally(1,0),...(high?[ally(2,0,'leonidas')]:[])]){
+    u.appear=1.6;ray(hero,u,'sunrise',1.6);heal(u,3,1.6)
+   }
+   break
+  case 'buddha':
+   field(4,2);row(hero,1);note(hero,'+2 R',.45)
+   a=row(enemy(2),1);b=row(enemy(3,6,'leonidas'),1)
+   note(a,'Hold',.35,2.14)
+   burst([a,b],1,'palm',2.14);hit(enemy(1,5,'mulan'),3,'palm',2.14)
+   break
+  case 'ahab':
+   a=enemy(3);ray(hero,a,'hook',1.05);move(a,2,'slide',1.05)
+   change(a,-1,1.87);hit(a,1,'slash',2.42);break
+  case 'alexander':case 'bigfoot':{
+   const back=id==='bigfoot',x=+back
+   field(2,2);hero.x=x;a=row(ally(x,back?2:7,'leonidas'),1)
+   move(hero,1-x,'step',1.1);move(a,1-x,'step',1.1)
+   if(back){
+    if(awake)guard(a,1,.35)
+    heal(a,2,.78);heal(a,high?2:1,2.36)
+   }else{
+    guard(a,2,.55);if(awake)guard(hero,2,.55)
+    if(high)note(hero,'Next',2.45)
+   }
+   break
+  }
+  case 'david':case 'robin':
+   a=enemy(3,id==='david'?7:4)
+   if(id==='david'){note(a,'5 ◆',0,1.5);if(high)refresh()}
+   hit(a,3,id==='david'?'rock':'arrow');break
+  case 'earhart':
+   a=ally(1,3,'robin');enemy(2,6,'leonidas');b=enemy(3,3)
+   note(b,'Spot',.35,1.8);hit(b,3,'arrow',1.85,a);if(high)refresh();break
+  case 'einstein':
+   field(4,2,[[1,1],[2,1],[3,1]])
+   a=row(ally(0,5,'nemo'),1);row(enemy(2,6,'leonidas'),1);b=row(enemy(3),1)
+   note(a,'+1 RNG',.3,1.36);hit(b,2,'shot',1.87,a)
+   if(awake)guard(a,1,.45)
+   if(high)refresh()
+   break
+  case 'frost':
+   // Ordinary step leaves the highway. On the next turn a teammate rides it.
+   field(high?4:3,2);hero.x=1;row(hero,1);vertical(hero,0,'step',.45)
+   a=row(ally(0),1);move(a,2,'skate',1.63)
+   guard(hero,2,1.24);note(hero,'Next',1.55,2.3);guard(a,2,2.34)
+   if(high){b=enemy(3);hit(b,3,'ice',2.52);note(b,'Frozen',3.18)}
+   break
+  case 'leonardo':
+   field(3,2);row(hero,1);a=ally(0,3,'robin');b=enemy(2)
+   guard(a,2,.5);hit(b,high?3:2,'arrow',1.45,a);vertical(a,1,'slide',1.53)
+   hero.x=1
+   if(high)refresh()
+   break
+  case 'leonidas':
+   field(2,2);row(hero,1);a=ally(0);guard(a,5,1);guard(hero,4,1)
+   hit(row(enemy(1),1),2);break
+  case 'lupin':
+   a=enemy(2);guard(a,3,0,.78);ray(a,hero,'steal',1.42)
+   guard(hero,3,1.42);hit(a,1,'slash',1.96);break
+  case 'mermaid':
+   a=ally(1,2,'leonidas');b=ally(awake?3:2,1)
+   guard(hero,1,.3)
+   for(const u of [a,b]){ray(hero,u,'song',1.4);heal(u,2,1.4)}
+   break
+  case 'monster':
+   hero.x=1;a=ally(2);b=enemy(3,5,'ares')
+   if(awake)guard(hero,1,.2,1.31)
+   ray(b,a,'intercept',.95);note(a,'Safe',.95)
+   hit(hero,awake?2:3,'redirect',1.4,a)
+   ray({x:0},hero,'graft',2.35);note(hero,'4 ATK',high?2.8:2.35)
+   if(high)heal(hero,2,2.06)
+   break
+  case 'mowgli':
+   field(3,2,[[0,0]]);row(hero,1);a=ally(0);guard(a,2,.65)
+   note(a,'Guard',.65,1.56);b=row(enemy(2),1);hit(b,awake?3:2,'arrow',2.15)
+   if(high)hit(b,2,'bite',2.65)
+   note(hero,'Next',1.43)
+   break
+  case 'napoleon':
+   a=ally(2);guard(a,1,.55);move(a,1);hit(enemy(3),2,'shot',2.13)
+   if(high)refresh()
+   break
+  case 'nightingale':
+   a=ally(1,2,'leonidas');guard(hero,1,.55);heal(a,3,1.45)
+   if(awake)guard(a,1,1.45)
+   if(high)refresh()
+   break
+  case 'tin':
+   hero.x=1;a=ally(0,2);guard(a,awake?2:1,.5)
+   hit(hero,1,'bolt',1.6,enemy(3,5,'zeus'));note(hero,'−2 hit',.5,1.6);break
+  case 'tinker':
+   a=ally(1);a.bump=1;enemy(3).bump=-1
+   guard(a,awake?2:1,.42,2);note(hero,'Next',1.96)
+   guard(a,high?5:3,2);break
+  case 'toothfairy':
+   a=ally(2,2,'leonidas');note(a,'Hold',0,1.55)
+   ray(hero,a,'magic');heal(a,2);guard(a,awake?3:2,1.55);break
+  case 'wolf':
+   for(const u of [enemy(2),enemy(3,5,'mulan')]){
+    guard(u,2,0,1.3);hit(u,high?3:1,'wind',1.65)
+   }
+   break
+  case 'apollo':
+   field(3,3)
+   if(high){
+    hero.x=1;row(hero,1)
+    burst([enemy(0),enemy(2,5,'mulan'),row(enemy(0,7,'leonidas'),2),row(enemy(2,5,'athena'),2)],3,'sun',1.6)
+   }else{
+    row(hero,2);row(ally(1),1);hit(enemy(2),4,'sun')
+   }
+   break
+  case 'genie':
+   a=ally(2,2,'leonidas');ray(hero,a,'magic');heal(a,4);if(high)guard(a,2,.75);break
+  case 'hades':
+   field(3,2);row(hero,1)
+   for(const y of [0,1]){
+    a=row(ally(1,3,y?'robin':'david'),y);a.shade=true;a.appear=.85
+    b=row(enemy(2,6,y?'hercules':'leonidas'),y)
+    if(high)guard(b,2,.3)
+    hit(b,high?3:2,'shade',1.8,a)
+   }
+   break
+  case 'loki':
+   for(const u of [enemy(1),enemy(2,6,'leonidas')]){
+    move(u,3-u.x,u.x===1?'jump':'slide')
+    note(u,'−1 ATK',1.65,high?2.38:Infinity)
+    if(high)hit(u,2,'shade',2.38)
+   }
+   break
+  case 'michael':{
+   field(2,2);row(hero,1);a=ally(0,3);b=row(enemy(1,4,'apollo'),1)
+   const total=high?8:awake?6:5
+   guard(a,total,.55,1.52);guard(a,total-2,1.52)
+   ray(b,a,'arrow',1.52);hit(b,1,'sun',2.1)
+   break
+  }
+  case 'poseidon':
+   field(3,3,[[1,0],[1,1],[1,2]]);row(hero,2)
+   a=enemy(1);b=row(enemy(1,5,'mulan'),2)
+   note(hero,pull?'Pull':'Push',.4)
+   if(pull)vertical(a,1,'slide',1.22)
+   else{move(a,2,'slide',1.22);row(ally(2),2)}
+   ray(hero,a,'wave',1.2);ray(hero,b,'wave',1.2)
+   if(high)change(a,-2,2.04)
+   change(b,high?-4:-2,2.04);break
+  case 'santa':
+   field(2,3);row(hero,1)
+   for(const [y,u] of [ally(1,2),ally(1,4,'leonidas'),ally(1,1,'apollo')].entries()){
+    row(u,y);const at=1.14+y*.28
+    ray(hero,u,'gift',at);heal(u,2,at);if(high)guard(u,3,at)
+    if(awake||y===1)heal(u,1,2.5)
+   }
+   break
+  case 'achilles':
+   hero.x=1;a=enemy(2,6,'leonidas');b=enemy(0,5,'mulan');b.reverse=true
+   ray(a,hero,'slash',1.04);note(hero,'Block',1.04,2.26)
+   note(b,'Heel',1.53);hit(hero,hero.hp,'heel',2.26,b);break
+  case 'baba':
+   a=ally(1,2);note(a,'Hold',0,.8);guard(a,3,.8)
+   move(a,0,'slide');move(hero,1,'jump')
+   if(awake)heal(a,2,2.2)
+   if(high)guard(hero,3,1.65)
+   break
+  case 'dracula':
+   hero.hp=2;a=enemy(1);hit(a,2,'bite',.85);heal(hero,2,1.12)
+   hit(hero,hero.hp+2,'slash',1.77,a);note(a,'Next',2.1);heal(hero,3,2.9);break
+  case 'genghis':
+   a=enemy(1);ally(2).reverse=true;hit(a,5);break
+  case 'odysseus':
+   a=ally(1);a.appear=1.76;note(hero,'−2 ◆',.35,1.4);note(hero,'Next',1.4);break
+  case 'peter':
+   field(3,2);row(hero,1);a=ally(0);enemy(1);move(a,2,'jump')
+   if(high)guard(a,3,1.64)
+   if(awake){guard(hero,1,2.56);guard(a,1,2.56);note(hero,'Next',2.56)}
+   break
+  case 'witch':
+   if(high){field(3,2);row(hero,1)}
+   for(const y of high?[0,1]:[0]){
+    row(enemy(1,6,y?'hercules':'leonidas'),y)
+    hit(row(enemy(2,5,y?'athena':'mulan'),y),3,'monkey')
+   }
+   break
+  // Higher ranks also change outcomes of several otherwise familiar casts.
+  case 'hercules':
+   a=enemy(1,7,'leonidas');b=enemy(2,5,'mulan')
+   if(high)guard(a,2,0)
+   hit(a,high?5:4);hit(b,high?4:3,'slash',1.8);break
+  case 'thor':
+   field(3,2,[[1,1],[2,1]]);row(hero,1);a=row(enemy(2),1)
+   hit(a,high?5:3,'hammer',1.3);hit(enemy(2,5,'mulan'),1,'splash',1.3,a)
+   note(hero,'+2 R',1.75);ray(a,hero,'hammer',2.68);change(a,-2,2.28)
+   break
+  case 'hook':case 'piper':
+   a=enemy(3);note(a,'Cancel',1.1,2.05)
+   ray(hero,a,id==='hook'?'hook':'song',1.1);move(a,1,'slide',1.16)
+   if(awake)change(a,-2,2.05)
+   if(high&&id==='piper')refresh()
+   break
+  case 'holmes':
+   a=enemy(2);note(a,'Move',.2);move(a,3);guard(ally(1),3,1.78)
+   if(awake)hit(a,high?3:2,'magic',1.87)
+   break
+  case 'aladdin':case 'hannibal':
+   if(awake)guard(hero,id==='aladdin'?2:1,.35)
+   if(high){if(id==='aladdin')ally(1);refresh()}else enemy(1)
+   move(hero,2,'jump');break
+  case 'gilgamesh':
+   guard(hero,awake?5:3);hit(enemy(2),3,'sun');hit(enemy(3,5,'athena'),2,'sun',1.8);break
+  case 'pegasus':
+   field(2,2,[[0,0]]);row(hero,1);a=row(ally(1,2),1)
+   move(a,0,'jump');a.move.toRow=0;if(high)heal(a,3,1.68);break
+  case 'hermes':
+   field(2,3);a=ally(1);vertical(hero,2,'jump');vertical(a,2,'jump')
+   if(high){guard(a,2,1.68);guard(hero,2,1.68)}
+   break
+  case 'beowulf':
+   a=enemy(1);note(a,'Bound',.8);a.bump=1
+   if(awake)guard(hero,1,.32)
+   if(high)hit(a,2,'slash',1.26)
+   hit(a,2,'slash',1.9);break
+  case 'medusa':
+   a=enemy(high?3:2);ray(hero,a,'magic');a.stone=true;note(a,'Stone',1.55);break
+  case 'cyclops':
+   ally(1);hit(enemy(2),3,'rock');if(high)hit(enemy(3,5,'mulan'),2,'splash',1.7);break
+  case 'suntzu':
+   for(const u of [enemy(1),enemy(2,6,'leonidas')]){
+    note(u,'Mark',.45,1.54);hit(u,2,'sky',1.96)
+   }
+   if(high)hit(enemy(3,5,'mulan'),2,'sky',2.17)
+   break
+  case 'tesla':
+   if(!high)return false
+   field(4,3,[[1,0],[0,1],[2,1],[1,2]])
+   hero.x=1;row(hero,1);a=row(enemy(3),1);move(a,2,'step',1.25)
+   hit(a,2,'bolt',2.1);break
+  case 'snowqueen':
+   field(high?4:3,1,[[1,0],[2,0]])
+   if(high)note(enemy(3),'Frozen',2)
+   break
+  case 'minotaur':
+   if(!high)return false
+   field(4,2);row(hero,1);move(hero,2)
+   hit(enemy(2,5,'mulan'),2,'slash',1.78);hit(row(enemy(3),1),4,'slash',1.86);break
+  case 'heimdall':
+   hero.x=2;move(hero,0,'blink');note(hero,'Home',1.7)
+   if(high)hit(enemy(1),3,'sky',1.74)
+   break
+  case 'gingerbread':case 'nemo':
+   field(1,3);vertical(hero,2,id==='nemo'?'blink':'step')
+   if(awake)guard(hero,2,id==='nemo'?2.1:.55)
+   break
+  case 'invisible':
+   move(hero,1,'vanish');if(awake)guard(hero,2,2.15);break
+  case 'jekyll':
+   if(!high)change(hero,-2,1)
+   note(hero,'+2 ATK',1.72);break
+  case 'puss':
+   a=enemy(1);guard(a,2,0,1.35);note(a,'−1 ATK')
+   if(awake)guard(hero,2,.4)
+   break
+  case 'musashi':
+   a=enemy(1);if(awake)guard(hero,2,.45)
+   ray(a,hero,'slash',1.2);note(hero,'Block',1.2);hit(a,3,'slash',2);break
+  case 'alice':
+   hero.shrink=true;a=enemy(3,4,'apollo')
+   if(high){b=ally(1);ray(a,b,'arrow');note(b,'Miss',1.55)}
+   else{ray(a,hero,'arrow');note(hero,'Miss',1.55)}
+   break
+  case 'athena':
+   guard(ally(1),4,1,2);a=ally(2,6,'leonidas');guard(a,3,1,2);guard(a,2,2);note(hero,'Next',2)
+   if(awake)guard(hero,1,.5,2)
+   break
+  case 'merlin':
+   a=ally(1);move(a,2,'blink');ray(enemy(3,4,'apollo'),{x:1},'arrow',1.85);note(a,'Miss',1.85)
+   if(awake)guard(a,1,.45)
+   if(high)refresh()
+   break
+  default:return false
+  }
+  return true
+ }
+ if(rank===null||!ascension())switch(id){
  // Projectiles, damage conditions and follow-up hits.
  case 'robin':hit(enemy(3,4),3,'arrow');break
  case 'apollo':hero.row=1;a=enemy(3);a.row=-1;hit(a,3,'sun');break
@@ -227,5 +564,5 @@ export function abilityExample(id,roster,legacy=false,pull=true,timed=!legacy,mo
  default:throw Error('Missing ability example for '+id)
  }
  const columns=grid?.columns??1+Math.max(1,...actors.map(u=>Math.max(u.x,u.move?.to??0)),id==='snowqueen'?2:0)
- return {id,hero,actors,events,columns,grid,legacy,pull}
+ return {id,hero,actors,events,columns,grid,legacy,pull,rank}
 }

@@ -40,7 +40,8 @@ async function connectDuel(r,code){
   // An RTC channel can stay open in just one direction after an app
   // switch. Ask the peer still hearing us to also send via the relay.
   const retry=!!r.game&&Date.now()-lastSeen>10000
-  const packet={version,battleChat:true,unlock:true,from:id,to:other,ack:received,seq:msg?.seq||0,data:msg?.data,leaving,retry,reaction,reactId:reaction?++reactionSent:undefined}
+  const packet={version,battleChat:true,unlock:true,supports:captainRulesVersion,rules:side?undefined:r.version,
+   from:id,to:other,ack:received,seq:msg?.seq||0,data:msg?.data,leaving,retry,reaction,reactId:reaction?++reactionSent:undefined}
   const iv=crypto.getRandomValues(new Uint8Array(12))
   const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:auth(side)},key,encoder.encode(JSON.stringify(packet)))
   if(!leaving&&!live())return
@@ -77,6 +78,14 @@ async function connectDuel(r,code){
    if(packet.battleChat===true)r.peerChat=true
    if(packet.unlock===true)r.peerUnlock=true
    const first=!other
+   if(first&&r.hall){
+    const rules=side?(packet.rules||rulesVersion):r.version
+    if(rules!==rulesVersion&&(rules!==captainRulesVersion||packet.supports!==captainRulesVersion)){
+     roomError(r,'Both players need the latest Pantheon to play Ascension.')
+     return
+    }
+    if(side)useDuelRules(r,rules)
+   }
    other=from;lastSeen=Date.now();route=path
    if(packet.retry){
     relayUntil=lastSeen+15000
@@ -97,6 +106,7 @@ async function connectDuel(r,code){
    if(advanced)queue.shift()
    if(seq===received+1){
     if(data?.type==='lobby'&&r.lobbyEvent)r.lobbyEvent(data)
+    else if(data?.type==='captain'&&r.hall&&r.receiveCaptain)r.receiveCaptain(data.id)
     else if(data?.type==='chat'){
      if(typeof data.text==='string'&&data.text.length<=240&&data.text.trim())
       r.chat?.add({side:1-side,text:data.text.trim()})

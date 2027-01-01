@@ -1,5 +1,12 @@
-const seats=duelViews({eventAt,fighters,createMatch,resolveRound,sceneFor,validate,baseId,spawn,legal,boardIndex,optionKey})
+const seats=duelViews({eventAt,fighters,createMatch,resolveRound,sceneFor,validate,baseId,spawn,legal,boardIndex,optionKey,captainRulesVersion,deploymentLimit,publicView,label})
 let room=null
+const selectedDuelRules=()=>ascensionSelected()?captainRulesVersion:rulesVersion
+function useDuelRules(r,version){
+ r.version=version
+ if(ascensionSelected()!==(version===captainRulesVersion))setAscensionSelected(version===captainRulesVersion)
+ displayRoster(version)
+}
+const playerPosition=(s,side)=>seats.position(seats.project(s,side),side)
 const randomSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0]
 const hex=buf=>Array.from(new Uint8Array(buf),n=>n.toString(16).padStart(2,'0')).join('')
 const ticket=()=>hex(crypto.getRandomValues(new Uint8Array(16)))
@@ -71,6 +78,7 @@ function leaveRoom(){
  r?.chat?.remove()
  r?.disconnect?.()
  room=null
+ if(r?.previousRules!==undefined&&r.previousRules!==ascensionSelected())setAscensionSelected(r.previousRules)
  if(r)document.body.classList.remove('privateTurn')
 }
 function roomError(r,message){
@@ -88,10 +96,10 @@ function hideTurn(title,go,button='Ready'){
   go()
  },button)
 }
-function startLocal(first,second){
- const r=room={local:true,side:0,decks:[first,second]}
- r.match=createMatch(r.decks,randomSeed(),currentMap())
- hideTurn('Player one',()=>enterRound(r.match))
+function startLocal(first,second,version=selectedDuelRules()){
+ const r=room={local:true,side:0,decks:[first,second],version}
+ r.match=createMatch(r.decks,randomSeed(),currentMap(),version)
+ hideTurn('Player one',()=>enterRound(playerPosition(r.match,0)))
 }
 function nextDuelRound(){
  const r=room
@@ -99,12 +107,12 @@ function nextDuelRound(){
  if(!r.local){enterRound(nextState);return}
  // The player who watched the second replay keeps the device.
  r.result=null
- enterRound(seats.position(r.match,r.side))
+ enterRound(playerPosition(r.match,r.side))
 }
 function shareResult(){
  const r=room
  r.side=1-r.side;r.shared=true
- const s=seats.position(r.previous,r.side)
+ const s=playerPosition(r.previous,r.side)
  hideTurn('Player '+(r.side?'two':'one'),()=>{
   state=s;start=s.board
   showResult(r.result,r.side)
@@ -112,7 +120,7 @@ function shareResult(){
 }
 function showResult(result,side){
  scene=seats.playback(result.scene,side)
- nextState=seats.position(result.next,side)
+ nextState=playerPosition(result.next,side)
  film=buildFilm(scene);replay()
 }
 function duelControls(over){
@@ -121,7 +129,7 @@ function duelControls(over){
 }
 function rematch(){
  const r=room
- if(r.local){startLocal(...r.decks);return}
+ if(r.local){startLocal(...r.decks,r.version);return}
  if(r.saved){r.command({type:'again',game:r.game});return}
  r.again=true
  curtain('Rematch','Waiting for opponent…',exitMenu,'Back to lobby')
@@ -133,15 +141,16 @@ function newOnlineMatch(r){
  r.hall?.remove()
  closeSheet()
  r.game++;r.again=r.otherAgain=false
- r.match=seats.initial(deck,randomSeed(),r.side,currentMap())
- enterRound(seats.position(r.match,r.side))
+ r.match=seats.initial(deck,randomSeed(),r.side,currentMap(),r.version,r.rivalCaptain)
+ enterRound(playerPosition(r.match,r.side))
 }
 function openRoom(join,lobby=false){
  if(!crypto.subtle){
   curtain('Link unavailable','Use a secure browser, or choose Pass & play.',exitMenu,'Back to lobby')
   return
  }
- const r=room={local:false,side:join?1:0,game:0}
+ const r=room={local:false,side:join?1:0,game:0,previousRules:ascensionSelected()}
+ if(!join||!lobby)useDuelRules(r,lobby?selectedDuelRules():rulesVersion)
  const code=join||ticket()
  // Direct legacy links have no map handshake. Both seats use the default arena.
  if(!lobby)arena(false)
@@ -154,14 +163,14 @@ function openRoom(join,lobby=false){
 }
 function lockTurn(){
  const r=room
- const packet=seats.pack(r.match,r.side,{orders,drops:summons})
+ const packet=seats.pack(r.match,r.side,currentPlan())
  stopTimer();finishEntrance();clearLift()
  if(r.local){
   if(!r.first){
    r.first=packet;r.side=1-r.side
    hideTurn('Player '+(r.side?'two':'one'),()=>{
-    state=r.previous?seats.position(r.previous,r.side):null
-    enterRound(seats.position(r.match,r.side))
+    state=r.previous?playerPosition(r.previous,r.side):null
+    enterRound(playerPosition(r.match,r.side))
    })
   }else{
    r.previous=r.match
