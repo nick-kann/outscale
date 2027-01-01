@@ -1,6 +1,6 @@
 # Mulan’s Awakening shield
 
-**Keep the current 2 shield for human playtests.** Version B made Mulan easier to kill. Her support teams still won just as often. Test how much defending her costs the other lanes before changing the healers or her base ability.
+**Keep the current 2 shield for human playtests.** Version B made Mulan easier to kill. Her support teams still won just as often. The [follow-up Ascension trial](mulan-flank.md) tested whether she should earn Flank through basic attack damage.
 
 [Current kit](../commons.md#mulan--conqueror) · [Six-slot study](field.md#mulan-with-support) · [Playtest checklist](../captains.md#main-game-playtests)
 

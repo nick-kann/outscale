@@ -2,7 +2,8 @@
 // together when estimating uncertainty in the paired score difference.
 const assert=require('node:assert/strict')
 const rows=require('node:fs').readFileSync(0,'utf8').trim().split('\n').map(s=>JSON.parse(s))
-const alternative=rows.some(x=>x.version==='B')?'B':'C'
+const alternative=rows.find(x=>['B','C','D'].includes(x.version))?.version
+assert(alternative)
 const sum=(xs,f)=>xs.reduce((n,x)=>n+f(x),0)
 const count=(xs,f)=>xs.filter(f).length
 const pct=rate=>Math.round(1000*rate)/10
@@ -13,13 +14,23 @@ function profile(xs){
   rounds:sum(xs,x=>x.rounds),repeatHealing:count(xs,x=>x.healing>=2),
   entered:count(xs,x=>x.entry),awakened:count(xs,x=>x.rank>=3),ascended:count(xs,x=>x.rank===4),
   fell:count(xs,x=>x.fell),crossed:count(xs,x=>x.goal),flankGoals:count(xs,x=>x.flankGoal),
-  ...(alternative==='B'?{
+  ...(alternative!=='C'?{
    winsWithoutCrossing:count(xs,x=>x.score===1&&!x.goal),winsDespiteFall:count(xs,x=>x.score===1&&x.fell),
+  }:{}),
+  ...(alternative==='D'?{
+   turnAfter:count(xs,x=>x.flank.turnAfter),spentByPromotion:count(xs,x=>x.flank.empty),
+   basicAttempted:count(xs,x=>x.flank.attempts),basicLanded:count(xs,x=>x.flank.hits),
+   usableRefresh:count(xs,x=>x.flank.reloads),promotionRefresh:count(xs,x=>x.flank.onPromotion),
+   reused:count(xs,x=>x.flank.reuses),repeatGoal:count(xs,x=>x.flank.repeatGoal)
+  }:{}),
+  ...(alternative==='B'?{
    withAllyAhead:count(turns,x=>x.ally),duringFlank:count(turns,x=>x.flank),
    hurtDuringFlank:count(turns,x=>x.flank&&x.loss>0),hurtGames:count(xs,x=>x.exposed.some(e=>e.loss>0))
   }:{}),
-  activated:count(xs,x=>x.exposed.length),turns:turns.length,hurt:count(turns,x=>x.loss>0),
-  loss:sum(turns,x=>x.loss),knockouts:count(turns,x=>x.ko),denied:count(turns,x=>x.denied)}
+  ...(alternative!=='D'?{
+   activated:count(xs,x=>x.exposed.length),turns:turns.length,hurt:count(turns,x=>x.loss>0),
+   loss:sum(turns,x=>x.loss),knockouts:count(turns,x=>x.ko),denied:count(turns,x=>x.denied)
+  }:{})}
 }
 const byDeal=Object.groupBy(rows,x=>[x.group,x.seed,x.seat,x.team].join('/'))
 const pairs=[],controls=[],robin=[],collection=[]
@@ -54,7 +65,13 @@ function compare(list){
   deals:n,interval:margin?[pct(mean-margin),pct(mean+margin)]:null}
 }
 assert.equal(pairs.length,192)
-assert.equal(collection.length,alternative==='B'?64:0)
+assert.equal(collection.length,alternative==='C'?0:64)
+if(alternative==='D')for(const {flank:f,version,rank,flankGoal} of rows){
+ assert.equal(!!f.ascension,rank===4)
+ assert(f.reuses<=f.reloads)
+ if(f.repeatGoal)assert(flankGoal&&f.reuses)
+ if(version==='D')assert(f.reloads<=f.hits)
+}
 assert.equal(controls.length,alternative==='C'?64:0)
 assert.equal(robin.length,controls.length)
 for(const r of robin){
