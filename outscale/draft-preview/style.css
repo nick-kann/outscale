@@ -351,18 +351,12 @@ body.frost{
 .foil .card[aria-pressed=true] .plate{background:#ffe3a3;color:#241720;text-shadow:none;border-radius:0 0 3px 3px}
 @keyframes glimmer{0%,27%{background-position:140% 0}51%,100%{background-position:-40% 0}}
 @media(prefers-reduced-motion:reduce){.foil .card:before{animation:none}}
-/* Each tile has two independent tap targets, draft and inspect. */
 .frost nav a{min-width:10.3cqw;padding-inline:1.8cqw;font-size:4.35cqw}
 .unit{position:relative;min-width:0}
 .unit>.card{display:block;width:100%}
-.inspect{position:absolute;right:-1.2cqw;top:-1.3cqw;z-index:2;width:clamp(33px,9.3cqw,45px);height:clamp(33px,9.3cqw,45px);display:grid;place-items:center;color:#fff3da}
-.living3 .inspect{width:clamp(38px,11cqw,50px);height:clamp(38px,11cqw,50px);top:-1cqw;right:-1cqw}
 .living .card:after{right:auto;left:50%;transform:translateX(-50%);top:2.15cqw;filter:drop-shadow(0 1px 1px #130f1f)}
 .frost .unit .assigned{top:auto;right:auto;left:4px;bottom:calc(7.2cqw + 5px);font-size:4.2cqw;line-height:1;padding:0 3px 1px;box-shadow:1px 1px 2px #26182388;background:#ffdb95}
 .living3 .unit .assigned{bottom:calc(8.3cqw + 7px);left:7px;font-size:4.8cqw}
-.inspect svg{width:clamp(21px,5.7cqw,28px);height:auto;filter:drop-shadow(1px 2px 0 #100918a1)}
-.living3 .inspect svg{width:clamp(23px,6.45cqw,32px)}
-.inspect:active svg,.inspect:hover svg,.inspect:focus-visible svg{filter:brightness(1.2) drop-shadow(0 1px 2px #1d0d21);transform:scale(1.12)}
 #reader{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;margin:0;overflow:hidden;background:transparent;box-shadow:none;perspective:1100px}
 #reader[open]{display:grid;place-content:center}
 #reader::backdrop{background:#0b0716c9;backdrop-filter:blur(5px)}
@@ -413,3 +407,119 @@ body.frost{
 }
 .living .unit .card[data-metal=bronze]:after{clip-path:polygon(36% 50%,50% 0,64% 50%,50% 100%)}
 .living .unit .card[data-metal=silver]:after{clip-path:polygon(18% 50%,32% 0,46% 50%,32% 100%,18% 50%,54% 50%,68% 0,82% 50%,68% 100%,54% 50%)}
+/* Keep Inspect reachable as the roster scrolls. */
+.shelf{position:sticky;top:var(--pin,140px);z-index:2;background:linear-gradient(#211b2b,#1c1726);box-shadow:0 0 0 0 transparent}
+.shelf:before{content:'';position:absolute;inset:0 -3cqw;background:inherit;z-index:-1;box-shadow:0 5px 10px -9px #020107}
+.frost .tools{justify-content:space-between;gap:1.1cqw;height:46px}
+.frost .tools:after{display:none}
+.frost .tools h2{font-size:6.25cqw}
+.frost .tools button{font-size:4.55cqw;gap:.65cqw;white-space:nowrap}
+.frost #sort svg{width:3.8cqw}
+#inspect{isolation:isolate;position:relative;justify-content:center;min-width:20cqw}
+#inspect svg{width:5cqw;height:5cqw}
+#inspect:before{content:'';position:absolute;inset:4px 0;z-index:-1}
+#inspect[aria-pressed=true]{color:var(--dark)}
+#inspect[aria-pressed=true]:before{background:var(--accent);box-shadow:inset 0 -3px #c28252}
+#relics .relic-illustration{width:6.25cqw;height:6.25cqw}
+#tip{text-align:center;color:#d7c8c3;font:clamp(16px,4.6cqw,21px)/1.05 Bit;letter-spacing:.02em;padding:0 0 9px;margin-top:-3px}
+[data-browsing] #tip{color:#ffce8c}
+[data-browsing] .over{opacity:1;filter:none}
+#grid,#grid *,#reader,#reader *,#inspect,#inspect *{
+ -webkit-touch-callout:none;
+ -webkit-user-select:none;user-select:none;
+ -webkit-tap-highlight-color:rgba(0,0,0,0);
+ -webkit-user-drag:none;
+}
+#reader img,#grid canvas{pointer-events:none}
+#reader :focus:not(:focus-visible),#grid :focus:not(:focus-visible){outline:none}
+#grid button:active{transform:none}
+.unit{transform-origin:42% 78%;transition:transform .16s ease-out}
+.unit.pressing{transform:perspective(500px) rotateX(9deg) rotateY(-15deg) rotateZ(-2.5deg) translateY(-3px);transition:transform .38s cubic-bezier(.17,.6,.34,1);z-index:1}
+@media(prefers-reduced-motion:reduce){
+ .unit.pressing{transform:none}
+ .unit.pressing .card{outline:2px solid #ffe1a8}
+}
+.living3 .shelf:before{inset-inline:-3.55cqw}
+/* WebKit can treat the initial dialog focus as keyboard focus on touch. */
+html[data-touch] #reader button:focus,html[data-touch] #reader:focus,
+html[data-touch] #grid button:focus,html[data-touch] #inspect:focus{outline:none}
+
+/* Ink & pixel comparison */
+.frost nav a{padding-inline:1.5cqw;font-size:4.4cqw}
+.pair{position:relative}
+.art{overflow:hidden}
+.art img{height:100%;width:100%;object-fit:cover;object-position:50% var(--center,30%);display:block;pointer-events:none}
+[data-hero=zeus]{--center:7%}
+[data-hero=hercules]{--center:17%}
+[data-hero=medusa]{--center:47%}
+[data-hero=alice]{--center:37%}
+[data-hero=cyclops]{--center:40%}
+[data-hero=ra]{--center:25%}
+[data-hero=witch]{--center:18%}
+[data-hero=earhart]{--center:5%}
+[data-hero=genghis]{--center:0%}
+[data-hero=thor]{--center:12%}
+[data-hero=arthur]{--center:22%}
+[data-hero=puss]{--center:23%}
+[data-hero=nightingale]{--center:29%}
+:is(.stage,.summon) .pair{border-radius:3px 3px 0 0;overflow:hidden;isolation:isolate}
+:is(.stage,.summon) .card:after{display:none}
+.stage .card .assigned{top:5px;right:5px;bottom:auto;left:auto;padding:2px 4px;z-index:3}
+/* A portrait panel over a low stage. Keep faces and silhouettes separate. */
+.stage .pair{aspect-ratio:.73;background:var(--foil)}
+.stage .art{height:53%;width:100%}
+.stage .scene{aspect-ratio:auto;position:absolute;bottom:0;left:0;right:0;height:46%;border-radius:0}
+.stage .scene canvas{width:88%;left:6%;bottom:5%}
+.stage .scene:after{width:64%;left:18%}
+.stage .sparks{display:none}
+.stage .fillet:after{display:none}
+.stage .pair:after{content:"";position:absolute;top:53.5%;left:50%;width:5px;height:5px;background:var(--glint);box-shadow:0 0 0 1px var(--shade),0 0 0 2px var(--metal);transform:translate(-50%,-50%) rotate(45deg);z-index:3}
+.stage em,.summon em{background:#211624e8;color:var(--glint);border:1px solid var(--metal);clip-path:none;border-radius:2px;top:5px;left:5px;padding:1px 4px 2px}
+.stage .plate{font-size:4.85cqw}
+/* A drafted illustration comes to life. */
+.summon .pair{perspective:480px;aspect-ratio:.81}
+.summon .art,.summon .scene{position:absolute;inset:0;aspect-ratio:auto;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .4s cubic-bezier(.35,.08,.21,1),visibility 0s linear .14s}
+.summon .scene{transform:rotateY(180deg);visibility:hidden}
+.summon .card[aria-pressed=true] .scene{transform:rotateY(0deg);visibility:visible}
+.summon .card[aria-pressed=true] .art{transform:rotateY(-180deg);visibility:hidden}
+.summon .card .assigned{left:auto;right:4px;top:5px;bottom:auto;padding:1px 4px 2px}
+.summon em{font-size:4.65cqw;top:4px;left:4px}
+.summon .card[aria-pressed=true] canvas{bottom:9%}
+.summon .scene:after{bottom:4%}
+@media(prefers-reduced-motion:reduce){.summon .art,.summon .scene{transition:none}}
+
+/* Full Stage keeps the portrait, price and animation in separate spaces. */
+.frost nav a{font-size:4.2cqw;padding-inline:1.25cqw}
+.full .pair{background:var(--foil)}
+.full .art,.full .art img{aspect-ratio:3/4;width:100%;height:auto;object-fit:contain}
+.full .scene{margin-top:2px;aspect-ratio:1.7;border-radius:0}
+.full .scene canvas{width:84%;left:17%;bottom:4%}
+.full .scene:after{width:60%;left:29%;bottom:2%}
+.full .fillet:after,.full .sparks,.full .card:after{display:none}
+.full .plate{font-size:4.85cqw;height:7.6cqw;min-height:0}
+.full em,.full .card .assigned{left:4px;top:auto;bottom:calc(7.6cqw + 5px);font-size:4.6cqw;border:1px solid var(--metal);border-radius:2px;padding:1px 3px 2px;clip-path:none}
+.full em{color:var(--glint);background:#19111feb;bottom:calc(7.6cqw + 5px + 9.5cqw);z-index:4}
+.full .card .assigned{font-size:4.1cqw;right:auto}
+.full4 .plate{font-size:4.45cqw;height:7.2cqw}
+.full4 .scene{aspect-ratio:1.58}
+.full4 .scene canvas{width:91%;left:14.5%}
+.full4 em,.full4 .card .assigned{left:3px;font-size:4.1cqw;padding:0 2px 1px;bottom:calc(7.2cqw + 4px)}
+.full4 em{bottom:calc(7.2cqw + 4px + 7.7cqw)}
+.frost nav a{min-width:8.9cqw;font-size:4cqw;padding-inline:1.1cqw}
+.frost .word{font-size:4.6cqw}
+
+/* Pop keeps the Full 4 portrait and stage sizes. Only the actor crosses the frame. */
+.pop .pair{isolation:isolate;overflow:hidden}
+.pop .art{position:relative}
+.pop .art:after{content:'';position:absolute;inset:65% 0 0;background:linear-gradient(transparent,#140b20aa)}
+.pop .scene{overflow:visible}
+.pop .scene canvas{width:132%;left:-14%;bottom:5%;filter:drop-shadow(0 1px 0 #150e1c) drop-shadow(0 -1px 1px #130c1bea)}
+.pop .scene:after{width:78%;left:13%}
+.pop em{top:4px;bottom:auto;left:4px;font-size:4.5cqw;padding:1px 3px 2px}
+.pop .card .assigned{top:4px;right:4px;left:auto;bottom:auto;padding:1px 3px 2px}
+/* Fit the shorter poses and leave space for Mulan's sword in every frame. */
+.pop [data-hero=puss] canvas{width:176%;left:-42%}
+.pop [data-hero=alice] canvas{width:146%;left:-22%}
+.pop [data-hero=mulan] canvas{left:-20%}
+.pop [data-hero=zeus] em{right:4px;left:auto}
+.pop [data-hero=zeus] .assigned{top:calc(5cqw + 8px)}

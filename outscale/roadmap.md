@@ -49,7 +49,7 @@ The default [`relics-6` calendar](balance/relics-v6.json) uses [proposal 8](rost
 
 ## Devlog and backlog
 
-- [x] **[Team Draft review](https://playoutscale.com/outscale/draft-preview/)** — Compare Base, Living 3, Living 4 and Foil on the same Fenrir shop. Tap the magnifying glass for the portrait and a short identity clue. This unlisted page has no daily saves or analytics.
+- [x] **[Team Draft review](https://playoutscale.com/outscale/draft-preview/)** — Compare Stage, Full 3, Full 4, Pop, Summon and Pixel on the same Fenrir shop. Pop brings larger sprites over the lower edge of the Full 4 portraits. Hold a card or use Inspect for a portrait and a short identity clue. This unlisted page has no daily saves or analytics.
 
 - [x] **Pantheon fighter stats** — [Inspect a fighter](pantheon/board/README.md#reading-the-board) to see health, attack and range above the ability. Blue tiles show basic attacks and gold marks show skill reach.
 

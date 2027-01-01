@@ -30,7 +30,16 @@ const left=()=>game.budget-game.cost(team.picks)-game.price(team)
 const src=id=>'/pantheon/sprites/'+id+'.png'
 const short={alexander:'Alexander',earhart:'Earhart',puss:'Puss in Boots',cyclops:'Cyclops',nightingale:'Nightingale',witch:'Wicked Witch',genghis:'Genghis Khan',mummy:'Mummy'}
 const compact={genghis:'Genghis',puss:'Puss',witch:'Witch',arthur:'Arthur'}
-const name=c=>(style!=='living3'&&compact[c.id])||short[c.id]||c.name
+const layouts = {
+ stage: 'stage',
+ full: 'full',
+ full4: 'full full4 living4',
+ pop: 'full full4 living4 pop',
+ summon: 'summon living4',
+ pixel: 'pixel living4'
+}
+const portrait=c=>variant('../'+c.portrait,384)
+const name=c=>(layouts[style].includes('living4')&&compact[c.id])||short[c.id]||c.name
 const glyph=(path)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>'
 const lock=glyph('M5 10h14v11H5zM8 10V6a4 4 0 0 1 8 0v4m-4 5v2')
 const down=glyph('M3 5h12M3 11h8M3 17h4m11-8v11l-4-4m4 4 4-4')
@@ -62,44 +71,37 @@ let actors=[]
 const metal=price=>price<3?'neutral':price<5?'bronze':price<7?'silver':'gold'
 function cardMarkup(c,i){
  const tier=metal(c.price)
- const motes=style.startsWith('living')?`<div class="sparks" style="--delay:-${i*0.33}s"></div>`:''
- const border=style.startsWith('living')?`<div class="fillet"><i></i><i></i><i></i><i></i></div>`:''
- return `<div class="unit"><button class="card ${realm[c.id]||'red'}" data-metal="${tier}" data-act="pick" data-id="${c.index}">
-  <div class="sides"><div class="scene">${motes}<canvas width="112" height="96"></canvas></div></div>
+ const motes=style==='pixel'?`<div class="sparks" style="--delay:-${i*0.33}s"></div>`:''
+ const border=style!=='summon'?`<div class="fillet"><i></i><i></i><i></i><i></i></div>`:''
+ const ink=style==='pixel'?'':`<div class="art"><img src="${portrait(c)}" alt="" draggable="false"></div>`
+ return `<div class="unit"><button data-hero="${c.id}" class="card ${realm[c.id]||'red'}" data-metal="${tier}" data-act="pick" data-id="${c.index}">
+  <div class="sides"><div class="pair">${ink}<div class="scene">${motes}<canvas width="112" height="96"></canvas></div></div></div>
   <em>$${c.price}</em><span class="assigned"></span>
   <div class="plate"><strong>${name(c)}</strong></div>${border}
  </button>
- <button class="inspect" data-act="inspect" data-id="${c.index}" aria-label="Inspect ${c.name}" aria-haspopup="dialog">
-  <svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true">
-    <path fill="#160f23" d="M4 0h6v1h2v2h1v1h1v6h-1v1h1v1h2v2h2v3h-1v1h-3v-1h-1v-1h-1v-2h-1v-1h-1v1H4v-1H2v-1H1v-2H0V4h1V2h1V1h2Z"/>
-    <path fill="#c28042" d="M4 1h6v1h2v2h1v6h-1v1h-1v1h-1v1H4v-1H2v-2H1V4h1V2h2Z"/>
-    <path fill="#ffdd8e" d="M4 1h6v1h1v1h1v6h-1v1h-1v1H9v1H4v-1H3v-1H2V9H1V4h1V2h2Z"/>
-    <path fill="#24344e" d="M4 3h6v1h1v6h-1v1H4v-1H3V4h1Z"/>
-    <path fill="#5fb5c5" d="M5 4h4v1h1v3H9v1H8v1H5V9H4V5h1Z"/>
-    <path fill="#fff8db" d="M5 4h3v1H6v2H4V5h1ZM3 2h3v1H3Z"/>
-    <path fill="#b45e34" d="M12 11h1v1h1v1h1v1h2v2h-1v1h-2v-2h-1v-1h-1v-1h-1v-1h1Z"/>
-    <path fill="#ffcc74" d="M12 11h1v1h-1zm1 1h1v1h-1zm1 1h1v1h-1zm1 1h2v1h-2z"/>
-  </svg>
- </button></div>`
+ </div>`
 }
 const reader=$('#reader')
 let viewed=0
 function inspect(index){
- const row=Array.from(document.querySelectorAll('#grid .inspect'),el=>Number(el.dataset.id))
+ const row=Array.from(document.querySelectorAll('#grid .card'),el=>Number(el.dataset.id))
  const position=row.indexOf(index)
  const c=cards[index]
  viewed=position
  reader.dataset.metal=metal(c.price)
- $('#portrait').src=variant('../'+c.portrait,384)
+ $('#portrait').src=portrait(c)
  $('#recruit-name').textContent=c.name
  $('#recruit-name').classList.toggle('long',c.name.length>18)
  $('#value').textContent='$'+c.price
  $('#identity').textContent=identities[c.id]
  $('#position').textContent=(position+1)+' / '+row.length
- if(!reader.open)openReader($('#grid .card[data-id="'+index+'"]'))
+ if(!reader.open){
+  openReader($('#grid .card[data-id="'+index+'"]'))
+  rememberInspection()
+ }
 }
 function browse(delta){
- const choices=document.querySelectorAll('#grid .inspect')
+ const choices=document.querySelectorAll('#grid .card')
  inspect(Number(choices[(viewed+delta+choices.length)%choices.length].dataset.id))
 }
 reader.addEventListener('keydown', e=>{
@@ -170,7 +172,7 @@ function animate(t){
  for(const a of actors){
   if(!a.img.naturalWidth) continue
   const clip=atlas.fighters[a.id]
-  const frame=reduced.matches?0:a.picked && t-a.picked<1150 ?sample(clip.victory,t-a.picked).frame:sample(clip.idle,t+a.offset).frame
+  const frame=reduced.matches?0:a.picked && t>=a.picked && t-a.picked<1150 ?sample(clip.victory,t-a.picked).frame:sample(clip.idle,t+a.offset).frame
   if(a.frame===frame)continue
   a.frame=frame
   a.ctx.clearRect(0,0,112,96)
@@ -185,10 +187,10 @@ function refresh(){
  const cash=left()
  document.querySelectorAll('#grid .card').forEach(el=>{
   const index=+el.dataset.id,c=cards[index],phase=team.picks.findIndex(row=>row.includes(index))
-  el.classList.toggle('over',phase<0&&c.price>cash)
+  el.classList.toggle('over',!inspecting && phase<0 && c.price>cash)
   el.setAttribute('aria-pressed',phase>=0)
   el.setAttribute('aria-description',metal(c.price)+' tier')
-  el.setAttribute('aria-label',phase<0?`Draft ${c.name} for $${c.price} to phase ${active+1}`:`Remove ${c.name} from phase ${phase+1}`)
+  el.setAttribute('aria-label',inspecting ? 'Inspect '+c.name : phase<0?`Draft ${c.name} for $${c.price} to phase ${active+1}`:`Remove ${c.name} from phase ${phase+1}`)
   el.querySelector('.assigned').textContent=phase<0?'':('✓ '+nums[phase])
  })
  $('#relics').innerHTML='Relics '+offers.filter(o=>!team.purchase||o.item===team.purchase.item).map(o=>token(catalog[o.item].id)).join('')+'<span>›</span>'
@@ -200,8 +202,8 @@ function render(){
  clearTimeout(timer)
  $('aside').classList.remove('show')
  const mode=location.hash.slice(1)
- style=['living3','living4','base','foil'].includes(mode)?mode:'living4'
- document.body.className='frost '+style+(style.startsWith('living')?' living':'')
+ style=Object.hasOwn(layouts,mode)?mode:'pop'
+ document.body.className='frost living '+layouts[style]
  document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.body).getPropertyValue('--base').trim()
  document.querySelectorAll('nav a').forEach(el=>el.setAttribute('aria-current',el.hash==='#'+style))
  missions()
@@ -217,7 +219,7 @@ function pick(index){
   if(c.price>left())return hint('You have $'+left()+' left. Tap a pick to remove it.')
   team.picks[active].push(index)
   const actor=actors.find(a=>a.id===c.id)
-  if(actor)actor.picked=performance.now()
+  if(actor)actor.picked=performance.now()+(style==='summon' && !reduced.matches?180:0)
   const next=[1,2].map(x=>(x+active)%3).find(i=>!team.picks[i].length)
   if(next!==undefined)active=next
  }
@@ -267,15 +269,15 @@ document.addEventListener('click',e=>{
  const n=+el.dataset.id
  switch(el.dataset.act){
  case 'close':modal.close();break
- case 'help':show('Team Draft',`<p>Spend $15 to take down Fenrir across three missions. Pick an opening route, then tap a recruit for the highlighted phase. Tap the magnifying glass to see a portrait and a short introduction without drafting.</p><p>The $2 tier is neutral. Bronze costs $3–4, silver $5–6 and gold $7–8.</p><p>Each diamond gives that stat more weight. Ratings stay hidden until you lock in.</p><p>The next empty phase lights up automatically. Tap a phase to add backup, or tap a drafted card to remove it. You can equip one relic.</p><p>Each phase is worth 15 points. Score 12 to clear it. Your strongest fit leads, and backups add a fraction of their score.</p><button class="primary" data-act="close">Back to draft</button>`);break
+ case 'help':show('Team Draft',`<p>Spend $15 to take down Fenrir across three missions. Pick an opening route, then tap a recruit for the highlighted phase. Hold a recruit to flip the card, or turn on Inspect to browse by tapping. Tap Done to return to drafting. Browsing portraits won’t change your team.</p><p>The $2 tier is neutral. Bronze costs $3–4, silver $5–6 and gold $7–8.</p><p>Each diamond gives that stat more weight. Ratings stay hidden until you lock in.</p><p>The next empty phase lights up automatically. Tap a phase to add backup, or tap a drafted card to remove it. You can equip one relic.</p><p>Each phase is worth 15 points. Score 12 to clear it. Your strongest fit leads, and backups add a fraction of their score.</p><button class="primary" data-act="close">Back to draft</button>`);break
  case 'route':team.route=n;missions();break
  case 'slot':if(active===n&&team.picks[n].length){review();break}
  case 'phase':modal.close();active=n;missions();refresh();break
- case 'inspect':inspect(n);break
+ case 'toggle-inspect':setInspect(!inspecting);break
  case 'previous':browse(-1);break
  case 'next':browse(1);break
  case 'dismiss':closeReader();break
- case 'pick':pick(n);break
+ case 'pick':if(inspecting)inspect(n);else pick(n);break
  case 'sort':sort=(sort+1)%4;shop();refresh();break
  case 'relics':relics();break
  case 'equip':equip(n);break
@@ -284,10 +286,101 @@ document.addEventListener('click',e=>{
  case 'remove':pick(n);review();break
  case 'score':review(game.score(team));break
  case 'reset':show('Reset draft?',`<p>Clear your lineup and restore the $15 budget?</p><button class="primary" data-act="again">Reset draft</button><button class="back" data-act="close">Cancel</button>`);break
- case 'again':team=empty();active=0;modal.close();render();scrollTo(0,0);break
+ case 'again':team=empty();active=0;setInspect(false);modal.close();render();scrollTo(0,0);break
  }
 })
 $('#particles').innerHTML=Array.from({length:26},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:-${(i*17)%47/10}s"></i>`).join('')
+const grid = $('#grid')
+const hintKey = 'outscale.draftPreview.seenInspection.v1'
+let inspecting = false
+let seen = false
+let press = null
+let skipClick = false
+try { seen = localStorage.getItem(hintKey)==='1' } catch {}
+function updateTip(){
+ const tip = $('#tip')
+ tip.hidden = seen && !inspecting
+ tip.textContent = inspecting ? 'Tap a card to inspect' : 'Tap to draft · Hold to flip'
+}
+function rememberInspection(){
+ if(seen)return
+ seen=true
+ try { localStorage.setItem(hintKey,'1') } catch {}
+ // Collapse the first-use hint behind the opening reader.
+ updateTip()
+}
+function setInspect(on){
+ inspecting=on
+ $('#inspect').setAttribute('aria-pressed',String(on))
+ $('#inspect span').textContent=on?'Done':'Inspect'
+ document.body.toggleAttribute('data-browsing',on)
+ updateTip()
+ refresh()
+}
+new ResizeObserver(()=>{
+ document.body.style.setProperty('--pin',$('#mission').offsetHeight+'px')
+}).observe($('#mission'))
+
+function endPress(ignoreClick=false) {
+ if(!press)return
+ clearTimeout(press.clock)
+ press.unit.classList.remove('pressing')
+ press=null
+ if(ignoreClick)skipClick=true
+}
+document.addEventListener('keydown',()=>document.documentElement.removeAttribute('data-touch'),true)
+document.addEventListener('pointerdown',e=>{
+ document.documentElement.toggleAttribute('data-touch',e.pointerType==='touch'||e.pointerType==='pen')
+ skipClick=false
+ if(press)endPress(true)
+ if(!e.isPrimary||e.button!==0||!grid.contains(e.target))return
+ const unit=e.target.closest('.unit')
+ if(!unit)return
+ const button=e.target.closest('button')
+ if(!button)return
+ const id=e.pointerId
+ button.setPointerCapture(id)
+ unit.classList.add('pressing')
+ const clock=setTimeout(()=>{
+  if(press?.id!==id)return
+  skipClick=true
+  inspect(+button.dataset.id)
+  endPress(true)
+ },400)
+ press={id,x:e.clientX,y:e.clientY,unit,clock}
+},true)
+window.addEventListener('pointermove',e=>{
+ if(press?.id===e.pointerId && Math.hypot(e.clientX-press.x,e.clientY-press.y)>10)endPress(true)
+},{passive:true})
+window.addEventListener('pointerup',e=>{
+ if(press?.id===e.pointerId)endPress()
+},true)
+for(const type of ['pointercancel','lostpointercapture']){
+ window.addEventListener(type,e=>{if(press?.id===e.pointerId)endPress(true)},true)
+}
+window.addEventListener('scroll',()=>endPress(true),{passive:true})
+window.addEventListener('blur',()=>endPress(true))
+document.addEventListener('visibilitychange',()=>endPress(true))
+// Keep long presses on the game surfaces out of the native selection UI.
+// Touchstart and touchmove must remain available for normal scrolling.
+for (const root of [grid,reader]) {
+ for (const type of ['selectstart','contextmenu','dragstart']) {
+  root.addEventListener(type,e=>e.preventDefault())
+ }
+}
+document.addEventListener('touchend',e=>{
+ if(skipClick && reader.open && e.cancelable)e.preventDefault()
+},{capture:true,passive:false})
+// The click after a hold can land on the original card or the open dialog.
+document.addEventListener('click',e=>{
+ if(!skipClick||e.detail===0)return
+ e.preventDefault()
+ e.stopImmediatePropagation()
+ skipClick=false
+},true)
+
 window.addEventListener('hashchange',()=>{if(reader.open)reader.close();render();scrollTo(0,0)})
+updateTip()
 render()
+
 requestAnimationFrame(animate)

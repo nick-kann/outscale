@@ -8,14 +8,14 @@
 <title>Team Draft preview · OUTSCALE</title>
 <link rel="icon" href="/favicon.ico">
 <link rel="preload" as="image" href="./fenrir.webp">
-<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./style.css?v=pop1">
 </head>
-<body class="frost living living4">
+<body class="frost living living4 full full4 pop">
 
 <main>
 <header>
 <div class="word"><svg viewBox="0 0 28 24" aria-hidden="true"><path fill="currentColor" d="M1 5l8 5 5-9 5 9 8-5-4 13H5zm5 15h16v2H6z"/><path d="M14 9l3 4-3 3-3-3z" fill="var(--base)"/></svg>OUTSCALE</div>
-<nav aria-label="Design comparison"><a href="#base">Base</a><a href="#living3">Living 3</a><a href="#living4">Living 4</a><a href="#foil">Foil</a></nav>
+<nav aria-label="Card layout"><a href="#stage">Stage</a><a href="#full">Full 3</a><a href="#full4">Full 4</a><a href="#pop">Pop</a><a href="#summon">Summon</a><a href="#pixel">Pixel</a></nav>
 <button class="help" data-act="help" aria-label="How to play">?</button>
 </header>
 <section class="hero">
@@ -24,8 +24,19 @@
 </section>
 <div id="mission"></div>
 <section id="shop">
-<div class="tools"><h2>Recruits</h2><button id="sort" data-act="sort" aria-label="Sort recruits"></button>
+<div class="shelf"><div class="tools"><h2>Recruits</h2><button id="sort" data-act="sort" aria-label="Sort recruits"></button>
+<button id="inspect" data-act="toggle-inspect" aria-pressed="false">  <svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true">
+    <path fill="#160f23" d="M4 0h6v1h2v2h1v1h1v6h-1v1h1v1h2v2h2v3h-1v1h-3v-1h-1v-1h-1v-2h-1v-1h-1v1H4v-1H2v-1H1v-2H0V4h1V2h1V1h2Z"/>
+    <path fill="#c28042" d="M4 1h6v1h2v2h1v6h-1v1h-1v1h-1v1H4v-1H2v-2H1V4h1V2h2Z"/>
+    <path fill="#ffdd8e" d="M4 1h6v1h1v1h1v6h-1v1h-1v1H9v1H4v-1H3v-1H2V9H1V4h1V2h2Z"/>
+    <path fill="#24344e" d="M4 3h6v1h1v6h-1v1H4v-1H3V4h1Z"/>
+    <path fill="#5fb5c5" d="M5 4h4v1h1v3H9v1H8v1H5V9H4V5h1Z"/>
+    <path fill="#fff8db" d="M5 4h3v1H6v2H4V5h1ZM3 2h3v1H3Z"/>
+    <path fill="#b45e34" d="M12 11h1v1h1v1h1v1h2v2h-1v1h-2v-2h-1v-1h-1v-1h-1v-1h1Z"/>
+    <path fill="#ffcc74" d="M12 11h1v1h-1zm1 1h1v1h-1zm1 1h1v1h-1zm1 1h2v1h-2z"/>
+  </svg><span>Inspect</span></button>
 <button id="relics" data-act="relics"></button></div>
+<div id="tip" role="status" hidden></div></div>
 <div id="grid"><p>Loading recruits…</p></div>
 <div id="end"><button data-act="reset">Reset draft</button> · <button data-act="help">How to play</button></div>
 </section>
@@ -37,7 +48,7 @@
  <div class="front" inert aria-hidden="true"></div>
  <section class="detail">
  <div class="print">
-  <img id="portrait" alt="">
+  <img id="portrait" draggable="false" alt="">
   <span id="value"></span>
   <button data-act="dismiss" aria-label="Close inspection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 5L19 19M5 19L19 5"/></svg></button>
  </div>
@@ -47,6 +58,6 @@
  </div>
 </dialog>
 <aside role="status"></aside>
-<script type="module" src="./app.js"></script>
+<script type="module" src="./app.js?v=pop1"></script>
 </body>
 </html>
