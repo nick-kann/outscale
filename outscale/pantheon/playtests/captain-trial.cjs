@@ -18,6 +18,7 @@ if(mode==='tuning'){
   if(u.rank==null||ctx.holding(u.id)||ctx.skill(u.id))original(ctx,u)
  }
 }
+const slots=(v,s)=>c.deploymentCount(c.mine(v.board,s))+c.coffinSlot(v.marks,s)
 const blank=()=>({orders:{},drops:[]})
 function match(a,b,deal,flip,bank=false){
  const map=deal%2?'strand':'valley',seed=85107+deal
@@ -32,7 +33,7 @@ function match(a,b,deal,flip,bank=false){
    const i=s^flip,p=players[i],view=c.publicView(state,s)
    if(round<=12){
     p.slots++
-    if(c.mine(board,s).length===5)p.full++
+    if(slots(state,s)===c.deploymentLimit(version))p.full++
    }
    // A deliberate two-pass opening. Play the same captain on R3, then
    // return to normal play. The other arm can buy early teammates freely.
@@ -53,7 +54,7 @@ function match(a,b,deal,flip,bank=false){
   const {next,scene}=c.resolveRound(state,raw)
   // Fast search must agree with full playback, including terrain and XP.
   assert.equal(new Set(c.units(next.board).map(u=>u.k)).size,c.units(next.board).length)
-  const fast=c.exchange(c.publicView(state,flip),raw.map((r,s)=>c.validate(state,s,r)),false)
+  const fast=c.exchange(state,raw.map((r,s)=>c.validate(state,s,r)),false)
   assert.deepEqual(fast.final,next.board)
   assert.deepEqual(fast.marks,next.marks)
   assert.deepEqual(fast.progress,scene.progress)
@@ -80,7 +81,7 @@ function match(a,b,deal,flip,bank=false){
     p.heals+=scene.heals[u.id]||0
     p.blocked+=scene.blocked[u.id]||0
    }
-   assert(scene.energy[s]>=0&&c.mine(next.board,s).length<=5)
+   assert(scene.energy[s]>=0&&slots(next,s)<=c.deploymentLimit(version))
    for(const u of c.mine(next.board,s))assert(u.hp>0&&u.hp<=c.maxHearts(u))
   })
   state=next

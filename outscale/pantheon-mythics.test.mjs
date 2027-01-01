@@ -303,10 +303,10 @@ for (const seat of [0, 1]) {
     team.xp = 1;
     team.hand = ['david'];
     team.energy = 9;
-    for (const [y, id] of ['robin', 'achilles', 'mulan'].entries()) p.place(id, 1, y);
+    for (const [y, id] of ['robin', 'achilles', 'mulan', 'tin'].entries()) p.place(id, 1, y);
     p.actions[seat].drops = [c.spawn('david', p.tile(0, 4), seat)];
     p.play(true);
-    assert.equal(c.mine(p.state.board, seat).length, 5);
+    assert.equal(c.mine(p.state.board, seat).length, 6);
     assert.equal(p.now(monkey).rank, 2);
     assert.equal(p.now(monkey).k, tiles[2]);
   });

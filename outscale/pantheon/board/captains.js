@@ -1,7 +1,8 @@
 // Experimental match types are opt-in. The ordinary game and its saved rooms
 // keep the original cards, version string, order vocabulary and economy.
-const baseTrialVersion='pantheon-bases-8',captainRulesVersion='pantheon-captains-8'
+const baseTrialVersion='pantheon-bases-9',captainRulesVersion='pantheon-captains-9'
 const evolutionRules=v=>v===baseTrialVersion||v===captainRulesVersion
+const deploymentLimit=version=>evolutionRules(version)?6:5
 const fighterKits={...commonKits,...legendKits,...mythicKits}
 const rankDamage=u=>Number(u.rank>=3)
 const maxHearts=(u,roster=cards)=>roster[u.id][2]+(u.rank===4?4:u.rank>=2?2:0)

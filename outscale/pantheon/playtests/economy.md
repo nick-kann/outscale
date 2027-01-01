@@ -2,7 +2,7 @@
 
 [Review checklist](../captains.md#review-checklist) · [Current progression](../captains.md#progression-to-test) · [Earlier economy tests](captains-2.md#match-length-and-promotions)
 
-**Recommendation for Experimental.** Try six active slots as the only rules change. Keep ten distinct cards, an opening hand of four including the captain, a hand limit of five, 3 energy each round through round 12 and a bank limit of 9. Keep the 20-round finish, promotions at 2, 2 and 3 energy, and the ability to spend saved energy on promotions after recruitment ends. The lab still uses five slots. This study changed no game settings.
+**Recommendation for Experimental.** Try six active slots as the only rules change. Keep ten distinct cards, an opening hand of four including the captain, a hand limit of five, 3 energy each round through round 12 and a bank limit of 9. Keep the 20-round finish, promotions at 2, 2 and 3 energy, and the ability to spend saved energy on promotions after recruitment ends. The lab adopted six slots in [pass nine](promotions.md). “Current” in this study refers to the earlier five-slot rules.
 
 ## What limits spending?
 
@@ -70,7 +70,7 @@ The separate Hard opening test used the same 48 eligible shuffles from both seat
 
 ## Reproduce
 
-Use Node 24 from the repository root. The [trial](economy-trial.cjs) makes its changes in memory. The [report](economy-report.cjs) checks all matched groups before summarizing them. For a parallel run, pass a zero-based shard index and total shard count and give every output file to the report.
+Use Node 24 from the repository root at [the five-slot revision](https://github.com/nick-kann/outscale/tree/4d14de34bc223749f47846b859c3d6721cb55569). The [trial](economy-trial.cjs) makes its changes in memory. The [report](economy-report.cjs) checks all matched groups before summarizing them. For a parallel run, pass a zero-based shard index and total shard count and give every output file to the report.
 
 ```bash
 suite=outscale/pantheon/playtests

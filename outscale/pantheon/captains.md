@@ -1,17 +1,18 @@
 # Pantheon captain progression and fighter reworks
 
-**Playable solo experiment.** [Build and open Captain Lab](board/README.md#build-and-play) to try any of the 90 fighters or [compare the latest changes](playtests/guard.md). The [live game](board/RULES.md) and friend rooms still create v12 matches. Keep their card tables and saved rules intact.
+**Playable solo experiment.** [Build and open Captain Lab](board/README.md#build-and-play) to try any of the 90 fighters or [review promotion timing](playtests/promotions.md). The [live game](board/RULES.md) and friend rooms still create v12 matches. Keep their card tables and saved rules intact.
 
 [Backlog](../roadmap.md#devlog-and-backlog) · [Shared board handoff](PANTHEON-HANDOFF.md) · [Current match settings](board-design.md#match-settings)
 
 ## Review checklist
 
-**Done in the solo lab.** All 90 fighters have playable captain upgrades. Eight rounds of development and bot testing cover the economy, ability changes, support and trick decks. [Pass eight](playtests/guard.md) removed Spear. Keep Hook and Monster unchanged for now. A score below 50% alone is no reason to buff a deck.
+**Done in the solo lab.** All 90 fighters have playable captain upgrades. Nine rounds of development and bot testing cover the economy, ability changes, support and trick decks. [Pass eight](playtests/guard.md) removed Spear. Keep Hook and Monster unchanged for now. A score below 50% alone is no reason to buff a deck.
 
 ### Before integration
 
-- [x] **Review the economy and match settings.** See [the matched tests](playtests/economy.md). The trial leaves gameplay unchanged.
-- [ ] **Choose the Experimental settings.** Check the fighter limit, energy, promotion prices and XP thresholds together. Review unclear or underwhelming kits. Give the chosen rules a broad balance test with both seats and maps.
+- [x] **Review the economy and match settings.** [Six fighter slots](playtests/economy.md) are now in the lab. Keep all other settings for human testing.
+- [x] **Review XP thresholds and promotion prices.** [The six-slot comparison](playtests/promotions.md) supports keeping 1/2/3 cumulative XP and 2/2/3 energy. Check whether Commanders have enough chances to spend charges in ordinary play.
+- [ ] **Review unclear or underwhelming kits.** Give the six-slot rules a broad balance test with both seats and maps. Include several lineups for each captain under review.
 - [ ] **Review the draft for integration.** Keep the existing Beta available. Bring the experimental rules into the main game as a separate option for human playtesting. The exact menu label is open. Use versioned rooms and saves, preserve private plans, show promotions and effects in the replay, and verify both players’ perspectives. See the [implementation handoff](#implementation-handoff).
 
 ### Main game playtests
@@ -19,6 +20,7 @@
 The standalone lab can preview these matchups now. Run the human tests in the main game once the experimental option supports friend duels.
 
 - [ ] **Defend against Mulan.** Choose Pins against Stack. Save Medusa’s stone for the turn Mulan can cross diagonally with Flank again. Repeat with Hunters, an all-Common team. Record who actually crosses and whether defending Mulan exposed another lane. [Earlier bots stopped Mulan more often but still lost to her team](playtests/focus.md#can-opponents-adapt).
+- [ ] **Check Commander XP.** Play Florence and Zeus. If either stalls at two XP, did the team run out of charges, did the captain go down or did the match end first? Save a charge for a later round in the rematch.
 - [ ] **Check healing, shields and energy.** Play Infirmary with Florence, then make Mulan captain without changing the other cards. Can Florence and Tin keep a moving ally alive? Note the round of each promotion, a summon you delayed to afford it and whether the rival’s next upgrade was clear. Check whether waiting for Mythics still feels too easy.
 - [ ] **Test the trick decks from both sides.** Try Duel against Flankers and swap sides. Can you threaten Achilles’s heel without conceding a crossing? Try Breakaway for speed. Check whether people see how to stop Hook, Piper and the Trojan Horse. Try [ice, graves, decoys and the coffin](playtests/trick-ideas.md) with missing partners. Keep Mulan in the Odysseus core when swapping other cards.
 - [ ] **Review individual kits.** Try both suggested decks for Leonardo, Mermaid, Holmes and Nemo. Can the rival defend Pulley? Does Mermaid sing often enough? [Leonardo’s last two promotion buffs](playtests/song.md) came after his dedicated comparison. His targeted balance retest remains optional.
@@ -48,9 +50,15 @@ The first six drafts became working kits. The roster browser shows price, base s
 
 **Make support repeatable.** [Twelve ordinary recruits](support.md) can heal or shield teammates repeatedly. Let a healer help while the team advances. Holding position can still pay more when several allies are hurt. Use the forecast to decide whether to risk a formation and the [replay measurements](playtests/captains-2.md#support-in-56-infirmary-games) to distinguish a grant from HP actually saved.
 
+## Ninth pass
+
+The solo lab uses `pantheon-captains-9` and `pantheon-bases-9`. Both allow six fighters per side. A summon, a Trojan Horse passenger and an Anubis revival each need a slot. A pending coffin return reserves one. Wukong’s decoys take no extra slots. Live Beta stays at five.
+
+[900 games across five promotion settings](playtests/promotions.md) put Awakening at round 9 and Ascension at round 10 for the median buyer under the current rules. Keep the promotion schedule. Check how often a Commander can earn the third point after spending abilities early.
+
 ## Eighth pass
 
-The solo lab uses `pantheon-captains-8` and `pantheon-bases-8`. Achilles has a passive guard and no active skill. His basic deals 4 damage, rising to 5 at III. Guard the three marked rear tiles before advancing. A melee hit from one of them lands before ordinary movement. Pulls, freezes and friendly protection still matter.
+That pass used `pantheon-captains-8` and `pantheon-bases-8`. Achilles has a passive guard and no active skill. His basic deals 4 damage, rising to 5 at III. Guard the three marked rear tiles before advancing. A melee hit from one of them lands before ordinary movement. Pulls, freezes and friendly protection still matter.
 
 **Balance by role.** A deck can score below half and still give its captain a distinctive, competitive plan. Look for repeated trouble using the trick, dependence on scarce teammates or poor performance across several plausible teams before buffing a fighter. Compare original lineups with affordable substitutions. [See the guard, pull and grave tests](playtests/guard.md).
 
@@ -137,7 +145,7 @@ Reserve one optional promotion per round on a captain already in play. Recruits,
 
 Anubis brings a captain back at 3 HP with their earned rank, maximum HP and a spent charge. Per-life bonuses clear. Repeated defeats of a revived fighter give Reaper no souls. Tied crossers leave without dying. XP persists on the team and a captain absent after deployment earns none. A captain in hand can gain only the first point.
 
-The current lab uses 7×7, ten distinct cards, five in hand, five active per side, 3 income each round and a bank of 9. Draws, income and summoning end after round 12. Banked energy can pay for upgrades through round 20. The [economy review](playtests/economy.md) recommends testing a sixth slot in Experimental.
+The current lab uses 7×7, ten distinct cards, up to five in hand, six active per side, 3 income each round and a bank of 9. Draws, income and summoning end after round 12. Banked energy can pay for upgrades through round 20. The [economy review](playtests/economy.md) explains the extra slot.
 
 ## Why test these numbers
 
@@ -148,6 +156,8 @@ Exploratory Hard bot trials used [v12 at d15d0eb](https://github.com/nick-kann/o
 - The 348 current-income games lasted a median 15 rounds. The 512 captains present for at least one planning round had a median seven turns in play. Applying each XP trigger separately to these histories while preserving recorded summons put III around round 9 for those who could afford it. About 52–57% could reach III. Lowering IV from 4 XP to 3 raised estimated access from 11–24% to 22–31%, leaving a median 3–4 active rounds including the purchase. Most had spent their signature by then. These are timing estimates with unchanged decisions and survival.
 
 ## Balance and playtesting
+
+- [Pass nine](playtests/promotions.md) checks XP and promotion costs with six fighter slots. The earlier studies used five unless marked otherwise.
 
 - [Pass eight](playtests/guard.md) covers passive Achilles, two Hook decks and Monster. [Pass seven](playtests/payoffs.md) tests ice shields, decoy damage and grave access. [Pass six](playtests/collections.md) covers the wider heel and missing teammates.
 

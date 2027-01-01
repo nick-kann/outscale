@@ -96,11 +96,11 @@ function additionalOrders(out,u,board,index,round,hand){
   if(round<20)for(const t of empty)cast(u,{k:t})
   break
  case 'odysseus':
-  if(round<=12&&deploymentCount(us)+coffinSlot(index.marks,s)<5&&team)for(const passenger of hand)if(cards[passenger][1]<=team.energy)
+  if(round<=12&&deploymentCount(us)+coffinSlot(index.marks,s)<deploymentLimit(index.version)&&team)for(const passenger of hand)if(cards[passenger][1]<=team.energy)
    for(const t of empty)if(X(t)!==0&&X(t)!==6)cast(u,{k:t,landing:t,passenger})
   break
  case 'anubis':
-  if(round<=12&&deploymentCount(us)+coffinSlot(index.marks,s)<5&&team)for(const revive of team.dead||[]){
+  if(round<=12&&deploymentCount(us)+coffinSlot(index.marks,s)<deploymentLimit(index.version)&&team)for(const revive of team.dead||[]){
    if(revive==='dracula'&&coffinSlot(index.marks,s))continue
    for(const t of freeHomes(board,s,index))cast(u,{k:t,landing:t,revive})
   }

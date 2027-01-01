@@ -288,7 +288,7 @@ function validate(state,s,plan){
   taken.add(k)
  }
  function recruit(type,k){
-  if(++slots>5||round>12)throw Error('No open deployment slot')
+  if(++slots>deploymentLimit(state.version)||round>12)throw Error('No open deployment slot')
   if(type){
    if(!team.hand.includes(type)||types.has(type)||board[uid(type,s)])throw Error('Illegal summon')
    left-=cards[type][1];types.add(type)

@@ -28,7 +28,7 @@ The [event totals](guard-results.json) count games in which each event happened 
 
 ## Reproduce
 
-From the repository root with Bash and Node 24, leave SIXTH_CORE and SEVENTH_CORE unset.
+From the repository root at [the five-slot revision](https://github.com/nick-kann/outscale/tree/4d14de34bc223749f47846b859c3d6721cb55569) with Bash and Node 24, leave SIXTH_CORE and SEVENTH_CORE unset.
 
 ```bash
 suite=outscale/pantheon/playtests

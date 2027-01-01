@@ -173,3 +173,43 @@ test('all planners consider a promotion when banked energy is the only spend',()
   for(const p of turns)c.validate(s,0,p)
  }
 })
+
+for(const seat of [0,1])test('The sixth slot is lab-only and shared by drops, passengers and revivals · seat '+seat,()=>{
+ for(const version of [c.rulesVersion,c.baseTrialVersion,c.captainRulesVersion]){
+  const state=make('odysseus',version),team=state.teams[seat]
+  const tile=(x,y)=>c.at(seat?6-x:x,y)
+  const ids=['odysseus','anubis','mulan','tin','robin']
+  const [horse,reviver]=ids.map((id,y)=>enter(state,id,tile(2,y+1),seat))
+  Object.assign(team,{hand:['david','leonidas'],energy:9,dead:['aladdin']})
+  const view=c.publicView(state,seat)
+  const plans=c.tacticalPlans(c.tacticalBoard(view,seat),view.hand,c.styles.balanced,c.randomStream(3),12)
+  const last={drops:[c.spawn('david',tile(0,0),seat)]}
+  const special=u=>c.legal(state.board,u,state.round,c.boardIndex(state.board,[],state.teams,null,version))
+  const passenger=special(horse).find(o=>o.passenger==='leonidas')
+  const revive=special(reviver).find(o=>o.revive==='aladdin'&&o.k!==tile(0,0))
+  for(const p of plans)c.validate(state,seat,p)
+  if(version===c.rulesVersion){
+   assert.throws(()=>c.validate(state,seat,last),/slot/)
+   assert.equal(passenger,undefined)
+   assert.equal(revive,undefined)
+   assert.ok(plans.every(p=>!p.drops.length))
+   continue
+  }
+  // A high-priority revival or Horse may take the last slot before drops.
+  assert.ok(plans.some(p=>p.drops.length||Object.values(p.orders).some(o=>o.passenger||o.revive)))
+  view.board[horse.id].ready=view.board[reviver.id].ready=false
+  const ordinary=c.tacticalPlans(c.tacticalBoard(view,seat),view.hand,c.styles.balanced,c.randomStream(3),12)
+  assert.ok(ordinary.some(p=>p.drops.length===1))
+  for(const p of ordinary)c.validate(state,seat,p)
+  for(const [id,o] of [[horse.id,passenger],[reviver.id,revive]]){
+   assert.ok(o)
+   const orders={[id]:o}
+   c.validate(state,seat,{orders})
+   assert.throws(()=>c.validate(state,seat,{...last,orders}),/slot/)
+  }
+  assert.throws(()=>c.validate(state,seat,{drops:[...last.drops,c.spawn('leonidas',tile(0,6),seat)]}),/slot/)
+  const next=run(state,...(seat?[{},last]:[last,{}]))
+  assert.equal(c.mine(next.board,seat).length,6)
+  assert.deepEqual(c.tacticalBoard(next,seat).lanes,[])
+ }
+})

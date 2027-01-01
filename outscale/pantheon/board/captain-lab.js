@@ -41,7 +41,7 @@ function mixedCard(id){
  const latest=Object.entries(guardTrial.decks).filter(([name])=>presets[name]?.[0]===baseId(id))
  if(latest.length)return latest.map(([name,r])=>`<details><summary>Collection test · ${name}</summary>
   <p>Team score · ${r.full.score}% with the original deck and ${r.four.score}% with four Common replacements.</p>
-  <small>64 Hard games per group. See Results for the full comparison.</small></details>`).join('')
+  <small>Five slots · 64 Hard games per group. See Results for the full comparison.</small></details>`).join('')
  if(revised.has(baseId(id))){
   const [name,r]=Object.entries(payoffTrial.decks).find(([name])=>presets[name]?.[0]===baseId(id))
   return `<details><summary>Collection test · ${name}</summary>
@@ -197,14 +197,16 @@ const optionsFor=(u,index)=>{
   const assist=spotted(u,o,duel.board)
   if(assist&&!list.some(a=>isBasic(a)&&a.victim===assist.victim))list.push(assist)
  }
- return list.filter(o=>!o.follow||canFollow(plan.orders,u.id,o.follow))
+ const existing=plan.orders[u.id]
+ const room=slots()<deploymentLimit(duel.version)||existing?.passenger||existing?.revive
+ return list.filter(o=>(room||!(o.passenger||o.revive))&&(!o.follow||canFollow(plan.orders,u.id,o.follow)))
 }
 const category=o=>o.skill?'Skill':isBasic(o)?'Attack':o.kind==='hold'?'Hold':'Move'
 function targets(){
  if(!focus)return []
  const i=indexNow()
  if(mode==='Summon'){
-  if(duel.round>12||balance()<cards[focus][1]||slots()>=5||reserved().includes(focus))return []
+  if(duel.round>12||balance()<cards[focus][1]||slots()>=deploymentLimit(duel.version)||reserved().includes(focus))return []
   return freeHomes(duel.board,0,i).filter(k=>!plan.drops.some(u=>u.k===k)).map(k=>({k}))
  }
  const u=duel.board[focus]
@@ -290,7 +292,7 @@ function controls(index){
  if(!focus)return '<small>Tap a recruit or fighter. Unassigned fighters Hold. Cross to the red edge to win.</small>'
  const u=duel.board[focus]
  const info=button('inspect '+focus,'Card')
- if(!u)return `<div class="row"><div>${heroName(focus)} · <b>${cards[focus][1]} ⚡</b><small>${duel.round>12?'Recruitment ended':slots()>=5?'All five slots filled.':balance()<cards[focus][1]?'Bank more energy to recruit.':'Tap a glowing home tile to recruit.'}</small></div>${info}</div>`
+ if(!u)return `<div class="row"><div>${heroName(focus)} · <b>${cards[focus][1]} ⚡</b><small>${duel.round>12?'Recruitment ended':slots()>=deploymentLimit(duel.version)?'All six slots filled.':balance()<cards[focus][1]?'Bank more energy to recruit.':'Tap a glowing home tile to recruit.'}</small></div>${info}</div>`
  const actions=optionsFor(u,index)
  return `<div class="row"><div><b>${short(focus)}</b><small>${status(u)}</small></div>${info}</div>
  <div class="buttons">${['Move','Attack','Skill','Hold'].map(v=>button('mode '+v,v,mode===v?'on':'',!actions.some(o=>category(o)===v))).join('')}</div>
@@ -334,7 +336,7 @@ function battle(){
  ${done?'':heelWarnings(index)+fieldHints(index)}
  ${marks.filter(m=>m.kind!=='grave'&&m.kind!=='highway').map(m=>'<small class="notice">'+warning(m)+'</small>').join('')}
  ${done?`<h2>${end}</h2><div class="buttons">${button('start','Rematch','primary')}${button('exit','Change deck')}</div>`:
- `<div class="row"><b>${balance()} energy · ${slots()}/5</b>${next||'<small>'+kit.class+' · '+t.xp+' XP</small>'}</div>
+ `<div class="row"><b>${balance()} energy · ${slots()}/${deploymentLimit(duel.version)}</b>${next||'<small>'+kit.class+' · '+t.xp+' XP</small>'}</div>
  <div class="picks">${picker(hand,'hand',focus,true)}</div>
  <div id="orders">${controls(index)}</div>
  ${supportPreview()}
@@ -474,7 +476,7 @@ document.addEventListener('click',e=>{
  case 'results':results();return
  case 'help':popup(`<h2>Cross the board</h2>
  <p>Reach the red edge with more fighters than the rival sends across in the same round. Tied crossers leave play. A tie at round 20 is a draw.</p>
- <p><b>Recruit</b> · Tap a card and a glowing home tile. New arrivals act next round. Income is 3 up to 9. Draws, income and recruitment end after round 12.</p>
+ <p><b>Recruit</b> · Tap a card and a glowing home tile. You have six fighter slots. New arrivals act next round. Income is 3 up to 9. Draws, income and recruitment end after round 12.</p>
  <p><b>Plan</b> · Tap a fighter, select an action and tap a glowing tile. Unassigned fighters Hold. Select a planned fighter again to edit it. Skills spend one charge unless passive. Healing and shielding can repeat. Your plan previews team support if the rival Holds. The battle log shows shields granted even when no one attacks.</p>
  <p><b>Resolve</b> · Abilities, melee, movement, ranged fire. Every fourth round the ridge pushes fighters out of midfield and blocks basic fire across it in Valley, or a storm blocks basic attacks on the Strand.</p>
  <h2>Promote your captain</h2>
@@ -545,7 +547,7 @@ function results(){
  const study7=payoffTrial.decks
  const {Duel,Highway,Monte,Parts,Flank}=study7
  const latest=guardTrial.decks
- popup(`<div class="eyebrow">Eighth pass · ${guardTrial.games} Hard games</div>
+ popup(`<div class="eyebrow">Earlier five-slot rules · ${guardTrial.games} Hard games</div>
   <h2>Achilles without Spear</h2>
   <p>Achilles now relies on his guard and basic attacks. Duel scored ${latest.Duel.all.score}% across both collections, down from ${Duel.after.score}%. Against Flankers alone the full deck scored ${latest.Flank.full.score}%.</p>
   ${table(Object.entries(latest).filter(([,r])=>r.four).map(([name,r])=>[name,r.full.score+'%',r.four.score+'%']),'Full','4 swaps')}

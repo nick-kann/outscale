@@ -9,8 +9,8 @@ function tacticalBoard(v,s,index=boardIndex(v.board,v.marks,v.teams,eventAt(v.ma
  const goals=new Set()
  for(const u of them)if(progressOf(u)===5)
   for(const a of legal(board,u,round,index))if(a.to!==undefined&&X(a.to)===6-leftOf(u))goals.add(a.to)
- const deployed=deploymentCount(us)+coffinSlot(marks,s)
- const lanes=round<=12&&deployed<5?freeHomes(board,s,index):[]
+ const deployed=deploymentCount(us)+coffinSlot(marks,s),capacity=deploymentLimit(v.version)
+ const lanes=round<=12&&deployed<capacity?freeHomes(board,s,index):[]
  const hasHorse=us.some(u=>u.ready&&baseId(u.id)==='odysseus'&&round<=12)
  // Forecast forward steps using only the public board.
  const lanesAhead=them.filter(t=>!t.frozen).map(t=>t.k+forward(t)).filter(k=>!index.walls.has(k))
@@ -80,7 +80,7 @@ function tacticalBoard(v,s,index=boardIndex(v.board,v.marks,v.teams,eventAt(v.ma
   const road=evolutionRules(v.version)&&marks.some(m=>m.kind==='highway'&&m.k===entry)
   lanesByY[y]={danger,reach,road,friend:us.some(u=>Y(u.k)===y),near:us.some(u=>distance(u.k,home)<=2)}
  }
- return {board,round,deployed,upgrade:promotionCost(v,s),captain:v.teams[s].rank&&v.teams[s].captain,energy:v.teams[s].energy,s,us,them,lanes,options,lanesByY,palm,advancing}
+ return {board,round,deployed,capacity,upgrade:promotionCost(v,s),captain:v.teams[s].rank&&v.teams[s].captain,energy:v.teams[s].energy,s,us,them,lanes,options,lanesByY,palm,advancing}
 }
 function dropKey(drops){
  return drops.map(u=>u.id+':'+u.k).sort().join(',')
@@ -151,7 +151,7 @@ function tacticalPlans(ctx,hand,style,rand,limit,mixed=false,light=false){
     if(o.follow)continue
     if(o.to!=null&&reserved[o.to]===i||o.landing!=null&&reserved[o.landing]===i)continue
     if(o.kind==='monte'&&(reserved[o.k]===i||reserved[o.second]===i))continue
-    if(o.link&&orders[o.link]||((o.passenger||o.revive)&&ctx.deployed+extra>=5))continue
+    if(o.link&&orders[o.link]||((o.passenger||o.revive)&&ctx.deployed+extra>=ctx.capacity))continue
     let val=rule.ordinary||rule.rescue&&a.priority===5?a.ordinary:a.w
     if(rule.brace&&o.kind==='hold')val+=1500
     if(j===rule.i&&rule.forced.o===o)val+=2000
@@ -209,7 +209,7 @@ function tacticalPlans(ctx,hand,style,rand,limit,mixed=false,light=false){
   if(promote)left-=upgrade
   const save=rule.save||(!light&&i>=seeds.length&&i%8===7)
   const used=pool.length?new Set():null
-  while(!save&&pool.length&&ctx.deployed+extra+drops.length<5){
+  while(!save&&pool.length&&ctx.deployed+extra+drops.length<ctx.capacity){
    let best=-Infinity,id,k
    for(const type of pool){
     const [,cost,hp,atk,r]=cards[type]
