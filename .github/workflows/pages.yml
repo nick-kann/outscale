@@ -72,6 +72,9 @@ jobs:
           # Redirect old beta bookmarks without publishing the retired practice game.
           mkdir -p "$dest/pantheon"
           cp pantheon/index.html "$dest/pantheon/"
+          # Only the requested Team Draft review and its two shared motion dependencies.
+          cp --parents draft-preview/{index.html,app.js,identities.js,style.css,fenrir.webp,Jersey10-Regular.ttf,jersey10.txt} "$dest/"
+          cp --parents pantheon/motion/preview/{player.js,art/motion.json} "$dest/"
           cp analytics.js analytics.css "$dest/"
           cp shop.css gallery.css card-motion.js images.js results-share.js shop.js harbor*.js roster{,-v6,-v8}.json ratings-v{5,6,7,8,9}.json "$dest/"
           cp balance/encounters{,-v6,-v7}.json balance/tides-{encounters,v1,v2}.json "$dest/balance/"
