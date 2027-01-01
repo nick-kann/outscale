@@ -25,22 +25,25 @@ assert(['tactics','lookahead'].includes(method))
 assert(Number.isInteger(+shard)&&Number.isInteger(+count)&&+shard>=0&&+shard<+count)
 // "pair" tests up to two distinct charge spenders per round for a deployed
 // Commander, retaining the single point in hand and one promotion per turn.
-const pair=only.includes('pair')
-if(pair)assert.deepEqual(only,['pair'])
+// "all" credits each charge until all three total XP have been earned.
+const limit=only.includes('all')?Infinity:only.includes('pair')?2:1
+const multi=limit>1
+if(multi)assert.equal(only.length,1)
 const trial={}
 const original='const role=fighterKits[t.captain]?.class'
 assert(core.source.includes(original))
 let src=core.source.replace(original,'const role=s===trial.seat?trial.rule:fighterKits[t.captain]?.class')
-if(pair){
+if(multi){
  const gain="if(earns){xp++;"
  assert(src.includes(gain))
  src=src.replace(gain,`if(earns){
-  const bonus=s===trial.seat&&captainBody(board,t.captain,s)&&[...used].filter(key=>+board[key].foe===s).length>1
-  xp=Math.min(3,xp+1+Number(bonus));`)
+  const spent=s===trial.seat&&captainBody(board,t.captain,s)
+   ?[...used].filter(key=>+board[key].foe===s).length:1
+  xp=Math.min(3,xp+Math.min(${limit},spent));`)
 }
 const c=Function('trial',src+'\nreturn {createMatch,chooseLevel,publicView,resolveRound,captainBody,captainRulesVersion}')(trial)
 function play(id,list,rival,seed,map,seat,rule,side=0){
- Object.assign(trial,{seat,rule:pair?'Commander':rule})
+ Object.assign(trial,{seat,rule:multi?'Commander':rule})
  const native=core.fighterKits[id].class,draft=[select(id,lineups[id][list]),decks[rival]]
  // Replaying an earlier match may put the test player second in the deal.
  if(side)draft.reverse()
@@ -55,16 +58,16 @@ function play(id,list,rival,seed,map,seat,rule,side=0){
   const plans=teams.map((_,s)=>c.chooseLevel(method,c.publicView(state,s),'balanced',seed*43+round*2+(s^flip),draft[s^flip],{},672))
   const {scene,next}=c.resolveRound(state,plans)
   const u=next.teams[seat],gain=u.xp-t.xp
-  assert(gain>=0&&gain<=(pair?2:1)&&u.xp<=3)
+  assert(gain>=0&&gain<=limit&&u.xp<=3)
   for(let x=t.xp;x<u.xp;x++)p.xp[x]=round
   if(scene.spent[seat].includes(id))p.entry=round
   if(u.rank>t.rank)p.up[t.rank-1]=round
   if(active&&t.rank===4)p.afterIV++
   if(active&&!c.captainBody(next.board,id,seat))p.exit=round
-  if((rule==='Commander'||pair)&&t.xp<3){
+  if((rule==='Commander'||multi)&&t.xp<3){
    const fired=new Set(scene.fired.filter(k=>+board[k].foe===seat)).size
    const canEarn=!!active||(!t.xp&&!t.played.includes(id))
-   assert.equal(gain,canEarn?Math.min(fired,3-t.xp,active&&pair?2:1):0)
+   assert.equal(gain,canEarn?Math.min(fired,3-t.xp,active?limit:1):0)
    if(!canEarn&&!t.played.includes(id))p.inactiveSpends+=fired
    if(canEarn)p.extraSpends+=Math.max(fired-1,0)
    if(active&&t.xp===2){
@@ -122,8 +125,8 @@ for(const [j,id] of Object.keys(lineups).entries()){
    const map=(i+k+list+Number(hard))%2?'strand':'valley'
    const seed=Math.floor(core.randomStream((hard?364301:612163)+7919*n++)()*1e8)
    for(const seat of [0,1])for(const rule of only.length?only:roles){
-    if(pair&&j>=8)continue
-    assert(pair||roles.includes(rule))
+    if(multi&&core.fighterKits[id].class!=='Commander')continue
+    assert(multi||roles.includes(rule))
     if(((n-1)*2+seat)%count===+shard)emit(play(id,list,rival,seed,map,seat,rule))
    }
   }

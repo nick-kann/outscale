@@ -1,0 +1,1076 @@
+{
+  "commanders": {
+    "Commander": {
+      "games": 128,
+      "points": 53,
+      "score": 41.4,
+      "third": 59,
+      "III": 66,
+      "IV": 36,
+      "medianIV": 10,
+      "burst": 0,
+      "vsCurrent": {
+        "better": 0,
+        "same": 128,
+        "worse": 0
+      },
+      "vsPair": {
+        "better": 5,
+        "same": 121,
+        "worse": 2
+      },
+      "differentIVRoundFromPair": 19
+    },
+    "pair": {
+      "games": 128,
+      "points": 50,
+      "score": 39.1,
+      "third": 74,
+      "III": 70,
+      "IV": 44,
+      "medianIV": 10,
+      "burst": 0,
+      "vsCurrent": {
+        "better": 2,
+        "same": 121,
+        "worse": 5
+      },
+      "vsPair": {
+        "better": 0,
+        "same": 128,
+        "worse": 0
+      },
+      "differentIVRoundFromPair": 0
+    },
+    "all": {
+      "games": 128,
+      "points": 50,
+      "score": 39.1,
+      "third": 75,
+      "III": 70,
+      "IV": 44,
+      "medianIV": 10,
+      "burst": 3,
+      "vsCurrent": {
+        "better": 2,
+        "same": 121,
+        "worse": 5
+      },
+      "vsPair": {
+        "better": 0,
+        "same": 128,
+        "worse": 0
+      },
+      "differentIVRoundFromPair": 1
+    }
+  },
+  "monster": {
+    "overall": {
+      "lead": {
+        "games": 128,
+        "points": 61,
+        "score": 47.7,
+        "vsLead": {
+          "better": 0,
+          "same": 128,
+          "worse": 0
+        },
+        "fielded": 128,
+        "firstRound": 128,
+        "fell": 83,
+        "medianTurns": 8,
+        "third": 46,
+        "III": 63,
+        "IV": 30,
+        "medianIV": 11,
+        "laterTurn": 29,
+        "usedSkill": 20,
+        "repeat": 1,
+        "threeAtOnce": 0,
+        "grafted": 74,
+        "both": 42,
+        "turnWithBoth": 40,
+        "hitWithBoth": 28
+      },
+      "swap": {
+        "games": 128,
+        "points": 44,
+        "score": 34.4,
+        "vsLead": {
+          "better": 20,
+          "same": 69,
+          "worse": 39
+        },
+        "fielded": 128,
+        "firstRound": 16,
+        "fell": 86,
+        "medianTurns": 8,
+        "third": 69,
+        "III": 71,
+        "IV": 51,
+        "medianIV": 9,
+        "laterTurn": 50,
+        "usedSkill": 35,
+        "repeat": 0,
+        "threeAtOnce": 0,
+        "grafted": 99,
+        "both": 53,
+        "turnWithBoth": 51,
+        "hitWithBoth": 31
+      },
+      "all": {
+        "games": 128,
+        "points": 65,
+        "score": 50.8,
+        "vsLead": {
+          "better": 9,
+          "same": 115,
+          "worse": 4
+        },
+        "fielded": 128,
+        "firstRound": 128,
+        "fell": 78,
+        "medianTurns": 8,
+        "third": 63,
+        "III": 65,
+        "IV": 43,
+        "medianIV": 10,
+        "laterTurn": 42,
+        "usedSkill": 20,
+        "repeat": 2,
+        "threeAtOnce": 3,
+        "grafted": 73,
+        "both": 41,
+        "turnWithBoth": 38,
+        "hitWithBoth": 29
+      },
+      "grant": {
+        "games": 128,
+        "points": 74.5,
+        "score": 58.2,
+        "vsLead": {
+          "better": 38,
+          "same": 64,
+          "worse": 26
+        },
+        "fielded": 128,
+        "firstRound": 128,
+        "fell": 56,
+        "medianTurns": 10,
+        "third": 128,
+        "III": 116,
+        "IV": 100,
+        "medianIV": 8,
+        "laterTurn": 97,
+        "usedSkill": 27,
+        "repeat": 3,
+        "threeAtOnce": 128,
+        "grafted": 106,
+        "both": 59,
+        "turnWithBoth": 56,
+        "hitWithBoth": 52
+      },
+      "wait": {
+        "games": 128,
+        "points": 60,
+        "score": 46.9,
+        "vsLead": {
+          "better": 30,
+          "same": 66,
+          "worse": 32
+        },
+        "fielded": 128,
+        "firstRound": 0,
+        "fell": 49,
+        "medianTurns": 10,
+        "third": 104,
+        "III": 110,
+        "IV": 71,
+        "medianIV": 11,
+        "laterTurn": 69,
+        "usedSkill": 55,
+        "repeat": 3,
+        "threeAtOnce": 0,
+        "grafted": 116,
+        "both": 86,
+        "turnWithBoth": 83,
+        "hitWithBoth": 69
+      }
+    },
+    "normal": {
+      "lead": {
+        "games": 64,
+        "points": 27,
+        "score": 42.2,
+        "vsLead": {
+          "better": 0,
+          "same": 64,
+          "worse": 0
+        },
+        "fielded": 64,
+        "firstRound": 64,
+        "fell": 46,
+        "medianTurns": 8,
+        "third": 21,
+        "III": 31,
+        "IV": 13,
+        "medianIV": 10,
+        "laterTurn": 13,
+        "usedSkill": 9,
+        "repeat": 1,
+        "threeAtOnce": 0,
+        "grafted": 36,
+        "both": 20,
+        "turnWithBoth": 18,
+        "hitWithBoth": 12
+      },
+      "swap": {
+        "games": 64,
+        "points": 21,
+        "score": 32.8,
+        "vsLead": {
+          "better": 11,
+          "same": 34,
+          "worse": 19
+        },
+        "fielded": 64,
+        "firstRound": 12,
+        "fell": 44,
+        "medianTurns": 8,
+        "third": 33,
+        "III": 33,
+        "IV": 25,
+        "medianIV": 9,
+        "laterTurn": 24,
+        "usedSkill": 16,
+        "repeat": 0,
+        "threeAtOnce": 0,
+        "grafted": 47,
+        "both": 26,
+        "turnWithBoth": 26,
+        "hitWithBoth": 14
+      },
+      "all": {
+        "games": 64,
+        "points": 29.5,
+        "score": 46.1,
+        "vsLead": {
+          "better": 5,
+          "same": 57,
+          "worse": 2
+        },
+        "fielded": 64,
+        "firstRound": 64,
+        "fell": 43,
+        "medianTurns": 8,
+        "third": 31,
+        "III": 33,
+        "IV": 19,
+        "medianIV": 10,
+        "laterTurn": 19,
+        "usedSkill": 10,
+        "repeat": 1,
+        "threeAtOnce": 0,
+        "grafted": 36,
+        "both": 21,
+        "turnWithBoth": 19,
+        "hitWithBoth": 14
+      },
+      "grant": {
+        "games": 64,
+        "points": 40,
+        "score": 62.5,
+        "vsLead": {
+          "better": 20,
+          "same": 36,
+          "worse": 8
+        },
+        "fielded": 64,
+        "firstRound": 64,
+        "fell": 26,
+        "medianTurns": 10,
+        "third": 64,
+        "III": 62,
+        "IV": 51,
+        "medianIV": 8,
+        "laterTurn": 50,
+        "usedSkill": 13,
+        "repeat": 2,
+        "threeAtOnce": 64,
+        "grafted": 56,
+        "both": 29,
+        "turnWithBoth": 29,
+        "hitWithBoth": 27
+      },
+      "wait": {
+        "games": 64,
+        "points": 28,
+        "score": 43.8,
+        "vsLead": {
+          "better": 14,
+          "same": 37,
+          "worse": 13
+        },
+        "fielded": 64,
+        "firstRound": 0,
+        "fell": 26,
+        "medianTurns": 10.5,
+        "third": 55,
+        "III": 59,
+        "IV": 42,
+        "medianIV": 11,
+        "laterTurn": 42,
+        "usedSkill": 28,
+        "repeat": 3,
+        "threeAtOnce": 0,
+        "grafted": 58,
+        "both": 46,
+        "turnWithBoth": 44,
+        "hitWithBoth": 39
+      }
+    },
+    "hard": {
+      "lead": {
+        "games": 64,
+        "points": 34,
+        "score": 53.1,
+        "vsLead": {
+          "better": 0,
+          "same": 64,
+          "worse": 0
+        },
+        "fielded": 64,
+        "firstRound": 64,
+        "fell": 37,
+        "medianTurns": 9,
+        "third": 25,
+        "III": 32,
+        "IV": 17,
+        "medianIV": 11,
+        "laterTurn": 16,
+        "usedSkill": 11,
+        "repeat": 0,
+        "threeAtOnce": 0,
+        "grafted": 38,
+        "both": 22,
+        "turnWithBoth": 22,
+        "hitWithBoth": 16
+      },
+      "swap": {
+        "games": 64,
+        "points": 23,
+        "score": 35.9,
+        "vsLead": {
+          "better": 9,
+          "same": 35,
+          "worse": 20
+        },
+        "fielded": 64,
+        "firstRound": 4,
+        "fell": 42,
+        "medianTurns": 8,
+        "third": 36,
+        "III": 38,
+        "IV": 26,
+        "medianIV": 9,
+        "laterTurn": 26,
+        "usedSkill": 19,
+        "repeat": 0,
+        "threeAtOnce": 0,
+        "grafted": 52,
+        "both": 27,
+        "turnWithBoth": 25,
+        "hitWithBoth": 17
+      },
+      "all": {
+        "games": 64,
+        "points": 35.5,
+        "score": 55.5,
+        "vsLead": {
+          "better": 4,
+          "same": 58,
+          "worse": 2
+        },
+        "fielded": 64,
+        "firstRound": 64,
+        "fell": 35,
+        "medianTurns": 8.5,
+        "third": 32,
+        "III": 32,
+        "IV": 24,
+        "medianIV": 10.5,
+        "laterTurn": 23,
+        "usedSkill": 10,
+        "repeat": 1,
+        "threeAtOnce": 3,
+        "grafted": 37,
+        "both": 20,
+        "turnWithBoth": 19,
+        "hitWithBoth": 15
+      },
+      "grant": {
+        "games": 64,
+        "points": 34.5,
+        "score": 53.9,
+        "vsLead": {
+          "better": 18,
+          "same": 28,
+          "worse": 18
+        },
+        "fielded": 64,
+        "firstRound": 64,
+        "fell": 30,
+        "medianTurns": 10,
+        "third": 64,
+        "III": 54,
+        "IV": 49,
+        "medianIV": 8,
+        "laterTurn": 47,
+        "usedSkill": 14,
+        "repeat": 1,
+        "threeAtOnce": 64,
+        "grafted": 50,
+        "both": 30,
+        "turnWithBoth": 27,
+        "hitWithBoth": 25
+      },
+      "wait": {
+        "games": 64,
+        "points": 32,
+        "score": 50,
+        "vsLead": {
+          "better": 16,
+          "same": 29,
+          "worse": 19
+        },
+        "fielded": 64,
+        "firstRound": 0,
+        "fell": 23,
+        "medianTurns": 10,
+        "third": 49,
+        "III": 51,
+        "IV": 29,
+        "medianIV": 11,
+        "laterTurn": 27,
+        "usedSkill": 27,
+        "repeat": 0,
+        "threeAtOnce": 0,
+        "grafted": 58,
+        "both": 40,
+        "turnWithBoth": 39,
+        "hitWithBoth": 30
+      }
+    },
+    "decks": {
+      "Parts": {
+        "other": "robin",
+        "lead": [
+          12.5,
+          4,
+          16
+        ],
+        "swap": [
+          13,
+          12,
+          26
+        ],
+        "all": [
+          13.5,
+          7,
+          15
+        ],
+        "grant": [
+          19.5,
+          28,
+          29
+        ],
+        "wait": [
+          21,
+          17,
+          30
+        ]
+      },
+      "Salvage": {
+        "other": "earhart",
+        "lead": [
+          17.5,
+          8,
+          17
+        ],
+        "swap": [
+          6.5,
+          6,
+          22
+        ],
+        "all": [
+          18,
+          10,
+          17
+        ],
+        "grant": [
+          18.5,
+          22,
+          26
+        ],
+        "wait": [
+          16.5,
+          17,
+          29
+        ]
+      },
+      "Trade": {
+        "other": "mulan",
+        "lead": [
+          15,
+          9,
+          21
+        ],
+        "swap": [
+          16.5,
+          23,
+          26
+        ],
+        "all": [
+          14.5,
+          10,
+          20
+        ],
+        "grant": [
+          20,
+          28,
+          26
+        ],
+        "wait": [
+          13,
+          19,
+          28
+        ]
+      },
+      "Wall": {
+        "other": "leonidas",
+        "lead": [
+          16,
+          9,
+          20
+        ],
+        "swap": [
+          8,
+          10,
+          25
+        ],
+        "all": [
+          19,
+          16,
+          21
+        ],
+        "grant": [
+          16.5,
+          22,
+          25
+        ],
+        "wait": [
+          9.5,
+          18,
+          29
+        ]
+      }
+    }
+  },
+  "mermaid": {
+    "overall": {
+      "lead": {
+        "games": 128,
+        "points": 43.5,
+        "score": 34,
+        "vsLead": {
+          "better": 0,
+          "same": 128,
+          "worse": 0
+        },
+        "fielded": 128,
+        "firstRound": 92,
+        "fell": 99,
+        "medianTurns": 8,
+        "third": 58,
+        "III": 59,
+        "IV": 39,
+        "medianIV": 10,
+        "laterTurn": 36,
+        "usedSkill": 40,
+        "repeat": 12,
+        "threeAtOnce": 0,
+        "healed": 60,
+        "hp": 288,
+        "fellWithoutHealing": 64
+      },
+      "swap": {
+        "games": 128,
+        "points": 56,
+        "score": 43.8,
+        "vsLead": {
+          "better": 34,
+          "same": 72,
+          "worse": 22
+        },
+        "fielded": 109,
+        "firstRound": 0,
+        "fell": 64,
+        "medianTurns": 6,
+        "third": 67,
+        "III": 78,
+        "IV": 46,
+        "medianIV": 9,
+        "laterTurn": 44,
+        "usedSkill": 33,
+        "repeat": 0,
+        "threeAtOnce": 0,
+        "healed": 52,
+        "hp": 157,
+        "fellWithoutHealing": 35
+      },
+      "all": {
+        "games": 128,
+        "points": 43,
+        "score": 33.6,
+        "vsLead": {
+          "better": 3,
+          "same": 121,
+          "worse": 4
+        },
+        "fielded": 128,
+        "firstRound": 92,
+        "fell": 101,
+        "medianTurns": 8,
+        "third": 63,
+        "III": 60,
+        "IV": 42,
+        "medianIV": 9,
+        "laterTurn": 41,
+        "usedSkill": 37,
+        "repeat": 12,
+        "threeAtOnce": 3,
+        "healed": 54,
+        "hp": 277,
+        "fellWithoutHealing": 67
+      },
+      "grant": {
+        "games": 128,
+        "points": 42,
+        "score": 32.8,
+        "vsLead": {
+          "better": 31,
+          "same": 68,
+          "worse": 29
+        },
+        "fielded": 128,
+        "firstRound": 128,
+        "fell": 97,
+        "medianTurns": 7,
+        "third": 128,
+        "III": 92,
+        "IV": 69,
+        "medianIV": 7,
+        "laterTurn": 65,
+        "usedSkill": 26,
+        "repeat": 3,
+        "threeAtOnce": 128,
+        "healed": 55,
+        "hp": 186,
+        "fellWithoutHealing": 62
+      },
+      "wait": {
+        "games": 128,
+        "points": 38.5,
+        "score": 30.1,
+        "vsLead": {
+          "better": 25,
+          "same": 75,
+          "worse": 28
+        },
+        "fielded": 128,
+        "firstRound": 0,
+        "fell": 68,
+        "medianTurns": 8,
+        "third": 73,
+        "III": 87,
+        "IV": 56,
+        "medianIV": 11,
+        "laterTurn": 52,
+        "usedSkill": 41,
+        "repeat": 17,
+        "threeAtOnce": 0,
+        "healed": 79,
+        "hp": 331,
+        "fellWithoutHealing": 28
+      }
+    },
+    "normal": {
+      "lead": {
+        "games": 64,
+        "points": 21.5,
+        "score": 33.6,
+        "vsLead": {
+          "better": 0,
+          "same": 64,
+          "worse": 0
+        },
+        "fielded": 64,
+        "firstRound": 50,
+        "fell": 55,
+        "medianTurns": 6,
+        "third": 22,
+        "III": 22,
+        "IV": 13,
+        "medianIV": 9,
+        "laterTurn": 13,
+        "usedSkill": 15,
+        "repeat": 6,
+        "threeAtOnce": 0,
+        "healed": 22,
+        "hp": 104,
+        "fellWithoutHealing": 39
+      },
+      "swap": {
+        "games": 64,
+        "points": 29.5,
+        "score": 46.1,
+        "vsLead": {
+          "better": 19,
+          "same": 34,
+          "worse": 11
+        },
+        "fielded": 54,
+        "firstRound": 0,
+        "fell": 39,
+        "medianTurns": 5,
+        "third": 34,
+        "III": 38,
+        "IV": 24,
+        "medianIV": 9,
+        "laterTurn": 23,
+        "usedSkill": 15,
+        "repeat": 0,
+        "threeAtOnce": 0,
+        "healed": 21,
+        "hp": 65,
+        "fellWithoutHealing": 24
+      },
+      "all": {
+        "games": 64,
+        "points": 20.5,
+        "score": 32,
+        "vsLead": {
+          "better": 0,
+          "same": 63,
+          "worse": 1
+        },
+        "fielded": 64,
+        "firstRound": 50,
+        "fell": 55,
+        "medianTurns": 6,
+        "third": 26,
+        "III": 23,
+        "IV": 16,
+        "medianIV": 9,
+        "laterTurn": 16,
+        "usedSkill": 16,
+        "repeat": 6,
+        "threeAtOnce": 1,
+        "healed": 21,
+        "hp": 105,
+        "fellWithoutHealing": 39
+      },
+      "grant": {
+        "games": 64,
+        "points": 17.5,
+        "score": 27.3,
+        "vsLead": {
+          "better": 12,
+          "same": 38,
+          "worse": 14
+        },
+        "fielded": 64,
+        "firstRound": 64,
+        "fell": 53,
+        "medianTurns": 7,
+        "third": 64,
+        "III": 43,
+        "IV": 32,
+        "medianIV": 7,
+        "laterTurn": 31,
+        "usedSkill": 12,
+        "repeat": 2,
+        "threeAtOnce": 64,
+        "healed": 24,
+        "hp": 79,
+        "fellWithoutHealing": 36
+      },
+      "wait": {
+        "games": 64,
+        "points": 19,
+        "score": 29.7,
+        "vsLead": {
+          "better": 9,
+          "same": 43,
+          "worse": 12
+        },
+        "fielded": 64,
+        "firstRound": 0,
+        "fell": 33,
+        "medianTurns": 8.5,
+        "third": 38,
+        "III": 43,
+        "IV": 31,
+        "medianIV": 11,
+        "laterTurn": 29,
+        "usedSkill": 22,
+        "repeat": 11,
+        "threeAtOnce": 0,
+        "healed": 39,
+        "hp": 177,
+        "fellWithoutHealing": 14
+      }
+    },
+    "hard": {
+      "lead": {
+        "games": 64,
+        "points": 22,
+        "score": 34.4,
+        "vsLead": {
+          "better": 0,
+          "same": 64,
+          "worse": 0
+        },
+        "fielded": 64,
+        "firstRound": 42,
+        "fell": 44,
+        "medianTurns": 9,
+        "third": 36,
+        "III": 37,
+        "IV": 26,
+        "medianIV": 10.5,
+        "laterTurn": 23,
+        "usedSkill": 25,
+        "repeat": 6,
+        "threeAtOnce": 0,
+        "healed": 38,
+        "hp": 184,
+        "fellWithoutHealing": 25
+      },
+      "swap": {
+        "games": 64,
+        "points": 26.5,
+        "score": 41.4,
+        "vsLead": {
+          "better": 15,
+          "same": 38,
+          "worse": 11
+        },
+        "fielded": 55,
+        "firstRound": 0,
+        "fell": 25,
+        "medianTurns": 6,
+        "third": 33,
+        "III": 40,
+        "IV": 22,
+        "medianIV": 9,
+        "laterTurn": 21,
+        "usedSkill": 18,
+        "repeat": 0,
+        "threeAtOnce": 0,
+        "healed": 31,
+        "hp": 92,
+        "fellWithoutHealing": 11
+      },
+      "all": {
+        "games": 64,
+        "points": 22.5,
+        "score": 35.2,
+        "vsLead": {
+          "better": 3,
+          "same": 58,
+          "worse": 3
+        },
+        "fielded": 64,
+        "firstRound": 42,
+        "fell": 46,
+        "medianTurns": 8.5,
+        "third": 37,
+        "III": 37,
+        "IV": 26,
+        "medianIV": 10,
+        "laterTurn": 25,
+        "usedSkill": 21,
+        "repeat": 6,
+        "threeAtOnce": 2,
+        "healed": 33,
+        "hp": 172,
+        "fellWithoutHealing": 28
+      },
+      "grant": {
+        "games": 64,
+        "points": 24.5,
+        "score": 38.3,
+        "vsLead": {
+          "better": 19,
+          "same": 30,
+          "worse": 15
+        },
+        "fielded": 64,
+        "firstRound": 64,
+        "fell": 44,
+        "medianTurns": 7,
+        "third": 64,
+        "III": 49,
+        "IV": 37,
+        "medianIV": 7,
+        "laterTurn": 34,
+        "usedSkill": 14,
+        "repeat": 1,
+        "threeAtOnce": 64,
+        "healed": 31,
+        "hp": 107,
+        "fellWithoutHealing": 26
+      },
+      "wait": {
+        "games": 64,
+        "points": 19.5,
+        "score": 30.5,
+        "vsLead": {
+          "better": 16,
+          "same": 32,
+          "worse": 16
+        },
+        "fielded": 64,
+        "firstRound": 0,
+        "fell": 35,
+        "medianTurns": 8,
+        "third": 35,
+        "III": 44,
+        "IV": 25,
+        "medianIV": 10,
+        "laterTurn": 23,
+        "usedSkill": 19,
+        "repeat": 6,
+        "threeAtOnce": 0,
+        "healed": 40,
+        "hp": 154,
+        "fellWithoutHealing": 14
+      }
+    },
+    "decks": {
+      "Chorus": {
+        "other": "leonidas",
+        "lead": [
+          10,
+          12,
+          19
+        ],
+        "swap": [
+          10,
+          10,
+          9
+        ],
+        "all": [
+          9.5,
+          12,
+          17
+        ],
+        "grant": [
+          12.5,
+          14,
+          13
+        ],
+        "wait": [
+          13.5,
+          15,
+          22
+        ]
+      },
+      "Crossfire": {
+        "other": "robin",
+        "lead": [
+          9,
+          9,
+          16
+        ],
+        "swap": [
+          11.5,
+          12,
+          14
+        ],
+        "all": [
+          10,
+          12,
+          14
+        ],
+        "grant": [
+          7.5,
+          16,
+          16
+        ],
+        "wait": [
+          5,
+          17,
+          22
+        ]
+      },
+      "Escort": {
+        "other": "mulan",
+        "lead": [
+          16.5,
+          12,
+          16
+        ],
+        "swap": [
+          25.5,
+          19,
+          15
+        ],
+        "all": [
+          16.5,
+          12,
+          15
+        ],
+        "grant": [
+          12,
+          15,
+          13
+        ],
+        "wait": [
+          10,
+          11,
+          13
+        ]
+      },
+      "Undercurrent": {
+        "other": "napoleon",
+        "lead": [
+          8,
+          6,
+          9
+        ],
+        "swap": [
+          9,
+          5,
+          14
+        ],
+        "all": [
+          7,
+          6,
+          8
+        ],
+        "grant": [
+          10,
+          24,
+          13
+        ],
+        "wait": [
+          10,
+          13,
+          22
+        ]
+      }
+    }
+  }
+}

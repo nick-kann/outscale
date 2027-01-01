@@ -13,6 +13,7 @@
 - [x] **Review the economy and match settings.** [Six fighter slots](playtests/economy.md) are now in the lab. Keep all other settings for human testing.
 - [x] **Review XP thresholds and promotion prices.** [The six-slot comparison](playtests/promotions.md) supports keeping 1/2/3 cumulative XP and 2/2/3 energy.
 - [x] **Investigate Commander XP.** [Matched XP tests](playtests/classes.md) separate access to final forms from winning. Keep the three triggers for human testing.
+- [x] **Test uncapped Commander XP, Monster and Mermaid.** [The follow-up](playtests/duo.md) compares four lineups each, captain swaps, delayed deployment and guaranteed XP. All variants stay in simulation.
 - [ ] **Review unclear or underwhelming kits.** Give the six-slot rules a broad balance test with both seats and maps. Include several lineups for each captain under review.
 - [ ] **Review the draft for integration.** Keep the existing Beta available. Bring the experimental rules into the main game as a separate option for human playtesting. The exact menu label is open. Use versioned rooms and saves, preserve private plans, show promotions and effects in the replay, and verify both players’ perspectives. See the [implementation handoff](#implementation-handoff).
 

@@ -47,6 +47,8 @@ The eight Commander captains deserve a closer look. Their score rose from 41.4% 
 
 ## A Commander alternative
 
+[Follow-up with no per-round cap](duo.md) includes matched leader swaps, four decks each for Monster and Mermaid, and a check of a deliberate three-skill opening.
+
 We tested a second XP in the same round if two different fighters spend charges while their captain is on the board. The team can still earn only one point in hand. A captain still needs three total XP, one promotion per turn and 7 energy in total to ascend.
 
 | Only the eight Commander captains · 128 games each | Earned 3 XP | Awakened | Ascended | Score |
