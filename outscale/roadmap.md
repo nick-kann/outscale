@@ -52,6 +52,10 @@ The default [`relics-6` calendar](balance/relics-v6.json) uses [proposal 8](rost
 - [x] **Team Draft at $15** — [Relics 6](balance/relics-v6.md) uses 504 newly screened shops and 10,000 simulated finishes per shop. It keeps the 90 recruits, ratings, prices and relic effects. Older challenge links and saves use their original rules.
 - [ ] **Next Team Draft playtest** — Check whether players lean on three $5 recruits or still mix prices and equip relics.
 
+- [ ] **Pantheon ability reworks and captain designs** — Start with the [first fighter drafts](pantheon/captains.md#first-fighter-drafts). Write each base ability, unique Awakening and unique Ascension together. Cover all six Mythics, all 15 Legendaries and selected Commons and Rares first. Grim Reaper’s final ability is open.
+- [ ] **Pantheon captain progression** — Prototype [three ways to earn XP and four ranks](pantheon/captains.md#progression-to-test) in a new rules version. Let players spend energy on promotions or summons. Show both teams the evolving abilities and preserve old matches.
+- [ ] **Pantheon captain balance** — [Compare reworked cards and progression separately](pantheon/captains.md#balance-and-playtesting). Test starter decks, Mythic-heavy openings, rush and defense before expanding to all 90. Keep the 20-round limit.
+
 - [x] **Pantheon shortcuts for deck building and battle** — [Choose a replacement in a full deck](pantheon/board/README.md#menu-shortcuts), tap a star to name the captain and open the picker from the lobby deck name. [Edit an ally’s order on the field](pantheon/board/README.md#orders-and-replay), tap the field to pause or resume and jump to a replay event from the log. Keep saving, readying up and locking orders explicit.
 - [x] **Pantheon menu shortcuts** — [Preview and act in the same place](pantheon/PANTHEON-HANDOFF.md#mobile-navigation). Double-tap a difficulty, a deck or a fighter to continue, choose the deck or edit the lineup. [Mouse and touch checks](pantheon/board/tests/quick_picks.py) cover browsing, full decks and canceled taps.
 - [x] **Retire the original games.** Remove old entry points, imported portraits, rosters, source art and puzzle generation. Keep commercial save keys and challenge links. The [build check](../scripts/check-site.mjs) verifies the staged public files and their dependencies.
@@ -67,9 +71,6 @@ The default [`relics-6` calendar](balance/relics-v6.json) uses [proposal 8](rost
 - [x] **Pantheon v9** — Ranged fighters can [aim at an empty tile](pantheon/board/RULES.md) to catch a moving enemy. A wrong guess spends the attack.
 - [x] **Pantheon v8** — [Four-stage resolution](pantheon/board/RULES.md#resolution-in-v8) shows abilities, melee, movement and ranged fire above the board. Basic shots can aim diagonally again. Fighters can dodge by stepping out of the shot’s path.
 - [ ] **Pantheon playtest** — Check whether people can explain a missed shot from the board alone. Track ranged stacks against decks without Tin alongside single shooters, heavy melee and rush.
-
-- [ ] **Pantheon captain scaling** — Compare [team XP and round-based upgrades](pantheon/board-design.md#outscale-captain-progression). Both let a captain grow while in hand.
-- [ ] **Future ability reworks** — Grim Reaper · Soul Harvest (passive).
 
 - [x] **Pantheon combat playback** — [Damage feedback](pantheon/board/impacts.js) starts on contact. Lost HP drains over a quarter second. Full blocks show Guard and simultaneous hits share a number. Confirmed both views, rescues, rewinds, reduced motion, delayed damage and all 90 signature effects in Chromium. The local multiplayer check now observes both Kraken reactions during playback and passed through rematch. In the next playtest, ask who took damage and how much before opening the log.
 

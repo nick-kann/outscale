@@ -180,11 +180,8 @@ Aim for a duel within ten minutes after learning. Measure thinking and playback 
 
 ### OUTSCALE captain progression
 
-**Proposal for a future rules version.** In v12, the captain starts in hand and has no stat bonus. The idea is to give players a reason to weigh early board pressure against saving a stronger captain for later. Healing is scarce, so requiring a captain to fight every round could put melee captains at a disadvantage.
+**Live v12.** The captain is guaranteed in the opening hand and has ordinary stats. No XP or promotions are active. See [current match settings](#match-settings).
 
-- **Team experience.** Earn 1 XP for the captain in any round when the captain or an ally damages an enemy. Three hits in one round still earn just 1 XP. Progress counts both in hand and on the board. XP thresholds are open.
-- **Round-based alternative.** Award upgrades automatically at the start of rounds 5, 9, 13 and 17. A captain held until the last recruitment round (12) would enter with the first two upgrades.
+**Next prototype.** [Captain progression and fighter reworks](captains.md) replaces the earlier automatic round upgrades and stat-only progression proposals. The team earns XP through one of three class triggers. Players spend energy to promote their fielded captain. Each fighter has a unique Awakening at III and Ascension at IV. Design both alongside the base ability so the fighter also has a job in the other nine deck slots.
 
-Both proposals use the same upgrade order. Add 1 HP, then 1 basic attack damage, then repeat once. Each HP upgrade increases both current and maximum HP by 1. Cap the total bonus at +2 HP and +2 basic attack damage. Keep range and signature damage unchanged.
-
-Show earned upgrades on the captain’s card and crown. Decide what a revived captain keeps. Check whether team XP gives an early leader too much of an advantage and whether automatic upgrades make waiting until round 12 too attractive.
+Keep the current board, deck, economy and deadlines for the first comparison. See the [timing estimates](captains.md#why-test-these-numbers) before changing the length of a duel.

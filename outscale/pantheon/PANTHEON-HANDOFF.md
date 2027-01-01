@@ -1,6 +1,8 @@
 # Pantheon shared board handoff
 
-**Shared board v12** — [All 90 fighters](board/README.md) are playable from [Pantheon Beta](https://playoutscale.com/pantheon/) on the OUTSCALE picker. See [the tournament](playtests/board-90.md), [the Raider follow-up](playtests/raider.md), [Palm and ranged counterplay](playtests/counterplay.md) and [implementation assumptions and replay contract](board/RULES.md). Next, review counterplay and the draft rulings with people. The game loads the finished fighter clips. Both board builds use the summon and ability drawings from the effects studies.
+**Shared board v12** — [All 90 fighters](board/README.md) are playable from [Pantheon Beta](https://playoutscale.com/pantheon/) on the OUTSCALE picker. See [the tournament](playtests/board-90.md), [the Raider follow-up](playtests/raider.md), [Palm and ranged counterplay](playtests/counterplay.md) and [implementation assumptions and replay contract](board/RULES.md). Continue human checks of counterplay and the draft rulings. The game loads the finished fighter clips. Both board builds use the summon and ability drawings from the effects studies.
+
+**Next design work** — [Rework abilities and design captain evolutions together](captains.md). Start with the [first fighter drafts](captains.md#first-fighter-drafts). Keep proposals outside the card tables that build v12. Track progress in the [backlog](../roadmap.md#devlog-and-backlog).
 
 | If you are working on… | Start here |
 |---|---|
@@ -29,7 +31,7 @@ Check [quick picks](board/tests/quick_picks.py), [two-player setup](board/tests/
 
 **[Rush comparison](playtests/board-v12.md).** Rush scored 66.4% in v12 and 68.8% in v11 on 64 matched games per version. The earlier 70.3% was the prototype. Hard and Expert moved in opposite directions. Check Winged Rush against more deals and opponents before tuning. Older tournament results use earlier rules.
 
-**Future proposals.** [Captain progression](board-design.md#outscale-captain-progression) and Grim Reaper’s Soul Harvest are [backlog items](../roadmap.md#devlog-and-backlog). Captains start in hand with printed stats. Grim Reaper still uses [Last Hour](board-abilities.md).
+**Captains and Grim Reaper.** In v12 the captain starts in hand with printed stats and Grim Reaper uses [Last Hour](board-abilities.md). The [next design](captains.md#progression-to-test) gives classes only an XP trigger. Each fighter gets a unique Level III Awakening and Level IV Ascension. Soul Harvest is a proposed base passive. The current short-range Last Hour was rejected as the Ascension.
 
 ### Earlier versions and compatibility
 
