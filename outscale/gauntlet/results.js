@@ -1,4 +1,4 @@
-import { escapeHTML } from '../../src/shared/result-character-card.js?v=8';
+import { escapeHTML } from '../../src/shared/result-character-card.js?v=9';
 import { portraitSources } from '../images.js';
 import { challengeLabel, resultButtons } from '../results-share.js?v=6';
 import { distribution, rankGuide } from '../estimates/index.js?v=4';

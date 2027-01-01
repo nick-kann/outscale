@@ -4,7 +4,7 @@
 
 **[Devlog and backlog](#devlog-and-backlog) is the source of truth for what’s next.** Choose from its unchecked items. The rest of this roadmap provides context, playtest notes and milestone history.
 
-**Routes** — The [homepage](https://playoutscale.com/) links to [Team Draft](https://playoutscale.com/team-draft), [Gauntlet](https://playoutscale.com/gauntlet) and [Pantheon Beta](https://playoutscale.com/?pantheon=1). See the [shared board handoff](pantheon/PANTHEON-HANDOFF.md). Pages copies the Team Draft and Gauntlet HTML entries from this directory to the site root. The original modes remain at [Team Draft](https://playoutscale.com/?og) and [Gauntlet](https://playoutscale.com/og-gauntlet).
+**Routes** — The [homepage](https://playoutscale.com/) links to [Team Draft](https://playoutscale.com/team-draft), [Gauntlet](https://playoutscale.com/gauntlet) and [Pantheon Beta](https://playoutscale.com/?pantheon=1). See the [shared board handoff](pantheon/PANTHEON-HANDOFF.md). Pages copies the Team Draft and Gauntlet HTML entries from this directory to the site root.
 
 **Pantheon Beta** — [Current rules](pantheon/board/RULES.md) and [agent handoff](pantheon/PANTHEON-HANDOFF.md#rules-and-roster-sources). New v12 games resolve Abilities → Melee → Move → Ranged. Within Abilities, protection precedes movement, then damage. Cloudflare room protocol v3 is separate from the board rules version.
 
@@ -14,7 +14,7 @@ The default [`relics-5` calendar](balance/relics-v5.json) uses [proposal 8](rost
 
 [Harbor 3](../index.html?v=harbor-3), [Harbor 2](../index.html?v=harbor-2) and [Harbor 1](../index.html?v=harbor-1) use proposal 5 and ratings v7, v6 and v5 respectively. See the [Combat comparison](balance/combat.md).
 
-**Gauntlet — Reserve Five.** The [daily game](http://127.0.0.1:4173/gauntlet) uses `reserve-4` and the [screened opening](balance/booster.md) on the frozen Legends 2 rotation. Recruit two of five, then two of three, then one per pack. Kraken keeps its original targets. Hydra and the finale each have one higher target. [Regular Reserve Five](http://127.0.0.1:4173/gauntlet?v=reserve-2) and the [late-boss trial](http://127.0.0.1:4173/gauntlet?v=reserve-3) have separate saves. [Legends 2](http://127.0.0.1:4173/gauntlet?v=legends-2) retains its six packs and ranks. [Legends 1](gauntlet/legends-1.json) keeps proposal 6 and v8 ratings. Keep [OG Gauntlet](../og-gauntlet.html) separate. Kraken and Hydra guard fight four. Cthulhu and Fenrir appear only as finales.
+**Gauntlet — Reserve Five.** The [daily game](http://127.0.0.1:4173/gauntlet) uses `reserve-4` and the [screened opening](balance/booster.md) on the frozen Legends 2 rotation. Recruit two of five, then two of three, then one per pack. Kraken keeps its original targets. Hydra and the finale each have one higher target. [Regular Reserve Five](http://127.0.0.1:4173/gauntlet?v=reserve-2) and the [late-boss trial](http://127.0.0.1:4173/gauntlet?v=reserve-3) have separate saves. [Legends 2](http://127.0.0.1:4173/gauntlet?v=legends-2) retains its six packs and ranks. [Legends 1](gauntlet/legends-1.json) keeps proposal 6 and v8 ratings. Kraken and Hydra guard fight four. Cthulhu and Fenrir appear only as finales.
 
 **Scouting** — The gold badge stays on the current fight. The glow follows the selected preview until you select another boss or advance. Next Pack reveals the incoming boss and pack in 275 ms, with an instant change for reduced motion. Check [banner crops](art/README.md#visual-standards) on phones and desktop when updating boss art. The scenery on the right follows the current encounter. See [Dracula’s recap](previews/gauntlet-dracula.jpg) and [Fenrir’s finale](previews/gauntlet-fenrir.jpg).
 
@@ -48,6 +48,9 @@ The default [`relics-5` calendar](balance/relics-v5.json) uses [proposal 8](rost
 4. Check the user's latest request against the decisions below. Update this section and check off completed milestones as work lands.
 
 ## Devlog and backlog
+
+- [x] **Retire the original games.** Remove old entry points, imported portraits, rosters, source art and puzzle generation. Keep commercial save keys and challenge links. The [build check](../scripts/check-site.mjs) verifies the staged public files and their dependencies.
+
 
 - [x] **Pantheon arena events in v5** — [Round timing](pantheon/board-design.md#arena-events) and the [forecast](pantheon/board/arena-events.js) use a one-round event every fourth round. The countdown appears briefly above the board every round. Tap the icon beside the map name to reopen the forecast. The [Ash Storm example](pantheon/board/event-demo.js) shows Robin moving next to Tin while basic attacks are disabled for both sides. The [matched trials](pantheon/playtests/arena-events.md) track Forward Volley with and without Tin on the opposing side.
 - [x] **Pantheon v7** — Basic shots pass through teammates. [Paired bot tests](pantheon/playtests/board-v7.md) compare both maps and opponents with and without Tin.
@@ -239,7 +242,7 @@ The default [`relics-5` calendar](balance/relics-v5.json) uses [proposal 8](rost
 - [ ] **Pantheon · Rewrite Fate (future PvE)** — Let a friend open a shared run without an account and try to beat the sender’s result with the same deck, draws and encounter. See the [guest challenge plan](pantheon/v1-checklist.md#rewrite-fate).
 - [ ] **Player check** — Show one unstamped panel at a time and ask players what happened. To see the motion, lock a lineup in a fresh [December 23 Kraken draft](http://127.0.0.1:4173/?day=2026-12-23&v=tides-2) and watch the wave before the score appears. Compare the [December 24 Fenrir draft](http://127.0.0.1:4173/?day=2026-12-24&v=tides-2) for the chains. The [timing tests](harbor-battle.test.mjs), syntax checks and full suite passed. Checked unstamped frames for all four bosses and playback controls in Chrome at phone and desktop widths.
 
-- [x] **Cloudflare Pages migration** — The [GitHub Actions workflow](../.github/workflows/pages.yml) tests and publishes `_site` to the `outscale` Pages project on pushes to `main`, Monday refreshes and manual runs on `main`. It precomputes 120 days of puzzles. The workflow uses the repository variable `CLOUDFLARE_ACCOUNT_ID` and secret `CLOUDFLARE_API_TOKEN` with Cloudflare Pages Edit access.
+- [x] **Cloudflare Pages migration** — The [GitHub Actions workflow](../.github/workflows/pages.yml) tests and publishes `_site` to the `outscale` Pages project on pushes to `main` and manual runs on `main`. The daily games use checked-in calendars. The workflow uses the repository variable `CLOUDFLARE_ACCOUNT_ID` and secret `CLOUDFLARE_API_TOKEN` with Cloudflare Pages Edit access.
   - Keep `https://playoutscale.com` and the existing save keys. Cloudflare redirects HTTP and `www` to that address with the full path and query string. The previous GitHub Pages deployment still redirects old `nick-kann.github.io/outscale/` links.
   - [First deployment](https://github.com/nick-kann/outscale/actions/runs/52038102489) — All 134 tests passed. Verified Team Draft and Gauntlet save restoration on the preview, both shared challenges, `?og` and a numeric draft link. All 25 checks of routes, files and exclusions passed on the preview and live domain. Keep the root [404 page](404.html) so missing files return 404 instead of the homepage.
 
@@ -254,7 +257,7 @@ The default [`relics-5` calendar](balance/relics-v5.json) uses [proposal 8](rost
 
 | Status | Decision |
 | --- | --- |
-| Chosen | Use **OUTSCALE** in all caps for the commercial game. Use lowercase `outscale` in paths and technical identifiers. Keep the original Marvel/DC game available for fun and separate from the commercial game. |
+| Chosen | Use **OUTSCALE** in all caps for the commercial game. Use lowercase `outscale` in paths and technical identifiers. Keep the retired games in their separate private archive. |
 | Chosen | Reuse the playing-card feel, price frames, wordmark, three-column mobile shop and familiar mechanics. Keep Team Draft and Gauntlet accessible from the mode switcher. Power Matchup stays archived. |
 | Chosen | Keep the original Team Draft layout and [shared styles](../src/shared/styles.css). Show five cards per row at 1120–1339 CSS pixels and six from 1340 upward. Keep the existing playback and results widths. On desktop, put phase assignments left of the shop and pin the budget and phase controls at the top. On phones, show the active briefing and one sticky bottom row with 20–25px stat icons above their gold weight dots. Keep boss art in the background, stat icons with gold weight dots, drag-and-drop and gray shading on unaffordable cards. Sort the shop by ascending price on entry. Keep saved picks tied to the ordered shop for that date and version. |
 | Chosen | Follow the original Motion Comic timing. Stamp each outcome and score inside the [Kraken scene](harbor-playback.js) before moving on. Use the [native 320 × 180 coastline](harbor-coast.js) and [limited-palette sprites](art/harbor/) with smoothing disabled. Robin Hood fires a feathered arrow. Phase 2 fights an arm at the dock. In Phase 3 a flare draws the Kraken into moonlit open water. A clear draws it to the horizon, a partial leaves it offshore and a failure lets it reach the pier. Reserve the chains for Fenrir. Keep sprites in playback. Use portrait buttons in stacked phase panels. On desktop and phones, open one Gauntlet-style card with the ratings and score calculation inside the same frame. Lock once per challenge. Omit replay, retry and the full roster ratings list. |
@@ -298,9 +301,9 @@ The [playable page](../index.html) uses [its own scoring and solver](harbor.js) 
 - [x] Define the [six stats](stats.md) and group all 72 recruits into mission comparisons.
 - [x] Rate all 72 and run [matched and regenerated calendar tests](balance/README.md), the Intelligence and Tactics comparison, and exhaustive checks against the public scorer.
 - [x] Check that Pied Piper, Florence Nightingale, Amelia Earhart, Joan of Arc, Tin Woodman, Beowulf and Pegasus each have a competitive use against a similarly priced alternative without relying on a finale bonus.
-- [x] Build one fixed, independently versioned [Team Draft](../docs/team-draft.md). Reference [scoring and solver](../src/team-draft/team.js) and [draft controls and saves](../src/team-draft/draft.js). Check imports for dependencies on the superhero roster, art and encounters before reusing code.
+- [x] Build one fixed, independently versioned Team Draft. Reference scoring and solver and draft controls and saves. Check imports for dependencies on the superhero roster, art and encounters before reusing code.
 - [x] Use an 18-card shop with eight $2–$3, six $4–$5 and four $6–$7 cards. Preserve the shared $12–$14 budget, underspending, two openings, three phases, hidden ratings until lock-in and 15/45 ceilings.
-- [x] Try the [Kraken encounter](stats.md#kraken-example) with the first 18, v7 ratings and $14. Provide original boss art, a distinct bitmap sprite for every recruit and an appropriate shared playback effect. Review [Motion Comic guidance](../docs/roadmap.md#motion-comic-playback).
+- [x] Try the [Kraken encounter](stats.md#kraken-example) with the first 18, v7 ratings and $14. Provide original boss art, a distinct bitmap sprite for every recruit and an appropriate shared playback effect. Review Motion Comic guidance.
 - [x] Verify drafting, moving, removing, locking, playback, results and spoiler-free sharing. Use separate save keys, seed identities and challenge URLs. Confirm that at least one best lineup clears every phase and that old OUTSCALE links still work.
 
 ## 3. Daily play and Gauntlet
@@ -310,18 +313,18 @@ The [playable page](../index.html) uses [its own scoring and solver](harbor.js) 
 - [x] Combine rotation with screening over a full year and holdout. Verify weekly coverage, repeats and all-green optima across the [calendar](balance/tides.md).
 - [ ] Recheck Anubis and Hades across more mission types. Monitor Peter Pan and Tesla for high forced-pick rates. See [individual results](balance/recruits.md).
 - [x] Test the OG five-fight rules against the 72 recruits and verify one board for each [Tides finale](balance/gauntlet.md).
-- [x] Adapt [Gauntlet](../docs/gauntlet-v3.md#handoff) with six recruits across five fights, limited uses, visible boss rules and exact ratings after recruitment. Verify every opening pick has a sweep route.
+- [x] Adapt Gauntlet with six recruits across five fights, limited uses, visible boss rules and exact ratings after recruitment. Verify every opening pick has a sweep route.
 - [ ] Test return play and shared challenges with existing players and newcomers. The [two-week growth experiment](growth.md#two-weeks-to-decide-what-to-build) tracks who finishes a friend's draft and who initiates the next one. Use those results to decide whether to invest in a larger roster.
 
 ## 4. Commercial release decisions
 
-- [ ] Review source versions, visual rights, credits and the working name. See [name and site notes](README.md#keep-the-projects-separate). Keep Marvel/DC assets, characters and promotional material out of this build.
+- [ ] Review source versions, visual rights, credits and the working name. See [name and site notes](README.md#keep-the-projects-separate). Keep the retired assets, characters and promotional material out of this build.
 - [x] Serve Tides from the site root and keep original Team Draft under `?og`. Preserve the earlier routes and saves.
 - [ ] Test demand for optional purchases while keeping the shared daily competition free and fair. Ideas include a founder cosmetic pack, custom challenges, practice and archive access. No payment integration or pricing is settled.
 
 ## Verification and handoff
 
-For code changes run `npm run check` and `npm test` from the root. The [package scripts](../package.json) cover both games. Check the UI using the [browser preview workflow](../docs/ui.md#previewing). For scoring work, compare the optimized solver with exhaustive `scoreTeam` calls for both openings and record measured results under this directory. Version changes to shops, stats, prices, bosses, phases or scoring independently of published puzzles.
+For code changes run `npm run check` and `npm test` from the root. The [package scripts](../package.json) cover both games. Check the UI locally with `npm run dev`. For scoring work, compare the optimized solver with exhaustive `scoreTeam` calls for both openings and record measured results under this directory. Version changes to shops, stats, prices, bosses, phases or scoring independently of published puzzles.
 
 For Relics 5, Relics 4, Tides and all three Kraken versions, run `node --test outscale/*.test.mjs` from the root. The [exhaustive comparison](balance/README.md#playable-kraken-check) covers both openings. Keep the ordered IDs in proposal 5 stable for saved teams. Version any future shop independently.
 

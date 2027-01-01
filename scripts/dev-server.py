@@ -11,8 +11,6 @@ class PreviewHandler(SimpleHTTPRequestHandler):
             path = "/outscale/pantheon/board/dist/play" + route[len("/pantheon"):]
         elif route in ("/team-draft", "/gauntlet"):
             path = "/outscale" + route + ".html"
-        elif route in ("/og", "/og-gauntlet"):
-            path = route + ".html"
         elif route in ("/robots.txt", "/sitemap.xml"):
             path = "/outscale" + route
         elif route == "/favicon.ico":
