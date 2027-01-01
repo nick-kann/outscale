@@ -130,6 +130,7 @@ writeFileSync(join(dest,'index.html'),play)
 console.log('Built dist/play/index.html')
 
 // Local captain playtest. Outside dist/play so Pages keeps the v12 menu.
+const {buffs,freshBolt,roster}=readJSON('../playtests/field-results.json')
 const captainPage=read('captain-lab.html')
  .replace('/*STYLE*/',()=>read('../../brand/crest.css').split('.draft-site')[0]+read('captain-lab.css'))
  .replace('assets/serif.ttf',()=>art('serif.ttf'))
@@ -139,6 +140,7 @@ const captainPage=read('captain-lab.html')
    'const sprites='+images('.png'), 'const portraits='+images('.webp'),
    'const tiers='+js(rarity), 'const tricks='+js({...readJSON('trick-decks.json'),...readJSON('formation-decks.json'),...readJSON('collection-decks.json')}),
    'const presets={...'+js({...readJSON('captain-decks.json'),...readJSON('mixed-decks.json'),...readJSON('focus-decks.json')})+',...tricks}',
+   'const fieldTrial='+js({buffs,freshBolt,roles:roster.roles,games:roster.games,median:roster.median,swaps:roster.substitutions.overall.score}),
    'const guardTrial='+js(readJSON('../playtests/guard-results.json')),
    'const payoffTrial='+js(readJSON('../playtests/payoff-results.json')),
    'const collectionTrial='+js(readJSON('../playtests/collection-results.json')),

@@ -17,7 +17,7 @@ const presetParam=key=>{
 const initialDeck=presetParam('deck')
 if(initialDeck){deck=presets[initialDeck].slice();pick=deck[0]}
 opponent=presetParam('rival')||opponent
-const revised=new Set(['mermaid','achilles','wukong','frost','monster'])
+const revised=new Set(['mermaid','achilles','wukong','frost','monster','helsing','bunyan'])
 const supporters=new Set(['mermaid','nightingale','santa','bigfoot','toothfairy','tin','leonidas','napoleon','alexander','leonardo','michael','frost'])
 let updated=false,supportOnly=false
 let duel,plan,focus,mode,log,seed,busy=false,choices=[]
@@ -549,7 +549,18 @@ function results(){
  const study7=payoffTrial.decks
  const {Duel,Highway,Monte,Parts,Flank}=study7
  const latest=guardTrial.decks
- popup(`<div class="eyebrow">Earlier five-slot rules · ${guardTrial.games} Hard games</div>
+ const {buffs,freshBolt,roles}=fieldTrial
+ popup(`<div class="eyebrow">Current rules · Six slots</div>
+  <h2>How often do captains ascend?</h2>
+  <p>All 90 captains played on both maps and from both seats. The median duel lasted ${fieldTrial.median} rounds.</p>
+  ${table(Object.entries(roles).map(([name,r])=>[name,pct(100*r.III/r.starts),pct(100*r.IV/r.starts)]),'Rank III','Rank IV')}
+  <small>${fieldTrial.games} Normal games with the original teams. Includes captains who stayed in hand. Teams with four Common replacements scored ${fieldTrial.swaps}% against the same rivals.</small>
+  <h3>Three revised upgrades</h3>
+  ${table(['wukong','bunyan','helsing'].map(id=>[short(id),buffs[id].before.score+'%',buffs[id].after.score+'%']),'Before','Now')}
+  <small>Team score over 64 Hard games per cell. Each pair uses the same two lineups and deals. Draws count half.</small>
+  <p>Wukong had shield after Awakening in ${buffs.wukong.after.shielded} games. Bunyan cleaved in ${buffs.bunyan.after.cleave}, up from ${buffs.bunyan.before.cleave}. Van Helsing fired twice in ${buffs.helsing.after.repeat}.</p>
+  <p>Across 64 games with fresh deals, Van Helsing’s team score went from ${freshBolt.helsing.before.score}% to ${freshBolt.helsing.after.score}%. Try Hunters and decide when to save Silver Bolt for a runner.</p>
+  <div class="eyebrow">Earlier five-slot rules · ${guardTrial.games} Hard games</div>
   <h2>Achilles without Spear</h2>
   <p>Achilles now relies on his guard and basic attacks. Duel scored ${latest.Duel.all.score}% across both collections, down from ${Duel.after.score}%. Against Flankers alone the full deck scored ${latest.Flank.full.score}%.</p>
   ${table(Object.entries(latest).filter(([,r])=>r.four).map(([name,r])=>[name,r.full.score+'%',r.four.score+'%']),'Full','4 swaps')}

@@ -469,7 +469,38 @@ for (const seat of [0, 1]) {
     const q = table('bunyan', {bunyan: 'C4', 'r-monster': ['D4', {aegis: 5}], 'r-beowulf': 'E4'})
     q.play([['bunyan', 'hit']])
     equal(q.unit('r-monster').hp, 4)
-    equal(q.unit('r-beowulf').hp, 4)
+    equal(q.unit('r-beowulf').hp, 5)
+  })
+
+  check('Bunyan swings across the far three tiles at IV, with piercing only on the main hit', () => {
+    const line = {bunyan: 'C4', 'r-monster': ['D4', {aegis: 5}],
+      'r-beowulf': 'E4', 'r-mulan': 'E3', 'r-ares': ['E5', {aegis: 1}], 'r-billy': 'D3'}
+    for (const promote of [false, true]) {
+      const p = table('bunyan', line, 3)
+      p.play([['bunyan', 'hit', 'D4']], promote)
+      equal(p.unit('r-monster').hp, 4)
+      equal(p.unit('r-beowulf').hp, promote ? 5 : 7)
+      equal(p.unit('r-mulan').hp, promote ? 3 : 5)
+      equal(p.unit('r-ares').hp, promote ? 5 : 6)
+      equal(p.unit('r-billy').hp, 3)
+    }
+    const vertical = table('bunyan', {bunyan: 'A4', 'r-monster': 'A3', 'r-beowulf': 'B2',
+      'r-ares': 'G1', mulan: 'A2'})
+    vertical.play([['bunyan', 'hit', 'A3']])
+    equal(vertical.unit('r-beowulf').hp, 5)
+    equal(vertical.unit('r-ares').hp, 6)
+    equal(vertical.unit('mulan').hp, 5)
+  })
+
+  check('Silver Bolt refills once at IV, even if fired on promotion', () => {
+    for (const ready of [true, false]) {
+      const p = table('helsing', {helsing: ['C3', {ready}], 'r-monster': 'E3'}, 3)
+      p.play(ready ? [['helsing', 'use']] : [], true)
+      equal(p.unit('helsing').ready, true)
+      p.play([['helsing', 'use']])
+      equal(p.unit('r-monster').hp, ready ? 3 : 5)
+      equal(p.unit('helsing').ready, false)
+    }
   })
 
   check('David leads a Common firing line against costly targets', () => {

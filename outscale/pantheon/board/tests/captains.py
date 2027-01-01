@@ -176,6 +176,9 @@ with sync_playwright() as pw:
         assert 'once on awakening' in page.locator('#card').inner_text()
         assert 'linked basic' in page.locator('#card').inner_text()
         tap('results')
+        assert 'Current rules · Six slots' in page.locator('dialog').text_content()
+        assert 'Three revised upgrades' in page.locator('dialog').inner_text()
+        assert 'Van Helsing fired twice' in page.locator('dialog').inner_text()
         assert 'Achilles without Spear' in page.locator('dialog').inner_text()
         assert 'Did the tricks pay off?' in page.locator('dialog').inner_text()
         assert 'Can I swap a partner?' in page.locator('dialog').inner_text()
@@ -193,7 +196,11 @@ with sync_playwright() as pw:
         assert page.locator('dialog').evaluate('d => d.scrollWidth <= d.clientWidth')
         page.locator('dialog form button').tap()
         page.locator('#revised').check()
-        assert page.locator('#catalog button').count() == 5
+        assert page.locator('#catalog button').count() == 7
+        for fighter, text in [('wukong', 'even if you’re alone'), ('bunyan', 'three tiles behind'), ('helsing', 'Ready Silver Bolt')]:
+            tap('view ' + fighter)
+            assert text in page.locator('#card').inner_text()
+            settled()
         assert page.locator('#catalog [data-do="view mermaid"]').count() == 1
         page.locator('#revised').uncheck()
         page.locator('#supportOnly').check()

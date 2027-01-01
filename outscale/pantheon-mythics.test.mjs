@@ -380,6 +380,26 @@ for (const seat of [0, 1]) {
     }
   });
 
+  test('Golden Fur protects current bodies once, including a solo or interrupted Wukong · seat ' + seat, () => {
+    for (const when of ['alone', 'before', 'during', 'interrupted', 'after']) {
+      const {p, monkey} = monte(2, 2);
+      p.state.teams[seat].xp = 2;
+      if (when === 'before') p.play();
+      if (when === 'alone' || when === 'after') {
+        delete p.actions[seat].orders[monkey.id];
+        monkey.ready = when === 'after';
+      }
+      if (when === 'interrupted') p.step(p.foe('zeus', 4, 2), 3, 2);
+      p.play(true);
+      const bodies = c.mine(p.state.board, seat);
+      assert.equal(bodies.length, when === 'before' || when === 'during' ? 3 : 1);
+      for (const v of bodies) assert.equal(v.aegis, 1, when);
+      if (when === 'after') p.order(monkey, o => o.kind === 'monte');
+      p.play();
+      for (const v of c.mine(p.state.board, seat)) assert.equal(v.aegis, when === 'after' ? 1 : 0);
+    }
+  });
+
   test('Ascension restores exactly one spent charge, even when spent on the purchase round · seat ' + seat, () => {
     for (const id of ['ra', 'zeus', 'odin']) {
       const p = position(seat, id, 3);

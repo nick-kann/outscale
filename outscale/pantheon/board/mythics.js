@@ -124,7 +124,9 @@ function resolveMonte(c,notes){
    continue
   }
   const template={...actor,monte:2}
-  if(actor.rank>=3)template.aegis+=actor.rank===4?2:1
+  // A split on Awakening already inherits Golden Fur from the original.
+  if(actor.rank===4)template.aegis+=2
+  else if(actor.rank===3&&!c.promoted.has(id))template.aegis++
   for(const [i,k] of [actor.k,o.k,o.second].entries()){
    const body=i?uid('monkey'+i,u.foe):id
    work[body]={...template,id:body,k,king:k===o.real}
@@ -226,11 +228,15 @@ const mythicKits={
  wukong:{
   class:'Conqueror',title:'Three-Card Monte',
   base:'Once, add two Monkeys on empty neighboring interior tiles, diagonals allowed. Secretly choose the real one. For two rounds all can step. Only the real one can attack or score. Damage pops a fake. Attack to reveal and hit for +2 per surviving fake. Taking damage also reveals you.',
-  awaken:'Golden Fur · Split at this rank to give each new body 1 shield.',
+  awaken:'Golden Fur · On Awakening, each body gains 1 shield next round, even if you’re alone. New splits start with 1 shield per body.',
   ascend:'Great Sage · Ready Monte again. Each body starts with 2 shield instead.',
   plan:'Protect the decoys for a +4 strike or send the real one across.',
   counter:'Occupy either tile to stop the split, or hit several bodies with Broadside.',
-  orders:monteOrders,end:readyAscension,
+  orders:monteOrders,
+  end(c,u){
+   if(u.hp&&u.rank===3&&c.promoted.has(u.id))c.carry(u.id,1)
+   readyAscension(c,u)
+  },
   volley(c,u){
    if(!u.king||c.stage!==3)return
    const hit=commonShot(c,u)

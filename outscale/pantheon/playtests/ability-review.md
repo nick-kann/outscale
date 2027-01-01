@@ -2,6 +2,8 @@
 
 [Review checklist](../captains.md#review-checklist) · [Common kits](../commons.md) · [Rares and Legendaries](../legends.md) · [Mythics](../mythics.md)
 
+**Historical review.** [Pass twelve](field.md) implemented the three proposals and tested them on the same openings. Use the [pass eleven checkout](https://github.com/nick-kann/outscale/tree/d9f85525f53980049ce21005f5f13ec4958d6a73) to reproduce the earlier counts below.
+
 **Discuss Wukong’s Awakening first.** Golden Fur rewards waiting to split, even though the decoys help a Conqueror reach midfield and earn that very upgrade. The other flagged upgrades have narrower uses. Keep their base abilities. This review clarified the cards in the solo lab. All combat rules remain on `pantheon-captains-11`.
 
 ## Which upgrades earned their place?

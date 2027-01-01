@@ -197,15 +197,20 @@ const commonKits={
  bunyan:{
   class:'Warrior',
   awaken:'Basics chop through shields.',
-  ascend:'Your basic also hits the enemy directly behind the target for 3.',
+  ascend:'Your basic also deals 2 to enemies in the three tiles behind the target. Shields can block the splash.',
   plan:'Split a shield wall with Ahab lining up the second log.',
-  counter:'Stagger your front line or fire from range.',
+  counter:'Leave a row of space behind the target or fire from range.',
   volley(c,u){
    const a=commonShot(c,u)
    if(!(u.rank>=3&&a))return
    a.pierce=true
-   const k=c.work[a.v].k
-   if(u.rank===4)for(const v of commonNearby(c,c.work[a.v]))if(v.k===2*k-u.k)c.queue(u.id,v.id,3,true,false,true)
+   if(u.rank!==4)return
+   // The three neighbors on the far side of the target. A heel strike
+   // can be diagonal, and no swing should wrap around the edge.
+   const t=c.work[a.v],dx=X(t.k)-X(u.k),dy=Y(t.k)-Y(u.k)
+   for(const v of commonNearby(c,t,false,2)){
+    if(dx*(X(v.k)-X(t.k))+dy*(Y(v.k)-Y(t.k))>0)c.queue(u.id,v.id,2,true,false,true)
+   }
   }
  },
  david:{
@@ -304,9 +309,10 @@ const commonKits={
  helsing:{
   class:'Warrior',
   awaken:'Basics deal +1 to wounded enemies.',
-  ascend:'Basics deal +2 more if the target healed this round or last.',
+  ascend:'Ready Silver Bolt on Ascension. Basics deal +2 more if the target healed this round or last.',
   plan:'Send David to wound a giant, then punish the healer.',
   counter:'Retreat out of sight before healing.',
+  end(c,u){if(commonAscends(c,u))u.ready=true},
   volley(c,u){
    const a=commonShot(c,u)
    if(u.rank>=3&&a){

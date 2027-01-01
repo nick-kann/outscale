@@ -6,7 +6,7 @@
 
 ## Review checklist
 
-**Done in the solo lab.** All 90 fighters have playable captain upgrades. Eleven passes of development and bot testing cover the economy, ability changes, support and trick decks. [Pass eight](playtests/guard.md) removed Spear. Keep Hook and Monster unchanged for now. A score below 50% alone is no reason to buff a deck.
+**Done in the solo lab.** All 90 fighters have playable captain upgrades. Twelve passes of development and bot testing cover the economy, ability changes, support and trick decks. [Pass eight](playtests/guard.md) removed Spear. Keep Hook and Monster unchanged for now. A score below 50% alone is no reason to buff a deck.
 
 ### Before integration
 
@@ -16,19 +16,19 @@
 - [x] **Test uncapped Commander XP, Monster and Mermaid.** [The follow-up](playtests/duo.md) compares four lineups each, captain swaps, delayed deployment and guaranteed XP.
 - [x] **Buff Mermaid and retest.** [Checked her shield and Awakening](playtests/mermaid.md) on four teams. Check her early positioning in human games.
 - [x] **Count every charge for deployed Commanders.** [Pass eleven](#eleventh-pass) removes the incentive to stagger skills for XP.
-- [x] **Review unclear or underwhelming kits.** [All 90 kits and 256 targeted games](playtests/ability-review.md) flagged Wukong III, Bunyan IV and Van Helsing IV. Card text updated. Mechanical proposals await review.
-- [ ] **Run the broad balance test.** Decide which proposed changes to try, then test six slots, the revised Mermaid and Commander XP on both maps and from both seats. Include several lineups for each captain under review.
+- [x] **Review unclear or underwhelming kits.** [All 90 kits and 256 targeted games](playtests/ability-review.md) flagged Wukong III, Bunyan IV and Van Helsing IV. The follow-up tested all three proposed changes.
+- [x] **Run the broad balance test.** [Pass twelve](playtests/field.md) checks all 90 captains, four Common replacements, XP, 42 preset lineups, specific counters and the three promotion buffs. Keep the six-slot settings for human testing.
 - [ ] **Review the draft for integration.** Keep the existing Beta available. Bring the experimental rules into the main game as a separate option for human playtesting. The exact menu label is open. Use versioned rooms and saves, preserve private plans, show promotions and effects in the replay, and verify both players’ perspectives. See the [implementation handoff](#implementation-handoff).
 
 ### Main game playtests
 
 The standalone lab can preview these matchups now. Run the human tests in the main game once the experimental option supports friend duels.
 
-- [ ] **Defend against Mulan.** Choose Pins against Stack. Save Medusa’s stone for the turn Mulan can cross diagonally with Flank again. Repeat with Hunters, an all-Common team. Record who actually crosses and whether defending Mulan exposed another lane. [Earlier bots stopped Mulan more often but still lost to her team](playtests/focus.md#can-opponents-adapt).
+- [ ] **Defend against Mulan.** [Guard and Relief scored 62.5% with Mulan leading and 50.8% with Robin](playtests/field.md#mulan-with-support). Start with Pins against Stack. Save Medusa’s stone for the turn Mulan can cross diagonally with Flank again. Repeat with Hunters, an all-Common team. Record who actually crosses and whether defending Mulan exposed another lane. [Earlier bots stopped Mulan more often but still lost to her team](playtests/focus.md#can-opponents-adapt).
 - [ ] **Check Commander XP.** Play Florence and Zeus. If either stalls at two XP, did the team run out of charges, did the captain go down or did the match end first? Try spending two or three charges together, then stagger them in a rematch. Can both players anticipate the next promotion?
 - [ ] **Check healing, shields and energy.** Play Infirmary with Florence, then make Mulan captain without changing the other cards. Can Florence and Tin keep a moving ally alive? Note the round of each promotion, a summon you delayed to afford it and whether the rival’s next upgrade was clear. Check whether waiting for Mythics still feels too easy.
 - [ ] **Test the trick decks from both sides.** Try Duel against Flankers and swap sides. Can you threaten Achilles’s heel without conceding a crossing? Try Breakaway for speed. Check whether people see how to stop Hook, Piper and the Trojan Horse. Try [ice, graves, decoys and the coffin](playtests/trick-ideas.md) with missing partners. Keep Mulan in the Odysseus core when swapping other cards.
-- [ ] **Review individual kits.** Try both suggested decks for Leonardo, Mermaid, Holmes and Nemo. Can the rival defend Pulley? Does Mermaid sing often enough? [Leonardo’s last two promotion buffs](playtests/song.md) came after his dedicated comparison. His targeted balance retest remains optional.
+- [ ] **Review individual kits.** Check Van Helsing’s second Bolt against healers and runners, Bunyan’s wider cleave against staggered formations and Wukong’s shield after an early split. Try both suggested decks for Leonardo, Mermaid, Holmes and Nemo. Can the rival defend Pulley? Does Mermaid sing often enough? [Leonardo’s last two promotion buffs](playtests/song.md) came after his dedicated comparison. His targeted balance retest remains optional.
 
 ### After playtesting
 
@@ -43,7 +43,7 @@ The standalone lab can preview these matchups now. Run the human tests in the ma
 
 ## First fighter drafts
 
-The first six drafts became working kits. The roster browser shows price, base stats, XP condition, all four ranks, partners and a counter. Filter by rarity or class, or check **Show reworked base abilities only** to see all 37 mechanical changes from v12. Use **Recently updated** for the Little Mermaid, Achilles, Jack Frost, the Monster and Sun Wukong. Expand **Compare with v12** on a changed card. Genie and Odysseus have wording clarifications only.
+The first six drafts became working kits. The roster browser shows price, base stats, XP condition, all four ranks, partners and a counter. Filter by rarity or class, or check **Show reworked base abilities only** to see all 37 mechanical changes from v12. Use **Recently updated** for the Little Mermaid, Achilles, Jack Frost, the Monster, Sun Wukong, Paul Bunyan and Van Helsing. Expand **Compare with v12** on a changed card. Genie and Odysseus have wording clarifications only.
 
 | Roster | First deck to try | Source |
 |---|---|---|
@@ -55,9 +55,17 @@ The first six drafts became working kits. The roster browser shows price, base s
 
 **Make support repeatable.** [Twelve ordinary recruits](support.md) can heal or shield teammates repeatedly. Let a healer help while the team advances. Holding position can still pay more when several allies are hurt. Use the forecast to decide whether to risk a formation and the [replay measurements](playtests/captains-2.md#support-in-56-infirmary-games) to distinguish a grant from HP actually saved.
 
+## Twelfth pass
+
+The solo lab uses `pantheon-captains-12` and `pantheon-bases-10`. [The six-slot study](playtests/field.md) covers all 90 captains, four Common replacements per lineup, team XP and the three changes below. Prices and match settings stay the same.
+
+- **Sun Wukong III** gives each surviving body 1 shield next round, including a lone Wukong. A split on the promotion turn grants the shield only once. A later split still gets 1 per body at III or 2 at IV.
+- **Paul Bunyan IV** hits all enemies in the three tiles behind his basic target for 2 each. Against D4 from C4, that means E3, E4 and E5. Only the primary hit pierces shields.
+- **Van Helsing IV** readies one Silver Bolt at the end of the promotion round. A banked charge stays at one. His anti-healing bonus still applies to basics.
+
 ## Eleventh pass
 
-The solo lab uses `pantheon-captains-11` and `pantheon-bases-10`. When a Commander starts the round on the board, each ability charge the team spends earns 1 XP. Players can coordinate skills without giving up progression. In the [earlier comparison](playtests/duo.md#one-xp-per-charge), 44 of 128 Commander starts reached IV with this rule, up from 36. The median Ascension round held at 10.
+That pass used `pantheon-captains-11` and `pantheon-bases-10`. When a Commander starts the round on the board, each ability charge the team spends earns 1 XP. Players can coordinate skills without giving up progression. In the [earlier comparison](playtests/duo.md#one-xp-per-charge), 44 of 128 Commander starts reached IV with this rule, up from 36. The median Ascension round held at 10.
 
 We replayed the Monster opening from both seats in this build. Spending three charges in round 3 earned all 3 XP. Spreading the charges across rounds 3–5 also worked. Both plans reached IV on round 6 because promotions still cost 2/2/3 energy and take separate turns.
 
@@ -171,6 +179,8 @@ Exploratory Hard bot trials used [v12 at d15d0eb](https://github.com/nick-kann/o
 - The 348 current-income games lasted a median 15 rounds. The 512 captains present for at least one planning round had a median seven turns in play. Applying each XP trigger separately to these histories while preserving recorded summons put III around round 9 for those who could afford it. About 52–57% could reach III. Lowering IV from 4 XP to 3 raised estimated access from 11–24% to 22–31%, leaving a median 3–4 active rounds including the purchase. Most had spent their signature by then. These are timing estimates with unchanged decisions and survival.
 
 ## Balance and playtesting
+
+- [Pass twelve](playtests/field.md) checks the current rules with the full roster, revised Mermaid, Commander XP and three promotion buffs.
 
 - [Pass nine](playtests/promotions.md) checks XP and promotion costs with six fighter slots. The earlier studies used five unless marked otherwise.
 
