@@ -23,10 +23,11 @@ node outscale/pantheon/board/build.mjs
 python3 -m http.server 8000 --bind 127.0.0.1 --directory outscale/pantheon/board/dist
 ```
 
-Open [the playtest](http://127.0.0.1:8000/play/) or one of the three standalone pages below. For the full picker, run `npm run dev` from the repository root and visit http://127.0.0.1:4173/. The dev command builds the game at startup. Edit the source, then rerun the build. Git ignores `dist/`.
+Open [the playtest](http://127.0.0.1:8000/play/) or one of the standalone pages below. For the full picker, run `npm run dev` from the repository root and visit http://127.0.0.1:4173/. The dev command builds the game at startup. Edit the source, then rerun the build. Git ignores `dist/`.
 
 | Try | What to check |
 |---|---|
+| [Captain Lab](http://127.0.0.1:8000/captains/) | Inspect the 90 trial cards and both evolutions. Try Harvest, Commons or Infirmary. Use Suggest to preview an editable plan, then Lock to resolve. Review round shows public snapshots. The [trial rules](../captains.md) and [results](../playtests/captains.md) are separate from live v12. |
 | [Play on Ashen Strand](http://127.0.0.1:8000/practice.html) or [Laurel Falls on Expert](http://127.0.0.1:8000/practice.html?valley&level=expert) | Edit ten cards, choose a captain, pick difficulty and personality independently, then play a full duel. Inspect any fighter, reserve a summon, confirm an order by tapping again, replay the exchange or open the log. |
 | [Sight tutorial](http://127.0.0.1:8000/practice.html?guide) | A shot from B2 to D4 passes through C3. Touching the corners of C2 and B3 leaves it clear. |
 | [Compare bots](http://127.0.0.1:8000/expert-lab.html) or [Mulan's two paths](http://127.0.0.1:8000/expert-lab.html?mulan) | Compare Hard with four Expert budgets. The device test runs locally in a worker. The initial scores and timings are [historical 17-fighter measurements](lab/measurements.json). |
@@ -180,6 +181,7 @@ python3 tests/legendary.py
 python3 tests/effects.py
 python3 tests/rounds.py
 python3 tests/raider.py
+python3 tests/captains.py
 python3 tests/test_ui.py
 node tests/performance.cjs
 python3 tests/collection.py

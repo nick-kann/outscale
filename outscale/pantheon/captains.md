@@ -1,6 +1,6 @@
 # Pantheon captain progression and fighter reworks
 
-**Design handoff · unimplemented.** Start by drafting fighters on paper. [Shared board v12](board/RULES.md) still guarantees the captain in hand with printed stats. Keep live card text in [board abilities](board-abilities.md) and [collection ideas](collection-ideas.md) unchanged during design. The [roster builder](board/roster.cjs) compiles both into the game.
+**Playable solo experiment.** [Build and open Captain Lab](board/README.md#build-and-play) to try any of the 90 fighters or [read the bot results](playtests/captains.md). The [live game](board/RULES.md) and friend rooms still create v12 matches. Keep their card tables and saved rules intact.
 
 [Backlog](../roadmap.md#devlog-and-backlog) · [Shared board handoff](PANTHEON-HANDOFF.md) · [Current match settings](board-design.md#match-settings)
 
@@ -13,31 +13,27 @@
 
 ## First fighter drafts
 
-**Write one draft per fighter**, starting with contrasting examples across all four tiers. Use the [working rarity list](board/rarities.json) and [stable IDs](../roster-v8.json). Cover all six Mythics, all 15 Legendaries and a representative set of Commons and Rares before expanding to all 90. Include at least one playable starter strategy without high-rarity dependencies.
+The first six drafts became working kits. The roster browser shows price, base stats, XP condition, all four ranks, partners and a counter. Filter by rarity or class, or check **Show reworked base abilities only** to see all 28 mechanical changes. Expand **Compare with v12** on a changed card. The Genie also has a wording clarification.
 
-For each draft record the fighter ID and fantasy, current and proposed base ability, partners and deck plan, XP class, Level III change, Level IV change, and an opponent’s response. Specify timing, caps, charge use and what happens if the original ability has already fired. Include a board position that tests the intended play and one that defeats it. Mark untested ideas clearly.
+| Roster | First deck to try | Source |
+|---|---|---|
+| [45 Commons](commons.md) | Commons · Escort cheap runners with Leonidas. Switch to Robin for a finishing shot or Mulan to race. | [Commons](board/commons.js) |
+| [24 Rares and 15 Legendaries](legends.md) | Roundtable · Form up around Arthur. Warband · Fight on the marked targets to trigger Ares. | [Rares and Legendaries](board/legends.js) |
+| [6 Mythics](mythics.md) | Harvest · Trade cheap fighters to grow Reaper, then decide whether to spend his souls on Death Sentence. | [Mythics](board/mythics.js) |
 
-These examples are **sketches for review**. No fighter assignment or ability value is final.
+**Keep the fantasy easy to read.** Start from one thing the fighter does well. Make the next form reward that same play, and give the rival an answer they can find on the board. Reaper’s additional resource buys a decision between sustained attack and a delayed strike. Most fighters can get by with a familiar action, positioning or timing.
 
-| Fighter | Base plan | III · Awakened | IV · Ascended |
-|---|---|---|---|
-| Robin Hood · Common | Cheap allies wound enemies for Thread the Needle. | Basics against wounded targets ignore intervening fighters. | A basic knockout restores a spent signature. Test repeated finishes and cover. |
-| Leonidas · Common | Escort a formation with Shield Wall. | Adjacent allies start each round with 1 shield. | Save an adjacent ally from a lethal hit once. Resolve priority with Ra. |
-| King Arthur · Rare | Build around Round Table and formation size. | Draft a reason to advance together. | Test whether splitting the formation still gives the rival an opening. |
-| Ares · Legendary | Encourage allies to fight around God of War. | Ally damage earns up to 2 shield for next round. | Test an immediate recharge and a three-round cooldown against the time left in play. |
-| Zeus · Mythic | Punish clustered teams with Chain Lightning. | A basic hit arcs for 1 to a neighboring enemy. | Restore the signature and allow a fourth target. Check spacing as a defense. |
-
-**Grim Reaper · Mythic.** Explore Soul Harvest as the base passive. While fielded, gain +1 basic damage per other fighter defeated on either side, up to +3. Try healing 1 per death at III. Define simultaneous defeats, rescues, repeat deaths after revival and the attack cap. Tied crossers leave play without dying. **Level IV is open. Do not reuse the current short-range Last Hour as the final reward.** A map-wide effect is one idea to explore. Decide its targets, warning and counterplay before adopting anything.
+**Make support repeatable.** The Infirmary preset demonstrates three roles available without promotion. Florence heals adjacent teammates for 1 when she Holds. Tin shields the teammate directly behind him for 1 each round. Santa heals his row for 1 on Hold. Pull a protector out of formation, make them move, or concentrate fire before the next heal. Compare leading that deck with Florence versus Mulan.
 
 ## Progression to test
 
-The following numbers are starting values. Assign one fixed class per fighter. Award at most 1 XP at round end, even if several allies qualify. The captain can earn the first point in hand. Further points require a captain already on the board at round start.
+These are the trial values. Each fighter has one fixed class. Award at most 1 XP at round end, even if several allies qualify. The captain can earn the first point in hand. Further points require a captain already on the board at round start.
 
 | Class | Team action that earns 1 XP |
 |---|---|
 | Warrior | Cause actual enemy HP loss. Fully blocked hits do not count. |
-| Commander | Spend a signature charge. Test passive triggers and interrupted casts explicitly. |
-| Conqueror | Move a fighter to midfield or beyond for its first time. Count each fighter once per duel. Define forced movement and special arrivals. |
+| Commander | Spend a charge, including a triggered passive or interrupted cast. Free support effects grant no XP. |
+| Conqueror | Reach midfield or beyond by a step or friendly ability. Each fighter counts once. Enemy displacement, terrain and arrivals do not count. |
 
 | Rank | Total XP needed | Energy paid for this step | Gain at this step |
 |---|---:|---:|---|
@@ -48,7 +44,9 @@ The following numbers are starting values. Assign one fixed class per fighter. A
 
 Full investment costs 7 energy beyond recruitment and gives +4 HP and +1 basic damage before individual effects. XP thresholds are cumulative. No automatic upgrades for waiting.
 
-Try one optional promotion per planning round on an already fielded captain. Share the energy budget with recruits. Keep the fighter’s order. Reserve privately, allow edits until lock and reveal both purchases together before abilities. Show public XP, rank and remaining charges on both cards and in replay. Decide how same-round targeting, death, revival and recharges work before coding. A revival must never apply an earned HP bonus twice.
+Reserve one optional promotion per round on a captain already in play. Recruits, Trojan Horse passengers and promotions share the energy budget. The promotion keeps the fighter’s order and stays private until both plans lock. Stats and passive effects apply before abilities. Select orders using the rank and charges visible at planning time. New orders and restored active charges become selectable next round. A recharge never stores a second charge. Ares has an explicit timer. Ra can spend a restored passive immediately.
+
+Anubis brings a captain back at 3 HP with their earned rank, maximum HP and a spent charge. Per-life bonuses clear. Repeated defeats of a revived fighter give Reaper no souls. Tied crossers leave without dying. XP persists on the team and a captain absent after deployment earns none. A captain in hand can gain only the first point.
 
 Keep 7×7, ten distinct cards, five in hand, five active per side, 3 income each round and a bank of 9. Draws, income and summoning end after round 12. Allow spending banked energy on upgrades through round 20. Keep the existing match length.
 
@@ -62,7 +60,14 @@ Exploratory Hard bot trials used [v12 at d15d0eb](https://github.com/nick-kann/o
 
 ## Balance and playtesting
 
-1. Compare v12, reworked bases alone, and the same bases with paid captain progression. Give bots explicit upgrade choices. Test free upgrades or lower income separately. Keep seeds, rosters, versions and results under [playtests](playtests/).
-2. Swap seats and use both maps. Compare starter decks, heavy Mythic teams, early pressure, ranged stacks, melee and defense. Report Hard and Expert separately. Track score, draws, match length, energy overflow, full slots, captain entry, rank timing, turns left and actual use of each evolution. Check whether one class or rarity consistently dominates after opponents adapt.
-3. With people, check whether both players can predict the upgrade, explain the counter and name a summon they delayed to afford it. Check phone readability, both viewpoints, pauses and reduced motion.
-4. Implement under a new rules version. Preserve old cards, rooms, saves and replays. Keep legal orders, the resolver, bot forecasts, private views, client and room worker in sync. Follow the [build and regression checks](board/README.md#regression-and-simulation-checks) and [repository checks](../../AGENTS.md#checks). Record decisions and measured results in the handoff and roadmap as work lands.
+- [Measured results, trial commands and limits](playtests/captains.md) cover both maps, seat swaps, base-only comparisons, paid progression, early spending and a captain swap. Current bots can reserve a promotion and compare it with recruiting. They still use general tactics.
+- Ask human players to explain the rival’s next evolution, point out a counter and name a summon they delayed. Try spending a signature early. Check that the upgrade still matters. Compare Florence and Mulan with identical teammates.
+- The local page offers both opponents’ card details, manual planning, an editable suggested plan and per-round public snapshots. It has no account storage, online play, matchmaking or animated effects. The experiment leaves the deployed room protocol unchanged.
+
+## Implementation handoff
+
+Pass `baseTrialVersion` or `captainRulesVersion` as the fourth argument to `createMatch`. Omitting it creates v12. [Captain rules](board/captains.js) define the versions, XP, HP caps and promotion cost. [Engine](board/engine.js) validates spending and reconstructs legal orders. [Exchange](board/exchange.js) applies both purchases and computes public progress once. Keep planning on the public view. Use `sceneFor` to produce a round review.
+
+The [roster builder](board/roster.cjs) supplies printed stats, unchanged abilities and v12 text. Trial kits supply only their overrides. Order hooks run during planning, then protection, damage changes, avoidance, emergency rescues, movement and round-end hooks run during resolution. Use the actual HP log for damage triggers and bank next-round shields separately. Check both orientations and the fast forecast when editing a kit.
+
+Run both builds and the regression commands in [AGENTS.md](../../AGENTS.md), then run `python3 tests/captains.py` from the board directory. The standalone file is `board/dist/captains/index.html`. Keep it outside the production `dist/play` directory. Before publishing a future version, wire the client, room negotiation, save compatibility, both perspectives and animation cues together.

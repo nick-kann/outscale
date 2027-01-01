@@ -128,3 +128,19 @@ const play=read('practice.html')
  .replace(/assets\/(serif\.ttf|shore\.png)/g,'$1')
 writeFileSync(join(dest,'index.html'),play)
 console.log('Built dist/play/index.html')
+
+// Local captain playtest. Outside dist/play so Pages keeps the v12 menu.
+const captainPage=read('captain-lab.html')
+ .replace('/*STYLE*/',()=>read('../../brand/crest.css').split('.draft-site')[0]+read('captain-lab.css'))
+ .replace('assets/serif.ttf',()=>art('serif.ttf'))
+ .replace('assets/shore.png',()=>art('shore.png'))
+ .replace('<!--WORDMARK-->',()=>read('../../brand/wordmark.svg'))
+ .replace('/*DATA*/',()=>[
+   'const sprites='+images('.png'), 'const portraits='+images('.webp'),
+   'const tiers='+js(rarity), 'const presets='+js(readJSON('captain-decks.json')),
+   'const trials='+js(readJSON('../playtests/captain-results.json')),
+   core.source,read('captain-lab.js')].join('\n'))
+ .replace('</body>',()=>license+'</body>')
+mkdirSync(join(root,'dist/captains'),{recursive:true})
+writeFileSync(join(root,'dist/captains/index.html'),captainPage)
+console.log('Built dist/captains/index.html')
