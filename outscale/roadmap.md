@@ -24,7 +24,7 @@ The default [`relics-5` calendar](balance/relics-v5.json) uses [proposal 8](rost
 
 **Mobile header** — At 700px and below, the page heading identifies the current game. The header links directly to the other mode and keeps sound and help visible.
 
-**Shop controls** — A drafted card shows its phase. Tap it again to remove it, or select a different phase and tap to move it. The shop portrait stays visible in both directions. On phones, the sticky phase tab stands in for an offscreen lineup. On removal, the returning copy fades into the portrait as it briefly brightens. Selecting a recruit in the lock review returns to their lineup controls.
+**Shop controls** — A drafted card shows its phase. Tap it again to remove it, or select a different phase and tap to move it. The shop portrait stays visible in both directions. On phones, the bottom bar shows the budget, phase tabs, active stat weights and Lock from the first pick screen through the full shop. The sticky phase tab stands in for an offscreen lineup. On removal, the returning copy fades into the portrait as it briefly brightens. Selecting a recruit in the lock review returns to their lineup controls.
 
 **Pack layout** — The sealed pack shares a grid cell with the hidden, inert recruitment panel so the cards reserve their full height before the reveal. Check that the heading, bosses, bench and scroll position stay fixed when opening each pack. When scrolling, the current boss moves with the recruit cards. Verified all six Legends packs on December 23, 2026 at 320, 390, 820, 900 and 1512 CSS pixels in Chrome.
 
