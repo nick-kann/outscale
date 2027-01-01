@@ -4,7 +4,7 @@
 
 Both daily modes feature the same 90 figures from myth, history and literature. See the [OUTSCALE guide](outscale/README.md).
 
-- **[Team Draft](outscale/balance/relics-v5.md)** gives you $14 to draft from 18 recruits and equip up to one of three daily relics. Split your team across three missions, then lock in to reveal ratings and challenge a friend.
+- **[Team Draft](outscale/balance/relics-v6.md)** gives you $15 to draft from 18 recruits and equip up to one of three daily relics. Split your team across three missions, then lock in to reveal ratings and challenge a friend.
 - **[Gauntlet](outscale/README.md#gauntlet)** gives you five packs across five boss fights. Recruit seven fighters and field a pair each round. You can use each fighter twice.
 
 ## Run locally

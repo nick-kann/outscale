@@ -10,8 +10,9 @@ import { enumerate } from '../relics/solve.js';
 
 const read = path => JSON.parse(readFileSync(isAbsolute(path) ? path : new URL(path, import.meta.url)));
 // Optional arguments let the same oracle test either Thread variant on an older calendar.
-const expanded = process.argv[2] === '--v5';
-const calendar = read(expanded ? 'relics-v5.json' : process.argv[2] ?? 'relics-v4.json');
+const v6 = process.argv[2] === '--v6';
+const expanded = v6 || process.argv[2] === '--v5';
+const calendar = read(v6 ? 'relics-v6.json' : expanded ? 'relics-v5.json' : process.argv[2] ?? 'relics-v4.json');
 const catalog = process.argv[3] ? unlockedRelics(Number(process.argv[3])) : relicsV4;
 const thread = catalog.find(relic => relic.id === 'thread');
 const bosses = read('tides-encounters.json');
@@ -69,14 +70,14 @@ for (const [offset, entry] of calendar.entries()) {
   if (variants.has(variant)) continue;
   variants.add(variant);
   const day = new Date(Date.UTC(2026, 11, 23 + offset)).toISOString().slice(0, 10);
-  const game = createTrial(tidesDraft(day, calendar, roster, bosses), ratings, catalog);
+  const game = createTrial(tidesDraft(day, calendar, roster, bosses), ratings, catalog, v6 ? 'relics-6' : undefined);
   const [first, second, middle, finale] = game.encounter.phases.map(weights => ({ weights }));
   const approaches = [first, second];
   const missions = [first, middle, finale];
   const boost = mission => ({ ...mission, twist: { kind: 'backup' } });
   const boostedApproaches = approaches.map(boost);
   const boostedMissions = missions.map(boost);
-  const draft = { version: '17', missions: missions.slice(), approaches, budget: 14, shop: game.cards.slice() };
+  const draft = { version: '17', missions: missions.slice(), approaches, budget: game.budget, shop: game.cards.slice() };
   const reference = catalog.map(({ id }) => game.cards.map(card => referenceCard(card, id)));
   const rows = [[], [], []];
   const indices = [[], [], []];
@@ -114,14 +115,14 @@ for (const [offset, entry] of calendar.entries()) {
 
   function purchase(left, slot, item, wearer) {
     const { id, price } = catalog[item];
-    draft.budget = 14 - price;
+    draft.budget = game.budget - price;
     draft.shop[wearer] = reference[item][wearer];
     if (id === 'fleece') {
       if (slot === 0) draft.approaches = boostedApproaches;
       else draft.missions[slot] = boostedMissions[slot];
     }
     check(left, item, wearer);
-    draft.budget = 14;
+    draft.budget = game.budget;
     draft.shop[wearer] = game.cards[wearer];
     if (id === 'fleece') {
       draft.approaches = approaches;
@@ -153,7 +154,7 @@ for (const [offset, entry] of calendar.entries()) {
     }
   }
 
-  visit(0, 14);
+  visit(0, game.budget);
   assert.equal(pending.size, 0, day + ' unexpected solver options');
   console.log(day, variant, options.length, 'retained assignments matched,', calls, 'cumulative scorer calls');
 }

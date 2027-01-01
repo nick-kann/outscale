@@ -1,4 +1,4 @@
-import { budget, createGame, fitRating, versionV5 } from '../harbor.js?v=relics-5';
+import { createGame, fitRating, versionV5 } from '../harbor.js?v=relics-6';
 
 // This local ruleset uses frozen Tides 2 shops. No extra recruits or separate currency.
 export const version = 'relics-1';
@@ -54,8 +54,8 @@ export function dailyOffers(entry, catalog = relicsV2) {
   });
 }
 
-export function createTrial({ roster, encounter }, ratings, catalog = relics) {
-  const baseVersion = roster.version === 'proposal-8' ? versionV5 : 'tides-2';
+export function createTrial({ roster, encounter }, ratings, catalog = relics,
+  baseVersion = roster.version === 'proposal-8' ? versionV5 : 'tides-2') {
   const game = createGame(roster, ratings, encounter, baseVersion);
   const upgrades = catalog.map(item => game.cards.map(card => {
     const stats = card.stats.map((value, i) =>
@@ -72,7 +72,7 @@ export function createTrial({ roster, encounter }, ratings, catalog = relics) {
 
   function validPurchase(state, offers, { item, wearer }) {
     const offer = offers.find(o => o.item === item);
-    return !!offer && eligible(item, state.picks, wearer) && game.cost(state.picks) + offer.price <= budget;
+    return !!offer && eligible(item, state.picks, wearer) && game.cost(state.picks) + offer.price <= game.budget;
   }
 
   // Use the actual Tides scorer for the reveal, including sorting again after a change of lead.

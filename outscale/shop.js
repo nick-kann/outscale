@@ -1,8 +1,8 @@
 import { accent, flyCard, takeCard } from './card-motion.js?v=2';
 import { loadShopFaces, portraitSources } from './images.js';
 import { cardTap } from './sounds.js';
-import { budget, rotation, versionV5, tideCalendars, tidesRules, expansionRules, challenges, createGame, fitRating } from './harbor.js?v=relics-5';
-import { estimates, performanceRank, distribution, rankGuide } from './estimates/index.js?v=4';
+import { rotation, expandedCalendars, tideCalendars, tidesRules, expansionRules, challenges, createGame, fitRating } from './harbor.js?v=relics-6';
+import { estimates, performanceRank, distribution, rankGuide } from './estimates/index.js?v=5';
 import { tidesDraft, newYorkDay, dayLabel } from './harbor-tides.js';
 import { playHarbor, outcome, prepareBattle } from './harbor-playback.js?v=92';
 import { watchDaily } from './brand/daily.js';
@@ -15,7 +15,7 @@ const modal = byId('modal');
 const params = new URLSearchParams(location.search);
 const challenge = params.get('v') ?? rotation;
 const practice = ['relics-1', 'relics-2', 'relics-3'].includes(challenge);
-const expanded = challenge === versionV5;
+const expanded = expandedCalendars.has(challenge);
 const withRelics = expanded || practice || challenge === 'relics-4';
 const rotating = withRelics || tideCalendars.has(challenge);
 const day = rotating ? params.get('day') ?? (challenge === 'relics-1' ? '2027-01-12' : newYorkDay()) : null;
@@ -71,7 +71,7 @@ async function start() {
     byId('status').textContent = 'Unknown challenge version. Open the shop without the link to play the current draft.';
     return;
   }
-  const calendarPath = expanded ? 'balance/relics-v5.json' :
+  const calendarPath = expanded ? expandedCalendars.get(challenge) :
     challenge === 'relics-4' ? 'balance/relics-v4.json' :
     challenge === 'relics-3' ? 'balance/relics-v3.json' :
     challenge === 'relics-2' ? 'balance/relics-v2.json' :
@@ -79,7 +79,7 @@ async function start() {
   const [roster, ratings, encounters, calendar, trial, counts] = await Promise.all([
     load(expanded ? 'roster-v8.json' : rotating ? 'roster-v6.json' : 'roster.json'), load(rules.ratings), load(rules.encounters),
     rotating ? load(calendarPath) : null,
-    withRelics ? import('./relics/trial.js?v=7') : null,
+    withRelics ? import('./relics/trial.js?v=8') : null,
     estimates(challenge, day),
   ]);
   const draft = rotating ? tidesDraft(day, calendar, roster, encounters) :
@@ -88,6 +88,7 @@ async function start() {
   const chartView = await chartModule;
   const game = trial ? trial.relicGame(draft, ratings, challenge, calendar, day) :
     createGame(draft.roster, ratings, encounter, challenge);
+  byId('draft-limit').textContent = '$' + game.budget;
   const bossName = encounter.name ?? 'The Kraken';
   const banner = document.querySelector('.draft-boss-art');
   banner.src = new URL('art/generated/' + encounter.id + '.webp', import.meta.url);
@@ -98,7 +99,7 @@ async function start() {
   if (rotating) {
     document.querySelector('.draft-intro .eyebrow').textContent = dayLabel(day);
   }
-  const { cards } = game;
+  const { cards, budget } = game;
   for (const card of cards) card.portrait = new URL(card.portrait, import.meta.url).href;
   const shared = !practice && params.get('v') === challenge && (!rotating || params.has('day')) && game.decode(params.get('team'));
   let state = empty(), locked = false, active = 0;

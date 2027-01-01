@@ -1,9 +1,9 @@
 import { dayOffset } from '../harbor-tides.js';
-import { rankLabel } from '../harbor.js?v=relics-5';
+import { rankLabel } from '../harbor.js?v=relics-6';
 
 // Old challenge versions keep their published comparison. A missing file on
 // a current board must never silently swap the comparison back to all lineups.
-const sizes = { 'relics-5': 504, 'legends-2': 28, 'reserve-2': 28, 'reserve-4': 28 };
+const sizes = { 'relics-6': 504, 'relics-5': 504, 'legends-2': 28, 'reserve-2': 28, 'reserve-4': 28 };
 export function boardCounts(rows, day) {
   const offset = dayOffset(day);
   const [start, ...counts] = rows[((offset % rows.length) + rows.length) % rows.length];

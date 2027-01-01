@@ -7,8 +7,9 @@ import { createTrial, dailyOffers, relicsV4, unlockedRelics } from '../relics/ru
 import { enumerate, solve } from '../relics/solve.js';
 
 const read = path => JSON.parse(readFileSync(isAbsolute(path) ? path : new URL(path, import.meta.url)));
-const expanded = process.argv[2] === '--v5';
-const calendar = read(expanded ? 'relics-v5.json' : process.argv[2] ?? 'relics-v4.json');
+const v6 = process.argv[2] === '--v6';
+const expanded = v6 || process.argv[2] === '--v5';
+const calendar = read(v6 ? 'relics-v6.json' : expanded ? 'relics-v5.json' : process.argv[2] ?? 'relics-v4.json');
 const catalog = process.argv[3] ? unlockedRelics(Number(process.argv[3])) : relicsV4;
 const roster = read(expanded ? '../roster-v8.json' : '../roster-v6.json');
 const ratings = read(expanded ? '../ratings-v9.json' : '../ratings-v8.json');
@@ -19,10 +20,12 @@ const stats = catalog.map(({ id, price }) => ({
 }));
 const triplets = new Set();
 const report = [];
+const fives = { available: 0, competitive: 0, optimal: 0 };
+if (v6) assert.equal(calendar.length, 504);
 
 for (const [offset, entry] of calendar.entries()) {
   const day = new Date(Date.UTC(2026, 11, 23 + offset)).toISOString().slice(0, 10);
-  const game = createTrial(tidesDraft(day, calendar, roster, bosses), ratings, catalog);
+  const game = createTrial(tidesDraft(day, calendar, roster, bosses), ratings, catalog, v6 ? 'relics-6' : undefined);
   const offers = dailyOffers(entry, catalog);
   assert.equal(offers.length, 3, day);
   assert.equal(new Set(offers.map(offer => offer.item)).size, 3, day);
@@ -73,6 +76,15 @@ for (const [offset, entry] of calendar.entries()) {
       }
     }
   }
+  if (v6) {
+    const cards = game.cards.filter(c => c.price === 5);
+    const mask = cards.reduce((bits, c) => bits | (1 << c.index), 0);
+    // A full clear using only $5 recruits must use exactly three of them.
+    const allFives = x => x.green && !(x.mask & ~mask);
+    if (cards.length >= 3) fives.available++;
+    if (near.some(allFives)) fives.competitive++;
+    if (greenWinners.some(allFives)) fives.optimal++;
+  }
   const plainWins = greenWinners.some(option => option.item === undefined);
   const itemWins = greenWinners.some(option => option.item !== undefined);
   report.push({
@@ -101,3 +113,7 @@ console.log('Distinct offer trios:', triplets.size);
 const missing = recruits.filter(id => !firstYearWinners.has(id));
 console.log('First-year all-green optimum coverage:', firstYearWinners.size, 'missing:', missing);
 if (calendar.length === 504) assert.deepEqual(missing, []);
+if (v6) {
+  for (const row of stats) assert.ok(row.optimum > 0, row.id);
+  console.log('Days with three $5 recruits:', fives);
+}

@@ -67,7 +67,7 @@ jobs:
           dest=../_site/outscale
           mkdir -p "$dest/balance" "$dest/art/generated" "$dest/relics"
           cp relics/{art.svg,layouts.css,trial.css,trial.js,rules.js,solve.js} "$dest/relics/"
-          cp balance/relics-v{4,5}.json "$dest/balance/"
+          cp balance/relics-v{4,5,6}.json "$dest/balance/"
           cp -R brand gauntlet estimates sounds sounds.js "$dest/"
           # Redirect old beta bookmarks without publishing the retired practice game.
           mkdir -p "$dest/pantheon"

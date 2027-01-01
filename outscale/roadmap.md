@@ -8,9 +8,9 @@
 
 **Pantheon Beta** — [Current rules](pantheon/board/RULES.md) and [agent handoff](pantheon/PANTHEON-HANDOFF.md#rules-and-roster-sources). New v12 games resolve Abilities → Melee → Move → Ranged. Within Abilities, protection precedes movement, then damage. Cloudflare room protocol v3 is separate from the board rules version.
 
-**Local milestone — 90 recruits in both modes.** Run `npm run dev` and open the [local shop](http://127.0.0.1:4173/team-draft). Team Draft and Gauntlet share the striped loading bar and show the date as a label. Keep dated challenge links playable. [Original 72 portraits](previews/tides-roster.jpg) · [18 additions](previews/expansion-cast.png) · [Boss banners](previews/tides-banners.png) · [Playback](previews/tides-playback.png) · [Integration checks](balance/relics-v5.md).
+**Local milestone — 90 recruits in both modes.** Run `npm run dev` and open the [local shop](http://127.0.0.1:4173/team-draft). Team Draft and Gauntlet share the striped loading bar and show the date as a label. Keep dated challenge links playable. [Original 72 portraits](previews/tides-roster.jpg) · [18 additions](previews/expansion-cast.png) · [Boss banners](previews/tides-banners.png) · [Playback](previews/tides-playback.png) · [Integration checks](balance/relics-v6.md).
 
-The default [`relics-5` calendar](balance/relics-v5.json) uses [proposal 8](roster-v8.json), [v9 ratings](ratings-v9.json) and a $14 budget. Anubis and Ra cost $6, Grim Reaper $7. Each [encounter](balance/tides-encounters.json) has two opening approaches, three possible middle missions and a fixed finale. Each shop offers three of 12 relics and lets the player equip one recruit. Preserve [Relics 4](balance/relics-v4.json), [Tides 2](balance/tides-v2.json), [Tides 1](balance/tides-v1.json) and their ordered shops for saves and challenges. Change the challenge version for new calendars, prices, missions or ratings.
+The default [`relics-6` calendar](balance/relics-v6.json) uses [proposal 8](roster-v8.json), [v9 ratings](ratings-v9.json) and a $15 budget. Anubis and Ra cost $6, Grim Reaper $7. Each [encounter](balance/tides-encounters.json) has two opening approaches, three possible middle missions and a fixed finale. Each shop offers three of 12 relics and lets the player equip one recruit. Preserve the $14 calendars for [Relics 5](balance/relics-v5.json), [Relics 4](balance/relics-v4.json), [Tides 2](balance/tides-v2.json), [Tides 1](balance/tides-v1.json) and their ordered shops for saves and challenges. Change the challenge version for new calendars, prices, missions or ratings.
 
 [Harbor 3](../index.html?v=harbor-3), [Harbor 2](../index.html?v=harbor-2) and [Harbor 1](../index.html?v=harbor-1) use proposal 5 and ratings v7, v6 and v5 respectively. See the [Combat comparison](balance/combat.md).
 
@@ -48,6 +48,9 @@ The default [`relics-5` calendar](balance/relics-v5.json) uses [proposal 8](rost
 4. Check the user's latest request against the decisions below. Update this section and check off completed milestones as work lands.
 
 ## Devlog and backlog
+
+- [x] **Team Draft at $15** — [Relics 6](balance/relics-v6.md) uses 504 newly screened shops and 10,000 simulated finishes per shop. It keeps the 90 recruits, ratings, prices and relic effects. Older challenge links and saves use their original rules.
+- [ ] **Next Team Draft playtest** — Check whether players lean on three $5 recruits or still mix prices and equip relics.
 
 - [x] **Pantheon shortcuts for deck building and battle** — [Choose a replacement in a full deck](pantheon/board/README.md#menu-shortcuts), tap a star to name the captain and open the picker from the lobby deck name. [Edit an ally’s order on the field](pantheon/board/README.md#orders-and-replay), tap the field to pause or resume and jump to a replay event from the log. Keep saving, readying up and locking orders explicit.
 - [x] **Pantheon menu shortcuts** — [Preview and act in the same place](pantheon/PANTHEON-HANDOFF.md#mobile-navigation). Double-tap a difficulty, a deck or a fighter to continue, choose the deck or edit the lineup. [Mouse and touch checks](pantheon/board/tests/quick_picks.py) cover browsing, full decks and canceled taps.

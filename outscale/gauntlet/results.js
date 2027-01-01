@@ -1,8 +1,8 @@
 import { escapeHTML } from '../../src/shared/result-character-card.js?v=9';
 import { portraitSources } from '../images.js';
 import { challengeLabel, resultButtons } from '../results-share.js?v=6';
-import { distribution, rankGuide } from '../estimates/index.js?v=4';
-import { gauntletRankLabel, points } from './rules.js?v=8';
+import { distribution, rankGuide } from '../estimates/index.js?v=5';
+import { gauntletRankLabel, points } from './rules.js?v=9';
 
 function banner(day, date, run, rival, solved) {
   const rounds = day.bosses.length;

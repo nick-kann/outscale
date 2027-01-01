@@ -5,14 +5,14 @@ import { cardTap, sound } from '../sounds.js';
 import { accent, flyCard, takeCard } from '../card-motion.js?v=2';
 import { portraitSources, bossWidth, scoutWidth, variant } from '../images.js';
 import { statIcon } from '../../src/shared/stat-icons.js';
-import { estimates } from '../estimates/index.js?v=4';
-import { runResults } from './results.js?v=9';
+import { estimates } from '../estimates/index.js?v=5';
+import { runResults } from './results.js?v=10';
 import { challengeLabel, resultTitle, resultRankLine, shareResults } from '../results-share.js?v=6';
 import { encodeGauntletRun, readGauntletRun } from '../../src/gauntlet/gauntlet-share.js?v=2';
 import { setupHowToPlay } from '../../src/shared/how-to-play.js?v=4';
 import { escapeHTML, resultCharacterCard, showPortraitFallbacks } from '../../src/shared/result-character-card.js?v=9';
 import { newYorkDay as dateKey, dayLabel } from '../harbor-tides.js';
-import { catalog, daily, editions, version as currentVersion, stats, remaining, fight, solve, nextPack, availableFighters, targetFor, replay, gauntletRankLabel } from './rules.js?v=8';
+import { catalog, daily, editions, version as currentVersion, stats, remaining, fight, solve, nextPack, availableFighters, targetFor, replay, gauntletRankLabel } from './rules.js?v=9';
 import { playDuel, prepareBattle } from '../harbor-playback.js?v=92';
 
 const $ = selector => document.querySelector(selector);

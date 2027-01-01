@@ -1,7 +1,12 @@
 // The ordered shop in each version determines save and share codes, independent of display sort.
 export const challenge = 'harbor-3';
 export const versionV5 = 'relics-5';
-export const rotation = versionV5;
+export const versionV6 = 'relics-6';
+export const rotation = versionV6;
+export const expandedCalendars = new Map([
+  [versionV5, 'balance/relics-v5.json'],
+  [versionV6, 'balance/relics-v6.json'],
+]);
 export const tideCalendars = new Map([
   ['tides-1', 'balance/tides-v1.json'],
   ['tides-2', 'balance/tides-v2.json'],
@@ -13,7 +18,9 @@ export const challenges = new Map([
   ['harbor-2', { ratings: 'ratings-v6.json', encounters: 'balance/encounters-v6.json', count: 6 }],
   [challenge, { ratings: 'ratings-v7.json', encounters: 'balance/encounters-v7.json', count: 6 }],
 ]);
+// Harbor, Tides and the earlier Relics calendars keep their original limit.
 export const budget = 14;
+export const budgetFor = version => version === versionV6 ? 15 : budget;
 export const slots = 18;
 const fitUnits = [0, 20, 40, 60, 80, 90, 95, 100];
 
@@ -28,7 +35,8 @@ export function rankLabel(threePhase, total) {
 }
 
 export function createGame(roster, ratings, encounter, version = challenge) {
-  const expanded = version === versionV5;
+  const budget = budgetFor(version);
+  const expanded = expandedCalendars.has(version);
   const rotating = expanded || tideCalendars.has(version);
   const rules = expanded ? expansionRules : rotating ? tidesRules : challenges.get(version);
   if (roster.version !== (expanded ? 'proposal-8' : rotating ? 'proposal-6' : 'proposal-5') || !rules || ratings.rosterVersion !== roster.version
@@ -124,5 +132,5 @@ export function createGame(roster, ratings, encounter, version = challenge) {
     benchmark = { best, winner, green, openings, histogram, threePhase };
     return benchmark;
   }
-  return { cards, valid, cost, score, solve, encode, decode };
+  return { budget, cards, valid, cost, score, solve, encode, decode };
 }

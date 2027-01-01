@@ -1,6 +1,6 @@
 # OUTSCALE • Proposal 6
 
-For Relics 5 and Legends 2, see the [90 recruits by price](balance/expansion-comparison.md) and [current playtest results](balance/relics-v5.md).
+For Relics 6, Relics 5 and Legends 2, see the [90 recruits by price](balance/expansion-comparison.md) and [current Team Draft results](balance/relics-v6.md).
 
 **Tides rotates all 72 recruits.** The [full roster](roster-v6.json) includes a specific story or historical identity, a suggested price and a concrete job for every recruit. The daily game uses [v8 ratings](ratings-v8.json) and the [screened Tides calendar](balance/tides.md). The three playable Kraken drafts continue using [proposal 5](roster.json) and their original prices.
 
