@@ -22,7 +22,8 @@ for (const entry of ['index.html','team-draft.html','gauntlet.html']) visit(entr
 for (const file of files.filter(path => path.startsWith('src/'))) {
   if (!['src/shared', 'src/gauntlet'].includes(file)) assert.ok(seen.has(file), 'Unreferenced source ' + file);
 }
-for (const file of ['pantheon/index.html', 'outscale/balance/relics-v5.json', 'outscale/gauntlet/legends-2.json']) {
+for (const file of ['pantheon/index.html', 'outscale/balance/relics-v5.json',
+  'outscale/balance/relics-v6.json', 'outscale/estimates/relics-6.json', 'outscale/gauntlet/legends-2.json']) {
   assert.ok(existsSync(join(site, file)), file);
 }
 console.log('Verified the public game entries and their dependencies.');

@@ -1,15 +1,16 @@
 // Run with node outscale/balance/estimate-ranks.mjs. Only the resulting counts ship.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { budget, versionV5 } from '../harbor.js';
+import { expandedCalendars, rotation } from '../harbor.js';
 import { tidesDraft } from '../harbor-tides.js';
 import { createTrial, dailyOffers, relicsV4 } from '../relics/rules.js';
 import { catalog, daily, fight, remaining, version, formats, nextPack, points } from '../gauntlet/rules.js';
 
-const read = path => JSON.parse(readFileSync(new URL('../' + path + '.json', import.meta.url)));
-const roster = read('roster-v8'), ratings = read('ratings-v9');
-const encounters = read('balance/tides-encounters'), recruits = catalog(roster, ratings);
-const draftCalendar = read('balance/relics-v5'), runCalendar = read('gauntlet/legends-2');
+const read = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)));
+const roster = read('roster-v8.json'), ratings = read('ratings-v9.json');
+const encounters = read('balance/tides-encounters.json'), recruits = catalog(roster, ratings);
+const draftCalendars = new Map([...expandedCalendars].map(([mode, path]) => [mode, read(path)]));
+const runCalendar = read('gauntlet/legends-2.json');
 
 // An explicit, hypothetical mix. Each block of 100 trials has the same proportions.
 // Noise models how well a player can guess unrevealed stats. More deliberate
@@ -28,9 +29,10 @@ function randomSource(seed) {
 const pick = (list, random) => list[Math.floor(random() * list.length)];
 const guess = (value, style, random) => clamp(value + Math.round((random() * 2 - 1) * style.error));
 
-function draftSimulator(index, date, random) {
+function draftSimulator(mode, index, date, random) {
+  const draftCalendar = draftCalendars.get(mode);
   const draft = tidesDraft(date, draftCalendar, roster, encounters);
-  const game = createTrial(draft, ratings, relicsV4);
+  const game = createTrial(draft, ratings, relicsV4, mode);
   const offers = dailyOffers(draftCalendar[index], relicsV4);
   const { cards, encounter: { phases } } = game;
 
@@ -44,7 +46,7 @@ function draftSimulator(index, date, random) {
     const level = styles.indexOf(style);
     const state = {route: random() < .5 ? 0 : 1, picks: [[],[],[]]};
     const spareCards = byPrice.slice();
-    let spare = budget;
+    let spare = game.budget;
     const rows = [0,1,2];
     const order = [draw(rows), draw(rows), rows[0]];
     for (const [turn,slot] of order.entries()) {
@@ -150,16 +152,16 @@ function gauntletSimulator(mode, date, random) {
 export function simulate(mode, index, runs = 10000) {
   const date = new Date(Date.UTC(2026,11,23+index)).toISOString().slice(0,10);
   const gauntlet = mode === 'legends-2' || formats.has(mode);
-  if (!gauntlet && mode !== versionV5) throw Error('Unsupported simulation mode');
+  if (!gauntlet && !draftCalendars.has(mode)) throw Error('Unsupported simulation mode');
   const random = randomSource((index+1)*7919 + Number(gauntlet));
-  const play = gauntlet ? gauntletSimulator(mode,date,random) : draftSimulator(index,date,random);
+  const play = gauntlet ? gauntletSimulator(mode,date,random) : draftSimulator(mode,index,date,random);
   const counts = Array(gauntlet ? 456 : 451).fill(0);
   for (let n = 0; n < runs; n++) counts[play(mix[n % mix.length])]++;
   return counts;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  for (const [mode, calendar] of [[version, runCalendar], [versionV5, draftCalendar]]) {
+  for (const [mode, calendar] of [[version, runCalendar], [rotation, draftCalendars.get(rotation)]]) {
     if (process.argv[2] && mode !== process.argv[2]) continue;
     const rows = calendar.map((_, i) => {
       const counts = simulate(mode, i);

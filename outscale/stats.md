@@ -1,6 +1,6 @@
 # OUTSCALE stat system
 
-[Relics 5](balance/relics-v5.md) and [Legends 2](balance/gauntlet-distribution.md) use the same [90 recruits](roster-v8.json) and [six ratings per recruit](ratings-v9.json), each from 1 to 7.
+[Relics 6](balance/relics-v6.md) and [Legends 2](balance/gauntlet-distribution.md) use the same [90 recruits](roster-v8.json) and [six ratings per recruit](ratings-v9.json), each from 1 to 7.
 
 - **Team Draft** shows two or three weighted stats per [mission](balance/tides-encounters.json). The dots show how much each stat counts. Lock in the team to reveal recruit ratings.
 - **Gauntlet** shows all six base ratings once you confirm a recruit. Each boss tests three stats. A pair wins by meeting at least two targets after abilities and the boss rule apply.
@@ -51,7 +51,7 @@ Use the same scale at every price. Rate the [chosen version of the character](ro
 | 6 | Among the roster’s best |
 | 7 | A benchmark for the whole roster |
 
-Use six weight dots per phase, split **3/3**, **3/2/1** or **2/2/2**. Omit all zero weights. Follow the Team Draft scoring rules for the first balance pass, including the current fit curve, shared $12–$14 budget, underspending, two openings, three phases and 15/45 ceilings. Keep at least one all-green optimum. Version OUTSCALE independently of the original game.
+Use six weight dots per phase, split **3/3**, **3/2/1** or **2/2/2**. Omit all zero weights. Follow the Team Draft scoring rules for the first balance pass, including the current fit curve, shared $15 budget, underspending, two openings, three phases and 15/45 ceilings. Keep at least one all-green optimum. Version OUTSCALE independently of the original game.
 
 ### Kraken example
 
@@ -62,7 +62,7 @@ Use six weight dots per phase, split **3/3**, **3/2/1** or **2/2/2**. Omit all z
 | 2 | Sever the tentacles without hitting the crew | Power 2 · Speed 2 · Combat 2 |
 | 3 | Bait the Kraken away from the city and hold it there | Tactics 3 · Defense 2 · Power 1 |
 
-The evacuation needs a fast problem solver. Fortifying the ships calls for a strong defender who might also excel in the finale. The first 18 recruits share $14.
+The evacuation needs a fast problem solver. Fortifying the ships calls for a strong defender who might also excel in the finale. This original Kraken example uses $14. The current daily draft uses $15.
 
 ## Roster review
 

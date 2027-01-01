@@ -11,7 +11,7 @@
 | Top ($6–$7) | 21 (23.3%) | +1 | 22 (20.8%) |
 | **Total** | **90** | **+16** | **106** |
 
-Eight picks cost $2 and six cost $3. The roster would be half cheap recruits, up 6.7 percentage points. The [daily shop](balance/relics-v5.md) would still offer eight cheap, six mid-tier and four top-tier cards if its rules stay the same.
+Eight picks cost $2 and six cost $3. The roster would be half cheap recruits, up 6.7 percentage points. The [daily shop](balance/relics-v6.md) would still offer eight cheap, six mid-tier and four top-tier cards if its rules stay the same.
 
 Each week has 56 cheap, 42 mid-tier and 28 top-tier slots. Offering every recruit at least once would leave just three repeat slots for cheap cards, down from 17. The counts fit, but a future calendar still needs rotation and balance testing.
 

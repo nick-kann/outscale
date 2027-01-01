@@ -1,5 +1,5 @@
 import { dayOffset } from '../harbor-tides.js';
-import { performanceRank } from '../estimates/index.js?v=4';
+import { performanceRank } from '../estimates/index.js?v=5';
 
 export const version = 'reserve-4';
 // Each format has its own save key and challenge links. The opening indices

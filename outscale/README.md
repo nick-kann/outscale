@@ -1,6 +1,6 @@
 # OUTSCALE
 
-The [local daily draft](http://127.0.0.1:4173/team-draft) offers 18 of [90 recruits](balance/expansion-comparison.md) and three relics for a shared $14. Everyone gets the same shop each New York day.
+The [local daily draft](http://127.0.0.1:4173/team-draft) offers 18 of [90 recruits](balance/expansion-comparison.md) and three relics for a shared $15. Everyone gets the same shop each New York day.
 
 **Start with the [roadmap and agent handoff](roadmap.md)** for current progress, local preview instructions and the next task. This page holds the roster proposal, playtest plan, art comparisons and site decisions.
 
@@ -10,11 +10,11 @@ Can a shop full of gods, monsters and folk heroes make someone stop scrolling an
 
 **Approved art direction** — [Expressive Art Deco cartoon portraits](art/README.md#character-portraits). Use the [six primary references](art/README.md#six-primary-references) for character, framing and color. Keep the Row C paper grain and fine halftone dots in the layout. For playback, use crisp, limited-palette pixel art. Read the [visual standards](art/README.md#visual-standards) and [playback examples](art/README.md#harbor-references) before creating art. Use **OUTSCALE** in all caps for the brand and lowercase `outscale` in paths and technical identifiers.
 
-## Team Draft · Relics 5
+## Team Draft · Relics 6
 
-Open [today’s local shop](http://127.0.0.1:4173/team-draft) or [a Relics 4 shop with Ariadne’s Thread](https://playoutscale.com/?v=relics-4&day=2026-12-29). Each day offers three of 12 relics. Draft a recruit, then select a relic to equip them. You can spend the shared $14 budget on up to one relic and return it for a full refund before locking in.
+Open [today’s local shop](http://127.0.0.1:4173/team-draft) or [a Relics 4 shop with Ariadne’s Thread](https://playoutscale.com/?v=relics-4&day=2026-12-29). Each day offers three of 12 relics. Draft a recruit, then select a relic to equip them. You can spend the shared $15 budget on up to one relic and return it for a full refund before locking in.
 
-The [504-day audit](balance/relics-v5.md) covers all three offers per shop. [Relics 4](balance/relics-v4.md) established the $1 price for +1 Tactics.
+The [504-day audit](balance/relics-v6.md) covers all three offers per shop. [Relics 4](balance/relics-v4.md) established the $1 price for +1 Tactics.
 
 The browser saves your opening, active phase, lineup, equipped relic and wearer as you play. Reopening the same day and version in that browser restores your draft or locked result. Clearing site data removes these saves.
 
@@ -114,13 +114,13 @@ The candidate list records the source and intended job of each card. The first 1
 
 The [stat guide](stats.md) defines **Power, Speed, Defense, Combat, Intelligence and Tactics** for both modes. In Team Draft, each phase shows two or three weighted stats. On phones, the bottom bar shows each stat’s weight in gold dots below its icon. Players see the 1–7 ratings after locking in. Select a recruit in the results to see their ratings, stat calculation and points added. Closing the card returns you to the same spot in the results. For instance, Intelligence helps Holmes deduce where captives are held, Tactics helps Odysseus get past the guards and Combat helps Mulan fight through a blockade.
 
-Use [v9](ratings-v9.json) with [proposal 8](roster-v8.json) for Relics 5, Reserve Five and Legends 2. Use [v8](ratings-v8.json) with [proposal 6](roster-v6.json) for Legends 1, Relics 4 and Tides. Keep the [v7 ratings](ratings-v7.json) and [original roster](roster.json) together for harbor-3. The [balance report](balance/combat.md) compares the rating passes and recommends $14 for this specific Kraken shop.
+Use [v9](ratings-v9.json) with [proposal 8](roster-v8.json) for Relics 6, Relics 5, Reserve Five and Legends 2. Use [v8](ratings-v8.json) with [proposal 6](roster-v6.json) for Legends 1, Relics 4 and Tides. Keep the [v7 ratings](ratings-v7.json) and [original roster](roster.json) together for harbor-3. The [balance report](balance/combat.md) compares the rating passes and recommends $14 for this specific Kraken shop.
 
 See the [Kraken example](stats.md#kraken-example) for both openings and the [proposal 5 comparisons](stats.md#roster-review) for the earlier cast.
 
 ## Daily shop rotation
 
-The [Relics 5 calendar](balance/relics-v5.json) repeats every 504 days starting December 23, 2026. Adjacent days never repeat a boss, recruit or relic. Every rolling week offers all 90 recruits. Every shop has a competitive lineup that skips the relics.
+The [Relics 6 calendar](balance/relics-v6.json) repeats every 504 days starting December 23, 2026. Adjacent days never repeat a boss, recruit or relic. Every rolling week offers all 90 recruits. Every shop has a competitive lineup that skips the relics. [Relics 5](https://playoutscale.com/team-draft?v=relics-5) keeps its $14 budget, original shops, saved lineups and rank estimates.
 
 ### Earlier Tides drafts
 

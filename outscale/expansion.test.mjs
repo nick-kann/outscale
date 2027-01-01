@@ -13,7 +13,7 @@ const roster = read(edition.roster), ratings = read(edition.ratings);
 const cards = catalog(roster, ratings);
 
 test('The 90-card roster preserves the screened prices, stats and passives', () => {
-  assert.equal(rotation, 'relics-5');
+  assert.equal(rotation, 'relics-6');
   assert.equal(version, 'reserve-4');
   assert.equal(editions.get(version).calendar, 'legends-2');
   assert.equal(cards.size, 90);

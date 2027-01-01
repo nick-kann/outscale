@@ -95,6 +95,7 @@ test('Relics 2 preserves its published price, bonuses and phase restrictions', (
 
 for (const [version, file, rosterData, ratingData] of [
   [versionV4, 'balance/relics-v4.json', roster, ratings],
+  ['relics-6', 'balance/relics-v6.json', read('roster-v8.json'), read('ratings-v9.json')],
   ['relics-5', 'balance/relics-v5.json', read('roster-v8.json'), read('ratings-v9.json')],
 ]) {
   test(version + ' rotates 18 recruits and three relics across a 504-day calendar', () => {
@@ -166,4 +167,31 @@ test('Relics 4 rejects malformed, unavailable, unassigned and unaffordable purch
     assert.equal(game.valid(state), false);
     assert.throws(() => game.encode(state), /Invalid lineup/);
   }
+});
+
+test('Relics 6 accepts $15 including equipment while Relics 5 still stops at $14', () => {
+  // Hold card indices and offers fixed to isolate the versioned spending limit.
+  const day = dayAt(0);
+  const days = [{ ...read('balance/relics-v5.json')[0], relics: ['thread', 'wings', 'belt'] }];
+  const draft = tidesDraft(day, days, read('roster-v8.json'), bosses);
+  const ratings = read('ratings-v9.json');
+  const current = relicGame(draft, ratings, 'relics-6', days, day);
+  const previous = relicGame(draft, ratings, 'relics-5', days, day);
+  assert.equal(current.budget, 15);
+  assert.equal(previous.budget, 14);
+  const picks = current.cards.filter(card => card.price === 5).slice(0, 3).map(card => [card.index]);
+  const team = { route: 0, picks };
+  assert.equal(current.cost(picks), 15);
+  const code = current.encode(team);
+  assert.deepEqual(current.decode(code), team);
+  assert.equal(previous.decode(code), null);
+  const purchase = { item: current.offers[0].item, wearer: picks[0][0] };
+  assert.equal(current.valid({ ...team, purchase }), false);
+  const cheaper = current.cards.find(card => card.price === 4);
+  const equipped = { route: 0, picks: [picks[0], picks[1], [cheaper.index]], purchase };
+  const shared = current.encode(equipped);
+  assert.deepEqual(current.decode(shared), equipped);
+  assert.equal(previous.decode(shared), null);
+  const plain = { route: 0, picks: equipped.picks };
+  assert.deepEqual(previous.decode(previous.encode(plain)), plain);
 });

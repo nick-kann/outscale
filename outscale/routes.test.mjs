@@ -44,7 +44,7 @@ function route(page, href) {
 
 test('The picker stays at the root and challenge links open Team Draft', () => {
   const root = 'https://example.org/outscale/';
-  for (const suffix of ['', '?v=relics-5&day=2026-12-23&team=0a-b-c', '?v=relics-4&day=2026-12-29&team=0a-b-c~ea', '?v=tides-2&day=2026-12-24&team=1n-i-j', '?v=tides-1&day=2026-12-23&team=0a-b-c', '?v=harbor-3&team=0a-b-c']) {
+  for (const suffix of ['', '?v=relics-6&day=2026-12-23&team=0a-b-c', '?v=relics-5&day=2026-12-23&team=0a-b-c', '?v=relics-4&day=2026-12-29&team=0a-b-c~ea', '?v=tides-2&day=2026-12-24&team=1n-i-j', '?v=tides-1&day=2026-12-23&team=0a-b-c', '?v=harbor-3&team=0a-b-c']) {
     assert.equal(route('index.html', root + suffix), root + (suffix ? 'team-draft' : '') + suffix);
   }
   const old = '?prototype&v=harbor-2&team=1a-b-c#draft-game';

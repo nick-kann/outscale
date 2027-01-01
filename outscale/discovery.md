@@ -8,7 +8,7 @@ Use [the homepage](https://playoutscale.com/) when a directory accepts one entry
 
 | Game | Short description | Artwork |
 | --- | --- | --- |
-| [OUTSCALE Team Draft](https://playoutscale.com/team-draft) | You have $14 and three missions. Draft heroes and monsters, choose a relic and lock in your team to reveal their ratings. | [Team Draft preview](brand/team-draft.png) |
+| [OUTSCALE Team Draft](https://playoutscale.com/team-draft) | You have $15 and three missions. Draft heroes and monsters, choose a relic and lock in your team to reveal their ratings. | [Team Draft preview](brand/team-draft.png) |
 | [OUTSCALE Gauntlet](https://playoutscale.com/gauntlet) | Seven recruits, five bosses. Each fighter can battle twice. Who will you save for the finale? | [Gauntlet preview](brand/gauntlet.png) |
 
 [Homepage preview](brand/home.png) · [Kraken card icon](brand/kraken.png) · [OUTSCALE logo](brand/wordmark.svg)
@@ -17,7 +17,7 @@ Use [the homepage](https://playoutscale.com/) when a directory accepts one entry
 
 For a single playable puzzle, lead with **OUTSCALE Team Draft**. It’s free, runs in a browser without sign-up and resets at midnight in New York (America/New_York). Use the official game name and check for an existing listing before suggesting it. Check each directory for approval after submitting.
 
-**One-line pitch** — Spend $14 on heroes, monsters and a relic, then split your team across three missions. Can you beat your friends on the same daily draft?
+**One-line pitch** — Spend $15 on heroes, monsters and a relic, then split your team across three missions. Can you beat your friends on the same daily draft?
 
 **How to play** — Choose an opening approach, assign recruits to each mission and equip an optional relic. Lock in to reveal your team’s ratings and compare scores.
 
