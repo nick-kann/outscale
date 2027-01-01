@@ -54,6 +54,7 @@ The default [`relics-6` calendar](balance/relics-v6.json) uses [proposal 8](rost
 
 - [x] **Captain Lab · final ability review** — [Checked 90 kits and measured four conditional upgrades in 256 games](pantheon/playtests/ability-review.md). Clarified card text. Combat unchanged.
 - [x] **Captain Lab · twelfth pass** — Buffed Wukong III, Bunyan IV and Van Helsing IV. [Ran the six-slot balance study](pantheon/playtests/field.md) across all 90 captains, both maps and both seats.
+- [x] **Captain Lab · Mulan shield test** — [512 Hard games](pantheon/playtests/mulan-shield.md) found 70 Mulan crossings in 192 starts under each rule. Keep current behavior. The simpler 1 shield variant remains untested.
 - [ ] **Next Pantheon decision** — Review the draft for integration as a separate option alongside Beta. Preserve versioned rooms, existing saves, hidden orders and both replay perspectives. Follow the [Captain Lab checklist](pantheon/captains.md#review-checklist).
 - [ ] **Pantheon human playtests** — Plan a separate experimental option alongside Beta in the main game. Support bots and friend rooms. Test Mulan’s Stack against Pins and Hunters, energy choices, support and trick decks once integrated.
 - [x] **Captain Lab · eleventh pass** — Deployed Commanders earn 1 XP per team charge. [Monster reached IV on round 6](pantheon/captains.md#eleventh-pass) with simultaneous or staggered skills from either seat.

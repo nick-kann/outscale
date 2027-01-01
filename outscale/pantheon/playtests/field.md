@@ -4,7 +4,7 @@
 
 **Keep the current settings for human play.** Across 3,404 bot games including matched replays, all 90 captains saw play. Six slots mattered, most captains who reached IV had time to use it, and the Hard preset teams scored within two points of 50% for each XP class. These are bot results for `pantheon-captains-12`. Draws count half. The live Beta is unchanged.
 
-**First human test** — give one player Mulan with support, then swap sides. She finished 17 crossings as captain and three as a teammate on the same deals. **Second** — see whether Hunters can punish repeated heals and still keep a route open. Van Helsing used his new charge often, but his teams scored less in both comparisons.
+**First human test** — give one player Mulan with support, then swap sides. The [follow-up replay](mulan-shield.md) counted crossings in 19 games as captain and five as a teammate on the same deals. **Second** — see whether Hunters can punish repeated heals and still keep a route open. Van Helsing used his new charge often, but his teams scored less in both comparisons.
 
 ## Did the three upgrades pay off?
 
@@ -64,11 +64,13 @@ Each preset faced eight different opponents from both seats. Guard (90.6%) and R
 
 Guard and Relief share Mulan, Robin, Medusa, Werewolf, Ares and Zeus. Against eight fresh rivals the **same decks** scored higher with Mulan in charge than with Robin. Both fighters were in the opening hand either way.
 
-| Lineup | Starts per leader | Mulan leads | Robin leads | Mulan crossings as captain / teammate |
+| Lineup | Starts per leader | Mulan leads | Robin leads | Mulan crossed as captain / teammate |
 |---|---:|---:|---:|---:|
-| Guard | 32 | 65.6% | 54.7% | 8 / 1 |
-| Relief | 32 | 59.4% | 46.9% | 9 / 2 |
-| Together | 64 | 62.5% | 50.8% | 17 / 3 |
+| Guard | 32 | 65.6% | 54.7% | 8 / 2 |
+| Relief | 32 | 59.4% | 46.9% | 11 / 3 |
+| Together | 64 | 62.5% | 50.8% | 19 / 5 |
+
+The [follow-up](mulan-shield.md) counted every game in which Mulan crossed. The original JSON only tracks the last scorer on each team, giving 17 and three. Team scores are unchanged.
 
 Mulan reached IV 24 times. The difference in crossings makes her a priority for human testing. This comparison changes access to both leaders’ upgrades and can change bot decisions from the first turn. It cannot isolate Flank alone. Both lineups also share six cards and the follow-up deliberately selected two high scorers.
 

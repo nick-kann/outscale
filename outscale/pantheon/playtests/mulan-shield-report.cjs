@@ -1,0 +1,73 @@
+// Read concatenated output from mulan-shield.cjs. Keep shared deals
+// together when estimating uncertainty in the paired score difference.
+const assert=require('node:assert/strict')
+const rows=require('node:fs').readFileSync(0,'utf8').trim().split('\n').map(s=>JSON.parse(s))
+const sum=(xs,f)=>xs.reduce((n,x)=>n+f(x),0)
+const count=(xs,f)=>xs.filter(f).length
+const pct=rate=>Math.round(1000*rate)/10
+const group=(xs,key,fn)=>Object.fromEntries(Object.entries(Object.groupBy(xs,key)).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>[k,fn(v)]))
+function profile(xs){
+ const turns=xs.flatMap(x=>x.exposed)
+ return {games:xs.length,score:pct(sum(xs,x=>x.score)/xs.length),wins:count(xs,x=>x.score===1),draws:count(xs,x=>x.score===.5),
+  rounds:sum(xs,x=>x.rounds),repeatHealing:count(xs,x=>x.healing>=2),
+  entered:count(xs,x=>x.entry),awakened:count(xs,x=>x.rank>=3),ascended:count(xs,x=>x.rank===4),
+  fell:count(xs,x=>x.fell),crossed:count(xs,x=>x.goal),flankGoals:count(xs,x=>x.flankGoal),
+  activated:count(xs,x=>x.exposed.length),turns:turns.length,hurt:count(turns,x=>x.loss>0),
+  loss:sum(turns,x=>x.loss),knockouts:count(turns,x=>x.ko),denied:count(turns,x=>x.denied)}
+}
+const byDeal=Object.groupBy(rows,x=>[x.group,x.seed,x.seat,x.team].join('/'))
+const pairs=[],controls=[],robin=[]
+for(const deal of Object.values(byDeal)){
+ const [a,b]=deal.sort((x,y)=>x.version.localeCompare(y.version))
+ if(a.version==='Robin'){
+  assert.equal(deal.length,1)
+  assert.equal(a.group,'robin')
+  robin.push(a)
+ }else if(a.version==='control'){
+  assert.equal(deal.length,1)
+  assert.equal(a.group,'fresh')
+  assert(['Carpet','Ward'].includes(a.team))
+  controls.push(a)
+ }else{
+  assert.deepEqual(deal.map(x=>x.version),['A','C'])
+  assert.equal(a.map,b.map)
+  assert.equal(a.rival,b.rival)
+  pairs.push({a,b,delta:b.score-a.score})
+ }
+}
+function compare(list){
+ const deals=Object.values(Object.groupBy(list,p=>p.a.seed))
+ const n=deals.length,mean=sum(list,p=>p.delta)/list.length
+ // Cluster by opening, weighting every game equally even when the
+ // fresh and repeated openings have different numbers of lineups.
+ const residuals=deals.map(ps=>sum(ps,p=>p.delta-mean))
+ const margin=(n===16?2.131:2.04)*Math.sqrt(n/(n-1)*sum(residuals,r=>r*r))/list.length
+ return {A:profile(list.map(p=>p.a)),C:profile(list.map(p=>p.b)),better:count(list,p=>p.delta>0),
+  same:count(list,p=>!p.delta),worse:count(list,p=>p.delta<0),change:pct(mean),
+  deals:n,interval:margin?[pct(mean-margin),pct(mean+margin)]:null}
+}
+assert.equal(pairs.length,192)
+assert.equal(controls.length,64)
+assert.equal(robin.length,64)
+for(const r of robin){
+ const pair=byDeal[['repeat',r.seed,r.seat,r.team].join('/')]
+ assert.equal(pair[0].rival,r.rival)
+ assert.equal(pair[0].map,r.map)
+}
+for(const [name,games] of Object.entries(Object.groupBy(rows,x=>[x.group,x.team,x.version].join('/')))){
+ assert.equal(games.length,32,name)
+ assert.equal(new Set(games.map(x=>[x.rival,x.map,x.seat].join('/'))).size,32)
+ assert.equal(new Set(games.map(x=>[x.seed,x.seat].join('/'))).size,32)
+}
+const support=pairs.filter(p=>p.a.team!=='Raiders')
+const results={all:compare(pairs),support:compare(support),supportBySample:group(support,p=>p.a.group,compare),
+ lineups:group(pairs,p=>p.a.team,compare),samples:group(pairs,p=>p.a.group+' '+p.a.team,compare),
+ controls:group(controls,x=>x.team,profile),robin:profile(robin)}
+const prior=require('./field-results.json').mulan.overall
+// The older report recorded the last scorer. Count every Mulan finish
+// here, even if multiple allies cross or the game continues after a tie.
+for(const [now,then] of [[results.supportBySample.repeat.A,prior.original],[results.robin,prior.common]]){
+ for(const k of ['score','repeatHealing'])assert.equal(now[k],then[k])
+ assert.equal(now.ascended,then.IV)
+}
+console.log(JSON.stringify(results,null,2))
