@@ -241,39 +241,129 @@ for (const seat of [0, 1]) {
     }
   });
 
-  test('Wukong flank, contested landing and successful jump · seat ' + seat, () => {
-    for (const jump of ['none', 'success', 'clash']) {
-      const p = position(seat, 'wukong', jump === 'none' ? 1 : 4);
-      const monkey = p.place('wukong', 2, 3);
-      const victim = p.foe('buddha', 3, 3);
-      const rival = p.foe('wukong', 4, 2);
-      rival.rank = 4;
-      const k = p.tile(3, 2);
-      p.order(monkey, o => o.kind === 'clones' && o.k === k && o.second === p.tile(3, 4) && (o.to === k) === (jump !== 'none'));
-      if (jump === 'clash') p.order(rival, o => o.kind === 'clones' && o.to === k && o.second == null);
+  function monte(real, rank = 1, x = 2) {
+    const p = position(seat, 'wukong', rank);
+    const monkey = p.place('wukong', x, 3);
+    const tiles = [monkey.k, p.tile(x + 1, 2), p.tile(x + 1, 4)];
+    p.order(monkey, o => o.kind === 'monte' && o.k === tiles[1] && o.second === tiles[2] && o.real === tiles[real]);
+    return {p, monkey, tiles};
+  }
+
+  test('Monte hides the crown in playback, rival view and bot decisions · seat ' + seat, () => {
+    let expected;
+    for (let real = 0; real < 3; real++) {
+      const {p, tiles} = monte(real);
+      p.foe('zeus', 4, 3);
+      const scene = p.play();
+      const view = c.publicView(p.state, 1 - seat);
+      const owner = c.publicView(p.state, seat);
+      assert.equal(c.units(owner.board).filter(v => v.king).length, 1);
+      assert.equal(c.lookup(owner.board, tiles[real]).king, true);
+      const plan = c.chooseBot(view, 'balanced', 12);
+      c.validate(p.state, 1 - seat, plan);
+      const playback = c.sceneFor(scene, 1 - seat);
+      const move = c.sceneFor(p.play(), 1 - seat);
+      const projected = {playback, view, plan, move};
+      assert.deepEqual(projected, expected ||= projected);
       p.play();
-      assert.equal(p.now(victim).hp, jump === 'clash' ? 6 : 4);
-      assert.equal(p.now(monkey).k, jump === 'success' ? k : monkey.k);
-      assert.equal(Object.keys(p.state.board).length, 3);
-      assert.equal(p.state.marks.length, 0);
+      assert.equal(c.mine(p.state.board, seat).length, 1);
+      assert.equal(c.mine(p.state.board, seat)[0].k, tiles[real]);
     }
   });
 
-  test('Wukong afterimage uses final neighbors and a successful ordinary step · seat ' + seat, () => {
-    for (const clash of [false, true]) {
-      const p = position(seat, 'wukong', 3);
-      const monkey = p.place('wukong', 2, 3);
-      const victim = p.foe('buddha', 2, 2);
-      const other = p.foe('wukong', 4, 3);
-      p.step(monkey, 3, 3);
-      if (clash) p.step(other, 3, 3);
+  test('Monte allows movement but fakes cannot attack, score or create defeats · seat ' + seat, () => {
+    const {p, monkey, tiles} = monte(2, 1, 4);
+    const grim = p.foe('reaper', 4, 2);
+    const ra = p.place('ra', 3, 3);
+    p.play();
+    const [fake, runner, king] = tiles.map(k => c.lookup(p.state.board, k));
+    assert.ok(!p.options(fake).some(o => o.kind === 'hit'));
+    p.hit(grim, fake);
+    p.step(runner, 6, 2);
+    p.step(king, 5, 5);
+    const scene = p.play();
+    assert.deepEqual(scene.fallen, []);
+    assert.equal(p.now(monkey).k, p.tile(5, 5));
+    assert.equal(p.state.winner, null);
+    assert.equal(p.now(ra).ready, true);
+    assert.equal(p.now(grim).souls, undefined);
+    assert.deepEqual(p.state.teams[seat].dead, []);
+    assert.deepEqual(p.state.marks, []);
+  });
+
+  test('A popped starting body leaves a promotable captain and one slot used · seat ' + seat, () => {
+    const {p, monkey, tiles} = monte(2);
+    const rival = p.foe('zeus', 2, 2);
+    p.play();
+    p.hit(rival, monkey);
+    p.play();
+    assert.equal(p.now(monkey), undefined);
+    assert.equal(c.mine(p.state.board, seat).length, 2);
+    const team = p.state.teams[seat];
+    team.xp = 1;
+    team.hand = ['david'];
+    team.energy = 9;
+    for (const [y, id] of ['robin', 'achilles', 'mulan'].entries()) p.place(id, 1, y);
+    p.actions[seat].drops = [c.spawn('david', p.tile(0, 4), seat)];
+    p.play(true);
+    assert.equal(c.mine(p.state.board, seat).length, 5);
+    assert.equal(p.now(monkey).rank, 2);
+    assert.equal(p.now(monkey).k, tiles[2]);
+  });
+
+  test('A defeated real Monkey leaves only Wukong’s grave and one soul · seat ' + seat, () => {
+    const {p, monkey, tiles} = monte(2);
+    monkey.hp = 1;
+    const grim = p.foe('reaper', 3, 5);
+    p.play();
+    p.hit(grim, c.lookup(p.state.board, tiles[2]));
+    p.play();
+    assert.equal(c.mine(p.state.board, seat).length, 0);
+    assert.deepEqual(p.state.teams[seat].dead, ['wukong']);
+    assert.equal(p.now(grim).souls, 1);
+    assert.deepEqual(p.state.marks, [{kind:'grave',id:monkey.id,foe:monkey.foe,k:tiles[2]}]);
+  });
+
+  test('Monte can score, be attacked or reveal with a real basic · seat ' + seat, () => {
+    for (const action of ['goal', 'enemy', 'attack']) {
+      const {p, monkey, tiles} = monte(2, 1, 4);
+      const rival = p.foe('zeus', 5, 5);
       p.play();
-      assert.equal(p.now(victim).hp, clash ? 8 : 7);
+      const king = c.lookup(p.state.board, tiles[2]);
+      if (action === 'goal') p.step(king, 6, 4);
+      if (action === 'enemy') p.hit(rival, king);
+      if (action === 'attack') p.hit(king, rival);
+      p.play();
+      assert.equal(p.state.winner, action === 'goal' ? seat : null);
+      assert.equal(c.mine(p.state.board, seat).length, Number(action !== 'goal'));
+      if (action === 'enemy') assert.ok(p.now(monkey).hp < monkey.hp);
+      if (action === 'attack') assert.ok(p.now(rival).hp < rival.hp);
+    }
+  });
+
+  test('Monte is interrupted by occupation. III shields and IV restores one charge · seat ' + seat, () => {
+    const {p, monkey} = monte(1);
+    p.step(p.foe('zeus', 4, 2), 3, 2);
+    p.play();
+    assert.equal(c.mine(p.state.board, seat).length, 1);
+    assert.equal(p.now(monkey).ready, false);
+    for (const promote of [false, true]) {
+      const {p, monkey} = monte(1, 3);
+      p.state.teams[seat].xp = 3;
+      p.play(promote);
+      for (const v of c.mine(p.state.board, seat)) {
+        assert.equal(v.aegis, promote ? 2 : 1);
+        assert.ok(!p.options(v).some(o => o.skill));
+      }
+      p.play();
+      p.play();
+      assert.equal(p.now(monkey).ready, promote);
+      assert.equal(p.options(p.now(monkey)).some(o => o.skill), promote);
     }
   });
 
   test('Ascension restores exactly one spent charge, even when spent on the purchase round · seat ' + seat, () => {
-    for (const id of ['ra', 'zeus', 'odin', 'wukong']) {
+    for (const id of ['ra', 'zeus', 'odin']) {
       const p = position(seat, id, 3);
       const actor = p.place(id, 2, 3);
       p.state.teams[seat].xp = 3;

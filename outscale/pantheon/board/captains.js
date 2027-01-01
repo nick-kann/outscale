@@ -1,6 +1,6 @@
 // Experimental match types are opt-in. The ordinary game and its saved rooms
 // keep the original cards, version string, order vocabulary and economy.
-const baseTrialVersion='pantheon-bases-5',captainRulesVersion='pantheon-captains-5'
+const baseTrialVersion='pantheon-bases-6',captainRulesVersion='pantheon-captains-6'
 const evolutionRules=v=>v===baseTrialVersion||v===captainRulesVersion
 const fighterKits={...commonKits,...legendKits,...mythicKits}
 const rankDamage=u=>Number(u.rank>=3)
@@ -8,10 +8,13 @@ const maxHearts=(u,roster=cards)=>roster[u.id][2]+(u.rank===4?4:u.rank>=2?2:0)
 
 // Eligibility depends only on the public position. Validation also checks
 // the combined energy cost of this promotion, drops and Trojan Horse.
+function captainBody(board,type,s){
+ return board[uid(type,s)]||(type==='wukong'&&units(board).find(u=>u.monte&&+u.foe===s))
+}
 function promotionCost(state,s){
  if(state.version!==captainRulesVersion)return 0
  const {captain,rank,xp}=state.teams[s]
- if(rank>=4||xp<rank||!state.board[uid(captain,s)])return 0
+ if(rank>=4||xp<rank||!captainBody(state.board,captain,s))return 0
  return rank===3?3:2
 }
 
@@ -32,7 +35,7 @@ function captainProgress(c){
   let xp=t.xp
   // The guaranteed captain is in hand until recruited. Never gain bench
   // progress on an eliminated captain or on a tied crosser.
-  if(xp<3&&(board[id]||(!xp&&!t.played.includes(t.captain)))){
+  if(xp<3&&(captainBody(board,t.captain,s)||(!xp&&!t.played.includes(t.captain)))){
    const role=fighterKits[t.captain]?.class
    const earns=role==='Warrior'?damageLog.some(e=>+e.id.startsWith('r-')===s&&+e.target.startsWith('r-')!==s)
     :role==='Commander'?[...used].some(key=>+board[key].foe===s)

@@ -10,8 +10,8 @@ function inBiteZone(u,k,legacy){
 const straight=(a,b)=>X(a)===X(b)||Y(a)===Y(b)
 const toward=(k,t)=>Y(k)!==Y(t)?7*Math.sign(Y(t)-Y(k)):Math.sign(X(t)-X(k))
 const offset=(k,d)=>k+d>=0&&k+d<49&&distance(k,k+d)===1?k+d:null
-// Facing is fixed by the player's home edge. Never wrap between rows.
-const heelTile=u=>offset(u.k,-forward(u))
+// The rear arc faces home. Compare coordinates so edges never wrap.
+const atHeel=(u,k)=>X(k)===X(u.k)-forward(u)&&Math.abs(Y(k)-Y(u.k))<=1
 const straightAhead=(u,k)=>Y(k)===Y(u.k)&&(k-u.k)*forward(u)>0
 const waveAxis=o=>o.choice.endsWith('Across')?1:7
 function waveLanding(caster,k,o){
@@ -97,20 +97,22 @@ function additionalOrders(out,u,board,index,round,hand){
   if(round<20)for(const t of empty)cast(u,{k:t})
   break
  case 'odysseus':
-  if(round<=12&&us.length<5&&team)for(const passenger of hand)if(cards[passenger][1]<=team.energy)
+  if(round<=12&&deploymentCount(us)+coffinSlot(index.marks,s)<5&&team)for(const passenger of hand)if(cards[passenger][1]<=team.energy)
    for(const t of empty)if(X(t)!==0&&X(t)!==6)cast(u,{k:t,landing:t,passenger})
   break
  case 'anubis':
-  if(round<=12&&us.length<5&&team)for(const revive of team.dead||[])
+  if(round<=12&&deploymentCount(us)+coffinSlot(index.marks,s)<5&&team)for(const revive of team.dead||[]){
+   if(revive==='dracula'&&coffinSlot(index.marks,s))continue
    for(const t of freeHomes(board,s,index))cast(u,{k:t,landing:t,revive})
+  }
   break
  case 'piper':
   for(const t of empty)for(const v of them)if(distance(t,v.k)<=(legacy?4:9))
    cast(v,{k:t,preview:legacy?v.k+toward(v.k,t):lureTarget(v,t,p=>!clear(p),false)})
   break
  case 'einstein':
-  for(const v of allies)if(near(v)&&cards[v.id][4]>=2)for(const enemy of them)
-   if(distance(v.k,enemy.k)<=(cards[v.id][4]+1)**2)cast(enemy,link(v,basicOrder(v,enemy,cards)))
+  for(const v of allies)if(near(v)&&(!v.monte||v.king)&&basicRange(v,cards)>=2)for(const enemy of them)
+   if(distance(v.k,enemy.k)<=(basicRange(v,cards)+1)**2)cast(enemy,link(v,basicOrder(v,enemy,cards)))
   break
  case 'earhart':
   for(const v of them)if(distance(k,v.k)<=16)cast(v)

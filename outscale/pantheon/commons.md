@@ -1,6 +1,8 @@
 # OUTSCALE · Common captains
 
-The [captain trial](captains.md) gives all 45 Commons an Awakening and an Ascension. Seventeen have a changed base ability that works even when someone else captains the deck. The [kit definitions](board/commons.js) contain each fighter’s card text, partners and counterplay. A missing base entry keeps the printed [board ability](board-abilities.md). The effects are experimental.
+The [captain trial](captains.md) gives all 45 Commons an Awakening and an Ascension. Nineteen have a changed base ability that works even when someone else captains the deck. The [kit definitions](board/commons.js) contain each fighter’s card text, partners and counterplay. A missing base entry keeps the printed [board ability](board-abilities.md). The effects are experimental.
+
+In [pass six](playtests/trick-ideas.md), try **Highway** to send a runner along Jack’s ice or **Parts** to build a ranged Monster from allied graves. Both effects work when another fighter leads.
 
 In [pass four](playtests/song.md), try **Crossfire** for Siren Song or **Workshop** for a Pulley attack. Switch to the second fighter as captain to try the same support at base.
 

@@ -1,6 +1,8 @@
 # Achilles’ Heel and alternate builds
 
-[Play Captain Lab](../board/README.md#build-and-play) · [Original lists](../board/trick-decks.json) · [New variants](../board/formation-decks.json) · [Results](heel-results.json) · [Future ideas](trick-ideas.md)
+**Historical pass five.** The current lab uses [three vulnerable tiles](collections.md).
+
+[Play Captain Lab](../board/README.md#build-and-play) · [Original lists](../board/trick-decks.json) · [New variants](../board/formation-decks.json) · [Results](heel-results.json) · [Four new tricks](trick-ideas.md)
 
 **Keep the heel for human testing. Watch the runners.** The Achilles rework left all three team scores within two percentage points of the previous version. The heel itself was rarely exposed. Keep the other ways to beat him. A fast deck scored well even with a substitute captain.
 
@@ -41,7 +43,7 @@ Hook used his skill in 54 of 64 games in each build. Odysseus used his in 63 and
 
 1,088 Hard bot games include 192 games each for old Achilles, new Achilles and Hercules, 128 against Flankers, 256 with Hook or Odysseus, and 128 fresh Breakaway games. All use the balanced lookahead policy on Valley and Strand. The first set reuses seeds 114000–114031 from the previous study. The repeat uses 127000–127031. These games share openings and are not independent observations.
 
-Reproduce in Bash with Node 24 from the repository root. The [trial](heel-trial.cjs) accepts a zero-based shard index and count. The [report](heel-report.cjs) checks every deck, rival, map, seed and seat before pairing.
+Reproduce in Bash with Node 24 from the repository root at revision `9cf4b84`. The [trial](heel-trial.cjs) accepts a zero-based shard index and count. The [report](heel-report.cjs) checks every deck, rival, map, seed and seat before pairing.
 
 ```bash
 suite=outscale/pantheon/playtests

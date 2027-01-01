@@ -88,6 +88,10 @@ for(let s=0;s<2;s++){
   assert.equal(traded.next.board[key('achilles')].hp,11)
   assert.equal(flanked.next.board[key('achilles')],undefined)
   assert(flanked.scene.events.some(e=>e.heel&&e.target===key('achilles')))
+  for(const rear of ['C2','C4']){
+   const diag=pos('achilles',{achilles:'D3','r-werewolf':rear},4)
+   assert(play(diag,['r-werewolf','D3','hit']).scene.events.some(e=>e.heel))
+  }
   // Aladdin leaps over Achilles and needs another order to strike.
   const jump=pos('achilles',{achilles:'D3','r-aladdin':'E3'},4)
   const behind=play(jump,['r-aladdin','C3'])

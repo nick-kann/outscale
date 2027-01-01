@@ -1,53 +1,29 @@
-# Deck ideas for review
+# Four playable tricks
 
-These are pitches. No abilities or presets below have been added to the game. For playable builds see [Achilles, Hook and Odysseus](heel.md).
+[Open Captain Lab](../board/README.md#build-and-play) · [Starting lists](../board/collection-decks.json) · [Collection tests](collections.md)
 
-A good trick has a tell. Once the other player sees it, they can name the deck and explain how to spoil the plan. The next surprise is which version they face. For each pitch, combine the three core cards with either seven-card list. Start testing before adding promotions.
+Choose **Try a trick deck** and edit the team in the roster. Each fighter should change a decision on the board in a way both players can recognize. The lists give you a starting point. Partners can recur across decks. Players should be able to discover their own combinations and make substitutions when they lack a card.
 
-## Jack Frost · Ice Highway
+## Jack Frost · Highway
 
-**The tell.** Jack steps forward and a strip of blue ice starts growing from home. Any fighter who steps onto the strip slides in the direction of travel to the first dry tile. Stop before an occupied tile or the goal. The ice works both ways.
+Each successful ordinary step leaves permanent ice on the tile Jack vacated. Step onto ice to slide in the direction of travel until dry ground. Stop before a blocker or the goal. Contested slide paths stop before the contested tile. Ice works both ways, even after Jack falls. His retreat trap and freezing upgrades are separate.
 
-**Core** · Jack Frost, Peter Pan, Hermes. Use Hermes to fly Jack out of the way when the road is ready. Peter can jump over someone blocking the entrance.
+**Try it.** Walk from B3 through C3 and D3, then turn north. Step onto B3 from A3 to slide to E3. Anyone can stand at E3 to shorten the ride. A rival at E3 can ride the same road back. Check the projected landing before locking, then compare with actual movement in the log.
 
-- **Express lane** · Mulan, Aladdin, Gingerbread Man, Invisible Man, Tinker Bell, Robin Hood, David. Send cheap runners in waves. Mulan can Flank on her next order after the slide.
-- **Icebreaker** · Hercules, Cerberus, Leonidas, Arthur, Florence, Medusa, Hook. Deliver a heavy melee fighter into a group, then fight over the exit.
+## Frankenstein’s Monster · Parts
 
-**The answer.** Park a blocker on the exit or ride the road back toward Jack’s home. The best moment to watch for is the road’s builder losing to their own shortcut. Preview the landing before lock. Start with one slide per fighter per round.
+End within 2 of a friendly grave to take one part. Arms copy higher printed attack, up to 4. Eyes copy higher printed range, up to 3. Each slot fills once and the grave disappears. Keep his existing ability to take a hit for an ally.
 
-## Frankenstein’s Monster · Spare Parts
+**Try it.** Leave Robin’s grave on C2 and Thor’s on D2. End on C2 and choose Robin’s range. Next round collect Thor’s attack. If you have several options, use Move or Hold to pick. With no explicit choice he takes the closest eligible part, favoring arms for the same donor. Stand on an enemy grave to stop collection or pull the Monster away. Read the donors on his in-game status.
 
-**The tell.** A teammate falls and the Monster walks over to collect a body part. End on an allied grave to consume it and copy either printed attack or printed range. One permanent choice per slot, from two different graves. Show both donor names on the card. Test a 4 ATK and 3 range ceiling.
+## Sun Wukong · Monte
 
-**Core** · Frankenstein’s Monster, Robin Hood, Thor. Robin supplies the eyes and Thor supplies the arms. The opponent has to decide whether finishing either one now is worth it.
+Choose two empty neighboring interior tiles, including diagonals, and secretly pick the real body among the three. The split happens at round end. Displacing Wukong or occupying either destination spoils it and spends the charge. Both copies share his deployment slot. Only the owner sees the crown.
 
-- **Sniper** · Earhart, Einstein, Florence, Tin, Medusa, Santa, Leonidas. Protect the Monster and set up long shots through a crowded lane.
-- **Grave rush** · Hades, Reaper, David, Cheshire Cat, Aladdin, Peter Pan, Werewolf. Pressure several lanes. Spend a grave on the Monster or leave it for Hades to fire from.
+**Try it.** Shield a decoy. For two rounds all three can step. Only the real one can attack or score. Damage through shields pops a fake. A fake reaching the goal disappears. A real attack, damage to the real one, scoring, losing both fakes or running out of time ends the bluff. Try Broadside against a cluster. Copies leave no graves or souls. III adds 1 shield to each body on the split. IV restores the charge and raises that shield to 2.
 
-**The answer.** Stand on the grave or pull the Monster away. A player who spends three turns building a perfect shooter can lose to a runner. Test the cost of reaching both graves before increasing the payoff.
+## Dracula · Coffin
 
-## Sun Wukong · Three-Card Monte
+Dracula leaves a coffin on his first interior tile. When he falls, it reserves a slot for one warning round. Keep the tile clear to return at round end with 3 HP, his rank and a spent Bite. At most two returns. His feeding upgrades still work.
 
-**The tell.** Three identical Monkeys appear. Secretly pick which is real. For two rounds all three can step, but only the real one can attack or score. A hit reveals that body and removes a fake. Each fake has 1 HP. Show an unmistakable crown to the owner.
-
-**Core** · Sun Wukong, Athena, Tinker Bell. Shielding a fake is legal. Watch what the rival infers from where the shields go.
-
-- **Three doors** · Mulan, Hermes, Aladdin, Peter Pan, Gingerbread Man, David, Leonidas. Run the Monkeys toward different lanes while an ordinary runner threatens a fourth.
-- **Monkey ambush** · Genghis, Mowgli, Hook, Piper, Robin Hood, Medusa, Florence. Pull a defender toward the suspected fake and attack with the real one.
-
-**The answer.** Catch several bodies with Broadside or Cerberus. Keep an occupied tile on the likely finish. A prototype must preserve the secret in forecasts, order choices and replays. The two temporary bodies need clear collision rules and cannot generate souls or graves.
-
-## Dracula · Coffin Run
-
-**The tell.** The first time Dracula leaves his home edge, he leaves a visible coffin on the first interior tile he occupies. If he falls, he returns there with 3 HP after one warning round. Reserve his slot, leave Bite spent and allow at most two returns. A rival stepping onto the coffin destroys it permanently.
-
-**Core** · Dracula, Leonidas, Florence. Guard the coffin closely or leave it as bait.
-
-- **Haunted house** · Tesla, Snow Queen, Hook, Piper, Mulan, Tin, David. Set traps on the route to the coffin while a runner races the other side.
-- **Blood bank** · Reaper, Hades, Werewolf, Robin Hood, Aladdin, Medusa, Tinker Bell. Trade aggressively. Keep the existing first-defeat rule for Reaper and remove Dracula’s grave on return.
-
-**The answer.** Pin Dracula alive or jump a guard to destroy the coffin. Put it on the interior so destroying it is a real decision before crossing.
-
-## What would count as working?
-
-Compare both builds against the same rivals and opening deals. Check that each can win with the trick, record how often it actually happens, and replace the captain with a similar fighter to check how much the rest of the team carries. Give human opponents the full rules and see whether recognizing the deck changes their first few orders. The trick should still leave its owner interesting choices after the rival learns the counter.
+**Try it.** Leave it on B3 and guard it from B2. A rival can break it permanently by entering B3 even before Dracula dies. A friendly guard or wall still on B3 when the return comes due also ruins it. Watch for the warning before committing a blocker.

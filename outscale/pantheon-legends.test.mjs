@@ -223,6 +223,21 @@ test('Spear hits before melee and refreshes only when promoted to III or IV',()=
  eq(q.next.board.achilles.ready,false)
  eq(play(q.next,{},0).next.board.achilles.ready,true)
 })
+test('Only Achilles exposes rear diagonals to melee in the lab. No edge wrap or extra v12 reach',()=>{
+ for(const from of ['C3','C5']){
+  const s=setup(4,[['achilles','D4'],['r-mulan',from]])
+  s.board.achilles.aegis=5
+  const p=play(s,{'r-mulan':hit('D4')})
+  eq(p.next.board.achilles,undefined)
+  eq(p.scene.events.some(e=>e.heel),true)
+  s.version=c.rulesVersion
+  eq(skills(s,'r-mulan').some(o=>!o.skill&&o.victim==='achilles'),false)
+ }
+ for(const [target,at,from] of [['achilles','D1','C7'],['achilles','D4','E5'],['hercules','D4','C3']]){
+  const s=setup(1,[[target,at],['r-mulan',from]])
+  eq(skills(s,'r-mulan').some(o=>!o.skill&&o.victim===target),false)
+ }
+})
 test('The heel kills through shields, even for a weak ranged basic. Skills and longer shots are ordinary hits',()=>{
  for(const version of [c.captainRulesVersion,c.baseTrialVersion,c.rulesVersion]){
   const s=setup(1,[['achilles','D4'],['r-david','C4']])

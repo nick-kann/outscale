@@ -2,7 +2,7 @@
 
 Use these examples to review the [captain trial](captains.md) with a friend. Read one row, cover the last column and ask how the other player could answer. The examples describe the experimental rules. The [shared board](board/RULES.md) keeps v12.
 
-The [card definitions](board/legends.js) supply the trial’s class, deck plan, counter, Awakening and Ascension. Current base cards come from [board abilities](board-abilities.md) and [collection ideas](collection-ideas.md). Eleven base mechanics change in this group, marked **★** below. The Genie’s shorter wording allows for a second wish at IV. All stats and prices stay the same.
+The [card definitions](board/legends.js) supply the trial’s class, deck plan, counter, Awakening and Ascension. Current base cards come from [board abilities](board-abilities.md) and [collection ideas](collection-ideas.md). Twelve base mechanics change in this group, marked **★** below. The Genie’s shorter wording allows for a second wish at IV. All stats and prices stay the same.
 
 The captain starts on the left and advances from A toward G. Assume IV, a ready charge, open terrain and surviving fighters unless specified. Examples at III use the same position without the IV effect. Ordinary steps happen after melee. A jump or teleport happens before melee. Adjacency requires a shared edge. Touching includes diagonals.
 
@@ -30,13 +30,13 @@ The captain starts on the left and advances from A toward G. Assume IV, a ready 
 
 | Captain | Try this | A rival’s answer |
 |---|---|---|
-| Achilles ★ | Face D4 from C4 to block their basic at IV. Use Spear to strike for 4 before melee. Protect B4 with a teammate. | Jump from D4 to B4 with Aladdin. Next round a basic that lands from B4 kills through shields. Side attacks and signatures also work normally. |
+| Achilles ★ | Face D4 from C4 to block their basic at IV. Use Spear to strike for 4 before melee. Watch B3, B4 and B5. | Jump from D4 to B4 with Aladdin. Next round a basic that lands from any of those three tiles kills through shields, even in melee. Side attacks and signatures also work normally. |
 | King Arthur | Stay at B2 while an ally moves B3 to C3. That ally banks 2 shield. Even one ally within 2 gets the IV attack bonus at reveal. | Contest C3 to deny the marching shield. |
 | Baba Yaga ★ | Swap B2 with a wounded ally on Hold at C2. Both gain 3 shield. The ally heals 2 at round end and the hut is ready again. | Pull Baba away to contest the swap. |
 | Cerberus | Hold at B3 to bite a runner entering D2 for 2 after Move. | Reach D1 instead or shoot from outside the zone. |
 | Cheshire Cat | From C4 step to C3 against a named shot from E4. Recover 2 HP and the decoy. | Predict C3. A shot at the landing grants neither reward. |
 | Cyclops | From B4 fire a basic over Mulan on C4 into D4 for 5. A Boulder instead splashes 2 onto D3. | Sidestep the basic or move off D4 with an ability before the Boulder. |
-| Dracula | A basic from B4 that draws blood heals Dracula for 1 and an ally on B5 for 2. | Block all HP loss with a shield. |
+| Dracula ★ | Leave your coffin on B4. Clear it for a 3 HP return after one warning round. | Enter B4 to destroy the coffin permanently, even before Dracula falls. |
 | Genghis Khan ★ | Surround C4 from B4 and D4. Encircle deals 5. A flanker on C3 instead makes it 3. | Pull the flanker away before the next round. |
 | Gilgamesh | From C4 alone in row 4, hit D4 and splash 2 onto E3. | Pull a teammate into his row or separate your defenders. |
 | Sherlock Holmes | Call Move against the runner on D2. A correct guess hits for 3 before the step and restores Deduction. | Hold to deny the hit. At III a miss spends the charge. At IV he can guess again next round. |

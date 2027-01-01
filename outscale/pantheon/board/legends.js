@@ -9,10 +9,54 @@ const crownFlight=(c,u)=>c.entered.some(m=>m.source===u.id&&m.stage===0)
 const crownAdvance=(c,u)=>crownStep(c,u)&&progressOf(u)>progressOf(c.board[u.id])
 const crownBonus=(c,id,n)=>{c.power[id]=(c.power[id]||0)+n}
 const crownBasic=(c,u)=>c.volley.find(a=>a.id===u.id&&!a.special)
-const crownFallen=(c,u)=>c.original.filter(a=>a.foe===u.foe&&!c.work[a.id].hp)
+const crownFallen=(c,u)=>c.original.filter(a=>a.foe===u.foe&&!isCopy(a)&&!c.work[a.id].hp)
 const crownDiagonal=(k,t)=>Math.abs(X(k)-X(t))===Math.abs(Y(k)-Y(t))
 const crownRestore=(c,u,rank=4)=>{
  if(u.hp&&u.rank===rank&&c.promoted.has(u.id))u.ready=true
+}
+const coffinSlot=(marks,s)=>Number(marks.some(m=>m.kind==='coffin'&&+m.foe===s&&m.pending))
+// Settle after deaths and rescues. A newly pending coffin gives the other
+// side a whole planning round to reach it before Dracula can reappear.
+function resolveCoffins(c,dead){
+ for(let s=0;s<2;s++){
+  const id=uid('dracula',s),v=c.work[id]
+  let m=c.state.marks.find(g=>g.kind==='coffin'&&g.id===id)
+  if(!m){
+   if(!v||v.coffinPlaced||v.revived||c.round>=20)continue
+   const first=c.entered.find(e=>e.id===id&&X(e.to)>0&&X(e.to)<6)
+   const k=first?.to??v.k
+   if(X(k)===0||X(k)===6)continue
+   v.coffinPlaced=true
+   m={kind:'coffin',id,foe:v.foe,k,returns:2,pending:false}
+   c.event('coffin',id,{k,action:'placed'})
+  }
+  const {k,foe}=m
+  const occupant=units(c.work).find(t=>t.hp&&t.k===k)
+  if(occupant&&occupant.foe!==foe||c.entered.some(e=>e.to===k&&c.work[e.id].foe!==foe)){
+   c.event('coffin',id,{k,action:'broken'})
+   continue
+  }
+  if(m.pending){
+   if(occupant||c.marks.some(g=>g.kind==='wall'&&g.k===k)){
+    c.event('coffin',id,{k,action:'blocked'})
+    continue
+   }
+   const team=c.state.teams[s],u=spawn('dracula',k,foe,3)
+   u.ready=false
+   u.revived=u.coffinPlaced=true
+   if(team.rank&&team.captain==='dracula')u.rank=team.rank
+   c.work[id]=u
+   dead[s]=dead[s].filter(t=>t!=='dracula')
+   for(let i=c.marks.length-1;i>=0;i--)if(c.marks[i].kind==='grave'&&c.marks[i].id===id)c.marks.splice(i,1)
+   c.event('coffin',id,{k,action:'returned'})
+   if(m.returns>1&&c.round<20)c.marks.push({...m,returns:m.returns-1,pending:false})
+  }else if(c.round<20&&v){
+   if(!v.hp){
+    c.event('coffin',id,{k,action:'pending'})
+    c.marks.push({...m,pending:true})
+   }else if(progressOf(v)<6)c.marks.push(m)
+  }
+ }
 }
 const legendKits={
  anubis:{
@@ -319,10 +363,10 @@ const legendKits={
  // Rare captains
  achilles:{
   class:'Warrior',title:'Achilles’ Heel',
-  base:'Take 2 less from basics straight ahead. A basic from the tile directly behind you kills through shields. Spear hits for 4 one tile ahead, or two with a dash into the empty gap.',
+  base:'Take 2 less from basics straight ahead. A basic from any of the three tiles behind you kills through shields. Even melee can hit those diagonals. Spear hits for 4 one tile ahead, or two with a dash into the empty gap.',
   awaken:'Ready Spear again.',
   ascend:'Block all basics from straight ahead. Ready Spear again.',
-  plan:'March behind your spear with a teammate covering the marked heel. A dash can leave it open.',
+  plan:'Hug the edge to expose fewer tiles. Cover your rear before you dash.',
   counter:'Leap over him, then attack from his heel next round. Side attacks and skills still work.',
   end(c,u){if(u.rank>=3&&c.promoted.has(u.id))u.ready=true}
  },
@@ -387,7 +431,7 @@ const legendKits={
   end(c,u){
    crownRestore(c,u)
    if(!crownUp(c,u)||!crownStep(c,u))return
-   if(c.original.some(a=>c.basic(a.id)&&c.orders[a.id].victim===u.id&&cards[a.id][4]>1&&!c.orders[a.id].assist&&
+   if(c.original.some(a=>c.basic(a.id)&&c.orders[a.id].victim===u.id&&basicRange(a)>1&&!c.orders[a.id].assist&&
     c.work[a.id].hp&&c.active(a.id)&&!c.cancel.has(a.id)&&!onShotPath(c.work[a.id].k,c.board[u.id].k,u.k))){
     c.heal(u.id,2)
     if(u.rank===4)u.ready=true
@@ -413,10 +457,11 @@ const legendKits={
  },
  dracula:{
   class:'Warrior',
+  base:'Bite an adjacent enemy for 2 and heal the damage dealt. Leave a coffin on your first interior tile. After falling, return there at the end of the next round with 3 HP and Bite spent, up to twice.',
   awaken:'If a basic draws blood, heal 1 at round end.',
   ascend:'Ready Night Bite. Whenever Dracula draws blood, all adjacent teammates heal 2 at round end.',
-  plan:'Keep bruisers like Werewolf beside him for a feeding frenzy.',
-  counter:'Block his damage with shields or drop him before he feeds.',
+  plan:'Guard the coffin with Leonidas. A return reserves one slot and needs the tile clear.',
+  counter:'Step onto the coffin to break it permanently, even while Dracula lives.',
   end(c,u){
    crownRestore(c,u)
    if(!crownUp(c,u)||!c.damageLog.some(a=>a.id===u.id&&a.loss>0))return
@@ -697,7 +742,7 @@ const legendKits={
   end(c,u){
    crownRestore(c,u)
    if(u.rank!==4||!crownLive(c,u))return
-   const n=c.original.filter(v=>v.foe!==u.foe&&!c.work[v.id].hp).length
+   const n=c.original.filter(v=>v.foe!==u.foe&&!isCopy(v)&&!c.work[v.id].hp).length
    if(n){u.ready=true;c.heal(u.id,n*2)}
   }
  },

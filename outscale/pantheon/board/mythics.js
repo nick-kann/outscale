@@ -68,40 +68,74 @@ function gungnirOrders(options,u,board,round,index){
  }
 }
 
-function cloneOrders(options,u,board,round,index){
+function monteOrders(options,u,board,round,index){
  for(let i=options.length-1;i>=0;i--)if(options[i].skill)options.splice(i,1)
- if(!u.ready)return
- const free=cells.filter(k=>X(k)!==0&&X(k)!==6&&distance(u.k,k)<=4&&!index.tiles[k]&&!index.walls.has(k))
- const canJump=u.rank===4&&!u.frozen
- const hits=new Map()
- for(const k of free)hits.set(k,index.sides[+!u.foe].filter(t=>distance(t.k,k)===1).map(v=>({victim:v.id,amount:2})))
- for(const k of free){
-  const clone={skill:true,kind:'clones',k,hits:hits.get(k),choice:'Clone'}
-  options.push(clone)
-  if(canJump)options.push({...clone,to:k,choice:'Jump'})
-  for(const second of free)if(second!==k){
-   const pair={...clone,second,hits:clone.hits.concat(hits.get(second))}
-   if(k<second)options.push({...pair,choice:'Clones + '+label(second)})
-   if(canJump)options.push({...pair,to:k,choice:'Jump + '+label(second)})
-  }
- }
+ if(!u.ready||u.monte||u.frozen||round>=20)return
+ const free=cells.filter(k=>X(k)!==0&&X(k)!==6&&distance(u.k,k)<=2&&!index.tiles[k]&&!index.walls.has(k))
+ for(const k of free)for(const second of free)if(k<second)
+  for(const real of [u.k,k,second])options.push({
+   kind:'monte',skill:true,k,second,real,choice:'Also '+label(second)+' · Real '+label(real)
+  })
 }
 
-function strikeClones(id,o,work,original,marks,clashes,queue){
- for(const k of [o.k,o.second]){
-  if(k==null||marks.some(m=>m.kind==='wall'&&m.k===k))continue
-  if(o.to===k){
-   if(clashes.has(id)||work[id].k!==k)continue
-  }else if(units(work).some(v=>v.k===k&&v.hp))continue
-  for(const a of original)if(a.foe!==work[id].foe&&distance(work[a.id].k,k)===1)
-   queue(id,a.id,2,true,false,true,{clone:k})
+// IDs track visible bodies, never identity. Even if the starting body is
+// popped, the others retain their IDs until the trick ends. The real fighter
+// then resumes his deck ID and keeps only effects attached to his own body.
+const isCopy=u=>u.monte&&!u.king
+function resolveMonte(c,notes){
+ const {work,marks,casts,round}=c
+ for(const side of [0,1]){
+  const bodies=mine(work,side).filter(v=>v.monte)
+  if(!bodies.length)continue
+  const king=bodies.find(v=>v.king)
+  const reveal=king.monte===1||!king.hp||king.lost||c.basic(king.id)||progressOf(king)===6||
+   !bodies.some(v=>!v.king&&v.hp&&progressOf(v)!==6)
+  for(const v of bodies){
+   if(!v.king&&(reveal||!v.hp||progressOf(v)===6))delete work[v.id]
+   else v.monte--
+  }
+  const id=uid('wukong',side)
+  // A pending sentence on a fake vanishes with it. Rebind the real
+  // target before the original ID can be reused.
+  for(let i=marks.length-1;i>=0;i--){
+   const m=marks[i]
+   if(!bodies.some(v=>m.target===v.id))continue
+   if(!work[m.target])marks.splice(i,1)
+   else if(reveal)m.target=id
+  }
+  if(reveal){
+   notes.push('Wukong revealed · '+label(king.k))
+   delete work[king.id]
+   delete king.king
+   delete king.monte
+   king.id=id
+   work[id]=king
+  }
+ }
+ // Place both copies together after movement. Occupation or a rival
+ // claim cancels the entire split so the selected body cannot leak.
+ const splits=casts.filter(a=>a.o.kind==='monte')
+ for(const {id,o,u} of splits){
+  const actor=work[id]
+  if(!actor.hp||actor.k!==u.k||round>=20||[o.k,o.second].some(k=>
+   units(work).some(v=>v.hp&&v.k===k)||marks.some(m=>m.kind==='wall'&&m.k===k)||
+   splits.some(a=>a.id!==id&&(a.o.k===k||a.o.second===k)))){
+   notes.push('Wukong · split interrupted')
+   continue
+  }
+  const template={...actor,monte:2}
+  if(actor.rank>=3)template.aegis+=actor.rank===4?2:1
+  for(const [i,k] of [actor.k,o.k,o.second].entries()){
+   const body=i?uid('monkey'+i,u.foe):id
+   work[body]={...template,id:body,k,king:k===o.real}
+  }
  }
 }
 
 function sunriseTargets(work,original,marks,ra,fallen){
  const actors=original.map(t=>work[t.id])
  const blocked=k=>actors.some(v=>v.hp&&v.k===k)||marks.some(m=>m.kind==='cover'&&m.k===k)
- const eligible=actors.filter(v=>v.foe===ra.foe&&!v.hp&&!fallen.includes(v.id)&&
+ const eligible=actors.filter(v=>v.foe===ra.foe&&!v.hp&&!isCopy(v)&&!fallen.includes(v.id)&&
   !actors.some(t=>t.hp&&t.k===v.k)&&
   (distance(ra.k,v.k)<=4||Y(ra.k)===Y(v.k)&&!rays[ra.k][v.k].some(blocked)))
  if(ra.rank===4)return eligible
@@ -163,7 +197,7 @@ const mythicKits={
     if(m.kind==='sentence'&&m.id===u.id&&[u,c.work[m.target]].some(v=>!v.hp||c.ko.has(v.id)||progressOf(v)===6))c.marks.splice(i,1)
    }
    if(!u.hp||!c.active(u.id)||c.ko.has(u.id))return
-   const count=c.original.filter(t=>t.id!==u.id&&!c.work[t.id].hp&&!t.revived).length
+   const count=c.original.filter(t=>t.id!==u.id&&!c.work[t.id].hp&&!isCopy(t)&&!t.revived).length
    if(!count)return
    const gained=Math.min(count,3-(u.souls||0))
    u.souls=(u.souls||0)+gained
@@ -190,17 +224,13 @@ const mythicKits={
   orders:gungnirOrders,end:readyAscension
  },
  wukong:{
-  class:'Conqueror',title:'Monkey Army',
-  base:'Place up to two clones on empty interior tiles within 2. After ability movement each strikes adjacent enemies for 2, then vanishes.',
-  awaken:'Shed a Hair · After a successful step, hit enemies still adjacent to your starting tile for 1.',
-  ascend:'Great Sage · Ready Monkey Army. Optionally jump onto the first clone. A failed jump cancels that clone.',
-  plan:'Pin enemies with Medusa and place a clone on each flank.',
-  counter:'Occupy a clone tile or use an ability to slip away.',
-  orders:cloneOrders,end:readyAscension,
-  move(c,u){
-   if(!(u.rank>=3)||!c.entered.some(e=>e.id===u.id&&e.source===u.id&&e.stage===2))return
-   for(const t of c.original)if(t.foe!==u.foe&&distance(c.work[t.id].k,c.board[u.id].k)===1)c.late(u.id,t.id,1,'afterimage')
-  }
+  class:'Conqueror',title:'Three-Card Monte',
+  base:'Once, add two Monkeys on empty neighboring interior tiles, diagonals allowed. Secretly choose the real one. For two rounds all can step. Only the real one can attack or score. Damage pops a fake. Attacking or taking damage reveals the real one.',
+  awaken:'Golden Fur · All three start with 1 shield.',
+  ascend:'Great Sage · Ready Monte again. Each body starts with 2 shield instead.',
+  plan:'Shield a decoy with Athena or move a Monkey with Tinker Bell.',
+  counter:'Occupy either tile to stop the split, or hit several bodies with Broadside.',
+  orders:monteOrders,end:readyAscension
  },
  ra:{
   class:'Commander',title:'Sunrise',

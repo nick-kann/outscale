@@ -10,7 +10,10 @@ with sync_playwright() as pw:
         errors = []
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.add_init_script("Math.random = () => 0.000085107")
-        page.goto(base + 'captains/')
+        page.goto(base + 'captains/?deck=Flankers&rival=Phalanx')
+        assert page.locator('#preset').input_value() == 'Flankers'
+        assert page.locator('#rival').input_value() == 'Phalanx'
+        page.locator('#rival').select_option('Warband')
 
         def tap(key):
             page.locator(f'[data-do="{key}"]:visible').first.tap()
@@ -28,7 +31,7 @@ with sync_playwright() as pw:
         tap('build Trojan')
         assert 'Mulan' in page.locator('#strategy').inner_text()
         assert 'Trojan Horse' in page.locator('#card').inner_text()
-        for name in ['Fishhook', 'Icebox', 'Vanish', 'Duel', 'Mirrors', 'Keelhaul', 'Tripwire', 'Shellgame', 'Broadside', 'Stowaway', 'Flankers', 'Breakaway', 'Phalanx']:
+        for name in ['Highway', 'Parts', 'Monte', 'Coffin', 'Fishhook', 'Icebox', 'Vanish', 'Duel', 'Mirrors', 'Keelhaul', 'Tripwire', 'Shellgame', 'Broadside', 'Stowaway', 'Flankers', 'Breakaway', 'Phalanx']:
             page.locator('#preset').select_option(name)
             assert page.locator('#strategy').inner_text()
             settled()
@@ -45,7 +48,7 @@ with sync_playwright() as pw:
             battle()
         }""")
         settled()
-        assert page.locator('.tile.heel').count() == 2
+        assert page.locator('.tile.heel').count() == 6
         assert 'Heel C3' in page.locator('.heelHint').first.inner_text()
         assert 'lethal basic' in page.locator('.heelHint').last.inner_text()
         tap('tile 34')
@@ -54,10 +57,86 @@ with sync_playwright() as pw:
         assert page.locator('[data-do="clear aladdin"]').count() == 1
         tap('exit')
         tap('quit')
+        # Crafted midgame positions exercise the private picker and the same
+        # support forecast that runs on every edit, even with hidden Monkeys.
+        page.locator('#preset').select_option('Monte')
+        tap('start')
+        page.evaluate("""() => {
+            duel.round = 6
+            duel.board.wukong = {...spawn('wukong', 16), rank:1}
+            team().played.push('wukong')
+            battle()
+        }""")
+        tap('tile 16')
+        tap('mode Skill')
+        tap('tile 24')
+        page.get_by_role('dialog').get_by_text('♛ D4', exact=True).first.tap()
+        assert '♛ D4' in page.locator('[data-do="clear wukong"]').inner_text()
+        page.evaluate("""() => {
+            const result=resolveRound(duel,[plan,{orders:{},drops:[]}])
+            record(sceneFor(result.scene,0),result.next)
+            duel=result.next
+            newPlan()
+            battle()
+        }""")
+        settled()
+        assert page.locator('.tile[aria-label*="Real"]').count() == 1
+        assert page.locator('.tile[aria-label*="Decoy"]').count() == 2
+        assert page.evaluate('slots()') == 1
+        tap('tile 24')
+        assert 'Real' in page.locator('#orders').inner_text()
+        page.evaluate("""() => {
+            duel.board = Object.fromEntries(units(duel.board).map(u=>{
+                const id='r-'+u.id
+                return [id,{...u,id,foe:true}]
+            }))
+            duel.board.achilles=spawn('achilles',17)
+            duel.board.david=spawn('david',15)
+            newPlan()
+            battle()
+        }""")
+        settled()
+        hidden = page.locator('.board').inner_html()
+        assert page.locator('.tile.rival span').all_inner_texts() == ['?'] * 3
+        assert '♛' not in hidden and 'Decoy' not in hidden
+        tap('tile 24')
+        assert 'Identity hidden' in page.locator('dialog').inner_text()
+        page.locator('dialog form button').tap()
+        page.evaluate("""() => {
+            for(const u of mine(duel.board,1))u.king=u.k===16
+            battle()
+        }""")
+        assert page.locator('.board').inner_html() == hidden
+        page.evaluate("""() => {
+            duel.board = {monster:spawn('monster',15),frost:spawn('frost',29)}
+            duel.marks = [
+                {kind:'grave',id:'zeus',foe:false,k:17},
+                {kind:'highway',id:'frost',foe:false,k:30},
+                {kind:'coffin',id:'dracula',foe:false,k:36,pending:true,returns:1}
+            ]
+            newPlan()
+            battle()
+        }""")
+        assert page.evaluate('slots()') == 3
+        assert 'one slot reserved' in page.locator('main').inner_text()
+        assert page.locator('.tile.highway').count() == 1
+        assert page.locator('.tile.coffin').count() == 1
+        tap('tile 15')
+        tap('mode Hold')
+        page.get_by_role('dialog').get_by_text('3 range', exact=False).first.tap()
+        assert 'eyes from Zeus' in page.locator('#support').inner_text()
+        tap('tile 29')
+        tap('tile 30')
+        assert 'slides to D5' in page.locator('#support').inner_text()
+        settled()
+        tap('exit')
+        tap('quit')
         page.locator('#preset').select_option('Workshop')
         assert 'once on awakening' in page.locator('#card').inner_text()
         assert 'linked basic' in page.locator('#card').inner_text()
         tap('results')
+        assert 'Can I swap a partner?' in page.locator('dialog').inner_text()
+        assert '1,344 Hard games' in page.locator('dialog').text_content()
         assert 'Who guards the heel?' in page.locator('dialog').inner_text()
         assert 'Hercules' in page.locator('dialog').inner_text()
         assert 'Does the trick help?' in page.locator('dialog').inner_text()
@@ -71,7 +150,7 @@ with sync_playwright() as pw:
         assert page.locator('dialog').evaluate('d => d.scrollWidth <= d.clientWidth')
         page.locator('dialog form button').tap()
         page.locator('#revised').check()
-        assert page.locator('#catalog button').count() == 3
+        assert page.locator('#catalog button').count() == 5
         page.locator('#revised').uncheck()
         page.locator('#supportOnly').check()
         assert page.locator('#catalog button').count() == 11
@@ -93,7 +172,7 @@ with sync_playwright() as pw:
         page.locator('#rival').select_option('Warband')
         page.locator('#preset').select_option('Harvest')
         page.locator('#changed').check()
-        assert page.locator('#catalog button').count() == 34
+        assert page.locator('#catalog button').count() == 37
         page.locator('#search').fill('Florence')
         tap('view nightingale')
         assert 'On a step or basic' in page.locator('#card').inner_text()

@@ -3,10 +3,26 @@
 const previousRulesVersion='pantheon-board-90-v3',lastRulesVersion='pantheon-board-90-v4',eventRulesVersion='pantheon-board-90-v5'
 const balanceRulesVersion='pantheon-board-90-v6',allyRulesVersion='pantheon-board-90-v7'
 const stageRulesVersion='pantheon-board-90-v8',aimRulesVersion='pantheon-board-90-v9',returnRulesVersion='pantheon-board-90-v10',travelRulesVersion='pantheon-board-90-v11',rulesVersion='pantheon-board-90-v12'
-const baseId=id=>id.startsWith('r-')?id.slice(2):id
+const baseId=id=>{
+ const type=id.startsWith('r-')?id.slice(2):id
+ return type==='monkey1'||type==='monkey2'?'wukong':type
+}
 const uid=(type,seat)=>seat?'r-'+type:type
 const bySeat=roster=>({...roster,...Object.fromEntries(Object.entries(roster).map(([key,val])=>['r-'+key,val]))})
 const cards=bySeat(fighters)
+// Body aliases are legal board targets but never cards in the draft pool.
+for(const id of ['monkey1','monkey2','r-monkey1','r-monkey2'])
+ Object.defineProperty(cards,id,{value:cards.wukong})
+function deploymentCount(side){
+ let bodies=0
+ for(const u of side)if(u.monte)bodies++
+ return side.length-Math.max(0,bodies-1)
+}
+function visibleBody(u,s){
+ if(!u.monte||+u.foe===s)return u
+ const {king,...body}=u
+ return body
+}
 const priorCards=bySeat({...fighters,...priorFighters})
 const movementFirst=version=>!version||version===rulesVersion||evolutionRules(version)
 const abilityFirst=version=>movementFirst(version)||version===travelRulesVersion
@@ -118,9 +134,10 @@ function freeHomes(board,seat,index=boardIndex(board)){
  }
  return homes
 }
+const basicRange=(u,roster=cards)=>u.reach||roster[u.id][4]
 // Linked shots and signatures keep their own geometry and power.
 function basicPower(u,target){
- const card=cards[u.id],close=card[4]>1&&distance(u.k,target)===1
+ const card=cards[u.id],close=basicRange(u)>1&&distance(u.k,target)===1
  return Math.max(1,card[3]+(u.bonus||0)-Number(close))+rankDamage(u)
 }
 function legal(board,u,round,index=boardIndex(board),hand=index.teams[+u.foe]?.hand||[],aimTiles=[]){
@@ -130,7 +147,7 @@ function legal(board,u,round,index=boardIndex(board),hand=index.teams[+u.foe]?.h
 }
 function standardOrders(board,u,round,index,hand,aimTiles){
  const {legacy}=index,cards=legacy?priorCards:rosterFor()
- const {id,k,foe}=u,type=baseId(id),[,cost,hp,atk,rng]=cards[id]
+ const {id,k,foe}=u,type=baseId(id),[,cost,hp,atk]=cards[id],rng=basicRange(u,cards)
  const {tiles,sides}=index,foes=sides[Number(!foe)],friends=sides[Number(foe)]
  const options=[{kind:'hold',k}]
  if(!u.frozen)for(const to of neighbors[k]){
@@ -143,14 +160,15 @@ function standardOrders(board,u,round,index,hand,aimTiles){
  function attack(v,power,skill=false,extra={}){
   options.push({kind:'hit',k:v.k,victim:v.id,skill,hits:[hit(v,power)],...extra})
  }
- for(const v of foes)if((!index.straightOnly||straight(k,v.k))&&distance(k,v.k)<=rng*rng&&eventAllows(tiles.event,k,v.k)&&!basicBlocker(board,k,v.k,tiles,foe))
+ if(u.monte&&!u.king)return options
+ for(const v of foes)if((!index.straightOnly||straight(k,v.k))&&(distance(k,v.k)<=rng*rng||evolutionRules(index.version)&&baseId(v.id)==='achilles'&&atHeel(v,k))&&eventAllows(tiles.event,k,v.k)&&!basicBlocker(board,k,v.k,tiles,foe))
   attack(v,legacy?atk+(u.bonus||0):basicPower(u,v.k))
  // A prediction locks a square without naming a fighter. Only expand requested cells.
  if(index.tileAiming&&rng>1)for(const t of aimTiles){
   if(cells.includes(t)&&!tiles[t]&&distance(k,t)<=rng*rng&&eventAllows(tiles.event,k,t)&&!basicBlocker(board,k,t,tiles,foe))
    options.push({kind:'hit',k:t,tileShot:true,amount:basicPower(u,t)})
  }
- if(!u.ready||passive(id))return options
+ if(!u.ready||passive(id)||u.monte)return options
  const special=(kind,target,extra={})=>options.push({skill:true,kind,k:target.k,victim:target.id,...extra})
  switch(type){
  case 'buddha':
@@ -231,20 +249,21 @@ function optionKey(o){
   o.kind==='hades'?o.hits.map(h=>h.spirit+'>'+h.victim).join('/'):o.choice,o.landing,o.second,o.passenger,o.revive,
   o.link,o.targets?.join('.'),o.assist].join(':')
 }
-const destinations=o=>o.landing==null?(o.to==null?[]:[o.to]):o.to==null?[o.landing]:[o.to,o.landing]
+const destinations=o=>o.kind==='monte'?[o.k,o.second]:o.landing==null?(o.to==null?[]:[o.to]):o.to==null?[o.landing]:[o.to,o.landing]
 const isBasic=o=>o?.kind==='hit'&&!o.skill
 function linkedShot(o,id){return o.order&&{...o.order,assist:id}}
 // Spotting can grant more than one shot. Reconstruct conditional basics from
 // the selected spotter, never from attack data supplied by a client.
 function spotted(u,o,board,cards=rosterFor()){
+ if(u.monte&&!u.king)return
  const v=board[o.victim]
- if(v&&u.foe!==v.foe&&distance(u.k,v.k)<=cards[u.id][4]**2)
+ if(v&&u.foe!==v.foe&&distance(u.k,v.k)<=basicRange(u,cards)**2)
   return {...basicOrder(u,v,cards),assist:uid('earhart',u.foe)}
 }
 // A conditional step must end in a plain walk into an initially empty cell.
 // Planning and validation use the same test, independent of packet order.
 function canFollow(orders,id,leader){
- for(let i=0;i<4;i++){ // at most four teammates
+ for(let i=0;i<6;i++){ // four teammates and up to two copies
   const step=orders[leader]
   if(leader===id||step?.kind!=='walk'||step.skill)return false
   if(!step.follow)return true
@@ -258,7 +277,7 @@ function validate(state,s,plan){
  const cards=rosterFor(state.version)
  const team=teams[s],free=freeHomes(board,s,index),taken=new Set(),types=new Set()
  const drops=plan.drops||[],orders={},raw=plan.orders||{}
- let left=team.energy,slots=index.sides[s].length
+ let left=team.energy,slots=deploymentCount(index.sides[s])+coffinSlot(marks,s)
  if(plan.promote){
   const cost=promotionCost(state,s)
   if(plan.promote!==true||!cost||cost>left)throw Error('Unavailable promotion')
@@ -278,7 +297,7 @@ function validate(state,s,plan){
   claim(k)
  }
  for(const {id,k} of drops){
-  if(!free.includes(k))throw Error('Illegal summon')
+  if(!free.includes(k)||id!==uid(baseId(id),id.startsWith('r-')))throw Error('Illegal summon')
   recruit(baseId(id),k)
  }
  for(const [id,o] of Object.entries(raw)){
@@ -337,7 +356,8 @@ function resolveRound(state,raw){
  return {scene,next}
 }
 function publicView(state,s){
- const t=state.teams[s]
- return {...(evolutionRules(state.version)?{version:state.version}:{}),map:state.map,round:state.round,marks:state.marks.map(m=>({...m})),board:copyBoard(state.board),
+ const t=state.teams[s],board=copyBoard(state.board)
+ for(const u of units(board))if(u.monte)board[u.id]=visibleBody(u,s)
+ return {...(evolutionRules(state.version)?{version:state.version}:{}),map:state.map,round:state.round,marks:state.marks.map(m=>({...m})),board,
   hand:t.hand.slice(),seat:s,teams:state.teams.map(t=>({energy:t.energy,played:t.played.slice(),dead:t.dead?.slice()||[],count:t.hand.length,captain:t.captain,...(t.rank?{xp:t.xp,rank:t.rank,crossed:(t.crossed||[]).slice()}:{})}))}
 }

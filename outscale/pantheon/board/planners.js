@@ -9,7 +9,8 @@ function tacticalBoard(v,s,index=boardIndex(v.board,v.marks,v.teams,eventAt(v.ma
  const goals=new Set()
  for(const u of them)if(progressOf(u)===5)
   for(const a of legal(board,u,round,index))if(a.to!==undefined&&X(a.to)===6-leftOf(u))goals.add(a.to)
- const lanes=round<=12&&us.length<5?freeHomes(board,s,index):[]
+ const deployed=deploymentCount(us)+coffinSlot(marks,s)
+ const lanes=round<=12&&deployed<5?freeHomes(board,s,index):[]
  const hasHorse=us.some(u=>u.ready&&baseId(u.id)==='odysseus'&&round<=12)
  // Forecast forward steps using only the public board.
  const lanesAhead=them.filter(t=>!t.frozen).map(t=>t.k+forward(t)).filter(k=>!index.walls.has(k))
@@ -19,7 +20,7 @@ function tacticalBoard(v,s,index=boardIndex(v.board,v.marks,v.teams,eventAt(v.ma
   if(options.some(o=>isBasic(o)&&o.victim))return options.filter(o=>!o.tileShot||goals.has(o.k))
   return options
  })
- const advancing=them.some(t=>cards[t.id][4]===3&&progressOf(t)>0)
+ const advancing=them.some(t=>basicRange(t)===3&&progressOf(t)>0)
  const warning=marks.find(m=>m.kind==='palm'&&m.due!==false&&Number(m.foe)!==s)
  const palm=warning&&board[warning.id]&&palmResponse(board[warning.id],us,all)
  const marked=k=>marks.some(m=>Number(m.foe)!==s&&(
@@ -53,7 +54,7 @@ function tacticalBoard(v,s,index=boardIndex(v.board,v.marks,v.teams,eventAt(v.ma
     // Take the shot before a fatal volley. Keep a way to protect an
     // exposed ally and consider removing a shooter ahead of a runner.
     if(exposed[i]&&!goal&&!stop&&o.kind==='walk'&&!o.skill&&style!==styles.rush)w-=9
-    if(o.hits?.some(h=>cards[h.victim][4]===3))w+=4
+    if(o.hits?.some(h=>basicRange(board[h.victim])===3))w+=4
     if(o.kind==='shield'||o.kind==='heal'){
      const ally=board[o.victim]
      if(volleyRisk(ally,them,board,index.tiles)>=ally.hp)w+=12
@@ -73,11 +74,13 @@ function tacticalBoard(v,s,index=boardIndex(v.board,v.marks,v.teams,eventAt(v.ma
   let danger=-1,reach=0
   for(const u of them)if(Y(u.k)===y){
    danger=Math.max(danger,progressOf(u))
-   reach=Math.max(reach,cards[u.id][4])
+   reach=Math.max(reach,basicRange(u))
   }
-  lanesByY[y]={danger,reach,friend:us.some(u=>Y(u.k)===y),near:us.some(u=>distance(u.k,home)<=2)}
+  const entry=home+(s?-1:1)
+  const road=evolutionRules(v.version)&&marks.some(m=>m.kind==='highway'&&m.k===entry)
+  lanesByY[y]={danger,reach,road,friend:us.some(u=>Y(u.k)===y),near:us.some(u=>distance(u.k,home)<=2)}
  }
- return {board,round,upgrade:promotionCost(v,s),captain:v.teams[s].rank&&v.teams[s].captain,energy:v.teams[s].energy,s,us,them,lanes,options,lanesByY,palm,advancing}
+ return {board,round,deployed,upgrade:promotionCost(v,s),captain:v.teams[s].rank&&v.teams[s].captain,energy:v.teams[s].energy,s,us,them,lanes,options,lanesByY,palm,advancing}
 }
 function dropKey(drops){
  return drops.map(u=>u.id+':'+u.k).sort().join(',')
@@ -147,7 +150,8 @@ function tacticalPlans(ctx,hand,style,rand,limit,mixed=false,light=false){
     const o=a.o
     if(o.follow)continue
     if(o.to!=null&&reserved[o.to]===i||o.landing!=null&&reserved[o.landing]===i)continue
-    if(o.link&&orders[o.link]||((o.passenger||o.revive)&&us.length+extra>=5))continue
+    if(o.kind==='monte'&&(reserved[o.k]===i||reserved[o.second]===i))continue
+    if(o.link&&orders[o.link]||((o.passenger||o.revive)&&ctx.deployed+extra>=5))continue
     let val=rule.ordinary||rule.rescue&&a.priority===5?a.ordinary:a.w
     if(rule.brace&&o.kind==='hold')val+=1500
     if(j===rule.i&&rule.forced.o===o)val+=2000
@@ -161,6 +165,7 @@ function tacticalPlans(ctx,hand,style,rand,limit,mixed=false,light=false){
     if(rank>best){best=rank;chosen=o;raw=a.w;choicesByFighter[j]=a.ordinal}
    }
    orders[us[j].id]=chosen
+   if(chosen.kind==='monte')reserved[chosen.k]=reserved[chosen.second]=i
    if(chosen.to!=null)reserved[chosen.to]=i
    if(chosen.landing!=null)reserved[chosen.landing]=i
    if(chosen.passenger){passenger=chosen.passenger;left-=cards[passenger][1]}
@@ -204,15 +209,15 @@ function tacticalPlans(ctx,hand,style,rand,limit,mixed=false,light=false){
   if(promote)left-=upgrade
   const save=rule.save||(!light&&i>=seeds.length&&i%8===7)
   const used=pool.length?new Set():null
-  while(!save&&pool.length&&us.length+extra+drops.length<5){
+  while(!save&&pool.length&&ctx.deployed+extra+drops.length<5){
    let best=-Infinity,id,k
    for(const type of pool){
     const [,cost,hp,atk,r]=cards[type]
     if(type===passenger||cost>left||used.has(type))continue
     for(const home of lanes){
      if(reserved[home]===i)continue
-     const {danger,reach,friend,near}=lanesByY[Y(home)]
-     let rank=hp+atk+r+rand()*(i?8:2)-(friend?2:0)
+     const {danger,reach,road,friend,near}=lanesByY[Y(home)]
+     let rank=hp+atk+r+rand()*(i?8:2)-(friend?2:0)+(road?5:0)
      // Line up covering fire immediately. Flank a longer weapon instead
      // of sending a runner straight down its file. Urgent blocks still win.
      if(type===ctx.captain)rank+=5
@@ -435,6 +440,7 @@ function treePlan(v,root,style,deck,rand,stats,iterations=672){
  return root.ours[bestIndex(Array.from(self.counts,(n,i)=>n+.2*self.reward[i]/Math.max(n,1)))]
 }
 function runBot(method,view,profile,seed,ownDeck,stats,limit){
+ view=guessMonte(view,seed)
  if(method==='current')return chooseBot(view,profile,seed)
  if(!policies.includes(method))throw Error('Unknown policy')
  const style=styles[profile],rand=randomStream(seed)

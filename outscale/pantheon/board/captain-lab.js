@@ -8,7 +8,16 @@ const earn={
  Conqueror:'Reach midfield or beyond by friendly movement. Each fighter counts once.'
 }
 let deck=presets.Harvest.slice(),pick='reaper',query='',tier='All',role='All',changed=false,opponent='Warband',arena='valley',level='tactics'
-const revised=new Set(['mermaid','leonardo','achilles'])
+// Personal preview links load an editable preset. Starting a duel stays manual.
+const previewParams=new URLSearchParams(location.search)
+const presetParam=key=>{
+ const name=previewParams.get(key)
+ return name&&Object.hasOwn(presets,name)?name:null
+}
+const initialDeck=presetParam('deck')
+if(initialDeck){deck=presets[initialDeck].slice();pick=deck[0]}
+opponent=presetParam('rival')||opponent
+const revised=new Set(['achilles','wukong','dracula','frost','monster'])
 const supporters=new Set(['mermaid','nightingale','santa','bigfoot','toothfairy','tin','leonidas','napoleon','alexander','leonardo','michael'])
 let updated=false,supportOnly=false
 let duel,plan,focus,mode,log,seed,busy=false,choices=[]
@@ -29,6 +38,12 @@ function popup(html){
 const kitOf=id=>fighterKits[baseId(id)]
 const titleOf=id=>kitOf(id).title||cards[id][5]
 function mixedCard(id){
+ if(revised.has(baseId(id))){
+  const [name,r]=Object.entries(collectionTrial.decks).find(([name])=>presets[name][0]===baseId(id))
+  return `<details><summary>Collection test · ${name}</summary>
+   <p>Team score · ${r.full.score}% with the original deck, ${r.one.score}% without ${short(presets[name][1])} and ${r.four.score}% with four substitutions.</p>
+   <small>64 Hard games per group. Includes games spent in hand. See Results for the full comparison.</small></details>`
+ }
  if(['mermaid','leonardo'].includes(baseId(id))){
   const r=songTrial.groups[baseId(id)]
   return `<details><summary>Mixed deck results</summary>
@@ -68,16 +83,20 @@ function catalog(){
  $('count').textContent=ids.length+' fighters'
 }
 const strategies={
+ Highway:'Walk Jack down a lane and turn aside. Step onto the blue ice with a teammate. Leave a guard in case the rival rides it back.',
+ Parts:'End within 2 of a friendly grave marked †. Robin gives 3 range and Thor gives 4 attack. Any stronger donor works.',
+ Monte:'Pick two open tiles and the real Wukong. Only you see the crown. Send the decoys toward different lanes while the real one slips past.',
+ Coffin:'Dracula leaves a coffin on his first interior tile. Keep enemies off it and clear it for his return. Each return costs a round.',
  Trojan:'Save a slot and 2 energy. Hide Mulan in a horse one step from the goal, then Flank diagonally. Medusa can stop her once she emerges.',
  Fishhook:'Pull a shooter with Hook or Piper while Ahab is on the board. Even if he Holds, Ahab deals 1 to an enemy your team drags. Block the landing to stop Hook.',
  Keelhaul:'At III, drag a shooter beside Hook for 2 damage. With Ahab present, add 1 more. Leave no open tile ahead of Hook to stop his pull.',
  Icebox:'At III, step away with Snow Queen, set Tesla’s trap on her ice, then lure a fighter onto it with Piper. Change lanes while Tesla arms the trap to escape.',
  Tripwire:'Mark a Tesla trap beside Piper. Pull an enemy exactly onto it for extra damage at III. Stay more than 2 steps from the trap to avoid the combo.',
  Vanish:'Send Invisible Man down one lane and Cheshire down another. Vanish to dodge a direct shot. A broadside can still catch him, and he must be visible to cross.',
- Duel:'Hook a defender into Achilles’s lane. Cover the heel with Florence. A spear dash may leave a gap for a jumper.',
- Phalanx:'March Achilles with Tin and Alexander. Follow him into the marked tile to guard his heel. Force the formation apart with pulls.',
+ Duel:'Hook a defender into Achilles’s lane. Guard all three rear tiles. A spear dash may leave a gap for a jumper.',
+ Phalanx:'March Achilles with Tin and Alexander. Cover his rear diagonals. Force the formation apart with pulls.',
  Breakaway:'Push straight with Achilles while Peter and Aladdin jump down the other lane. Watch for a rival landing behind Achilles.',
- Flankers:'Jump over Achilles with Aladdin or Peter. Next round, attack from his marked heel to kill through shields. He can dash out of reach.',
+ Flankers:'Jump over Achilles with Aladdin or Peter. Next round, attack from any marked rear tile to kill through shields. He can dash out of reach.',
  Broadside:'Let Hook, Ahab and Piper bring enemies together. Sweep the group with Thor or Cerberus. Avoid lining up.',
  Stowaway:'Let Odysseus deliver Cerberus to bite a crowd, or sneak in a runner if they spread out. Keep one slot free.',
  Mirrors:'Walk Perseus into a firing lane. Reflect a distant basic with Mirror Shield while Aladdin jumps past. Wait out the mirror or strike up close.',
@@ -108,9 +127,9 @@ function setup(){
  </article><div><section class="panel" id="myDeck">
  <div class="row"><h2>Your deck</h2>${select('preset',{custom:'Custom deck',...named(Object.keys(presets))},selected)}</div>
  <details id="trickList"><summary>Try a trick deck</summary>
- <small>Choose a preset to load ten cards and see how to pull off the trick.</small>
- ${['achilles','odysseus','hook',null].map(id=>{
-  const names=Object.keys(tricks).filter(k=>id?tricks[k][0]===id:!['achilles','odysseus','hook'].includes(tricks[k][0]))
+ <small>Start with ten cards. Swap teammates from the roster to fit your collection.</small>
+ ${['frost','monster','wukong','dracula','achilles','odysseus','hook',null].map(id=>{
+  const names=Object.keys(tricks).filter(k=>id?tricks[k][0]===id:!['frost','monster','wukong','dracula','achilles','odysseus','hook'].includes(tricks[k][0]))
   return '<small>'+(id?heroName(id):'More tricks')+'</small><div class="buttons">'+names.map(n=>button('build '+n,n)).join('')+'</div>'
  }).join('')}</details>
  <small>★ ${heroName(deck[0])} starts in hand. Tap a fighter to inspect.</small>
@@ -184,7 +203,8 @@ function targets(){
 const owner=id=>id.startsWith('r-')?'Rival':'You'
 const who=id=>owner(id)+' · '+short(id)
 function describe(o,id){
- if(o.kind==='hold')return 'Hold'
+ if(o.kind==='hold')return o.choice?'Hold · '+o.choice:'Hold'
+ if(o.kind==='monte')return 'Monte · '+label(o.k)+' + '+label(o.second)+(o.real==null?'':' · ♛ '+label(o.real))
  if(o.skill&&baseId(id)==='achilles')return 'Spear · '+label(o.k)
  if(o.kind==='leonardo')return `Pulley · ${short(o.victim)} to ${label(o.landing)} · ${o.other?'Attack '+short(o.other)+' '+label(o.order.k):'Hold'}`
  if(o.kind==='vanish')return 'Vanish'
@@ -200,38 +220,59 @@ function chargeText(u){
 function status(u){
  const atk=cards[u.id][3]+(u.bonus||0)+rankDamage(u)
  const charge=chargeText(u)
- return [u.hp+'/'+maxHearts(u)+' HP',atk+' ATK',charge,u.aegis&&u.aegis+' shield',u.souls&&u.souls+' souls',u.warReady&&'Ready R'+u.warReady,u.frozen&&'Frozen',u.sleep&&'Asleep',u.lost&&'Hurt',u.healed&&'Healed'].filter(Boolean).join(' · ')
+ return [u.monte&&u.foe?'Identity hidden':u.monte&&!u.king?'Decoy':u.hp+'/'+maxHearts(u)+' HP',
+  u.monte&&(u.foe?'Monte':u.king?'♛ Real':'Steps only')+' · '+u.monte+' rounds left',
+  atk+' ATK',u.arms&&'Arms from '+short(u.arms),u.eyes&&basicRange(u)+' range from '+short(u.eyes),charge,u.aegis&&u.aegis+' shield',u.souls&&u.souls+' souls',u.warReady&&'Ready R'+u.warReady,u.frozen&&'Frozen',u.sleep&&'Asleep',u.lost&&'Hurt',u.healed&&'Healed'].filter(Boolean).join(' · ')
 }
 function capTile(t,s){
- const id=uid(t.captain,s),u=duel.board[id]
+ const u=captainBody(duel.board,t.captain,s),id=u?.id||uid(t.captain,s)
  return button('inspect '+id,`${s?'Rival':'You'} · ${short(id)} <b>${ranks[t.rank]}</b>
  <small>${t.xp}/3 XP · ${u?chargeText(u):t.played.includes(t.captain)?'Off board':'In hand'} · ${s?t.energy:balance()} ⚡</small>`,'cap')
 }
 function warning(m){
+ if(m.kind==='coffin')return who(m.id)+' · Coffin '+label(m.k)+' · '+(m.pending?'returns here at round end · keep clear · one slot reserved':m.returns+' returns left · enemy entry breaks it')
  const tiles=[m.k!=null&&label(m.k),m.lane!=null&&'row '+(m.lane+1),m.column!=null&&'column '+label(m.column)[0]].filter(Boolean)
  return [who(m.id),m.kind==='sentence'?'Death Sentence −'+m.amount:m.kind,m.target&&short(m.target),...tiles,m.due===true?'due now':m.due===false?'next round':''].filter(Boolean).join(' · ')
 }
+const rearTiles=u=>[u.k-forward(u),u.k-forward(u)-7,u.k-forward(u)+7].filter(k=>cells.includes(k)&&atHeel(u,k))
 function heelWarnings(index){
- return units(duel.board).filter(u=>baseId(u.id)==='achilles'&&heelTile(u)!=null).map(u=>{
-  const k=heelTile(u),v=index.tiles[k]
-  const threat=v&&v.foe!==u.foe&&legal(duel.board,v,duel.round,index,[]).some(o=>isBasic(o)&&o.victim===u.id)
-  return `<small class="notice heelHint">${who(u.id)} · Heel ${label(k)} · ${threat?short(v.id)+' can land a lethal basic':'A basic from here kills through shields'}</small>`
+ return units(duel.board).filter(u=>baseId(u.id)==='achilles').map(u=>{
+  const rear=rearTiles(u)
+  if(!rear.length)return ''
+  const v=rear.map(k=>index.tiles[k]).find(t=>t&&t.foe!==u.foe&&
+   legal(duel.board,t.monte&&t.foe?{...t,king:true}:t,duel.round,index,[]).some(o=>isBasic(o)&&o.victim===u.id))
+  return `<small class="notice heelHint">${who(u.id)} · Heel ${rear.map(label).join(' ')} · ${v?short(v.id)+(v.monte&&v.foe?' if real':'')+' can land a lethal basic':'A basic from here kills through shields'}</small>`
  }).join('')
 }
 function boardHTML(index,replay=false){
- const heels=index.sides.flat().filter(u=>baseId(u.id)==='achilles').map(heelTile)
- const legalTiles=replay?[]:targets().map(o=>o.k)
+ const heels=index.sides.flat().filter(u=>baseId(u.id)==='achilles').flatMap(rearTiles)
+ const legalTiles=replay?[]:targets().flatMap(o=>o.kind==='monte'?[o.k,o.second]:[o.k])
+ const salvage=index.sides.flat().filter(u=>baseId(u.id)==='monster')
  return cells.map(k=>{
   const drop=!replay&&plan.drops.find(d=>d.k===k),u=index.tiles[k]||drop
-  const danger=!replay&&duel.marks.some(m=>m.kind!=='grave'&&(m.k===k||m.lane===Y(k)||m.column===X(k)||u&&m.target===u.id))
-  const heel=heels.includes(k)
-  const css=['tile',heel&&'heel',X(k)===0?'home':X(k)===6?'goal':X(k)===3&&index.tiles.event==='ridge'?'ridge':'',danger&&'mark',
+  const marks=index.marks.filter(m=>m.k===k)
+  const danger=index.marks.some(m=>!['grave','highway','coffin'].includes(m.kind)&&(m.k===k||m.lane===Y(k)||m.column===X(k)||u&&m.target===u.id))
+  const heel=heels.includes(k),ice=marks.some(m=>m.kind==='highway'),coffin=marks.find(m=>m.kind==='coffin')
+  const grave=salvage.some(v=>monsterParts(v,k,marks).length)
+  const features=[heel&&'Achilles heel',ice&&'Slide',coffin&&'Coffin',grave&&'Spare parts',u?.monte&&!u.foe&&(u.king?'Real':'Decoy')].filter(Boolean)
+  const badge=(ice?'❄':'')+(coffin?'⚰':'')+(grave?'†':'')
+  const css=['tile',heel&&'heel',ice&&'highway',coffin&&'coffin',X(k)===0?'home':X(k)===6?'goal':X(k)===3&&index.tiles.event==='ridge'?'ridge':'',danger&&'mark',
     index.walls.has(k)&&'wall',legalTiles.includes(k)&&'target',!replay&&u&&u.id===focus&&'active',drop&&'drop',u?.foe&&'rival',!replay&&plan.orders[u?.id]&&'planned'].filter(Boolean).join(' ')
-  return `<button class="${css}" ${replay?'tabindex="-1"':'data-do="tile '+k+'"'} aria-label="${label(k)} ${u?who(u.id):'empty'}${heel?' · Achilles heel':''}">${heel?'<b aria-hidden="true">!</b>':''}${u?sprite(u.id)+'<span>'+u.hp+'</span>'+(u.rank?'<em>'+ranks[u.rank]+'</em>':''):''}</button>`
+  const hp=u?.monte?(u.foe?'?':u.king?'♛'+u.hp:'Fake'):u?.hp
+  return `<button class="${css}" ${replay?'tabindex="-1"':'data-do="tile '+k+'"'} aria-label="${[label(k),u?who(u.id):'empty',...features].join(' · ')}">${heel?'<b aria-hidden="true">!</b>':''}${u?sprite(u.id)+'<span>'+hp+'</span>'+(u.rank?'<em>'+ranks[u.rank]+'</em>':''):''}${badge?'<i aria-hidden="true">'+badge+'</i>':''}</button>`
  }).join('')
 }
+function fieldHints(index){
+ const hints=[]
+ if(index.marks.some(m=>m.kind==='highway'))hints.push('❄ Step onto ice to slide. Either team can use it.')
+ for(const u of index.sides.flat())if(baseId(u.id)==='monster'){
+  const choices=index.marks.filter(m=>m.kind==='grave'&&m.foe===u.foe).flatMap(m=>monsterParts(u,m.k,[m]).map(p=>label(m.k)+' '+p.choice))
+  if(choices.length)hints.push('† '+who(u.id)+' · End within 2 · enemy on grave blocks · '+choices.join(' / '))
+ }
+ return hints.map(line=>'<small>'+line+'</small>').join('')
+}
 function slots(){
- return mine(duel.board,0).length+reserved().length+units(plan.orders).filter(o=>o.revive).length
+ return deploymentCount(mine(duel.board,0))+coffinSlot(duel.marks,0)+reserved().length+units(plan.orders).filter(o=>o.revive).length
 }
 function controls(index){
  if(!focus)return '<small>Tap a recruit or fighter. Unassigned fighters Hold. Cross to the red edge to win.</small>'
@@ -241,25 +282,30 @@ function controls(index){
  const actions=optionsFor(u,index)
  return `<div class="row"><div><b>${short(focus)}</b><small>${status(u)}</small></div>${info}</div>
  <div class="buttons">${['Move','Attack','Skill','Hold'].map(v=>button('mode '+v,v,mode===v?'on':'',!actions.some(o=>category(o)===v))).join('')}</div>
- <small>${mode==='Skill'?titleOf(focus)+' · '+(focus==='mermaid'?'Tap your own tile. ':'')+(kitOf(focus).base||cards[focus][6]):mode==='Attack'?'Tap a target or predict an empty tile.':mode==='Move'?'Tap a destination. Order the leader first to follow.':'Select an order.'}</small>`
+ <small>${mode==='Skill'&&focus==='wukong'?'Tap either new tile, then choose the other tile and the real Wukong. Both tiles must stay clear.':mode==='Skill'?titleOf(focus)+' · '+(focus==='mermaid'?'Tap your own tile. ':'')+(kitOf(focus).base||cards[focus][6]):mode==='Attack'?'Tap a target or predict an empty tile.':mode==='Move'?'Tap a destination. Order the leader first to follow.':'Select an order.'}</small>`
 }
 function supportLine(e){
  const amount=e.heal?'+'+e.heal+' HP':e.carry?e.carry+' shield next round':e.shield+' shield'
  return short(e.id)+' → '+short(e.target)+' · '+amount
 }
 function supportPreview(){
- if(mine(duel.board,0).length<2)return ''
+ if(!mine(duel.board,0).length)return ''
  // Use only public information. Never ask the rival bot for its orders.
- const scene=exchange(publicView(duel,0),[validate(duel,0,plan),{drops:[],orders:{}}])
- const gifts=sceneFor(scene,0).events.filter(e=>e.phase==='support'&&!duel.board[e.id].foe)
- return gifts.length?'<small id="support" aria-live="polite"><b>If the rival Holds</b><br>'+gifts.map(supportLine).join('<br>')+'</small>':''
+ const scene=exchange(guessMonte(publicView(duel,0),seed+duel.round),[validate(duel,0,plan),{drops:[],orders:{}}])
+ const view=sceneFor(scene,0)
+ const gifts=view.events.filter(e=>e.phase==='support'&&!duel.board[e.id].foe).map(supportLine)
+ for(const e of view.events)if(e.phase==='graft'&&!duel.board[e.id].foe)gifts.push('Monster · '+e.part+' from '+short(e.donor))
+ const slides=new Map()
+ for(const e of view.steps)if(e.phase==='slide'&&!duel.board[e.id].foe)slides.set(e.id,e.to)
+ for(const [id,k] of slides)gifts.push(short(id)+' slides to '+label(k))
+ return gifts.length?'<small id="support" aria-live="polite"><b>If the rival Holds</b><br>'+gifts.join('<br>')+'</small>':''
 }
 function battle(){
  const {round,winner,teams,marks}=duel,index=indexNow(),cost=promotionCost(duel,0),done=winner!==null
  const event=index.tiles.event,terrain=event==='storm'?'Storm · No basic attacks':event==='ridge'?'Ridge · Blocks basic fire':arena==='valley'?'Valley':'Strand'
  const t=team(),kit=kitOf(t.captain)
  const next=cost?button('promote',(plan.promote?'Undo':'Promote')+' '+ranks[t.rank+1]+' · '+cost+' ⚡',plan.promote?'on':'',!plan.promote&&balance()<cost):''
- const ownOrders=Object.entries(plan.orders).map(([id,o])=>button('clear '+id,short(id)+' · '+describe(o,id)+' ×'))
+ const ownOrders=Object.entries(plan.orders).map(([id,o])=>button('clear '+id,short(id)+(duel.board[id]?.monte?' '+label(duel.board[id].k):'')+' · '+describe(o,id)+' ×'))
  const summary=ownOrders.concat(plan.drops.map(u=>button('remove '+u.id,short(u.id)+' → '+label(u.k)+' ×'))).join('')
  const end=winner<0?'Draw':winner===0?'You crossed first':'Rival victory'
  const hand=t.hand.filter(id=>!reserved().includes(id))
@@ -267,8 +313,8 @@ function battle(){
  <div class="row"><b>Round ${round}/20</b><small>${terrain}</small>${button('exit','Decks')}</div>
  <div class="row">${teams.map(capTile).join('')}</div>
  <div class="board">${boardHTML(index)}</div>
- ${done?'':heelWarnings(index)}
- ${marks.filter(m=>m.kind!=='grave').map(m=>'<small class="notice">'+warning(m)+'</small>').join('')}
+ ${done?'':heelWarnings(index)+fieldHints(index)}
+ ${marks.filter(m=>m.kind!=='grave'&&m.kind!=='highway').map(m=>'<small class="notice">'+warning(m)+'</small>').join('')}
  ${done?`<h2>${end}</h2><div class="buttons">${button('start','Rematch','primary')}${button('exit','Change deck')}</div>`:
  `<div class="row"><b>${balance()} energy · ${slots()}/5</b>${next||'<small>'+kit.class+' · '+t.xp+' XP</small>'}</div>
  <div class="picks">${picker(hand,'hand',focus,true)}</div>
@@ -290,9 +336,9 @@ function review(i,step=0){
  const teams=step===0?start:end
  const stages=[['Opening','opening'],['Abilities','preMelee'],['Melee','alive'],['Ranged','postShots'],['Finish','final']]
  const [title,key]=stages[step]
- const board=scene[key],index=boardIndex(board,[],[],eventAt(duel.map,round))
+ const board=scene[key],index=boardIndex(board,step===4?scene.marks:log[i].marks,[],eventAt(duel.map,round),duel.version)
  const captains=teams.map((t,s)=>{
-  const id=uid(t.captain,s),u=board[id]
+  const u=captainBody(board,t.captain,s),id=u?.id||uid(t.captain,s)
   return '<small>'+who(id)+' · '+ranks[t.rank]+' · '+(step===4?t.xp:start[s].xp)+' XP · '+(u?status(u):'Off board')+'</small>'
  }).join('')
  popup(`<h2>Round ${round} · ${title}</h2>
@@ -308,6 +354,8 @@ function record(scene,next){
    if(e.heal)remaining[e.target]-=e.heal
   }
   const name=who(e.id)
+  if(e.phase==='coffin')lines.push(name+' · coffin '+label(e.k)+' · '+e.action)
+  if(e.phase==='graft')lines.push(name+' took '+e.part+' from '+short(e.donor))
   if(e.phase==='promotion')lines.push(name+' promoted to '+ranks[e.rank])
   if(e.phase==='xp')lines.push(name+' reached '+e.xp+' XP')
   if(e.phase==='arrival')lines.push(name+' arrived at '+label(e.k))
@@ -317,12 +365,13 @@ function record(scene,next){
   if(e.guard)lines.push(who(e.target)+' blocked '+e.guard+' from the front')
   if(e.loss!=null)lines.push(name+' → '+short(e.target)+' · '+(e.loss?'−'+e.loss+' HP':'blocked'))
  }
- for(const {id,to,clash} of scene.steps)lines.push(who(id)+(clash?' clashed at ':' → ')+label(to))
+ for(const note of scene.notes)if(note.startsWith('Wukong'))lines.push(note)
+ for(const {id,to,clash,phase} of scene.steps)lines.push(who(id)+(clash?' clashed at ':phase==='slide'?' slid to ':' → ')+label(to))
  for(const [id,n] of Object.entries(remaining))if(n&&scene.opening[id])lines.push(who(id)+' healed '+n)
  for(const id of scene.saved)lines.push(who(id)+' rescued')
  for(const id of scene.fallen)if(scene.opening[id])lines.push(who(id)+' fell')
  const progress=st=>st.teams.map(({captain,rank,xp})=>({captain,rank,xp}))
- log.unshift({round:duel.round,scene,start:progress(duel),end:progress(next),
+ log.unshift({round:duel.round,marks:duel.marks,scene,start:progress(duel),end:progress(next),
   text:'<small>'+(lines.join('<br>')||'No change')+'</small>'})
 }
 function edit(next){
@@ -340,7 +389,14 @@ function setOrder(o){
  edit({...plan,orders})
 }
 function tile(k){
- const opts=targets().filter(o=>o.k===k),u=lookup(duel.board,k)
+ const opts=targets().filter(o=>o.k===k||o.kind==='monte'&&o.second===k),u=lookup(duel.board,k)
+ if(opts[0]?.kind==='monte'){
+  choices=opts
+  const other=o=>o.k===k?o.second:o.k
+  popup('<h2>First tile · '+label(k)+'</h2><p>Choose the second tile and the real Wukong.</p>'+
+   [...new Set(opts.map(other))].map(t=>'<small>Also '+label(t)+'</small><div class="buttons">'+opts.map((o,i)=>other(o)===t?button('choice '+i,'♛ '+label(o.real)):'').join('')+'</div>').join(''))
+  return
+ }
  if(opts.length){
   if(mode==='Summon')edit({...plan,drops:plan.drops.concat({id:focus,k})})
   else if(opts.length===1)setOrder(opts[0])
@@ -426,7 +482,10 @@ document.addEventListener('click',e=>{
  case 'inspect':inspect(arg);return
  case 'hand':if(focus===arg)clearFocus();else{focus=arg;mode='Summon'}break
  case 'tile':tile(+arg);return
- case 'mode':if(arg==='Hold')return setOrder({kind:'hold',k:duel.board[focus].k})
+ case 'mode':if(arg==='Hold'){
+   mode=arg
+   return tile(duel.board[focus].k)
+  }
   mode=arg;break
  case 'choice':setOrder(choices[+arg]);return
  case 'remove':edit({...plan,drops:plan.drops.filter(u=>u.id!==arg)});return
@@ -459,13 +518,27 @@ function results(){
  const builds={...followup.builds,...g},allies=followup.allies
  const song=g.Crossfire,duet=g.Undercurrent,shop=g.Workshop,yard=g.Switchyard
  const {builds:variants,cores}=heelTrial
- const teams=['Duel','Phalanx','Breakaway'].map(name=>variants[name])
- const total=field=>teams.reduce((n,t)=>n+t[field],0)
- popup(`<div class="eyebrow">Deck variants · ${heelTrial.games} Hard games</div>
+ const {poolSingle:single,poolWide:wide,flankersWide}=flankTrial
+ const groups=collectionTrial.decks
+ const count=(name,key)=>Object.values(groups[name]).reduce((n,r)=>n+r[key],0)
+ popup(`<div class="eyebrow">Missing teammates · ${collectionTrial.games.toLocaleString('en-US')} Hard games</div>
+  <h2>Can I swap a partner?</h2>
+  <p>We replayed 32 deals from both sides. First we replaced the first teammate in each list with a Common. Then we replaced four teammates, including that partner. The other side kept its original cards.</p>
+  <table class="scorecard"><tr><th>Deck</th><th>Full</th><th>1 swap</th><th>4 swaps</th></tr>
+   ${Object.entries(groups).map(([k,r])=>'<tr><td>'+k+'</td><td>'+pct(r.full.score)+'</td><td>'+pct(r.one.score)+'</td><td>'+pct(r.four.score)+'</td></tr>').join('')}</table>
+  <small>Team score · 64 games per cell, draws count half. In the first 16 deals the second teammate was always drawn last. The other 16 varied the order. Small differences can easily reverse.</small>
+  <h3>Did the trick happen?</h3>
+  <p>Across ${count('Highway','games')} games per deck, an ally rode Jack’s ice in ${count('Highway','ride')} and a rival used it in ${count('Highway','enemyRide')}. The Monster collected a part in ${count('Parts','grafted')} and both parts in ${count('Parts','both')}.</p>
+  <p>Wukong split in ${count('Monte','split')} games. At least one decoy took damage in ${count('Monte','popped')}. Dracula returned in ${count('Coffin','returned')}. Rivals broke a coffin in ${count('Coffin','broken')}.</p>
+  <div class="eyebrow">Rear diagonals · 640 Hard games</div>
   <h2>Who guards the heel?</h2>
-  <p>Keep ${cores.achilles.map(short).join(', ')}. Change the other six cards. Each version played the same 64 games. Hercules has the same price, stats and XP class.</p>
+  <p>We replayed ${wide.games} games with both rear diagonals exposed. Legal attack rounds rose from ${single.open} to ${wide.open}. Rivals tried ${wide.tries} times and killed Achilles ${wide.kills} times. Even melee can strike from those diagonals.</p>
+  <p>In the wider version, a legal shot appeared in ${wide.exposed} of ${wide.active} games where Achilles had a turn. His opponent could still win by crossing instead.</p>
+  <p>Achilles teams scored ${wide.score}% with three exposed tiles, down from ${single.score}%. Against Flankers they scored ${flankersWide.score}%. Only the heel changed in this comparison.</p>
+  <div class="eyebrow">Earlier rules · One rear tile · ${heelTrial.games} Hard games</div>
+  <h3>Three earlier lineups</h3>
+  <p>These teams shared ${cores.achilles.map(short).join(', ')}. Hercules matches Achilles in price, stats and XP class.</p>
   ${table(['Duel','Phalanx','Breakaway'].map(k=>[k,pct(variants[k].score),pct(variants[k].hercules.score)]),'Achilles','Hercules')}
-  <p>Across ${total('games')} games, rivals had a legal basic from the heel in ${total('open')} rounds. They landed ${total('kills')} lethal hits. Try playing Flankers against Phalanx.</p>
   <h3>Two builds per captain</h3>
   ${['hook','odysseus'].map(id=>'<p>'+cores[id].map(short).join(' · ')+'</p><small>'+
     Object.keys(variants).filter(k=>presets[k][0]===id).map(k=>k+' '+pct(variants[k].score)).join(' · ')+'</small>').join('')}

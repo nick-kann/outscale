@@ -27,6 +27,34 @@ function commonPatient(c,u,radius2,wounded,recent=false){
 function repositionedAllies(c,u){
  return c.original.filter(v=>v.foe===u.foe&&v.id!==u.id&&c.work[v.id].k!==v.k&&progressOf(c.work[v.id])<=progressOf(v))
 }
+// Only an ordinary step onto existing ice can start a slide. All riders
+// check the same blockers before moving, including other riders' first steps.
+function highwayRoute(u,to,marks,blocked){
+ const route=[],dir=to-u.k
+ if(distance(u.k,to)!==1||goalFor(u,to))return route
+ while(marks.some(m=>m.kind==='highway'&&m.k===to)){
+  const next=offset(to,dir)
+  if(next==null||goalFor(u,next)||blocked(next))break
+  route.push(next)
+  to=next
+ }
+ return route
+}
+function highwayLanding(u,to,marks,blocked){
+ const route=highwayRoute(u,to,marks,blocked)
+ return route.length?route[route.length-1]:to
+}
+function monsterParts(u,k,marks,board){
+ const parts=[]
+ for(const g of marks){
+  if(g.kind!=='grave'||g.foe!==u.foe||distance(g.k,k)>4||g.id===u.arms||g.id===u.eyes)continue
+  if(board&&units(board).some(v=>v.hp&&v.foe!==u.foe&&v.k===g.k))continue
+  const donor=cards[g.id],attack=Math.min(4,donor[3]),range=Math.min(3,donor[4])
+  if(!u.arms&&attack>cards[u.id][3])parts.push({donor:g.id,distance:distance(g.k,k),part:'arms',choice:attack+' ATK · '+short(g.id)})
+  if(!u.eyes&&range>cards[u.id][4])parts.push({donor:g.id,distance:distance(g.k,k),part:'eyes',choice:range+' range · '+short(g.id)})
+ }
+ return parts.sort((a,b)=>a.distance-b.distance).map(({distance,...p})=>p)
+}
 const commonKits={
  ahab:{
   class:'Warrior',
@@ -201,20 +229,24 @@ const commonKits={
   plan:'Set up Robin behind cover to shoot across the board.',
   counter:'Split the pair or use an ability move before shots land.',
   protect(c,u){
-   if(commonAwake(c,u))for(const v of [u,...commonNearby(c,u,false,4)])if(cards[v.id][4]>1&&c.basic(v.id))c.shield(v.id,1)
+   if(commonAwake(c,u))for(const v of [u,...commonNearby(c,u,false,4)])if(basicRange(v)>1&&c.basic(v.id))c.shield(v.id,1)
   },
   end(c,u){
-   if(commonAscends(c,u)||u.rank===4&&commonAwake(c,u)&&c.damageLog.some(a=>a.basic&&a.id!==u.id&&c.board[a.id]?.foe===u.foe&&cards[a.id][4]>1))u.ready=true
+   if(commonAscends(c,u)||u.rank===4&&commonAwake(c,u)&&c.damageLog.some(a=>a.basic&&a.id!==u.id&&c.board[a.id]?.foe===u.foe&&basicRange(c.board[a.id])>1))u.ready=true
   }
  },
  frost:{
-  class:'Commander',
-  awaken:'An ordinary retreat leaves ice behind for future rounds.',
+  class:'Commander',title:'Ice Highway',
+  base:'Steps leave permanent ice. Either team stepping onto it slides to dry ground, stopping before blockers or goal. Once, retreat and leave a trap that freezes the first enemy for a round.',
+  awaken:'Ordinary retreats also leave a freezing trap.',
   ascend:'Your basic hits also freeze their target for the next round.',
-  plan:'Ice the path behind a Tortoise screen. Aim at incoming runners.',
-  counter:'Change lanes or shield the runner against the freezing shot.',
+  plan:'Walk down a lane, then step aside to launch a teammate.',
+  counter:'Block the exit or ride his shortcut back toward his home.',
   move(c,u){
-   if(commonAwake(c,u)&&!c.skill(u.id)&&c.entered.some(e=>e.id===u.id&&e.source===u.id&&e.to===c.board[u.id].k-forward(u)))c.mark(u.id,'ice',{k:c.board[u.id].k})
+   const k=c.board[u.id].k,o=c.orders[u.id]
+   if(o?.kind!=='walk'||o.skill||!c.entered.some(e=>e.id===u.id&&e.source===u.id&&e.stage===2))return
+   if(!c.marks.some(m=>m.kind==='highway'&&m.k===k))c.mark(u.id,'highway',{k})
+   if(commonAwake(c,u)&&o.to===k-forward(u))c.mark(u.id,'ice',{k})
   },
   end(c,u){
    if(u.rank===4&&c.basic(u.id))for(const hit of c.damageLog)if(hit.id===u.id)c.work[hit.target].frozen=true
@@ -396,11 +428,35 @@ const commonKits={
   }
  },
  monster:{
-  class:'Commander',
+  class:'Commander',title:'Spare Parts',
+  base:'End within 2 of an allied grave to consume it for higher printed ATK (max 4) or range (max 3). One donor per stat. Once, take the largest direct hit for a nearby ally.',
   awaken:'At reveal, gain 1 shield per adjacent ally.',
-  ascend:'When you survive losing hearts, heal 2 and ready Take the Blow.',
-  plan:'Protect a healer like Nightingale and let her repair the damage.',
-  counter:'Strike several targets or finish him before repairs.',
+  ascend:'When you survive losing hearts, heal 2 and ready the redirect.',
+  plan:'Collect a shooter’s range and a bruiser’s attack from two graves.',
+  counter:'Stand on the grave to block collection, or pull him out of reach.',
+  orders(options,u,board,round,index){
+   if(u.arms&&u.eyes)return
+   for(const o of options.slice())if(o.kind==='walk'&&!o.skill||o.kind==='hold'){
+    const k=o.kind==='hold'?u.k:highwayLanding(u,o.to,index.marks,t=>index.tiles[t]||index.walls.has(t))
+    const parts=monsterParts(u,k,index.marks,board)
+    if(parts.length>1){
+     Object.assign(o,parts[0])
+     for(const p of parts.slice(1))options.push({...o,...p})
+    }
+   }
+  },
+  graft(c,u){
+   if(!u.hp||!c.active(u.id)||u.arms&&u.eyes)return
+   const parts=monsterParts(u,u.k,c.marks,c.work),o=c.orders[u.id]
+   const pick=o?.part?parts.find(p=>p.donor===o.donor&&p.part===o.part):parts[0]
+   if(!pick)return
+   const {part,donor}=pick
+   u[part]=donor
+   if(part==='arms')u.bonus=(u.bonus||0)+Math.min(4,cards[donor][3])-cards[u.id][3]
+   else u.reach=Math.min(3,cards[donor][4])
+   c.marks.splice(c.marks.findIndex(g=>g.kind==='grave'&&g.id===donor),1)
+   c.event('graft',u.id,{part,donor,k:u.k})
+  },
   protect(c,u){
    if(commonAwake(c,u))c.shield(u.id,commonNearby(c,u).length)
   },

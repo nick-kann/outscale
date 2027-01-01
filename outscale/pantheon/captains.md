@@ -1,6 +1,6 @@
 # Pantheon captain progression and fighter reworks
 
-**Playable solo experiment.** [Build and open Captain Lab](board/README.md#build-and-play) to try any of the 90 fighters or [read the deck comparisons](playtests/heel.md). The [live game](board/RULES.md) and friend rooms still create v12 matches. Keep their card tables and saved rules intact.
+**Playable solo experiment.** [Build and open Captain Lab](board/README.md#build-and-play) to try any of the 90 fighters or [read the collection tests](playtests/collections.md). The [live game](board/RULES.md) and friend rooms still create v12 matches. Keep their card tables and saved rules intact.
 
 [Backlog](../roadmap.md#devlog-and-backlog) · [Shared board handoff](PANTHEON-HANDOFF.md) · [Current match settings](board-design.md#match-settings)
 
@@ -13,7 +13,7 @@
 
 ## First fighter drafts
 
-The first six drafts became working kits. The roster browser shows price, base stats, XP condition, all four ranks, partners and a counter. Filter by rarity or class, or check **Show reworked base abilities only** to see all 34 mechanical changes from v12. Use **Recently updated** for Achilles, The Little Mermaid and Leonardo da Vinci. Expand **Compare with v12** on a changed card. The Genie also has a wording clarification.
+The first six drafts became working kits. The roster browser shows price, base stats, XP condition, all four ranks, partners and a counter. Filter by rarity or class, or check **Show reworked base abilities only** to see all 37 mechanical changes from v12. Use **Recently updated** for Achilles, Jack Frost, the Monster, Sun Wukong and Dracula. Expand **Compare with v12** on a changed card. The Genie also has a wording clarification.
 
 | Roster | First deck to try | Source |
 |---|---|---|
@@ -25,11 +25,15 @@ The first six drafts became working kits. The roster browser shows price, base s
 
 **Make support repeatable.** [Eleven ordinary recruits](support.md) can heal or shield teammates repeatedly. Let a healer help while the team advances. Holding position can still pay more when several allies are hurt. Use the forecast to decide whether to risk a formation and the [replay measurements](playtests/captains-2.md#support-in-56-infirmary-games) to distinguish a grant from HP actually saved.
 
+## Sixth pass
+
+The solo lab uses `pantheon-captains-6` and `pantheon-bases-6`. Try [Highway, Parts, Monte and Coffin](playtests/trick-ideas.md). Achilles also exposes the two rear diagonals. Target him from a marked tile with a basic to kill through shields. Melee can reach those diagonals. His front guard, vulnerable sides, Spear and promotions stay the same.
+
+**Build around one recognizable play.** Give the fighter a memorable action, a visible warning and a counter. A few natural partners can form a core. Leave room for players to discover how they want to use it. Test whether the team can still compete and perform the trick when real collections are missing cards. Remove an important partner, then several teammates, and play the same deals with affordable replacements. Designing multiple named playstyles is optional. A balanced team score alone can hide a trick that rarely happens. Record setup opportunities, attempts and payoffs separately wherever possible. See [the two studies](playtests/collections.md).
+
 ## Fifth pass
 
-The lab uses `pantheon-captains-5` and `pantheon-bases-5`. Achilles replaces the old Duel mark with a lethal weak spot. The homeward tile is marked at planning. A named basic from there that connects kills him through shields. A newly created flank has to wait until the next plan. Only basics from straight ahead get reduced. See [the rules, counters and team tests](playtests/heel.md).
-
-**Build a family of decks.** A recognizable trick should leave room for different teams. Keep the captain and a few partners, then change the remaining cards to pursue a different way to win. Check whether the trick still works, whether the opponent can answer it, and whether the captain is actually doing the work. One outstanding list can hide an overly narrow role. See [ideas for review](playtests/trick-ideas.md).
+The earlier [Achilles test](playtests/heel.md) used one vulnerable tile. The variants there remain playable as example lineups. Those tests compared specific decks and did not measure how well a partial collection could substitute teammates.
 
 ## Fourth pass
 

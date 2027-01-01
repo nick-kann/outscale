@@ -91,7 +91,7 @@ function volleyRisk(u,them,board,tiles){
  let damage=0,plate=false
  for(const v of them){
   const d=distance(u.k,v.k)
-  if(v.sleep||d>cards[v.id][4]**2||!eventAllows(tiles.event,v.k,u.k)||basicBlocker(board,v.k,u.k,tiles,v.foe))continue
+  if(v.sleep||d>basicRange(v)**2||!eventAllows(tiles.event,v.k,u.k)||basicBlocker(board,v.k,u.k,tiles,v.foe))continue
   damage+=basicPower(v,u.k)
   if(d>1)plate=true
  }
@@ -137,8 +137,9 @@ function palmResponse(caster,us,actions){
 }
 function orderWeight(u,o,board,style,round,marks,index,exposed){
  const us=index.sides[+u.foe],them=index.sides[+!u.foe],adv=progressOf(u)
- const k=o.to??u.k,a=u.foe?6-X(k):X(k)
- if(a===6)return 700
+ const slide=evolutionRules(index.version)&&!o.skill&&o.kind==='walk'&&marks.some(m=>m.kind==='highway'&&m.k===o.to)
+ const k=slide?highwayLanding(u,o.to,marks,t=>index.tiles[t]||index.walls.has(t)):o.to??u.k,a=u.foe?6-X(k):X(k)
+ if(a===6)return isCopy(u)?-3:700
  if(o.tileShot){
   const runner=them.find(t=>t.k+forward(t)===o.k)
   return runner&&progressOf(runner)===5&&runner.hp<=o.amount?105:o.amount*.6
@@ -151,9 +152,18 @@ function orderWeight(u,o,board,style,round,marks,index,exposed){
  if(!o.skill&&o.kind==='walk'&&adv<2&&a<adv)val-=2
  if(evolutionRules(index.version)&&!o.skill){
   const type=baseId(u.id)
+  if(type==='frost'&&a>adv&&us.some(v=>progressOf(v)<adv&&Y(v.k)===Y(u.k)))val+=4
+  if(type==='monster'&&(!u.arms||!u.eyes)){
+   let gain=0
+   for(const g of marks)if(g.kind==='grave'&&g.foe===u.foe&&monsterParts(u,g.k,[g],board).length){
+    if(distance(g.k,k)<=4)gain=Math.max(gain,12+(o.part==='eyes'?2:0))
+    else if(distance(k,g.k)<distance(u.k,g.k)&&distance(k,g.k)<=9)gain=Math.max(gain,4)
+   }
+   val+=gain
+  }
   for(const t of them)if(baseId(t.id)==='achilles'){
-   if(isBasic(o)&&o.victim===t.id&&u.k===heelTile(t))val+=100
-   if(o.to!=null&&k===heelTile(t))val+=8
+   if(isBasic(o)&&o.victim===t.id&&atHeel(t,u.k))val+=100
+   if(o.to!=null&&atHeel(t,k))val+=8
   }
   // Value only public formation opportunities. Keep the normal incentive
   // to cross, especially when no teammate needs care.
@@ -172,17 +182,18 @@ function orderWeight(u,o,board,style,round,marks,index,exposed){
  }
  if(o.skill)val+=signatureValue(u,o,board,index)-2
  for(const m of marks)if(m.foe!==u.foe){
+  if(m.kind==='coffin'&&o.to===m.k)val+=m.pending?15:7
   if(m.kind==='trap'&&o.to===m.k)val-=10
   if(m.kind==='hammer'&&!m.due&&board[m.id]&&(k===m.k||rays[m.k][board[m.id].k].includes(k)))val-=7
- }
+ }else if(m.kind==='coffin'&&m.pending&&k===m.k)val-=15
  if(o.kind==='walk'&&style===styles.defense&&us.length>1&&adv===0&&!pressure&&a>adv&&round<8)val-=2.2
  for(const v of them){
   const d=distance(k,v.k),p=progressOf(v)
   if(p===5&&X(k)===(u.foe?6:0)&&Y(k)===Y(v.k))val+=180
-  if(p>=3&&d<=cards[u.id][4]**2)val+=(p-2)*1.3*style.guard
-  if(d<=cards[v.id][4]**2&&a<4)val-=.9
+  if(p>=3&&d<=basicRange(u)**2)val+=(p-2)*1.3*style.guard
+  if(d<=basicRange(v)**2&&a<4)val-=.9
   if(rushing){
-   if(p>=3&&d<=cards[u.id][4]**2&&o.hits?.some(h=>h.victim===v.id))val+=5
+   if(p>=3&&d<=basicRange(u)**2&&o.hits?.some(h=>h.victim===v.id))val+=5
    if(Y(v.k)===Y(k)&&a+p<6)open=false
   }
   if(style===styles.build&&p>=3&&adv<=2&&Y(v.k)===Y(k))val+=4
@@ -198,8 +209,8 @@ function orderWeight(u,o,board,style,round,marks,index,exposed){
   }
  }
  if(o.kind==='heal')val+=Math.min(3,maxHearts(board[o.victim])-board[o.victim].hp)*3
- if(o.kind==='shield')val+=them.some(v=>distance(v.k,board[o.victim].k)<=cards[v.id][4]**2)?7:-4
- if(o.kind==='wall')val+=them.some(v=>distance(v.k,u.k)<=cards[v.id][4]**2)?6:-4
+ if(o.kind==='shield')val+=them.some(v=>distance(v.k,board[o.victim].k)<=basicRange(v)**2)?7:-4
+ if(o.kind==='wall')val+=them.some(v=>distance(v.k,u.k)<=basicRange(v)**2)?6:-4
  for(const h of o.hits||[]){
   const v=board[h.victim]
   val+=Math.min(h.amount,v.hp)*2.5+(h.amount>=v.hp?(progressOf(v)===5?250:8):0)+progressOf(v)*.55
@@ -217,7 +228,7 @@ function positionScore(result,view,s,style,plan){
  // at surviving archers would reward leaving the last one alive.
  const counter=style!==styles.rush&&view.teams[1-s].played.some(id=>{
   const t=view.board[uid(id,1-s)]
-  return cards[id][4]===3&&t&&progressOf(t)>0
+  return t&&basicRange(t)===3&&progressOf(t)>0
  })
  function sideScore(us,them,self){
   let score=0
@@ -229,7 +240,8 @@ function positionScore(result,view,s,style,plan){
   const flank=self&&style===styles.rush&&view.teams[1-s].played.some(id=>cards[id][4]===3)
   const staging=self&&style===styles.build&&view.round<=3&&us.length<3&&!them.some(v=>progressOf(v)>=4)
   for(const u of us){
-   const [,cost,maxHp,atk,r]=cards[u.id],p=progressOf(u)
+   if(isCopy(u)){score+=1.5;continue}
+   const atk=cards[u.id][3],r=basicRange(u),p=progressOf(u)
    const lane=them.some(v=>Y(v.k)===Y(u.k)&&X(v.k)*(u.foe?-1:1)>X(u.k)*(u.foe?-1:1))
    const contact=them.some(v=>distance(u.k,v.k)<=r*r&&eventAllows(tiles.event,u.k,v.k)&&!basicBlocker(result.final,u.k,v.k,tiles,u.foe))
    const value=u.hp*1.7+(atk+(u.bonus||0))*2+r*1.25+(u.ready?1.65:0)+u.aegis+2
@@ -268,6 +280,7 @@ function positionScore(result,view,s,style,plan){
   return score
  }
  let score=sideScore(own,other,true)-sideScore(other,own,false)
+ for(const m of result.marks)if(m.kind==='coffin')score+=(+m.foe===s?1:-1)*(m.pending?11:4)
  const left=result.energy[s]
  if(view.round<12){
   score+=Math.min(left,6)*style.bank
@@ -278,7 +291,18 @@ function positionScore(result,view,s,style,plan){
 function playablePlan({orders,drops,promote}){
  return {orders,drops,...(promote?{promote}: {})}
 }
+// Forecast a single plausible identity without reading the other player's
+// secret, keeping the sampled world stable throughout a search.
+function guessMonte(view,seed){
+ const side=1-view.seat,b=view.board
+ if(!b[uid('monkey1',side)]&&!b[uid('monkey2',side)])return view
+ const bodies=mine(b,side).filter(u=>u.monte)
+ if(!bodies.length||bodies.some(u=>u.king))return view
+ const guess=bodies[Math.floor(randomStream(Math.imul(seed,0x9e3779b1))()*bodies.length)]
+ return {...view,board:{...view.board,[guess.id]:{...guess,king:true}}}
+}
 function chooseBot(view,profile,seed){
+ view=guessMonte(view,seed)
  const rand=randomStream(seed),s=view.seat,style=styles[profile]
  const ours=candidatePlans(view,s,view.hand,style,rand,10)
  if(ours.length===1)return playablePlan(ours[0])
@@ -303,13 +327,14 @@ function chooseBot(view,profile,seed){
 function signatureValue(u,o,board,index){
  const {tiles,sides}=index,us=sides[+u.foe],them=sides[+!u.foe]
  const v=board[o.victim],k=u.k,f=forward(u),type=baseId(u.id)
- const danger=t=>them.some(e=>distance(t.k,e.k)<=cards[e.id][4]**2)
+ const danger=t=>them.some(e=>distance(t.k,e.k)<=basicRange(e)**2)
  const nearGoal=t=>progressOf(t)>=4
  const runner=t=>progressOf(t)===5
  const gain=t=>(X(t)-X(v.k))*f
  const inFront=t=>t.k+forward(t)
- const shooting=t=>us.some(a=>distance(a.k,t.k)<=cards[t.id][4]**2)
+ const shooting=t=>us.some(a=>distance(a.k,t.k)<=basicRange(t)**2)
  if(o.kind==='sentence')return 3*Math.min(v.hp,o.amount)
+ if(o.kind==='monte')return 6+3*(X(o.real)-X(k))*f
  switch(type){
  case 'hercules':return o.other?6:runner(v)?12:4
  case 'athena':return (distance(board[o.other].k,v.k)===1?3:0)+(danger(board[o.other])?2:0)
@@ -321,7 +346,7 @@ function signatureValue(u,o,board,index){
   }
  case 'heimdall':return them.some(t=>runner(t)&&Y(t.k)===Y(o.to))?15:-16
  case 'ares':return o.targets.reduce((n,t)=>{
-   const e=board[t],shoots=shooting(e),hit=us.some(a=>a!==u&&distance(a.k,e.k)<=cards[a.id][4]**2&&eventAllows(tiles.event,a.k,e.k)&&!basicBlocker(board,a.k,e.k,tiles,a.foe))
+   const e=board[t],shoots=shooting(e),hit=us.some(a=>a!==u&&distance(a.k,e.k)<=basicRange(a)**2&&eventAllows(tiles.event,a.k,e.k)&&!basicBlocker(board,a.k,e.k,tiles,a.foe))
    return n+(shoots&&hit?10:shoots||hit?7:0)
   },0)
  case 'hades':return o.hits.length===2?5:1
@@ -331,17 +356,17 @@ function signatureValue(u,o,board,index){
  case 'nemo':case 'houdini':return danger(u)&&u.hp<=2?10:-4
  case 'thor':return them.some(t=>inFront(t)===o.k)?5:1
  case 'genie':return o.choice==='Life'?3*Math.min(4,maxHearts(v)-v.hp):
-  o.choice==='Power'?danger(v)&&them.some(t=>distance(t.k,v.k)<=cards[v.id][4]**2)?8:0:gain(o.landing)*7
+  o.choice==='Power'?danger(v)&&them.some(t=>distance(t.k,v.k)<=basicRange(v)**2)?8:0:gain(o.landing)*7
  case 'odysseus':{
   const p=progressOf(u)
   if(!p||gain(o.k)<0||runner(u))return -8
   return p+cards[o.passenger][1]+gain(o.k)*3+(p>=3?5:0)
  }
  case 'anubis':return 8+cards[o.revive][3]+cards[o.revive][4]
- case 'piper':return o.preview===v.k?-25:cards[v.id][4]>1?12:4
+ case 'piper':return o.preview===v.k?-25:basicRange(v)>1?12:4
  case 'tesla':case 'snowqueen':return them.some(t=>[o.k,o.second].includes(inFront(t)))?10:-2
- case 'einstein':return (basicBlocker(board,board[o.link].k,v.k,tiles,u.foe)||distance(board[o.link].k,v.k)>cards[o.link][4]**2)?9+(v.hp<=cards[o.link][3]?10:0):-6
- case 'earhart':return us.some(a=>a!==u&&distance(a.k,o.k)<=cards[a.id][4]**2&&basicBlocker(board,a.k,o.k,tiles,a.foe))?10:-4
+ case 'einstein':return (basicBlocker(board,board[o.link].k,v.k,tiles,u.foe)||distance(board[o.link].k,v.k)>basicRange(board[o.link])**2)?9+(v.hp<=cards[o.link][3]?10:0):-6
+ case 'earhart':return us.some(a=>a!==u&&distance(a.k,o.k)<=basicRange(a)**2&&basicBlocker(board,a.k,o.k,tiles,a.foe))?10:-4
  case 'achilles':return evolutionRules(index.version)?(o.to!=null?12:6):v.hp>3&&u.hp>3&&cards[v.id][3]>=2?13:0
  case 'odin':return 4
  case 'spartacus':return v.hp<=2&&(X(v.k)-X(k))*f>=0?7:0
@@ -358,7 +383,7 @@ function signatureValue(u,o,board,index){
  case 'wolf':return them.some(t=>Y(t.k)===Y(k)&&t.aegis)?9:index.tiles.cover.size?4:-6
  case 'bigfoot':return danger(v)&&v.hp<=2?11:0
  case 'billy':case 'midas':case 'musashi':return shooting(v)?(type==='billy'&&v.hp<=2?17:10):-5
- case 'hook':return runner(v)?110:cards[v.id][4]>1?15:4
+ case 'hook':return runner(v)?110:basicRange(v)>1?15:4
  case 'ahab':return runner(v)?110:gain(k)>0?6:-4
  case 'cerberus':return them.filter(t=>Math.abs(Y(t.k)-Y(k))<=1&&[1,2].includes((X(t.k)-X(k))*f)).length*6
  case 'jekyll':return !danger(u)&&progressOf(u)>=1&&progressOf(u)<4&&them.some(t=>distance(t.k,k)<=9)?9:-8
@@ -375,7 +400,7 @@ function signatureValue(u,o,board,index){
  case 'mowgli':return them.some(t=>inFront(t)===o.k)||tiles[o.k]?.foe===u.foe&&danger(tiles[o.k])?9:0
  case 'napoleon':return danger(v)&&v.hp<=2&&them.some(t=>distance(v.k,t.k)===1)?9:0
  case 'perseus':return danger(u)?15:them.some(t=>t.ready&&['beowulf','mummy','sandman'].includes(baseId(t.id))&&distance(t.k,k)<=9)?9:0
- case 'poseidon':return o.targets.reduce((n,id)=>n+(runner(board[id])?110:cards[id][4]>1?6:1),0)
+ case 'poseidon':return o.targets.reduce((n,id)=>n+(runner(board[id])?110:basicRange(board[id])>1?6:1),0)
  case 'puss':return shooting(v)?6+3*v.aegis:1
  case 'santa':return o.targets.length*4
  case 'holmes':return o.choice===(shooting(v)?'Attack':v.ready&&danger(u)?'Skill':'Move')&&danger(u)?9:2

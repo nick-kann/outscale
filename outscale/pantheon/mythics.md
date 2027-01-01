@@ -7,7 +7,7 @@ The [captain experiment](captains.md) gives each Mythic a job in any deck. Only 
 | Grim Reaper | Warrior | Let David and Werewolf trade while Tin protects Reaper. | Race the finisher or share a marked fighter’s damage. |
 | Zeus | Commander | Move Mulan into gaps between enemies. | Dodge a link before the bolt lands. |
 | Odin | Commander | Pull enemies onto the return line with Hook. | Leave the line on the cast turn. |
-| Sun Wukong | Conqueror | Pin an enemy with Medusa and flank it with clones. | Occupy a clone tile or use an escape. |
+| Sun Wukong | Conqueror | Send three Monkeys toward different lanes. | Spoil the split or hit several bodies at once. |
 | Ra | Commander | Leave an open row behind Aladdin. | Block the rescue lane or take down Ra first. |
 | Buddha | Commander | Brace with Arthur and Leonidas, then march. | Leave one neighbor on Hold to cover a runner. |
 
@@ -39,11 +39,11 @@ Active signatures take an order and one charge. Unlocking an order opens it for 
 
 ## Sun Wukong
 
-- **Monkey Army.** Pick one or two distinct empty tiles within 2, outside the goal columns. After ability movement each clone strikes adjacent enemies for 2 and vanishes. An occupied or walled tile produces no clone. Clones take no slots, leave no graves and give no souls.
-- **III · Shed a Hair.** A successful ordinary step leaves an afterimage. After all steps, deal 1 to enemies still adjacent to the starting tile. A clash, jump or forced move leaves no afterimage.
-- **IV · Great Sage.** Ready Monkey Army. Optionally jump onto the first clone during ability movement. A failed jump cancels that clone. The other tile resolves separately.
+- **Three-Card Monte.** Choose two neighboring open interior tiles and secretly pick the real body among three. All three can step for two rounds. Only the real one can attack or score. Damage pops a fake. A real attack or a hit through the real body’s shield ends the bluff.
+- **III · Golden Fur.** Each new body gains 1 shield.
+- **IV · Great Sage.** Restore the charge. Each new body gains 2 shield instead.
 
-**Try it.** Wukong on C4 flanks D4 with D3 and D5. Both hits land for 4 total. An ability escape to E4 dodges both. An ordinary step comes too late.
+**Try it.** Make a decoy look precious by shielding it. A rival can occupy a chosen tile to spoil the split or use Broadside on a cluster. [Try Monte](playtests/trick-ideas.md#sun-wukong--monte).
 
 ## Ra
 
