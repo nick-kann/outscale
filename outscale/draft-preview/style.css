@@ -540,4 +540,5 @@ html[data-touch] #grid button:focus,html[data-touch] #inspect:focus{outline:none
  background:linear-gradient(#251b2c,#34273a);border:1px solid #594359;border-top:none;border-radius:0 0 5px 5px;box-shadow:0 2px #110b19}
 .view .open-card svg{width:3.3cqw}
 .view .open-card:is(:active,:hover,:focus-visible){color:#ffebbf;background:#513542}
-.view .card{z-index:1}
+/* Keep the grid card above its button without lifting the mirrored clone over the portrait in WebKit. */
+.view .unit>.card{z-index:1}
