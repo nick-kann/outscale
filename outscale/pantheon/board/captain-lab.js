@@ -17,7 +17,7 @@ const presetParam=key=>{
 const initialDeck=presetParam('deck')
 if(initialDeck){deck=presets[initialDeck].slice();pick=deck[0]}
 opponent=presetParam('rival')||opponent
-const revised=new Set(['mermaid','achilles','wukong','frost','monster','helsing','bunyan'])
+const revised=new Set(['mermaid','achilles','wukong','frost','monster','helsing','bunyan','mulan'])
 const supporters=new Set(['mermaid','nightingale','santa','bigfoot','toothfairy','tin','leonidas','napoleon','alexander','leonardo','michael','frost'])
 let updated=false,supportOnly=false
 let duel,plan,focus,mode,log,seed,busy=false,choices=[]
@@ -38,6 +38,8 @@ function popup(html){
 const kitOf=id=>fighterKits[baseId(id)]
 const titleOf=id=>kitOf(id).title||cards[id][5]
 function mixedCard(id){
+ if(baseId(id)==='mulan')return `<details><summary>Flank results</summary>
+  <p>In ${mulanTrial.D.games} Hard games, Mulan ascended ${mulanTrial.D.ascended} times. She earned another Flank in ${mulanTrial.D.usableRefresh} games and used it in ${mulanTrial.D.reused}.</p></details>`
  const latest=Object.entries(guardTrial.decks).filter(([name])=>presets[name]?.[0]===baseId(id))
  if(latest.length)return latest.map(([name,r])=>`<details><summary>Collection test · ${name}</summary>
   <p>Team score · ${r.full.score}% with the original deck and ${r.four.score}% with four Common replacements.</p>
@@ -94,6 +96,9 @@ function catalog(){
  $('count').textContent=ids.length+' fighters'
 }
 const strategies={
+ Stack:'Keep Mulan near a healer. At IV, damage a blocker with a basic to earn another Flank. If the rival crowds her lane, send a teammate through another.',
+ Guard:'Use Tin and Leonidas to protect Mulan. Hold Flank for the goal or earn it back with a damaging basic at IV.',
+ Relief:'Use your healers to keep Mulan in the fight. At IV, hit a defender for HP damage to ready Flank for next round.',
  Highway:'Walk Jack down a lane and turn aside. Lay ice or slide along friendly ice for 2 shield through the next round. Leave a guard in case the rival rides it back.',
  Parts:'End within 2 of a grave marked † from either team. Robin gives 3 range and Thor gives 4 attack. Even Alice gives 3 attack.',
  Monte:'Pick two open tiles and the real Wukong. Only you see the crown. Protect the decoys for a +4 basic or sneak the real one across.',
@@ -551,6 +556,11 @@ function results(){
  const latest=guardTrial.decks
  const {buffs,freshBolt,roles}=fieldTrial
  popup(`<div class="eyebrow">Current rules · Six slots</div>
+  <h2>How does Mulan earn Flank?</h2>
+  <p>At IV, deal HP damage with a basic attack. A hit on the promotion turn counts. A fully shielded hit earns nothing.</p>
+  ${table([['Mulan crossings',mulanTrial.A.crossed,mulanTrial.D.crossed],['Repeat Flank finishes',mulanTrial.A.repeatGoal,mulanTrial.D.repeatGoal]],'Auto','On hit')}
+  <small>${mulanTrial.D.games} Hard games per rule with the same deals. Try Stack against Hunters or Pins.</small>
+  <div class="eyebrow">Earlier six-slot rules · Automatic Flank</div>
   <h2>How often do captains ascend?</h2>
   <p>All 90 captains played on both maps and from both seats. The median duel lasted ${fieldTrial.median} rounds.</p>
   ${table(Object.entries(roles).map(([name,r])=>[name,pct(100*r.III/r.starts),pct(100*r.IV/r.starts)]),'Rank III','Rank IV')}

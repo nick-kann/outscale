@@ -617,18 +617,51 @@ for (const seat of [0, 1]) {
     equal(r.unit('monster').ready, true)
   })
 
-  check('Mowgli rewards pack attacks while Mulan keeps her diagonal threat', () => {
+  check('Mowgli rewards pack attacks', () => {
     const p = table('mowgli', {mowgli: 'C3', robin: 'C4', 'r-monster': 'E3', 'r-beowulf': 'E4'})
     p.play([['mowgli', 'hit', 'E3'], ['robin', 'hit', 'E4']])
     equal(p.unit('r-monster').hp, 2)
     equal(p.unit('r-beowulf').hp, 4)
-    const q = table('mulan', {mulan: ['C3', {ready: false}], 'r-monster': 'D3'}, 3)
-    equal(q.play([], true).shields[key('mulan')], 2)
-    equal(q.unit('mulan').ready, true)
-    q.play([['mulan', 'use', 'D4']])
+  })
+
+  check('Mulan earns Flank on a damaging basic, including on her Ascension turn', () => {
+    const p = table('mulan', {mulan: ['C3', {ready: false}], 'r-beowulf': 'D3'}, 3)
+    const attack = [['mulan', 'hit', 'D3']]
+    equal(p.play(attack).shields[key('mulan')], 2)
+    equal(p.unit('mulan').ready, false)
+    p.play(attack, true)
+    equal(p.unit('mulan').ready, true)
+    p.play([['mulan', 'use', 'D4']])
+    equal(p.unit('mulan').ready, false)
+    p.play()
+    equal(p.unit('mulan').ready, false)
+    p.play(attack)
+    equal(p.unit('mulan').ready, true)
+  })
+
+  check('Mulan keeps a saved charge, but promotion and Flank damage grant none', () => {
+    const spent = table('mulan', {mulan: ['C3', {ready: false}], 'r-monster': 'D3'}, 3)
+    equal(spent.play([], true).shields[key('mulan')], 2)
+    equal(spent.unit('mulan').ready, false)
+    for (const promote of [false, true]) {
+      const p = table('mulan', {mulan: 'C3', 'r-beowulf': 'E3'}, 3)
+      if (!promote) p.play([], true)
+      equal(p.unit('mulan').ready, true)
+      const scene = p.play([['mulan', 'use', 'E3']], promote)
+      equal(scene.damage[key('r-beowulf')], 3)
+      equal(p.unit('mulan').ready, false)
+    }
+  })
+
+  check('A fully shielded or canceled Mulan basic cannot refresh Flank', () => {
+    for (const shield of [2, 3]) {
+      const p = table('mulan', {mulan: ['C3', {ready: false}], 'r-beowulf': ['D3', {aegis: shield}]})
+      p.play([['mulan', 'hit', 'D3']])
+      equal(p.unit('mulan').ready, shield === 2)
+    }
+    const q = table('mulan', {mulan: ['C3', {ready: false}], 'r-medusa': 'D3'})
+    q.play([['mulan', 'hit', 'D3'], ['r-medusa', 'use', 'C3']])
     equal(q.unit('mulan').ready, false)
-    q.play()
-    equal(q.unit('mulan').ready, true)
   })
 
   check('Workshop can save a wounded archer. Periscope can bank a Dive for a boosted shot.', () => {

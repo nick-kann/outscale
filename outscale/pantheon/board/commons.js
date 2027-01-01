@@ -511,13 +511,13 @@ const commonKits={
  mulan:{
   class:'Conqueror',
   awaken:'At reveal, gain 2 shield if your forward tile is occupied.',
-  ascend:'Ready Flank. After each use, spend one round on foot before it returns.',
-  plan:'Threaten a diagonal crossing behind a sturdy ally.',
-  counter:'Cover the diagonal landings with bodies or aimed shots.',
+  ascend:'Deal HP damage with a basic attack to ready Flank for next round.',
+  plan:'Hit a blocker as you ascend, then Flank around them next round.',
+  counter:'Shield her target to deny the recharge. Cover the diagonal if Flank is ready.',
   protect(c,u){
    if(commonAwake(c,u)&&c.original.some(v=>v.k===u.k+forward(u)))c.shield(u.id,2)
   },
-  end(c,u){if(commonAscends(c,u)||u.rank===4&&!c.used.has(u.id))u.ready=true}
+  end(c,u){if(u.rank===4&&commonBasicHit(c,u))u.ready=true}
  },
  mummy:{
   class:'Commander',

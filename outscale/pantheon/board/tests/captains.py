@@ -177,6 +177,8 @@ with sync_playwright() as pw:
         assert 'linked basic' in page.locator('#card').inner_text()
         tap('results')
         assert 'Current rules · Six slots' in page.locator('dialog').text_content()
+        assert 'How does Mulan earn Flank?' in page.locator('dialog').inner_text()
+        assert 'Repeat Flank finishes' in page.locator('dialog').inner_text()
         assert 'Three revised upgrades' in page.locator('dialog').inner_text()
         assert 'Van Helsing fired twice' in page.locator('dialog').inner_text()
         assert 'Achilles without Spear' in page.locator('dialog').inner_text()
@@ -196,8 +198,8 @@ with sync_playwright() as pw:
         assert page.locator('dialog').evaluate('d => d.scrollWidth <= d.clientWidth')
         page.locator('dialog form button').tap()
         page.locator('#revised').check()
-        assert page.locator('#catalog button').count() == 7
-        for fighter, text in [('wukong', 'even if you’re alone'), ('bunyan', 'three tiles behind'), ('helsing', 'Ready Silver Bolt')]:
+        assert page.locator('#catalog button').count() == 8
+        for fighter, text in [('mulan', 'Deal HP damage with a basic attack to ready Flank'), ('wukong', 'even if you’re alone'), ('bunyan', 'three tiles behind'), ('helsing', 'Ready Silver Bolt')]:
             tap('view ' + fighter)
             assert text in page.locator('#card').inner_text()
             settled()

@@ -6,7 +6,7 @@
 
 ## Review checklist
 
-**Done in the solo lab.** All 90 fighters have playable captain upgrades. Twelve passes of development and bot testing cover the economy, ability changes, support and trick decks. [Pass eight](playtests/guard.md) removed Spear. Keep Hook and Monster unchanged for now. A score below 50% alone is no reason to buff a deck.
+**Done in the solo lab.** All 90 fighters have playable captain upgrades. Thirteen passes of development and bot testing cover the economy, ability changes, support and trick decks. [Pass eight](playtests/guard.md) removed Spear. Keep Hook and Monster unchanged for now. A score below 50% alone is no reason to buff a deck.
 
 ### Before integration
 
@@ -24,7 +24,7 @@
 
 The standalone lab can preview these matchups now. Run the human tests in the main game once the experimental option supports friend duels.
 
-- [ ] **Defend against Mulan.** [Guard and Relief scored 62.5% with Mulan leading and 50.8% with Robin](playtests/field.md#mulan-with-support). The [1 shield and Flank trials](playtests/mulan-shield.md) left team scores about the same. Keep the current 2 shield. [Attack-based Flank refresh](playtests/mulan-flank.md) cut repeat finishes from 34 to 14. Decide whether to use it in the human trial. The solo lab still uses automatic refresh. Start with Pins against Stack. Save Medusa’s stone for the turn Mulan can cross diagonally with Flank again. Repeat with Hunters, an all-Common team. Record who actually crosses and whether defending Mulan exposed another lane. [Earlier bots stopped Mulan more often but still lost to her team](playtests/focus.md#can-opponents-adapt).
+- [ ] **Defend against Mulan.** [Guard and Relief scored 62.5% with Mulan leading and 50.8% with Robin](playtests/field.md#mulan-with-support). The [1 shield and Flank trials](playtests/mulan-shield.md) left team scores about the same. Keep the current 2 shield. [Attack-based Flank refresh](playtests/mulan-flank.md) cut repeat finishes from 34 to 14. Check whether the defender can deny a recharge by shielding the target and still cover another lane. Start with Pins against Stack. Save Medusa’s stone for the turn Mulan can cross diagonally with Flank again. Repeat with Hunters, an all-Common team. Record who actually crosses and whether defending Mulan exposed another lane. [Earlier bots stopped Mulan more often but still lost to her team](playtests/focus.md#can-opponents-adapt).
 - [ ] **Check Commander XP.** Play Florence and Zeus. If either stalls at two XP, did the team run out of charges, did the captain go down or did the match end first? Try spending two or three charges together, then stagger them in a rematch. Can both players anticipate the next promotion?
 - [ ] **Check healing, shields and energy.** Play Infirmary with Florence, then make Mulan captain without changing the other cards. Can Florence and Tin keep a moving ally alive? Note the round of each promotion, a summon you delayed to afford it and whether the rival’s next upgrade was clear. Check whether waiting for Mythics still feels too easy.
 - [ ] **Test the trick decks from both sides.** Try Duel against Flankers and swap sides. Can you threaten Achilles’s heel without conceding a crossing? Try Breakaway for speed. Check whether people see how to stop Hook, Piper and the Trojan Horse. Try [ice, graves, decoys and the coffin](playtests/trick-ideas.md) with missing partners. Keep Mulan in the Odysseus core when swapping other cards.
@@ -55,9 +55,15 @@ The first six drafts became working kits. The roster browser shows price, base s
 
 **Make support repeatable.** [Twelve ordinary recruits](support.md) can heal or shield teammates repeatedly. Let a healer help while the team advances. Holding position can still pay more when several allies are hurt. Use the forecast to decide whether to risk a formation and the [replay measurements](playtests/captains-2.md#support-in-56-infirmary-games) to distinguish a grant from HP actually saved.
 
+## Thirteenth pass
+
+The solo lab uses `pantheon-captains-13` and `pantheon-bases-10`. [Mulan](commons.md#mulan--conqueror) earns Flank at IV by dealing HP damage with a basic, including on the promotion turn. A saved charge stays ready. The 2 shield at III, ally support and team XP are unchanged.
+
+[The paired study](playtests/mulan-flank.md) found fewer finishes with a second or later Flank. The three support decks still scored 65% over 160 Hard starts. Keep healing and shielding as they are for the human test. Swap sides and check whether the defender can stop a supported runner without opening another lane.
+
 ## Twelfth pass
 
-The solo lab uses `pantheon-captains-12` and `pantheon-bases-10`. [The six-slot study](playtests/field.md) covers all 90 captains, four Common replacements per lineup, team XP and the three changes below. Prices and match settings stay the same.
+That pass used `pantheon-captains-12` and `pantheon-bases-10`. [The six-slot study](playtests/field.md) covers all 90 captains, four Common replacements per lineup, team XP and the three changes below. Prices and match settings stay the same.
 
 - **Sun Wukong III** gives each surviving body 1 shield next round, including a lone Wukong. A split on the promotion turn grants the shield only once. A later split still gets 1 per body at III or 2 at IV.
 - **Paul Bunyan IV** hits all enemies in the three tiles behind his basic target for 2 each. Against D4 from C4, that means E3, E4 and E5. Only the primary hit pierces shields.
@@ -141,7 +147,7 @@ A condition should reward something the team already wants to do. If a fighter n
 | Merlin, Michael | Merlin protects against the first named basic and one more. Michael shields adjacent allies at any amount of missing HP. |
 | Ahab, Blackbeard, David, Earhart, Robin Hood | Ascending readies a spent signature. Keep the individual conditions for subsequent refreshes. Florence, Leonidas, Napoleon and Tinker also gain an immediate refresh. |
 | Achilles, Anubis, Poseidon, Wicked Witch | Achilles wins a trade even in a crowd. Anubis also empowers neighbors of friendly graves. Poseidon punishes movement. Winged Monkeys can hit a lone enemy and still reward a crowded row. |
-| Mulan | IV readies Flank. After a use at IV, leave one intervening round for the rival to react. |
+| Mulan | At IV, a basic that deals HP damage readies Flank for next round. Deny the hit or cover the diagonal. |
 
 The six Mythics keep their first-pass kits. Economy, classes, timing and limits stay fixed for the comparison. That pass used `pantheon-captains-2` and `pantheon-bases-2`. The [first experiment](playtests/captains.md) remains available for comparison.
 
@@ -180,7 +186,7 @@ Exploratory Hard bot trials used [v12 at d15d0eb](https://github.com/nick-kann/o
 
 ## Balance and playtesting
 
-- [Pass twelve](playtests/field.md) checks the current rules with the full roster, revised Mermaid, Commander XP and three promotion buffs.
+- [Pass twelve](playtests/field.md) checks the earlier automatic Flank rules with the full roster, revised Mermaid, Commander XP and three promotion buffs.
 
 - [Pass nine](playtests/promotions.md) checks XP and promotion costs with six fighter slots. The earlier studies used five unless marked otherwise.
 

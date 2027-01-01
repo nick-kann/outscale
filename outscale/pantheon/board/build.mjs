@@ -140,6 +140,7 @@ const captainPage=read('captain-lab.html')
    'const sprites='+images('.png'), 'const portraits='+images('.webp'),
    'const tiers='+js(rarity), 'const tricks='+js({...readJSON('trick-decks.json'),...readJSON('formation-decks.json'),...readJSON('collection-decks.json')}),
    'const presets={...'+js({...readJSON('captain-decks.json'),...readJSON('mixed-decks.json'),...readJSON('focus-decks.json')})+',...tricks}',
+   'const mulanTrial='+js(readJSON('../playtests/mulan-flank-results.json').all),
    'const fieldTrial='+js({buffs,freshBolt,roles:roster.roles,games:roster.games,median:roster.median,swaps:roster.substitutions.overall.score}),
    'const guardTrial='+js(readJSON('../playtests/guard-results.json')),
    'const payoffTrial='+js(readJSON('../playtests/payoff-results.json')),

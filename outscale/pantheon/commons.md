@@ -34,8 +34,8 @@ Start with the [Commons preset](board/captain-decks.json). It uses Leonidas, Rob
 
 ### Mulan · Conqueror
 
-- Use Aladdin and the low-cost runners to reach midfield with different fighters. At III, Mulan gains 2 shield when a fighter starts directly ahead of her. IV readies Flank. After using it, spend one round without it before it returns.
-- **Try it.** Mulan at C3 faces an occupied D3. She can step diagonally to D4. Use Flank with IV already active and the opponent gets one planning window before she can threaten another diagonal. Spending it on the promotion round gets the immediate refresh.
+- Use Aladdin and the low-cost runners to reach midfield with different fighters. At III, Mulan gains 2 shield when a fighter starts directly ahead of her. At IV, a basic attack that deals HP damage readies Flank for the next round. A hit on the promotion turn counts. Mulan keeps any unused charge. Ascending or waiting alone gives none.
+- **Try it.** Mulan spent Flank earlier. From C3, promote her to IV and attack the defender on D3. If the basic gets through, she can Flank to D4 next round. Fully shielding the defender denies the recharge. [See the 512-game comparison](playtests/mulan-flank.md).
 - **Counter.** Block both diagonal landings or aim a ranged shot at the expected destination. A diagonal step into the goal must still survive the round.
 
 ## Build around an ordinary recruit

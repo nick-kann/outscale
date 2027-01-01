@@ -104,7 +104,7 @@ Promotion rates include players who never fielded their captain. A team reaches 
 
 ## Reproduce
 
-Run from the repository root with Node 24 and Bash. The [buff comparison](buff-trial.cjs) loads the previous engine in a separate process. The [field trial](field-trial.cjs) uses the current engine. Only the class diagnostic changes rules in memory. For parallel runs, replace the last two numeric arguments with a zero-based shard index and shard count and concatenate the outputs for each file. The [report](field-report.cjs) checks counts, paired seats, decks and deals.
+Run from the repository root at [pass twelve](https://github.com/nick-kann/outscale/tree/c0c82038c60848d72c45e50f179b992538f39b13) with Node 24 and Bash. That revision still uses automatic Flank. The [buff comparison](buff-trial.cjs) loads the previous engine in a separate process. The [field trial](field-trial.cjs) uses the current engine. Only the class diagnostic changes rules in memory. For parallel runs, replace the last two numeric arguments with a zero-based shard index and shard count and concatenate the outputs for each file. The [report](field-report.cjs) checks counts, paired seats, decks and deals.
 
 ```sh
 set -e

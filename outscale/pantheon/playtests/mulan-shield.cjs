@@ -9,16 +9,16 @@ const attackTrial=alternative==='D'
 const collection=group==='collection'
 assert((alternative!=='C'?['fresh','repeat','collection']:['fresh','repeat','robin']).includes(group))
 assert(Number.isInteger(+shard)&&Number.isInteger(+count)&&+shard>=0&&+shard<+count)
-assert.equal(c.captainRulesVersion,'pantheon-captains-12')
+assert.equal(c.captainRulesVersion,'pantheon-captains-13')
 const {Stack,Guard,Relief,Raiders,Infirmary}=sets
 const fill=require('./collection-fill.cjs')
 const swap=d=>d.map(k=>k==='mulan'?'aladdin':k)
 const lists={Stack,Guard,Relief,Raiders,Carpet:swap(Stack),Ward:swap(Infirmary)}
 const kit=c.fighterKits.mulan,original=kit.protect,originalEnd=kit.end
-// Match the commonBasicHit convention used by Hook and Mermaid.
-// IV applies immediately, but promotion itself grants no charge.
-function attackRefresh(ctx,u){
- if(u.rank===4&&ctx.damageLog.some(hit=>hit.id===u.id&&hit.basic&&hit.loss>0))u.ready=true
+// D now comes straight from the playable kit. Reproduce pass twelve's
+// automatic refresh for the baseline and both earlier shield experiments.
+function automaticRefresh(ctx,u){
+ if(u.rank===4&&(ctx.promoted.has(u.id)||!ctx.used.has(u.id)))u.ready=true
 }
 // The full protection hook only grants Mulan's own shield. Switching it
 // here gives both bots' searches and the authoritative turn identical rules.
@@ -99,18 +99,15 @@ function checkAttackRefresh(seat){
   if(action!=='hold')assert.equal(scene.events.some(e=>e.id===id&&e.phase==='hit'&&e.loss>0),!shield)
   assert.equal(next.board[id].ready,expected)
  }
- kit.end=attackRefresh
- try{
-  check(3,false,'basic',false)
-  check(3,false,'hold',false,{promote:true})
-  check(3,true,'hold',true,{promote:true})
-  check(3,false,'basic',true,{promote:true})
-  check(3,true,'dash',false,{promote:true})
-  check(4,false,'hold',false)
-  check(4,false,'basic',true)
-  check(4,false,'basic',false,{shield:9})
-  check(4,true,'dash',false)
- }finally{kit.end=originalEnd}
+ check(3,false,'basic',false)
+ check(3,false,'hold',false,{promote:true})
+ check(3,true,'hold',true,{promote:true})
+ check(3,false,'basic',true,{promote:true})
+ check(3,true,'dash',false,{promote:true})
+ check(4,false,'hold',false)
+ check(4,false,'basic',true)
+ check(4,false,'basic',false,{shield:9})
+ check(4,true,'dash',false)
 }
 for(const seat of [0,1]){
  if(attackTrial)checkAttackRefresh(seat)
@@ -136,8 +133,8 @@ function play(team,rival,seed,map,seat,version){
  const result={group,team,rival,seed,map,seat,version,exposed:[],rounds:0,healing:0,casts:0}
  if(collection)result.lineup=draft[0]
  const modified=version===alternative
+ kit.end=version==='D'?originalEnd:automaticRefresh
  if(attackTrial){
-  kit.end=modified?attackRefresh:originalEnd
   result.flank={attempts:0,hits:0,reloads:0,reuses:0,uses:0}
  }
  kit.protect=modified?variant:original

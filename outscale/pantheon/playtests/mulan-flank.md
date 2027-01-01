@@ -1,13 +1,13 @@
 # Earning Flank with a basic attack
 
-**Try Version D with people.** It cuts down on repeated diagonal finishes and preserves the chance for a good attack to set up a winning run. The clearest effect was on how Mulan scored. The team score change was smaller and varied by deck. This was a simulation only. The [solo lab](../captains.md) and live Beta are unchanged.
+**Version D is playable in [Captain Lab](../captains.md#thirteenth-pass).** It cuts down on repeated diagonal finishes and preserves the chance for a good attack to set up a winning run. The clearest effect was on how Mulan scored. The team score change was smaller and varied by deck. The live Beta is unchanged. [Full results](mulan-flank-results.json)
 
-- **Current (A)** — Ascension readies Flank. After spending it at IV, wait one round for it to return.
-- **Trial (D)** — At IV, deal HP damage with a basic attack to ready Flank for next round. A hit on the promotion turn counts. Ascending by itself gives no charge. A saved charge stays ready. A miss, a fully absorbed hit or damage from Flank itself earns nothing. Mulan keeps her usual 2 shield at III.
+- **Pass twelve (A)** — Ascension readies Flank. After spending it at IV, wait one round for it to return.
+- **Pass thirteen (D)** — At IV, deal HP damage with a basic attack to ready Flank for next round. A hit on the promotion turn counts. Ascending by itself gives no charge. A saved charge stays ready. A miss, a fully absorbed hit or damage from Flank itself earns nothing. Mulan keeps her usual 2 shield at III.
 
 ## Main comparison
 
-| Team | Starts per rule | Current score | D score | Mulan crossings, A → D | Repeat Flank finishes, A → D |
+| Team | Starts per rule | A score | D score | Mulan crossings, A → D | Repeat Flank finishes, A → D |
 |---|---:|---:|---:|---:|---:|
 | Stack | 32 | 78.1% | 70.3% | 19 → 16 | 9 → 3 |
 | Guard | 64 | 69.5% | 62.5% | 20 → 16 | 11 → 4 |
@@ -23,17 +23,19 @@
 
 **Do teams still work with missing cards?** In the separate 128-game test, full Stack moved from 71.9% to 62.5%. With two supports replaced, the score moved from 78.1% to 73.4%. Only five of the 64 paired outcomes changed, all in the opponent’s favor. The 16 replacement lists were competitive as a group. Each played only two starts per rule.
 
+**Should healing change?** Keep it for human testing. In 64 full Stack games across both schedules under D, allies healed teammates in multiple rounds in 52 games. Only one game reached round 20 and one ended in a draw. The median finish was round 14. The team is strong even with substitutions. Check whether defenders can break through or race the other lane. These tests cannot isolate healing from shields, positioning and the choice of runner.
+
 ## Three positions worth trying
 
 These examples come from the unrestricted deals, with Mulan in the first seat. The bots can choose new orders under the changed rule.
 
 - **Relief against Pins**, Strand, seed 646629255. Mulan spent Flank on round 4. On round 9 she ascended and hit Medusa, earning a charge. She Flanked to F2, hit Athena and used Flank again to score on round 12.
 - **Guard against Harvest**, Strand, seed 3345885099. With automatic refresh, Mulan ascended while walking forward and Flanked across on round 11. With the hit requirement, she held on promotion and fell the next turn without earning a charge.
-- **Relief against Duel**, Valley, seed 3267268004. With the current rule, Mulan Flanked across on round 10. Under the trial rule she fell on round 10 and Bigfoot scored on round 20. Stopping Mulan and stopping the whole team are separate goals.
+- **Relief against Duel**, Valley, seed 3267268004. With automatic refresh, Mulan Flanked across on round 10. Under the new rule she fell on round 10 and Bigfoot scored on round 20. Stopping Mulan and stopping the whole team are separate goals.
 
 ## How we tested
 
-The [simulation](mulan-shield.cjs) uses the same openings as the [1 shield trial](mulan-shield.md#version-b). Only the end-of-round hook for Mulan changes. The bot considers the test rule during planning. Each turn compares the quick simulation with the recorded game and checks that a surviving Mulan under D only gains a new charge through basic attack damage.
+The [simulation](mulan-shield.cjs) uses the same openings as the [1 shield trial](mulan-shield.md#version-b). The runner uses the playable kit for D and restores only Mulan’s old end-of-round hook for A. The bot considers the test rule during planning. Each turn compares the quick simulation with the recorded game and checks that a surviving Mulan under D only gains a new charge through basic attack damage.
 
 - **Main comparison, 384 games.** Both versions face Pins, Hunters, Harvest, Olympus, Warband, Commons, Duel and Highway on Valley and Strand from both seats. Stack, Guard, Relief and Raiders have 32 starts each per rule. Guard and Relief also replay 32 starts each with Robin guaranteed in the opening hand.
 - **Collection comparison, 128 games.** New deals compare full Stack with the same deck missing two supports. Each substitute list keeps Mulan, Robin and six supports. Two [similar-cost Commons](collection-fill.cjs) fill the gaps. Both seats and rules use the same replacement cards for a given deal.

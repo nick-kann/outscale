@@ -6,7 +6,7 @@
 
 ## Version B
 
-At rank III or IV, Mulan gains **1 shield instead of 2** when someone starts directly ahead. Flank, teammate protection and all other mechanics stay the same. This change exists only in the simulation.
+At rank III or IV, Mulan gains **1 shield instead of 2** when someone starts directly ahead. Flank, teammate protection and all other mechanics stay the same. This change exists only in the simulation. All shield comparisons use pass twelve’s automatic Flank. The [current lab](mulan-flank.md) uses 2 shield with a new IV.
 
 We ran **512 Hard bot games**. The main comparison used 192 matched starts per rule. All 192 current-rule games reproduced the earlier results. A further 128 games checked Stack with missing cards. Draws count half.
 
@@ -57,7 +57,7 @@ Skipping the personal shield on Flank turns let defenders punish a few diagonal 
 - **A, current** — At rank III or IV, gain 2 shield if a fighter starts directly ahead.
 - **C** — Same rule, except skip those 2 shield on the round Mulan uses Flank. She still receives teammates’ shields.
 
-This is a simulation only. The solo lab and live game are unchanged. The 512 Hard games include 192 paired starts under both rules, 64 starts without Mulan on the tested team and 64 replays with Robin leading. A win earns one point and a draw earns half.
+This is a simulation only. The shield exception was never adopted. The 512 Hard games include 192 paired starts under both rules, 64 starts without Mulan on the tested team and 64 replays with Robin leading. A win earns one point and a draw earns half.
 
 | Deck | Starts per rule | Current score | C score | Games with Mulan crossing, A → C |
 |---|---:|---:|---:|---:|

@@ -14,7 +14,7 @@ function play(s,plans){
 }
 // Synthetic positions exercise legal orders at each rank. A spent flag
 // isolates promotion behavior even for normally passive fighters.
-assert.ok(['pantheon-captains-11','pantheon-captains-12'].includes(c.captainRulesVersion))
+assert.ok(['pantheon-captains-11','pantheon-captains-12','pantheon-captains-13'].includes(c.captainRulesVersion))
 assert.equal(Object.keys(c.fighterKits).length,90)
 const reloads=[new Set(),new Set()]
 let checks=0
