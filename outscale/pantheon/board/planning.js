@@ -268,7 +268,7 @@ function edit(){
  selectHero(active)
 }
 function planUI(){
- const id=active,u=start[id],[,,hp,atk,range,power]=cards[id]
+ const id=active,u=start[id],[,,,,range,power]=rosterFor(state.version)[id]
  if(action==='skill'){
   showSignature(id,u)
   return
@@ -276,13 +276,13 @@ function planUI(){
  if(action==='hit'&&pending&&!pending.tileShot){
   const enemy=start[pending.victim]
   abilityDetails(enemy.id,enemy)
-  footnote(plateName(id)+' · '+pressVerb()+' again to attack',fighterStats(enemy),[['‹ Orders',()=>setAction('hit'),'backOrders']])
+  footnote(plateName(id)+' · '+pressVerb()+' again to attack',orderDetail(id,pending),[['‹ Orders',()=>setAction('hit'),'backOrders']])
   return
  }
  $('actor').src=assets[id]
  document.querySelector('.heroTitle').textContent=short(id)
  document.querySelector('.role').textContent=label(u.k)+' · '+(u.ready?passive(id)?'Passive':'Ready':'Spent')+(u.aegis?' · '+u.aegis:'')
- document.querySelector('.stats').innerHTML='<span><small>HP</small>'+u.hp+'/'+hp+'</span><span><small>ATK</small>'+(atk+(u.bonus||0))+'</span><span><small>Range</small>'+range+'</span>'
+ showStats($('bio'),id,u)
  for(const b of $('commands').children){
   const a=b.dataset.action;b.setAttribute('aria-pressed',a===action)
   if(a==='skill')b.lastChild.textContent=id==='hades'?'Underworld':power
@@ -319,22 +319,33 @@ function planUI(){
 function backToDeal(){
  pending=active=null;mode='deal';render()
 }
-function fighterStats(u){
- const [,,hp,atk,range]=cards[u.id]
- return 'HP '+u.hp+'/'+hp+' · ATK '+(atk+(u.bonus||0))+' · Range '+range
+function showStats(panel,id,u){
+ const [,,hp,atk,range]=rosterFor(state.version)[id]
+ const [health,attack,reach]=panel.querySelectorAll('.stats b')
+ const current=u?.hp??hp,bonus=u?.bonus||0
+ health.textContent=current+'/'+hp
+ health.classList.toggle('down',current<hp)
+ health.classList.toggle('up',current>hp)
+ attack.textContent=atk+bonus
+ attack.classList.toggle('up',bonus>0)
+ attack.classList.toggle('down',bonus<0)
+ reach.textContent=range
+ reach.parentElement.querySelector('small').textContent=mode==='inspect'&&inspectSkill?'Atk range':'Range'
 }
 function abilityDetails(id,u){
- const panel=$('signature'),[,,hp,atk,range,power,info]=cards[id]
+ const panel=$('signature'),[,,,,,power,info]=cards[id]
+ showStats(panel,id,u)
  panel.classList.toggle('rival',!!u?.foe)
  const wave=mode==='plan'&&active===id&&pending?.kind==='poseidon'
  abilityDemo.show(baseId(id),!!u?.foe,wave?pending.choice.startsWith('Pull'):undefined)
  $('powerName').classList.toggle('long',power.length>20)
- const status=!u?'HP '+hp+' · ATK '+atk+' · Range '+range:
-  label(u.k)+(u.foe||mode==='inspect'?' · '+(!start[id]?'New':!u.ready?'Spent':passive(id)?'Passive':'Ready'):'')
- $('identity').textContent=(u?.foe?'Rival · ':'')+plateName(baseId(id))+' · '+status
+ const status=u?[u.foe?'Rival':'Ally',label(u.k)]:[]
+ if(u&&(u.foe||mode==='inspect'))status.push(!start[id]?'New':!u.ready?'Spent':passive(id)?'Passive':'Ready')
+ $('identity').firstElementChild.textContent=plateName(baseId(id))
+ $('identity').lastElementChild.textContent=status.join(' · ')
  $('powerName').textContent=power
  $('powerInfo').textContent=info
- panel.classList.toggle('dense',info.length>165)
+ panel.classList.toggle('dense',info.length>145)
 }
 function showSignature(id,u){
  const options=choices(id,'skill')
@@ -400,7 +411,7 @@ function orderPins(){
 // Summons don't block shots until the next round. Use the same starting
 // position and sight test as legal(), even while previewing reserved tiles.
 function attackRange(id,k,targets=[]){
- const r=cards[id][4],index=planIndex()
+ const r=rosterFor(state.version)[id][4],index=planIndex()
  const foe=start[id]?.foe??false
  for(const tile of cells){
   if(tile===k||distance(k,tile)>r*r)continue
@@ -410,7 +421,7 @@ function attackRange(id,k,targets=[]){
   if(basicBlocker(start,k,tile,index.tiles,foe)){
    if(occupant&&occupant.foe!==foe)blockedMark(tile)
   }else{
-   skin(tile,foe?amber:sky,'open')
+   skin(tile,sky,'open')
    rangeLabels.set(tile,', Attack range')
   }
  }
@@ -602,15 +613,17 @@ function showThreat(){
  const controls=[['‹ Back',closeThreat,'quiet']]
  if(inspectIds.length>1)controls.push(['Next',()=>inspectSide(+u.foe,inspectIds[(inspecting+1)%inspectIds.length]),'go'])
  const storm=eventAt(state.map,state.round)==='storm'
- let title=start[id]?(storm?short(id):'Basic attack range'):'Acts next round'
- if(canInspectSkill(u))title=pressVerb()+' '+short(id)+' for '+(inspectSkill?'attack':'skill')+' range'
+ let title=start[id]?plateName(baseId(id)):'Acts next round'
+ if(canInspectSkill(u))title=pressVerb()+' '+plateName(baseId(id))+' for '+(inspectSkill?'attack':'skill')+' range'
  if(!inspectSkill&&u.foe&&inspectReturn==='plan'&&action==='hit'){
   const from=start[active].k,obstacle=basicBlocker(start,from,u.k,planIndex().tiles,start[active].foe)
-  if(distance(from,u.k)>cards[active][4]**2)title='Out of range'
+  if(distance(from,u.k)>rosterFor(state.version)[active][4]**2)title='Out of range'
   else if(straightOnly(state.version)&&!straight(from,u.k))title='Aim along a row or column'
   else if(obstacle)title='Blocked by '+(obstacle.cover?'cover':short(obstacle.id))+' on '+label(obstacle.k)
  }
  const pattern=skillPatterns[baseId(id)]
  const reach=inspectSkill?pattern.radius+(pattern.shape==='diagonal'?' diagonal steps':' tiles'):''
- footnote(title,inspectSkill?'Skill range · '+reach:storm&&start[id]?'Ash Storm · No basic attacks':fighterStats(u),controls)
+ const detail=inspectSkill?'Skill range · '+reach:storm&&start[id]?'Ash Storm · No basic attacks':'Attack range'
+ footnote(title,detail,controls)
+ $('desc').classList.toggle('skillView',inspectSkill)
 }

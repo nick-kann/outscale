@@ -97,7 +97,7 @@ A wounded fighter still occupies one slot. The bars on individual fighters show 
 
 Tap a hand card to see its ability, stats and cost, even if you lack the energy to summon it. Choose a lit home tile to preview its range and tap again to reserve the summon. **‹ Hand** cancels the preview. Dragging a card straight to a tile still works.
 
-Tap a rival on the board or use the **i** by the team name. While inspecting, tap another fighter to switch or use **Next**. Orange tiles show a rival’s basic attack range. A basic attack aimed at a rival shows their ability before you confirm.
+Tap a rival on the board or use the **i** by the team name. While inspecting, tap another fighter to switch or use **Next**. The red heart shows current and maximum health, the sword shows basic attack damage and the blue crosshair shows basic range. Blue tiles show basic attack range for either side. Gold marks show skill range. A basic attack aimed at a rival shows their ability before you confirm.
 
 For the [mapped abilities](ranges.js), tap the fighter you’re inspecting again to switch between attack and skill range. Tap an empty tile to leave inspection. During placement, gold marks show skill reach over the blue attack preview. Florence’s plus signs mark her healing area. A signature can reach diagonally even when it has the same printed radius as the straight basic attack. When aiming a skill, gold tiles show reach even without a target. Arrows indicate eligible choices. Tap the caster to return to orders unless the caster is a target.
 

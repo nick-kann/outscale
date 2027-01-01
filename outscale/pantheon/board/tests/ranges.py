@@ -63,6 +63,38 @@ def check(browser, phone):
         }
     }""")
 
+    # A skill preview changes the highlighted tiles, not the basic stats.
+    setup([['david',20,True], ['jekyll',13,True,2]])
+    page.evaluate("start['r-jekyll'].bonus=2")
+    tile(20)
+    stats = page.locator('#readStats b')
+    assert stats.all_text_contents() == ['3/3', '1', '2']
+    assert 'HP' not in page.inner_text('#desc')
+    assert marked('Attack range')
+    tile(20)
+    assert stats.all_text_contents() == ['3/3', '1', '2']
+    assert marked('Giant Slayer range') and not marked('Attack range')
+    tile(13)
+    assert stats.all_text_contents() == ['2/4', '3', '2']
+    assert page.locator('#readStats .down').inner_text() == '2/4'
+    assert page.locator('#readStats .up').inner_text() == '3'
+    tile(20)
+    assert not page.locator('#readStats :is(.up,.down)').count()
+
+    # Every ability must fit between the stat strip and the footer.
+    overflow = page.evaluate("""()=>{
+        const box=id=>$(id).getBoundingClientRect()
+        const footer=document.querySelector('footer').getBoundingClientRect()
+        return Object.keys(fighters).filter(id=>{
+            const u=spawn(id,20,true)
+            abilityDetails(u.id,u)
+            const strip=box('readStats')
+            return strip.top<0 || strip.bottom>box('abilityDemo').top+1 ||
+                strip.bottom>box('powerName').top || box('powerInfo').bottom>footer.top
+        })
+    }""")
+    assert not overflow, overflow
+
     setup([])
     press('[data-card=nightingale]')
     tile(21)

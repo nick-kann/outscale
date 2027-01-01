@@ -296,6 +296,33 @@ const orderCheck=[
  '.#ssppppppppss#.',
  '..##ssssssss##..',
  '....########....']
+const heartMark=[
+ '..####.####..',
+ '.#gwwg#gggy#.',
+ '#gwgyyyyyyyc#',
+ '#wgyyyyyyyyc#',
+ '#gyyyyyyyycc#',
+ '#yyyyyyyyccb#',
+ '.#yyyyyyccb#.',
+ '..#cyyyccb#..',
+ '...#cyccb#...',
+ '....#ccb#....',
+ '.....#b#.....',
+ '......#......']
+const sightMark=[
+ '......g......',
+ '....ggwgg....',
+ '..gwg.g.ggy..',
+ '..w...y...g..',
+ '.gg.......gg.',
+ '.g....w....y.',
+ 'gwgy.wgw.ygyg',
+ '.g....g....y.',
+ '.yg.......yy.',
+ '..g...y...g..',
+ '..ygy.g.yyc..',
+ '....yygyy....',
+ '......g......']
 const bladeMark=[
  '........###',
  '.......#wg#',

@@ -49,6 +49,8 @@ The default [`relics-5` calendar](balance/relics-v5.json) uses [proposal 8](rost
 
 ## Devlog and backlog
 
+- [x] **Pantheon fighter stats** — [Inspect a fighter](pantheon/board/README.md#reading-the-board) to see health, attack and range above the ability. Blue tiles show basic attacks and gold marks show skill reach.
+
 - [x] **Pantheon board clarity** — Movement arrows sit behind health bars. Mythic arrivals preserve the original fighter pixels. [Persistent board art](pantheon/PANTHEON-HANDOFF.md#art-and-playback) shows objects, marked rows and fighter conditions while they remain active.
 
 - [x] **Pantheon arena events in v5** — [Round timing](pantheon/board-design.md#arena-events) and the [forecast](pantheon/board/arena-events.js) use a one-round event every fourth round. The countdown appears briefly above the board every round. Tap the icon beside the map name to reopen the forecast. The [Ash Storm example](pantheon/board/event-demo.js) shows Robin moving next to Tin while basic attacks are disabled for both sides. The [matched trials](pantheon/playtests/arena-events.md) track Forward Volley with and without Tin on the opposing side.
