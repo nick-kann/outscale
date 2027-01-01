@@ -103,7 +103,16 @@ function showBank(id,count){
  const compact=inAscension()
  if(bank.textContent===count+' energy'&&bank.classList.contains('compactBank')===compact)return
  bank.classList.toggle('compactBank',compact)
- if(count==null)bank.textContent='Concealed'
+ if(compact){
+  bank.innerHTML='<canvas aria-hidden="true"></canvas>'+(count==null?
+   '<b aria-hidden="true">?</b><span class="bankUnit">Energy concealed</span>':
+   '<b>'+count+'</b><span class="bankUnit"> energy</span>')
+  elementGlyph(bank.firstChild,[
+   '.....ggg.....','....gwwwg....','...gwwgggy...','..gwwggggyy..',
+   '.gwwgggggyyc.','gwgggggggyyyc','ggggggggyyyyc','gyyyyyyyyyycc',
+   '.cyyyyyyyycc.','..cyyyyyycc..','...cyyyycc...','....cyycc....','.....ccc.....'
+  ])
+ }else if(count==null)bank.textContent='Concealed'
  else bank.innerHTML='<b>'+count+'</b><span class="bankUnit"> energy</span><span class="meter" aria-hidden="true">'+energyDiamonds(count)+'</span>'
 }
 function arenaNav(picking){

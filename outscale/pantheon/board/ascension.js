@@ -12,7 +12,7 @@ function setupCaptainHud(){
  for(const [s,side] of [...document.querySelectorAll('header .side')].entries()){
   const b=document.createElement('button')
   b.className='captainBadge';b.hidden=true
-  b.innerHTML='<img alt=""><canvas aria-hidden="true"></canvas><canvas class="captainXP" width="29" height="9" aria-hidden="true"></canvas>'
+  b.innerHTML='<img alt=""><canvas aria-hidden="true"></canvas><canvas class="captainXP" width="43" height="13" aria-hidden="true"></canvas>'
   b.onclick=()=>openCaptain(s)
   side.append(b)
  }
@@ -20,16 +20,16 @@ function setupCaptainHud(){
 }
 function drawExperience(canvas,xp){
  const c=canvas.getContext('2d')
- c.clearRect(0,0,29,9)
+ c.clearRect(0,0,canvas.width,canvas.height)
  for(let i=0;i<3;i++){
-  const x=i*10+4,lit=i<xp
-  for(let j=-4;j<=4;j++){
-   const d=4-abs(j)
-   pix(c,x-d,j+4,'#160f1e',2*d+1)
-   if(d)pix(c,x-d+1,j+4,lit?(j<1?'#ffdd76':'#bf7128'):'#847281',2*d-1)
-   if(d>1)pix(c,x-d+2,j+4,lit?'#ffbf3e':'#302238',2*d-3)
+  const x=i*15+6,lit=i<xp
+  for(let j=-6;j<=6;j++){
+   const d=6-abs(j)
+   pix(c,x-d,j+6,'#160f1e',2*d+1)
+   if(d)pix(c,x-d+1,j+6,lit?(j<1?'#ffeb94':'#c67b2a'):(j<1?'#d3bb9f':'#967888'),2*d-1)
+   if(d>2)pix(c,x-d+3,j+6,lit?'#ffbc36':'#271d30',2*d-5)
   }
-  if(lit)pix(c,x-1,3,'#fff7c9',2,2)
+  if(lit)pix(c,x-2,4,'#fff9cc',3,3)
  }
 }
 function captainHud(contact=false){

@@ -675,7 +675,11 @@ const canInspectSkill=u=>u.ready&&!!skillPattern(u.id)
 function inspectSide(side,id){
  if(grab||!['deal','plan','inspect','waiting'].includes(mode)||!$('sheet').hidden)return
  inspectIds=mine(planning(),side).map(u=>u.id)
- if(!inspectIds.length){tell(side?'No rivals in play yet':'No active allies yet');return}
+ if(!inspectIds.length){
+  const lost=inAscension()?' · Lost '+teamLosses(state.teams[side]):''
+  tell((side?'No rivals in play':'No active allies')+(lost||' yet'))
+  return
+ }
  inspecting=max(0,inspectIds.indexOf(id))
  inspectSkill=false
  if(lift)selectCard(null)

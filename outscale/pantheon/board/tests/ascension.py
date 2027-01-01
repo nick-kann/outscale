@@ -64,6 +64,19 @@ def check(browser, width, height):
     captain()
     assert page.locator('#promoteCaptain').count() == 0
     tap('#captainCard button')
+    # Portrait and name stay separate tap targets, including during promotion.
+    setup('reaper', rank=3, extra=[['r-mermaid', 27]])
+    read('state.teams[1].losses=2; render()')
+    assert page.locator('header .meter').count() == 0
+    assert page.locator('header .ranks canvas:visible').count() == 2
+    assert page.locator('header .losses:visible').count() == 0
+    for target in ['#ownSide', '#theirSide']:
+        tap(target)
+        assert read("mode==='inspect'")
+        assert page.locator('header .losses:visible').all_text_contents() == ['Lost 0', 'Lost 2']
+        assert not page.locator('#rightBank').is_visible()
+        tap('#tools .quiet')
+        assert page.locator('#leftBank').inner_text().strip().startswith('9')
     setup('reaper', energy=2)
     captain(1)
     assert page.locator('#promoteCaptain').count() == 0
