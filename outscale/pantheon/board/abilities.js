@@ -2,7 +2,7 @@
 // reserves a separate destination, and link commits a teammate's order.
 const forward=u=>u.foe?-1:1
 const goalFor=(u,k)=>X(k)===(u.foe?0:6)
-const hurt=(u,roster=cards)=>u.hp<roster[u.id][2]
+const hurt=(u,roster=cards)=>u.hp<maxHearts(u,roster)
 function inBiteZone(u,k,legacy){
  const ahead=(X(k)-X(u.k))*forward(u)
  return ahead>=1&&ahead<=(legacy?1:2)&&Math.abs(Y(k)-Y(u.k))<=1
@@ -14,7 +14,7 @@ const waveAxis=o=>o.choice.endsWith('Across')?1:7
 function waveLanding(caster,k,o){
  return offset(k,o.choice.startsWith('Pull')?toward(k,caster.k):forward(caster))
 }
-const basicOrder=(u,v,roster=cards)=>({kind:'hit',skill:false,victim:v.id,k:v.k,hits:[{victim:v.id,amount:roster[u.id][3]+(u.bonus||0)}]})
+const basicOrder=(u,v,roster=cards)=>({kind:'hit',skill:false,victim:v.id,k:v.k,hits:[{victim:v.id,amount:roster[u.id][3]+(u.bonus||0)+rankDamage(u)}]})
 // The preview and resolution both check each step of the lure.
 function lureTarget(u,mark,blocked,legacy){
  let k=u.k

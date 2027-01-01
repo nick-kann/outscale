@@ -13,6 +13,7 @@ function raiseRidge(board,marks){
 // cues exist only for playback. Never mutate a position cached by search.
 function exchange(state,plans,record=true){
  const {board,round,teams}=state,original=units(board)
+ const evolved=evolutionRules(state.version)
  const legacy=legacyRules(state.version),cards=rosterFor(state.version)
  const orders={...plans[0].orders,...plans[1].orders}
  const entries=Object.entries(orders),work=copyBoard(board)
@@ -31,12 +32,15 @@ function exchange(state,plans,record=true){
  const skill=id=>orders[id]?.skill&&active(id)
  const typeOf=id=>baseId(id)
  function event(phase,id,data){if(record)events.push({phase,id,...data})}
+ const promoted=new Set(),used=new Set(),damageLog=[]
+ const entered=[],clashes=new Set()
  function trigger(id){
+  if(evolved)used.add(id)
   work[id].ready=false
   if(record)fired.push(id)
  }
  function heal(id,n){
-  const v=work[id],add=Math.min(n,cards[id][2]-v.hp)
+  const v=work[id],add=Math.min(n,maxHearts(v,cards)-v.hp)
   v.hp+=add
   if(add){v.healed=true;heals[id]=(heals[id]||0)+add}
  }
@@ -51,7 +55,10 @@ function exchange(state,plans,record=true){
  }
  function drop(u,method){
   const s=+u.foe,t=typeOf(u.id)
+  if(evolved)u={...u}
+  if(teams[s].rank&&t===teams[s].captain)u.rank=teams[s].rank
   if(method==='revive'){
+   if(evolved)u.revived=true
    dead[s]=dead[s].filter(v=>v!==t)
    u.ready=false
   }else{
@@ -60,6 +67,15 @@ function exchange(state,plans,record=true){
   if(method==='horse')horses.push(u)
   drops.push(u);work[u.id]={...u}
   event('arrival',u.id,{k:u.k,method})
+ }
+ if(state.version===captainRulesVersion)for(let s=0;s<2;s++)if(plans[s].promote){
+  const id=uid(teams[s].captain,s),u=work[id]
+  const cost=promotionCost(state,s)
+  energy[s]-=cost
+  u.rank=teams[s].rank+1
+  if(u.rank!==3)u.hp+=2
+  promoted.add(id)
+  event('promotion',id,{rank:u.rank,cost})
  }
  for(const plan of plans)for(const u of plan.drops)drop(u,'summon')
  for(const u of original){
@@ -91,7 +107,10 @@ function exchange(state,plans,record=true){
    break
   case 'buddha':mark(id,'palm');break
   case 'thor':mark(id,'hammer',{k:o.k});break
-  case 'odin':if(direct(v))mark(id,'odin',{lane:o.mark});break
+  case 'odin':
+   if(evolved)mark(id,'odin',{...(o.mark!=null?{lane:o.mark}:{}),...(o.column!=null?{column:o.column}:{})})
+   else if(direct(v))mark(id,'odin',{lane:o.mark})
+   break
   case 'tesla':mark(id,'trap',{k:o.k});break
   case 'snowqueen':for(const k of [o.k,o.second])mark(id,'wall',{k});break
   case 'pigs':mark(id,'cover',{k:o.k,life:2});break
@@ -132,6 +151,23 @@ function exchange(state,plans,record=true){
   }
   }
  }
+ // A kit only receives units present at planning. New summons are never actors or targets.
+ // Hook order depends on starting tiles, independent of private order insertion order.
+ const kitActors=evolved?original.slice().sort((a,b)=>a.k-b.k):[]
+ const banked={}
+ function carry(id,n){
+  banked[id]=(banked[id]||0)+n
+ }
+ const context=evolved?{state,round,board,work,orders,original,casts,marks,shield,heal,event,mark,
+   active,holding,basic,skill,stone,gone,trigger,power,shields,redirect,ko,entered,clashes,
+   cancel,weak,damageLog,used,promoted,carry,late}:null
+ function kitPhase(phase){
+  for(const a of kitActors){
+   const kit=fighterKits[typeOf(a.id)]
+   kit?.[phase]?.(context,work[a.id])
+  }
+ }
+ if(evolved)kitPhase('protect')
  const opening=record?{...copyBoard(board),...Object.fromEntries(drops.map(d=>[d.id,d]))}:null
  const removedCover=new Set()
  function strip(id,n=Infinity){
@@ -172,7 +208,7 @@ function exchange(state,plans,record=true){
  }
  for(const u of original)if(work[u.id].sleep&&basic(u.id)){cancel.add(u.id);work[u.id].sleep=false}
  // Track actual entries, even when another displacement follows.
- const visited=new Map(),entered=[]
+ const visited=new Map()
  function move(id,to,source,phase,clash=false){
   const v=work[id],from=v.k
   if(record)steps.push({id,from,to,source,phase,clash,skill:!!orders[source]?.skill})
@@ -197,7 +233,7 @@ function exchange(state,plans,record=true){
  const retaliation=new Set(),launched=new Set()
  const warActive=casts.some(c=>c.type==='ares')
  const dealt=warActive&&new Set(),received=warActive&&new Set()
- function wound(id,v,n,phase,pierce=false,bypass=false,origin,spirit){
+ function wound(id,v,n,phase,pierce=false,bypass=false,origin,spirit,basic=false){
   const t=work[v]
   if(!t||stone.has(v)||n<=0)return 0
   let loss=n
@@ -221,6 +257,7 @@ function exchange(state,plans,record=true){
   const taken=Math.min(t.hp,loss)
   t.hp-=taken
   if(taken){
+   if(evolved)damageLog.push({id,target:v,loss:taken,phase,stage,basic})
    t.lost=true
    if(warActive){dealt.add(id);received.add(v)}
    if(t.sleep)t.sleep=false
@@ -243,11 +280,10 @@ function exchange(state,plans,record=true){
    if(spirit)Object.assign(attack,{origin,spirit})
    attacks.push(attack)
   }
-  return wound(id,v,n,phase,pierce,false,origin,spirit)
+  return wound(id,v,n,phase,pierce,false,origin,spirit,!special)
  }
  const canMove=id=>work[id]?.hp&&!locked.has(id)&&!stone.has(id)&&!saved.includes(id)
  const occupied=k=>units(work).some(t=>t.hp&&t.k===k)
- const clashes=new Set()
  function stepClaims(ability){
   const claims=[]
   for(const [id,o] of entries)if((!first||!!o.skill===ability)&&o.to!=null&&canMove(id)&&!(o.skill&&typeOf(id)==='houdini')&&!missed.has(id)){
@@ -347,7 +383,7 @@ function exchange(state,plans,record=true){
  const volley=[],drain={},shots=[],swings=[]
  const linkedPulls=first?new Set(casts.filter(c=>c.type==='mermaid'&&basic(c.v)).map(c=>c.v)):null
  function queue(id,v,n,special=true,pierce=false,area=false,shade){
-  const origin=shade?.grave??(first&&stage>0?work:abilityBoard)[id].k
+  const origin=shade?.clone??shade?.grave??(first&&stage>0?work:abilityBoard)[id].k
   const target=(first&&stage>0?work:abilityBoard)[v].k
   if(ignored(v,area)||typeOf(v)==='alice'&&skill(v)&&distance(origin,target)>1)return
   if(!legacy&&!special&&mirror(v)&&distance(origin,target)>1){
@@ -366,7 +402,7 @@ function exchange(state,plans,record=true){
     if(record)notes.push(short(id)+' · attack canceled')
     continue
    }
-   const n=(o.tileShot?o.amount:o.hits[0].amount)+(power[id]||0)+(duel[id]||0)
+   const n=Number(promoted.has(id)&&work[id].rank===3)+(o.tileShot?o.amount:o.hits[0].amount)+(power[id]||0)+(duel[id]||0)
    // Linked fire belongs to the signature. Older rooms share a single volley.
    // Undertow links the ally's basic to the pull. An empty-tile prediction
    // is still empty during Abilities and cannot acquire a later target.
@@ -401,6 +437,10 @@ function exchange(state,plans,record=true){
    continue
   }
   if(movesFirst&&type==='wukong'){
+   if(evolved){
+    strikeClones(id,o,work,original,state.marks,clashes,queue)
+    continue
+   }
    // Only the staff has a chosen target. Clones scan their rows at impact.
    if(o.kind==='hit'&&!dodged(v))queue(id,v,3)
    const k=work[id].k
@@ -416,6 +456,10 @@ function exchange(state,plans,record=true){
   }
   for(const [i,h] of (o.hits||[]).entries()){
    const target=h.victim
+   if(evolved&&type==='zeus'){
+    if(i===o.via&&(!active(o.other)||dodged(o.other)))break
+    if(!direct(target))break
+   }
    // Ahab's own pull carries the hit with it. A missed chain cannot jump onward.
    if(dodged(target)&&!(type==='ahab'&&entered.some(e=>e.id===target&&e.source===id))){
     if(record&&!gone.has(target))attacks.push({id,v:target,k:board[target].k,miss:'Dodged',stage,amount:0,skill:true,phase:'hit'})
@@ -433,8 +477,15 @@ function exchange(state,plans,record=true){
  }
  function applyVolley(){
   const positions=first&&stage>0?work:abilityBoard
+  if(evolved){
+   Object.assign(context,{volley,stage,queue})
+   kitPhase('volley')
+   kitPhase('defend')
+   kitPhase('save')
+  }
   // Deterministic ties, independent of the order players clicked their units.
   volley.sort((a,b)=>Number(b.pierce)-Number(a.pierce)||b.n-a.n||board[a.id].k-board[b.id].k)
+  const arcs=evolved&&stage===3?staticTargets(work,original,volley,ignored):null
   // Riveted Plate applies to the whole volley, piercing first, even if
   // an adjacent hit sorts ahead of the ranged trigger.
   for(const a of volley)if(typeOf(a.v)==='tin'&&work[a.v].ready&&!redirect[a.v]&&distance(a.origin,positions[a.v].k)>1){
@@ -447,7 +498,10 @@ function exchange(state,plans,record=true){
    if(!a.area&&redirect[a.v]){
     const r=redirect[a.v];delete redirect[a.v];a.v=r
    }
-   const n=strike(a.id,a.v,a.n,a.special,a.pierce,'hit',a.spirit?a.origin:undefined,a.spirit)
+   const remote=a.spirit||evolved&&a.special&&typeOf(a.id)==='wukong'
+   const n=strike(a.id,a.v,a.n,a.special,a.pierce,'hit',remote?a.origin:undefined,a.spirit)
+   if(n&&arcs?.[a.v]&&!a.special&&typeOf(a.id)==='zeus'&&work[a.id].rank>=3)
+    strike(a.id,arcs[a.v],1)
    if(a.special&&typeOf(a.id)==='hercules'&&a.v===orders[a.id].victim)launched.add(a.id)
    if(typeOf(a.id)==='dracula'&&a.special&&n)drain[a.id]=n
   }
@@ -505,6 +559,23 @@ function exchange(state,plans,record=true){
  if(!first)drainLife()
  const fallen=[]
  function sunrise(positions){
+  if(evolved){
+   // Read both rescue lanes before returning anyone. Cover and surviving
+   // fighters block long rescues. Nearby allies never require line of sight.
+   const rescue=[]
+   for(const {id} of original)if(typeOf(id)==='ra'&&active(id)&&work[id].ready&&work[id].hp){
+    const allies=sunriseTargets(work,original,state.marks,work[id],fallen)
+    if(allies.length)rescue.push({id,allies})
+   }
+   for(const {id,allies} of uncontestedRescues(rescue)){
+    trigger(id)
+    for(const ally of allies){
+     ally.hp=3;saved.push(ally.id)
+     if(record)notes.push(short(ally.id)+' · revived')
+    }
+   }
+   return
+  }
   for(const {id,foe} of original)if(typeOf(id)==='ra'&&active(id)&&work[id].ready&&work[id].hp){
    const ally=mine(work,+foe).filter(v=>!v.hp&&!fallen.includes(v.id)&&(!first||!occupied(v.k))&&distance(positions[id].k,v.k)<=4)
     .sort((a,b)=>progressOf(b)-progressOf(a)||Y(a.k)-Y(b.k))[0]
@@ -539,6 +610,7 @@ function exchange(state,plans,record=true){
 
  if(first){
   movementTriggers()
+  if(evolved)kitPhase('move')
   for(const u of original)if(!work[u.id].hp&&!fallen.includes(u.id))fallen.push(u.id)
  }
  if(shots.length){
@@ -553,6 +625,20 @@ function exchange(state,plans,record=true){
   for(const {id,v,n,k} of shots){
    if(!work[id].hp||saved.includes(id))continue
    const a=first?work[id].k:board[id].k
+   if(evolved&&!v&&typeOf(id)==='odin'&&orders[id].second!=null){
+    const o=orders[id]
+    let hit=false
+    for(const tile of [k,o.second]){
+     const target=tiles[tile]
+     if(!target||target.foe===board[id].foe||ignored(target.id,false))continue
+     if(distance(a,tile)>9||!eventAllows(terrain,a,tile)||basicBlocker(work,a,tile,tiles,board[id].foe))continue
+     queue(id,target.id,tile===k?n:n+o.backup-o.amount,false)
+     hit=true
+     break
+    }
+    if(record&&!hit)attacks.push({id,k,miss:'Miss',stage,amount:0,skill:false,phase:'hit'})
+    continue
+   }
    if(first&&(distance(a,k)>cards[id][4]**2||!eventAllows(terrain,a,k)||a===k)){
     if(record)attacks.push({id,v,k,miss:'Out of reach',stage,amount:0,skill:false,phase:'hit'})
     continue
@@ -637,15 +723,21 @@ function exchange(state,plans,record=true){
    const path=[m.k,...rays[m.k][work[m.id].k]]
    for(const a of original)if(a.foe!==m.foe&&path.includes(work[a.id].k))late(m.id,a.id,2,'hammer')
   }
-  for(const m of pending)if(m.lane!=null)for(const a of original)
-   if(a.foe!==m.foe&&Y(work[a.id].k)===m.lane)late(m.id||uid('odin',m.foe),a.id,timed?2:3,'odin')
+  for(const m of pending)if(m.lane!=null||evolved&&m.column!=null)for(const a of original)
+   if(a.foe!==m.foe&&(Y(work[a.id].k)===m.lane||evolved&&X(work[a.id].k)===m.column))late(m.id||uid('odin',m.foe),a.id,timed?2:3,'odin')
   const palms=pending.filter(m=>m.kind==='palm'&&survives(m))
-  for(const m of palms)for(const a of original)if(a.foe!==m.foe)late(m.id,a.id,holding(a.id)?1:3,'palm')
+  const braced=evolved&&palms.length?original.filter(a=>work[a.id].hp&&active(a.id)&&holding(a.id)):null
+  for(const m of palms)for(const a of original)if(a.foe!==m.foe){
+   const protectedByAlly=braced?.some(v=>v.foe===a.foe&&distance(work[a.id].k,work[v.id].k)===1)
+   late(m.id,a.id,holding(a.id)||protectedByAlly?1:3,'palm')
+  }
  }
  if(!timed)returns(state.marks)
+ if(evolved)kitPhase('end')
+ const progress=state.version===captainRulesVersion?captainProgress(context):null
  for(const a of original){
   const v=work[a.id]
-  v.aegis=Math.min(v.aegis,fresh[a.id]||0)
+  v.aegis=Math.min(v.aegis,fresh[a.id]||0)+(banked[a.id]||0)
   if(v.hp)continue
   dead[+v.foe].push(typeOf(v.id))
   // Record deaths before Hades enters play too. A grave never occupies a tile.
@@ -676,7 +768,7 @@ function exchange(state,plans,record=true){
  }
  const exhausted=round>=12||teams.every((t,i)=>t.played.length+spent[i].length===10)
  const winner=score[0]!==score[1]?(score[0]>score[1]?0:1):round>=20||exhausted&&!units(final).length?-1:null
- const result={final,marks,winner,dead,spent,energy}
+ const result={final,marks,winner,dead,spent,energy,...(progress?{progress}:{})}
  if(winner===null&&eventAt(state.map,round+1)==='ridge'){
   if(record)result.beforeRidge=copyBoard(final)
   raiseRidge(final,marks)
@@ -692,6 +784,7 @@ function sceneFor(scene,seat){
   ['invisible','nemo'].includes(baseId(id))&&scene.orders[id].skill))
  const passengers=new Set(scene.horses.map(u=>u.id))
  const view={...scene,orders:{...scene.orders},horses:scene.horses.map(({k,foe})=>({k,foe}))}
+ delete view.progress
  delete view.spent
  view.energy=scene.energy.slice()
  for(const h of scene.horses)if(+h.foe!==seat)view.energy[+h.foe]=null

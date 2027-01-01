@@ -149,6 +149,11 @@ function orderWeight(u,o,board,style,round,marks,index,exposed){
  const wait=style===styles.build&&round<=3&&adv>=1&&us.length<3&&!pressure
  let val=(a-adv)*(wait?-1:style.advance*2.7)+(o.kind==='hold'&&wait?2:0)
  if(!o.skill&&o.kind==='walk'&&adv<2&&a<adv)val-=2
+ if(evolutionRules(index.version)&&o.kind==='hold'){
+  const type=baseId(u.id)
+  if(type==='nightingale'||type==='santa')for(const v of us)
+   if(v!==u&&hurt(v)&&(type==='santa'?Y(v.k)===Y(u.k):distance(v.k,u.k)===1))val+=4
+ }
  if(o.skill)val+=signatureValue(u,o,board,index)-2
  for(const m of marks)if(m.foe!==u.foe){
   if(m.kind==='trap'&&o.to===m.k)val-=10
@@ -176,7 +181,7 @@ function orderWeight(u,o,board,style,round,marks,index,exposed){
    if(!o.skill&&exposed)val-=9
   }
  }
- if(o.kind==='heal')val+=Math.min(3,cards[o.victim][2]-board[o.victim].hp)*3
+ if(o.kind==='heal')val+=Math.min(3,maxHearts(board[o.victim])-board[o.victim].hp)*3
  if(o.kind==='shield')val+=them.some(v=>distance(v.k,board[o.victim].k)<=cards[v.id][4]**2)?7:-4
  if(o.kind==='wall')val+=them.some(v=>distance(v.k,u.k)<=cards[v.id][4]**2)?6:-4
  for(const h of o.hits||[]){
@@ -212,6 +217,7 @@ function positionScore(result,view,s,style,plan){
    const lane=them.some(v=>Y(v.k)===Y(u.k)&&X(v.k)*(u.foe?-1:1)>X(u.k)*(u.foe?-1:1))
    const contact=them.some(v=>distance(u.k,v.k)<=r*r&&eventAllows(tiles.event,u.k,v.k)&&!basicBlocker(result.final,u.k,v.k,tiles,u.foe))
    const value=u.hp*1.7+(atk+(u.bonus||0))*2+r*1.25+(u.ready?1.65:0)+u.aegis+2
+   if(u.rank)score+=5+3*(u.rank-1)+1.5*result.progress[+u.foe].xp
    score+=value*(self?style.material:1)
    score+=p*(staging&&p>=2?-1.2:2.45)*weight+(p>=3?(p-2)*4:0)
    let exposed=false
@@ -228,10 +234,11 @@ function positionScore(result,view,s,style,plan){
    if(self&&style===styles.defense&&p<=1&&view.round<9&&us.length>1)score+=lane?6:2.5
    if(us.some(t=>t!==u&&distance(t.k,u.k)===1))score+=self&&style===styles.build?2.7:.3
    for(const m of result.marks)if(m.foe!==u.foe){
-    if(Y(u.k)===m.lane)score-=3.5
+    if(Y(u.k)===m.lane||X(u.k)===m.column)score-=3.5
     if(m.kind==='palm')score-=4+(u.hp<=3?3:0)
     if(m.kind==='trap'&&m.k===u.k+forward(u))score-=2
     if(m.kind==='hammer'&&m.k===u.k)score-=3
+    if(m.kind==='sentence'&&m.target===u.id)score-=Math.min(m.amount,u.hp)*2
     if(m.kind==='duel'&&m.target===u.id)score-=2
    }
    if(u.sleep||u.frozen)score-=3
@@ -246,10 +253,13 @@ function positionScore(result,view,s,style,plan){
  }
  return score
 }
+function playablePlan({orders,drops,promote}){
+ return {orders,drops,...(promote?{promote}: {})}
+}
 function chooseBot(view,profile,seed){
  const rand=randomStream(seed),s=view.seat,style=styles[profile]
  const ours=candidatePlans(view,s,view.hand,style,rand,10)
- if(ours.length===1)return {orders:ours[0].orders,drops:ours[0].drops}
+ if(ours.length===1)return playablePlan(ours[0])
  const replies=[]
  for(const other of personas){
   const guess=sampleRival(view.teams[1-s],rand)
@@ -263,7 +273,7 @@ function chooseBot(view,profile,seed){
  const {mix}=equilibrium(matrix,32,personas.length)
  let roll=rand(),chosen=ours.at(-1)
  for(let i=0;i<ours.length;i++)if((roll-=mix[i])<=0){chosen=ours[i];break}
- return {orders:chosen.orders,drops:chosen.drops}
+ return playablePlan(chosen)
 }
 
 // Local priors for the shortlist. Normal and higher compare actual outcomes
@@ -277,6 +287,7 @@ function signatureValue(u,o,board,index){
  const gain=t=>(X(t)-X(v.k))*f
  const inFront=t=>t.k+forward(t)
  const shooting=t=>us.some(a=>distance(a.k,t.k)<=cards[t.id][4]**2)
+ if(o.kind==='sentence')return 3*Math.min(v.hp,o.amount)
  switch(type){
  case 'hercules':return o.other?6:runner(v)?12:4
  case 'athena':return (distance(board[o.other].k,v.k)===1?3:0)+(danger(board[o.other])?2:0)
@@ -297,7 +308,7 @@ function signatureValue(u,o,board,index){
  case 'invisible':case 'cheshire':case 'alice':case 'tortoise':return danger(u)?9:-7
  case 'nemo':case 'houdini':return danger(u)&&u.hp<=2?10:-4
  case 'thor':return them.some(t=>inFront(t)===o.k)?5:1
- case 'genie':return o.choice==='Life'?3*Math.min(4,cards[v.id][2]-v.hp):
+ case 'genie':return o.choice==='Life'?3*Math.min(4,maxHearts(v)-v.hp):
   o.choice==='Power'?danger(v)&&them.some(t=>distance(t.k,v.k)<=cards[v.id][4]**2)?8:0:gain(o.landing)*7
  case 'odysseus':{
   const p=progressOf(u)
@@ -313,7 +324,7 @@ function signatureValue(u,o,board,index){
  case 'odin':return 4
  case 'spartacus':return v.hp<=2&&(X(v.k)-X(k))*f>=0?7:0
  case 'blackbeard':return o.hits.length>1?4:0
- case 'genghis':return o.hits[0].amount===4?4:-5
+ case 'genghis':return o.hits[0].amount>=4?4:o.hits[0].amount===3?2:-5
  case 'zeus':return o.hits.length>1?4:0
  case 'hannibal':case 'aladdin':case 'minotaur':return o.to!=null?4:0
  case 'alexander':return us.some(t=>distance(t.k,k)===1&&X(t.k)===X(k)&&danger(t))?6:-3

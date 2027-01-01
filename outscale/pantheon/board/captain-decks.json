@@ -1,0 +1,10 @@
+{
+ "Vanguard": ["mulan", "robin", "david", "leonidas", "athena", "medusa", "blackbeard", "odin", "zeus", "werewolf"],
+ "Commons": ["leonidas", "robin", "mulan", "tinker", "tortoise", "david", "aladdin", "nightingale", "tin", "blackbeard"],
+ "Olympus": ["zeus", "odin", "buddha", "wukong", "ra", "reaper", "mulan", "werewolf", "david", "robin"],
+ "Harvest": ["reaper", "david", "werewolf", "tin", "mulan", "anubis", "medusa", "pigs", "robin", "hook"],
+ "Warband": ["ares", "medusa", "mulan", "aladdin", "werewolf", "leonidas", "joan", "hermes", "musashi", "achilles"],
+ "Archers": ["robin", "apollo", "odin", "zeus", "billy", "earhart", "david", "tin", "athena", "tinker"],
+ "Infirmary": ["nightingale", "tin", "santa", "athena", "leonidas", "mulan", "robin", "toothfairy", "alexander", "michael"],
+ "Roundtable": ["arthur", "leonidas", "athena", "tin", "ra", "genghis", "mulan", "werewolf", "joan", "robin"]
+}

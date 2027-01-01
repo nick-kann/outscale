@@ -5,5 +5,5 @@ function chooseLevel(method,view,profile,seed,deck,stats,budget){
  const rand=randomStream(seed)
  const picks=tacticalPlans(tacticalBoard(view,view.seat),view.hand,styles[profile],rand,3,false,true)
  const chosen=picks[Math.floor(rand()*picks.length)]
- return {orders:chosen.orders,drops:chosen.drops}
+ return playablePlan(chosen)
 }

@@ -8,7 +8,7 @@ const uid=(type,seat)=>seat?'r-'+type:type
 const bySeat=roster=>({...roster,...Object.fromEntries(Object.entries(roster).map(([key,val])=>['r-'+key,val]))})
 const cards=bySeat(fighters)
 const priorCards=bySeat({...fighters,...priorFighters})
-const movementFirst=version=>!version||version===rulesVersion
+const movementFirst=version=>!version||version===rulesVersion||evolutionRules(version)
 const abilityFirst=version=>movementFirst(version)||version===travelRulesVersion
 const earlyReturns=version=>abilityFirst(version)||version===returnRulesVersion
 const tileAiming=version=>earlyReturns(version)||version===aimRulesVersion
@@ -58,7 +58,7 @@ function boardIndex(board,marks=[],teams=[],event=null,version=rulesVersion){
  tiles.cover=cover
  tiles.event=event
  tiles.passAllies=shotsPassAllies(version)
- return {sides,tiles,walls,marks,teams,early:earlyReturns(version),tileAiming:tileAiming(version),legacy:legacyRules(version),straightOnly:straightOnly(version)}
+ return {sides,tiles,walls,marks,teams,version,early:earlyReturns(version),tileAiming:tileAiming(version),legacy:legacyRules(version),straightOnly:straightOnly(version)}
 }
 const neighbors=cells.map(k=>cells.filter(i=>distance(k,i)===1))
 function randomStream(seed){
@@ -98,7 +98,8 @@ function blocker(board,a,b,tiles,ignoreSide){
  }
  return null
 }
-function createMatch(decks,seed,map){
+function createMatch(decks,seed,map,version=rulesVersion){
+ if(version!==rulesVersion&&!evolutionRules(version))throw Error("Unsupported new match rules")
  const rand=randomStream(seed)
  const teams=decks.map(deck=>{
   if(deck.length!==10||new Set(deck).size!==10||deck.some(id=>!Object.hasOwn(fighters,id)))throw Error('Choose ten distinct fighters')
@@ -106,7 +107,8 @@ function createMatch(decks,seed,map){
   for(let i=pile.length-1;i>0;i--){let j=Math.floor(rand()*(i+1));[pile[i],pile[j]]=[pile[j],pile[i]]}
   return {captain:deck[0],pile,played:[],dead:[],losses:0,hand:[deck[0],...pile.splice(0,3)],energy:3}
  })
- return {version:rulesVersion,map,teams,board:{},round:1,marks:[],winner:null}
+ if(version===captainRulesVersion)for(const t of teams)Object.assign(t,{xp:0,rank:1})
+ return {version,map,teams,board:{},round:1,marks:[],winner:null}
 }
 function freeHomes(board,seat,index=boardIndex(board)){
  const homes=[]
@@ -119,9 +121,14 @@ function freeHomes(board,seat,index=boardIndex(board)){
 // Linked shots and signatures keep their own geometry and power.
 function basicPower(u,target){
  const card=cards[u.id],close=card[4]>1&&distance(u.k,target)===1
- return Math.max(1,card[3]+(u.bonus||0)-Number(close))
+ return Math.max(1,card[3]+(u.bonus||0)-Number(close))+rankDamage(u)
 }
 function legal(board,u,round,index=boardIndex(board),hand=index.teams[+u.foe]?.hand||[],aimTiles=[]){
+ const options=standardOrders(board,u,round,index,hand,aimTiles)
+ if(evolutionRules(index.version))fighterKits[baseId(u.id)]?.orders?.(options,u,board,round,index,hand,aimTiles)
+ return options
+}
+function standardOrders(board,u,round,index,hand,aimTiles){
  const {legacy}=index,cards=legacy?priorCards:rosterFor()
  const {id,k,foe}=u,type=baseId(id),[,cost,hp,atk,rng]=cards[id]
  const {tiles,sides}=index,foes=sides[Number(!foe)],friends=sides[Number(foe)]
@@ -193,7 +200,7 @@ function legal(board,u,round,index=boardIndex(board),hand=index.teams[+u.foe]?.h
   for(const v of foes){
    const d=distance(k,v.k)
    if(type==='david'&&d<=9&&cards[v.id][1]>=5)attack(v,3,true)
-   if(type==='robin'&&d<=9&&v.hp<cards[v.id][2])attack(v,3,true)
+   if(type==='robin'&&d<=9&&v.hp<maxHearts(v,cards))attack(v,3,true)
    if(type==='reaper'&&d<=9&&v.hp<=3)attack(v,3,true,{pierce:true})
    if(type==='hercules'&&d===1){
     const back=tiles[offset(v.k,v.k-k)]
@@ -252,6 +259,11 @@ function validate(state,s,plan){
  const team=teams[s],free=freeHomes(board,s,index),taken=new Set(),types=new Set()
  const drops=plan.drops||[],orders={},raw=plan.orders||{}
  let left=team.energy,slots=index.sides[s].length
+ if(plan.promote){
+  const cost=promotionCost(state,s)
+  if(plan.promote!==true||!cost||cost>left)throw Error('Unavailable promotion')
+  left-=cost
+ }
  function claim(k){
   if(taken.has(k))throw Error('Destination reserved')
   taken.add(k)
@@ -293,7 +305,7 @@ function validate(state,s,plan){
  for(const [id,o] of Object.entries(orders))if(o.follow){
   if(state.version===previousRulesVersion||!canFollow(orders,id,o.follow))throw Error('Invalid follow')
  }
- return {orders,drops:drops.map(u=>spawn(u.id,u.k,!!s,cards[u.id][2]))}
+ return {orders,...(plan.promote?{promote:true}:{}),drops:drops.map(u=>spawn(u.id,u.k,!!s,cards[u.id][2]))}
 }
 
 // A revival removes a grave without undoing the earlier defeat.
@@ -309,7 +321,7 @@ function resolveRound(state,raw){
   const pile=t.pile.slice(),hand=t.hand.filter(id=>!scene.spent[i].includes(id))
   const played=t.played.concat(scene.spent[i])
   const dead=scene.dead[i],losses=teamLosses(t,dead)
-  return {captain:t.captain,energy:scene.energy[i],played,pile,hand,dead,losses}
+  return {captain:t.captain,energy:scene.energy[i],played,pile,hand,dead,losses,...scene.progress?.[i]}
  })
  const {winner}=scene,round=state.round
  if(winner===null&&round<12)for(const t of teams){
@@ -326,6 +338,6 @@ function resolveRound(state,raw){
 }
 function publicView(state,s){
  const t=state.teams[s]
- return {map:state.map,round:state.round,marks:state.marks.map(m=>({...m})),board:copyBoard(state.board),
-  hand:t.hand.slice(),seat:s,teams:state.teams.map(t=>({energy:t.energy,played:t.played.slice(),dead:t.dead?.slice()||[],count:t.hand.length,captain:t.captain}))}
+ return {...(evolutionRules(state.version)?{version:state.version}:{}),map:state.map,round:state.round,marks:state.marks.map(m=>({...m})),board:copyBoard(state.board),
+  hand:t.hand.slice(),seat:s,teams:state.teams.map(t=>({energy:t.energy,played:t.played.slice(),dead:t.dead?.slice()||[],count:t.hand.length,captain:t.captain,...(t.rank?{xp:t.xp,rank:t.rank,crossed:(t.crossed||[]).slice()}:{})}))}
 }
