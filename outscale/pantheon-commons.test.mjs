@@ -76,9 +76,101 @@ for (const seat of [0, 1]) {
       equal(p.unit('monster')?.hp, old ? undefined : 3)
       if (!old) {
         p.play([['nightingale', 'walk', 'A2'], ['r-robin', 'hit', 'B3']])
-        equal(p.unit('monster').hp, 2)
+        equal(p.unit('monster').hp, 3)
         equal(p.unit('tin').ready, false)
       }
+    }
+  })
+
+  check('Florence can fight and heal, targeting by HP, progress and upper row before movement', () => {
+    const line = {
+      nightingale: ['C3', {ready: false}], monster: ['C4', {hp: 2}], mulan: ['C2', {hp: 2}],
+      robin: ['D4', {hp: 2}], 'r-monster': 'D3',
+    }
+    const p = table('nightingale', line, 3)
+    const scene = p.play([['nightingale', 'hit', 'D3'], ['robin', 'walk', 'E4']])
+    deepEqual(scene.heals, {[key('robin')]: 1})
+    equal(scene.shields[key('robin')], 1)
+    equal(scene.damage[key('r-monster')], 2)
+    equal(p.unit('nightingale').ready, false)
+    const q = table('nightingale', {...line, robin: 'D4'}, 3)
+    deepEqual(q.play([['nightingale', 'walk', 'B3']]).heals, {[key('mulan')]: 1})
+    const r = table('nightingale', line, 3)
+    deepEqual(r.play().heals, {[key('monster')]: 1, [key('mulan')]: 1})
+    const t = table('nightingale', {...line, nightingale: 'C3'}, 3)
+    const charge = t.play([['nightingale', 'use', 'C4']])
+    deepEqual(charge.heals, {[key('monster')]: 3})
+    equal(charge.shields[key('monster')], 1)
+    equal(charge.shields[key('mulan')], undefined)
+  })
+
+  check('A moving Florence can keep David alive for two shots. An out-of-range Hold cannot', () => {
+    const board = {
+      tin: ['C3', {ready: false}], nightingale: ['B2', {ready: false}],
+      david: ['B3', {hp: 1}], 'r-robin': 'B5',
+    }
+    const arrow = ['r-robin', 'hit', 'B3']
+    for (const moving of [false, true]) {
+      const p = table('mulan', board, 1)
+      p.play([['nightingale', 'walk', 'C2'], arrow])
+      equal(p.unit('david').hp, 1)
+      p.play(moving ? [['nightingale', 'walk', 'D2'], arrow] : [arrow])
+      equal(p.unit('david')?.hp, moving ? 1 : undefined)
+    }
+  })
+
+  check('Public playback hides the target of support during a secret step', () => {
+    const p = table('mulan', {tin: 'C3', invisible: 'C4'}, 1)
+    const scene = p.play([['invisible', 'use', 'D4']])
+    const gifts = viewer => core.sceneFor(scene, viewer).events.filter(e => e.phase === 'support')
+    deepEqual(gifts(seat), [{phase: 'support', id: key('tin'), target: key('invisible'), shield: 1}])
+    deepEqual(gifts(1 - seat), [])
+  })
+
+  check('Tin picks one vulnerable neighbor, then protects the group at IV', () => {
+    const line = {tin: 'C3', monster: ['B3', {hp: 2}], mulan: ['D3', {hp: 1}], robin: 'C4'}
+    for (const rank of [1, 3, 4]) {
+      const p = table('tin', line, rank)
+      const scene = p.play()
+      equal(scene.shields[key('mulan')], rank === 1 ? 1 : 2)
+      equal(scene.shields[key('monster')], rank === 4 ? 2 : undefined)
+      equal(scene.shields[key('robin')], rank === 4 ? 2 : undefined)
+      const gifts = scene.events.filter(e => e.phase === 'support')
+      equal(gifts.length, rank === 4 ? 3 : 1)
+      assert.ok(gifts.every(e => e.id === key('tin') && e.shield > 0))
+    }
+  })
+
+  check('Leonidas covers a column before III. Alexander protects a parallel march two rows away', () => {
+    const line = {leonidas: ['C3', {ready: false}], mulan: 'D3', monster: 'C2', robin: 'C5'}
+    const p = table('leonidas', line, 2)
+    deepEqual(p.play().shields, {[key('monster')]: 1})
+    deepEqual(p.play([], true).shields, {[key('monster')]: 1, [key('mulan')]: 1, [key('robin')]: 1})
+    for (const kind of ['walk', 'use']) {
+      const q = table('alexander', {alexander: 'B3', mulan: 'B5', robin: 'B6'}, 1)
+      const scene = q.play([['alexander', kind, 'C3'], ['mulan', 'walk', 'C5'], ['robin', 'walk', 'C6']])
+      deepEqual(scene.shields, {[key('mulan')]: kind === 'use' ? 2 : 1})
+    }
+  })
+
+  check('Napoleon covers a sidestep, Tinker protects an advance without requiring a clash', () => {
+    const p = table('napoleon', {napoleon: 'B2', mulan: 'C3', 'r-monster': 'D3'})
+    const scene = p.play([['napoleon', 'use', 'C3'], ['mulan', 'walk', 'C4']])
+    equal(scene.shields[key('mulan')], 1)
+    equal(p.unit('r-monster').hp, 5)
+    equal(p.unit('napoleon').ready, true)
+    const q = table('tinker', {tinker: ['B2', {ready: false}], mulan: 'C3'}, 3)
+    equal(q.play([['mulan', 'walk', 'D3']]).shields[key('mulan')], 1)
+    equal(q.unit('mulan').aegis, 0)
+  })
+
+  check('IV restores a spent signature even when its next recharge condition is absent', () => {
+    for (const id of ['ahab', 'blackbeard', 'david', 'earhart', 'leonidas', 'napoleon', 'nightingale', 'robin', 'tinker']) {
+      const p = table(id, {[id]: ['B3', {ready: false}]}, 3)
+      p.play([[id, 'walk', 'C3']])
+      equal(p.unit(id).ready, false, id)
+      p.play([[id, 'walk', 'D3']], true)
+      equal(p.unit(id).ready, true, id)
     }
   })
 
@@ -318,6 +410,8 @@ for (const seat of [0, 1]) {
     equal(q.play([], true).shields[key('mulan')], 2)
     equal(q.unit('mulan').ready, true)
     q.play([['mulan', 'use', 'D4']])
+    equal(q.unit('mulan').ready, false)
+    q.play()
     equal(q.unit('mulan').ready, true)
   })
 

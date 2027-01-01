@@ -39,12 +39,21 @@ function exchange(state,plans,record=true){
   work[id].ready=false
   if(record)fired.push(id)
  }
+ // Label grants separately from damage actually blocked. Only recorded
+ // trial exchanges need source information for the lab and replay.
+ let supporter=null
  function heal(id,n){
   const v=work[id],add=Math.min(n,maxHearts(v,cards)-v.hp)
   v.hp+=add
-  if(add){v.healed=true;heals[id]=(heals[id]||0)+add}
+  if(add){
+   v.healed=true;heals[id]=(heals[id]||0)+add
+   if(supporter&&supporter!==id)event('support',supporter,{target:id,heal:add})
+  }
  }
- function shield(id,n){shields[id]=(shields[id]||0)+n}
+ function shield(id,n){
+  shields[id]=(shields[id]||0)+n
+  if(supporter&&supporter!==id&&n)event('support',supporter,{target:id,shield:n})
+ }
  function mark(id,kind,data={}){
   if(round>=20)return
   if(timed&&['palm','hammer','odin'].includes(kind)){
@@ -99,6 +108,7 @@ function exchange(state,plans,record=true){
  const direct=v=>!gone.has(v)&&!stone.has(v)
  for(const {id,o,type,v,u} of casts){
   const s=+u.foe
+  if(record&&evolved)supporter=id
   switch(type){
   case 'odysseus':case 'anubis':
    if(!casts.some(c=>c.id!==id&&(c.o.passenger||c.o.revive)&&c.o.k===o.k)){
@@ -130,6 +140,7 @@ function exchange(state,plans,record=true){
    for(const t of original)if(t.foe===u.foe&&distance(u.k,t.k)<=(legacy?1:4))shield(t.id,legacy?(t.id===id?3:2):4)
    break
   case 'alexander':
+   if(evolved)break // Trial marches share one formation check in the kit.
    for(const t of original)if(t.foe===u.foe&&X(t.k)===X(u.k)&&distance(t.k,u.k)===1&&orders[t.id]?.to===t.k+forward(u))shield(t.id,2)
    break
   case 'michael':shield(v,legacy?2:4);wings[v]=id;break
@@ -151,12 +162,14 @@ function exchange(state,plans,record=true){
   }
   }
  }
+ supporter=null
  // A kit only receives units present at planning. New summons are never actors or targets.
  // Hook order depends on starting tiles, independent of private order insertion order.
  const kitActors=evolved?original.slice().sort((a,b)=>a.k-b.k):[]
  const banked={}
  function carry(id,n){
   banked[id]=(banked[id]||0)+n
+  if(supporter&&supporter!==id&&n&&round<20)event('support',supporter,{target:id,carry:n})
  }
  const context=evolved?{state,round,board,work,orders,original,casts,marks,shield,heal,event,mark,
    active,holding,basic,skill,stone,gone,trigger,power,shields,redirect,ko,entered,clashes,
@@ -164,8 +177,10 @@ function exchange(state,plans,record=true){
  function kitPhase(phase){
   for(const a of kitActors){
    const kit=fighterKits[typeOf(a.id)]
+   if(record)supporter=a.id
    kit?.[phase]?.(context,work[a.id])
   }
+  supporter=null
  }
  if(evolved)kitPhase('protect')
  const opening=record?{...copyBoard(board),...Object.fromEntries(drops.map(d=>[d.id,d]))}:null
@@ -709,7 +724,7 @@ function exchange(state,plans,record=true){
     for(const a of original)if(a.foe!==u.foe){
      const k=work[a.id].k
      if((!first&&type==='cerberus'&&inBiteZone(u,k,legacy))||
-        type==='napoleon'&&progressOf(t)<progressOf(board[v])&&distance(k,o.k)===1||
+        type==='napoleon'&&(progressOf(t)<progressOf(board[v])||evolved&&X(t.k)===X(o.k)&&t.k!==o.k)&&distance(k,o.k)===1||
         type==='mowgli'&&visited.get(o.k)===a.id)late(id,a.id,n,type)
     }
     break

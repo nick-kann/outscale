@@ -4,15 +4,25 @@ const assert=require('node:assert/strict')
 const c=require('../board/core.cjs')
 const decks=require('../board/captain-decks.json')
 const [method='lookahead',shard=0,shards=1]=process.argv.slice(2)
-const sources={nightingale:'protect',santa:'end',tin:'protect',alexander:'protect'}
-const counters=()=>({turns:0,holds:0,heal:0,healRounds:0,shield:0,shieldRounds:0,lessLoss:0,lessLossRounds:0})
+const sources={nightingale:'protect',santa:'end',tin:'protect',leonidas:'protect',alexander:'protect'}
+const counters=()=>({turns:0,holds:0,heal:0,healRounds:0,mobileHeal:0,shield:0,shieldRounds:0,lessLoss:0,lessLossRounds:0})
 if(method==='summary'){
  const {readFileSync}=require('node:fs')
- const games=process.argv.slice(3).flatMap(file=>readFileSync(file,'utf8').trim().split('\n').map(line=>JSON.parse(line)))
+ const input=process.argv.slice(3).flatMap(file=>readFileSync(file,'utf8').trim().split('\n').map(line=>JSON.parse(line)))
+ const games=input.filter(g=>g.stats),original=input.filter(g=>g.mode==='captains')
+ assert(games.length)
  for(const level of new Set(games.map(g=>g.method))){
   const rows=games.filter(g=>g.method===level)
   assert.equal(rows.length,28)
   assert.equal(new Set(rows.map(g=>g.seed+'-'+g.flip)).size,28)
+  // When the main trial is supplied, require every replay to match its
+  // original duel before using the measurements.
+  if(original.length)for(const g of rows){
+   const matches=original.filter(r=>r.method===level&&r.seed===g.seed&&r.flip===g.flip)
+   assert.equal(matches.length,1)
+   const [r]=matches
+   assert.deepEqual([r.winner,r.round,r.players.map(p=>p.deck)],[g.winner,g.round,g.names])
+  }
   for(const id of Object.keys(sources)){
    const logs=rows.map(g=>g.stats[id]),totals=counters()
    for(const p of logs)for(const k of Object.keys(totals))totals[k]+=p[k]
@@ -44,9 +54,10 @@ function play(names,deal,flip){
    const p=stats[id]
    p.turns++
    if(held)p.holds++
-   // Exclude charged casts. Isolate the recurring team effect. Suppress
-   // only its shield in a second resolution of the same locked round.
-   if(scene.orders[key]?.skill)continue
+   // Exclude signatures. Santa's row heal and Leonidas's passive run in
+   // separate hooks from their casts, so keep those even on a cast turn.
+   // Remove only this source's recurring team shield in the replay.
+   if(scene.orders[key]?.skill&&!['santa','leonidas'].includes(id))continue
    const kit=c.fighterKits[id],hook=kit[phase]
    let healed=0,shielded=0
    kit[phase]=(ctx,u)=>{
@@ -64,6 +75,7 @@ function play(names,deal,flip){
     const replay=c.resolveRound(state,raw)
     if(!shielded)assert.deepEqual(replay.next,next)
     const prevented=damage(replay.scene,seat)-damage(scene,seat)
+    if(!held)p.mobileHeal+=healed
     p.heal+=healed
     p.healRounds+=Number(healed>0)
     p.shield+=shielded

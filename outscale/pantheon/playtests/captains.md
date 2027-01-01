@@ -1,5 +1,7 @@
 # Captain Lab · first balance review
 
+**Historical results.** [The second pass](captains-2.md) supersedes these cards and tests. Use [the first revision](https://github.com/nick-kann/outscale/tree/75f97a3a9dc4f793104bcf5ac07145b354ca4190) for the replay and simulation commands on this page.
+
 **Keep 3 income, five active slots, ten cards and 20 rounds for human testing.** Promotions reduced wasted energy without increasing median match length. Expensive teams remain strong. A cheap fighter can take the field on round one and still leave enough energy for Zeus on round three.
 
 [Play the solo lab](../board/README.md#build-and-play) · [Rules](../captains.md) · [Eight decks](../board/captain-decks.json) · [Detailed results](captain-results.json)
@@ -84,7 +86,7 @@ The follow-up kept all ten cards and swapped which card started guaranteed. Each
 | Tin shielding the teammate behind him | 3 shield granted, 0 less HP lost | 10 shield granted, 0 less HP lost |
 | Alexander’s ordinary march | 0 shield in 5 games fielded | 0 shield in 2 games fielded |
 
-Florence held on 38 of 441 available turns. Tin granted his shield on 13 of 281 turns. These bots seldom lined up behind him or held beside an injured fighter. Napoleon is outside the preset. Alexander had little play time. The [two-round position with David](../support.md#five-teammates-with-repeatable-support-at-base) shows how much stronger a deliberate formation can be.
+Florence held on 38 of 441 available turns. Tin granted his shield on 13 of 281 turns. These bots seldom lined up behind him or held beside an injured fighter. Napoleon is outside the preset. Alexander had little play time. The [two-round position with David](../support.md#six-teammates-with-repeatable-support-at-base) shows how much stronger a deliberate formation can be.
 
 **Design read.** Test access to support before raising its numbers. An extra point of healing cannot help on rounds when the healer needs to advance. Try a human session with a small preview of who will receive support. Compare the current Florence with a version that heals one nearby wounded teammate for 1 on a normal step. Keep her stronger group heal on Hold. Consider this a proposed experiment. The earlier III variant allowed healing on any non-Hold order.
 

@@ -25,13 +25,18 @@ with sync_playwright() as pw:
         settled()
         assert page.locator('#catalog button').count() == 90
         tap('results')
-        assert '1,508' in page.locator('dialog').inner_text()
+        assert '1,620' in page.locator('dialog').inner_text()
+        assert 'Can healers keep up?' in page.locator('dialog').inner_text()
+        assert page.locator('dialog').evaluate('d => d.scrollWidth <= d.clientWidth')
         page.locator('dialog form button').tap()
+        page.locator('#revised').check()
+        assert page.locator('#catalog button').count() == 22
+        page.locator('#revised').uncheck()
         page.locator('#changed').check()
-        assert page.locator('#catalog button').count() == 28
+        assert page.locator('#catalog button').count() == 29
         page.locator('#search').fill('Florence')
         tap('view nightingale')
-        assert 'Whenever you Hold' in page.locator('#card').inner_text()
+        assert 'On a step or basic' in page.locator('#card').inner_text()
         tap('replace')
         tap('swap pigs')
         tap('captain')
@@ -67,6 +72,26 @@ with sync_playwright() as pw:
         assert page.locator('[data-do="lock"]').count() == 0
         tap('exit')
         assert page.locator('#catalog button').count() == 1
+        # A plan with no orders still previews passive support. Compare
+        # the grants with the actual log after locking the round.
+        page.locator('#preset').select_option('Infirmary')
+        tap('start')
+        page.evaluate("""() => {
+            duel.round = 6
+            for(const [id,k] of [['nightingale',15],['mulan',16],['tin',17]]){
+                const v=duel.board[id]=spawn(id,k,false)
+                if(id==='mulan')v.hp=1
+                duel.teams[0].played.push(id)
+            }
+            battle()
+        }""")
+        settled()
+        preview = page.locator('#support').inner_text()
+        assert '1 shield' in preview and '+1 HP' in preview
+        tap('lock')
+        settled()
+        actual = page.locator('main details[open]').inner_text()
+        assert '1 shield' in actual and '+1 HP' in actual
         page.close()
         print(w, 'passed', flush=True)
     browser.close()

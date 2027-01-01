@@ -7,8 +7,8 @@ import {chargeCase} from './pantheon/board/tests/charges.mjs'
 const {Legendary,Rare}=createRequire(import.meta.url)('./pantheon/board/rarities.json')
 const eq=assert.deepEqual
 const tile=s=>c.at(s.charCodeAt(0)-65,Number(s[1])-1)
-const skills=(state,id)=>c.legal(state.board,state.board[id],state.round,
- c.boardIndex(state.board,state.marks,state.teams,null,state.version))
+const skills=(state,id,aim=[])=>c.legal(state.board,state.board[id],state.round,
+ c.boardIndex(state.board,state.marks,state.teams,null,state.version),undefined,aim)
 const cast=(k,extra)=>({skill:true,...(k?{k:tile(k)}:{}),...extra})
 const step=k=>({kind:'walk',k:tile(k)})
 const hit=k=>({kind:'hit',k:tile(k)})
@@ -30,7 +30,7 @@ function play(state,choices={},promotion=-1){
  const plans=[{orders:{}},{orders:{}}]
  if(promotion>=0)plans[promotion].promote=true
  for(const [id,pick] of Object.entries(choices)){
-  const o=skills(state,id).find(o=>!!o.skill===!!pick.skill&&Object.keys(pick).every(k=>o[k]===pick[k]))
+  const o=skills(state,id,pick.tileShot?[pick.k]:[]).find(o=>!!o.skill===!!pick.skill&&Object.keys(pick).every(k=>o[k]===pick[k]))
   assert.ok(o,id+' '+JSON.stringify(pick))
   plans[+state.board[id].foe].orders[id]=o
  }
@@ -178,13 +178,14 @@ test('Merlin needs a real escape to earn another blink, while Michael guards a f
  const defended=play(m,{'r-robin':hit('C3')}).scene
  eq(defended.shields.mulan+defended.blocked.mulan,4)
 })
-test('Santa heals his row on Hold, then three rows, while gifts heal and guard specific recipients',()=>{
+test('Santa heals his final row even after moving or giving a gift',()=>{
  const s=setup(1,[['santa','A3'],['mulan','E3',1],['arthur','C2',2],['robin','D6',1]])
  eq(play(s).scene.heals,{mulan:1})
+ eq(play(s,{santa:step('A2')}).scene.heals,{arthur:1})
  s.board.santa.rank=4
  eq(play(s).scene.heals,{mulan:1,arthur:1})
  const {scene}=play(s,{santa:cast('E3')})
- eq(scene.heals,{mulan:2})
+ eq(scene.heals,{mulan:3,arthur:1})
  eq(scene.shields.mulan,3)
 })
 test('Thor cannot throw twice while his hammer is still in flight',()=>{
@@ -197,12 +198,13 @@ test('Thor cannot throw twice while his hammer is still in flight',()=>{
  eq(play(warning).next.board.thor.ready,true)
 })
 
-test('Achilles wins a lone trade, but bringing a second adjacent enemy breaks the duel',()=>{
+test('Achilles blocks his trading partner while a second attacker still deals damage',()=>{
  const s=setup(4,[['achilles','C4'],['r-hercules','D4']])
  const trade={achilles:hit('D4'),'r-hercules':hit('C4')}
  eq(play(s,trade).scene.damage,{'r-hercules':7})
  s.board['r-mulan']=c.spawn('mulan',tile('C3'),true)
- eq(play(s,trade).scene.damage,{'r-hercules':5,achilles:4})
+ eq(play(s,trade).scene.damage,{'r-hercules':7})
+ eq(play(s,{...trade,'r-mulan':hit('C4')}).scene.damage,{'r-hercules':7,achilles:2})
 })
 test('Arthur rewards synchronized advances and Joan rewards the allies still ahead',()=>{
  const s=setup(4,[['arthur','B2'],['mulan','B3'],['robin','B4'],['r-monster','D4']])
@@ -355,4 +357,40 @@ test('A late hammer never returns and a late landing cannot be a blocked Wave',(
  const p=setup(4,[['poseidon','B2'],['r-monster','D2'],['r-mulan','E4']])
  const {scene}=play(p,{poseidon:cast('D2',{choice:'Push · Vertical'}),'r-mulan':cast('D3')})
  eq(scene.damage,{'r-monster':2})
+})
+
+test('Merlin covers a single shot, Michael shields an injured frontliner above 2 HP',()=>{
+ const s=setup(3,[['merlin','A1'],['mulan','C3'],['r-robin','E3']])
+ eq(play(s,{'r-robin':hit('C3')}).scene.blocked.mulan,1)
+ const m=setup(3,[['michael','C3'],['monster','C4',6],['mulan','B3']])
+ eq(play(m).scene.shields,{monster:2})
+})
+test('Arthur and Joan can guard an advance while standing still. Odysseus rewards regrouping',()=>{
+ const s=setup(4,[['arthur','B2'],['robin','B3'],['r-monster','D3']])
+ eq(play(s,{robin:step('C3')}).next.board.robin.aegis,2)
+ eq(play(s,{robin:hit('D3')}).scene.damage['r-monster'],3)
+ const j=setup(4,[['joan','B2'],['mulan','D2',1]])
+ const {next}=play(j)
+ eq([next.board.mulan.hp,next.board.mulan.aegis],[1,1])
+ const o=setup(4,[['odysseus','B2'],['mulan','C3']])
+ eq(play(o,{mulan:step('B3')}).next.board.mulan.aegis,1)
+ eq(play(o).next.board.mulan.aegis,0)
+})
+test('Winged Monkeys can pick a single opponent, IV also hits crowded rows once each',()=>{
+ const s=setup(1,[['witch','A1'],['r-mulan','C4'],['r-robin','E2'],['r-monster','D3'],['r-joan','C3']])
+ const pick={witch:cast('C4')}
+ eq(play(s,pick).scene.damage,{'r-mulan':2})
+ s.board.witch.rank=4
+ eq(play(s,pick).scene.damage,{'r-mulan':2,'r-monster':3})
+ eq(play(s,{witch:cast('D3')}).scene.damage,{'r-monster':3})
+})
+test('Anubis empowers a neighbor of a friendly grave. Poseidon punishes a predicted step',()=>{
+ const s=setup(4,[['anubis','A1'],['robin','C3'],['r-monster','E3']])
+ s.marks=[{kind:'grave',k:tile('C4'),foe:false,id:'mulan'}]
+ eq(play(s,{robin:hit('E3')}).scene.damage['r-monster'],4)
+ s.marks[0].foe=true
+ eq(play(s,{robin:hit('E3')}).scene.damage['r-monster'],2)
+ const p=setup(3,[['poseidon','B2'],['r-monster','D3']])
+ const shot={poseidon:{...hit('D2'),tileShot:true},'r-monster':step('D2')}
+ eq(play(p,shot).scene.damage['r-monster'],c.cards.poseidon[3]+3)
 })

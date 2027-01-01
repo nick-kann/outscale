@@ -149,10 +149,16 @@ function orderWeight(u,o,board,style,round,marks,index,exposed){
  const wait=style===styles.build&&round<=3&&adv>=1&&us.length<3&&!pressure
  let val=(a-adv)*(wait?-1:style.advance*2.7)+(o.kind==='hold'&&wait?2:0)
  if(!o.skill&&o.kind==='walk'&&adv<2&&a<adv)val-=2
- if(evolutionRules(index.version)&&o.kind==='hold'){
+ if(evolutionRules(index.version)&&!o.skill){
   const type=baseId(u.id)
-  if(type==='nightingale'||type==='santa')for(const v of us)
-   if(v!==u&&hurt(v)&&(type==='santa'?Y(v.k)===Y(u.k):distance(v.k,u.k)===1))val+=4
+  // Value only public formation opportunities. Keep the normal incentive
+  // to cross, especially when no teammate needs care.
+  if(type==='nightingale'){
+   const patients=us.filter(v=>v!==u&&hurt(v)&&distance(v.k,u.k)<=4)
+   const n=o.kind==='hold'?patients.filter(v=>distance(v.k,u.k)===1).length:Number(patients.length>0)
+   val+=4*n
+  }
+  if(type==='santa'&&o.to!=null)for(const v of us)if(v!==u&&hurt(v)&&Y(v.k)===Y(k))val+=3
  }
  if(o.skill)val+=signatureValue(u,o,board,index)-2
  for(const m of marks)if(m.foe!==u.foe){

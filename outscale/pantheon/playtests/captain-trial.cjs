@@ -4,23 +4,18 @@ const c=require('../board/core.cjs')
 const decks=require('../board/captain-decks.json')
 const [method='lookahead',mode='captains',shard='0',shards='1']=process.argv.slice(2)
 const version={live:c.rulesVersion,bases:c.baseTrialVersion,captains:c.captainRulesVersion,
- tuning:c.captainRulesVersion,swap:c.captainRulesVersion,tempo:c.captainRulesVersion,screen:c.captainRulesVersion,bank:c.captainRulesVersion}[mode]
+ recheck:c.captainRulesVersion,tuning:c.captainRulesVersion,swap:c.captainRulesVersion,tempo:c.captainRulesVersion,screen:c.captainRulesVersion,bank:c.captainRulesVersion}[mode]
 assert(version&&+shard>=0&&+shard<+shards)
 const names=Object.keys(decks),ids=Object.keys(c.fighters).sort()
 // Isolated sensitivity checks. These edits live only inside this process.
 // No rival in this panel has Mulan or Florence as captain.
 if(mode==='tuning'){
- c.fighterKits.mulan.end=(ctx,u)=>{
-  if(u.rank===4&&(ctx.promoted.has(u.id)||!ctx.used.has(u.id)))u.ready=true
- }
+ // Keep the other second-pass rules. Restore every-turn Flank or require
+ // Hold for recurring Florence care. The three opponents use neither leader.
+ c.fighterKits.mulan.end=(ctx,u)=>{if(u.rank===4)u.ready=true}
  const original=c.fighterKits.nightingale.protect
  c.fighterKits.nightingale.protect=(ctx,u)=>{
-  original(ctx,u)
-  if(u.rank>=3&&ctx.active(u.id)&&!ctx.holding(u.id)){
-   const ally=ctx.original.filter(v=>v.id!==u.id&&v.foe===u.foe&&c.distance(v.k,u.k)<=4)
-    .sort((a,b)=>a.hp-b.hp||a.k-b.k).find(v=>ctx.work[v.id].hp<c.maxHearts(ctx.work[v.id]))
-   if(ally)ctx.heal(ally.id,1)
-  }
+  if(u.rank==null||ctx.holding(u.id)||ctx.skill(u.id))original(ctx,u)
  }
 }
 const blank=()=>({orders:{},drops:[]})
@@ -66,6 +61,12 @@ function match(a,b,deal,flip,bank=false){
   teams.forEach((t,s)=>{
    const p=players[s^flip],id=(s?'r-':'')+p.cap
    if(scene.spent[s].includes(p.cap))p.entry=round
+   if(mode==='recheck'&&!(s^flip)){
+    // Separate earning enough XP from getting a turn to spend it.
+    p.xp=next.teams[s].xp
+    p.couldAscend=!!p.couldAscend||c.promotionCost(state,s)===3&&t.energy>=3
+    p.fell=!!p.fell||scene.fallen.includes(id)
+   }
    p.spent+=t.energy-scene.energy[s]
    if(round<12&&next.winner===null)p.overflow+=Math.max(0,scene.energy[s]-6)
    if(round===12)p.banked=scene.energy[s]
@@ -90,19 +91,30 @@ let n=0
 function pair(a,b,deal,bank=false){
  for(const flip of [0,1])if(n++%+shards===+shard)console.log(JSON.stringify(match(a,b,deal,flip,bank)))
 }
+function mulanLeads(team){
+ const d=decks[team].slice(),name=team+'Mulan'
+ d[d.indexOf('mulan')]=d[0]
+ d[0]='mulan'
+ decks[name]=d
+ return name
+}
 if(mode==='screen'){
  // Rotate every fighter through the captain slot against the same opposition.
  for(const [j,id] of ids.entries()){
   decks[id]=[id,...decks.Vanguard.filter(t=>t!==id)].slice(0,10)
   for(let d=0;d<2;d++)pair(id,'Commons',j*2+d)
  }
+}else if(mode==='recheck'){
+ // Follow up the biggest captain-swap gap on fresh deals against the
+ // entire field. Four deals per rival, split evenly between both maps.
+ const partner=mulanLeads('Infirmary')
+ let deal=1400
+ for(const rival of names)if(rival!=='Infirmary')for(let i=0;i<4;i++,deal++)
+  for(const team of ['Infirmary',partner])pair(team,rival,deal)
 }else if(mode==='swap'||mode==='tuning'){
  // Change only the captain and the recruit who occupies their former slot.
  for(const team of ['Commons','Infirmary']){
-  const partner=team+'Mulan',d=decks[team].slice()
-  d[d.indexOf('mulan')]=d[0]
-  d[0]='mulan'
-  decks[partner]=d
+  const partner=mulanLeads(team)
   for(let i=0;i<18;i++)for(const name of (mode==='tuning'&&team==='Commons'?[partner]:[team,partner]))
    pair(name,['Olympus','Warband','Harvest'][i%3],1200+i)
  }

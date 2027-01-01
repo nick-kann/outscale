@@ -184,4 +184,4 @@ Aim for a duel within ten minutes after learning. Measure thinking and playback 
 
 **Local Captain Lab.** [Captain progression and fighter reworks](captains.md) replaces the earlier automatic round upgrades and stat-only progression proposals. The team earns XP through one of three class triggers. Players spend energy to promote their fielded captain. Each fighter has a unique Awakening at III and Ascension at IV. Design both alongside the base ability so the fighter also has a job in the other nine deck slots.
 
-The [first comparison](playtests/captains.md) keeps the board, deck, income and deadlines constant. See the [earlier timing estimates](captains.md#why-test-these-numbers) for the original rationale.
+The [first comparison](playtests/captains.md) and [second ability pass](playtests/captains-2.md) keep the board, deck, income and deadlines constant. See the [earlier timing estimates](captains.md#why-test-these-numbers) for the original rationale.

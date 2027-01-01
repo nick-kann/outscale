@@ -1,6 +1,6 @@
 # Pantheon captain progression and fighter reworks
 
-**Playable solo experiment.** [Build and open Captain Lab](board/README.md#build-and-play) to try any of the 90 fighters or [read the bot results](playtests/captains.md). The [live game](board/RULES.md) and friend rooms still create v12 matches. Keep their card tables and saved rules intact.
+**Playable solo experiment.** [Build and open Captain Lab](board/README.md#build-and-play) to try any of the 90 fighters or [read the bot results](playtests/captains-2.md). The [live game](board/RULES.md) and friend rooms still create v12 matches. Keep their card tables and saved rules intact.
 
 [Backlog](../roadmap.md#devlog-and-backlog) · [Shared board handoff](PANTHEON-HANDOFF.md) · [Current match settings](board-design.md#match-settings)
 
@@ -13,7 +13,7 @@
 
 ## First fighter drafts
 
-The first six drafts became working kits. The roster browser shows price, base stats, XP condition, all four ranks, partners and a counter. Filter by rarity or class, or check **Show reworked base abilities only** to see all 28 mechanical changes. Expand **Compare with v12** on a changed card. The Genie also has a wording clarification.
+The first six drafts became working kits. The roster browser shows price, base stats, XP condition, all four ranks, partners and a counter. Filter by rarity or class, or check **Show reworked base abilities only** to see all 29 mechanical changes from v12. Use **Updated in pass two** for the latest 22 fighters, including captain-only changes. Expand **Compare with v12** on a changed card. The Genie also has a wording clarification.
 
 | Roster | First deck to try | Source |
 |---|---|---|
@@ -23,7 +23,24 @@ The first six drafts became working kits. The roster browser shows price, base s
 
 **Keep the fantasy easy to read.** Start from one thing the fighter does well. Make the next form reward that same play, and give the rival an answer they can find on the board. Reaper’s additional resource buys a decision between sustained attack and a delayed strike. Most fighters can get by with a familiar action, positioning or timing.
 
-**Make support repeatable.** [Five ordinary recruits](support.md) can heal or shield teammates repeatedly. Florence and Santa tend wounded teammates on Hold. Tin guards the fighter behind him, Alexander protects a coordinated advance and Napoleon covers a retreat. Several captains unlock additional support at III or IV. [The Infirmary replays](playtests/captains.md#how-often-did-support-matter) show that the bots rarely maintain these formations. Test how often people use them before adjusting strength.
+**Make support repeatable.** [Six ordinary recruits](support.md) can heal or shield teammates repeatedly. Let a healer help while the team advances. Holding position can still pay more when several allies are hurt. Use the forecast to decide whether to risk a formation and the [replay measurements](playtests/captains-2.md#support-in-56-infirmary-games) to distinguish a grant from HP actually saved.
+
+## Second pass
+
+A condition should reward something the team already wants to do. If a fighter needs an opponent to cooperate, give them useful work on ordinary turns too. At IV, a spent signature should have time to matter. An immediate refresh buys one use, with a stronger condition for earning another. Keep a response window when a repeatable ability can cross the goal.
+
+| Fighters | Change to test |
+|---|---|
+| Florence Nightingale, Santa Claus | Florence treats one ally while moving or attacking and a group on Hold. Santa heals his final row every round. |
+| Tin Woodman, Leonidas | Tin chooses the lowest-HP neighbor. Leonidas guards the teammates above and below him even without a promotion. Both gain wider coverage. |
+| Alexander, Napoleon, Tinker Bell | March within 2, sidestep under covering fire or use Tinker’s III shield on an advance. A collision is a bonus for Tinker at IV. |
+| Arthur, Joan, Odysseus | Arthur can guard an advance from a fixed position. Joan shields the front line even when she stays behind. Odysseus rewards finishing a step beside an ally with a bigger reward for following. |
+| Merlin, Michael | Merlin protects against the first named basic and one more. Michael shields adjacent allies at any amount of missing HP. |
+| Ahab, Blackbeard, David, Earhart, Robin Hood | Ascending readies a spent signature. Keep the individual conditions for subsequent refreshes. Florence, Leonidas, Napoleon and Tinker also gain an immediate refresh. |
+| Achilles, Anubis, Poseidon, Wicked Witch | Achilles wins a trade even in a crowd. Anubis also empowers neighbors of friendly graves. Poseidon punishes movement. Winged Monkeys can hit a lone enemy and still reward a crowded row. |
+| Mulan | IV readies Flank. After a use at IV, leave one intervening round for the rival to react. |
+
+The six Mythics keep their first-pass kits. Economy, classes, timing and limits stay fixed for the comparison. The lab uses `pantheon-captains-2` and `pantheon-bases-2`. The [first experiment](playtests/captains.md) remains available for comparison.
 
 ## Progression to test
 
@@ -60,7 +77,7 @@ Exploratory Hard bot trials used [v12 at d15d0eb](https://github.com/nick-kann/o
 
 ## Balance and playtesting
 
-- [Measured results, trial commands and limits](playtests/captains.md) cover both maps, seat swaps, base-only comparisons, paid progression, early spending and a captain swap. Current bots can reserve a promotion and compare it with recruiting. They still use general tactics.
+- [Measured results, trial commands and limits](playtests/captains-2.md) cover both maps, seat swaps, base-only comparisons, paid progression, early spending and a captain swap. Current bots can reserve a promotion and compare it with recruiting. They still use general tactics.
 - Ask human players to explain the rival’s next evolution, point out a counter and name a summon they delayed. Try spending a signature early. Check that the upgrade still matters. Compare Florence and Mulan with identical teammates.
 - The local page offers both opponents’ card details, manual planning, an editable suggested plan and per-round public snapshots. It has no account storage, online play, matchmaking or animated effects. The experiment leaves the deployed room protocol unchanged.
 

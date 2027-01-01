@@ -79,6 +79,7 @@ dialog .buttons{margin:7px 0}
 .cap small{font-size:12px}
 .notice{color:#ffbd91}
 #orders{margin:8px 0;min-height:42px}
+#support{margin:6px 0;padding:6px 9px;border-left:2px solid var(--accent);background:#191a21}
 #orders .buttons{margin-top:6px}
 details{padding:8px 0;font-size:14px}
 summary{cursor:pointer;color:var(--accent)}

@@ -138,7 +138,7 @@ const captainPage=read('captain-lab.html')
  .replace('/*DATA*/',()=>[
    'const sprites='+images('.png'), 'const portraits='+images('.webp'),
    'const tiers='+js(rarity), 'const presets='+js(readJSON('captain-decks.json')),
-   'const trials='+js(readJSON('../playtests/captain-results.json')),
+   'const trials='+js(readJSON('../playtests/captain-results-2.json')),
    core.source,read('captain-lab.js')].join('\n'))
  .replace('</body>',()=>license+'</body>')
 mkdirSync(join(root,'dist/captains'),{recursive:true})

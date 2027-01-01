@@ -18,12 +18,12 @@ const legendKits={
  anubis:{
   class:'Commander',
   awaken:'Each teammate who falls gives Anubis and every surviving teammate 1 shield next round.',
-  ascend:'Your team gets +2 basic damage while standing on a friendly grave.',
+  ascend:'Your team gets +2 basic damage on or adjacent to a friendly grave.',
   plan:'Trade David or Werewolf in a useful lane. Take their place before reviving them.',
-  counter:'Stand on the grave yourself or pull the attacker away.',
+  counter:'Pull the attacker away or fight in a different lane.',
   protect(c,u){
    if(u.rank!==4||!crownLive(c,u))return
-   for(const v of [u,...crownTeam(c,u)])if(c.state.marks.some(m=>m.kind==='grave'&&m.foe===u.foe&&m.k===v.k))
+   for(const v of [u,...crownTeam(c,u)])if(c.state.marks.some(m=>m.kind==='grave'&&m.foe===u.foe&&distance(m.k,v.k)<=1))
     crownBonus(c,v.id,2)
   },
   end(c,u){
@@ -219,14 +219,16 @@ const legendKits={
  },
  merlin:{
   class:'Commander',
-  awaken:'Give 2 shield to each teammate targeted by two or more named basic attacks.',
+  awaken:'Each named basic aimed at a teammate gives them 1 shield, up to 2.',
   ascend:'Ready Foresight. Every successful blink restores it again.',
   plan:'Bait focus fire on a runner like Mulan. Keep a safe landing open.',
   counter:'Aim at empty tiles or use a signature instead of focusing one target.',
   protect(c,u){
    if(!crownUp(c,u))return
-   for(const v of crownTeam(c,u))if(c.original.filter(a=>c.basic(a.id)&&c.orders[a.id].victim===v.id).length>=2)
-    c.shield(v.id,2)
+   for(const v of crownTeam(c,u)){
+    const shots=c.original.filter(a=>c.basic(a.id)&&c.orders[a.id].victim===v.id).length
+    if(shots)c.shield(v.id,Math.min(2,shots))
+   }
   },
   end(c,u){
    crownRestore(c,u)
@@ -235,14 +237,14 @@ const legendKits={
  },
  michael:{
   class:'Commander',
-  awaken:'Give adjacent teammates with 2 HP or less a shield of 2 each round.',
+  awaken:'Give wounded adjacent teammates 2 shield each round.',
   ascend:'Ready Guardian Wings. Each basic aimed at an adjacent teammate also gives its target 2 shield.',
   plan:'Escort fragile attackers like Jekyll. Keep Michael close enough to retaliate.',
   counter:'Pull Michael away, use signatures or aim at his own tile.',
   protect(c,u){
    if(!crownUp(c,u))return
    for(const v of crownTeam(c,u))if(distance(u.k,v.k)===1){
-    if(c.board[v.id].hp<=2)c.shield(v.id,2)
+    if(hurt(c.board[v.id]))c.shield(v.id,2)
     if(u.rank===4)for(const a of c.original)if(c.basic(a.id)&&c.orders[a.id].victim===v.id)c.shield(v.id,2)
    }
   },
@@ -251,14 +253,14 @@ const legendKits={
  poseidon:{
   class:'Commander',
   base:'Push enemies in a 3-tile row or column one tile home, or pull them one tile toward Poseidon, changing rows first. Blocked enemies take 2.',
-  awaken:'Basic hits deal 2 extra to enemies moved by an ability this round.',
+  awaken:'Basic hits deal 2 extra to enemies who moved this round.',
   ascend:'Ready Breaking Wave. Swept enemies take 2 as well. Blocked enemies take 4.',
   plan:'Use Hook and Piper to feed him targets. Drive rivals into a wall of defenders.',
   counter:'Leave room to slide or use a jump out of the chosen strip.',
   volley(c,u){
    if(!crownLive(c,u))return
    const a=u.rank>=3&&crownBasic(c,u)
-   if(a&&c.entered.some(m=>m.stage===0&&m.id===a.v))a.n+=2
+   if(a&&c.entered.some(m=>m.id===a.v))a.n+=2
    if(c.stage!==0||!c.skill(u.id))return
    const o=c.orders[u.id],d=waveAxis(o)
    for(const v of crownEnemies(c,u)){
@@ -274,8 +276,8 @@ const legendKits={
  },
  santa:{
   class:'Commander',
-  base:'Heal up to three wounded teammates in different rows for 2. On Hold, heal teammates in Santa’s row for 1 at round end.',
-  awaken:'His Hold also heals the rows immediately above and below him.',
+  base:'Heal up to three wounded teammates in different rows for 2. At each round end, heal teammates in Santa’s row for 1.',
+  awaken:'His end-of-round heal reaches the rows above and below him too.',
   ascend:'Ready Special Delivery. Each recipient also gains 3 shield.',
   plan:'Spread a sturdy team across lanes. Bring wounded allies back to Santa.',
   counter:'Concentrate damage in one lane or finish a fighter in one volley.',
@@ -287,7 +289,7 @@ const legendKits={
   },
   end(c,u){
    crownRestore(c,u)
-   if(crownLive(c,u)&&c.holding(u.id))for(const v of crownTeam(c,u))
+   if(crownLive(c,u))for(const v of crownTeam(c,u))
     if(Math.abs(Y(v.k)-Y(u.k))<=Number(u.rank>=3))c.heal(v.id,1)
   }
  },
@@ -315,16 +317,14 @@ const legendKits={
  // Rare captains
  achilles:{
   class:'Warrior',
-  awaken:'When trading basic attacks with one adjacent foe, strike for 2 extra.',
-  ascend:'When he trades basic attacks with his only adjacent enemy, block their strike.',
-  plan:'Pick one fight at a time. Separate a rival with Hook.',
-  counter:'Bring a second fighter into contact or use a signature.',
+  awaken:'Deal 2 extra when trading basic attacks with your target.',
+  ascend:'Block the basic attack of the enemy you trade with.',
+  plan:'Challenge a frontliner while Robin covers the other lane.',
+  counter:'Attack with someone Achilles is ignoring or use a signature.',
   protect(c,u){
    if(!crownUp(c,u))return
-   const near=crownEnemies(c,u).filter(v=>distance(u.k,v.k)===1)
-   if(near.length!==1)return
-   const id=near[0].id
-   if(c.basic(id)&&c.basic(u.id)&&c.orders[id].victim===u.id&&c.orders[u.id].victim===id){
+   const id=c.orders[u.id]?.victim
+   if(id&&c.basic(id)&&c.basic(u.id)&&c.orders[id].victim===u.id){
     crownBonus(c,u.id,2)
     if(u.rank===4)c.cancel.add(id)
    }
@@ -332,18 +332,18 @@ const legendKits={
  },
  arthur:{
   class:'Conqueror',
-  awaken:'After Arthur steps forward, teammates who also advanced within 2 tiles gain 2 shield next round.',
-  ascend:'Ready Round Table. While at least two teammates are within 2 tiles, they get +1 basic damage.',
+  awaken:'Teammates stepping forward and ending within 2 gain 2 shield next round.',
+  ascend:'Ready Round Table. Teammates within 2 get +1 basic damage.',
   plan:'March beside Mulan and Robin. Cash in the formation when they can strike together.',
   counter:'Contest Arthur’s step or use a splash attack on the group.',
   protect(c,u){
    if(u.rank!==4||!crownLive(c,u))return
    const guests=crownTeam(c,u).filter(v=>distance(u.k,v.k)<=4)
-   if(guests.length>=2)for(const v of guests)crownBonus(c,v.id,1)
+   for(const v of guests)crownBonus(c,v.id,1)
   },
   end(c,u){
    crownRestore(c,u)
-   if(crownUp(c,u)&&crownAdvance(c,u))for(const v of crownTeam(c,u))
+   if(crownUp(c,u))for(const v of crownTeam(c,u))
     if(crownAdvance(c,v)&&distance(u.k,v.k)<=4)c.carry(v.id,2)
   }
  },
@@ -502,15 +502,15 @@ const legendKits={
  },
  joan:{
   class:'Conqueror',
-  awaken:'After Joan steps forward, teammates still ahead gain 1 shield next round.',
+  awaken:'Teammates ahead of Joan gain 1 shield next round.',
   ascend:'Ready Rally. Her forward step also heals every teammate ahead for 2.',
   plan:'Send fast runners up front, keeping Joan just behind the lead.',
   counter:'Contest her advance or force her past the teammate she needs to save.',
   end(c,u){
    crownRestore(c,u)
-   if(crownUp(c,u)&&crownAdvance(c,u))for(const v of crownTeam(c,u))if(progressOf(v)>progressOf(u)){
+   if(crownUp(c,u))for(const v of crownTeam(c,u))if(progressOf(v)>progressOf(u)){
     c.carry(v.id,1)
-    if(u.rank===4)c.heal(v.id,2)
+    if(u.rank===4&&crownAdvance(c,u))c.heal(v.id,2)
    }
   }
  },
@@ -565,15 +565,19 @@ const legendKits={
  odysseus:{
   class:'Conqueror',
   awaken:'On Hold, give adjacent teammates +1 basic damage.',
-  ascend:'Anyone on your team who steps into a teammate’s vacated tile gains 3 shield next round.',
+  ascend:'Step beside a teammate for 1 shield next round, or follow into their old tile for 3. Applies to your whole team.',
   plan:'Deliver a fighter by horse, then follow the leader in a tight column.',
   counter:'Block the first walker. The whole chain loses its protection.',
   protect(c,u){
    if(crownUp(c,u)&&c.holding(u.id))for(const v of crownTeam(c,u))if(distance(v.k,u.k)===1)crownBonus(c,v.id,1)
   },
   end(c,u){
-   if(u.rank===4&&crownLive(c,u))for(const v of [u,...crownTeam(c,u)])if(crownStep(c,v)&&c.orders[v.id]?.follow)
-    c.carry(v.id,3)
+   if(u.rank!==4||!crownLive(c,u))return
+   const crew=[u,...crownTeam(c,u)]
+   for(const v of crew)if(crownStep(c,v)){
+    if(c.orders[v.id]?.follow)c.carry(v.id,3)
+    else if(crew.some(t=>distance(t.k,v.k)===1))c.carry(v.id,1)
+   }
   }
  },
  pegasus:{
@@ -700,15 +704,22 @@ const legendKits={
  },
  witch:{
   class:'Commander',
-  base:'Choose a row with at least two enemies. Hit the rearmost for 3, plus 1 per extra enemy beyond two.',
+  base:'Strike the rearmost enemy in a row for 2, plus 1 per other enemy in that row.',
   awaken:'Basics deal 1 extra to a target with another enemy ahead in its row.',
-  ascend:'Ready Winged Monkeys. Strike the rear of every crowded enemy row at once.',
+  ascend:'Ready Winged Monkeys. Also strike the rear of every other crowded enemy row.',
   plan:'Herd the opposing team into rows with Piper. Punish defenders hiding in back.',
   counter:'Spread out across rows or jump away before the monkeys arrive.',
   orders(options,u,board,round,index){
+   if(!u.ready)return
+   const enemies=index.sides[+!u.foe]
    const orders=options.filter(o=>o.skill)
-   const hits=orders.map(o=>({victim:o.victim,amount:1+index.sides[+!u.foe].filter(v=>Y(v.k)===Y(o.k)).length}))
-   orders.forEach((o,i)=>{o.hits=u.rank===4?hits:[hits[i]]})
+   for(const v of enemies)if(!enemies.some(t=>v!==t&&Y(t.k)===Y(v.k))){
+    const solo={kind:'hit',skill:true,k:v.k,victim:v.id}
+    orders.push(solo)
+    options.push(solo)
+   }
+   const hits=orders.map(o=>({victim:o.victim,amount:1+enemies.filter(v=>Y(v.k)===Y(o.k)).length}))
+   orders.forEach((o,i)=>{o.hits=hits.filter((h,j)=>i===j||u.rank===4&&h.amount>=3)})
   },
   volley(c,u){
    const a=crownUp(c,u)&&crownBasic(c,u)

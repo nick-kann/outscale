@@ -8,6 +8,11 @@ const earn={
  Conqueror:'Reach midfield or beyond by friendly movement. Each fighter counts once.'
 }
 let deck=presets.Harvest.slice(),pick='reaper',query='',tier='All',role='All',changed=false,opponent='Warband',arena='valley',level='tactics'
+const revised=new Set([
+ 'ahab','alexander','blackbeard','david','earhart','leonidas','mulan','napoleon','nightingale','robin','tin','tinker',
+ 'anubis','merlin','michael','poseidon','santa','achilles','arthur','joan','odysseus','witch'
+])
+let secondPass=false
 let duel,plan,focus,mode,log,seed,busy=false,choices=[]
 const button=(action,text,cls='',off=false)=>`<button data-do="${action}" class="${cls}" ${off?'disabled':''}>${text}</button>`
 const select=(id,list,current)=>`<select id="${id}">${Object.entries(list).map(([v,t])=>`<option value="${v}" ${current===v?'selected':''}>${t}</option>`).join('')}</select>`
@@ -43,7 +48,7 @@ function picker(ids,action,active,hand=false){
   id===active?'on':'')).join('')
 }
 function catalog(){
- const ids=Object.keys(fighters).filter(id=>(!changed||kitOf(id).base&&id!=='genie')&&(tier==='All'||tiers[id]===tier)&&(role==='All'||kitOf(id).class===role)
+ const ids=Object.keys(fighters).filter(id=>(!secondPass||revised.has(id))&&(!changed||kitOf(id).base&&id!=='genie')&&(tier==='All'||tiers[id]===tier)&&(role==='All'||kitOf(id).class===role)
   &&(heroName(id)+' '+id+' '+titleOf(id)).toLowerCase().includes(query.toLowerCase()))
  draw($('catalog'),picker(ids,'view',pick)||'No matches')
  $('count').textContent=ids.length+' fighters'
@@ -71,10 +76,12 @@ function setup(){
  <label>Rarity${select('tier',named(['All','Common','Rare','Legendary','Mythic']),tier)}</label>
  <label>Class${select('role',named(['All',...Object.keys(earn)]),role)}</label></div>
  <label class="toggle"><input type="checkbox" id="changed" ${changed?'checked':''}> Show reworked base abilities only</label>
+ <label class="toggle"><input type="checkbox" id="revised" ${secondPass?'checked':''}> Updated in pass two · ${revised.size} fighters</label>
  <div class="picks" id="catalog"></div></section></div></div>`)
  $('search').value=query
  $('search').oninput=e=>{query=e.target.value;catalog()}
  $('changed').onchange=e=>{changed=e.target.checked;catalog()}
+ $('revised').onchange=e=>{secondPass=e.target.checked;catalog()}
  $('tier').onchange=e=>{tier=e.target.value;catalog()}
  $('role').onchange=e=>{role=e.target.value;catalog()}
  $('level').onchange=e=>level=e.target.value
@@ -173,6 +180,17 @@ function controls(index){
  <div class="buttons">${['Move','Attack','Skill','Hold'].map(v=>button('mode '+v,v,mode===v?'on':'',!actions.some(o=>category(o)===v))).join('')}</div>
  <small>${mode==='Skill'?titleOf(focus)+' · '+(kitOf(focus).base||cards[focus][6]):mode==='Attack'?'Tap a target or predict an empty tile.':mode==='Move'?'Tap a destination. Order the leader first to follow.':'Select an order.'}</small>`
 }
+function supportLine(e){
+ const amount=e.heal?'+'+e.heal+' HP':e.carry?e.carry+' shield next round':e.shield+' shield'
+ return short(e.id)+' → '+short(e.target)+' · '+amount
+}
+function supportPreview(){
+ if(mine(duel.board,0).length<2)return ''
+ // Use only public information. Never ask the rival bot for its orders.
+ const scene=exchange(publicView(duel,0),[validate(duel,0,plan),{drops:[],orders:{}}])
+ const gifts=sceneFor(scene,0).events.filter(e=>e.phase==='support'&&!duel.board[e.id].foe)
+ return gifts.length?'<small id="support" aria-live="polite"><b>If the rival Holds</b><br>'+gifts.map(supportLine).join('<br>')+'</small>':''
+}
 function battle(){
  const {round,winner,teams,marks}=duel,index=indexNow(),cost=promotionCost(duel,0),done=winner!==null
  const event=index.tiles.event,terrain=event==='storm'?'Storm · No basic attacks':event==='ridge'?'Ridge · Blocks basic fire':arena==='valley'?'Valley':'Strand'
@@ -191,6 +209,7 @@ function battle(){
  `<div class="row"><b>${balance()} energy · ${slots()}/5</b>${next||'<small>'+kit.class+' · '+t.xp+' XP</small>'}</div>
  <div class="picks">${picker(hand,'hand',focus,true)}</div>
  <div id="orders">${controls(index)}</div>
+ ${supportPreview()}
  <div class="row controls">${button('reset','Reset')}${button('suggest','Suggest')}${button('lock','Lock round '+round,'primary grow')}</div>`}
  </section><div><section class="panel">
  <div class="eyebrow">${done?'Match complete':'Captain progress'}</div>
@@ -218,8 +237,12 @@ function review(i,step=0){
   ${captains}<p class="hint">Movement resolves between melee and ranged fire.</p>${text}`)
 }
 function record(scene,next){
- const lines=[]
+ const lines=[],remaining={...scene.heals}
  for(const e of scene.events){
+  if(e.phase==='support'){
+   lines.push(owner(e.id)+' · '+supportLine(e))
+   if(e.heal)remaining[e.target]-=e.heal
+  }
   const name=who(e.id)
   if(e.phase==='promotion')lines.push(name+' promoted to '+ranks[e.rank])
   if(e.phase==='xp')lines.push(name+' reached '+e.xp+' XP')
@@ -229,7 +252,7 @@ function record(scene,next){
   if(e.loss!=null)lines.push(name+' → '+short(e.target)+' · '+(e.loss?'−'+e.loss+' HP':'blocked'))
  }
  for(const {id,to,clash} of scene.steps)lines.push(who(id)+(clash?' clashed at ':' → ')+label(to))
- for(const [id,n] of Object.entries(scene.heals))if(n&&scene.opening[id])lines.push(who(id)+' healed '+n)
+ for(const [id,n] of Object.entries(remaining))if(n&&scene.opening[id])lines.push(who(id)+' healed '+n)
  for(const id of scene.saved)lines.push(who(id)+' rescued')
  for(const id of scene.fallen)if(scene.opening[id])lines.push(who(id)+' fell')
  const progress=st=>st.teams.map(({captain,rank,xp})=>({captain,rank,xp}))
@@ -309,7 +332,7 @@ document.addEventListener('click',e=>{
  case 'help':popup(`<h2>Cross the board</h2>
  <p>Reach the red edge with more fighters than the rival sends across in the same round. Tied crossers leave play. A tie at round 20 is a draw.</p>
  <p><b>Recruit</b> · Tap a card and a glowing home tile. New arrivals act next round. Income is 3 up to 9. Draws, income and recruitment end after round 12.</p>
- <p><b>Plan</b> · Tap a fighter, select an action and tap a glowing tile. Unassigned fighters Hold. Select a planned fighter again to edit it. Skills spend one charge unless passive. Hold bonuses can repeat.</p>
+ <p><b>Plan</b> · Tap a fighter, select an action and tap a glowing tile. Unassigned fighters Hold. Select a planned fighter again to edit it. Skills spend one charge unless passive. Healing and shielding can repeat. Your plan previews team support if the rival Holds. The battle log shows shields granted even when no one attacks.</p>
  <p><b>Resolve</b> · Abilities, melee, movement, ranged fire. Every fourth round the ridge pushes fighters out of midfield and blocks basic fire across it in Valley, or a storm blocks basic attacks on the Strand.</p>
  <h2>Promote your captain</h2>
  <p>Earn at most 1 XP per round. The first point can come in hand. Further points require the captain on the field at round start.</p>
@@ -357,16 +380,23 @@ setup()
 // Snapshot of the seeded comparison, kept out of the live game.
 function results(){
  const hard=trials['lookahead-captains'],expert=trials['mcts-captains']
+ const {Infirmary:florence,InfirmaryMulan:mulan}=trials['lookahead-recheck'].decks
  const pct=n=>Math.round(n)+'%'
  const games=Object.values(trials).reduce((n,t)=>n+t.games,0)
  const table=rows=>'<table class="scorecard"><tr><th></th><th>Hard</th><th>Expert</th></tr>'+
   rows.map(([key,a,b])=>'<tr><td>'+key+'</td><td>'+a+'</td><td>'+b+'</td></tr>').join('')+'</table>'
  const compare=(name,f)=>[name,f(hard,'lookahead'),f(expert,'mcts')]
- popup(`<div class="eyebrow">First playtest · ${games.toLocaleString('en-US')} bot duels</div>
+ popup(`<div class="eyebrow">Second playtest · ${games.toLocaleString('en-US')} bot duels</div>
   <h2>Captain results</h2>
-  <p>Promotions gave energy a second use. Median match length stayed the same at each difficulty.</p>
+  <p>Promotions gave energy a second use. Both bots wasted less income.</p>
+  <div class="group"><b>Can healers keep up?</b>
+  <p>Florence and Santa restored 81 HP through repeatable team heals across 56 Infirmary games, up from 17. Tin’s automatic shield saved 13 HP, up from zero.</p>
+  <p>Try leading Infirmary with Florence, then Mulan. Against seven opponents on fresh deals, Florence scored ${pct(florence.score)} and Mulan ${pct(mulan.score)} over 56 Hard games each. Florence’s team healed more, but she reached IV just ${Math.round(florence.IV*florence.n/100)} times. Try keeping her behind a runner.</p></div>
+  <h3>Pace and promotions</h3>
   ${table([
-   compare('Rounds',t=>t.median),
+   compare('Median rounds · v12',(t,k)=>trials[k+'-live'].median),
+   compare('Median rounds · trial',t=>t.median),
+   compare('Reached round 20',t=>pct(100*t.atLimit/t.games)),
    compare('Energy lost · v12',(t,k)=>trials[k+'-live'].players.overflow),
    compare('Energy lost · trial',t=>t.players.overflow),
    compare('Reached III',t=>pct(t.players.III)),
@@ -377,6 +407,5 @@ function results(){
   <div class="group"><b>Wait for Zeus?</b><p>Both plans recruited Zeus on round three. Playing a cheap ally first scored ${pct(trials['lookahead-tempo-cheap'].players.score)} against the test decks. Passing twice scored ${pct(trials['lookahead-tempo-pass'].players.score)}. Each plan played 64 Hard games.</p></div>
   <h3>Deck scores with captains</h3>
   ${table(Object.keys(presets).map(name=>compare(name,t=>pct(t.decks[name].score))))}
-  <p class="hint">28 games per deck per difficulty. Draws count half. These small samples help choose what to try with people.</p>
-  <p><b>Try Infirmary twice.</b> Start with Florence. Then put Mulan in command and let Florence heal the push. The same support cards played very differently.</p>`)
+  <p class="hint">28 games per deck per difficulty. Draws count half. These small samples help choose what to try with people.</p>`)
 }
