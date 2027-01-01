@@ -1,3 +1,8 @@
+// Use the projected instance key, including all Monte aliases. Base names
+// are for art selection only and cannot distinguish two visible bodies.
+function effectBody(u,foe){
+ return !foe?u.id:u.id.startsWith('r-')?u.id.slice(2):'r-'+u.id
+}
 // Schedule each signature once, where its result becomes visible. Only the
 // projected replay and public markers from the preceding round enter here.
 function scoreEffects(reel,projected,before){
@@ -26,6 +31,7 @@ function scoreEffects(reel,projected,before){
   const cast=castFor(key)
   if(!cast)continue
   const id=baseId(key)
+  if(inAscension()&&['mermaid','reaper','wukong'].includes(id))continue
   const strike=reel.find(b=>b.type==='attack'&&b.data.some(h=>h.id===key&&h.skill))
   const motion=reel.find(b=>b.type==='move'&&b.data.moves.some(m=>m.source===key))
   const late=reel.find(b=>b.type==='delayed'&&b.data.some(e=>e.id===key))
@@ -36,6 +42,14 @@ function scoreEffects(reel,projected,before){
  for(const key of projected.fired)if(passive(key)){
   const id=baseId(key)
   const hit=reel.find(b=>b.type==='damage'&&b.data.includes(key))
+  if(id==='ra'&&inAscension()){
+   for(const b of reel)if(b.type==='damage'&&b.data.some(v=>projected.saved.includes(v)&&b.board[v].foe===projected.opening[key].foe)){
+    cue(b,key)
+    const fx=b.effects.find(e=>e.key===key)
+    if(fx)fx.v.saved=fx.v.saved.filter(u=>b.data.includes(effectBody(u,fx.foe)))
+   }
+   continue
+  }
   cue(id==='werewolf'?reel.find(b=>b.type==='attack'&&b.data.some(h=>h.id===key))||hit:hit,key)
  }
  for(const m of before){
@@ -69,7 +83,7 @@ function effectView(id,r,before,phase,mark){
  const positions=mark?.kind==='trap'?(r.events.some(e=>e.id===id&&e.phase==='trap'&&e.stage===0)?r.preMelee:r.moved):r.beforeReturns||r.moved
  for(const u of units(r.opening)){
   const k=next?(positions[u.id]?.k??u.k):u.k
-  by[u.id]={...u,k,x:X(k),y:Y(k),name:baseId(u.id),max:cards[u.id][2],start:u.hp,
+  by[u.id]={...u,k,x:X(k),y:Y(k),name:baseId(u.id),max:maxHearts(u),start:u.hp,
    armor:(u.aegis||0)+(r.shields[u.id]||0),shield:r.shields[u.id]||0,final:r.hits[u.id]?.hp}
  }
  const find=key=>by[key],caster=find(id),list=Object.values(by)
@@ -130,8 +144,9 @@ function effectView(id,r,before,phase,mark){
   score:r.crossings.some(u=>u.id===id),hints:[],reply:reply?.skill?'signature':reply?.kind,
   energy:[energy==null?0:max(0,energy-(midas?2:0)),energy||0],
   chain:(order.hits||[]).map(h=>hits.find(e=>e.target===h.victim)?.unit).filter(Boolean),
-  lane:mark?.lane??order.mark,trap:atCell(mark?.k??order.k),hammer:atCell(mark?.k??order.k),
+  lane:mark?.lane??order.mark,column:mark?.column??order.column,trap:atCell(mark?.k??order.k),hammer:atCell(mark?.k??order.k),
   statues:[target],fooled:list.find(u=>u.foe&&r.orders[u.id]?.victim===id&&!hits.some(h=>h.from===u))}
+ if(id==='zeus'&&order.via!=null&&other&&v.chain.length>order.via)v.chain.splice(order.via,0,other)
  if(cast?.targets)v.cast={...cast,targets:cast.targets.filter(find)}
  // A canceled order does not have a destination, victim or a damage beat.
  if(id==='anubis'&&!returned||id==='ra'&&!saved.length)return
@@ -149,7 +164,7 @@ function paintEffects(b){
  for(const {id,key,foe,group,phase,duration,v} of b.effects){
   const time=phase==='relay'?1320+elapsed*.48:min(elapsed,duration)
   const s={id,day:valley,time,phase,trial:v.choice?.toLowerCase()}
-  const actual=u=>uid(u.name,foe!==!!u.foe)
+  const actual=u=>effectBody(u,foe)
   const point=u=>{
    const el=$('u-'+actual(u))
    if(!el)return art.field.foot(valley,u.x,u.y)
@@ -229,7 +244,11 @@ function paintEffects(b){
   }else{
    const fx=art[group+'/signatures']
    layer(weather,foe,c=>fx.backdrop(c,s,v,point,group==='mythics'?terrain(foe):null))
-   layer(air,foe,c=>fx.foreground(c,s,v,point))
+   layer(air,foe,c=>{
+    fx.foreground(c,s,v,point)
+    if(id==='odin'&&v.column!=null)captainArt.column(c,s,v)
+    if(id==='ra')for(const u of v.saved.slice(1))fx.returnLife(c,s,{...v,saved:[u]},point)
+   })
   }
  }
 }

@@ -7,7 +7,8 @@ function readyAscension(c,u){
 // A route has at most four victims and one conductor. Offer the strongest
 // direct and relayed options, so a phone never needs a branching path picker.
 function lightningOrders(options,u,board,round,index){
- const byTile=(a,b)=>a.k-b.k
+ // Tied routes must give a guest the same relay in both orientations.
+ const byTile=(a,b)=>Y(a.k)-Y(b.k)||(u.foe?b.k-a.k:a.k-b.k)
  const friends=index.sides[+u.foe].filter(a=>a.id!==u.id).sort(byTile)
  const foes=index.sides[+!u.foe].slice().sort(byTile)
  for(const o of options.slice())if(o.skill){

@@ -1,0 +1,115 @@
+/* Leave the exhibition visible. The two rules choices share the lobby title's row. */
+#rulesChoice{
+ display:flex;gap:7px;align-items:stretch;justify-content:center;
+ margin:0 25px 9px;height:44px;font-size:21px
+}
+#rulesChoice button{
+ flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
+ background:#1a1420de;color:#d9c6b7;border:1px solid #906b4b;
+ box-shadow:inset 0 0 0 2px #150f18,inset 0 4px #ffc2712b,0 2px #100912
+}
+#rulesChoice button[aria-pressed=true]{
+ color:#fff1c6;background:#4e2b21;border-color:#ffd67e;
+ box-shadow:inset 0 0 0 2px #190e18,inset 0 4px #f8bd69,inset 0 -4px #aa6b39,0 2px #100912
+}
+#rulesChoice button:active{translate:0 2px}
+#rulesChoice button[data-rules=ascension]{flex:1.35}
+#play #lobby.front:has(#rulesChoice) #profiles button{height:66px}
+#play #lobby.front:has(#rulesChoice) #profiles img{height:100%}
+.menuCrown{width:1.12em;vertical-align:middle;image-rendering:pixelated;pointer-events:none}
+#rulesChoice .menuCrown{width:24px}
+
+/* Same crowned first slot in presets, custom decks and the friend lineup. */
+#captainLabel{
+ display:flex;justify-content:space-between;align-items:baseline;color:var(--gold);font-size:19px;
+ padding:6px 0;border-top:1px solid;border-image:var(--line) 1
+}
+#captainLabel span+span{font-size:.86em;color:#dfd2c0}
+#draftLineup{
+ display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;
+ margin-bottom:8px;padding-top:5px
+}
+#draftLineup>*{min-width:0;height:46px;background:#170f1c99;border:1px solid #735339}
+#draftLineup button>img:first-child{width:100%;height:100%;object-fit:contain}
+#draftLineup span{display:grid;place-items:center}
+#draftLineup span .menuCrown{opacity:.7}
+#deckStrip.ascensionStrip{gap:3px}
+#deckStrip.ascensionStrip button,#draftLineup button{position:relative}
+:is(#duelLobby #lineup,#draftLineup,#deckStrip) button.captainSlot{
+ position:relative;background:#573021;border:1px solid #ffdf80;box-shadow:inset 0 0 0 2px #a65c34
+}
+:is(#duelLobby #lineup,#draftLineup,#deckStrip) button.captainSlot img.menuCrown{
+ position:absolute;top:-11px;left:50%;transform:translateX(-50%);width:21px;height:auto;
+ image-rendering:pixelated;outline:0;filter:none
+}
+#draftLineup~#grid [data-captain]{background:none;border-radius:0}
+#draftLineup~#grid [data-captain] .menuCrown{
+ position:static;width:23px;height:auto;z-index:auto;filter:drop-shadow(1px 1px #170c17)
+}
+#draftLineup~#grid [data-captain][aria-pressed=false] .menuCrown{filter:grayscale(.95) brightness(.72)}
+#draftLineup~#grid [data-captain][aria-pressed=false]:hover .menuCrown{filter:none}
+#replacement img.menuCrown,#captain .menuCrown{width:1.08em;height:auto;margin-right:.24em;vertical-align:-.06em}
+#draftLineup~#inspect{height:175px;flex:none;overflow:auto;touch-action:pan-y;scrollbar-width:thin}
+#draftLineup~#inspect div{font-size:20px}
+#draftLineup~#inspect small{font-size:15px}
+#viewRanks{
+ margin-left:auto;flex:none;background:#402420;border:1px solid #ce9555;box-shadow:inset 0 0 0 2px #190f18;
+ color:#ffe3a4;font-size:16px;padding:9px 7px
+}
+
+/* A native dialog keeps focus here without discarding the grid or private plan. */
+#captainCard{
+ width:min(94vw,510px);max-width:none;max-height:94dvh;padding:0 clamp(12px,3vw,21px);
+ color:#ecdfd2;font:clamp(16px,2.35vh,19px)/1.18 Book;background:linear-gradient(#35202a,#17111d 45%,#100e18);
+ border:2px solid #e3b069;box-shadow:inset 0 0 0 2px #130b15,inset 0 0 0 3px #775133,0 8px 30px #080511
+}
+#captainCard[open]{display:flex;flex-direction:column}
+#captainCard::backdrop{background:#06040dcb}
+.captainBio{display:flex;align-items:center;gap:.7em;padding:.75em 0}
+.captainBio img{width:clamp(48px,16vw,80px);height:clamp(56px,11vh,90px);object-fit:contain}
+.captainBio h2{font:500 1.55em/1.04 Book;color:#fff1ce;margin:.08em 0}
+.captainBio span{font-size:.92em}
+.captainBio small{color:var(--rim);letter-spacing:.07em;text-transform:uppercase;font-size:.76em}
+.rankList{
+ overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#926442 transparent;
+ border-block:1px solid;border-image:var(--line) 1;padding-right:5px
+}
+.rankList section{
+ display:flex;align-items:baseline;gap:.55em;border-top:1px solid;border-image:var(--line) 1;padding:.5em 0
+}
+.rankList :is(strong,b,h3){color:var(--gold);font-weight:500}
+.rankList section[aria-current=true]{background:#633c284d;box-shadow:inset 3px 0 #f5cc84}
+.rankList strong{flex:0 0 1.65em;text-align:center;letter-spacing:.05em}
+.rankList section>div{flex:1}
+.rankList h3{display:flex;align-items:baseline;justify-content:space-between;font-size:1.08em;margin:0 0 .16em}
+.rankList h3 small{font-size:.8em;color:#ffecc4}
+.rankList p{margin:0}
+.rankList>p{margin:.56em 0}
+.rankList .menuCrown,.rankActions .menuCrown{vertical-align:-.06em;margin-right:.32em}
+.rankActions{display:flex;gap:12px;justify-content:center;padding:.5em 0}
+.rankActions button{min-height:44px;padding:0 .75em;color:var(--gold)}
+.rankActions button+button{background:#573021;border:1px solid #e3b069;box-shadow:inset 0 0 0 2px #170f1c}
+@media (min-width:900px) and (min-height:540px) and (min-aspect-ratio:6/5){
+ #rulesChoice{margin:0 25px;height:max(44px,9cqh);font-size:1.05em}
+ #play #lobby.front:has(#rulesChoice) #profiles button{height:17cqh}
+ #play #lobby.front:has(#rulesChoice) #profiles img{height:85%}
+ #captainLabel{font-size:1em;padding-inline:2cqw}
+ #play #sheet:has(#draftLineup){grid-template-rows:auto auto auto minmax(0,1fr) auto auto}
+ #draftLineup{grid-area:3/1;margin:0;gap:5px}
+ #draftLineup>*{height:max(42px,8cqh)}
+ #play #draftLineup~#grid{grid-area:4/1/6}
+ #play #draftLineup~#inspect{grid-area:2/2/5;height:auto}
+ #play #draftLineup~#inspect+.links{grid-area:5/2}
+ #draftLineup~#inspect div{font-size:1.22em;gap:.3em}
+ #draftLineup~#inspect div>img{height:14cqh}
+ #draftLineup~#inspect small{font-size:.73em}
+ #draftLineup~#inspect b small{font-size:.71em}
+ #viewRanks{font-size:.71em;padding:.35em 1em;margin:.3em auto 0}
+}
+@media(max-width:360px){
+ .captainBio{gap:.45em;padding:.5em 0}
+ .captainBio span{font-size:.84em}
+ .captainBio h2{font-size:1.35em}
+ .rankList section{gap:.22em;padding:.4em 0}
+ .rankActions button{padding-inline:.55em}
+}

@@ -23,6 +23,7 @@ function rememberSeat(s){
 function createSavedDuel(join){
  const s={id:join?.id||newRoomCode(),invite:join?.invite,token:ticket(),timed:!!join?.timed,lobby:!join||join.lobby,
   expires:Date.now()+600000,guest:!!join}
+ if(!join)s.version=selectedDuelRules()
  s.pending={map:join?undefined:currentMap(),type:join?'join':'create',lobby:s.lobby,deck:s.lobby?undefined:deck.slice(),invite:s.invite,timed:s.timed}
  if(!rememberSeat(s)){
   curtain('Save unavailable','Allow browser storage to keep your seat, or choose Pass & play.',exitMenu,'Back to lobby')
@@ -33,7 +34,8 @@ function createSavedDuel(join){
 }
 function startSavedDuel(s){
  if(room)return
- const r=room={local:false,saved:true,game:0,side:+s.guest}
+ const r=room={local:false,saved:true,game:0,side:+s.guest,previousRules:ascensionSelected()}
+ if(s.version)useDuelRules(r,s.version)
  const url=roomOrigin+'/v3/'+s.id
  const fragment=isRoomCode(s.id)?'#'+s.id:'#duel=v3-'+s.id+'-'+s.invite+(s.lobby?'-lobby':s.timed?'-timed':'')
  const link=location.origin+location.pathname+fragment
@@ -78,7 +80,8 @@ function startSavedDuel(s){
  }
  function request(action,signal){
   return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},signal,
-   body:JSON.stringify({...action,version:rulesVersion,token:s.token}),cache:'no-store',referrerPolicy:'no-referrer'})
+   body:JSON.stringify({...action,version:s.version===captainRulesVersion?s.version:rulesVersion,
+    supports:captainRulesVersion,token:s.token}),cache:'no-store',referrerPolicy:'no-referrer'})
  }
  // Chat has its own acknowledgment. Never replace an offline lock, discard
  // a draft or apply an out-of-order position from a chat response.
@@ -98,7 +101,7 @@ function startSavedDuel(s){
   roomError(r,message)
  }
  function renderSaved(data){
-  displayRoster(data.version||data.position?.version)
+  if(r.version!==s.version)useDuelRules(r,s.version)
   r.names=data.names
   const previous=r.game
   r.game=data.game;r.side=data.side;r.finished=data.next?.winner!=null
@@ -150,7 +153,7 @@ function startSavedDuel(s){
   }
   const waiting=mode==='waiting'||mode==='inspect'&&inspectReturn==='waiting'
   if(!previous||state?.round!==here.round||previous!==r.game||!state||waiting&&!data.locked){
-   enterRound(here)
+   enterRound(here,!data.locked&&!s.draft)
    const d=s.draft
    if(!data.locked&&d?.round===here.round&&d.game===r.game)restoreDraft(d)
   }
@@ -160,14 +163,14 @@ function startSavedDuel(s){
  // draft never overrides a server lock and is revalidated before editing.
  function saveDraft(){
   if(!live()||!r.game||s.pending||!['deal','plan','ready'].includes(mode))return
-  s.draft={round:state.round,game:r.game,mode,active,orders,summons}
+  s.draft={round:state.round,game:r.game,mode,active,orders,summons,promote:promoteQueued}
   rememberSeat(s)
  }
  function restoreDraft(d){
   try{
-   const packed=seats.pack(r.match,r.side,{orders:d.orders,drops:d.summons})
+   const packed=seats.pack(r.match,r.side,{orders:d.orders,drops:d.summons,promote:d.promote})
    const local=seats.plan(validate(r.match,r.side,seats.unpack(r.match,r.side,packed)),r.side)
-   orders=local.orders;summons=local.drops
+   orders=local.orders;summons=local.drops;promoteQueued=!!local.promote
   }catch{return}
   if(d.mode==='ready'&&roster.length&&roster.every(id=>orders[id])){
    active=roster.includes(d.active)?d.active:roster.at(-1)
@@ -207,6 +210,7 @@ function startSavedDuel(s){
    }
    failures=0;nextTry=0;badge.hidden=true
    if(action===s.pending)delete s.pending
+   s.version=data.version||data.position?.version||rulesVersion
    s.waiting=!!data.waiting
    revision=data.revision
    s.expires=Date.now()+data.expires-data.now

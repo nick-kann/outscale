@@ -60,8 +60,12 @@ function makeHand(){
   let el=document.createElement('button')
   el.className='card';el.dataset.card=id
   el.dataset.rarity=rarity[id]
-  el.setAttribute('aria-label',heroName(id)+', '+rarity[id]+', '+cards[id][1]+' energy, view '+cards[id][5])
+  el.setAttribute('aria-label',heroName(id)+', '+rarity[id]+', '+cards[id][1]+' energy, view '+skillTitle(id))
   el.innerHTML='<img draggable="false" alt="" src="'+portraits[id]+'"><canvas></canvas><b>'+cards[id][1]+'</b><span>'+plateName(id)+'</span><em></em>'
+  if(inAscension()&&state.teams[0].captain===id){
+   el.insertAdjacentHTML('beforeend','<img class="handCrown" alt="" src="'+captainCrown()+'">')
+   el.setAttribute('aria-label','Captain · '+el.getAttribute('aria-label'))
+  }
   drawCard(el)
   el.onclick=e=>{
    if(performance.now()<ignoreClickUntil)return
@@ -111,6 +115,9 @@ function backToOrders(){
 function setAction(next){
  if(mode!=='plan')return
  if(next==='hold'&&action==='hold'&&pending){accept();return}
+ if(next==='hold'&&choices(active,next).length>1){
+  action=next;pending=null;render();chooseCell(start[active].k);return
+ }
  if(next==='skill'&&action!=='skill')beforeSkill={id:active,action,pending}
  action=next
  pending=next==='hold'?choices(active,next)[0]:null
@@ -144,16 +151,34 @@ function chooseCell(k){
  if(unit&&roster.includes(unit.id)&&unit.id!==active&&!listForAction.some(o=>o.k===k)){selectHero(unit.id);return}
  if(unit&&used(unit.id)){inspectSide(0,unit.id);return}
  const list=listForAction.filter(o=>o.k===k||
+  o.kind==='monte'&&o.second===k||
   o.kind==='ares'&&o.targets.includes(unit?.id)||
   o.kind==='hades'&&o.hits.some(h=>h.victim===unit?.id))
  if(list.length>1){
-  showSheet('<div class="sheetTop">'+cards[active][5]+'<small>'+label(k)+'</small></div><p>'+cards[active][6]+'</p><div id="variants"></div><div class="links tail"><button id="back">Back</button></div>')
+  const monte=list[0].kind==='monte',backup=list[0].tileShot
+  const info=monte?'First tile · '+label(k)+'. Choose the other tile on the left, then tap where the real Wukong will be.':backup?'Choose a second tile in case the first shot misses.':skillCopy(active)
+  showSheet('<div class="sheetTop">'+(backup?'Backup shot':skillTitle(active))+'<small>'+label(k)+'</small></div><p>'+info+'</p><div id="variants"></div><div class="links tail"><button id="back">Back</button></div>')
+  if(monte)$('variants').className='monteVariants'
+  if(backup)$('variants').className='backupVariants'
+  const rows=new Map()
   $('back').onclick=closeSheet
   for(const o of list){
    const b=document.createElement('button')
-   b.textContent=orderDetail(active,o)
    b.onclick=()=>{closeSheet();pending=o.k===k?o:{...o,aim:k};render()}
-   $('variants').append(b)
+   if(monte){
+    const other=label(o.k===k?o.second:o.k)
+    if(!rows.has(other)){
+     const row=document.createElement('div')
+     row.innerHTML='<strong>+ '+other+'</strong>'
+     $('variants').append(row);rows.set(other,row)
+    }
+    b.textContent=label(o.real)
+    b.setAttribute('aria-label','Also '+other+' · Real '+label(o.real))
+    rows.get(other).append(b)
+   }else{
+    b.textContent=backup?o.second==null?'No backup':label(o.second):orderDetail(active,o)
+    $('variants').append(b)
+   }
   }
   return
  }
@@ -211,9 +236,16 @@ function accept(){
  ],{duration:350,easing:'ease-out'})
 }
 function orderDetail(id,o){
+ if(o.part)return o.choice+' · '+(o.kind==='hold'?'Hold':'Move to '+label(o.to))
+ if(o.kind==='monte')return label(o.k)+' + '+label(o.second)+(o.real==null?'':' · Real '+label(o.real))
+ if(o.kind==='sentence')return short(o.victim)+' · '+o.amount+' after next Move'
+ if(o.kind==='leonardo'&&inAscension())return short(o.victim)+' → '+label(o.landing)+' · '+(o.other?'Shoot '+short(o.other):'Hold')
+ if(o.tileShot&&o.second!=null)return label(o.k)+' · Backup '+label(o.second)
  if(o.tileShot)return label(o.k)+' · '+o.amount+' damage if an enemy lands here'
  const type=baseId(id)
  if(o.skill){
+  if(inAscension()&&type==='odin')return 'Hit for 3 · '+o.choice+' for 2 next round'
+  if(inAscension()&&type==='zeus')return o.choice+' · '+o.hits.map(h=>short(h.victim)+' −'+h.amount).join(' · ')
   if(type==='thor'&&earlyReturns(state.version))return label(o.k)+(state.round<19?' · Returns in R'+(state.round+2)+' Abilities':' · No return before round limit')
   if(type==='hermes')return label(o.to)+' · '+short(o.link)+' to '+label(o.landing)+' · Both orders'
   if(type==='heimdall')return 'Guard '+label(o.to)+' · Clash stops both'
@@ -244,10 +276,11 @@ function orderDetail(id,o){
  return [o.choice,o.victim!==id?short(o.victim):label(o.k),o.landing!=null?'→ '+label(o.landing):'',o.link?'Hold':''].filter(Boolean).join(' ')
 }
 function describe(id,o){
+ if(o.part)return orderDetail(id,o)
  if(o.assist&&baseId(o.assist)==='hermes')return 'Fly with Hermes'
  if(o.kind==='hold')return 'Hold position'
  if(o.tileShot||o.follow)return orderDetail(id,o)
- if(o.skill)return cards[id][5]+' · '+orderDetail(id,o)
+ if(o.skill)return (o.kind==='sentence'?'Death Sentence':skillTitle(id))+' · '+orderDetail(id,o)
  return o.kind==='walk'?'Move to '+label(o.to):'Attack '+short(o.victim)
 }
 function paintReview(){
@@ -256,7 +289,9 @@ function paintReview(){
 }
 function ready(){
  mode='ready';sections();paintReview()
- story('Orders ready',roster.map(id=>eventLine(id,describe(id,orders[id]))),roster.length+' / '+roster.length)
+ const details=roster.map(id=>eventLine(id,describe(id,orders[id])))
+ if(promoteQueued)details.unshift(eventLine(state.teams[0].captain,'Promote to '+rankNumber[state.teams[0].rank+1]+' · '+promotionCost(state,0)+' energy'))
+ story('Orders ready',details,roster.length+' / '+roster.length)
  if(playEdition&&room){
   footnote('Round '+state.round,pressVerb()+' a fighter to edit',[['Edit',edit,'quiet'],['Lock in',reveal,'go']])
   return
@@ -277,7 +312,7 @@ function edit(id=active){
  selectHero(active)
 }
 function planUI(){
- const id=active,u=start[id],[,,hp,atk,range,power]=cards[id]
+ const id=active,u=start[id],hp=maxHearts(u),atk=cards[id][3]+rankDamage(u),range=basicRange(u),power=actionTitle(id,u)
  if(action==='skill'){
   showSignature(id,u)
   return
@@ -285,12 +320,15 @@ function planUI(){
  if(action==='hit'&&pending&&!pending.tileShot){
   const enemy=start[pending.victim]
   abilityDetails(enemy.id,enemy)
-  footnote(plateName(id)+' · '+pressVerb()+' again to attack',fighterStats(enemy),[['‹ Orders',()=>setAction('hit'),'backOrders']])
+  const heel=inAscension()&&baseId(enemy.id)==='achilles'
+  const detail=heel&&atHeel(enemy,u.k)?'Heel strike · Lethal through shields':
+   heel&&fighterKits.achilles.guards(enemy,u.k)?'Guarded from this angle':fighterStats(enemy)
+  footnote(plateName(id)+' · '+pressVerb()+' again to attack',detail,[['‹ Orders',()=>setAction('hit'),'backOrders']])
   return
  }
  $('actor').src=assets[id]
  document.querySelector('.heroTitle').textContent=short(id)
- document.querySelector('.role').textContent=label(u.k)+' · '+(u.ready?passive(id)?'Passive':'Ready':'Spent')+(u.aegis?' · '+u.aegis:'')
+ document.querySelector('.role').textContent=label(u.k)+' · '+chargeLabel(u)+(u.aegis?' · '+u.aegis+' ward':'')
  document.querySelector('.stats').innerHTML='<span><small>HP</small>'+u.hp+'/'+hp+'</span><span><small>ATK</small>'+(atk+(u.bonus||0))+'</span><span><small>Range</small>'+range+'</span>'
  for(const b of $('commands').children){
   const a=b.dataset.action;b.setAttribute('aria-pressed',a===action)
@@ -329,17 +367,22 @@ function backToDeal(){
  pending=active=null;mode='deal';render()
 }
 function fighterStats(u){
- const [,,hp,atk,range]=cards[u.id]
+ const hp=maxHearts(u),atk=cards[u.id][3]+rankDamage(u),range=basicRange(u)
  return 'HP '+u.hp+'/'+hp+' · ATK '+(atk+(u.bonus||0))+' · Range '+range
 }
 function abilityDetails(id,u){
- const panel=$('signature'),[,,hp,atk,range,power,info]=cards[id]
+ const panel=$('signature'),[,,hp,atk,range]=cards[id],power=actionTitle(id,u)
+ const info=power==='Death Sentence'?fighterKits.reaper.ascend.split(' · ')[1]:skillCopy(id)
  panel.classList.toggle('rival',!!u?.foe)
  const wave=mode==='plan'&&active===id&&pending?.kind==='poseidon'
- abilityDemo.show(baseId(id),!!u?.foe,wave?pending.choice.startsWith('Pull'):undefined)
+ const updated=inAscension()&&fighterKits[baseId(id)].base&&!fighterKits[baseId(id)].wordingOnly
+ $('abilityDemo').hidden=!!updated
+ if(updated)abilityDemo.hide()
+ else abilityDemo.show(baseId(id),!!u?.foe,wave?pending.choice.startsWith('Pull'):undefined)
+ skillReference(id,u,updated)
  $('powerName').classList.toggle('long',power.length>20)
  const status=!u?'HP '+hp+' · ATK '+atk+' · Range '+range:
-  label(u.k)+(u.foe||mode==='inspect'?' · '+(!start[id]?'New':!u.ready?'Spent':passive(id)?'Passive':'Ready'):'')
+  label(u.k)+(u.foe||mode==='inspect'?' · '+(!start[id]?'New':chargeLabel(u)):'')
  $('identity').textContent=(u?.foe?'Rival · ':'')+plateName(baseId(id))+' · '+status
  $('powerName').textContent=power
  $('powerInfo').textContent=info
@@ -359,10 +402,17 @@ function showSignature(id,u){
  })[id]||(options.every(o=>o.k===u.k)?pressVerb()+' '+short(id)+' to preview':pressVerb()+(skillPatterns[id]?' a target with an arrow':' a lit tile to preview'))
  if(!options.length){
   title='Signature'
-  desc=!u.ready?'Already used':passive(id)?'Triggers automatically':'No eligible target'
+  desc=!u.ready?'Already used':chargeLabel(u)==='Passive'?'Triggers automatically':'No eligible target'
+  if(inAscension()&&id==='reaper')desc=u.rank!==4?'Harvest souls on each first defeat':!u.ready?'Sentence spent':!u.souls?'Harvest a soul first':'No eligible target'
+  if(u.monte)desc=u.king?'Attack to reveal yourself':'Decoys can only move or hold'
  }else if(pending){
   title=pressVerb()+' again to cast'
   desc=orderDetail(id,pending)
+ }
+ if(inAscension()&&options.length&&!pending){
+  if(id==='wukong')desc='Choose the first of two lit tiles'
+  if(id==='reaper')desc='Mark a rival anywhere · '+u.souls+' souls'
+  if(id==='mermaid')desc=pressVerb()+' Mermaid to sing'
  }
  footnote(title,desc,[['‹ Orders',backToOrders,'backOrders']])
  $('desc').classList.toggle('compact',desc.length>53)
@@ -409,11 +459,12 @@ function orderPins(){
 // Summons don't block shots until the next round. Use the same starting
 // position and sight test as legal(), even while previewing reserved tiles.
 function attackRange(id,k,targets=[]){
- const r=cards[id][4],index=planIndex()
+ const r=start[id]?basicRange(start[id]):cards[id][4],index=planIndex()
  const foe=start[id]?.foe??false
  for(const tile of cells){
-  if(tile===k||distance(k,tile)>r*r)continue
+  if(tile===k)continue
   if(targets.some(o=>!o.tileShot&&o.k===tile)){rangeLabels.set(tile,', Attack target');continue}
+  if(distance(k,tile)>r*r)continue
   if(index.straightOnly&&!straight(k,tile)||!eventAllows(index.tiles.event,k,tile))continue
   const occupant=index.tiles[tile]
   if(basicBlocker(start,k,tile,index.tiles,foe)){
@@ -423,6 +474,9 @@ function attackRange(id,k,targets=[]){
    rangeLabels.set(tile,', Attack range')
   }
  }
+}
+function crownClearance(id){
+ return start[id]?.rank&&!$('u-'+id)?.classList.contains('stacked')?13:0
 }
 function boardOrders(){
  const id=active,u=start[id],k=u.k,[x,y]=foot(k),size=unitSize(id)
@@ -458,7 +512,7 @@ function boardOrders(){
  if(pending?.landing!=null)skin(pending.landing,gold,'set')
  if(pending?.second!=null)skin(pending.second,gold,'set')
  if(pending?.other)skin(start[pending.other].k,gold,'set')
- if(pending?.mark!=null)markLanes([{lane:pending.mark,foe:false}])
+ if(pending?.mark!=null||pending?.column!=null)markLanes([{lane:pending.mark,column:pending.column,foe:false}])
  if(pending?.hits){
   let from=k
   for(const h of pending.hits){
@@ -471,9 +525,16 @@ function boardOrders(){
  }
  commandFocus(u)
  orderPins()
- for(const o of new Map(opts.map(o=>[o.k,o])).values()){
+ const aims=new Map(opts.map(o=>[o.k,o]))
+ for(const o of opts)if(o.kind==='monte'&&!aims.has(o.second))aims.set(o.second,{...o,k:o.second})
+ for(const o of aims.values()){
   if(pending?.kind==='poseidon'&&pending.k!==o.k)continue
   const lit=aimCell(pending)===o.k
+  if(o.kind==='monte'){
+   skin(o.k,lit||pending?.second===o.k||pending?.k===o.k?gold:sky,lit?'set':'open')
+   glyph(ink,focus,...mid(o.k).map(round),0,lit?gold:sky)
+   continue
+  }
   if(o.tileShot){
    if(lit){
     skin(o.k,amber,'set')
@@ -509,17 +570,19 @@ function boardOrders(){
    }else if(lit)hoverCue(art,px,py,q,gold,lift)
    else glyph(ink,lead,round(px),round(py),q,jade)
   }else if(o.kind==='hold'||o.kind==='wall'||o.kind==='clones'||o.k===k){
-   if(lit)hoverCue(o.kind==='hold'?hourglass:focus,x,y-size-19)
-   else glyph(ink,focus,round(x),round(y-size-19),0,gold)
+   const arrowY=y-size-19-crownClearance(id)
+   if(lit)hoverCue(o.kind==='hold'?hourglass:focus,x,arrowY)
+   else glyph(ink,focus,round(x),round(arrowY),0,gold)
   }else{
    const p=o.skill?gold:amber,[a,b]=foot(o.k)
+   const arrowY=b-unitSize(o.victim||id)-crownClearance(o.victim)
    skin(o.k,p,lit?'set':'aim')
    if((lit||opts.length===1)&&!['hades','poseidon'].includes(o.kind))route(ink,k,o.k,p)
    if(lit){
     baseRing(ground,a,b,22,4,p)
-    hoverCue(focus,a,b-unitSize(o.victim)-18,0,p)
+    hoverCue(focus,a,arrowY-18,0,p)
    }else{
-    glyph(ink,focus,round(a),round(b-unitSize(o.victim)-15),0,p)
+    glyph(ink,focus,round(a),round(arrowY-15),0,p)
    }
   }
  }
@@ -554,7 +617,7 @@ function placeTargets(board=planning()){
   const count=u?.foe&&$('attacks-'+u.id)?.dataset.count
   el.setAttribute('aria-label',(current&&mode==='plan'?'Commanding ':'')+(on?'Confirm ':'')+(u?(u.foe?'Rival ':'')+heroName(u.id)+' '+u.hp+' HP, ':grave?heroName(grave.id)+' grave, ':'')+label(k)+
    (rangeLabels.get(k)||'')+
-   (current&&mode==='inspect'&&canInspectSkill(u)?', select again for '+(inspectSkill?'attack':cards[u.id][5])+' range':'')+
+   (current&&mode==='inspect'&&canInspectSkill(u)?', select again for '+(inspectSkill?'attack':skillTitle(u.id))+' range':'')+
    (threats.includes(k)?', Runner two steps away, summon here to block':'')+
    (follow?', '+describe(active,follow):'')+(order?', Order set, '+describe(u.id,order):'')+(count?', '+count+(count==='1'?' attacker':' attackers')+' confirmed':''))
  }
@@ -577,7 +640,7 @@ function blockedMark(k){
  glyph(ink,stopGlyph,round(x+15),round(y-8),0,amber)
 }
 let inspectIds=[],inspecting=0,inspectReturn,inspectSkill=false
-const canInspectSkill=u=>u.ready&&!!skillPatterns[baseId(u.id)]
+const canInspectSkill=u=>u.ready&&!!skillPattern(u.id)
 function inspectSide(side,id){
  if(grab||!['deal','plan','inspect','waiting'].includes(mode)||!$('sheet').hidden)return
  inspectIds=mine(planning(),side).map(u=>u.id)
@@ -598,8 +661,13 @@ function showThreat(){
  body(board)
  warnings(state.marks)
  markLanes(state.marks)
+ const heel=inAscension()&&baseId(id)==='achilles'
  if(inspectSkill)skillRange(id,u.k)
  else attackRange(id,u.k)
+ if(heel)for(const k of cells)if(atHeel(u,k)){
+  skin(k,scarlet,'aim')
+  rangeLabels.set(k,', Lethal heel attack from here')
+ }
  skin(u.k,gold,'set')
  baseRing(ink,...foot(u.k),21,4,gold)
  if(baseId(id)==='gingerbread'&&u.ready&&start[id])for(const o of legal(start,u,state.round,planIndex()))if(o.skill)skin(o.k,gold,'aim')
@@ -609,14 +677,15 @@ function showThreat(){
  if(inspectIds.length>1)controls.push(['Next',()=>inspectSide(+u.foe,inspectIds[(inspecting+1)%inspectIds.length]),'go'])
  const storm=eventAt(state.map,state.round)==='storm'
  let title=start[id]?(storm?short(id):'Basic attack range'):'Acts next round'
+ if(heel)title='Red tiles · Achilles’ heel'
  if(canInspectSkill(u))title=pressVerb()+' '+short(id)+' for '+(inspectSkill?'attack':'skill')+' range'
  if(!inspectSkill&&u.foe&&inspectReturn==='plan'&&action==='hit'){
   const from=start[active].k,obstacle=basicBlocker(start,from,u.k,planIndex().tiles,start[active].foe)
-  if(distance(from,u.k)>cards[active][4]**2)title='Out of range'
+  if(distance(from,u.k)>basicRange(start[active])**2)title='Out of range'
   else if(straightOnly(state.version)&&!straight(from,u.k))title='Aim along a row or column'
   else if(obstacle)title='Blocked by '+(obstacle.cover?'cover':short(obstacle.id))+' on '+label(obstacle.k)
  }
- const pattern=skillPatterns[baseId(id)]
+ const pattern=skillPattern(id)
  const reach=inspectSkill?pattern.radius+(pattern.shape==='diagonal'?' diagonal steps':' tiles'):''
  footnote(title,inspectSkill?'Skill range · '+reach:storm&&start[id]?'Ash Storm · No basic attacks':fighterStats(u),controls)
 }

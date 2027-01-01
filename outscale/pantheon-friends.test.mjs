@@ -150,3 +150,60 @@ test('The Raider advances a column and leaves no dangling follow order in its al
  assert.equal(plans[0].orders.robin.follow,'mulan')
  assert.equal(plans[0].orders.david.follow,'robin')
 })
+
+test('Ascension peer replicas keep a public captain and private decks, promotions and played cards',()=>{
+ const version=core.captainRulesVersion
+ const peers=decks.map((deck,i)=>views.initial(deck,14+i,i,'valley',version,decks[1-i][0]))
+ const packets=peers.map((s,i)=>views.pack(s,i,i?{}:{drops:[core.spawn('mulan',21)]}))
+ for(const [i,s] of peers.entries()){
+  assert.equal(s.teams[1-i].captain,decks[1-i][0])
+  assert.deepEqual(s.teams[1-i].hand,[])
+  peers[i]=views.resolve(s,packets).next
+  peers[i].teams[0].xp=1
+ }
+ const again=[views.pack(peers[0],0,{promote:true}),views.pack(peers[1],1,{drops:[]})]
+ const results=peers.map(s=>views.resolve(s,again))
+ assert.deepEqual(results[0].scene,results[1].scene)
+ for(const [i,{next}] of results.entries()){
+  assert.equal(next.teams[0].rank,2)
+  assert.deepEqual(next.teams[1-i].pile,[])
+  assert.deepEqual(next.teams[1-i].hand,[])
+ }
+ assert.throws(()=>views.resolve(results[1].next,packets),/Bad recruit/)
+})
+
+test('Guest packets allow six slots plus two copies, and mirror Ascension targets and choices',()=>{
+ const version=core.captainRulesVersion
+ const board=core.createMatch(decks,9,'strand',version)
+ for(const id of ['wukong','monkey1','monkey2','odin','tin','mulan','zeus','monster']){
+  const k=Object.keys(board.board).length+18
+  board.board[id]={...core.spawn(id,k),id,...(core.baseId(id)==='wukong'?{monte:2,king:id==='monkey2'}:{})}
+ }
+ const guest=views.position(board,1)
+ assert.deepEqual(views.position(guest,1),board)
+ const orders=Object.fromEntries(Object.values(board.board).map(u=>[u.id,{kind:'hold',k:u.k}]))
+ const packet=views.pack(guest,1,{orders})
+ assert.equal(views.unpack(guest,1,packet).orders['r-monkey2'].k,views.flip(orders.monkey2).k)
+ assert.equal(packet.orders.length,8)
+ const cases=[
+  [{kind:'hit',column:1,choice:'Column B'},{kind:'hit',column:5,choice:'Column F'}],
+  [{kind:'hit',second:7,choice:'Backup A2'},{kind:'hit',second:13,choice:'Backup G2'}],
+  [{choice:'Via G6',other:'monkey1'},{choice:'Via A6',other:'r-monkey1'}],
+  [{arms:'robin',donor:'r-tin'},{arms:'r-robin',donor:'tin'}]
+ ]
+ for(const [a,b] of cases)assert.deepEqual(views.flip(a),b)
+})
+
+test('A tied lightning route keeps the same conductor in both guest orientations',()=>{
+ const local=field(['zeus',23],['mulan',16],['robin',18],['r-tin',24],['r-david',10])
+ local.version=core.captainRulesVersion
+ const idx=core.boardIndex(local.board,[],local.teams,null,local.version)
+ const relay=core.legal(local.board,local.board.zeus,1,idx).find(o=>o.other==='mulan'&&o.k===24)
+ assert.equal(relay.choice,'Via C3')
+ const match=views.position(local,1)
+ const packet=views.pack(match,1,{orders:{zeus:relay}})
+ const move=views.unpack(match,1,packet).orders['r-zeus']
+ assert.equal(move.choice,'Via E3')
+ assert.equal(move.other,'r-mulan')
+ assert.deepEqual(views.flip(move),relay)
+})

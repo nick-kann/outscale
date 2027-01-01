@@ -2,7 +2,11 @@
 
 ## How to play
 
-Choose **Two players → Create lobby**. Share the eight-character room code or use **Copy link**. The guest can open the link or enter the code under **Two players** and press **Join**. Lowercase works too.
+**Beta** is selected on a fresh visit. To try **Ascension**, the host selects it before choosing **Two players → Create lobby**. Guests follow the host’s rules automatically, even when entering a code from the other mode. Each mode has a separate custom deck. Leaving a room restores the guest’s previous menu choice.
+
+In Ascension, all 90 fighters are temporarily available. Put your captain first. Both players see the two captains when the duel starts, after both ready confirmations. Your hand, draw pile, and pending promotions stay private. Each team has six field slots. Select your captain’s portrait during planning to spend energy on a promotion. The rank changes when the round resolves. In **Pass & play**, each player sees both captains after taking the device and before planning round one.
+
+Share the eight-character room code or use **Copy link**. The guest can open the link or enter the code under **Two players** and press **Join**. Lowercase works too.
 
 The host has ten minutes from room creation to accept a guest. Both screens show the same four-character guest ID. Check the ID with your opponent if the link may have been forwarded. Only one request can wait at a time. **Decline** clears the request and leaves the code active until it expires. A waiting guest can browse decks and set a name. **Accept** opens chat and lets the guest ready up.
 
@@ -40,7 +44,13 @@ The [original architecture](../design-review.md#technology) uses a Worker and on
 
 [Room rules](rooms/game.mjs) validate both decks, shuffle on the server and verify compact orders with the shared [engine](engine.js) and [seat adapter](duel-views.mjs). Game, round, seat and a per-seat version identify each lock. Canceling increments that version so delayed requests cannot reinstate old orders or withdraw a newer lock. A repeated identical lock is safe. Stale or changed locks are rejected. The room serializes operations, persists before acknowledging and resolves once. The server retains the last replay until both players have advanced. The [client](saved-duel.js) receives its own hand, public state and projected replay. Neither draw pile, the rival hand, a hidden passenger during replay nor the rival's pending orders are returned.
 
-Each browser generates a private random credential and keeps it in local storage. The server stores only its digest. The room code identifies the room. Only the host can promote a pending request to a seat. Until then the guest polls for the decision and receives no room snapshot or socket. Reopening an invite cannot reclaim another person's seat. The service sees private game data, so do not log request bodies, invites, credentials or raw snapshots. One alarm per room handles deadlines and cleanup. Room transport v3 and the board rules version are separate. New rooms use [board v12](RULES.md#ability-order-in-v12). Saved v11 rooms keep hits before ability movement, including on rematch. Saved rooms through v10 retain shared movement and post-shot displacement. Rooms through v9 keep post-movement returns. Rooms through v7 retain attacks before movement. V7 keeps straight shots through allies. Saved v6 rooms keep the [v6 roster](../board-v6.md) and friendly blocking through rematches. Existing v5 rooms keep arena events with their original attacks and cards. Existing v3 and v4 rooms keep their original rules through turns and rematches, without arena events. New clients can finish older rooms. Updated clients hide follow moves in v3 rooms. New peer matches require matching board versions.
+Each browser generates a private random credential and keeps it in local storage. The server stores only its digest. The room code identifies the room. Only the host can promote a pending request to a seat. Until then the guest polls for the decision and receives no room snapshot or socket. Reopening an invite cannot reclaim another person's seat. The service sees private game data, so do not log request bodies, invites, credentials or raw snapshots. One alarm per room handles deadlines and cleanup. Room transport v3 and the board rules version are separate.
+
+New Beta rooms use [board v12](RULES.md#ability-order-in-v12). An Ascension lobby uses `pantheon-captains-13`. A guest advertises support before requesting admission. The Worker returns the room version with the pending request so the guest can pick a compatible deck without receiving the room state. The version stays fixed through disconnects and rematches. The server sends Wukong’s real identity only to his owner until reveal.
+
+Saved v11 rooms keep hits before ability movement, including on rematch. Saved rooms through v10 retain shared movement and post-shot displacement. Rooms through v9 keep post-movement returns. Rooms through v7 retain attacks before movement. V7 keeps straight shots through allies. Saved v6 rooms keep the [v6 roster](../board-v6.md) and friendly blocking through rematches. Existing v5 rooms keep arena events with their original attacks and cards. Existing v3 and v4 rooms keep their original rules through turns and rematches, without arena events. New clients can finish older rooms. Updated clients hide follow moves in v3 rooms.
+
+New peer matches require compatible clients. In Ascension, peers send their captain IDs only after both ready confirmations. Each peer resolves the full turn locally, so a modified browser could inspect Wukong’s identity or a hidden passenger after the exchange. Use saved rooms for server-enforced privacy.
 
 ## Deployment and cost
 
@@ -65,6 +75,9 @@ node --test ../../pantheon-invites.test.mjs ../../pantheon-rooms.test.mjs ../../
 node rooms/check.mjs http://127.0.0.1:8792
 PANTHEON_ROOMS=http://127.0.0.1:8792 node build.mjs
 python3 tests/rooms.py
+python3 tests/ascension_duels.py
 ```
+
+The [Ascension duel test](tests/ascension_duels.py) checks both seat reveals in pass and play, a guest joining an Ascension host from Beta, an earned promotion, lock cancellation, a win and a rematch. Run the same test after rebuilding without `PANTHEON_ROOMS` to check offline peer play with the local test transport.
 
 The [mobile browser test](tests/rooms.py) uses isolated profiles, tests code entry and link approval, checks names across reloads, restores a draft, reloads after locking, takes a seat offline, closes its tab, returns from the lobby, reloads during replay and rematch, and retries a submission lost offline. After a successful Worker deployment, run `python3 tests/rooms.py https://playoutscale.com/pantheon/`. Check real phone sleep, app switching and Wi-Fi to cellular separately. A build without `PANTHEON_ROOMS` runs the peer tests offline.

@@ -1,7 +1,7 @@
 // Effect coordinates use the live board's projection. Both painters share
 // the same clock, orientation and foot anchors as the onscreen fighters.
 const battleArt=(()=>{
- const mirrored=duelViews({baseId})
+ const mirrored=duelViews({baseId,label})
  const fallback=new Map(),cuts={
   zeus:[.44,.398],odin:[.45,.364],ra:[.43,.366],wukong:[.30,0],buddha:[.45,.405],reaper:[.52,.445]
  }

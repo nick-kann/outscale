@@ -1,6 +1,6 @@
 # Pantheon captain progression and fighter reworks
 
-**Playable solo experiment.** [Build and open Captain Lab](board/README.md#build-and-play) to try any of the 90 fighters or [review promotion timing](playtests/promotions.md). The [live game](board/RULES.md) and friend rooms still create v12 matches. Keep their card tables and saved rules intact.
+**Pantheon Ascension is ready for review in the main client.** Choose Ascension before picking an opponent. The [playtest guide](board/README.md#pantheon-ascension) covers bot, pass-and-play and friend games. Beta remains the default and has its own saved deck. [Captain Lab](board/README.md#build-and-play) still has the matchup presets and simulation reports. The integrated build is awaiting approval for deployment.
 
 [Backlog](../roadmap.md#devlog-and-backlog) · [Shared board handoff](PANTHEON-HANDOFF.md) · [Current match settings](board-design.md#match-settings)
 
@@ -18,11 +18,12 @@
 - [x] **Count every charge for deployed Commanders.** [Pass eleven](#eleventh-pass) removes the incentive to stagger skills for XP.
 - [x] **Review unclear or underwhelming kits.** [All 90 kits and 256 targeted games](playtests/ability-review.md) flagged Wukong III, Bunyan IV and Van Helsing IV. The follow-up tested all three proposed changes.
 - [x] **Run the broad balance test.** [Pass twelve](playtests/field.md) checks all 90 captains, four Common replacements, XP, 42 preset lineups, specific counters and the three promotion buffs. Keep the six-slot settings for human testing.
-- [ ] **Review the draft for integration.** Keep the existing Beta available. Bring the experimental rules into the main game as a separate option for human playtesting. The exact menu label is open. Use versioned rooms and saves, preserve private plans, show promotions and effects in the replay, and verify both players’ perspectives. See the [implementation handoff](#implementation-handoff).
+- [x] **Integrate Pantheon Ascension as an option alongside Beta.** Keep all 90 fighters available for this trial. Reveal the captains to both players when the match starts. Show public progression, private promotion choices and both replay perspectives. See the [implementation handoff](#implementation-handoff).
+- [ ] **Review before release.** Check captain selection, first-round reveal, upgrade timing and rank IV effects on a phone. Get approval before merging or deploying. After release, verify invitations from two separate devices and resume a saved Beta match.
 
 ### Main game playtests
 
-The standalone lab can preview these matchups now. Run the human tests in the main game once the experimental option supports friend duels.
+Use the standalone lab to look up the named lineups below. Recreate them under **Ascension → Customize** for the human games. Try at least one substitution when testing how much a deck depends on a particular teammate.
 
 - [ ] **Defend against Mulan.** [Guard and Relief scored 62.5% with Mulan leading and 50.8% with Robin](playtests/field.md#mulan-with-support). The [1 shield and Flank trials](playtests/mulan-shield.md) left team scores about the same. Keep the current 2 shield. [Attack-based Flank refresh](playtests/mulan-flank.md) cut repeat finishes from 34 to 14. Check whether the defender can deny a recharge by shielding the target and still cover another lane. Start with Pins against Stack. Save Medusa’s stone for the turn Mulan can cross diagonally with Flank again. Repeat with Hunters, an all-Common team. Record who actually crosses and whether defending Mulan exposed another lane. [Earlier bots stopped Mulan more often but still lost to her team](playtests/focus.md#can-opponents-adapt).
 - [ ] **Check Commander XP.** Play Florence and Zeus. If either stalls at two XP, did the team run out of charges, did the captain go down or did the match end first? Try spending two or three charges together, then stagger them in a rematch. Can both players anticipate the next promotion?
@@ -208,4 +209,4 @@ Pass `baseTrialVersion` or `captainRulesVersion` as the fourth argument to `crea
 
 The [roster builder](board/roster.cjs) supplies printed stats, unchanged abilities and v12 text. Trial kits supply only their overrides. Order hooks run during planning, then protection, damage changes, avoidance, emergency rescues, movement and round-end hooks run during resolution. Use the actual HP log for damage triggers and bank next-round shields separately. Check both orientations and the fast forecast when editing a kit.
 
-Run both builds and the regression commands in [AGENTS.md](../../AGENTS.md), then run `python3 tests/captains.py` from the board directory. The standalone file is `board/dist/captains/index.html`. Keep it outside the production `dist/play` directory. Before publishing a future version, wire the client, room negotiation, save compatibility, both perspectives and animation cues together.
+Run both builds and the regression commands in [AGENTS.md](../../AGENTS.md), then run `python3 tests/captains.py` from the board directory. The standalone file is `board/dist/captains/index.html`. Keep it outside the production `dist/play` directory. The [main game checks](board/README.md#regression-and-simulation-checks) cover the roster, promotion orders, animated reveals and [both seats](board/MULTIPLAYER.md).

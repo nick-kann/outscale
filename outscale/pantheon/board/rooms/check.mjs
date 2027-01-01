@@ -62,3 +62,24 @@ assert.deepEqual(accepted.names,['Selene','Atlas'])
 assert.equal(accepted.chat[0].text,'Host lobby')
 await send(host,'leave',{game:0})
 console.log('Short code, host approval and lobby privacy passed.')
+
+url=origin+'/v3/'+newRoomCode()
+const version=core.captainRulesVersion
+const created=await send(host,'create',{version,lobby:true,map:'valley'})
+assert.equal(created.version,version)
+// An older v12 browser cannot occupy a seat. A current guest who starts
+// on the Beta menu learns the host rules before they can select a deck.
+await send(guest,'join',{lobby:true},409)
+const request=await send(guest,'join',{lobby:true,supports:version})
+assert.equal(request.version,version)
+assert.ok(request.waiting)
+await send(host,'admit',{version,game:0,request:request.waiting,accept:true})
+const ready={version,game:0,ready:true,timed:false,map:'valley'}
+await send(host,'ready',{...ready,deck:core.starter})
+assert.equal((await send(guest,'sync',{version})).deck,null)
+const opening=await send(guest,'ready',{...ready,deck:core.styles.build.deck})
+assert.equal(opening.position.version,version)
+assert.deepEqual(opening.position.teams.map(t=>[t.captain,t.rank,t.xp]),[['mulan',1,0],['zeus',1,0]])
+assert.deepEqual(opening.position.teams[0].hand,[])
+await send(host,'leave',{version,game:1})
+console.log('Ascension approval, version negotiation and public captains passed.')

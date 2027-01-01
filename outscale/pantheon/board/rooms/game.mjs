@@ -17,7 +17,9 @@ export function gameService(core){
   r.chat??=r.lobby?.chat||[]
   delete r.lobby
   r.game++
-  r.match=core.createMatch(r.decks,crypto.getRandomValues(new Uint32Array(1))[0],[core.eventRulesVersion,core.balanceRulesVersion,core.allyRulesVersion,core.stageRulesVersion,core.aimRulesVersion,core.returnRulesVersion,core.travelRulesVersion,core.rulesVersion].includes(r.version)?r.map:undefined)
+  const map=[core.previousRulesVersion,core.lastRulesVersion].includes(r.version)?undefined:r.map
+  const version=r.version===core.captainRulesVersion?r.version:core.rulesVersion
+  r.match=core.createMatch(r.decks,crypto.getRandomValues(new Uint32Array(1))[0],map,version)
   r.match.version=r.version
   r.review=null
   r.locks=[null,null]
@@ -26,8 +28,10 @@ export function gameService(core){
   r.deadline=r.timed?now+turnLife:null
  }
  function create(token,invite,cmd,now){
+  const version=cmd.version??core.rulesVersion
+  requireRule(version===core.rulesVersion||version===core.captainRulesVersion&&cmd.lobby===true,'version')
   // Existing v3 invitations already include a deck and use the original handshake.
-  if(cmd.lobby===true)return {version:core.rulesVersion,game:0,revision:1,expires:now+inviteLife,
+  if(cmd.lobby===true)return {version,game:0,revision:1,expires:now+inviteLife,
    map:cmd.map==='valley'?'valley':'strand',
    tokens:[token],invite,approval:cmd.approval===true,decks:[null,null],timed:false,lobby:{ready:[false,false],chat:[]}}
   requireRule(valid(cmd.deck),'deck')
@@ -82,7 +86,7 @@ export function gameService(core){
     return {left:true}
    }
   }
-  return {waiting:r.request.id,name:r.request.name,side:1,game:0,revision:r.revision,expires:r.expires}
+  return {version:r.version,waiting:r.request.id,name:r.request.name,side:1,game:0,revision:r.revision,expires:r.expires}
  }
  function update(r,side,cmd,now){
   if(cmd.type==='join'){
@@ -182,9 +186,6 @@ export function gameService(core){
   if(r.tokens.length===2)r.expires=now+matchLife
   return true
  }
- function position(s,side){
-  return {...s,teams:s.teams.map((t,i)=>({...t,hand:i===side?t.hand:[],pile:[]}))}
- }
  function view(r,side){
   const out={version:r.version,game:r.game,side,map:r.map??'strand',revision:r.revision,timed:r.timed,expires:r.expires,deadline:r.deadline}
   if(r.names)out.names=r.names.slice()
@@ -197,13 +198,15 @@ export function gameService(core){
   const review=r.review
   if(review&&!review.ready[side]){
    // A passenger and the next draw stay off the wire until Next round.
-   out.position=position(review.before,side)
+   out.position=seats.project(review.before,side)
    out.scene=core.sceneFor(review.scene,side)
-   out.next={round:r.match.round,winner:r.match.winner,teams:r.match.teams.map((t,i)=>({energy:i===side?t.energy:null}))}
+   out.next={version:r.version,round:r.match.round,winner:r.match.winner,teams:r.match.teams.map((t,i)=>({
+    energy:i===side?t.energy:null,...(r.version===core.captainRulesVersion?{captain:t.captain,xp:t.xp,rank:t.rank}:{})
+   }))}
    out.again=r.again[side]
    out.timeout=review.timeout
   }else{
-   out.position=position(r.match,side)
+   out.position=seats.project(r.match,side)
    out.locked=!!r.locks[side]
    out.lockVersion=r.lockVersions?.[side]??0
   }

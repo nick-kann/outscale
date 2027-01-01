@@ -36,7 +36,7 @@ const reachMark=['....#....','...#w#...','..#wgg#..','.#wg#gg#.','#wg###gy#','.#
 // Reset with the canvas. Tile buttons describe the same preview to keyboard users.
 const rangeLabels=new Map()
 function skillRange(id,k,targets=[],placing=false){
- const pattern=skillPatterns[baseId(id)]
+ const pattern=skillPattern(id)
  if(!pattern)return
  const {tiles}=planIndex(),dir=start[id]?.foe?-1:1
  for(const t of cells){
@@ -46,7 +46,7 @@ function skillRange(id,k,targets=[],placing=false){
    continue
   }
   const target=targets.some(o=>o.k===t)
-  const text=cards[id][5]+(target?' target':' range')
+  const text=skillTitle(id)+(target?' target':' range')
   rangeLabels.set(t,(rangeLabels.get(t)||'')+', '+text)
   // Reticles are reserved for legal orders. Never cover a runner warning.
   if(target)continue
@@ -60,8 +60,18 @@ function skillRange(id,k,targets=[],placing=false){
 }
 function summonRange(id,k){
  attackRange(id,k)
- const pattern=skillPatterns[id]
+ const pattern=skillPattern(id)
  // A clear shot with the same radius already has exactly the blue footprint.
  if(!pattern||legacyRules(state.version)&&!eventAt(state.map,state.round)&&pattern.sight&&!pattern.shape&&pattern.radius===cards[id][4])return
  skillRange(id,k,[],true)
+}
+
+function skillPattern(id){
+ const key=baseId(id)
+ if(inAscension()){
+  if(key==='reaper')return null
+  if(key==='mermaid')return {radius:start[id]?.rank>=3?3:2,heal:true}
+  if(key==='medusa'&&start[id]?.rank===4)return {radius:3,shape:'straight',sight:true}
+ }
+ return skillPatterns[key]
 }

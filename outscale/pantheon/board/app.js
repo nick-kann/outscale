@@ -99,6 +99,7 @@ async function init(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelGrab()})
  $('watch').onclick=openGuide
  $('filmTap').onclick=()=>{if(mode==='film'&&$('sheet').hidden)pauseFilm()}
+ if(playEdition)setupCaptainHud()
  $('ownSide').onclick=()=>inspectSide(0)
  $('theirSide').onclick=()=>inspectSide(1)
  $('strand').onclick=()=>arena(false);$('valley').onclick=()=>arena(true)

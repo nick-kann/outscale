@@ -47,6 +47,8 @@ modules['first/palm']=read('palm')
 modules['second/spells']=read('second/scene').split('function bar(')[0].replace(',load}', '}').replace(/^import .*events.js'$/m,'')
 modules['mythics/signatures']=patch(read('mythics/signatures'),
  ["portrait.src='assets/scene-zeus.webp'","portrait.src=portraits.zeus"],
+ ['function warning(c,s,v,amount){','function warning(c,s,v,amount){\n  if(v.lane==null)return'],
+ ['const p=foot(s.day,3,v.lane),q=', 'if(v.lane==null)return\n    const p=foot(s.day,3,v.lane),q='],
  ['if(!stripe){','if(!portrait.naturalWidth)return\n  if(!stripe){'])
 
 // Replace example-only lookups with participants in this instance's cue.
@@ -123,7 +125,7 @@ export function effectProgram(ids){
    include('ascend/spells',['above','below'])
   }else{
    if(group!=='legends')include(group+'/arrivals',['summon'])
-   include(group+'/signatures',['backdrop','foreground',...(group==='mythics'?['preload']:[])])
+   include(group+'/signatures',['backdrop','foreground',...(group==='mythics'?['preload','rune','spear','returnLife']:[])])
   }
  }
  const code=[...body].map(([key,src])=>'api["'+key+'"]=(()=>{\n'+src+'\nreturn {'+[...used.get(key)]+'}\n})()').join('\n')

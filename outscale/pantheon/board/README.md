@@ -33,6 +33,17 @@ Open [the playtest](http://127.0.0.1:8000/play/) or one of the standalone pages 
 | [Compare bots](http://127.0.0.1:8000/expert-lab.html) or [Mulan's two paths](http://127.0.0.1:8000/expert-lab.html?mulan) | Compare Hard with four Expert budgets. The device test runs locally in a worker. The initial scores and timings are [historical 17-fighter measurements](lab/measurements.json). |
 | [Watch a round](http://127.0.0.1:8000/round.html?watch), [play the entrances](http://127.0.0.1:8000/round.html?showcase), [summon Zeus](http://127.0.0.1:8000/round.html?showcase=zeus&valley) or [inspect ten fighters](http://127.0.0.1:8000/round.html?cluster) | The [fixed round study](study/round.html) preserves the earlier interaction and effects for visual comparison. Keep gameplay edits in the duel. |
 
+## Pantheon Ascension
+
+In the [main playtest](http://127.0.0.1:8000/play/), select **Ascension** beside **Beta**. Beta is the default. Ascension temporarily offers all 90 fighters. Each format saves its own custom deck on this device. The standalone lab and its simulation data stay outside the published directory.
+
+1. Pick a bot, a friend lobby or pass-and-play. The host chooses the rules. In a preset, tap a fighter to read their ranks and choose **Make captain**. In Customize, tap a crown on a chosen fighter. The captain occupies the first of ten slots and starts in hand.
+2. Both captains appear when the duel starts. Tap either portrait to read the kit and its counter. In battle, each portrait shows rank and three XP diamonds. The first point can be earned in hand. Summon the captain to keep earning XP.
+3. Tap your captain’s portrait to queue or undo one promotion during planning. The cost shares your summon budget. The other side sees your choice at reveal. [Ranks II, III and IV](../captains.md#progression-to-test) require 1, 2 and 3 total XP and cost 2, 2 and 3 energy. New actions open next round.
+4. Field up to six fighters per side. The hand still holds five. Recruitment ends after round 12 and the duel ends by round 20. Try promoting instead of summoning, saving for a Mythic, or bringing lower-cost support.
+
+The [human playtest list](../captains.md#main-game-playtests) covers Mulan, repeatable support, counterplay and substitutions. For local saved-room tests see [Multiplayer](MULTIPLAYER.md#local-verification). A default build supports bots, pass-and-play and peer invites. A private preview link requires its owner’s login, so use pass-and-play when sharing a phone.
+
 ## Play with friends
 
 Open **Pantheon Beta** on the OUTSCALE picker. Both solo and friend play offer twelve ten-fighter decks and a custom slot. Search by name, filter by rarity or basic range, or inspect **In deck**. Mark a captain to guarantee that fighter in your opening hand. The custom deck saves in this browser. Pass and play edits last for the session only.
@@ -182,6 +193,10 @@ python3 tests/effects.py
 python3 tests/rounds.py
 python3 tests/raider.py
 python3 tests/captains.py
+python3 tests/ascension_menu.py
+python3 tests/ascension.py
+python3 tests/ascension_art.py
+python3 tests/ascension_duels.py
 python3 tests/test_ui.py
 node tests/performance.cjs
 python3 tests/collection.py
