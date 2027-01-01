@@ -56,6 +56,9 @@ The default [`relics-5` calendar](balance/relics-v5.json) uses [proposal 8](rost
 - [x] **Pantheon v8** — [Four-stage resolution](pantheon/board/RULES.md#resolution-in-v8) shows abilities, melee, movement and ranged fire above the board. Basic shots can aim diagonally again. Fighters can dodge by stepping out of the shot’s path.
 - [ ] **Pantheon playtest** — Check whether people can explain a missed shot from the board alone. Track ranged stacks against decks without Tin alongside single shooters, heavy melee and rush.
 
+- [ ] **Pantheon captain scaling** — Compare [team XP and round-based upgrades](pantheon/board-design.md#outscale-captain-progression). Both let a captain grow while in hand.
+- [ ] **Future ability reworks** — Grim Reaper · Soul Harvest (passive).
+
 - [x] **Pantheon combat playback** — [Damage feedback](pantheon/board/impacts.js) starts on contact. Lost HP drains over a quarter second. Full blocks show Guard and simultaneous hits share a number. Confirmed both views, rescues, rewinds, reduced motion, delayed damage and all 90 signature effects in Chromium. The local multiplayer check now observes both Kraken reactions during playback and passed through rematch. In the next playtest, ask who took damage and how much before opening the log.
 
 - [x] **Pantheon range previews** — [Board controls](pantheon/board/README.md) show attack and skill range with no extra buttons. Inspect a fighter and tap again to switch ranges for 23 abilities. Online players can keep inspecting both teams after locking orders until combat begins. Updated 17 ability animations and added tests that compare movement and targeting examples with legal orders. Checked placement, blocked shots, healing, target confirmation and both viewing directions in Chromium on phone and desktop layouts. In the next first-time playtest, ask a player to point out where Florence can heal and which angled shot Zeus can start before they place either fighter.

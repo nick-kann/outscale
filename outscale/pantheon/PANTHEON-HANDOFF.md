@@ -13,6 +13,8 @@ Keep the shared board on its own rules version. Publish only `board/dist/play/` 
 
 ## Rules and roster sources
 
+**Future proposals.** See [captain progression](board-design.md#outscale-captain-progression) and the [ability rework backlog](../roadmap.md#devlog-and-backlog). In v11, captains keep their printed stats and Grim Reaper uses [Last Hour](board-abilities.md).
+
 **[Ability movement in v11](board/RULES.md#ability-movement-in-v11).** Check Bull Rush against a normal step to E1. The bull lands first. Test Hermes against an ordinary step and a competing ability. Only the latter can cause a clash. Check adjacency before melee and the shot origin after a push. Existing rooms through v10 keep their old timing.
 
 **[Returns in v10](playtests/board-v10.md).** Test both seats. Odin deals 3 now and 2 to the row next Abilities. Thor and Buddha return two rounds after casting. The Palm warning shows when to Hold. Saved rooms through v9 retain the old timing.

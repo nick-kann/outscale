@@ -177,3 +177,14 @@ Aim for a duel within ten minutes after learning. Measure thinking and playback 
 2. **Try different captains and built decks.** The first scripts mostly guaranteed Robin. Compare fast, slow and mixed lineups with both players free to adapt. Record voluntary rematches and whether a player missed a favorite.
 3. **Try the [full-roster findings](playtests/full-roster.md) with people.** The simulations used earlier abilities. Use the [v6 stats](board-v6.md) and the current signatures. Try [The Tortoise’s melee lineup against ranged defense](playtests/melee-vs-range.md). Swap sides, then let the ranged player advance earlier. Play Mulan’s contested diagonal, Odin’s marked finish and the Pied Piper’s pull. Show the Pied Piper’s predicted landing cell before lock and the actual landing before melee. Check whether both players can explain the difference.
 4. **Observe the same position on phone and desktop.** Ask a newcomer to show Robin’s range, order a sidestep, explain a blocked crossing, and find the survivors’ health without opening the log. Record confusion and elapsed time before changing the layout.
+
+### OUTSCALE captain progression
+
+**Proposal for a future rules version.** In v11, the captain always starts in hand. The idea is to give players a reason to weigh early board pressure against saving a stronger captain for later. Healing is scarce, so requiring a captain to fight every round could put melee captains at a disadvantage.
+
+- **Team experience.** Earn 1 XP for the captain in any round when the captain or an ally damages an enemy. Three hits in one round still earn just 1 XP. Progress counts both in hand and on the board. XP thresholds are open.
+- **Round-based alternative.** Award upgrades automatically at the start of rounds 5, 9, 13 and 17. A captain held until the last recruitment round (12) would enter with the first two upgrades.
+
+Both proposals use the same upgrade order. Add 1 HP, then 1 basic attack damage, then repeat once. Each HP upgrade increases both current and maximum HP by 1. Cap the total bonus at +2 HP and +2 basic attack damage. Keep range and signature damage unchanged.
+
+Show earned upgrades on the captain’s card and crown. Decide what a revived captain keeps. Check whether team XP gives an early leader too much of an advantage and whether automatic upgrades make waiting until round 12 too attractive.
