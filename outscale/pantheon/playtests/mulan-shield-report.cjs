@@ -2,6 +2,7 @@
 // together when estimating uncertainty in the paired score difference.
 const assert=require('node:assert/strict')
 const rows=require('node:fs').readFileSync(0,'utf8').trim().split('\n').map(s=>JSON.parse(s))
+const alternative=rows.some(x=>x.version==='B')?'B':'C'
 const sum=(xs,f)=>xs.reduce((n,x)=>n+f(x),0)
 const count=(xs,f)=>xs.filter(f).length
 const pct=rate=>Math.round(1000*rate)/10
@@ -12,11 +13,16 @@ function profile(xs){
   rounds:sum(xs,x=>x.rounds),repeatHealing:count(xs,x=>x.healing>=2),
   entered:count(xs,x=>x.entry),awakened:count(xs,x=>x.rank>=3),ascended:count(xs,x=>x.rank===4),
   fell:count(xs,x=>x.fell),crossed:count(xs,x=>x.goal),flankGoals:count(xs,x=>x.flankGoal),
+  ...(alternative==='B'?{
+   winsWithoutCrossing:count(xs,x=>x.score===1&&!x.goal),winsDespiteFall:count(xs,x=>x.score===1&&x.fell),
+   withAllyAhead:count(turns,x=>x.ally),duringFlank:count(turns,x=>x.flank),
+   hurtDuringFlank:count(turns,x=>x.flank&&x.loss>0),hurtGames:count(xs,x=>x.exposed.some(e=>e.loss>0))
+  }:{}),
   activated:count(xs,x=>x.exposed.length),turns:turns.length,hurt:count(turns,x=>x.loss>0),
   loss:sum(turns,x=>x.loss),knockouts:count(turns,x=>x.ko),denied:count(turns,x=>x.denied)}
 }
 const byDeal=Object.groupBy(rows,x=>[x.group,x.seed,x.seat,x.team].join('/'))
-const pairs=[],controls=[],robin=[]
+const pairs=[],controls=[],robin=[],collection=[]
 for(const deal of Object.values(byDeal)){
  const [a,b]=deal.sort((x,y)=>x.version.localeCompare(y.version))
  if(a.version==='Robin'){
@@ -29,10 +35,11 @@ for(const deal of Object.values(byDeal)){
   assert(['Carpet','Ward'].includes(a.team))
   controls.push(a)
  }else{
-  assert.deepEqual(deal.map(x=>x.version),['A','C'])
+  assert.deepEqual(deal.map(x=>x.version),['A',alternative])
   assert.equal(a.map,b.map)
   assert.equal(a.rival,b.rival)
-  pairs.push({a,b,delta:b.score-a.score})
+  const list=a.group==='collection'?collection:pairs
+  list.push({a,b,delta:b.score-a.score})
  }
 }
 function compare(list){
@@ -42,17 +49,43 @@ function compare(list){
  // fresh and repeated openings have different numbers of lineups.
  const residuals=deals.map(ps=>sum(ps,p=>p.delta-mean))
  const margin=(n===16?2.131:2.04)*Math.sqrt(n/(n-1)*sum(residuals,r=>r*r))/list.length
- return {A:profile(list.map(p=>p.a)),C:profile(list.map(p=>p.b)),better:count(list,p=>p.delta>0),
+ return {A:profile(list.map(p=>p.a)),[alternative]:profile(list.map(p=>p.b)),better:count(list,p=>p.delta>0),
   same:count(list,p=>!p.delta),worse:count(list,p=>p.delta<0),change:pct(mean),
   deals:n,interval:margin?[pct(mean-margin),pct(mean+margin)]:null}
 }
 assert.equal(pairs.length,192)
-assert.equal(controls.length,64)
-assert.equal(robin.length,64)
+assert.equal(collection.length,alternative==='B'?64:0)
+assert.equal(controls.length,alternative==='C'?64:0)
+assert.equal(robin.length,controls.length)
 for(const r of robin){
  const pair=byDeal[['repeat',r.seed,r.seat,r.team].join('/')]
  assert.equal(pair[0].rival,r.rival)
  assert.equal(pair[0].map,r.map)
+}
+const lineups={fresh:['Guard','Raiders','Relief','Stack'],repeat:['Guard','Relief']}
+if(collection.length)lineups.collection=['Stack','Substitutes']
+for(const [scope,teams] of Object.entries(lineups)){
+ const games=[...pairs,...collection].filter(p=>p.a.group===scope)
+ assert.deepEqual([...new Set(games.map(p=>p.a.team))].sort(),teams)
+ const openings=Object.values(Object.groupBy(games,p=>p.a.seed))
+ assert.equal(openings.length,16)
+ for(const ps of openings){
+  assert.equal(new Set(ps.map(p=>p.a.rival+'/'+p.a.map)).size,1)
+  for(const team of teams){
+   const both=ps.filter(p=>p.a.team===team)
+   assert.deepEqual(both.map(p=>p.a.seat).sort(),[0,1])
+   if(scope==='collection'){
+    const base=require('./field-decks.cjs').sets.Stack
+    const lineup=both[0].a.lineup
+    assert.deepEqual(lineup.slice(0,2),base.slice(0,2))
+    assert.equal(count(lineup,id=>!base.includes(id)),team==='Stack'?0:2)
+    for(const {a,b} of both){
+     assert.deepEqual(a.lineup,lineup)
+     assert.deepEqual(b.lineup,lineup)
+    }
+   }
+  }
+ }
 }
 for(const [name,games] of Object.entries(Object.groupBy(rows,x=>[x.group,x.team,x.version].join('/')))){
  assert.equal(games.length,32,name)
@@ -61,12 +94,19 @@ for(const [name,games] of Object.entries(Object.groupBy(rows,x=>[x.group,x.team,
 }
 const support=pairs.filter(p=>p.a.team!=='Raiders')
 const results={all:compare(pairs),support:compare(support),supportBySample:group(support,p=>p.a.group,compare),
- lineups:group(pairs,p=>p.a.team,compare),samples:group(pairs,p=>p.a.group+' '+p.a.team,compare),
- controls:group(controls,x=>x.team,profile),robin:profile(robin)}
+ lineups:group(pairs,p=>p.a.team,compare),samples:group(pairs,p=>p.a.group+' '+p.a.team,compare)}
+if(alternative==='C'){
+ results.controls=group(controls,x=>x.team,profile)
+ results.robin=profile(robin)
+}else{
+ results.collection=group(collection,p=>p.a.team,compare)
+ results.distinctSubstitutes=new Set(collection.filter(p=>p.a.team==='Substitutes').map(p=>p.a.lineup.join('/'))).size
+}
 const prior=require('./field-results.json').mulan.overall
 // The older report recorded the last scorer. Count every Mulan finish
 // here, even if multiple allies cross or the game continues after a tie.
 for(const [now,then] of [[results.supportBySample.repeat.A,prior.original],[results.robin,prior.common]]){
+ if(!now)continue
  for(const k of ['score','repeatHealing'])assert.equal(now[k],then[k])
  assert.equal(now.ascended,then.IV)
 }

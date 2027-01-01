@@ -1,10 +1,58 @@
-# Mulan’s shield on a Flank turn
+# Mulan’s Awakening shield
 
-**Recommendation — keep the current ability for now.** Version C let defenders punish a few diagonal finishes. It added a condition to the card and left the same number of games with a Mulan crossing. If supported Mulan needs a small nerf, test 1 personal shield whenever the forward tile is occupied (Version B) before changing healers or her base ability.
+**Keep the current 2 shield for human playtests.** Version B made Mulan easier to kill. Her support teams still won just as often. Test how much defending her costs the other lanes before changing the healers or her base ability.
 
-[Current kit](../commons.md#mulan--conqueror) · [Previous six-slot study](field.md#mulan-with-support) · [Playtest checklist](../captains.md#main-game-playtests)
+[Current kit](../commons.md#mulan--conqueror) · [Six-slot study](field.md#mulan-with-support) · [Playtest checklist](../captains.md#main-game-playtests)
 
-## What changed in the experiment?
+## Version B
+
+At rank III or IV, Mulan gains **1 shield instead of 2** when someone starts directly ahead. Flank, teammate protection and all other mechanics stay the same. This change exists only in the simulation.
+
+We ran **512 Hard bot games**. The main comparison used 192 matched starts per rule. All 192 current-rule games reproduced the earlier results. A further 128 games checked Stack with missing cards. Draws count half.
+
+| Team | Starts per rule | Current score | B score | Mulan crossings, A → B | Mulan deaths, A → B |
+|---|---:|---:|---:|---:|---:|
+| Stack | 32 | 78.1% | 79.7% | 19 → 17 | 9 → 9 |
+| Guard | 64 | 69.5% | 69.5% | 20 → 22 | 32 → 35 |
+| Relief | 64 | 64.1% | 64.8% | 25 → 23 | 25 → 27 |
+| Three support teams | 160 | 69.1% | 69.7% | 64 → 62 | 66 → 71 |
+| Raiders | 32 | 42.2% | 40.6% | 6 → 5 | 22 → 23 |
+| All | 192 | 64.6% | 64.8% | 70 → 67 | 88 → 94 |
+
+**The team effect was small and uncertain.** With B, 10 results improved, nine worsened and 173 stayed the same. The approximate 95% interval for the change in team score spans −3.9 to +4.5 percentage points. Support teams won 37 games in which Mulan fell, up from 33. In human games, record who crosses after she falls and what the defender spent trying to stop her.
+
+**The shield mattered during fights.** Mulan gained her personal shield in 284 rounds on the original paths. Only 45 of those were Flank turns. Replaying each of the 284 turns with the same orders and 1 shield cost her HP in 152 rounds and caused 20 extra knockouts. None immediately prevented a crossing. These are isolated replays. Across complete games with both bots free to adapt, the difference was six extra deaths.
+
+**Collection gaps.** Across 32 new starts per rule, full Stack scored 71.9% under A and 68.8% under B. Keeping Mulan, Robin and six supports while replacing two other supports with Commons gave 78.1% and 71.9%. The 16 replacement lists each played from both seats. This suggests the strategy can survive missing cards. Individual lists had too few starts to rank them.
+
+### Why a smaller shield can still produce a win
+
+The bots plan with the tested rule. They can change their target, spend an ability earlier or move along a different route. Two examples from Strand show why comparing full games and replaying one turn answer different questions.
+
+- **Stack against Hunters**, first seat, seed 1596613969. On round 6, Van Helsing used a basic under A and Silver Bolt under B. Under A, Mulan first gained her personal shield on round 9 and scored that round. Under B she never received it, fell on round 10 and the opposing Robin scored on round 19.
+- **Relief against Pins**, first seat, seed 646629255. Under A, Mulan gained 2 shield on round 6 and fell on round 13. Under B, she gained 1 on round 6, took a different route and scored on round 10. That win tells us little about how strong 1 shield is in isolation.
+
+### How to reproduce Version B
+
+The [runner](mulan-shield.cjs) uses the same maps, decks, opponents, opening shuffles, seats and bot seeds as the [Version C comparison](#version-c). Each paired run starts from a new match. The follow-up with collection gaps uses separate deals. Each pair of missing teammates and their [Common replacements](collection-fill.cjs) stays fixed across both seats and rules. The [report](mulan-shield-report.cjs) checks the pairs and reports the collection test separately. Draws count half. Intervals use the opening deal as the unit of uncertainty because mirrored seats and different teams share it.
+
+Run with Node 24 at the repository root. To parallelize, replace 0 and 1 with the shard index and count and combine every shard before reporting.
+
+```sh
+set -e
+suite=outscale/pantheon/playtests
+games=$(mktemp)
+for group in fresh repeat collection; do
+  node "$suite/mulan-shield.cjs" "$group" 0 1 B >> "$games"
+done
+node "$suite/mulan-shield-report.cjs" < "$games"
+```
+
+## Version C
+
+Skipping the personal shield on Flank turns let defenders punish a few diagonal finishes. The extra condition left the same number of games with a Mulan crossing.
+
+### What changed in the experiment?
 
 - **A, current** — At rank III or IV, gain 2 shield if a fighter starts directly ahead.
 - **C** — Same rule, except skip those 2 shield on the round Mulan uses Flank. She still receives teammates’ shields.
@@ -27,7 +75,7 @@ This is a simulation only. The solo lab and live game are unchanged. The 512 Har
 
 **Correction to the earlier comparison.** The [earlier study](field.md#mulan-with-support) saved only the last scorer per team. That missed Mulan when a teammate also crossed or play continued after simultaneous goals. Counting every game in which she crossed gives **19 as captain and five under Robin**, across 64 starts each. All 128 original outcomes matched. Team scores remain 62.5% and 50.8%.
 
-## A crossing the defender could stop
+### A crossing the defender could stop
 
 On Strand, Relief against Pins, seed 646629255, first seat, round 13 of Version C, Mulan had 3 HP at F3. The Headless Horseman stood in her way on G3. She used Flank to reach G2 and he used Pursuit. Holding all other orders fixed gives two different finishes.
 
@@ -36,7 +84,7 @@ On Strand, Relief against Pins, seed 646629255, first seat, round 13 of Version 
 
 In a mirrored position test, holding still preserves her shield. Taking Tin along also works. His 1 shield lets her cross with 1 HP even in C. Flank’s straight dash already requires an empty tile ahead, so only the diagonal option can lose the shield.
 
-## Method
+### Method
 
 The [trial](mulan-shield.cjs) runs Hard bots on the [pass twelve rules](field.md). Only Version C skips Mulan’s own rank III protection when she uses Flank. It applies on the promotion round and at IV. The experiment leaves her base ability, refresh timing and all ally effects intact. Bot search and turn resolution use the same rule. Bots see their own public views. The quick and recorded turn resolvers must agree on the final board and winner.
 
@@ -44,7 +92,7 @@ The [trial](mulan-shield.cjs) runs Hard bots on the [pass twelve rules](field.md
 - **Earlier deals** — Repeat the 64 Mulan starts from the [Guard and Relief comparison](field.md#mulan-with-support), which guaranteed Robin alongside Mulan. Replay each with C. Also rerun the 64 Robin starts. The original team score, number of Ascensions and number of games with teammate healing in multiple rounds must match the prior report.
 - **Uncertainty** — The [report](mulan-shield-report.cjs) pairs the same team, deal, opponent, map and seat. It averages score differences within each seed before estimating an approximate 95% t interval across seeds. Different teams and mirrored seats share deals. The same eight rivals recur, so these intervals describe variation in this schedule only.
 
-## Reproduce
+### Reproduce
 
 Use Node 24 from the repository root on the pass twelve branch. For parallel runs, replace the last two arguments with the zero-based shard number and total shard count. Combine all outputs before reporting.
 
