@@ -27,7 +27,7 @@ Keep the link private. Leaving before approval withdraws your request. Leaving a
 
 ## Battle chat
 
-Select **CHAT** or tap a message banner to read and reply. On desktop the conversation opens over the commands. On a phone it replaces the bottom controls. Choose **Close**, press Escape or tap outside to return to your orders. Opening chat leaves the turn clock running.
+Select the speech bubble beside the Kraken on mobile or **CHAT** on desktop. A small marker signals unread messages. You can also tap a message banner to read and reply. On desktop the conversation opens over the commands. On a phone it replaces the bottom controls. Choose **Close**, press Escape or tap outside to return to your orders. Opening chat leaves the turn clock running.
 
 After you lock orders, chat opens automatically beside the board on desktop and below it on phones. Select a fighter or team name to inspect abilities. Closing inspection restores chat and your draft. Playback takes over when the round resolves.
 

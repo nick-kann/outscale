@@ -117,7 +117,7 @@ Forward Volley and Shield March use the ranged and melee lists from the [counter
 
 ## Music and sound effects
 
-The music note and speaker in the arena bar and duel lobby control music and effects independently. Lobby music starts on arrival when the browser permits autoplay. If the note shows a play triangle, tap the note or the arena to start listening without choosing a game. Each setting initially respects a prior OUTSCALE mute, then saves separately in this browser. Hidden pages pause the music and discard any unfinished effects.
+On phones, tap the gear in the arena bar to control music and sound effects independently. Desktop and the friend lobby have separate note and speaker buttons. Lobby music starts on arrival when the browser permits autoplay. If the note shows a play triangle, tap the note or the arena to start listening without choosing a game. Each setting initially respects a prior OUTSCALE mute, then saves separately in this browser. Hidden pages pause the music and discard any unfinished effects.
 
 The three original jazz loops were made with OpenAI Sound. After Hours plays in the lobby and deck builder. Midnight Crossing carries through planning and replay. Its 1:50 loop keeps the opening theme, moves into a piano break and a horn and mallet exchange, then returns to bass and hand percussion. Double Play starts only on the viewer’s victory screen. Defeats and draws fade to silence.
 
@@ -133,7 +133,7 @@ After building, run `python3 outscale/pantheon/board/tests/audio.py` with Playwr
 
 ## Kraken reactions
 
-During a battle, select the gold Kraken. On desktop the menu opens vertically from the upper left. Pick laughing, crying, angry or surprised. Tap again to restart the two-second animation and sound immediately. The picker stays open until you tap the Kraken again. On narrow screens the reactions replace the arena name and, below 390 pixels, the Chat button. The board and hand stay in place. The speaker controls all four OpenAI Sound effects. Your Kraken slides in from the left in a white pixel-art speech bubble. On desktop it moves clear of the open menu. Your opponent’s bubble appears on the right of the arena. Both can play at once. On short screens the bubbles shrink to keep the top row’s health bars visible. Reduced motion shows a single expressive pose.
+During a battle, select the gold Kraken. On desktop the menu opens vertically from the upper left. Pick laughing, crying, angry or surprised. Tap again to restart the two-second animation and sound immediately. The picker stays open until you tap the Kraken again. On narrow screens the reactions replace the arena name and, below 350 pixels, the chat bubble. The board and hand stay in place. The speaker controls all four OpenAI Sound effects. Your Kraken slides in from the left in a white pixel-art speech bubble. On desktop it moves clear of the open menu. Your opponent’s bubble appears on the right of the arena. Both can play at once. On short screens the bubbles shrink to keep the top row’s health bars visible. Reduced motion shows a single expressive pose.
 
 The [pixel drawings](../motion/kraken-reactions.mjs) use a 48 × 48 grid and [shared frame timing](assets/reactions.json). With the motion dependencies installed, run `node ../motion/kraken-reactions.mjs` from this directory to regenerate both the [layered Aseprite file](../motion/kraken-reactions.aseprite) and [game sheet](assets/reactions.png). Build the board again to publish the sheet locally.
 

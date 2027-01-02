@@ -39,8 +39,9 @@ nav{z-index:1}
 #play:has(.duelClock:not([hidden])) .reaction.foe{right:60px}
 /* Share the arena label's space so pinning reactions never resizes the field. */
 @media not all and (min-width:900px) and (min-height:540px) and (min-aspect-ratio:6/5){
+ nav{--tool:clamp(40px,11vw,44px)}
  nav:has(#reactions:not([hidden])){
-  display:grid;grid-template-columns:min(18%,96px) minmax(0,200px) 40px 80px;
+  display:grid;grid-template-columns:min(18%,96px) minmax(0,200px) repeat(2,var(--tool));
   grid-template-rows:100%;gap:0
  }
  nav:has(#reactions:not([hidden])) #watch{
@@ -52,7 +53,7 @@ nav{z-index:1}
  }
  nav:has(#reactions:not([hidden])>button[aria-expanded=true]) #arenaName{visibility:hidden}
  #reactions{display:contents}
- #reactions>button{grid-area:1/3}
+ #reactions>button{grid-area:1/3;--cell:22px}
  #reactionPicker{
   grid-area:1/2;position:static;flex-direction:row;gap:1px;padding:0;border-block:0;
   box-shadow:none

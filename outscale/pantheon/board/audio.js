@@ -225,9 +225,46 @@ const boardAudio=(()=>{
   if(!settings.effects)stopEffects()
   sync()
  }
+ // Mobile uses the same two preferences in a compact sheet. A modal keeps a
+ // dismissal tap from also placing a fighter or changing the current order.
+ function openSettings(trigger){
+  const dialog=document.createElement('dialog')
+  dialog.id='soundSettings'
+  dialog.setAttribute('aria-labelledby','soundHeading')
+  dialog.innerHTML='<div><strong id="soundHeading">Audio</strong><button autofocus>Done</button></div>'
+  document.body.append(dialog)
+  controls(dialog)
+  const rect=trigger.getBoundingClientRect()
+  dialog.style.top=rect.bottom+4+'px'
+  dialog.style.right='clamp(6px,'+(innerWidth-rect.right)+'px,100vw - 250px)'
+  dialog.querySelector('button').onclick=()=>dialog.close()
+  dialog.onkeydown=e=>e.stopPropagation()
+  dialog.onclick=e=>{
+   if(e.target!==dialog)return
+   const box=dialog.getBoundingClientRect()
+   if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)dialog.close()
+  }
+  dialog.onclose=()=>dialog.remove()
+  dialog.showModal()
+ }
  function controls(parent){
   const group=document.createElement('div')
   group.className='audioControls'
+  if(parent.matches('nav')){
+   const gear=document.createElement('button')
+   gear.id='audioSettings'
+   gear.title='Audio settings'
+   gear.setAttribute('aria-label',gear.title)
+   gear.setAttribute('aria-haspopup','dialog')
+   gear.innerHTML='<canvas aria-hidden="true"></canvas>'
+   elementGlyph(gear.firstChild,[
+    '.....ww.....','..w..gg..w..','.wgwggggwgw.','..wggyyggw..',
+    '..ggc..cgg..','wggy....yggw','gggy....yggg','..ygw..wgy..',
+    '..gyggggyg..','.ygyyyyyygy.','..c..yy..c..','.....cc.....'
+   ])
+   gear.onclick=()=>openSettings(gear)
+   group.append(gear)
+  }
   for(const key in settings){
    const el=document.createElement('button')
    el.type='button'
@@ -238,6 +275,7 @@ const boardAudio=(()=>{
     :'<path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>'
    el.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">'+
     icon+'<path class="slash" d="M3 3 21 21"/><path class="play" fill="currentColor" stroke="none" d="M1 2v10l7-5z"/></svg>'
+   if(parent.id==='soundSettings')el.append(el.getAttribute('aria-label'))
    el.onclick=()=>{
     if(key==='music'&&waitingForTap())return // The window click resumes playback.
     settings[key]=!settings[key]

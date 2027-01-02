@@ -43,7 +43,7 @@ def check_blocked(page):
     page.set_default_timeout(6500)
     page.add_init_script(observe)
     # Evaluating JS through Playwright during startup can itself grant activation.
-    for target in ['[data-audio=music]', '#arena']:
+    for target in ['#audioSettings', '#arena']:
         with page.expect_event('console', predicate=lambda msg: msg.text == 'Lobby music queued'):
             page.goto(base+'play/')
         assert page.evaluate("audioClock.state==='suspended' && audioClock.currentTime===0")
@@ -54,7 +54,23 @@ def check_blocked(page):
         assert note.get_attribute('title') == 'Mute music'
         assert page.evaluate("started.length===1 && mode==='lobby' && !localStorage.getItem('pantheon.music')")
         assert page.locator('[data-mode-choice=bot]').is_visible()
-    print('Blocked autoplay resumes with one tap on the note or the arena')
+    print('Blocked autoplay resumes with one tap on settings or the arena')
+    page.tap('#audioSettings')
+    music = page.locator('#soundSettings [data-audio=music]')
+    effects = page.locator('#soundSettings [data-audio=effects]')
+    music.tap()
+    assert music.get_attribute('aria-pressed') == 'false'
+    assert effects.get_attribute('aria-pressed') == 'true'
+    effects.tap()
+    page.tap('#soundSettings button[autofocus]')
+    page.wait_for_selector('#soundSettings', state='detached')
+    page.tap('#audioSettings')
+    assert music.get_attribute('aria-pressed') == effects.get_attribute('aria-pressed') == 'false'
+    page.touchscreen.tap(30, 400)
+    page.wait_for_selector('#soundSettings', state='detached')
+    page.set_viewport_size(dict(width=1280, height=800))
+    assert not page.locator('#audioSettings').is_visible()
+    assert page.locator('nav [data-audio][aria-pressed=false]:visible').count() == 2
 
 
 def check(page):
