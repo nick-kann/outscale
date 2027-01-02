@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#151120">
+<meta name="robots" content="noindex,nofollow">
+<title>Team Draft preview · OUTSCALE</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="preload" href="./bit.woff" as="font" type="font/woff" crossorigin>
+<style>/* preview styles */</style>
+</head>
+<body class="frost living pixel lens living3">
+
+<main>
+<header>
+<a href="https://playoutscale.com/" class="mark" aria-label="OUTSCALE home"><img src="../brand/wordmark.svg" alt="OUTSCALE"></a>
+<button class="challenge" data-act="challenge">Team Draft <span>168</span><i></i></button>
+<button class="sound-toggle" aria-label="Sound effects"></button>
+<button class="guide" data-act="help" aria-label="How to play"><b>?</b></button>
+</header>
+<section class="hero">
+<div id="particles"></div>
+<div class="title"><div>Boss encounter</div><h1>Fenrir</h1><div class="filigree"><i></i></div></div>
+</section>
+<div id="mission"></div>
+<section id="shop">
+<div class="shelf"><button class="stats" id="destination" data-act="brief"></button><div class="tools"><h2>Crew</h2><button id="sort" data-act="sort" aria-label="Sort recruits"></button>
+<template id="glass">  <svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true">
+    <path fill="#160f23" d="M4 0h6v1h2v2h1v1h1v6h-1v1h1v1h2v2h2v3h-1v1h-3v-1h-1v-1h-1v-2h-1v-1h-1v1H4v-1H2v-1H1v-2H0V4h1V2h1V1h2Z"/>
+    <path fill="#c28042" d="M4 1h6v1h2v2h1v6h-1v1h-1v1h-1v1H4v-1H2v-2H1V4h1V2h2Z"/>
+    <path fill="#ffdd8e" d="M4 1h6v1h1v1h1v6h-1v1h-1v1H9v1H4v-1H3v-1H2V9H1V4h1V2h2Z"/>
+    <path fill="#24344e" d="M4 3h6v1h1v6h-1v1H4v-1H3V4h1Z"/>
+    <path fill="#5fb5c5" d="M5 4h4v1h1v3H9v1H8v1H5V9H4V5h1Z"/>
+    <path fill="#fff8db" d="M5 4h3v1H6v2H4V5h1ZM3 2h3v1H3Z"/>
+    <path fill="#b45e34" d="M12 11h1v1h1v1h1v1h2v2h-1v1h-2v-2h-1v-1h-1v-1h-1v-1h1Z"/>
+    <path fill="#ffcc74" d="M12 11h1v1h-1zm1 1h1v1h-1zm1 1h1v1h-1zm1 1h2v1h-2z"/>
+  </svg></template>
+<span class="rule"></span><button id="cards" data-act="relics">Relics</button></div>
+</div>
+<div id="tip" role="status" hidden></div>
+<div id="grid"><p>Loading recruits…</p></div>
+<div id="end"><button data-act="reset">Reset draft</button> · <button data-act="help">How to play</button></div>
+</section>
+<footer></footer>
+</main>
+<dialog id="modal" aria-labelledby="heading"></dialog>
+<dialog id="reader" aria-labelledby="recruit-name" aria-describedby="identity">
+ <div class="turn">
+ <div class="front" inert aria-hidden="true"></div>
+ <section class="detail">
+ <div class="print">
+  <img id="portrait" draggable="false" alt="">
+  <span id="value"></span>
+  <button data-act="dismiss" aria-label="Close inspection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 5L19 19M5 19L19 5"/></svg></button>
+ </div>
+ <div class="legend" aria-live="polite"><h2 id="recruit-name"></h2><p id="identity"></p></div>
+ <div class="browse"><button data-act="previous" aria-label="Previous recruit">‹ Previous</button><span id="position"></span><button data-act="next" aria-label="Next recruit">Next ›</button></div>
+ </section>
+ </div>
+</dialog>
+<aside role="status"></aside>
+<script type="module">/* preview script */</script>
+</body>
+</html>

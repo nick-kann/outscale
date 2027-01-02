@@ -18,11 +18,12 @@ function visit(file) {
     visit(posix.join(posix.dirname(file), ref));
   }
 }
-for (const entry of ['index.html','team-draft.html','gauntlet.html','outscale/draft-preview/index.html']) visit(entry);
+for (const entry of ['index.html','team-draft.html','gauntlet.html','outscale/draft-preview/index.html','outscale/refined/index.html']) visit(entry);
 for (const file of files.filter(path => path.startsWith('src/'))) {
   if (!['src/shared', 'src/gauntlet'].includes(file)) assert.ok(seen.has(file), 'Unreferenced source ' + file);
 }
-for (const file of ['outscale/draft-preview/fenrir.webp', 'outscale/draft-preview/Jersey10-Regular.ttf',
+for (const file of ['outscale/refined/bit.woff', 'outscale/refined/book.woff', 'outscale/refined/motion-v4.webp',
+  'outscale/draft-preview/fenrir.webp', 'outscale/draft-preview/Jersey10-Regular.ttf',
   'outscale/pantheon/motion/preview/art/motion.json', 'pantheon/index.html', 'outscale/balance/relics-v5.json',
   'outscale/balance/relics-v6.json', 'outscale/estimates/relics-6.json', 'outscale/gauntlet/legends-2.json']) {
   assert.ok(existsSync(join(site, file)), file);
