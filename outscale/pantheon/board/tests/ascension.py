@@ -64,6 +64,31 @@ def check(browser, width, height):
     captain()
     assert page.locator('#promoteCaptain').count() == 0
     tap('#captainCard button')
+    # A missing energy point, a purchase and a queued order get distinct cues.
+    setup('zeus', rank=3, energy=2)
+    captain()
+    assert page.locator('#promoteCaptain').is_disabled()
+    assert 'Need 1 more energy' in page.inner_text('.captainStatus')
+    assert not page.locator('.rankList [data-offer]').count()
+    tap('.rankActions button:first-child')
+    setup('zeus', rank=3, energy=3)
+    captain()
+    assert page.inner_text('.rankCost') == '3 energy'
+    assert page.locator('[data-rank="4"][data-offer=ready]').is_visible()
+    assert read("""()=>{
+      const list=document.querySelector('.rankList'), b=$('promoteCaptain')
+      const rank=list.querySelector('[data-rank="4"]').getBoundingClientRect()
+      return rank.bottom<=list.getBoundingClientRect().bottom+1 && rank.top>=list.getBoundingClientRect().top &&
+        b.scrollWidth<=b.clientWidth+1 && b.getBoundingClientRect().right<=innerWidth
+    }""")
+    if page.locator('.rankList summary').count():
+        tap('.rankList summary')
+        assert page.locator('.rankExample').is_visible()
+    tap('#promoteCaptain')
+    captain()
+    assert page.locator('[data-rank="4"][data-offer=queued]').is_visible()
+    assert page.inner_text('#promoteCaptain') == 'Cancel promotion'
+    tap('#promoteCaptain')
     # Portrait and name stay separate tap targets, including during promotion.
     setup('reaper', rank=3, extra=[['r-mermaid', 27]])
     read('state.teams[1].losses=2; render()')

@@ -59,37 +59,94 @@
 
 /* A native dialog keeps focus here without discarding the grid or private plan. */
 #captainCard{
- width:min(94vw,510px);max-width:none;max-height:94dvh;padding:0 clamp(12px,3vw,21px);
+ width:min(94vw,510px);max-width:none;max-height:94dvh;--gutter:clamp(10px,3vw,18px);padding:0 var(--gutter);
  color:#ecdfd2;font:clamp(16px,2.35vh,19px)/1.18 Book;background:linear-gradient(#35202a,#17111d 45%,#100e18);
  border:2px solid #e3b069;box-shadow:inset 0 0 0 2px #130b15,inset 0 0 0 3px #775133,0 8px 30px #080511
 }
 #captainCard[open]{display:flex;flex-direction:column}
 #captainCard::backdrop{background:#06040dcb}
-.captainBio{display:flex;align-items:center;gap:.7em;padding:.75em 0}
-.captainBio img{width:clamp(48px,16vw,80px);height:clamp(56px,11vh,90px);object-fit:contain}
+.captainBio{
+ position:relative;isolation:isolate;flex:none;display:flex;align-items:center;gap:.75em;
+ margin:3px calc(3px - var(--gutter)) 0;padding:.64em var(--gutter);
+ text-shadow:0 2px 2px #0c0713,0 0 6px #080512;background:#1a1121
+}
+.captainBio canvas,.captainBio:before{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.captainBio canvas{image-rendering:pixelated;object-fit:cover;object-position:center 66%;transform:scaleX(-1)}
+.captainBio:before{
+ content:'';z-index:0;background:linear-gradient(90deg,#180d200d,#190e23bf 28%,#110d1ed1 68%,#15102088),
+ linear-gradient(transparent 60%,#140e1eae)
+}
+.captainBio>div,.captainBio img{position:relative}
+.captainBio img{
+ filter:drop-shadow(0 2px #0c0713) drop-shadow(0 0 6px #ffbb5660);
+ width:clamp(48px,16vw,80px);height:clamp(56px,11vh,90px);object-fit:contain
+}
 .captainBio h2{font:500 1.55em/1.04 Book;color:#fff1ce;margin:.08em 0}
-.captainBio span{font-size:.92em}
+.captainBio span{font-size:.93em;color:#ffedce}
 .captainBio small{color:var(--rim);letter-spacing:.07em;text-transform:uppercase;font-size:.76em}
 .rankList{
  overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#926442 transparent;
  border-block:1px solid;border-image:var(--line) 1;padding-right:5px
 }
 .rankList section{
- display:flex;align-items:baseline;gap:.55em;border-top:1px solid;border-image:var(--line) 1;padding:.5em 0
+ display:flex;align-items:start;gap:.52em;border-top:1px solid;border-image:var(--line) 1;padding:.57em .36em
 }
 .rankList :is(strong,b,h3){color:var(--gold);font-weight:500}
-.rankList section[aria-current=true]{background:#633c284d;box-shadow:inset 3px 0 #f5cc84}
-.rankList strong{flex:0 0 1.65em;text-align:center;letter-spacing:.05em}
-.rankList section>div{flex:1}
-.rankList h3{display:flex;align-items:baseline;justify-content:space-between;font-size:1.08em;margin:0 0 .16em}
-.rankList h3 small{font-size:.8em;color:#ffecc4}
+.rankList section>div{min-width:0;flex:1}
+.rankList h3{display:flex;align-items:baseline;justify-content:space-between;gap:.25em;font-size:1.12em;margin:0 0 .2em}
+.rankList h3 small{font-size:.76em;color:#ead5b5;white-space:nowrap}
+.rankList summary{list-style:none;cursor:pointer;touch-action:manipulation}
+.rankList summary::-webkit-details-marker{display:none}
+.rankList summary h3{min-height:1.85em;align-items:center;margin:0}
+.rankList summary h3:after{content:'Show';font-size:.79em;color:#ffe3a4}
+.rankList details[open] h3:after{content:'Hide'}
 .rankList p{margin:0}
+.rankList p b{color:#ffe5a8;font-weight:600}
+/* Pennants mark the current and offered ranks, even with motion disabled. */
+.rankList strong{
+ flex:0 0 1.85em;text-align:center;line-height:1.72;font-weight:600;
+ color:#f0d9b8;background:#392537;box-shadow:inset 0 2px #a57451;
+ padding-bottom:.46em;clip-path:polygon(0 0,100% 0,100% 100%,74% 100%,74% 91%,58% 91%,58% 83%,42% 83%,42% 91%,26% 91%,26% 100%,0 100%)
+}
+.rankList section[aria-current=true]{background:linear-gradient(90deg,#12364799,#18263633);--accent:#99eaff}
+.rankList section[data-offer=queued]{background:#12403a66;--accent:#8effd5}
+.rankList section[data-offer=ready]{background:linear-gradient(90deg,#693b2399,#361f1c80);--accent:#ffe07e}
+.rankList :is([aria-current=true],[data-offer]) strong{
+ color:#1a101a;background:linear-gradient(var(--accent) 52%,color-mix(in srgb,var(--accent) 68%,#391421));
+ box-shadow:inset 0 2px #fff4cb,inset 0 4px #0002
+}
+.rankList :is([aria-current=true],[data-offer]) h3,.rankList [data-offer] small{color:var(--accent)}
+.rankList [data-offer] small{font-weight:650;text-transform:uppercase;letter-spacing:.07em}
 .rankExample{display:block;width:min(100%,216px);height:auto;margin:.25em auto 0;image-rendering:pixelated}
 .rankList>p{margin:.56em 0}
-.rankList .menuCrown,.rankActions .menuCrown{vertical-align:-.06em;margin-right:.32em}
-.rankActions{display:flex;gap:12px;justify-content:center;padding:.5em 0}
-.rankActions button{min-height:44px;padding:0 .75em;color:var(--gold)}
-.rankActions button+button{background:#573021;border:1px solid #e3b069;box-shadow:inset 0 0 0 2px #170f1c}
+.rankList .menuCrown{vertical-align:-.06em;margin-right:.32em}
+.rankActions{font-size:clamp(16px,4.55vw,19px);display:flex;flex:none;align-items:center;justify-content:center;gap:.55em;padding:.72em 0 .9em}
+.rankActions button{
+ min-height:46px;padding:0 .65em;color:#f1dfc1;background:#241c29;
+ border:1px solid #745341;box-shadow:inset 0 0 0 2px #130d18
+}
+.rankActions button:focus-visible{outline:2px solid #fff7bc;outline-offset:2px}
+.rankActions button:only-child{min-width:40%}
+.rankActions button+button{
+ flex:1;display:flex;align-items:center;justify-content:center;gap:.4em;font-weight:650;padding-inline:.4em;
+ min-height:50px;white-space:nowrap;color:#301223;border:1px solid #ffedaa;
+ background:linear-gradient(#ffdf7a,#ffc251 51%,#ffb640 52%,#e99a33);
+ box-shadow:inset 0 0 0 1px #8e471c,inset 0 4px #fff1a7,inset 0 -4px #c97928,
+  0 3px #79401e,0 5px #09050c,0 1px 15px #ffb33542
+}
+.rankActions button+button:enabled:active{translate:0 2px;filter:brightness(.92)}
+.rankActions button+button:disabled,.rankActions button.cancelPromotion{
+ color:#c3b9c4;background:#302937;border-color:#645463;box-shadow:inset 0 0 0 2px #17101c;
+}
+.rankActions button+button:disabled{cursor:default}
+.rankActions button:disabled :is(canvas,img){filter:grayscale(1)}
+.rankActions button.cancelPromotion{color:#a2ffdf;background:#153632;border-color:#51af94}
+.rankActions .menuCrown{width:1.36em}
+.rankCost{display:flex;align-items:center;gap:.3em;margin-left:.15em;font-size:.9em;font-weight:600}
+.rankCost canvas{
+ width:.9em;image-rendering:pixelated;
+ filter:drop-shadow(1px 0 #71300e) drop-shadow(-1px 0 #71300e) drop-shadow(0 1px #71300e) drop-shadow(0 -1px #71300e)
+}
 @media (min-width:900px) and (min-height:540px) and (min-aspect-ratio:6/5){
  #rulesChoice{margin:0 25px;height:max(44px,9cqh);font-size:1.05em}
  #play #lobby.front:has(#rulesChoice) #profiles button{height:17cqh}
@@ -111,6 +168,10 @@
  .captainBio{gap:.45em;padding:.5em 0}
  .captainBio span{font-size:.84em}
  .captainBio h2{font-size:1.35em}
- .rankList section{gap:.22em;padding:.4em 0}
- .rankActions button{padding-inline:.55em}
+ .rankList section{gap:.36em;padding:.32em .2em}
+ .rankList>p{margin:.36em 0}
+ .rankActions{gap:.4em;padding:.55em 0 .7em}
+ .rankActions button{padding-inline:.38em}
+ .rankActions button+button{gap:.28em}
+ .rankActions .menuCrown{width:1.1em}
 }

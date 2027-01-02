@@ -73,17 +73,27 @@ function introduceCaptains(){
  $('startPlanning').onclick=closeSheet
  $('startPlanning').focus({preventScroll:true})
 }
+// Keep the upgrade visible on short screens. The full example stays one tap away.
+function focusPromotion(list,target){
+ const overflow=()=>target.getBoundingClientRect().bottom-list.getBoundingClientRect().bottom
+ if(overflow()<=0)return
+ const base=list.querySelector('[data-rank="1"]>div')
+ const details=document.createElement('details'),summary=document.createElement('summary')
+ summary.append(base.querySelector('h3'))
+ details.append(summary,...base.children)
+ base.append(details)
+ if(overflow()>0)list.scrollTop=overflow()+1
+}
 function openCaptain(s){
  if(!inAscension()||grab||!$('sheet').hidden||labPending?.wait)return
  const {captain:id,xp,rank,played}=state.teams[s]
  const unit=captainBody(start,id,s),cost=promotionCost(state,s),next=rank+1
  const editable=!s&&canPlanPromotion(),queued=editable&&promoteQueued
- const need=rank===4?0:rank===3?3:2
+ const offer=editable&&cost
+ const shortfall=offer&&!queued?max(0,cost-available()):0
  const status=unit?'On field':played.includes(id)?'Off field':used(id)&&!s?'Arriving':'In hand'
  const tip=rank===4?'Fully ascended':!unit?played.includes(id)?'Captain off the field':'Summon first · Up to 1 XP in hand':
-  xp<rank?(rank-xp)+' more XP to promote':queued?'Reserved · '+cost+' energy':editable&&available()<need?'Need '+(need-available())+' more energy':'Promotion available'
- const action=editable&&cost?'<button id="promoteCaptain" '+(!queued&&available()<cost?'disabled':'')+'>'+
-  (queued?'Cancel promotion':'Promote to '+rankNumber[next]+' · '+cost+' energy')+'</button>':''
+  xp<rank?(rank-xp)+' more XP to promote':queued?'Reserved · '+cost+' energy':shortfall?'Need '+shortfall+' more energy':''
  const reviewing=mode==='ready',turn=state
  if(reviewing)stopTimer()
  const dialog=showCaptainCard(id,rank)
@@ -92,18 +102,28 @@ function openCaptain(s){
  },{once:true})
  dialog.querySelector('.captainBio span').textContent=rankName[rank]+' '+rankNumber[rank]+' · '+xp+'/3 XP · '+status
  const buttons=dialog.querySelector('.rankActions')
- buttons.insertAdjacentHTML('beforebegin','<div class="captainStatus">'+tip+'</div>')
- buttons.insertAdjacentHTML('beforeend',action)
- const button=$('promoteCaptain')
- if(button){
-  const list=dialog.querySelector('.rankList'),target=list.querySelector('[data-rank="'+next+'"]')
-  // Keep the next purchase visible without opening halfway through a line.
-  for(const row of list.querySelectorAll('[data-rank]')){
-   if(target.getBoundingClientRect().bottom<=list.getBoundingClientRect().bottom)break
-   list.scrollTop+=row.getBoundingClientRect().bottom-list.getBoundingClientRect().top
-  }
+ if(tip)buttons.insertAdjacentHTML('beforebegin','<div class="captainStatus">'+tip+'</div>')
+ if(!offer)return
+ dialog.querySelector('.earn span').remove()
+ const button=document.createElement('button')
+ button.id='promoteCaptain'
+ button.disabled=shortfall>0
+ if(queued){
+  button.className='cancelPromotion'
+  button.textContent='Cancel promotion'
+ }else{
+  button.innerHTML=crownIcon()+'Promote to '+rankNumber[next]+
+   '<span class="rankCost"><canvas aria-hidden="true"></canvas>'+cost+' energy</span>'
+  drawEnergyGem(button.querySelector('canvas'))
  }
- if(button)button.onclick=()=>{
+ buttons.append(button)
+ const list=dialog.querySelector('.rankList'),target=list.querySelector('[data-rank="'+next+'"]')
+ if(!shortfall){
+  target.dataset.offer=queued?'queued':'ready'
+  target.querySelector('small').textContent=queued?'Queued':'Ready'
+ }
+ focusPromotion(list,target)
+ button.onclick=()=>{
   if(!canPlanPromotion()||!promotionCost(state,0)||!promoteQueued&&available()<cost)return
   promoteQueued=!promoteQueued
   // Any open targeting preview may have spent the newly reserved energy.

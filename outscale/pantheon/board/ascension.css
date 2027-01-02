@@ -62,7 +62,6 @@
 .captainTips{text-align:center;font-size:1.06em;line-height:1.28;margin:auto auto 1em;max-width:28em;color:#efdfcf}
 .captainTips p{margin:.35em 0}
 .captainStatus{text-align:center;margin:.6em 0 0}
-#promoteCaptain:disabled{opacity:.55}
 #play #sheet:has(.captainIntro){font-size:18px}
 #play.small #sheet:has(.captainIntro){font-size:16px}
 #play .card img.handCrown{position:absolute;top:-2px;left:auto;right:2px;width:26px;height:auto;image-rendering:pixelated;filter:none}
