@@ -1,27 +1,52 @@
-/* Same 420px field on both layouts. Leave the painted center and round exposed. */
-#play.ascending header .side{position:relative;padding-inline-start:68px;grid-template-columns:minmax(0,1fr) 36px;column-gap:3px;row-gap:3px}
-#play.ascending header .side>button:first-child{font-size:14px}
-#play.ascending header .side>button:first-child bdi{max-width:55px}
-#play.ascending header .side>button:first-child:before{display:none}
-#play.ascending header .side small{font-size:11px}
-#play.ascending header .side small b{font-size:15px}
-#play.ascending header .meter{top:18px;left:0;gap:1px}
-#play.ascending header .meter i{width:3px;height:3px}
-#play.ascending header .ranks{display:none}
-#play.ascending header .record{font-size:14px}
-#play.ascending header .record b{font-size:14px}
-#play.ascending header .captainBadge{
- position:absolute;inset-inline-start:-5px;top:-3px;display:grid;grid-template-columns:36px 30px;grid-template-rows:21px 19px;
- gap:0 2px;align-items:end;height:46px;padding:2px 0;direction:ltr;z-index:1
+/* Keep both teams inside the 56px reserved above the weather and replay rail. */
+#play.ascending header{background:linear-gradient(#080711fa,#0d0918dc 50%,transparent 92%)}
+#play.ascending.laurel header{background:linear-gradient(#05151ff7,#081723d9 50%,transparent 92%)}
+#play.ascending #rankTrim{clip-path:inset(0 40%)}
+#play.ascending header .side{
+ position:relative;padding-inline-start:50px;grid-template-columns:1fr auto;
+ grid-template-rows:21px 23px;row-gap:4px;padding-inline-end:4px
 }
-#play.ascending header .captainBadge:before,#play.ascending header .captainBadge:after{display:none}
-#play.ascending header .captainBadge img{grid-row:1/3;width:34px;height:36px;object-fit:cover;object-position:50% 30%;border:1px solid #c28b49;box-shadow:0 0 0 1px #240f16;image-rendering:pixelated;align-self:center}
-#play.ascending header .captainBadge .captainXP{align-self:center}
+#play.ascending header .side>button:first-child{
+ grid-column:1/-1;justify-self:stretch;min-width:0;font-size:18px;box-shadow:0 1px #80ddff66
+}
+#play.ascending header .foe>button:first-child{box-shadow:0 1px #ff996366}
+#play.ascending header .side>button:first-child bdi{
+ display:block;max-width:100%;white-space:nowrap;transform:none;font:inherit
+}
+#play.ascending header .side>button:first-child:before{display:none}
+#play.ascending header .side>button:first-child:after{inset:-5px -3px -27px}
+#play.ascending header .side small{
+ grid-column:2;grid-row:2;display:flex;align-items:center;gap:4px;transform:none
+}
+#play.ascending header .side small b,#play.ascending header .record b{font-size:20px}
+#play.ascending header .bankUnit{position:absolute;clip-path:inset(50%);white-space:nowrap}
+#play.ascending header .record{grid-column:1;grid-row:2}
+#play.ascending header .fighters{gap:3px}
+#play.ascending header .ranks canvas:first-child{filter:none;opacity:1;width:18px}
+#play.ascending header .ranks canvas+canvas,#play.ascending header .losses{display:none}
+#play.ascending[data-mode=inspect] header .side small{display:none}
+#play.ascending[data-mode=inspect] header .record{grid-column:1/-1}
+#play.ascending[data-mode=inspect] header .losses{display:block;font-size:16px}
+#play.ascending header .captainBadge{
+ position:absolute;left:-5px;top:-2px;width:46px;height:53px;
+ display:grid;justify-items:center;grid-template-rows:40px 13px;gap:0;direction:ltr;z-index:1
+}
 #play.ascending header .foe .captainBadge{left:auto;right:-5px}
-#play.ascending header .foe .captainBadge img{grid-column:2}
-#play.ascending header .foe .captainBadge{grid-template-columns:30px 36px}
+#play.ascending header .captainBadge:before,#play.ascending header .captainBadge:after{display:none}
+#play.ascending header .captainBadge img{
+ width:46px;height:40px;object-fit:cover;object-position:50% 30%;border:1px solid #d6a15a;
+ box-shadow:0 0 0 1px #240f16;image-rendering:pixelated
+}
+#play.ascending header .captainBadge canvas:first-of-type{position:absolute;left:5px;bottom:14px;width:36px}
 #play.ascending header .captainBadge.primed img,#play.ascending header .captainBadge.reserved img{border-color:#fff5ac;box-shadow:0 0 0 2px #efae37}
 #play.ascending header .captainBadge.reserved img{border-color:#a0ffcc;box-shadow:0 0 0 2px #38ae89}
+#play.ascending header .side:has(.primed,.reserved)>button:first-child{margin-inline-end:64px}
+#play.ascending header .side:has(.primed,.reserved)>button:first-child:after{right:-67px}
+#play.ascending header .captainBadge:is(.primed,.reserved):after{
+ content:attr(data-offer);display:block;position:absolute;inset:1px auto auto 104px;width:58px;
+ color:#ffdc85;background:#422517;border-bottom:1px solid #ae7641;font:600 15px/20px Book
+}
+#play.ascending header .captainBadge.reserved:after{color:#b5ffe4;background:#12302d;border-color:#48b994}
 @media(prefers-reduced-motion:no-preference){
  #play.ascending header .captainBadge.primed canvas:first-of-type{animation:rankCall 1.6s steps(6) infinite}
  @keyframes rankCall{50%{transform:translateY(-3px);filter:brightness(1.5)}}
@@ -37,7 +62,6 @@
 .captainTips{text-align:center;font-size:1.06em;line-height:1.28;margin:auto auto 1em;max-width:28em;color:#efdfcf}
 .captainTips p{margin:.35em 0}
 .captainStatus{text-align:center;margin:.6em 0 0}
-#promoteCaptain:disabled{opacity:.55}
 #play #sheet:has(.captainIntro){font-size:18px}
 #play.small #sheet:has(.captainIntro){font-size:16px}
 #play .card img.handCrown{position:absolute;top:-2px;left:auto;right:2px;width:26px;height:auto;image-rendering:pixelated;filter:none}
@@ -56,6 +80,8 @@
 #variants.backupVariants button,#variants.monteVariants button{font-size:18px;text-align:center}
 #variants.backupVariants button:first-child{grid-column:span 2}
 @media (min-width:900px) and (min-height:540px) and (min-aspect-ratio:6/5){
+ #play.ascending header,#play.ascending.laurel header{background:none}
+ #play.ascending #field:before{background:linear-gradient(#070511f5,#070511b8 54%,transparent)}
  #play.ascending #signature,#play.ascending #signature.dense{top:0;bottom:18%;gap:1.15cqh}
  #play.ascending #readStats{font-size:1.36em}
  #play.ascending #identity{font-size:min(1.17em,6.6cqw)}
@@ -66,14 +92,4 @@
 
 }
 
-#play.ascending .compactBank .bankUnit{position:absolute;clip-path:inset(50%);white-space:nowrap}
-#play.ascending .compactBank b{font-size:17px}
-#play.ascending .compactBank b:before{content:'';display:inline-block;background:#ffd56e;width:7px;height:7px;vertical-align:2px;margin-right:5px;box-shadow:inset 2px 2px #fff1ac,inset -2px -2px #b66b23;clip-path:polygon(28% 0,72% 0,72% 28%,100% 28%,100% 72%,72% 72%,72% 100%,28% 100%,28% 72%,0 72%,0 28%,28% 28%)}
-#play.ascending header .captainBadge:is(.primed,.reserved):after{
- content:attr(data-offer);display:block;position:absolute;inset:43px 0 auto;
- color:#ffdc85;background:#1a1019e8;border-bottom:1px solid #ae7641;
- font:600 14px/17px Book;letter-spacing:.2px
-}
-#play.ascending header .captainBadge.reserved:after{color:#b5ffe4;border-color:#48b994}
-#play.ascending header .side>button:first-child:after{inset:-4px -4px -18px}
 .pawn .realMonkey{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);background:#160f1ffa;color:#ffdf86;padding:0 4px;font:600 13px/14px Book;border-bottom:1px solid #b88939;z-index:4}

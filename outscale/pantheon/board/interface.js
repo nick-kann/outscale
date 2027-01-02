@@ -98,12 +98,24 @@ function choices(id,a){
   &&(!(o.passenger||o.revive)||slotsLeft(id)>0)
   &&(!o.passenger||!summons.some(u=>u.id===o.passenger)&&cards[o.passenger][1]<=available(id)))
 }
+function drawEnergyGem(icon){
+ elementGlyph(icon,[
+  '.....ggg.....','....gwwwg....','...gwwgggy...','..gwwggggyy..',
+  '.gwwgggggyyc.','gwgggggggyyyc','ggggggggyyyyc','gyyyyyyyyyycc',
+  '.cyyyyyyyycc.','..cyyyyyycc..','...cyyyycc...','....cyycc....','.....ccc.....'
+ ])
+}
 function showBank(id,count){
  const bank=$(id)
  const compact=inAscension()
  if(bank.textContent===count+' energy'&&bank.classList.contains('compactBank')===compact)return
  bank.classList.toggle('compactBank',compact)
- if(count==null)bank.textContent='Concealed'
+ if(compact){
+  bank.innerHTML='<canvas aria-hidden="true"></canvas>'+(count==null?
+   '<b aria-hidden="true">?</b><span class="bankUnit">Energy concealed</span>':
+   '<b>'+count+'</b><span class="bankUnit"> energy</span>')
+  drawEnergyGem(bank.firstChild)
+ }else if(count==null)bank.textContent='Concealed'
  else bank.innerHTML='<b>'+count+'</b><span class="bankUnit"> energy</span><span class="meter" aria-hidden="true">'+energyDiamonds(count)+'</span>'
 }
 function arenaNav(picking){

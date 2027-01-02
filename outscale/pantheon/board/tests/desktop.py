@@ -195,7 +195,18 @@ with sync_playwright() as pw:
                 (wide ? $('reactions').firstChild.getBoundingClientRect().right<=$('battleChatButton').getBoundingClientRect().left :
                     $('battleChatButton').getBoundingClientRect().right<=$('reactions').firstChild.getBoundingClientRect().left+1)
         }"""), (w,h)
-        page.click('#battleNotice')
+        if w < 900:
+            assert page.evaluate("""()=>{
+                const icons=['#battleChatButton canvas','#reactions>button i','#audioSettings canvas']
+                    .map(sel=>document.querySelector(sel))
+                const rects=icons.map(el=>el.closest('button').getBoundingClientRect())
+                return icons.every(el=>el.offsetWidth>=20 && el.offsetWidth<=24) &&
+                    rects.every((r,i)=>r.width>=40 && r.right<=innerWidth && (!i||r.left>=rects[i-1].right-1))
+            }""")
+            page.click('#battleChatButton')
+            assert page.get_attribute('#battleChatButton','aria-label')=='Chat'
+        else:
+            page.click('#battleNotice')
         page.fill('#battleText','Keep moving')
         page.press('#battleText','ArrowRight')
         page.press('#battleText','Escape')

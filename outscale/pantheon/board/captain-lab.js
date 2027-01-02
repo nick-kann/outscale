@@ -81,7 +81,6 @@ function powers(id,rank=0){
   <div class="row"><b>${cost} energy</b><span>${hp} HP</span><span>${atk} ATK</span><span>${rng} range</span></div>
   <small>XP · ${earn[kit.class]}</small></div></div>`+
   forms.map(([a,b],i)=>`<div class="form ${rank===i+1?'live':''}"><strong>${ranks[i+1]}</strong><div><b>${a}</b><small>${b}</small></div></div>`).join('')+
-  `<div class="group"><p><b>Build around</b> · ${kit.plan}</p><p><b>Counter</b> · ${kit.counter}</p></div>`+
   (kit.base?`<details><summary>Compare with v12</summary><b>${old}</b> · ${text}</details>`:'')+mixedCard(id)
 }
 function picker(ids,action,active,hand=false){

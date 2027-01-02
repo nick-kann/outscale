@@ -3,6 +3,7 @@ nav #battleChatButton{
  position:relative;width:4.8em;min-width:0;height:100%;padding:0 .4em 0 0;
  font:600 clamp(15px,2vh,21px) Book;letter-spacing:.075em;color:#ffdf9c
 }
+#battleChatButton canvas{display:none}
 #battleChatButton.unread:after{
  content:'';position:absolute;right:0;top:calc(50% - 3px);width:6px;height:6px;
  background:#ffe3a0;box-shadow:0 0 6px 1px #ff992f90;transform:rotate(45deg)
@@ -10,20 +11,26 @@ nav #battleChatButton{
 nav:has(#reactions[hidden]) #battleChatButton{display:none}
 @media not all and (min-width:900px) and (min-height:540px) and (min-aspect-ratio:6/5){
  nav:has(#battleChatButton):has(#reactions:not([hidden])){
-  grid-template-columns:min(15%,85px) minmax(0,190px) 60px 40px 80px
+  grid-template-columns:min(18%,96px) minmax(0,200px) repeat(3,var(--tool))
  }
- nav #battleChatButton{grid-area:1/3;width:60px;font-size:13px}
- nav #battleChatButton.unread:after{width:5px;height:5px;right:3px}
+ nav #battleChatButton{grid-area:1/3;width:100%;padding:0}
+ #battleChatButton span{display:none}
+ #battleChatButton canvas{display:block;width:24px;image-rendering:pixelated}
+ nav #battleChatButton[aria-expanded=true]{background:#f9b95924}
+ nav #battleChatButton.unread:after{
+  width:7px;height:7px;right:5px;top:6px;background:#ff7443;
+  box-shadow:0 0 0 2px #180f18,inset 2px 2px #ffcc7b;transform:none
+ }
  nav:has(#battleChatButton) #reactions>button{grid-area:1/4}
  nav:has(#battleChatButton) .audioControls{grid-area:1/5}
 }
 /* Only borrow the Chat slot when four touch targets cannot fit beside it. */
-@media(max-width:389px){
+@media(max-width:349px){
  nav:has(#battleChatButton) #reactionPicker{grid-column:2/4;z-index:1}
  nav:has(#battleChatButton):has(#reactions>button[aria-expanded=true]) #battleChatButton{visibility:hidden}
 }
-@media(max-width:379px){
- nav:has(#battleChatButton) #mapTitle{font:500 13px/1 Book;text-align:center;white-space:normal}
+@media(max-width:339px){
+ nav:has(#battleChatButton) #mapTitle{font:500 14px/1 Book;text-align:center;white-space:normal}
  nav:has(#battleChatButton) #arenaName{gap:0}
  nav:has(#battleChatButton) #watch{font-size:13px}
 }

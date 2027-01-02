@@ -4,7 +4,14 @@ function mountBattleChat(r,history,send,seat={}){
  const controller=new AbortController(),{signal}=controller
  const toggle=document.createElement('button')
  toggle.id='battleChatButton'
- toggle.textContent='CHAT'
+ toggle.title='Chat'
+ toggle.setAttribute('aria-label','Chat')
+ toggle.innerHTML='<canvas aria-hidden="true"></canvas><span>CHAT</span>'
+ elementGlyph(toggle.firstChild,[
+  '............','..wwwwwwww..','.wggggggggw.','wggggggggggw',
+  'gggggggggggg','gg##g##g##gg','gggggggggggg','gyyyyyyyyyyg',
+  '.yggyyyyyyc.','..gyyccccc..','..yy........','..c.........'
+ ])
  toggle.setAttribute('aria-controls','battleChat')
  toggle.setAttribute('aria-expanded','false')
  $('reactions').before(toggle)
@@ -132,7 +139,7 @@ function mountBattleChat(r,history,send,seat={}){
  function open(manual=true){
   if(manual)clear()
   toggle.classList.remove('unread')
-  toggle.removeAttribute('aria-label')
+  toggle.setAttribute('aria-label','Chat')
   toggle.setAttribute('aria-expanded','true')
   panel.hidden=false
   keyboard()
